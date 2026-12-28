@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.215   # gov:kit memory-tree@2.215 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.217   # gov:kit memory-tree@2.217 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -126,6 +126,7 @@ _SPEC10_SHIPPED="$SPEC10_CUTOFF"   # captured BEFORE the source, so the fallback
 # every adopter tree whose .memory-tree.conf predates the key, which is a checker that fails to RUN
 # rather than one that fails. Its four siblings are preset above for exactly this reason.
 SPEC10_EVIDENCE_CUTOFF=""   # date; a Tier-2 spec dated >= this must RECORD its reuse audit (check 12); blank = never required
+SPEC10_PROBE_CUTOFF=""      # date; past SPEC10_EVIDENCE_CUTOFF, a spec dated >= this joins its `**Outcome:**` line to the scout record it cites, `design_lib.py --reuse` (check 12); blank = never joined
 # The SIXTH cutoff, same semantics as the three RULE cutoffs and preset here for the same adopter
 # argument the paragraph above states (TOOL-aJoinedCanon-1).
 REV_SCOPE_CUTOFF=""     # date; specs dated >= this: every rev-2+ revision-log entry must name a section, scope id or acceptance id (the template-conformance check); blank = never required
@@ -140,6 +141,8 @@ LEDGER_LABEL_CUTOFF=""  # date; a ledger answer whose label the spec does not nu
 LEDGER_TOKEN_CUTOFF=""  # date; a ledger answer must share a backticked token with its own criterion (check 23); blank = never required
 # The NINTH cutoff, same semantics and preset for the same adopter argument (TOOL-aJoinedCanon-8).
 SPEC_EDGES_CUTOFF=""    # date; Tier-2 specs dated >= this must carry a `### Edges` block in §3 (check 12); blank = never required
+SPEC_AGREEMENT_CUTOFF="" # date; each build's live specs dated >= this are cross-read on the interface, scope and tier axes, `design_lib.py --agreement` (check 12); blank = never read
+TIER2_PATHS=""          # space-separated paths a Tier-1 spec may not write, read by the tier axis (check 12); blank = the kit.toml classes alone
 # TOOL-aJoinedCanon-9. The §5 row set is DECLARED, and there is exactly ONE literal copy of it — the
 # conf. This preset is `set -u` safety and NOT a default: a blank value with the cutoff armed is a
 # REFUSAL below, because an armed rule with no row set grades nothing and would pass silently.
@@ -149,6 +152,7 @@ READINESS_ROWS_CUTOFF="" # date; Tier-2 specs dated >= this must carry every dec
 BASE_RESOLVE_CUTOFF=""  # date; a LIVE spec dated >= this must have its `base` sha resolve to a real commit (check 12); blank = never required
 # The ELEVENTH cutoff, same semantics and preset for the same adopter argument (TOOL-aRoutedQuill-1).
 SPEC_TIER1_CUTOFF=""    # date; Tier-1 specs dated >= this must carry the eight micro-spec sections by title (check 12); blank = never required
+SPEC_TAGS_CUTOFF=""     # date; specs dated >= this name each section by tag, `## [section.<seg>] <Title>`, and take the TAGGED canon (check 12); blank = the numbered canon always
 # Check 6 caps an index file BY CLASS, and the split is between PROSE and ROWS (see check 6 for the
 # reasoning, which is a recorded decision). These are the DEFAULTS; a project overrides any of them
 # in .memory-tree.conf, because the value that suits one corpus is not the value that suits another
@@ -177,6 +181,7 @@ DOSSIER_CAP_BYTES=20480       ; DOSSIER_CAP_LINES=0
 # bytes: `length()` decides this verdict and whether it counts characters or bytes is a property of
 # the awk build and the ambient locale, which check 7 deliberately does not pin.
 ENTRY_CAP_CHARS=300           ; BUILD_README_ENTRY_CAP_CHARS=350
+SPEC_FORK_RECORD_CUTOFF="" # date; specs dated >= this join each resolved F-item to its `fork` record file, never FORK_RECORD_CUTOFF's span record, and each build's feature designs to its specs, `design_lib.py --decompose` (check 12); blank = never joined
 
 # ---- THE VALUES A PROJECT OWNS — TOOL-dRetiredFork-15, TOOL-aRepatriatedFork-10 -----------------
 # Each was a literal in a check below, which is why adopter nc carries four carve-outs against this
@@ -251,6 +256,20 @@ if [ -n "$RECORD_SERVES_CUTOFF" ]; then
   if [ "$RECORD_SERVES_CUTOFF" ">" "$_today" ]; then
     _cfgbad="$_cfgbad RECORD_SERVES_CUTOFF='$RECORD_SERVES_CUTOFF' (dated after today, $_today: every record would be exempt)"
   fi
+fi
+# Whether a value is one real calendar date written YYYY-MM-DD, tested with no spawn, since no python is resolved yet
+# (TOOL-dIndexedDesign-4 S5). Only the key below asks: 2026-13-01 has the digit shape and sorts past every spec of the year.
+check_calendar_date() { # <value> -> 0 on a real date
+  [[ $1 =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})$ ]] || return 1
+  local y=$((10#${BASH_REMATCH[1]})) m=$((10#${BASH_REMATCH[2]})) d=$((10#${BASH_REMATCH[3]})) last=31
+  case $m in
+    4|6|9|11) last=30 ;;
+    2) last=28; if [ $((y % 4)) = 0 ] && { [ $((y % 100)) != 0 ] || [ $((y % 400)) = 0 ]; }; then last=29; fi ;;
+  esac
+  [ "$y" -ge 1 ] && [ "$m" -ge 1 ] && [ "$m" -le 12 ] && [ "$d" -ge 1 ] && [ "$d" -le "$last" ]
+}
+if [ -n "$SPEC10_PROBE_CUTOFF" ] && ! check_calendar_date "$SPEC10_PROBE_CUTOFF"; then
+  _cfgbad="$_cfgbad SPEC10_PROBE_CUTOFF='$SPEC10_PROBE_CUTOFF' (no calendar date written YYYY-MM-DD)"
 fi
 case "${ENTRY_CAP_UNIT:-}" in
   ""|chars|bytes) ;;
@@ -2105,8 +2124,8 @@ if check_selected 29; then
 # the one function the `build-coverage` region renders from, so this file spells no second reading of
 # it and the region and the refusal cannot disagree. The verb exits 1 naming each refused spec and each
 # finding's arm and reference, and 2 on a coverage it could not read; both fail here, because a
-# coverage nobody could read is no clearance. With SPEC_CARRIES_CUTOFF blank it prints one line, which
-# is printed here, and exits 0.
+# coverage nobody could read is no clearance. With SPEC_CARRIES_CUTOFF blank or `design.coverage` `off`
+# it prints one line, and under `warn` one per finding; each is printed here, and it exits 0.
 #
 # UNDER --staged THE VERB DECIDES (TOOL-dTrueNorth-16 S21): `--staged` is passed through, and the
 # verb's trigger is the render's — any staged path the build index reads by `check_index_input`, a
@@ -2214,6 +2233,31 @@ esac
 
 fi
 
+if check_selected 32; then
+# 32 — A SEAMS RECORD CONFORMS TO THE SCOUT'S RETURN (TOOL-dIndexedDesign-13 S8). Delegated to the
+# generator's `--reuse-scouts --check` over every build, as 31 delegates its join: the grammar, the two
+# caps and what a MUST is are `tree_lib.py#check_reuse_scout`'s alone. The verb exits 1 naming each
+# finding by record and line, and 2 when a record names no index sha this repository holds or the
+# listing cannot be read; both fail here. Its last line counts the records graded and the `research`
+# ones passed over, printed here on every green run, so an empty population reads as one. Under --staged
+# it grades the staged records alone. NOT CHECKED: a `research`-bound scout record.
+_c32a=(--reuse-scouts --check); [ "$STAGED" = 1 ] && _c32a+=(--staged)
+rs32=$("$_PY" "$HERE/gen_build_index.py" "${_c32a[@]}" 2>&1); _c32=$?
+rs32=${rs32//$'\r'/}
+case "$_c32" in
+  0) _r32=$rs32$'\n'
+     while [ -n "$_r32" ]; do
+       _c32l=${_r32%%$'\n'*}; _r32=${_r32#*$'\n'}
+       [ -z "$_c32l" ] || printf 'memory-hygiene: check 32: %s\n' "${_c32l#build-index: }"
+     done ;;
+  1) fail 32 "a seams record does not conform to the scout's return; correct the lines named, or have the scout return again:
+$rs32" ;;
+  *) fail 32 "a seams record could not be graded, so none is cleared:
+$rs32" ;;
+esac
+
+fi
+
 if check_selected 11; then
 # 11 — old-tree tombstone (only if TOMBSTONE_ROOTS is configured; never grandfathered).
 for old in $TOMBSTONE_ROOTS; do
@@ -2268,6 +2312,29 @@ SPEC_CANON='## 1. Goal
 # declaration leaves no diff behind.
 SPEC_CANON10="$SPEC_CANON
 ## 10. Reuse audit"
+# TOOL-dIndexedDesign-9 S3 - THE TAGGED CANON, for specs dated at/after SPEC_TAGS_CUTOFF: each canon line's
+# title under its tag, from the one table `design_lib.py --section-table` prints, read once per run and only
+# when the key is set. A key that is no date, a failed read and a title the table lacks each REFUSE the run
+# naming the key, never a silent fall back to the numbered canon. Every section SITE below reads both
+# heading forms whatever the key says; the canon alone turns on the date.
+SPEC_CANON_T=""; SPEC_CANON10_T=""
+if [ -n "$SPEC_TAGS_CUTOFF" ]; then
+  _tag_why=""
+  case "$SPEC_TAGS_CUTOFF" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])
+      if _tag_tbl=$("$_PY" -B "$HERE/design_lib.py" --section-table 2>&1); then
+        read_tagged_canon() { # a numbered canon -> the same titles tagged, or 1 where the table lacks one
+          printf '%s\n' "$1" | awk -v tbl="${_tag_tbl//$'\r'/}" '
+            BEGIN { n = split(tbl, row, "\n"); for (i = 1; i <= n; i++) { p = index(row[i], " "); if (p) tag[substr(row[i], p + 1)] = substr(row[i], 1, p - 1) } }
+            { sub(/^## [0-9]+[.] /, ""); if (!($0 in tag)) exit 1; print "## [" tag[$0] "] " $0 }'
+        }
+        SPEC_CANON_T=$(read_tagged_canon "$SPEC_CANON") && SPEC_CANON10_T=$(read_tagged_canon "$SPEC_CANON10") \
+          || _tag_why="design_lib.py --section-table names no tag for a canon title"
+      else _tag_why="design_lib.py --section-table failed: ${_tag_tbl//$'\n'/ }"; fi ;;
+    *) _tag_why="it is no ISO date" ;;
+  esac
+  [ -z "$_tag_why" ] || { echo "HYGIENE — cannot run: SPEC_TAGS_CUTOFF is $SPEC_TAGS_CUTOFF and check 12 has no tagged canon: $_tag_why"; exit 2; }
+fi
 # ONE awk over the whole population, replacing ~13 forks PER SPEC (measured 42.88s of an 81.77s run
 # here; upstream adopter ic measured the same shape at 257.8s of 311s over 356 specs —
 # TOOL-aBatchedLintel-1 ports PERF-aSlothfulCapstan-1). The driver is a tagged path stream built in
@@ -2392,7 +2459,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v tagcut="$SPEC_TAGS_CUTOFF" -v canont="$SPEC_CANON_T" -v canon10t="$SPEC_CANON10_T" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v pcut="$SPEC10_PROBE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -2474,6 +2541,15 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     for (i = 1; i <= rd_nk; i++) if (index(lc, rd_k[i]) > 0) return 1
     return 0
   }
+  function check_meet_payload(tok,    k, p, m) {
+    # The twin of design_lib.py`s check_overlap_payload (TOOL-dIndexedDesign-38 S21): 1 where a payload acknowledges.
+    if (tok !~ /[\/.]/) return 1
+    if (tok ~ /^(GATE_|[{][{]|[$~<"\047])/ || tok ~ /[ *?]/) return 0
+    if (tok !~ /\//) return (tok != "." && tok != "..")
+    m = split(tok, p, "/"); if (tok ~ /\/$/) { while (m > 0 && p[m] == "") m--; if (m < 2) return 0 }
+    for (k = 1; k <= m; k++) if (p[k] == "" || p[k] == "." || p[k] == "..") return 0
+    return 1
+  }
   # ---- TOOL-dPavedRoad-4: the edge extraction as ONE function, so a `J` sibling read under
   # ---- --staged leaves the same E and U records a `P` spec does, its last field 0 rather than 1.
   # ---- It reads the globals the pass holds (f, body, n, hdr, fdate) and leaves its counters global,
@@ -2497,7 +2573,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     eg_in3 = 0; eg_ined = 0; eg_has = 0; eg_n = 0; eg_bad = ""; eg_nb = 0; eg_none = 0
     for (i = 1; i <= n; i++) {
       L = body[i]
-      if (L ~ /^## /) { eg_in3 = (L ~ /^## [0-9]+[.] Non-goals/); eg_ined = 0; continue }
+      if (L ~ /^## /) { eg_in3 = (L ~ /^## ([0-9]+[.] Non-goals|\[section[.]non-goals\] Non-goals \(OUT\)[ \t]*$)/); eg_ined = 0; continue }
       if (!eg_in3) continue
       if (L ~ /^### /) { eg_ined = (L ~ /^### Edges[ 	]*$/); if (eg_ined) eg_has = 1; continue }
       if (!eg_ined) continue
@@ -2505,8 +2581,20 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (L ~ /^none[.]?[ 	]*$/) { eg_none = 1; continue }
       if (L !~ /^(-|\*)[ 	]/) continue
       eg_n++
-      # The two verbs, and nothing else. A bullet whose head is neither is a finding rather than
+      # The three verbs, and nothing else. A bullet whose head is none of them is a finding rather than
       # a silent skip: a mis-spelled verb is exactly how a declared edge stops being declared.
+      if (L ~ /^(-|\*)[ 	]*\*\*overlaps\*\*([ 	]|$)/) {
+        # An acknowledgement (TOOL-dIndexedDesign-2 S2) names a unit of another build or a path, which no join
+        # here can mirror, so it leaves no record: its shape and a non-empty backticked payload are all it owes.
+        if (mark && L !~ /\*\*overlaps\*\*[ 	]+`[^`]*[^` 	][^`]*`/)
+          print f " (§3 `### Edges` bullet **overlaps** with no backticked payload: name the other unit id, or the shared path)"
+        else if (mark) {
+          eg_t = L; sub(/^[^`]*`/, "", eg_t); sub(/`.*$/, "", eg_t)
+          if (!check_meet_payload(eg_t))
+            print f " (§3 `### Edges` bullet **overlaps** names `" eg_t "`, no path of two segments or a root file and no unit id, so it acknowledges nothing)"
+        }
+        continue
+      }
       if (L !~ /^(-|\*)[ 	]*\*\*(consumes-from|hands-off)\*\*[ 	]/) {
         eg_nb++; eg_h = L; sub(/^(-|\*)[ 	]*/, "", eg_h); sub(/[ 	].*$/, "", eg_h)
         eg_bad = (eg_nb == 1) ? eg_h : eg_bad ", " eg_h
@@ -2630,7 +2718,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
             if (wlive && acc !~ /`[^`]+`/) { nwb++; wbad = (nwb == 1) ? lab : wbad ", " lab }
             if (fmlive && index(tolower(acc), "red when:") == 0) { nfm++; fmbad = (nfm == 1) ? lab : fmbad ", " lab }
           }
-          inac = (L ~ /^## [0-9]+[.] Acceptance criteria[ 	]*$/); lab = ""; acc = ""; continue
+          inac = (L ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ 	]*$/); lab = ""; acc = ""; continue
         }
         if (!inac) continue
         # After the label, ANY non-alphanumeric byte or end of line. Spelling the separators as an
@@ -2695,15 +2783,15 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     if ((jcut != "" && fdate != "" && fdate >= jcut) || rilive) {
       sj_hasS = 0; sj_hasA = 0
       for (i = 1; i <= n; i++) {
-        if (body[i] ~ /^## [0-9]+[.] Scope \(IN\)[ 	]*$/) sj_hasS = 1
-        else if (body[i] ~ /^## [0-9]+[.] Acceptance criteria[ 	]*$/) sj_hasA = 1
+        if (body[i] ~ /^## ([0-9]+[.]|\[section[.]scope\]) Scope \(IN\)[ 	]*$/) sj_hasS = 1
+        else if (body[i] ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ 	]*$/) sj_hasA = 1
       }
       sj_ni = 0
       if (sj_hasS) {
         sj_in = 0; sj_open = 0
         for (i = 1; i <= n; i++) {
           L = body[i]
-          if (L ~ /^## /) { sj_in = (L ~ /^## [0-9]+[.] Scope \(IN\)[ 	]*$/); sj_open = 0; continue }
+          if (L ~ /^## /) { sj_in = (L ~ /^## ([0-9]+[.]|\[section[.]scope\]) Scope \(IN\)[ 	]*$/); sj_open = 0; continue }
           if (!sj_in) continue
           if (L ~ /^### /) { sj_open = 0; continue }
           if (L ~ /^(-|\*)[ 	]/) {
@@ -2814,7 +2902,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     in9 = 0; seen = 0; mx = 0
     for (i = 1; i <= n; i++) {
       L = body[i]
-      if (L ~ /^## [0-9]+\. Revision log/) in9 = 1
+      if (L ~ /^## ([0-9]+[.] Revision log|\[section[.]revision-log\] Revision log[ \t]*$)/) in9 = 1
       else if (in9 && L ~ /^## /) in9 = 0
       if (in9) while (match(L, /rev-[0-9]+/)) {
         v = substr(L, RSTART + 4, RLENGTH - 4) + 0
@@ -2858,7 +2946,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       rs_in9 = 0; rs_ne = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## [0-9]+[.] Revision log/) { rs_in9 = 1; continue }
+        if (L ~ /^## ([0-9]+[.] Revision log|\[section[.]revision-log\] Revision log[ \t]*$)/) { rs_in9 = 1; continue }
         if (rs_in9 && L ~ /^## /) rs_in9 = 0
         if (!rs_in9) continue
         # The optional list marker is what stops an INDENTED continuation opening a phantom entry --
@@ -2887,8 +2975,8 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       q = 0; inr = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (!inr) { if (L ~ /^## [0-9]+\. Open questions/) { inr = 1; rng[++q] = L } }
-        else { rng[++q] = L; if (L ~ /^## [0-9]+\. /) inr = 0 }
+        if (!inr) { if (L ~ /^## ([0-9]+[.] Open questions|\[section[.]open-questions\] Open questions[ \t]*$)/) { inr = 1; rng[++q] = L } }
+        else { rng[++q] = L; if (L ~ /^## ([0-9]+\.|\[section[.][a-z-]+\]) /) inr = 0 }
       }
       # TEMPLATE-SPEC promises TWO ways for a terminal spec to satisfy §8: it reads `none`, OR every
       # question is marked RESOLVED in place. Only the first was ever implemented, so the documented
@@ -3038,18 +3126,21 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- which catches a duplicate too; a required title never seen is MISSING; a section with no
     # ---- non-blank line before the next heading is EMPTY, the empty-body walk test below.
     # ---- What it does NOT check: what a section SAYS. A hollow one passes, as on Tier-2.
+    taglive = (tagcut != "" && fdate != "" && fdate >= tagcut)
+    # ---- At/after SPEC_TAGS_CUTOFF the tagged canon stands in for the numbered one: a heading is
+    # ---- canonical by its tag AND its title, and a numbered one is NOT CANONICAL (TOOL-dIndexedDesign-9 S3).
     if (t1cut != "" && fdate != "" && fdate >= t1cut && hdr ~ /Tier-1/) {
-      t1n = split(canon10, t1ln, "\n")
-      for (i = 1; i <= t1n; i++) { t1t = t1ln[i]; sub(/^## [0-9]+[.] /, "", t1t); t1title[i] = t1t; t1seen[i] = 0 }
+      t1n = split(taglive ? canon10t : canon10, t1ln, "\n")
+      for (i = 1; i <= t1n; i++) { t1t = t1ln[i]; sub(/^## ([0-9]+[.]|\[section[.][a-z-]+\]) /, "", t1t); t1title[i] = t1t; t1seen[i] = 0 }
       t1nc = ""; t1oo = ""; t1em = ""; t1mi = ""; t1last = 0; t1s = ""; t1cnt = 0
       for (i = 1; i <= n + 1; i++) {
         L = (i <= n) ? body[i] : "## "
         if (L !~ /^## /) { if (t1s != "" && L ~ /[^ \t]/) t1cnt++; continue }
         if (t1s != "" && t1cnt == 0) t1em = t1em (t1em == "" ? "" : ", ") t1s
         if (i > n) break
-        t1s = L; sub(/^## [0-9]+[.] /, "", t1s); sub(/[ \t]+$/, "", t1s); t1cnt = 0
-        t1k = 0
-        if (L ~ /^## [0-9]+[.] /) for (j = 1; j <= t1n; j++) if (t1title[j] == t1s) { t1k = j; break }
+        t1s = L; sub(/^## ([0-9]+[.]|\[section[.][a-z-]+\]) /, "", t1s); sub(/[ \t]+$/, "", t1s); t1cnt = 0
+        t1k = 0; t1w = L; sub(/[ \t]+$/, "", t1w)
+        if (taglive ? L ~ /^## \[/ : L ~ /^## [0-9]+[.] /) for (j = 1; j <= t1n; j++) if (t1title[j] == t1s && (!taglive || t1ln[j] == t1w)) { t1k = j; break }
         if (!t1k) { t1s = L; t1nc = t1nc (t1nc == "" ? "" : ", ") L; continue }
         if (t1k <= t1last) t1oo = t1oo (t1oo == "" ? "" : ", ") t1s
         else t1last = t1k
@@ -3064,7 +3155,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (t1em != "") t1msg = t1msg (t1msg == "" ? "" : "; ") "empty: " t1em
       if (t1nc != "") t1msg = t1msg (t1msg == "" ? "" : "; ") "not canonical: " t1nc
       if (t1msg != "")
-        print f " (Tier-1 micro-spec sections, required at/after SPEC_TIER1_CUTOFF " t1cut "; found by heading text, numbering free): " t1msg
+        print f " (Tier-1 micro-spec sections, required at/after SPEC_TIER1_CUTOFF " t1cut "; found by heading text, " (taglive ? "each named by tag at/after SPEC_TAGS_CUTOFF " tagcut : "numbering free") "): " t1msg
     }
 
     if (hdr ~ /Tier-1/) next
@@ -3078,7 +3169,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       sh_in = 0; sh_fi = 0; sh_plain = 0; sh_items = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## /) { sh_in = (L ~ /^## [0-9]+[.] Open questions/); continue }
+        if (L ~ /^## /) { sh_in = (L ~ /^## ([0-9]+[.] Open questions|\[section[.]open-questions\] Open questions[ \t]*$)/); continue }
         if (!sh_in || L ~ /^[[:space:]]*$/) continue
         if (check_fitem_open(L)) { sh_fi++; continue }
         if (L ~ /^[[:space:]]*[-*][[:space:]]/ || L ~ /^###[[:space:]]/) sh_items++
@@ -3106,7 +3197,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       else if (eg_n == 0 && !eg_none)
         print f " (§3 `### Edges` is empty; write `none` when there are no edges, so an absent declaration and a declared absence are different bytes)"
       if (eg_nb > 0)
-        print f " (§3 `### Edges` bullets whose head is neither **consumes-from** nor **hands-off**): " eg_bad
+        print f " (§3 `### Edges` bullets whose head is neither **consumes-from** nor **hands-off** nor **overlaps**): " eg_bad
     }
     # ---- TOOL-aJoinedCanon-9: every DECLARED §5 row appears in the body. The row set is a
     # ---- `|`-separated conf declaration rather than ten literals in the skeleton, so a project that
@@ -3119,7 +3210,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       rr_in5 = 0; rr_body = ""
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## /) { rr_in5 = (L ~ /^## [0-9]+[.] Production-readiness checklist[ 	]*$/); continue }
+        if (L ~ /^## /) { rr_in5 = (L ~ /^## ([0-9]+[.]|\[section[.]readiness\]) Production-readiness checklist[ 	]*$/); continue }
         if (rr_in5) rr_body = rr_body "\n" L
       }
       if (rr_in5 || rr_body != "") {
@@ -3137,10 +3228,11 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     ng = 0; got = ""
     for (i = 1; i <= n; i++) if (body[i] ~ /^## /) { got = (++ng == 1) ? body[i] : got "\n" body[i] }
     # pick the canon by FILENAME date (computed above), mirroring how the whole check is grandfathered
-    want = (fdate != "" && fdate >= cut10) ? canon10 : canon
-    wantn = (want == canon10) ? "ten" : "nine"
+    want10 = (fdate != "" && fdate >= cut10)
+    want = taglive ? (want10 ? canon10t : canont) : (want10 ? canon10 : canon)
+    wantn = want10 ? "ten" : "nine"
     if (got != want) {
-      print f " (## sections differ from the canonical " wantn " of " mroot "/TEMPLATE-SPEC.md):"
+      print f " (## sections differ from the canonical " wantn " of " mroot "/TEMPLATE-SPEC.md" (taglive ? ", each named by tag at/after SPEC_TAGS_CUTOFF " tagcut : "") "):"
       print "\001\t" f      # the excerpt is a real diff — rebuilt by the post-pass below
     }
     # ---- empty section bodies. The old test was `NF > 0` on a split record; the line is read into a
@@ -3169,8 +3261,8 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- Tier-2 specs in this corpus fail it, so it was armed AHEAD of every dated spec on every
     # ---- live branch rather than at the landing date.
     # ----
-    # ---- FOUR CONJUNCTS, each load-bearing. `want == canon10` is the canon this check ALREADY chose
-    # ---- by filename date, so the evidence arm can never grade a spec the section canon did not; it
+    # ---- FOUR CONJUNCTS, each load-bearing. `want10` is the canon this check ALREADY chose, tagged or
+    # ---- numbered, by filename date, so the evidence arm can never grade a spec the section canon did not; it
     # ---- does not stand in for the cutoff. `ecut != ""` is blank-means-off — an empty string
     # ---- compares earlier than every date, so `fdate >= ""` holds for every spec and omitting this
     # ---- test would arm the rule over the whole corpus. `fdate != ""` matches the sibling cutoffs.
@@ -3186,7 +3278,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- `terms` would admit all 15 and also a sentence like "build-complete terms 3-5", which is a
     # ---- false PASS on a spec that recorded nothing. A false red names its own remedy and the spec
     # ---- template states both accepted spellings; a false pass is silent. All 15 are grandfathered.
-    if (want == canon10 && ecut != "" && fdate != "" && fdate >= ecut) {
+    if (want10 && ecut != "" && fdate != "" && fdate >= ecut) {
       # ---- TWO BLOBS, and the second one is why. A terms list is 8-14 words of this corpus jargon
       # ---- and those words routinely include `reuse-first` or `reuse_lookup`, so scanning ONE blob
       # ---- let a terms line alone satisfy BOTH arms and the probe half could not fail. All three
@@ -3204,7 +3296,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       # ---- names the missing fact, and all 5 are grandfathered by the cutoff.
       s10 = ""; in10 = 0
       for (i = 1; i <= n; i++) {
-        if (body[i] ~ /^## /) { in10 = (body[i] ~ /^## 10\. Reuse audit/); continue }
+        if (body[i] ~ /^## /) { in10 = (body[i] ~ /^## ([0-9]+[.] Reuse audit|\[section[.]reuse-audit\] Reuse audit[ \t]*$)/); continue }
         if (in10) s10 = s10 " " tolower(body[i])
       }
       cutT = index(s10, "recall terms"); cutF = index(s10, "--terms")
@@ -3218,6 +3310,9 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
                      : (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0)) \
               || index(s10p, "no existing seam") > 0 || index(s10p, "no seam fits") > 0 \
               || index(s10p, "reuse-first") > 0)
+      # ---- Past SPEC10_PROBE_CUTOFF the outcome line answers the probe half, joined to its record by
+      # ---- `design_lib.py --reuse` below this pass, and the terms half stands (TOOL-dIndexedDesign-4 S5).
+      if (pcut != "" && fdate >= pcut) hasP = 1
       miss = ""
       if (!hasT) miss = "the recall terms used"
       if (!hasP) miss = (miss == "" ? "" : miss " AND ") \
@@ -3249,7 +3344,8 @@ case "$bad12_raw" in
           # diagnostic that cannot describe its own finding.
           _b=${_f##*/}
           _d=$(printf %s "$_b" | grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}" | head -1)
-          if [ -n "$_d" ] && ! [ "$_d" \< "$SPEC10_CUTOFF" ]; then _want=$SPEC_CANON10; else _want=$SPEC_CANON; fi
+          if [ -n "$_d" ] && ! [ "$_d" \< "$SPEC10_CUTOFF" ]; then _want=$SPEC_CANON10; _want_t=$SPEC_CANON10_T; else _want=$SPEC_CANON; _want_t=$SPEC_CANON_T; fi
+          if [ -n "$SPEC_TAGS_CUTOFF" ] && [ -n "$_d" ] && ! [ "$_d" \< "$SPEC_TAGS_CUTOFF" ]; then _want=$_want_t; fi
           diff <(printf '%s\n' "$_want") <(printf '%s\n' "$_g") | head -6 | sed 's/^/    /' ;;
         *) printf '%s\n' "$_ln" ;;
       esac
@@ -3350,6 +3446,44 @@ $_er"
 $_eo"
   [ -z "$_ee" ] || fail 12 "a §3 edge bullet carries no payload, so it names no sibling and declares nothing:
 $_ee"
+fi
+# TOOL-dIndexedDesign-6 S7 - the interface, scope and tier axes, one call that grades whole builds, so a staged or a
+# scoped run holds it. Its last line on a finding is its population, which is no offender.
+if [ -n "$SPEC_AGREEMENT_CUTOFF" ]; then
+  if [ "$STAGED" = 1 ] || [ "$SCOPED" = 1 ]; then
+    echo "memory-hygiene: the spec agreement axes, interface, scope and tier, are HELD on this run — they grade whole builds, and the push-boundary run grades them"
+  elif _ag_out=$("$_PY" -B "$HERE/design_lib.py" --agreement 2>&1); then
+    case "$_ag_out" in *"agreement graded 0 spec(s)"*) echo "memory-hygiene: the spec agreement axes graded NO spec — SPEC_AGREEMENT_CUTOFF is $SPEC_AGREEMENT_CUTOFF and no live tracked spec is dated on or after it. That is the intended state at adoption; their coverage is the self-test fixtures, not this corpus." ;; esac
+  else
+    fail 12 "specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF $SPEC_AGREEMENT_CUTOFF):
+${_ag_out%$'\n'design-lib: agreement graded *}"
+  fi
+fi
+# TOOL-dIndexedDesign-8 S10 - a build's feature designs joined to its specs, and each resolved fork to its fork record as
+# `design.forks` admits, held as the axes above are and for their reason.
+if [ -n "$SPEC_FORK_RECORD_CUTOFF" ]; then
+  if [ "$STAGED" = 1 ] || [ "$SCOPED" = 1 ]; then
+    echo "memory-hygiene: the decompose joins, feature designs and fork records, are HELD on this run — they grade whole builds, and the push-boundary run grades them"
+  elif _dc_out=$("$_PY" -B "$HERE/design_lib.py" --decompose 2>&1); then
+    case "$_dc_out" in *" resolved fork(s) of 0 spec(s) dated"*) echo "memory-hygiene: the fork-record join graded NO spec — SPEC_FORK_RECORD_CUTOFF is $SPEC_FORK_RECORD_CUTOFF and every tracked spec predates it. That is the intended state at adoption; its coverage is the self-test fixtures, not this corpus." ;; esac
+  else
+    fail 12 "a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF $SPEC_FORK_RECORD_CUTOFF):
+${_dc_out%$'\n'design-lib: decompose graded *}"
+  fi
+fi
+# TOOL-dIndexedDesign-4 S5 - the section 10 probe join, one call over the specs the evidence arm grades and the key
+# reaches, their paths on standard input because a selection grows past a command line. Its findings, or the refusal
+# that graded nothing, join this check's own; its last line is its population, which is no offender.
+if [ -n "$SPEC10_PROBE_CUTOFF" ]; then
+  _rj_sel=""; _rj_out="design-lib: reuse graded 0 spec(s)"
+  [ -z "$SPEC10_EVIDENCE_CUTOFF" ] || _rj_sel=$(awk -F'\t' -v p="$SPEC10_PROBE_CUTOFF" -v e="$SPEC10_EVIDENCE_CUTOFF" -v c="$SPEC10_CUTOFF" \
+    '$1 == "P" { b = $2; sub(/.*\//, "", b); d = substr(b, 1, 10); if (d >= p && d >= e && d >= c) print $2 }' <<<"$c12_sel")
+  if [ -n "$_rj_sel" ] && ! _rj_out=$("$_PY" -B "$HERE/design_lib.py" --reuse "$SPEC10_PROBE_CUTOFF" - 2>&1 <<<"$_rj_sel"); then
+    bad12="${bad12:+$bad12$'\n'}${_rj_out%$'\n'design-lib: reuse graded *}"
+  fi
+  if [ "$STAGED" = 0 ] && [ "$SCOPED" = 0 ] && [[ $_rj_out == *"reuse graded 0 spec(s)"* ]]; then
+    echo "memory-hygiene: the §10 probe join graded NO spec — SPEC10_PROBE_CUTOFF is $SPEC10_PROBE_CUTOFF, SPEC10_EVIDENCE_CUTOFF, whose arm it sits in, is '$SPEC10_EVIDENCE_CUTOFF', and no tracked Tier-2 spec is dated on or after both. That is the intended state at adoption; the join's coverage is its self-test fixtures, not this corpus."
+  fi
 fi
 [ -n "$bad12" ] && fail 12 "spec files dated >= $SPEC_FORMAT_CUTOFF not conforming to $M/TEMPLATE-SPEC.md:
 $bad12"
@@ -3878,7 +4012,7 @@ if [ -n "$alcut" ]; then
       base = f; sub(/^.*\//, "", base)
       if (base !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-/) next
       if (substr(base, 1, 10) < cut) next        # the retired `sort -C` on two ISO dates, inlined
-      hdr = ""; nl = 0; hasac = 0; uid = ""; inac = 0; nlab = 0
+      hdr = ""; nl = 0; hasac = 0; uid = ""; inac = 0; nlab = 0; fence = ""
       while ((getline line < f) > 0) {
         sub(/\r$/, "", line)
         nl++
@@ -3886,8 +4020,10 @@ if [ -n "$alcut" ]; then
         if (uid == "" && line ~ /^# [A-Z][A-Za-z0-9-]* /) {
           uid = line; sub(/^# /, "", uid); sub(/ .*$/, "", uid)
         }
-        if (line ~ /^## /) {
-          inac = (line ~ /^## [0-9]+[.] Acceptance criteria[ \t]*$/)
+        # a heading inside a fence is none (TOOL-dIndexedDesign-9 S4), as in the check-12 machine above
+        if (line ~ /^[ \t]*(```|~~~)/) { mk = (line ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
+        if (fence == "" && line ~ /^## /) {
+          inac = (line ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ \t]*$/)
           if (inac) hasac = 1
           continue
         }

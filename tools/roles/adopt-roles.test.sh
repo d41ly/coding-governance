@@ -266,7 +266,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
 # +7 for arm 78 (DEPL-dShippedRelease-23).
-FLOOR_ASSERTIONS=451
+# +9 of main's, arm 79 (TOOL-dIndexedDesign-14) among them, joined at dShippedRelease's merge of main.
+FLOOR_ASSERTIONS=460
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -1644,6 +1645,25 @@ ok2 = ok and commit("roles.effort.gov-builder = \"high\"") and efforts("build") 
 print("ac2 %d" % int(ok2 and commit() and efforts("build") == json.dumps({"builder": "xhigh"}, separators=(",", ":"))))
 got = json.loads(efforts("spec-review") or "{}") if commit("roles.effort.gov-skeptic = \"max\"") else {}
 print("ac3 %d" % int(got.get("skeptic") == "max"))
+# TOOL-dIndexedDesign-3 AC5 AC6: the design review key, its three stage keys typed here and never derived by the kit.
+# The failing cases, observed at the close: the resolver as it stood, and the key read by stage key alone.
+def levels(w, *keys):
+    rc, out, err = run("handoff.py", "stage-efforts", w) if commit(*keys) else (2, "", "no commit")
+    return json.loads(out) if rc == 0 else (rc, err)
+names, top = ("spec-review", "spec-write", "closing-review"), dict.fromkeys(("specFinder", "skeptic", "synthesis"), "max")
+plain = {w: levels(w) for w in names}
+if not all(isinstance(v, dict) for v in plain.values()):
+    plain = {w: {} for w in names}
+keyed = {w: levels(w, "review.design.effort = \"max\"") for w in names}
+both = levels("spec-review", "review.design.effort = \"max\"", "roles.effort.spec-review.skeptic = \"low\"")
+print("rv1 %d" % int(bool(plain["closing-review"]) and keyed["spec-review"] == top
+                     and keyed["spec-write"] == {**plain["spec-write"], **top}
+                     and keyed["closing-review"] == plain["closing-review"] and both == {**top, "skeptic": "low"}))
+turbo, low = (levels("spec-write", "review.design.effort = \"%s\"" % v) for v in ("turbo", "low"))
+print("rv2 %d" % int(bool(plain["spec-write"]) and "max" not in plain["spec-write"].values()
+                     and isinstance(turbo, tuple) and turbo[0] == 1 and "review.design.effort" in turbo[1]
+                     and "low medium high xhigh max" in turbo[1] and isinstance(low, tuple) and low[0] == 1
+                     and "low from review.design.effort is below the floor medium" in low[1]))
 a = model() if commit("roles.model.gov-builder.codex = \"gpt-x\"") else None
 b = model() if commit("roles.model.gov-builder.codex = \"gpt-x\"", "roles.model.gov-builder.claude-code = \"opus\"") else None
 rendered = run("render_agents.py", "--write")[0] == 0 and re.search(
@@ -1682,6 +1702,10 @@ check_arm "arm 29 a set roles.effort.<role> key beats the house file's level, an
    "$([ "$_rc29" = 0 ] && [[ $A29 == *'ac2 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a stage with only its role's key set reads that key before the house stage row" \
    "$([[ $A29 == *'ac3 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 29 review.design.effort sets the three design review stages in both workflows running it, never the closing review, and a stage key beats it" \
+   "$([[ $A29 == *'rv1 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 29 an unset review.design.effort leaves the levels, and an unknown one or one below the floor refuses naming the key" \
+   "$([[ $A29 == *'rv2 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a codex model key leaves the claude-code model the declared one, and a claude-code key sets it and the agent type's model line" \
    "$([[ $A29 == *'ac1 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a role's gates field beats its house [gates] row in the index and the ceiling, and absent the row reads" \
@@ -1690,7 +1714,7 @@ check_arm "arm 29 a role file whose slot is default is one R2 line naming the re
    "$([[ $A29 == *'ac5 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 an absent house file falls to the declared effort and is no R12 line" \
    "$([[ $A29 == *'ac6 1'* ]] && echo 1 || echo 0)"
-[ "$A29" = $'ac2 1\nac3 1\nac1 1\nac4 1\nac5 1\nac6 1' ] || printf '    %s\n' "${A29//$'\n'/$'\n'    }"
+[ "$A29" = $'ac2 1\nac3 1\nrv1 1\nrv2 1\nac1 1\nac4 1\nac5 1\nac6 1' ] || printf '    %s\n' "${A29//$'\n'/$'\n'    }"
 
 # ---- arm 30 (TOOL-dBoundRoles-22 AC2 AC4 AC5, and AC3's house-less half): the stage rows graded as R9,
 # ---- and a row's declared effort read after the keys and the house file. The fixture adds the workflow
@@ -3419,10 +3443,38 @@ plant({OV: '\n[[scenario]]\ntag = "scenario.adopter.triage-run"\nextends = "none
 rc, out = run(str(LK / "scenario.py"), "check")
 say("ac11-activatable", "activates kind" not in out and "unarmed" not in out and "scenario" in out, out)
 reset()
+# TOOL-dIndexedDesign-5 AC6: experiment-args over a repository's experiment entry, its variants file whole, with no
+# `## Losing`, uncommitted, and for a single entry. RED staged at the close by dropping VARIANTS_SECTIONS from `want`.
+SUBJ = STAGE.replace('"triage"', '"subject"').replace('"triager"', '"gov-reuse-scout"')
+PLAN = "%s/builds/bxFix/build/%%s" % mr
+WHOLE = "# Variants\n\n## plain\n\nLook.\n\n```\n## not a section\n```\n\n## Returns\n\nJSON.\n\n## Losing\n\nNone found.\n"
+trial = (flow_row("trial", ["gov-reuse-scout"], "workflow", "{prefix}/workflows/trial.js", "experiment") + SUBJ
+         + '\n[workflow.experiment]\ncases = "%s"\nvariants = ["plain"]\nfan = 4\nscorer = "scouted-seam"\nreruns = { "plain.medium" = 1 }\n'
+         % (PLAN % "t-cases.json"))
+def read_args(name="trial"):
+    return run(str(RK / "handoff.py"), "experiment-args", name)
+plant({OV: trial, PLAN % "t-cases.json": "[]\n", PLAN % "t-cases-variants.md": WHOLE}, "xp5")
+rc, out = read_args()
+got = json.loads(out.splitlines()[-1]) if rc == 0 else {}
+say("xp5-printed", rc == 0 and sorted(got) == ["blocks", "stages", "table"] and got["stages"] == {"subject": "gov-reuse-scout"}
+    and got["blocks"] == {"plain": "Look.\n\n```\n## not a section\n```", "Returns": "JSON.", "Losing": "None found."}
+    and got["table"]["scorer"] == "scouted-seam", out)
+variants = fx / (PLAN % "t-cases-variants.md")
+variants.write_text(WHOLE.replace("Look.", "Look twice."), encoding="utf-8", newline="\n")
+rc, out = read_args()
+git("rm", "-q", "--cached", PLAN % "t-cases-variants.md"); git("commit", "-q", "--no-verify", "-m", "untracked")
+rc2, out2 = read_args()
+say("xp5-uncommitted", rc == rc2 == 1 and "is modified since HEAD" in out and "is untracked at HEAD" in out2, out + out2)
+plant({PLAN % "t-cases-variants.md": WHOLE.split("## Losing")[0]}, "xp5-losing")
+rc, out = read_args()
+say("xp5-losing", rc == 1 and "holds no ## Losing section" in out and '"blocks"' not in out, out)
+rc, out = read_args("reuse")
+say("xp5-kind", rc == 1 and "the workflow reuse is of kind single" in out, out)
+reset()
 PY
 ); A46=${A46//$'\r'/}
 _l46=(); [ -z "$A46" ] || mapfile -t _l46 <<< "$A46"
-check_arm "arm 46 the composed fixture printed its twenty-two verdict lines" "$([ "${#_l46[@]}" = 22 ] && echo 1 || echo 0)"
+check_arm "arm 46 the composed fixture printed its twenty-six verdict lines" "$([ "${#_l46[@]}" = 26 ] && echo 1 || echo 0)"
 for _ln in "${_l46[@]}"; do
   _w=${_ln#* }
   check_arm "arm 46 ${_ln%% *} (TOOL-dBoundRoles-20)" "${_w%% *}"
@@ -6644,6 +6696,79 @@ for _c78 in "clean|AC1 the deployer grades clean, counted at the layer its file 
   _v=0; [[ $A78 == *$'\n'"${_c78%%|*} 1"$'\n'* ]] && _v=1; _a78+=$_v; check_arm "arm 78 ${_c78#*|}" "$_v"
 done
 [ "$_a78" = 1111111 ] || printf '    %s\n' "${A78//$'\n'/$'\n'    }"
+
+# ---- arm 79 (TOOL-dIndexedDesign-14 AC11): a spec writer's order handed no spec carries the bug classes the unit's newest
+# ---- scout record names. The fixture holds the memory-tree kit whole, its `BUG_CLASS_CAP` set to 5, three class records,
+# ---- and three scout records of the unit: an older `seams` one naming the third class, the newest naming two, and a later
+# ---- `research` one, which names none and is passed over. It prints `<case> <0|1>`:
+# ----   newest    `slot bug-classes · filled` with those two, never the third
+# ----   none      the newest record's section reading `none`: searched-empty, and so is a researcher's order throughout
+# ----   dark      the cap back at 0 with the two classes named: searched-empty
+# ----   unknown   a named class the catalogue lacks exits 1 naming the scout record and the class
+# ---- The failing case, owed at the close over the suite: `read_bug_class_slot` answering `searched-empty` whenever no spec
+# ---- is handed, under which newest and unknown print 0. WHAT IT DOES NOT CHECK: that the named classes fit the unit.
+build_fixture; _rc79=$?
+_k79=$FX/memory-tree; [[ $FXK == */* ]] && _k79=$FX/${FXK%/*}/memory-tree
+cp "$MT_SRC"/*.py "$_k79/" || _rc79=2
+A79=$("$PY" -B -c 'import os, pathlib, re, subprocess, sys
+fx, kit, mt = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr = sys.argv[4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+role = kit / "agents/gov-spec-writer.agent.md"
+put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec?", role.read_text(encoding="utf-8"), count=1))
+conf = fx / ".memory-tree.conf"
+put(conf, conf.read_text(encoding="utf-8") + "FAMILIES=\"tooling:TOOL\"\n")
+for name in ("class-one", "class-two", "class-three"):
+    put(fx / mr / "gotchas" / (name + ".md"), "---\nname: %s\ndescription: what %s is\n---\n\nFires on `AGENTS.md`.\n" % (name, name))
+def set_cap(cap):
+    lib = mt / "tree_lib.py"
+    put(lib, re.sub(r"(?m)^BUG_CLASS_CAP = \d+$", "BUG_CLASS_CAP = %d" % cap, lib.read_text(encoding="utf-8"), count=1))
+def write_scout(day, bound, *lines):
+    rel = "%s/builds/tFix/build/2026-12-%s-build-TOOL-tFix-1-reuse-scout.md" % (mr, day)
+    put(fx / rel, "**Serves:** %s TOOL-tFix-1\n**Index:** 0123abcd\n\n## Bug classes\n%s\n" % (bound, "\n".join(lines)))
+    subprocess.run(["git", "add", "-A"], cwd=str(fx), env=env, capture_output=True)
+    return rel
+def render(slot, *more):   # -> exit status, the slot block, stderr
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", slot, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", *more], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", "").partition("### bug-classes\n\n")[2].partition("\n### ")[0].strip(), p.stderr
+def ask():
+    return render("gov-researcher", "--input", "question=what is it")
+two = ["- `class-one` — the sketch repeats it", "- `class-two` — so does this need"]
+set_cap(5)
+write_scout("20", "seams", "- `class-three` — an older reading")
+newest = write_scout("21", "seams", *two)
+write_scout("22", "research", "none")
+got, other = render("gov-spec-writer"), [ask()]
+say("newest", got[0] == 0 and got[1].startswith("slot bug-classes · filled\n") and "- [ ] class-one (named)\n" in got[1]
+    and "- [ ] class-two (named)\n" in got[1] and "class-three" not in got[1], got)
+set_cap(0)
+dark = render("gov-spec-writer")
+say("dark", dark[:2] == (0, "slot bug-classes · searched-empty"), dark)
+set_cap(5)
+write_scout("21", "seams", "- `no-such-class` — a misspelling")
+bad = render("gov-spec-writer")
+say("unknown", bad[0] == 1 and newest in bad[2] and "no-such-class" in bad[2], bad)
+write_scout("21", "seams", "none")
+got, other = render("gov-spec-writer"), other + [ask()]
+say("none", [g[:2] for g in [got, *other]] == [(0, "slot bug-classes · searched-empty")] * 3, (got, other))
+' "$FX" "$FX/$FXK" "$_k79" "$MR" 2>&1); A79=${A79//$'\r'/}
+check_arm "arm 79 a spec writer's order with no spec carries the two classes the newest scout record names" \
+   "$([ "$_rc79" = 0 ] && [[ $A79 == *'newest 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 79 a section reading none, a cap of 0 and a researcher's order each leave the slot searched-empty" \
+   "$([[ $A79 == *'dark 1'*'none 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 79 a class the catalogue lacks refuses the render, naming the scout record" \
+   "$([[ $A79 == *'unknown 1'* ]] && echo 1 || echo 0)"
+[ "$A79" = $'newest 1\ndark 1\nunknown 1\nnone 1' ] || printf '    %s\n' "${A79//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

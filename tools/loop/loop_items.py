@@ -18,7 +18,8 @@ and run as a subprocess, so this kit imports no playbook module and takes no edg
 `check` composes the repository the kit sits in, then grades the definition holding the composed rows as
 its `[[item]]` table: `check_program`, `check_witness_classes` and `check_item_declarations` of
 `loop_lib.py`; the schema's `[[fixed-row]]` set joined with each step's exit and the floor item
-`item.test.verdict`, both ways; the `[[record-version]]` rows against the memory-tree kit's record table;
+`item.test.verdict`, both ways; the `[[record-version]]` rows against the memory-tree kit's record table, a kind
+it does not type against that kit's record-kind registry (TOOL-dIndexedDesign-8 S13);
 and each record input of a composed item joined to an item of its needs closure that returns that kind at
 that version. The stage kind is composed after the item kind answers, through the same verb, and
 `check_program` admits the items of each composed stage; a stage composition answering unarmed admits none
@@ -76,8 +77,8 @@ definition under a tree, and the first `[[item]]` table taken out of a clone's d
 
 WHAT THIS DOES NOT CHECK: that a `fields` hash re-pinned with no `version` bump was meant, since the rule
 reads no base; that a record input's text before its kind names a layer the record lives in; a role item's
-`returns`, which its role states and the record join does not read; and an untyped kind's version, which
-reads 1.
+`returns`, which its role states and the record join does not read; that the records of an untyped kind match
+the registry row its pin hashes; and an untyped kind no `[[record-version]]` row pins, which reads 1.
 """
 import hashlib
 import json
@@ -128,6 +129,8 @@ PLANTS = {
     "version-unbumped": "the acceptance kind's required fields changed in the record table at version 1",
     "version-bumped": "the same change, the version 2 and the hash re-pinned",
     "version-stale-input": "that bump, beside the produced item's input still at @1",
+    "untyped-version": "the row of the untyped registered kind feature-design at a stale hash",
+    "untyped-unregistered": "a row for record-kind.no-such-kind, in neither the record table nor the registry",
     "patch-witness": "an amends of item.test.select's witness",
     "patch-outcomes": "an amends adding an outcome to item.test.select",
     "patch-actor-repo": "an amends of item.test.select's actor to the repository role role:adopter.triager, "
@@ -176,6 +179,8 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("version-unbumped", 1, "loop: refused", "record-kind.acceptance"),
          ("version-bumped", 0, "loop: record-version record-kind.acceptance", "· 2 ·"),
          ("version-stale-input", 1, "loop: refused", "layer.memory:record-kind.acceptance@1"),
+         ("untyped-version", 1, "loop: refused", "record-kind.feature-design"),
+         ("untyped-unregistered", 1, "loop: refused", "record-kind.no-such-kind"),
          ("patch-witness", 1, "loop: refused", "principle=principle.p2"),
          ("patch-outcomes", 1, "loop: refused", "principle=principle.p24"),
          ("patch-actor-repo", 1, "loop: refused", "the composition holds no role for role:adopter.triager"),
@@ -343,11 +348,19 @@ def read_composed_items(root, rev=None, rows=None):
 
 def check_record_versions(data, rows):
     """`(lines, refusals, versions)`: one `loop: record-version` line per `[[record-version]]` row of `data`,
-    a refusal per row naming no typed kind, given twice, with no integer version from 1, or whose `fields`
-    differs from its kind's hash in the memory-tree kit's record table while its version stays, and one per
-    typed kind an item of `rows` returns or reads that no row pins; `versions` `{kind: version}`."""
-    read_memory_tree("build_records.py")
+    a refusal per row naming no kind of either table, given twice, with no integer version from 1, or whose
+    `fields` differs from its kind's hash while its version stays, and one per typed kind an item of `rows`
+    returns or reads that no row pins; `versions` `{kind: version}`. The hash is over the kind's row of the
+    memory-tree kit's record table, or, for a kind untyped there, over its registry row's schema fields and an
+    empty `closed` (TOOL-dIndexedDesign-8 S13)."""
+    home = read_memory_tree("build_records.py")
     from build_records import KINDS
+    from record_kinds import RecordKindsError, read_record_kinds
+    try:
+        untyped = {r.get("name"): {"required": (r.get("schema") or {}).get("fields", [])}
+                   for r in read_record_kinds(home, ".") or [] if r.get("name") and r["name"] not in KINDS}
+    except RecordKindsError as e:
+        return [], ["the record-kind registry does not read, so no record-version row is graded: %s" % e], {}
     table = data.get("record-version", [])
     if not isinstance(table, list) or not all(isinstance(r, dict) for r in table):
         return [], ["'record-version' is not an array of tables"], {}
@@ -355,9 +368,9 @@ def check_record_versions(data, rows):
     for n, row in enumerate(table, 1):
         kind, version, pinned = row.get("kind"), row.get("version"), row.get("fields")
         name = kind[len("record-kind."):] if isinstance(kind, str) and kind.startswith("record-kind.") else None
-        if name not in KINDS:
-            refusals.append("record-version row %d (%s) names no typed record kind, a key of the record table: %s"
-                            % (n, kind, " ".join(sorted(KINDS))))
+        if name not in KINDS and name not in untyped:
+            refusals.append("record-version row %d (%s) names no record kind, neither a key of the record table, %s, "
+                            "nor a row of the record-kind registry" % (n, kind, " ".join(sorted(KINDS))))
             continue
         if kind in versions:
             refusals.append("record-version row %d (%s) pins a kind an earlier row pins" % (n, kind))
@@ -365,12 +378,12 @@ def check_record_versions(data, rows):
         if not isinstance(version, int) or isinstance(version, bool) or version < 1:
             refusals.append("record-version %s version %r is no integer from 1" % (kind, version))
             continue
-        now = derive_record_hash(KINDS[name])
+        now = derive_record_hash(KINDS[name] if name in KINDS else untyped[name])
         versions[kind] = version
         lines.append("%s: record-version %s · %d · %s" % (SAY, kind, version, now))
         if pinned != now:
-            refusals.append("record-version %s fields %s is not %s, the hash of its row in the record table, while "
-                            "its version stays %d: its meaning changed with no bump · remedy: bump the version and "
+            refusals.append("record-version %s fields %s is not %s, the hash of its row in the record table or the registry, "
+                            "while its version stays %d: its meaning changed with no bump · remedy: bump the version and "
                             "re-pin fields" % (kind, pinned, now, version))
     for row in rows:
         refs = [("returns", row.get("returns"))] + [("input", t.partition(":")[2]) for t in row.get("inputs") or []
@@ -1044,6 +1057,17 @@ def write_fixture_plant(top, case, pins, bad):
                                                '[review]\nbreakpoints = ["item.test.flakes"]\n'})
     elif case in ("version-unbumped", "version-bumped", "version-stale-input"):
         write_record_bump(None if case == "version-unbumped" else "re-pin")
+    elif case in ("untyped-version", "untyped-unregistered"):
+        body = (top / defn).read_text(encoding="utf-8")
+        row = 'kind = "record-kind.%s"\nversion = 1\nfields = "%s"\n'
+        if case == "untyped-version":
+            body, held = re.subn(r'kind = "record-kind\.feature-design"\nversion = 1\nfields = "[0-9a-f]{8}"\n',
+                                 row % ("feature-design", "0" * 8), body)
+            if held != 1:
+                raise ValueError("the definition holds %d version-1 rows for record-kind.feature-design, not one" % held)
+        else:
+            body = body.rstrip("\n") + "\n\n[[record-version]]\n" + row % ("no-such-kind", "0" * 8)
+        (top / defn).write_text(body, encoding="utf-8", newline="")
     elif case == "exit-unfixed":
         body = (top / schema).read_text(encoding="utf-8")
         block = '[[fixed-row]]\ntag = "item.build.exit"\nfixed-by = ["principle=principle.p20"]\n'

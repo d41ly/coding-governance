@@ -535,8 +535,8 @@ SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit
 # census.py are among the files that carry it inline.
 # run_bounded_py (TOOL-dFurnishedOrders-39 S1) is the file-backed runner a descendant holding stdout cannot
 # outlast, which kills its child on any exception out of its wait (TOOL-dFurnishedOrders-46 S17): the run-gates
-# kit's regen.py, the roles kit's roles_lib.py and the process-monitor kit's census.py each carry it inline,
-# beside the run_tree_kill_py block whose function it calls.
+# kit's regen.py, the roles kit's roles_lib.py, the process-monitor kit's census.py and the memory-tree kit's
+# design_lib.py each carry it inline, beside the run_tree_kill_py block whose function it calls.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:
 # the owner's terminal proof, standard error a terminal, and the write-then-record that puts a target's
 # prior bytes back when its record is refused; the playbook kit's instruction command and the loop kit's

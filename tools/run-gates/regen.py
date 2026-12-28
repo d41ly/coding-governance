@@ -5,6 +5,7 @@
     python <prefix>/run-gates/regen.py --check   # run every check; writes nothing
     python <prefix>/run-gates/regen.py --write   # run every write, stage by stage
     python <prefix>/run-gates/regen.py --fresh <rev> < <paths>   # which of the paths, one per line, are fresh at <rev>
+    python <prefix>/run-gates/regen.py --expected <base> <tree> <folder> < <paths>   # which hold the render over <base>
     bash <prefix>/run-gates/run-gates.sh --regen | --regen-check | --regen-list   # the same three
 
 TOOL-aPrimedIndex-2. A merge bar graded these outputs at the END of a run, so a session learned an
@@ -39,6 +40,18 @@ in the commit itself. Exit 0 the question was answered, whatever the answer; 2 r
 fails, no such commit and no usable bash included. WHAT IT DOES NOT CHECK: that the declared check compares
 the whole file, or that the commit's own generator is honest, since the checkout runs the commit's programs.
 
+THE EXPECTED QUESTION (TOOL-aProppedDoor-1). `--expected <base> <tree> <folder>` says of each path on
+standard input whether <tree> holds the bytes <base>'s own renderers give once one build's <folder> is laid
+over <base>. The checkout is `--fresh`'s kind of scratch repository, its `main` at <base>; the folder is
+committed there on a second branch, and the declared writes that cover an asked path run in stage order. The
+descriptors, the programs and the hook fragments are <base>'s, never <tree>'s, which could declare its own
+hand edit as generated. An asked path under `<memory root>/builds/` that no row covers selects the write of
+`<memory root>/LIVE.md`, whose generator also writes the build READMEs. The two hook files are rendered last,
+by `settings-merge.py` over the fragments <tree>'s pack table names and <base> tracks. Blobs and modes are
+compared, after git staged the render, so no line ending makes a difference. One line per asked path,
+`expected` or `differs`, then a summary, exit 0; 2 refused. WHAT IT DOES NOT CHECK: that <base>'s renderers
+are honest. A generated file the opening should have moved and did not is `differs` only when it is asked.
+
 EXIT 0 every item fresh, or written · 1 an item stale, failed or timed out · 2 REFUSED: a descriptor
 that does not parse, a malformed row, an unresolved token, or no repository above this kit.
 
@@ -51,7 +64,10 @@ bound, because a child's output goes to a file and never through a pipe the orph
 A write that exits non-zero is followed by its own check, and a fresh check makes it `declined`: a
 kit's adopter may decline to render in a state it declares legal (TOOL-aPrimedIndex-7).
 """
+import contextlib
 import importlib.util
+import io
+import json
 import ntpath
 import os
 import posixpath
@@ -66,7 +82,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOKENS = ("kit", "prefix", "memory_root", "map_root")
-#: What a check run by `--fresh` must not inherit: each would point it at another remote, settings file or manifest.
+#: The two files `settings-merge.py` renders, which no descriptor row declares; the pack table is the first.
+HOOK_FILES = (".claude/hook-packs.json", ".claude/settings.json")
+#: What a command run in a scratch checkout must not inherit: another remote, settings file or manifest.
 FRESH_ENV_DROPS = ("GOV_REMOTE", "GOV_SETTINGS_JSON", "GATE_LEGS")
 TAIL_LINES = 8
 DEFAULT_JOBS = 4
@@ -535,19 +553,53 @@ def build_scratch_tree(top, store, parent, sha, tool_rel):
     run_git(top, "checkout-index", "-f", "-q", "-z", "--stdin", stdin=wanted)
 
 
+def read_asked_paths():
+    """The paths on standard input, one per line, in order and each once."""
+    return list(dict.fromkeys(p for ln in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n")
+                              if (p := ln.rstrip("\r"))))
+
+
+def resolve_object(root, flag, rev, kind):
+    """The sha of the `kind` (commit or tree) that `rev` names in the clone at `root`, or a Refusal."""
+    try:
+        return run_git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{rev}^{{{kind}}}").strip()
+    except Refusal:
+        raise Refusal(f"{flag} {rev} names no {kind} in this clone") from None
+
+
+def resolve_store(root):
+    """The object store of the clone at `root`, for a scratch repository to borrow."""
+    return run_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects").strip()
+
+
+def init_scratch_env():
+    """The `build_scratch_dir` of `held_halves.py`, once this process owns its scratch folder and no longer
+    holds a variable that would point git, or a command run in a scratch checkout, at the caller's repository."""
+    sys.dont_write_bytecode = True  # before the import: no cache folder in the caller's repository
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        from held_halves import build_scratch_dir, init_owned_tempdir
+    except Exception as e:  # noqa: BLE001 - whatever stops the sibling loading is one refusal
+        raise Refusal(f"held_halves.py beside this kit does not load, so there is no owned scratch folder: {e}") from None
+    # OWNED FIRST, THEN CLEAN: the owner line names the caller's repository, which git's variables may name.
+    init_owned_tempdir()
+    for name in (*GIT_ENV_LEAKS, *FRESH_ENV_DROPS):
+        os.environ.pop(name, None)
+    os.environ["GOV_DEFAULT_BRANCH"] = "main"
+    return build_scratch_dir
+
+
 def run_fresh(rev, tool_rel):
     """`--fresh <rev>`: one line per asked path the first parent of `rev` declares as generated, fresh or
     counted, then the summary. 0 when the question was answered; a Refusal is `main`'s exit 2."""
     global BASH
-    asked = list(dict.fromkeys(p for ln in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n")
-                               if (p := ln.rstrip("\r"))))
+    asked = read_asked_paths()
     root = read_toplevel()
-    try:
-        sha = run_git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", rev + "^{commit}").strip()
-    except Refusal:
-        raise Refusal(f"--fresh {rev} names no commit in this clone") from None
+    sha = resolve_object(root, "--fresh", rev, "commit")
     parents = run_git(root, "rev-list", "--parents", "-n", "1", sha).split()[1:]
-    store = run_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects").strip()
+    store = resolve_store(root)
     jobs = read_knob("GATE_REGEN_JOBS", DEFAULT_JOBS)
     bound = read_knob("GATE_REGEN_BOUND", DEFAULT_BOUND)
 
@@ -565,20 +617,7 @@ def run_fresh(rev, tool_rel):
     if not parents or not asked:
         return print_answer()       # a commit with no parent declares nothing
 
-    sys.dont_write_bytecode = True  # before the import: no cache folder in the caller's repository
-    here = os.path.dirname(os.path.abspath(__file__))
-    if here not in sys.path:
-        sys.path.insert(0, here)
-    try:
-        from held_halves import build_scratch_dir, init_owned_tempdir
-    except Exception as e:  # noqa: BLE001 - whatever stops the sibling loading is one refusal
-        raise Refusal(f"held_halves.py beside this kit does not load, so there is no owned scratch folder: {e}") from None
-    # OWNED FIRST, THEN CLEAN: the owner line names the caller's repository, which git's variables may name.
-    init_owned_tempdir()
-    for name in (*GIT_ENV_LEAKS, *FRESH_ENV_DROPS):
-        os.environ.pop(name, None)
-    os.environ["GOV_DEFAULT_BRANCH"] = "main"
-
+    build_scratch_dir = init_scratch_env()
     with build_scratch_dir("regen-fresh-") as made:
         top = Path(made).resolve()  # the long spelling: a check compares git's with its own
         build_scratch_tree(top, store, parents[0], sha, tool_rel)
@@ -636,6 +675,104 @@ def run_fresh(rev, tool_rel):
     return print_answer()
 
 
+def scan_hook_fragments(top, base, tree, folder):
+    """The `fragment` of every row of `tree`'s pack table that names a file `base` tracks outside `folder`, in
+    the table's order. A table that is absent or does not read names none, and the base's own bytes stand."""
+    try:
+        events = json.loads(run_git(top, "cat-file", "blob", f"{tree}:{HOOK_FILES[0]}"))["events"]
+        named = [row.get("fragment") for rows in events.values() for row in rows]
+    except (Refusal, ValueError, KeyError, TypeError, AttributeError):
+        return []
+    held = set(run_git(top, "ls-tree", "-r", "-z", "--name-only", base).split("\0"))
+    return [f for f in dict.fromkeys(f for f in named if isinstance(f, str))
+            if f in held and not f.startswith(folder + "/")]
+
+
+def run_expected(base, tree, folder, tool_rel):
+    """`--expected <base> <tree> <folder>`: one line per asked path, `expected` where `tree` holds the bytes
+    `base`'s renderers give over `base` with `folder` laid in, else `differs`, then the summary; 0. A Refusal
+    is `main`'s exit 2, a write that fails while its own check does not read fresh included."""
+    global BASH
+    asked = read_asked_paths()
+    root = read_toplevel()
+    base_sha = resolve_object(root, "--expected", base, "commit")
+    tree_sha = resolve_object(root, "--expected", tree, "tree")
+    folder = folder.rstrip("/")
+    if ntpath.isabs(folder) or posixpath.isabs(folder) or ":" in folder or ".." in folder.replace("\\", "/").split("/"):
+        raise Refusal(f"--expected: the folder must be repo-relative with no '..' segment, got {folder!r}")
+    placed = run_git(root, "ls-tree", "--full-tree", "-d", "-z", tree_sha, "--", folder).split("\0")[0].split("\t")
+    if placed[-1] != folder or not folder:
+        raise Refusal(f"--expected: {tree} holds no folder {folder!r}")
+    store = resolve_store(root)
+    jobs = read_knob("GATE_REGEN_JOBS", DEFAULT_JOBS)
+    bound = read_knob("GATE_REGEN_BOUND", DEFAULT_BOUND)
+    written, moved = 0, {}
+    if asked:
+        build_scratch_dir = init_scratch_env()
+        with build_scratch_dir("regen-expected-") as made:
+            top = Path(made).resolve()
+            build_scratch_tree(top, store, base_sha, base_sha, tool_rel)
+            builds = read_token_values(top, tool_rel)["memory_root"].strip("/") + "/builds"
+            # ONE BUILD'S FOLDER AND NO WIDER: whatever this names is taken from `tree` as it stands, so a
+            # folder above the builds would carry the very files the question is about.
+            if posixpath.dirname(folder) != builds:
+                raise Refusal(f"--expected: the folder must be one build's, directly under {builds}/, got {folder!r}")
+            run_git(top, "-c", "core.hooksPath=/dev/null", "checkout", "-f", "-q", "main")
+            run_git(top, "--literal-pathspecs", "rm", "-r", "-q", "-f", "--ignore-unmatch", "--", folder)
+            run_git(top, "read-tree", f"--prefix={folder}/", "-u", placed[0].split()[2])
+            opening = run_git(top, "-c", "user.name=regen", "-c", "user.email=regen@localhost", "commit-tree",
+                              run_git(top, "write-tree").strip(), "-p", base_sha, "-m", f"{folder} as the tree holds it")
+            run_git(top, "update-ref", "refs/heads/opening", opening.strip())
+            run_git(top, "symbolic-ref", "HEAD", "refs/heads/opening")
+
+            descriptors = read_descriptors(top, tool_rel)
+            live = posixpath.dirname(builds) + "/LIVE.md"
+            items, wanted = build_items(top, tool_rel, descriptors), []
+            covers = {id(i): [posixpath.normpath(o) for o in i["outputs"]] for i in items}
+            for p in (p for p in asked if p not in HOOK_FILES):
+                hit = [i for i in items if any(p == o or p.startswith(o + "/") for o in covers[id(i)])]
+                if not hit and p.startswith(builds + "/"):
+                    hit = [i for i in items if live in covers[id(i)]]
+                wanted += [i for i in hit if i not in wanted]
+            wanted = [i for i in items if i in wanted]      # run order is `items`' order
+            if any(a == "bash" for i in wanted for a in (i["write"][0], i["check"][0])):
+                BASH = resolve_bash(top / f"{descriptors[0][0]}/kit.toml")
+                if not BASH:
+                    raise Refusal("a declared write runs bash and no bash resolved that can see the checkout; "
+                                  "set GOV_BASH to Git's bash")
+            if wanted:
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    failed = run_writes(wanted, top, jobs, bound)
+                if failed:
+                    print(said.getvalue(), end="")
+                    raise Refusal("--expected: a write failed, so there is no render to compare with; its lines are above")
+                written += len(wanted)
+            frags = scan_hook_fragments(top, base_sha, tree_sha, folder) if set(asked) & set(HOOK_FILES) else []
+            if frags:
+                argv = ["python", f"{tool_rel + '/' if tool_rel else ''}settings-merge.py", HOOK_FILES[1]]
+                check_operand(argv, top, "--expected: the render of the hook files")
+                status, out, secs = run_command(argv + [a for f in frags for a in ("--fragment", f)], top, bound)
+                if status != 0:
+                    print_tail(out)
+                    raise Refusal(f"--expected: {render_argv(argv)} gave no hook files (exit {status}, {secs}s)")
+                written += 1
+            # GIT STAGES THE RENDER, so its own end-of-line rules apply before two blobs are compared.
+            run_git(top, "-c", "core.safecrlf=false", "add", "-A")
+            raw = run_git(top, "diff-tree", "-r", "-z", "--no-renames", run_git(top, "write-tree").strip(), tree_sha).split("\0")
+            moved = {p: head.lstrip(":").split() for head, p in zip(raw[::2], raw[1::2])}
+    for p in asked:
+        if p not in moved:
+            print(f"regen: expected · {p}")
+            continue
+        was, now, gives, holds = moved[p][:4]
+        cells = [("no file" if not int(mode, 8) else sha[:8] + (f" at mode {mode}" if gives == holds else ""))
+                 for mode, sha in ((was, gives), (now, holds))]
+        print(f"regen: differs · {p} · the render gives {cells[0]} and the tree holds {cells[1]}")
+    print(f"regen: --expected {base_sha[:8]} + {folder} · {len(asked)} asked · "
+          f"{sum(1 for p in asked if p not in moved)} expected · {written} item(s) written")
+    return 0
+
+
 def read_knob(name, default):
     """A positive integer from the environment, or a Refusal naming the knob."""
     raw = os.environ.get(name, "")
@@ -656,18 +793,20 @@ def main(argv):
         pass
     modes = ("--list", "--check", "--write")
     fresh = len(argv) == 3 and argv[1] == "--fresh"
-    if not fresh and (len(argv) != 2 or argv[1] not in modes):
-        print(f"usage: {Path(argv[0]).name} {' | '.join(modes)} | --fresh <rev> < <paths>", file=sys.stderr)
+    expected = len(argv) == 5 and argv[1] == "--expected"
+    if not fresh and not expected and (len(argv) != 2 or argv[1] not in modes):
+        print(f"usage: {Path(argv[0]).name} {' | '.join(modes)} | --fresh <rev> < <paths> | "
+              f"--expected <base> <tree> <folder> < <paths>", file=sys.stderr)
         return 2
     try:
         kit_dir = Path(os.path.abspath(os.path.dirname(__file__)))
         tool_rel = Path(os.path.relpath(kit_dir.parent, derive_repo_root(kit_dir))).as_posix()  # gov:one-root — a walk up from the kit directory
         tool_rel = "" if tool_rel == "." else tool_rel
-        if fresh:
+        if fresh or expected:
             try:
-                return run_fresh(argv[2], tool_rel)
+                return run_fresh(argv[2], tool_rel) if fresh else run_expected(*argv[2:], tool_rel)
             except OSError as e:
-                raise Refusal(f"--fresh {argv[2]} could not run: {e}") from None
+                raise Refusal(f"{argv[1]} {argv[2]} could not run: {e}") from None
         root = read_toplevel()
         descriptors = read_descriptors(root, tool_rel)
         skipped = []

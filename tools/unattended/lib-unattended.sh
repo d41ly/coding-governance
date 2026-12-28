@@ -708,6 +708,22 @@ resolve_index_generator() {
   esac
 }
 
+# THE POLICY KIT'S DIRECTORY where THIS install put it, a path the caller can open from its own directory, since
+# `resolve_kit_dir` answers relative to the checkout this kit sits in (TOOL-dIndexedDesign-38 S12). -> the path, or
+# status 1 with nothing printed, which each caller turns into its own named miss, never a guess.
+resolve_policy_kit() {
+  local d="" py="" here top
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  case "${BASH_SOURCE[0]}" in */*) here=${BASH_SOURCE[0]%/*} ;; *) here=. ;; esac
+  [ -n "$py" ] && d=$(resolve_kit_dir "$py" policy policy.py "$here" 2>/dev/null) && [ -n "$d" ] || return 1
+  d=${d%$'\r'}
+  if [ ! -f "$d/policy.py" ]; then
+    top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null) && d=$top/$d
+    [ -f "$d/policy.py" ] || return 1
+  fi
+  printf '%s\n' "$d"
+}
+
 # THE SLUG GRAMMAR (TOOL-dTotalRecall-5 S7). Every slug and id reader of this kit splices the memory-tree
 # kit's slug class, which that kit's hygiene script prints as `--print-slug-re`, `^(<class>)$`: asked
 # once per shell and kept, SLUG_RE_ERE for a slug reader and SLUG_CLASS for an id reader, which wraps it
@@ -947,13 +963,15 @@ read_consumes_from() { # spec file -> the unit ids its §3 Edges block consumes 
       if (held && mode == "scan" && rest ~ /`/) printf "%s\t\n", heldfile
       held = 0
     }
-    FNR == 1 { print_held(); in3 = 0; ined = 0 }
+    FNR == 1 { print_held(); in3 = 0; ined = 0; fence = "" }
     { sub(/\r$/, "") }
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
     held {
       if ($0 ~ /^[ \t]*$/ || $0 ~ /^(-|\*)[ \t]/ || $0 ~ /^#+([ \t]|$)/) print_held()
       else { rest = rest " " $0; next }
     }
-    /^## / { in3 = ($0 ~ /^## [0-9]+[.] Non-goals/); ined = 0; next }
+    # The section by its title at any ordinal, or by its tag and whole title (TOOL-dIndexedDesign-9 S5).
+    /^## / && fence == "" { in3 = ($0 ~ /^## ([0-9]+[.] Non-goals|\[section[.]non-goals\] Non-goals \(OUT\)[ \t]*$)/); ined = 0; next }
     !in3 { next }
     /^### / { ined = ($0 ~ /^### Edges[ \t]*$/); next }
     !ined { next }
@@ -3317,6 +3335,35 @@ read_id_list_refusals() { # IDLIST value -> every refused token and why, on ONE 
 # home and a second spelling of "which folder" would send the two readers at different files.
 ask_home_of() { # ask id -> the slug segment, printed and left in `_ask_home` (TOOL-aSparedSpawn-8)
   local _t="${1#*-}"; _ask_home=${_t%-*}; printf '%s' "$_ask_home"  # census: kept slug-grammar the first and the last segment stripped
+}
+# One spelling of a set's identity, whoever brings its hashes: the piece records below, or an attended caller's `--set`,
+# so an order or a space the caller chose is never read as another set.
+render_set_identity() { # hashes, split at commas and line ends -> each trimmed, sorted in the C locale and comma-joined, or nothing where none is left
+  local _v _all=${1//,/$'\n'}
+  local -a _in=()
+  mapfile -t _in <<< "$_all"
+  _all=""
+  for _v in "${_in[@]}"; do
+    _v=${_v#"${_v%%[![:space:]]*}"}; _v=${_v%"${_v##*[![:space:]]}"}
+    [ -z "$_v" ] || _all+=$_v$'\n'
+  done
+  [ -n "$_all" ] || return 0
+  _all=$(LC_ALL=C sort <<< "${_all%$'\n'}")
+  printf '%s\n' "${_all//$'\n'/,}"
+}
+# A playbook run's set identity (TOOL-dIndexedDesign-11), which the set writer, the close and the set check each ask.
+derive_set_identity() { # records root · run -> the run's piece hashes, sorted in the C locale and comma-joined, or nothing where it has no piece record
+  local _r _t _v _all=""
+  while IFS= read -r -d '' _r; do
+    [ -f "$_r" ] || continue
+    _t=$'\n'$(<"$_r"); _t=${_t//$'\r'/}
+    [[ $_t == *$'\nrun: '* ]] || continue
+    _v=${_t#*$'\nrun: '}
+    [ "${_v%%$'\n'*}" = "$2" ] && [[ $_t == *$'\nhash: '* ]] || continue
+    _v=${_t#*$'\nhash: '}
+    _all+=${_v%%$'\n'*}$'\n'
+  done < <(GIT -c core.quotePath=false ls-files -z -- ":(glob)$1/*.md")
+  [ -z "$_all" ] || render_set_identity "$_all"
 }
 # The history store's bash face and its one `cat-file --batch` coprocess (TOOL-dQuietDisk-1 S8, S10),
 # inline because `<prefix>/lib/` travels to nobody: the store's items and tip through this kit's own

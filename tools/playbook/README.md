@@ -404,8 +404,9 @@ read joins the reading worktree's own key, and a conf edit, committed or not, is
 ledger then names. It skips a
 worktree that predates the registry, one holding no `namespaces.toml` at the kit path on disk or in its HEAD
 tree, printing `tag-index — skipped: worktree <top> predates <kit>/namespaces.toml` for each; it refuses,
-exit 2, when any other cannot be read, a registry HEAD holds and the disk lacks or a `.memory-tree.conf`
-that should be there among them, when no worktree yields a version (TOOL-aPrunedIndex-4), and when its own kit
+exit 2, when any other cannot be read: the disk lacks a registry its HEAD holds or a `.memory-tree.conf` that
+should be there, its own memory-tree kit cannot be found, or its kit lacks a module its registry names
+(TOOL-aGoodNeighbour-1). It refuses too when no worktree yields a version (TOOL-aPrunedIndex-4) and when its own kit
 sits outside the repository; it prints `tag-index — collected: <n> rows of <m> versions`. A
 build that adds a version collects the same dead versions once it has committed, with no lock held while it reads the
 worktrees, and prints that line on stderr; where `--gc` would refuse, it prints `tag-index — collected nothing:
@@ -507,7 +508,7 @@ register the native-id classes, `family-id` (pattern `id_grammar:grammar_for`, r
 `read_native_classes`; `gov_tag.py check` prints each with its owner and population
 (`check_native_classes`). A pinned tag is legal only where a row's `pin` is `tag` and resolves when some
 committed revision of its unit's text hashes to it (`read_text_history` over `tree_lib.read_blobs_at`);
-a pinned clause id only where `pin` is `clause` (`carries-clause`, `caused-by`), resolving against every committed revision of the
+a pinned clause id only where `pin` is `clause` (`carries-clause`, `caused-by`, `implements`), resolving against every committed revision of the
 design view, the baseline's included. One adapter per site reads edges: `check_header_edges`
 (memory-tree's one header reader, `tree_lib.read_header_edges`: `**Serves:**` through
 `tree_lib.read_bindings`, an untyped record's column-0 `**Caused-by:**` and `**Made-by:**`, a typed

@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.215 -->
+<!-- gov:kit memory-tree@2.217 -->
 [{{MEMORY_ROOT}}/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -12,8 +12,8 @@ It rose from ≤20 KB / ≤250 lines when M12 landed, to ≤24 KB / ≤310 on 20
 ≤350 on 2026-08-25, and the BYTE half to ≤27648 on 2026-09-05, then both to ≤30720 / ≤400 on 2026-09-22, and the BYTE half to ≤31744 on 2026-11-17 — all owner calls, because the figure is
 a stated constraint of a document rather than a measurement of one. The 2026-08-21 raise: two builds
 added rules concurrently and both parents fitted the old cap alone, so nothing was droppable and the
-constraint moved instead of the content. The 2026-08-25 raise cleared a two-line breach; a trim was
-offered and declined. **The 2026-09-05 raise is the first one a checker can read**, and it is written
+constraint moved instead of the content.
+**The 2026-09-05 raise is the first one a checker can read**, and it is written
 in BYTES for that reason: ≤24 KB was ambiguous between 24576 and 24000, and this file measured 24553,
 which is under one reading and over the other. 27648 is 27 KiB, matching the KiB-round convention of
 the rows already declared beside it, and it funds the M6 route sentence and the directive anchors.
@@ -57,8 +57,8 @@ write its own mandate is about AUTHORIZATION — the mandate authorizes, the spe
 one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
-recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
-flip.
+recorded amendment, a revised plan a re-design inventory; a `design.reentry` diff sets its level. An id in the units
+region at the pinned BASE may never LEAVE it, so retiring is a status flip.
 
 **Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
 to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
@@ -69,7 +69,7 @@ contradict it.
 
 **Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
-spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
+spelled twice is spelled identically, a feature's from its feature design) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
@@ -132,7 +132,7 @@ is reviewed by it.
 and an unattended run has no next prompt to reset it: three direct audits exhaust it mid-set. Agents
 inside a `Workflow` sidechain are not counted. Shape and caps: {{REVIEW_PROTOCOL}}.
 
-**Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` in
+**Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` and `COVERAGE_BRIEF` in
 `{{TOOL_ROOT}}workflows/tier2-review.js`.
 Lenses probe read-only: no write under the repo, temp files in the run's scratch, commands bounded, no bar or suite.
 
@@ -231,8 +231,8 @@ declared, and hands out the ordered roster only on a terminal verdict or NOT-OWE
 `{{TOOL_ROOT}}workflows/unattended-unit.js` builds ONE unit from its brief and its spec. **What that
 buys is ORDER and not ENFORCEMENT.** Control flow is what makes the audit precede the first line of
 code; nothing in either script refuses a pass. What refuses is `--dispatch` at the moment of the act,
-on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
-refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
+on a MISSING, THIN, FORKED, DEFERRED, UNCARRIED or unaudited unit, as the verbs guide lists, and the
+pass-order history leg afterwards, which refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 
 ## M7 — Regrounding
 

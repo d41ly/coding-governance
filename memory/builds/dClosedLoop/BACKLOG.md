@@ -33,6 +33,7 @@
 - TOOL-dClosedLoop-2 · filed 2026-12-26 · NO CADENCE ITEM RUNS UNDER kits.host = os-scheduler. `tools/runtime/resume-tick.sh#run_cadence` starts `cadence.py tick` with no session id, and the driver's `--lease acquire` refuses a holder act without one. Found by reading by DEPL-dShippedRelease-3's re-ground (its F9), never seen on a live tick · accept a planted os-scheduler cadence row whose period lease the node tick takes with no session
 - TOOL-dClosedLoop-3 · filed 2026-12-26 · THE REUSE BENCH REFUSES BOTH TRACKED CASE FILES. `tools/codebase-map/house_index.py --bench` refuses a case carrying `core_point_sha` with no `core_repo`, and neither aScoutedSeam case file names one, so the run TOOL-dLinkedLibrary-2 AC10 owes cannot be made as written · accept `house_index.py --bench` loads both tracked case files
 - TOOL-dClosedLoop-4 · filed 2026-12-26 · NO LEG RUNS THE HOOK DISPATCHER'S SUITE. `tools/runtime/dispatch.js` runs every hook of a project, and `tools/runtime/dispatch.test.sh` is named by no row of `tools/gate-legs.json` · accept a leg of `tools/gate-legs.json` runs `tools/runtime/dispatch.test.sh`, or its header states why none does
+- TOOL-dClosedLoop-5 · filed 2026-12-27 · THE DEPARTURES REPORT STILL RUNS `carries.py`, WHICH dIndexedDesign RETIRES. The execution plan's [phase-1] retirement table has `carries.py` stop being run at dIndexedDesign's landing, once `design.coverage` is read through the product's own join (cl-dClosedLoop-0398, unit TOOL-dIndexedDesign-16), and its report-switch step owes this ask at that landing, filed by that build's run. No run makes the edit, since every chain packet pins `deviations.py`. · accept `deviations.py --report` reads the product join's output, `design_lib.py`'s coverage read, wherever it still reads `carries.py`, every chain packet re-pinned with `packet.py --repin deviations.py` in one owner-asked landing that lands nothing else, recorded as a decision row, and `packet.py --check` green for each unbuilt chain build
 
 ## Dispositions
 
@@ -70,3 +71,4 @@
 - SEV · TOOL-dClosedLoop-2 · MED · an adopter on the OS scheduler gets no scheduled release check, and nothing says so
 - SEV · TOOL-dClosedLoop-3 · LOW · the reuse scout's owed measurement cannot run, and TOOL-dIndexedDesign-5 works round it with scratch copies
 - SEV · TOOL-dClosedLoop-4 · MED · a break in the one program every hook passes through reaches no bar
+- SEV · TOOL-dClosedLoop-5 · LOW · the report reads a retired instrument that still answers, so nothing is wrong until the two disagree

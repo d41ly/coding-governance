@@ -1111,6 +1111,7 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/plan-streams.js",
       "{prefix}/workflows/replay_scorer.py",
       "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
@@ -2299,6 +2300,30 @@
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 4940,
+    "pack": "design",
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "playbook set check",
+    "tag": "leg.unattended.playbook-set-check",
+    "tests": [
+      "feature.playbook-mode"
+    ],
+    "purpose": "reds a superseded, failed or orphaned playbook set record",
+    "argv": [
+      "bash",
+      "{prefix}/unattended/check-playbook.sh",
+      "--sets"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "pack": "design",
+    "enforces": [
+      "practice.gate"
+    ],
     "stage": [
       "step.test"
     ]
@@ -3219,14 +3244,15 @@
       "{prefix}/workflows/check-workflow-syntax.js",
       "{prefix}/workflows/drift-audit-code.template.js",
       "{prefix}/workflows/drift-audit-state.template.js",
+      "{prefix}/workflows/experiment.template.js",
       "{prefix}/workflows/instructions.toml",
       "{prefix}/workflows/lenses.toml",
       "{prefix}/workflows/messages.json",
       "{prefix}/workflows/orient-counterfactual.js",
       "{prefix}/workflows/orient.agent.md",
+      "{prefix}/workflows/plan-streams.template.js",
       "{prefix}/workflows/render_lenses.py",
       "{prefix}/workflows/replay_scorer.py",
-      "{prefix}/workflows/reuse-bench.js",
       "{prefix}/workflows/review_dispose.py",
       "{prefix}/workflows/review_pin.py",
       "{prefix}/workflows/review_replay.py",
@@ -4482,6 +4508,9 @@
       "{prefix}/run-gates/run-selftests.sh",
       "--check"
     ],
+    "reads": {
+      "history": "it reads `git blame` for the commit that last moved each budget row and that commit's suite (TOOL-dIndexedDesign-16)."
+    },
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 300,
@@ -6269,7 +6298,9 @@
       "{prefix}/playbook/",
       "{prefix}/roles/",
       "{prefix}/runlog/",
-      "{prefix}/memory-recall/"
+      "{prefix}/memory-recall/",
+      "{prefix}/unattended/SKILL.template.md",
+      ".claude/skills/"
     ],
     "chunk": "selftests",
     "subject": "kit",

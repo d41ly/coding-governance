@@ -93,7 +93,8 @@
 #            record-kind.<name>@<n> names a version, and one written without `@<n>` reads this one
 #   fields   the first eight hex of the SHA-256 of the kind's row, its `required` and `closed`, as
 #            canonical JSON. A row whose fields hash moved while its version did not is refused: a bump
-#            re-pins it. An untyped kind reads version 1 and has no row.
+#            re-pins it. An untyped kind, a row of the memory-tree kit's record-kind registry alone, takes
+#            one over its registry row's schema fields and an empty `closed`, and reads version 1 with none.
 #
 # One [[trigger-cause]] row per cause a program's trigger admits, the closed set held as data
 # (TOOL-dPlacedRequest-7): `program`, the program's tag segment, and `cause`, one word; loop_lib.py's
@@ -133,7 +134,7 @@
 #              own `## Upstream`: one-line inline tables { item = "<tag>", gate = "record" | "measured" },
 #              a `measured` entry with `measured-by`, a path HEAD holds, and `measured-line`, a line it
 #              holds whole; an item carrying one routes the outcome `finding` (TOOL-dDeclaredLoop-29).
-#              No gov row carries it: upstream.py beside this file grades and joins it.
+#              upstream.py beside this file grades and joins it.
 #   script     optional, the harness script the item's act calls, a path from the repository top
 #              (TOOL-dWellOiledMachine-1001)
 #   allow      optional, the shell commands that act may run from its main loop, a list of permission-rule
@@ -968,9 +969,9 @@ witness = "the landing containing its last unit"
 level = "feature"
 from = ["designed", "built"]
 item = "item.design.reentry"
-outcome = "breaking"
+outcome = "feature"
 to = "decomposed"
-witness = "the architect's re-entry record naming the breaking change"
+witness = "the diff record naming the feature level"
 
 # F7
 [[transition]]
@@ -1002,19 +1003,11 @@ item = "item.plan.exit"
 owner = "dRankedPlan"
 
 [[stand-in]]
-item = "item.design.decompose"
-owner = "dIndexedDesign"
-
-[[stand-in]]
 item = "item.design.exit"
 owner = "dIndexedDesign"
 
 [[stand-in]]
 item = "item.design.ready"
-owner = "dIndexedDesign"
-
-[[stand-in]]
-item = "item.design.reentry"
 owner = "dIndexedDesign"
 
 [[stand-in]]
@@ -1203,6 +1196,31 @@ fields = "198bbf54"
 kind = "record-kind.ruling"
 version = 1
 fields = "1c8d2e1c"
+
+[[record-version]]
+kind = "record-kind.feature-design"
+version = 1
+fields = "807863a5"
+
+[[record-version]]
+kind = "record-kind.stream-plan"
+version = 1
+fields = "d8f50b15"
+
+[[record-version]]
+kind = "record-kind.diff"
+version = 1
+fields = "f25646e1"
+
+[[record-version]]
+kind = "record-kind.inventory"
+version = 1
+fields = "78287b41"
+
+[[record-version]]
+kind = "record-kind.overlap"
+version = 1
+fields = "36f66117"
 
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
@@ -1605,7 +1623,7 @@ inputs = ["layer.memory:the design input and its kind"]
 allowance = "the pinned input"
 returns = "record-kind.input-pin"
 outcomes = ["plan-record", "amendment", "plan-revision", "patch", "finding", "playbook-run"]
-witness = { class = "history", by = "its SHA and kind" }
+witness = { class = "history", by = "design_lib.py --input: its SHA and kind" }
 owner = "dIndexedDesign"
 routes = { plan-record = "item.design.seams", amendment = "item.design.reentry", plan-revision = "item.design.inventory", patch = "item.design.overlaps", finding = "item.design.overlaps", playbook-run = "item.design.unit-spec" }
 
@@ -1616,11 +1634,11 @@ actor = "command:design.reentry"
 needs = ["item.design.input"]
 inputs = ["layer.memory:the declared interfaces"]
 allowance = "the diff record"
-returns = "record-kind.interface-diff"
-outcomes = ["additive", "breaking"]
-witness = { class = "history", by = "the diff record" }
+returns = "record-kind.diff@1"
+outcomes = ["unit", "feature"]
+witness = { class = "history", by = "design_lib.py --reentry: the diff record and the level it names" }
 owner = "dIndexedDesign"
-routes = { additive = "item.design.unit-spec", breaking = "item.design.decompose" }
+routes = { unit = "item.design.unit-spec", feature = "item.design.decompose" }
 
 [[item]]
 tag = "item.design.inventory"
@@ -1631,7 +1649,8 @@ map = "base"
 unfolds = ["kit", "policy"]
 needs = ["item.design.input"]
 outcomes = ["inventoried", "probe"]
-witness = { class = "history", by = "the inventory joined to every built unit" }
+returns = "record-kind.inventory@1"
+witness = { class = "history", by = "gen_build_index.py --inventory: the inventory joined to every built unit" }
 owner = "dIndexedDesign"
 routes = { inventoried = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1641,8 +1660,9 @@ step = "step.design"
 actor = "role:gov-reuse-scout"
 map = "base"
 needs = ["item.design.input"]
+returns = "record-kind.seams"
 outcomes = ["found", "probe"]
-witness = { class = "history", by = "the seams' probe digests, re-derived by the executor" }
+witness = { class = "history", by = "the seams record gen_build_index.py --reuse-scouts --check grades" }
 owner = "dIndexedDesign"
 routes = { found = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1653,10 +1673,12 @@ actor = "role:gov-architect"
 seed = "scope-paths"
 map = "base"
 needs = [["item.design.inventory", "item.design.reentry", "item.design.seams"]]
-outcomes = ["decomposed", "fact-fork", "goal-fork", "probe"]
-witness = { class = "history", by = "the roster and interface schema check, every raised feature fork joined to its fork record" }
+outcomes = ["decomposed", "finding", "fact-fork", "goal-fork", "probe"]
+returns = "record-kind.feature-design@1"
+witness = { class = "history", by = "design_lib.py --decompose: the roster and interface schema check, every raised feature fork joined to its fork record" }
 owner = "dIndexedDesign"
-routes = { decomposed = "item.design.overlaps", fact-fork = "item.design.research", goal-fork = "transition", probe = "stand-in:{prefix}/loop/probe.py" }
+routes = { decomposed = "item.design.overlaps", finding = "item.design.overlaps", fact-fork = "item.design.research", goal-fork = "transition", probe = "stand-in:{prefix}/loop/probe.py" }
+upstream = [{ item = "item.design.seams" }]
 
 [[item]]
 tag = "item.design.research"
@@ -1666,7 +1688,7 @@ seed = "question-paths"
 map = "base"
 needs = ["item.design.decompose"]
 outcomes = ["answered", "probe"]
-witness = { class = "history", by = "the research record's schema check" }
+witness = { class = "history", by = "the research record's kind line and Serves binding: read_declared_kind reads research-return on it" }
 owner = "dIndexedDesign"
 routes = { answered = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1679,7 +1701,7 @@ inputs = ["layer.memory:the design index and the roster's write sets"]
 allowance = "the overlap record"
 returns = "record-kind.overlap"
 outcomes = ["streams", "specs", "refused"]
-witness = { class = "history", by = "the overlap record" }
+witness = { class = "history", by = "the overlap record design_lib.py --overlaps --record <slug> writes" }
 owner = "dIndexedDesign"
 routes = { streams = "item.design.streams", specs = "item.design.unit-spec", refused = "item.design.decompose" }
 
@@ -1688,8 +1710,9 @@ tag = "item.design.streams"
 step = "step.design"
 actor = "role:gov-planner"
 needs = ["item.design.overlaps"]
+returns = "record-kind.stream-plan"
 outcomes = ["grouped", "probe"]
-witness = { class = "history", by = "the stream plan, each stream's units re-derived against the order and the overlap record" }
+witness = { class = "history", by = "plan_streams.py check <slug>, each stream's units re-derived against the order, the write sets and the overlap record" }
 owner = "dIndexedDesign"
 routes = { grouped = "item.design.unit-spec", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1701,7 +1724,7 @@ seed = "write-set"
 map = "base"
 needs = [["item.design.input", "item.design.overlaps", "item.design.streams"]]
 outcomes = ["authored", "feature-fork", "probe"]
-witness = { class = "history", by = "the format check on the spec at its SHA, every raised fork joined to its fork record" }
+witness = { class = "history", by = "memory-hygiene check 12's grade of the spec at its SHA, every raised fork joined to its fork record by design_lib.py --decompose" }
 owner = "dIndexedDesign"
 routes = { authored = "item.design.recommend", feature-fork = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1740,7 +1763,7 @@ inputs = ["layer.memory:each spec's status and tier, and the spec audit's dispos
 allowance = "none"
 returns = "record-kind.readiness"
 outcomes = ["ready", "not-ready"]
-witness = { class = "history", by = "derived READY: none MISSING, THIN, FORKED or UNCARRIED" }
+witness = { class = "history", by = "unattended.sh's derive_ready_state, READY where no unit reads MISSING, THIN, FORKED or UNCARRIED" }
 owner = "dIndexedDesign"
 routes = { ready = "item.design.exit", not-ready = "item.design.unit-spec" }
 

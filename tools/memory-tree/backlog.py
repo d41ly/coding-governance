@@ -162,6 +162,13 @@ class LateSlugPattern:
 # REOPEN slot below asks SHA_RE first: an all-letter hex sha is also a legacy-shaped slug.
 SLUG_RE = LateSlugPattern(lambda g: g.BUILD_SLUG_RE.pattern)
 
+
+def check_build_slug(slug) -> bool:
+    """Whether `slug` is, whole, the slug of a build that can exist: the one guard each path or write that takes one
+    asks (TOOL-dIndexedDesign-46 S24). `fullmatch`, because `match` against the pattern's `$` admits a trailing newline."""
+    return bool(SLUG_RE.fullmatch(slug))
+
+
 # THE THREE LOCATOR FORMS OF §4, and the one shape fix F6 forbids, each anchored at BOTH ends. A
 # locator is the whole value or it is not a locator: an unanchored form would read the first legal
 # prefix of a typo as a pinned path and report the ask located, which is the exact state F6 exists

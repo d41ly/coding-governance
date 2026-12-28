@@ -27,13 +27,6 @@ deploy.currency
 deps.coordination
 deps.early-build
 deps.on-parent-withdrawn
-design.coverage
-design.coverage.semantic
-design.forks
-design.handoff
-design.overlap
-design.reentry
-design.streams-when
 deviation.approval
 deviation.gate
 driver.reads

@@ -64,7 +64,7 @@ tools/check-remote-literals.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a5
 tools/check-remote-literals.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-remote-literals.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-spec-tokens.test.sh	path-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-spec-tokens.test.sh	var-pipe	22	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/check-spec-tokens.test.sh	var-pipe	23	1418189faa06f5adbe0e855922d674410c4fc0dc	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-11
 tools/check-template-size.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-template-size.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-template-size.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -218,7 +218,6 @@ tools/unattended/check-pass-order.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/unattended/check-pass-order.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-pass-order.test.sh	path-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-playbook.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	pure-fn-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	var-pipe	9	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -266,7 +265,7 @@ tools/unattended/unattended.sh	cat-file	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/unattended/unattended.sh	date-fmt	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	printf-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/unattended.sh	pure-fn-subst	43	51eb74e62702d4631b0ed7b544e5a64131b172f5	widened:2026-12-27-build-DEPL-dShippedRelease-68-widen-27
+tools/unattended/unattended.sh	pure-fn-subst	42	51eb74e62702d4631b0ed7b544e5a64131b172f5	widened:2026-12-27-build-DEPL-dShippedRelease-68-widen-27
 tools/unattended/unattended.sh	var-pipe	63	001613935dc9fbb37dd7921974b8af123b3d766b	widened:2026-12-27-build-DEPL-dShippedRelease-58-widen-24
 tools/unattended/unattended.test.sh	cat-file	17	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -299,4 +298,5 @@ tools/roles/adopt-roles.test.sh	printf-subst	1	b3e896d79fd1964956961000d8bb0169b
 tools/roles/return-check.sh	path-subst	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-5-widen-42
 tools/roles/adopt-roles.test.sh	var-pipe	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/hooks/annotations-read.test.sh	cat-file	3	5d48ce2e2a042c7068cc5fa95ff8055d1272bd9c	widened:2026-12-20-build-TOOL-dLightToll-6-widen-6
-tools/hooks/annotations-read.test.sh	pure-fn-subst	3	9bea2c4daefe9a813f447151431eb4a496cbdea4	widened:2026-12-21-build-TOOL-dLightToll-6-widen-10
+tools/hooks/annotations-read.test.sh	pure-fn-subst	9	63e263ceca1668f8d7c9caf5ad608b386babc458	widened:2026-12-27-build-TOOL-aSparedStart-2-widen-8
+tools/memory-tree/marker-contract.test.sh	cat-file	1	e2e0b8f1e93e179b87b52703def7ff5250780600	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-3

@@ -174,7 +174,15 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # incremental-mode steps, each top-level. Counted by reading; OWED: observed at the close.
 # RAISED 315 -> 321 by DEPL-dShippedRelease-100: its six ended-path arms after the ended-leg arms, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=321
+# RAISED 332 -> 348 by TOOL-dIndexedDesign-2: its 16 overlap assertions, counted by a probe that ran the block alone.
+# RAISED 348 -> 350 by TOOL-dIndexedDesign-38: the two slugs `--record` refuses. Counted by reading; OWED: observed at the close.
+# RAISED 350 -> 352 by TOOL-dIndexedDesign-46, the closing review's M8 and M9: the tally's kit arm and the bundle arm, both
+# top-level. COUNTED by the arms cut out and run alone.
+# RAISED 304 -> 318 by TOOL-dIndexedDesign-16: 14 assertions, the design.coverage arms, counted by a probe of that
+# block alone, not by a run: the pass runs no suite.
+# JOINED 2026-12-28 at dShippedRelease's merge of main, over 304: this build's 17 above and main's 48. Counted by
+# adding, not by a run; OWED: observed at the close.
+FLOOR_ASSERTIONS=369
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2690,10 +2698,13 @@ check_input_arm "dLightToll-5 AC3 the same row over a green packet is stale once
 pd=$base/pgrade; pc=$base/pgcache/c; po=$base/pgout; mkdir -p "$pd" "$base/pgcache" "$po"
 git init -q "$pd"; git -C "$pd" symbolic-ref HEAD refs/heads/main
 git -C "$pd" config user.email t@t.test; git -C "$pd" config user.name t
-printf '%s\n' "${PFX}check-spec-tokens.py" "${PFX}memory-tree/" .memory-tree.conf >> "$pd/.git/info/exclude"
+# The policy kit too, by the name it has in this install: the armed carries join reads `design.coverage` through it.
+pg_pol=$(resolve_kit_dir "$PY" policy policy.py "$HERE") || exit 2
+printf '%s\n' "${PFX}check-spec-tokens.py" "${PFX}memory-tree/" "${PFX}${pg_pol##*/}/" .memory-tree.conf >> "$pd/.git/info/exclude"
 mkdir -p "$pd/${PFX}" "$pd/memory/project" "$pd/memory/builds/tOne/spec" "$pd/memory/builds/tTwo/spec" \
   "$pd/memory/builds/dAlpha/spec" "$pd/memory/builds/dClosedLoop/build" "$pd/memory/design"
 cp "$LINT" "$pd/${PFX}check-spec-tokens.py"; cp -r "$MEMORY_TREE" "$pd/${PFX}memory-tree"
+cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$pg_pol" "$pd/${PFX}${pg_pol##*/}"
 printf '[{"name":"real leg"}]\n' > "$pd/${PFX}gate-legs.json"
 printf '#!/bin/sh\n' > "$pd/${PFX}gate.sh"
 printf 'one\ntwo\nthree\n' > "$pd/${PFX}cited.txt"
@@ -2903,7 +2914,8 @@ def read_whole(at="."):
     return dl.derive_whole_tallies(at, [path])
 
 
-store = hs.resolve_store(".", "carried-clauses", [os.path.join(dl.KIT, n) for n in ("design_lib.py", "tree_lib.py")])
+code, mark = dl.derive_tally_code()
+store = hs.resolve_store(".", "carried-clauses", code)
 hs.remove_tree(store.root)
 head = run_git("rev-parse", "HEAD")
 cold = dl.read_carried_tallies(".", [path])
@@ -2926,7 +2938,7 @@ add_step("amended")
 print("TALLY history", [n for n, ok in steps if not ok])
 
 run_git("reset", "-q", "--hard", head)
-fields = [head, dl.resolve_revision_paths([path])[1], dl.derive_history_state(store.root.parents[2])]
+fields = [head, dl.resolve_revision_paths([path])[1], dl.derive_history_state(store.root.parents[2]), mark]
 key = store.derive_key(fields)
 item, held, whole = store.derive_item_path(key), store.read(fields), read_whole()
 lie = held.replace('"n":3', '"n":7')
@@ -2963,6 +2975,20 @@ run_git("fetch", "-q", "--unshallow", at="../carries-shallow")
 wrong += [] if short[path]["n"] == 1 else ["the clone was not shallow"]
 wrong += [] if dl.read_carried_tallies("../carries-shallow", [path]) == whole else ["shallow count kept"]
 print("TALLY unreachable and shallow", wrong)
+
+pathlib.Path(path).write_text(text + "\n**Edges:** implements=cl-dBeta-0009@0123abcd\n", encoding="utf-8", newline="\n")
+run_git("commit", "-qam", "an edge", "--no-verify")
+
+
+def raise_absent(anchor):
+    raise dl.DesignRefusal(f"no playbook kit holds {anchor}")
+
+
+real, dl.resolve_playbook_file = dl.resolve_playbook_file, raise_absent
+short = dl.read_carried_tallies(".", [path])[path]["ids"]
+dl.resolve_playbook_file = real
+print("TALLY kit", len(short), dl.read_carried_tallies(".", [path]) == read_whole(), len(read_whole()[path]["ids"]),
+      sorted(os.path.basename(p) for p in code))
 PROBE
 tl_path="$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md"
 tl_out=$(cd "$tl_d" && "$PY" "$base/tally_probe.py" "$tl_path" "$MEMORY_TREE" 2>&1)
@@ -2972,7 +2998,11 @@ check_input_arm "dLightToll-1 a cold, a warm, a reset and an amended tally each 
 check_input_arm "dLightToll-1 a stale, torn, malformed or impossible item is a miss, and the plant reaches the answer where its header goes unread" $?
 [[ $tl_out == *"TALLY unreachable and shallow []"* ]]
 check_input_arm "dLightToll-1 a tip the repository lacks, and a shallow clone's count once the history arrives, are each read whole" $?
-[[ $tl_out == *"TALLY history []"*"reached 7"*"shallow []"* ]] || printf '%s\n' "$tl_out" | tail -5
+# The key names every module that decides a binding, and whether the playbook kit resolved (the closing review's M8). RED
+# with `mark` left out of the fields `read_carried_tallies` passes, which serves the count made without the kit.
+[[ $tl_out == *"TALLY kit 1 True 2 ['backlog.py', 'design_lib.py', 'edge_grammar.py', 'id_grammar.py', 'tag_index.py', 'tree_lib.py']"* ]]
+check_input_arm "TOOL-dIndexedDesign-46 a tally stored with no playbook kit is a miss once the kit resolves, and its key names each parser" $?
+[[ $tl_out == *"TALLY history []"*"reached 7"*"shallow []"*"TALLY kit 1 True 2 "* ]] || printf '%s\n' "$tl_out" | tail -5
 # The dispatch key: the digest of a warm read's input record stays across a commit that moves no spec and
 # moves at one that does. The record is taken by the checker's own trace, armed at its load.
 tl_rec=$base/tally.rec
@@ -2988,6 +3018,243 @@ printf '\nOne more line.\n' >> "$tl_d/$tl_path"; git -C "$tl_d" commit -qam move
 check_input_arm "dLightToll-1 a warm read's input record keeps its digest across an empty commit" $?
 [[ $tl_three =~ ^[0-9a-f]{40}$ ]] && [ "$tl_three" != "$tl_one" ]
 check_input_arm "dLightToll-1 the same record's digest moves at a commit that changes the spec" $?
+
+# TOOL-dIndexedDesign-12 AC1 AC2 AC3 AC5: a spec's typed edge lines, through `design_lib.read_spec_edge_lines`,
+# in one process over the kit and one over $nd, the tool root holding it and no playbook kit. RED-first,
+# staged at the close: `check_implements_target` admitting every `pinned-id`, or the edges read off
+# `text.split("\n")`, which reads the fenced line.
+ed_out=$("$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d
+fence = chr(96) * 3
+text = "\n".join(["# TOOL-dFix-3 — x", "", "**Carries:** cl-dFix-0001@1a2b3c4d whole",
+    "**Edges:** implements=feature.record-door,cl-dFix-0002@9f8e7d6c", "**Edges:** decides=policy-key.design.overlap",
+    "", "## [section.design] Design", "", "**Edges:** implements=TOOL-dFix-2", "", fence,
+    "**Edges:** implements=feature.fenced", fence, ""])
+edges = d.read_spec_edge_lines(text)
+print("AC1", len(edges), " ".join("%d:%s:%s:%s" % (e["line"], e["type"], e["form"], e["section"]) for e in edges))
+def read_refusal(body):
+    try:
+        return "admitted %d" % len(d.read_spec_edge_lines(body, "s.md"))
+    except d.DesignRefusal as e:
+        return " ".join(str(e).split())
+print("AC2 unit", read_refusal("**Edges:** implements=TOOL-dFix-2@1a2b3c4d\n"))
+print("AC2 section", read_refusal("**Edges:** implements=section.goal\n"))
+print("AC2 malformed", read_refusal("**Edges:** implements\n"))
+import edge_grammar
+def raise_stub(*_a):
+    raise edge_grammar.EdgeRefusal("the stub refused")
+edge_grammar.parse_edge_lines = lambda *_a: []
+print("AC3 empty", d.read_spec_edge_lines(text))
+edge_grammar.parse_edge_lines = raise_stub
+print("AC3 raised", read_refusal(text))' "$MEMORY_TREE" 2>&1)
+[[ $ed_out == *"AC1 4 4:implements:tag:header 4:implements:pinned-id:header 5:decides:tag:header 9:implements:id:section.design"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC1 header and section edges read with their forms and sections, a fenced line never" $?
+[[ $ed_out == *"AC2 unit "*"s.md:1: implements=TOOL-dFix-2@1a2b3c4d is a target"*"it takes a unit id, a feature tag"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC2 a pinned unit id is refused naming its line and the three forms" $?
+[[ $ed_out == *"AC2 section "*"s.md:1: implements=section.goal is a target"* && $ed_out == *"AC2 malformed "*"s.md:1: "*"the grammar is"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC2 a section target and a malformed line are each refused naming their line" $?
+[[ $ed_out == *"AC3 empty []"* && $ed_out == *"AC3 raised the stub refused"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC3 the adapter finds no edge its parser did not, and passes a refusal through" $?
+ed_bare=$("$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d
+print("AC5 loads", d.read_spec_edges("", "hands-off"))
+for name, call in (("edges", lambda: d.read_spec_edge_lines("")), ("bundle", lambda: d.derive_tag_bundles(["kit.x"], "."))):
+    try:
+        print("AC5", name, "answered", call())
+    except d.DesignRefusal as e:
+        print("AC5", name, "refused", e)' "$nd/memory-tree" 2>&1)
+[[ $ed_bare == *"AC5 loads []"*"AC5 edges refused no playbook kit"*"AC5 bundle refused no playbook kit"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC5 with no playbook kit the module loads and both functions refuse naming it" $?
+
+# TOOL-dIndexedDesign-46, the closing review's M9: `--bundle` over a small repository holding the three kits it runs, untracked,
+# so its cold tag index is built inside the call: the lines are the resolver's own. RED with `derive_tag_bundles` returning
+# no lines, and with its bound cut to one second.
+bd=$base/bundle; bd_kits=$bd/kits; mkdir -p "$bd_kits" "$bd/src"; bd_g=gov; bd_said=""; bd_want=""
+for bd_k in "playbook gov_tag.py" "policy policy.py"; do
+  bd_dir=$(resolve_kit_dir "$PY" "${bd_k% *}" "${bd_k#* }" "$MEMORY_TREE") && cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$bd_dir" "$bd_kits/${bd_k% *}"
+done
+bd_tree=$bd_kits/memory-tree; bd_play=$bd_kits/playbook; cp -r "$MEMORY_TREE" "$bd_tree"
+printf 'kits/\n' > "$bd/.gitignore"; printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' > "$bd/.memory-tree.conf"
+printf '# %s:feature feature.alpha\ndef alpha():\n    return 1\n' "$bd_g" > "$bd/src/alpha.py"
+if (cd "$bd" && git init -q --template= -b main . && git add -A && git -c user.name=f -c user.email=f@x commit -q --no-verify -m bundle) >/dev/null 2>&1; then
+  bd_said=$(cd "$bd" && "$PY" "$bd_tree/design_lib.py" --bundle feature.alpha 2>&1 | tr -d '\r')
+  bd_want=$(cd "$bd" && "$PY" "$bd_play/gov_tag.py" bundle feature.alpha 2>/dev/null | tr -d '\r')
+fi
+[[ $bd_want == "tags: bundle · feature.alpha · src/alpha.py"* && $bd_said == "$bd_want" ]]
+check_input_arm "TOOL-dIndexedDesign-46 --bundle over a cold index prints the lines the playbook kit's own bundle verb prints" $?
+
+# TOOL-dIndexedDesign-16 AC1 AC2 AC5 AC8 AC15: the carries join under each `design.coverage` value, over the chain
+# repository the carries arms seed, its stale pin planted. The policy is read at the landed revision, local main
+# here, so each value is COMMITTED. RED-first, staged at the close: the join ignoring the key, which reds the
+# warn and off arms; `read_clause_bindings` returning the binding lines alone, which reds the edge arms.
+d=$base/carries-policy; seed_carries_repo "$d"
+A1="$d/$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md"; A2="$d/$CSPEC/$CCUT-spec-TOOL-dAlpha-2.md"
+cp "$A1" "$base/carries-a1"; cp "$A2" "$base/carries-a2"
+write_carries_policy() {   # $1 the policy file's text, committed
+  mkdir -p "$d/.governance"; printf '%s\n' "$1" > "$d/.governance/policy.toml"
+  git -C "$d" add -A >/dev/null; git -C "$d" commit -qm policy --no-verify
+}
+sed -i "s/@$HA1 whole/@deadbeef whole/" "$A1"
+write_carries_policy ''
+arm "TOOL-dIndexedDesign-16 AC2 with design.coverage unset, refuse, a stale pin REDS" 1 "$d" "[carries] \`carries <- stale:cl-dAlpha-0001\`"
+printf 'design.coverage = "off"\n' > "$d/.governance/policy.toml"
+arm "TOOL-dIndexedDesign-16 AC1 an uncommitted policy edit changes nothing" 1 "$d" "[carries] \`carries <- stale:cl-dAlpha-0001\`"
+write_carries_policy 'design.coverage = "warn"'
+arm "TOOL-dIndexedDesign-16 AC2 under warn the same pin is no hit, said on the join's line" 0 "$d" "design.coverage warn, no finding is a hit" "[carries] \`"
+ARM_ARGS=(--list)
+arm "TOOL-dIndexedDesign-16 AC2 ...and --list names it NEAR" 0 "$d" "[carries] $CSPEC/$CCUT-spec-TOOL-dAlpha-1.md :: carries <- stale:cl-dAlpha-0001 — design.coverage warn, not graded"
+ARM_ARGS=()
+write_carries_policy 'design.coverage = "off"'
+arm "TOOL-dIndexedDesign-16 AC2 under off no join is read and its line says so" 0 "$d" "carries join · design.coverage off, so no join was read · 2 chain spec(s)" "[carries]"
+write_carries_policy ''
+# AC5 — a view row an amendment replaced: its hash is the carried one, and the baseline text's is stale.
+cp "$base/carries-a1" "$A1"; cp "$d/memory/design/view.md" "$base/carries-view"
+CA1N='The checker reads `alpha-one` last.'; HA1N=$(derive_carries_pin "$CA1N")
+sed -i "s/^| dAlpha | \`cl-dAlpha-0001\` | .*/| dAlpha | \`cl-dAlpha-0001\` | $CA1N | deviation \`2026-09-03-build-TOOL-dAlpha-1-deviation-1\` |/" "$d/memory/design/view.md"
+arm "TOOL-dIndexedDesign-16 AC5 a pin of the clause's baseline text is stale once a deviation amends it" 1 "$d" "pins cl-dAlpha-0001@$HA1, and the clause's text in the view hashes $HA1N"
+sed -i "s/@$HA1 whole/@$HA1N whole/" "$A1"
+arm "TOOL-dIndexedDesign-16 AC5 and a pin of the amended text is carried" 0 "$d" "$CLINE" "[carries]"
+cp "$base/carries-view" "$d/memory/design/view.md"
+# AC8 — a pinned `implements=` edge is a whole carrier: alone, beside its own binding line, and at another hash.
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/**Edges:** implements=cl-dAlpha-0001@$HA1/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 a clause carried by its implements= edge alone is carried whole" 0 "$d" "$CLINE" "[carries]"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=cl-dAlpha-0001@$HA1/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 beside its binding line at one hash it is one carrier" 0 "$d" "$CLINE" "[carries]"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=cl-dAlpha-0001@deadbeef/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 at another hash the two pins are ambiguous" 1 "$d" "[carries] \`carries <- ambiguous:cl-dAlpha-0001\`"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=section.goal/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 S4 an edge line the adapter refuses is the spec's malformed finding" 1 "$d" "[carries] \`carries <- malformed:$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md\`"
+cp "$base/carries-a1" "$A1"
+cp_out=$(cd "$d" && "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d, tree_lib
+print("AC15 list", d.read_design_policy("design.reentry", ".") == tree_lib.read_policy_value("design.reentry", ".", many=True) != [])
+for name, call in (("AC1 unknown", lambda: d.read_design_policy("design.nope", ".")), ("AC15 one", lambda: tree_lib.read_policy_value("design.reentry", "."))):
+    try:
+        print(name, "answered", call())
+    except ValueError as e:
+        print(name, "refused", e)
+import importlib.util
+s = importlib.util.spec_from_file_location("cst", sys.argv[2]); cst = importlib.util.module_from_spec(s); s.loader.exec_module(cst)
+v = cst.derive_carries_coverage(".")
+print("S2", v["policy"], {b: e["by_spec"] for b, e in v["builds"].items()})' "$MEMORY_TREE" "$LINT" 2>&1)
+[[ $cp_out == *"AC15 list True"* && $cp_out == *"AC15 one refused design.reentry"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 AC15 the one list key is answered as a list, and refused as one token" $?
+[[ $cp_out == *"AC1 unknown refused design.nope is no design policy key"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 AC1 a key outside the seven is refused by name" $?
+[[ $cp_out == *"S2 {'design.coverage': 'refuse', 'design.coverage.semantic': 'every-exit'} {'dAlpha': {}, 'dBeta': {}}"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 S2 the value holds the policy, and by_spec is empty over a clean set" $?
+
+# TOOL-dIndexedDesign-7 AC5 AC6 AC7: the fields join. The spec beside scratch()'s own opts in by carrying a
+# sub-head, SPEC_TAGS_CUTOFF blank, or is owed the three by that key alone. The staged breaks, at the close:
+# the `read_spec_edges` test cut from `check_field_interfaces`, which passes the AC5 red; and `owed` held at
+# False in `scan_spec_fields`, which passes the AC7 one. These 14 assertions, counted by reading, raised the floor.
+FD_SPEC="$SPECDIR/$HCUT-spec-EXMP-tOne-1.md"
+FD_ROW=('| Interface | Direction | Spelling | Counterpart |' '|---|---|---|---|' '| the reader | takes | `read_x` | `EXMP-tOne-2` |')
+write_fields_spec() {   # $1 dir · $2 the Invariants entry · $3 the Edges entry · $4 the Definitions body · rest: the Interfaces lines
+  local d=$1 inv=$2 edge=$3 defs=$4; shift 4
+  write_handoff_spec "$d" "$FD_SPEC" EXMP-tOne-1 OPEN '## 3. Non-goals (OUT)' '' '- Nothing else.' '' '### Invariants' '' "$inv" '' \
+    '### Edges' '' "$edge" '' '## 4. Design' '' 'The alpha is read once.' '' '### Definitions' '' "$defs" '' '### Interfaces' '' "$@" '' \
+    '## 6. Acceptance criteria' '' '- **AC1** — `gate` prints.' '' '## 7. Gates' '' '`real leg`.'
+  git -C "$d" add -A >/dev/null
+}
+d=$base/fields; scratch "$d"
+write_fields_spec "$d" none none none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 a declared interface with no matching edge REDS, naming the row" 1 "$d" "spec-tokens: fields · $FD_SPEC · Interfaces · the row that takes \`read_x\` with EXMP-tOne-2 has no"
+arm "TOOL-dIndexedDesign-7 AC5 and is a hit in the shape --dispatch counts" 1 "$d" "spec-tokens: $FD_SPEC [fields] \`fields <- $FD_SPEC Interfaces:read_x EXMP-tOne-2\`"
+write_fields_spec "$d" none '- **hands-off** `EXMP-tOne-2` — it reads `read_x`.' none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 the other verb does not answer the row" 1 "$d" "no \`### Edges\` bullet **consumes-from**"
+write_fields_spec "$d" none '- **consumes-from** `EXMP-tOne-2` — `read_x`, the reader.' none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 with the bullet carrying the spelling the spec passes, graded by its shape alone" 0 "$d" "fields · 1 of 2 live spec(s) · 1 not graded · 1 entr(ies) read · 0 finding(s) · SPEC_TAGS_CUTOFF blank" "[fields]"
+write_fields_spec "$d" '- **V1** — the reader stays one. Held by AC9.' none $'- **alpha** — one.\n- **alpha** — two.\n- **betamax** — three.' none
+arm "TOOL-dIndexedDesign-7 AC6 an invariant held by an undefined criterion REDS" 1 "$d" "fields · $FD_SPEC · Invariants · V1 is held by AC9, which the Acceptance section does not define"
+arm "TOOL-dIndexedDesign-7 AC6 a term defined twice REDS" 1 "$d" "fields · $FD_SPEC · Definitions · \`alpha\` is defined 2 times"
+arm "TOOL-dIndexedDesign-7 AC6 a defined term used nowhere else REDS" 1 "$d" "fields · $FD_SPEC · Definitions · \`betamax\` is defined and used nowhere else"
+arm "TOOL-dIndexedDesign-7 AC6 and the three are the only findings" 1 "$d" "4 entr(ies) read · 3 finding(s)"
+write_fields_spec "$d" 'Prose stands here.' none none '- takes `read_x`'
+arm "TOOL-dIndexedDesign-7 S5 a sub-head holding prose alone is a finding, never a skip" 1 "$d" "Invariants · it holds neither an entry nor the single word"
+arm "TOOL-dIndexedDesign-7 S5 and a bullet where the table goes is one" 1 "$d" "Interfaces · 1 line(s) or item(s) are not in this field's form, a table"
+write_handoff_spec "$d" "$FD_SPEC" EXMP-tOne-1 OPEN '## [section.non-goals] Non-goals (OUT)' '' '### Edges' '' none '' '## [section.design] Design' '' 'It runs.' '' \
+  '## [section.acceptance] Acceptance criteria' '' '- **AC1** — `gate` prints.' '' '## [section.gates] Gates' '' '`real leg`.'
+git -C "$d" add -A >/dev/null
+arm "TOOL-dIndexedDesign-7 AC7 with the key blank a spec carrying no field is counted and not graded" 0 "$d" "fields · 0 of 2 live spec(s) · 2 not graded"
+arm "TOOL-dIndexedDesign-7 S5 and the run says it graded nothing" 0 "$d" "fields · 0 live spec(s) · nothing graded"
+printf 'SPEC_TAGS_CUTOFF="%s"\n' "$HCUT" > "$d/.memory-tree.conf"
+arm "TOOL-dIndexedDesign-7 AC7 at the cutoff the tagged Tier-2 spec REDS, naming the absent field" 1 "$d" "Interfaces · no \`### Interfaces\` sub-head in the [section.design] section"
+printf 'SPEC_TAGS_CUTOFF="2026-9-2"\n' > "$d/.memory-tree.conf"
+arm "TOOL-dIndexedDesign-7 S6 a key that is no ISO date is REFUSED" 1 "$d" "REFUSING — SPEC_TAGS_CUTOFF 2026-9-2 is not an ISO date"
+
+# TOOL-dIndexedDesign-2 AC1 AC2 AC3 AC6: the design index over two builds, tAlpha and tBravo, their specs beside scratch()'s own,
+# which declares nothing. Each policy value is COMMITTED, since `get` reads the landed revision, local main here.
+# RED-first, staged at the close: `scan_design_overlaps` returning no hit under refuse, which passes the
+# unacknowledged pair; and `read_live_designs` dropping a DEFERRED spec, which empties the AC1 rows.
+write_overlap_spec() {   # $1 unit id · $2 status · $3 the Edges body · rest: the declared paths
+  local id=$1 st=$2 edges=$3 b; b=${id#TOOL-}; b=${b%-*}; shift 3
+  mkdir -p "$d/memory/builds/$b/spec"; printf -- '---\nslug: %s\n---\n\n# %s\n' "$b" "$b" > "$d/memory/builds/$b/README.md"
+  { printf '# %s — a unit\n\n**Status:** %s · rev-1 · %s · node t · Tier-2 · base 0123abcd · streams tooling\n\n## 3. Non-goals (OUT)\n\n### Edges\n\n%s\n\n## 4. Design\n\n### Files touched (estimate)\n\n' "$id" "$st" "$HCUT" "$edges"
+    printf -- '- `%s`\n' "$@"
+    printf '\n## 6. Acceptance criteria\n\n- **AC1** — `gate` prints.\n\n## 7. Gates\n\n`real leg`.\n'; } > "$d/memory/builds/$b/spec/$HCUT-spec-$id.md"
+}
+read_overlap_rows() { (cd "$d" && "$PY" "$MEMORY_TREE/design_lib.py" --overlaps "$@" 2>&1 | tr -d '\r' | grep -v '^design-lib: overlaps'); }
+write_overlap_policy() { mkdir -p "$d/.governance"; printf 'design.overlap = "%s"\n' "$1" > "$d/.governance/policy.toml"; git -C "$d" add -A >/dev/null; git -C "$d" commit -qm "$1" --no-verify; }
+d=$base/overlaps; scratch "$d"
+OV_A=src/a.sh; OV_P=src/pkg/b.sh; OV_S="memory/builds/tAlpha/spec/$HCUT-spec-TOOL-tAlpha-1.md"
+write_overlap_spec TOOL-tAlpha-1 OPEN none "$OV_A" "$OV_P"; write_overlap_spec TOOL-tAlpha-2 DEFERRED none "$OV_A"
+write_overlap_spec TOOL-tBravo-1 DEFERRED none "$OV_A"; write_overlap_spec TOOL-tBravo-2 DEFERRED none src/
+write_overlap_spec TOOL-tBravo-3 DEFERRED none src/pkg/; write_overlap_spec TOOL-tBravo-4 CLOSED none "$OV_A"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm pair --no-verify
+OV_ROWS="TOOL-tAlpha-1 · TOOL-tBravo-1 · $OV_A · unacknowledged
+TOOL-tAlpha-1 · TOOL-tBravo-3 · $OV_P · unacknowledged
+TOOL-tAlpha-2 · TOOL-tBravo-1 · $OV_A · unacknowledged"
+[ "$(read_overlap_rows)" = "$OV_ROWS" ]
+check_input_arm "TOOL-dIndexedDesign-2 AC1 the three cross-build pairs print, a DEFERRED side and a directory's child included, and no other" $?
+[ "$(read_overlap_rows "$OV_S")" = "$(printf '%s\n' "$OV_ROWS" | head -2)" ]
+check_input_arm "TOOL-dIndexedDesign-2 AC1 a named spec keeps the pairs it is a side of" $?
+arm "TOOL-dIndexedDesign-2 AC3 with no policy file, warn, the pair is a line and no hit" 0 "$d" "spec-tokens: overlap · TOOL-tAlpha-1 · 2 unacknowledged pair(s) with tBravo · paths: $OV_A, $OV_P" "[overlap]"
+write_overlap_policy refuse
+arm "TOOL-dIndexedDesign-2 AC3 under refuse the unacknowledged pair REDS as a hit --dispatch counts" 1 "$d" "spec-tokens: $OV_S [overlap] \`overlap <- $OV_S\`"
+arm "TOOL-dIndexedDesign-2 AC3 and it is the one hit" 1 "$d" "spec-tokens: 1 unwaived hit(s), 0 stale row(s)" "spec-tokens: overlap ·"
+ARM_ARGS=(--spec "$OV_S")
+arm "TOOL-dIndexedDesign-2 S3 a spec writer's --spec run reads the same arm" 1 "$d" "[overlap] \`overlap <- $OV_S\`"
+ARM_ARGS=()
+write_overlap_spec TOOL-tAlpha-1 OPEN "- **overlaps** \`$OV_A\` — one."$'\n'"- **overlaps** \`$OV_P\` — two." "$OV_A" "$OV_P"
+arm "TOOL-dIndexedDesign-2 AC3 with both paths acknowledged the run is green" 0 "$d" "design.overlap refuse · joined to 6 live design(s), 1 with no Files touched · 0 with an unacknowledged pair" "[overlap]"
+write_overlap_spec TOOL-tAlpha-1 OPEN none "$OV_A" "$OV_P"; write_overlap_policy index-only
+arm "TOOL-dIndexedDesign-2 AC3 under index-only the arm says it reads nothing and names no pair" 0 "$d" "design.overlap index-only, so it reads nothing at spec-write" "unacknowledged"
+write_overlap_policy warn
+write_overlap_spec TOOL-tAlpha-1 OPEN '- **overlaps** `TOOL-tBravo-1` — one.' "$OV_A" "$OV_P"
+[ "$(read_overlap_rows | awk -F' · ' '{ print $4 }' | tr '\n' ' ')" = "acknowledged unacknowledged unacknowledged " ]
+check_input_arm "TOOL-dIndexedDesign-2 AC2 an id bullet acknowledges that pair alone" $?
+write_overlap_spec TOOL-tAlpha-1 OPEN none "$OV_A" "$OV_P"; write_overlap_spec TOOL-tBravo-1 DEFERRED "- **overlaps** \`$OV_A\` — any." "$OV_A"
+[ "$(read_overlap_rows | awk -F' · ' '{ print $4 }' | tr '\n' ' ')" = "acknowledged unacknowledged acknowledged " ]
+check_input_arm "TOOL-dIndexedDesign-2 AC2 the other side's path bullet acknowledges every pair on that path and no other" $?
+write_overlap_spec TOOL-tBravo-1 DEFERRED none "$OV_A"
+ov_one=$(read_overlap_rows --record tAlpha); ov_two=$(read_overlap_rows --record tAlpha)
+[[ $ov_one == memory/builds/tAlpha/build/*-build-TOOL-tAlpha-1-overlap-1.md && $ov_two == *-build-TOOL-tAlpha-1-overlap-2.md ]]
+check_input_arm "TOOL-dIndexedDesign-2 AC6 two runs write the next sequence each" $?
+[ "$(grep '^- TOOL-' "$d/$ov_one")" = "$(printf '%s\n' "$OV_ROWS" | sed 's/^/- /')" ] && cmp -s "$d/$ov_one" <(sed 's/overlap 2/overlap 1/' "$d/$ov_two")
+check_input_arm "TOOL-dIndexedDesign-2 AC6 each record holds the three rows" $?
+grep -qx '\*\*Serves:\*\* overlap TOOL-tAlpha-1 TOOL-tAlpha-2' "$d/$ov_one" && grep -qx -- '- \*\*Policy:\*\* warn' "$d/$ov_one" && grep -qx -- "- \*\*Read at:\*\* $(git -C "$d" rev-parse HEAD)" "$d/$ov_one"
+check_input_arm "TOOL-dIndexedDesign-2 AC6 its Serves line names both units, and it holds the value and the commit read" $?
+mkdir -p "$d/memory/builds/tZulu"; printf '# tZulu\n' > "$d/memory/builds/tZulu/README.md"
+[[ $(read_overlap_rows --record tZulu) == "design-lib: REFUSING — tZulu holds no spec outside CLOSED and WONTDO"* ]]
+check_input_arm "TOOL-dIndexedDesign-2 S6 a build with no live spec is refused" $?
+ov_two=$(git -C "$d" status --porcelain -uall)   # TOOL-dIndexedDesign-38 AC8: neither slug names a build, and neither writes
+for ov_one in ../x tNope; do
+  (cd "$d" && "$PY" "$MEMORY_TREE/design_lib.py" --overlaps --record "$ov_one" >/dev/null 2>&1); ov_rc=$?
+  [ "$ov_rc" = 2 ] && [ "$(git -C "$d" status --porcelain -uall)" = "$ov_two" ]
+  check_input_arm "TOOL-dIndexedDesign-38 AC8 --record $ov_one exits 2 and writes nothing" $?
+done
+write_overlap_spec TOOL-tBravo-1 DEFERRED none src/one.sh; write_overlap_spec TOOL-tBravo-3 DEFERRED none src/two.sh
+ov_one=$(read_overlap_rows --record tAlpha)
+grep -qx -- '- none' "$d/$ov_one" && grep -qx '\*\*Serves:\*\* overlap TOOL-tAlpha-1 TOOL-tAlpha-2' "$d/$ov_one"
+check_input_arm "TOOL-dIndexedDesign-2 S6 a build that meets no other records none and serves its live units" $?
+printf '[policy-file]\non-invalid = "refuse"\n' > "$d/.governance/policy.toml"; git -C "$d" commit -qam strict --no-verify
+write_overlap_policy nonsense
+[[ $(read_overlap_rows --record tAlpha) == "design-lib: REFUSING — the policy key design.overlap was not read"* ]]
+check_input_arm "TOOL-dIndexedDesign-2 S6 a policy that does not read is a refusal, never a recorded default" $?
 
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to
