@@ -297,13 +297,14 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 nobody looked, and it lets the build close.
 
 **`close` checks what `review` says.** It asks again whether a review was placed on this landing, and it looks for the report on
-the default branch. If `review` does not match, `close` prints `held · check_landing_review · forged`:
+the default branch. If `review` does not match, `close` prints `held · check_landing_review · ` and one of these words:
 
-| `review` reads | It is `forged` when |
-|---|---|
-| `not-placed · …` | the policy, or your request, asked for a review of this landing |
-| `disposed · …` | the report is not on the default branch, is not a file in the build's own folder, or has no `## Verdict:` line |
-| anything else but `unfired` or `pending` | always: no step writes it |
+| `review` reads | `close` prints | When |
+|---|---|---|
+| `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
+| `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
+| `disposed · …` | `forged · verdict` | the report has no `## Verdict:` line |
+| anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
 To repair it, set the field back with `--deploy field <sha> review unfired` and run the walk again. If a review is placed, that
 starts one.
@@ -323,7 +324,7 @@ python tools/loop/deploy_items.py dispose-landing <sha> <report>
 Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
 again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
 A report with no `## Verdict:` line is refused, exit 2, and `review` stays as it was. So is a report whose verdict is
-not `CLEAN` and that lists no findings, and a report outside the build's folder. Give its path from the root of the
+not `CLEAN` and that lists no findings, and a report that is not directly in the build's `reviews` folder. Give its path from the root of the
 repository, with `/`: `memory/builds/<slug>/reviews/<file>`.
 
 You do not commit the report. `unlease` commits it and lands it with the other records of the build.
@@ -340,7 +341,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
-| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out. See [Review a landing](#review-a-landing) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path` or `verdict`, names what is wrong with the report. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
