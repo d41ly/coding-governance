@@ -30,3 +30,8 @@ The review: `memory/builds/aHonedEdge/reviews/2026-12-28-review-TOOL-aHonedEdge-
 - An arm changes the key between the two steps.
 
 Related: `retired-escape-leaves-a-state-with-no-remedy` is what a plain refusal here turns into.
+
+## What this does NOT say
+
+- It coexists-with `started-mark-outlives-a-finished-run`: there a mark outlives the run it speaks of, and here the run is still
+  going and the answer it stored is no longer the policy's.

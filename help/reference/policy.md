@@ -634,6 +634,12 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
+## `improve.close`
+Documented on [help/improve.md](../improve.md).
+
+## `improve.gates`
+Documented on [help/improve.md](../improve.md).
+
 ## Not yet summarised (184)
 - `preset`
 - `autonomy`
