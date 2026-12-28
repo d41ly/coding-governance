@@ -9,12 +9,14 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17984269152379467330-2035534 55285d79
+asks-at-landing: TOOL-aSparedStart-4=OPEN
+units-at-landing: TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
+gates-run: unattended-179843048212199522786-2106290 c52f030a
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 107a3b647e9adde7952ec67700a133deceb22f0f
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: slug
 run-branch: refs/heads/branch/aSparedStart

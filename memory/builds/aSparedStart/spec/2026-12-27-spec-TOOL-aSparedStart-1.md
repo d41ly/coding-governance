@@ -12,6 +12,7 @@
 | [2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-28-build-TOOL-aSparedStart-1-flake-1.md](../build/2026-12-28-build-TOOL-aSparedStart-1-flake-1.md) | flake | — |
+| [2026-12-28-build-TOOL-aSparedStart-1-flake-2.md](../build/2026-12-28-build-TOOL-aSparedStart-1-flake-2.md) | flake | — |
 | [2026-12-28-build-TOOL-aSparedStart-1-leg-tail-1.md](../build/2026-12-28-build-TOOL-aSparedStart-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-28-build-TOOL-aSparedStart-1-leg-tail-2.md](../build/2026-12-28-build-TOOL-aSparedStart-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md](../build/2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
