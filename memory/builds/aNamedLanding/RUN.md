@@ -55,3 +55,5 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-28T21:15:46Z brief · item TOOL-aNamedLanding-1 · reason 3c04915f4c8c memory/builds/aNamedLanding/prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-7-builder.md
 
 2026-12-28T21:17:06Z dispatch · item a2ec2992 TOOL-aNamedLanding-2 · reason memory/guides/UNATTENDED-PROTOCOL.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt tools/template-size-limits.txt tools/unattended/PROTOCOL.template.md tools/unattended/check-pass-order.test.sh tools/unattended/check-unattended.sh tools/unattended/check-unattended.test.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh tools/unattended/unattended.test.sh
+
+2026-12-28T22:16:28Z dispatch · item d2078141 TOOL-aNamedLanding-3 · reason .githooks/pre-push .githooks/pre-push.test.sh .githooks/pre-push.runlog.test.sh tools/check-remote-literals.sh help/landing.md memory/project/shell-role.txt

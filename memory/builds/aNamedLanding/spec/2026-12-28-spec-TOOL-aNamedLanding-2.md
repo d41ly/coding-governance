@@ -1,6 +1,6 @@
 # TOOL-aNamedLanding-2 — the unattended kit's live reads of the remote follow the declared landing branch
 
-**Status:** SPECCED · rev-1 · 2026-12-28 · node a · Tier-2 · base 47e25dabd9 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,9 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-4-builder.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-4-builder.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -33,9 +36,9 @@ no change.
 ## 2. Scope (IN)
 
 - **S1** — `tools/unattended/lib-unattended.sh` carries the ladder block, moved there from
-  `tools/unattended/unattended.sh`, and one new function, `read_declared_tip`. It reads the
-  declaration at the advertised commit and asks the remote for the declared branch's tip. Observed by
-  AC1, AC4 and AC5.
+  `tools/unattended/unattended.sh`, and gains `read_declared_tip`, the one step all four readers take.
+  It reads the declaration at the advertised commit and asks the remote for the declared branch's tip.
+  Observed by AC1, AC4, AC5 and AC6.
 - **S2** — `observe_anchor` sets `AREF` and `ASHA` to the declared branch and its tip. Checks 27, 28,
   29 and 30 judge that answer, and the driver gains no `fail` call site. Observed by AC1, AC3 and AC4.
 - **S3** — `read_advertised_tip` answers the same, silently, in `ADVQ_REF`, `ADVQ_SHA` and `ADVQ_WHY`.
@@ -44,8 +47,8 @@ no change.
   `GATE_PUSH_BASE`. Observed by AC5.
 - **S5** — `tools/unattended/check-unattended.sh` sets `ADV_HEAD` and `ADV_NAME` to the declared branch
   and its tip, and refuses under check 9 a declaration it cannot follow. Observed by AC6.
-- **S6** — With no declaration, each of the four prints what it prints today and asks the remote no
-  more often. Observed by AC2.
+- **S6** — With no declaration, each of the four prints what it prints today, but for the driver line
+  numbers the gate quotes, and asks the remote no more often. Observed by AC2.
 - **S7** — `tools/unattended/PROTOCOL.template.md` states the rule and its limit, and
   `memory/guides/UNATTENDED-PROTOCOL.md` is re-rendered from it. Observed by AC7.
 
@@ -76,17 +79,18 @@ moves there and the driver's copy is deleted. The number of copies stays the sam
 
 ```
 read_declared_tip <runner> <outfile> <remote> <sha of HEAD>
-  0    LT_REF and LT_SHA hold the declared ref and its tip, or are both empty: nothing is declared
+  0    LT_REF and LT_SHA hold the declared ref and its tip, or are both empty: nothing is declared,
+       or this clone lacks the commit, which each caller then refuses in its own words
   1    LT_WHY says why: the declaration is refused, or the remote holds no such branch
   5    the remote did not answer
   124  the runner's wall-clock bound fired
 ```
 
 It calls `read_landing_sh` with the sha and `RR_GIT=GIT`, so the read keeps the kit's object pins. It
-never reads a local ref, and a refusal's reason goes into `LT_WHY`. When a branch is declared it makes one call through the runner,
-`ls-remote --exit-code <remote> refs/heads/<X>`, into the caller's own scratch file. The runner takes
-`<outfile> <git args…>`, which is `observe_remote`'s shape in the driver and `GOVREF_RUNNER`'s in
-`tools/lib/gov-ref.sh`.
+never reads a local ref, and the reason of every status but 0 goes into `LT_WHY`. When a branch is
+declared it calls the runner once, with `ls-remote --exit-code <remote> refs/heads/<X>` and the caller's
+own scratch file. The runner takes `<outfile> <git args…>`, which is `observe_remote`'s shape in the
+driver and `GOVREF_RUNNER`'s in `tools/lib/gov-ref.sh`. The gate's runner makes no call, as said below.
 
 The answer is the row whose second field equals `refs/heads/<X>` exactly. Git matches the pattern at
 the tail of a ref, so a pushed branch named `x/refs/heads/land` is listed beside `land`. This was seen
@@ -108,32 +112,35 @@ clone, since its file cannot be read otherwise.
 `read_advertised_tip` empties the ref and sha on a refusal because `derive_refreshed_at` reads a filled
 pair as "observed, not in this clone".
 
-**`observe_anchor`** has no room for a new refusal: the driver stands at its ceiling, 352 of 352
-(PINNED, `REFUSAL_CEILINGS`, read 2026-12-28). So the step runs between the parse and check 27, and
-the existing sites serve both calls:
+**`observe_anchor`** has no room for a new refusal: the driver stood at its ceiling, 352 of 352
+(PINNED, `REFUSAL_CEILINGS`, read 2026-12-28 at `47e25dabd9`). At `b917efc76f` the ceiling and the
+count of `fail` sites are each one higher, and this unit adds no site. So the step runs between the
+parse and check 27, and the existing sites serve both calls:
 
 - Its status 5 or 124 becomes the `rc` that check 27's two sites already read.
 - Check 28 reads `the remote answered $_an: $rem at $uf`. `_an` holds today's words unless the step
-  answered 1, when it holds `LT_WHY`.
+  answered 1, when it reads "and its declared landing branch cannot be followed: " and then `LT_WHY`.
 - Check 29's words "advertise as its default" become a variable, which reads "declare as its landing
   branch" where a branch is declared. `GOV_DEFAULT_BRANCH` is compared with the declared ref and can
   still only refuse.
 - Check 30 tests the declared tip, and names the declared ref and sha.
 
-**`read_advertised_head`** spells its bounded command inline. That command becomes a function, so it is
-the runner for both calls.
+**`read_advertised_head`** spelled its bounded command inline. That command is now the function
+`run_history_remote`, the runner for both calls.
 
 **The gate** already makes a second bounded call, `ls-remote --heads`, whose answer holds every
-branch's tip. It calls `read_landing_sh` alone and takes the declared row from that file, by the same
-exact match, so it makes no third call. A refused declaration, or a branch the answer does not hold,
+branch's tip. It calls `read_declared_tip` as the others do, and hands it the scratch file holding that
+answer and a runner, `read_heads_status`, that makes no call: it returns the `--heads` call's own status
+and leaves the answer in place. So the exact match and the words of each refusal have one spelling, and
+the gate makes no third call. A refused declaration, or a branch the answer does not hold,
 empties `ADV_HEAD` and `ADV_NAME` and is one new check 9 refusal, printed once and outside the
-per-record loop. The gate stands at 263 of 266 (PINNED, read 2026-12-28), so one site fits. Without
+per-record loop. The gate stood at 263 of 266 (PINNED, read 2026-12-28), so one site fitted. Without
 that refusal the arms that stay silent on an unknown tip would pass. Where the `--heads` call itself
 failed, both are emptied and today's check 9 message for that fault is printed.
 
 ### Who uses the answer, and why none changes
 
-Each was read at the base for this spec.
+Each was read at `47e25dabd9` for this spec.
 
 | Consumer | How it names the declared branch |
 |---|---|
@@ -155,16 +162,17 @@ Section 1 gains one paragraph after its four properties:
 > so a branch that names itself gains nothing. The limit: where the remote does not protect its default
 > branch, a run holding the push credential can change the file there, and only the local hook refuses it.
 
-Section 2's fact on the anchor ref name says "for its own HEAD, or for the declared landing branch". The
-render stands 26 bytes under its row of 68374 in `tools/template-size-limits.txt` (PINNED, read
-2026-12-28), so this unit raises the row to the render's measured size. It does so on the four terms
-that file states, with this unit's row in `memory/DECISIONS.md`.
+Section 2's fact on the anchor ref name says "at pin time for its own HEAD, or for the declared landing
+branch". At `b917efc76f` the render measured 68302 bytes, 72 under its row of 68374 (PINNED, read
+2026-12-29), in `tools/template-size-limits.txt`. With this text it measures 68827 bytes (PINNED, read
+2026-12-29), and the row rises to that. The raise is made on the four terms that file states, with this unit's row in
+`memory/DECISIONS.md`.
 
 ### Inventory
 
-`read_declared_tip`, `LT_REF`, `LT_SHA`, `LT_WHY` in the library; the lexicon's naming predicates grade
-the function. The runner function inside `read_advertised_head` is the builder's to name. No verb, flag,
-key or record fact is minted.
+`read_declared_tip`, `run_history_remote`, `LT_REF`, `LT_SHA` and `LT_WHY` in the library, and
+`read_heads_status` in the gate; the lexicon's naming predicates grade the functions. No verb, flag, key
+or record fact is minted.
 
 ### Files touched (estimate)
 
@@ -174,10 +182,17 @@ key or record fact is minted.
 - `tools/unattended/PROTOCOL.template.md`
 - `memory/guides/UNATTENDED-PROTOCOL.md`
 - `tools/template-size-limits.txt`
-- `memory/DECISIONS.md`
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/check-unattended.test.sh`
 - `tools/unattended/check-pass-order.test.sh`
+- `memory/project/shell-role.txt` and `memory/project/spawn-idiom-sites.txt`, the measured counts. Both
+  ledgers only shrink and count per file, so the moved block owes a row on each side: the files that grew
+  through one widen record a ledger, and the driver's two rows lowered
+- `memory/map/generated/symbols.json`, regenerated
+
+Two more are no part of the pass commit, and the driver commits them with the records:
+`memory/DECISIONS.md`, this unit's row, and `memory/project/code-purpose-pending.txt`, regenerated, whose
+new rows name the pass commit.
 
 ### Bug classes
 
@@ -226,10 +241,14 @@ a stub bar that records its environment, and a build README. The clone's pointer
   gives at base, byte for byte. In a second fixture whose default branch holds the kit and no file,
   `--preflight` succeeds and `check-unattended.sh` and `check-pass-order.sh` run. Each prints what it
   prints at base, times and process ids apart, and a `git` shim on `PATH` counts the same number of
-  `ls-remote` calls.
+  `ls-remote` calls. One difference is allowed: the line numbers that three lines of
+  `check-unattended.sh` quote from `tools/unattended/unattended.sh`, which the ladder block left. They
+  are 13 lower (PINNED, 2026-12-28, over `47e25dabd9`).
   Red when: a message changed for a repository that declares nothing, or a second call is made.
-- **AC3** — When the run's branch commits a `.governance/landing-branch` naming itself and pushes it,
-  `unattended.sh --preflight` still records `anchor-ref: refs/heads/land`.
+- **AC3** — When the branch of a run already opened commits a `.governance/landing-branch` naming itself
+  and pushes it, `unattended.sh --preflight` answers with the anchor `refs/heads/land` again. A first
+  preflight cannot show this: check 114, older than this unit, refuses that branch there, because opening
+  a build writes no such file.
   Red when: the file is read anywhere but at the commit advertised for HEAD.
 - **AC4** — When `unattended.sh --preflight` runs over each state below, it exits non-zero, records no
   anchor and prints the check named. Over each state but the last, a sourced call of
@@ -268,15 +287,20 @@ a stub bar that records its environment, and a build README. The clone's pointer
 
 `unattended kit gate` · `unattended protocol size` · `remote literals (kit code names no remote)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `routed-commits selftest` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `recall floor` · `recall floor arms`
 
-New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · the fixture above over the parent's driver, where the preflight refuses · none
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · the parent's driver over the suite's in-place fixture with the declaration on the remote's `main`, where the preflight refuses · FLOOR_ASSERTIONS and FLOOR_SHARD_8
 New arm: tools/unattended/check-pass-order.test.sh · covers AC5 · the parent's library, whose range starts at the default branch · none
-New arm: tools/unattended/check-unattended.test.sh · covers AC6 · a two-line declaration, which the parent's gate does not read · none
+New arm: tools/unattended/check-unattended.test.sh · covers AC6 · a two-line declaration, which the parent's gate does not read · FLOOR_ASSERTIONS and FLOOR_SHARD_1
+
+The pass-order arm stands on `seed_range_fixture`, which now seeds the memory-tree kit through
+`seed_fixture_kits`, as `mkfixture` of that suite does. Without it the leg exits 2 before it grades
+anything, over the parent and over this change alike, so no arm on that fixture could turn green.
 
 The last seven legs are owed by their guards alone. The suites are held: each arm is seen red and green by running its own commands directly, and the
 suites are named owed.
 
 What these checks do not see: a remote that answers the two calls from different states, and a default
-branch that anyone may push to.
+branch that anyone may push to. The driver suite's arm lands by a push of its own, so only the fixture of
+§6 runs the real lander.
 
 ## 8. Open questions
 
@@ -298,6 +322,11 @@ branch that anyone may push to.
 ## 9. Revision log
 
 - rev-1 · 2026-12-28 · initial draft.
+- rev-2 · 2026-12-29 · §2 · §4 · §6 · §7 · the build's departures folded, from
+  2026-12-28-build-TOOL-aNamedLanding-2-deviation-1, 2026-12-28-build-TOOL-aNamedLanding-2-deviation-2,
+  2026-12-28-build-TOOL-aNamedLanding-2-deviation-3, 2026-12-28-build-TOOL-aNamedLanding-2-deviation-4 and
+  2026-12-28-build-TOOL-aNamedLanding-2-deviation-5; the base is b917efc7, over which the unit was laid
+  again, and the protocol's sizes, the function names and the raised floors are as built.
 
 ## 10. Reuse audit
 
