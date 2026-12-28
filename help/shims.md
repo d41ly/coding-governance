@@ -52,7 +52,7 @@ says so on stderr.
 
 Gov keeps a forwarder until `install.deprecation-window` releases (0, 1, 2 or 4; default 2) have been <!-- usage: policy:install.deprecation-window 7a4e6868 -->
 cut since the commit that landed it, and holds every forwarder while no release has been cut at all.
-No release has been cut yet, so every forwarder is held. Gov's `govkit selfcheck` refuses a forwarder
+A release is a `gov/v<date>.<n>` tag on gov's default branch: see [Releases](releases.md). Gov's `govkit selfcheck` refuses a forwarder
 marked closed before its window allows it. Move your calls to the new path before then: once the
 window closes, a later release may take the forwarder away.
 

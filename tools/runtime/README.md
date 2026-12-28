@@ -258,6 +258,13 @@ python <this kit>/lease_store.py conform --remote <url> [--host <name>]   # fenc
 python <this kit>/lease_store.py mode     # <run.host> TAB refs|branch|none, read by the driver's derive_store_ref
 ```
 
+`session-start` is the one host row with no scheduled task (DEPL-dShippedRelease-3): `session-tick.sh`, wired by
+`session-tick.fragment.json`, starts `cadence.py tick` then `kits_cut.py session` in a child that holds nothing of the
+session's, and names the host in `GOV_TICK_HOST`, by which `hosts.py ready` answers. The dispatcher runs an event's packs in the order
+of their fragments' paths, so that name puts the tick after the binding a lease needs. `kits_cut.py` hands the cadence row
+`kits-cut` to the deployer's `govkit.py cut --tick`, and says that there is none in an install without one. A row whose `events` names
+`landed` is woken once for each tip a landing record is kept for, by `cadence.py`'s `read_landed_tip`.
+
 ## Hook purposes
 
 A hook's fragment may carry `purpose`, a string of one line and at most 120 bytes or

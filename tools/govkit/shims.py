@@ -22,8 +22,8 @@ and journals the call, `journal` journals it silently; neither ever blocks the f
 
 `check_shim_windows` refuses a row set `closed = true` before `install.deprecation-window` releases
 have been cut since the commit that landed it on the default branch, and holds every row while no
-release exists: `read_releases` is the stand-in that returns none until dShippedRelease defines its
-release tags. `govkit selfcheck` arm 11 runs both checks.
+release exists: `read_releases` answers the commits of the release tags `kit_release.py` reads
+(DEPL-dShippedRelease-3). `govkit selfcheck` arm 11 runs both checks.
 
 Every plant prints its observations and exits by one contract (TOOL-dSafePassage-26 S9): 0 when
 each matched its case, the window plant's verdict included, which `--expect` names.
@@ -219,7 +219,7 @@ SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
 # no quote or space reaches the rendered block; and its slug, which names the block's function.
 VERB_WORD = re.compile(r"-{0,2}[a-z][a-z0-9-]*")
 VERB_SLUG = re.compile(r"[a-z][a-z0-9-]*")
-NO_RELEASE = "no release has been cut: dShippedRelease defines release tags"
+NO_RELEASE = "no release has been cut: no gov/v<date>.<n> tag is on the default branch"
 # The location variables a hook exports: the fixture's git reads the scratch repository it names.
 GIT_LOCATION_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
                      "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE", "GIT_PREFIX")
@@ -592,9 +592,11 @@ def check_shim_parity(root) -> tuple[int, list[str]]:
 
 
 def read_releases(root) -> list[str]:
-    """The release commits cut in `root`, oldest first. The stand-in: no release tag is defined until
-    dShippedRelease defines one, so it reads no tag and returns none (NO_RELEASE says why)."""
-    return []
+    """The release commits cut in `root`, oldest first: the `sha` column of `kit_release.py`'s one tag
+    reader, loaded here since that module's cases load this one. None where no release tag is here
+    (NO_RELEASE says why)."""
+    import kit_release
+    return [row["sha"] for row in kit_release.read_release_tags(root)]
 
 
 def run_git(root, *args: str) -> subprocess.CompletedProcess:
@@ -645,7 +647,10 @@ def check_shim_windows(root, releases=None) -> list[str]:
         return []
     why = ""
     if releases is None:
-        releases, why = read_releases(root), NO_RELEASE
+        try:
+            releases, why = read_releases(root), NO_RELEASE
+        except govkit.Refusal as exc:
+            return [f"shims: {r['id']} is closed and held: the releases could not be read: {exc}" for r in rows]
     try:
         window = int(govkit.read_policy_value("install.deprecation-window", root)[0])
     except (LookupError, govkit.Refusal, ValueError, TypeError) as exc:

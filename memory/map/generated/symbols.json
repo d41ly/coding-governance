@@ -983,6 +983,11 @@
       "file": "tools/integrations/release.py"
     },
     {
+      "id": "ReleaseWorld",
+      "kind": "class",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "RemoteUnanswered",
       "kind": "class",
       "file": "tools/loop/deploy_items.py"
@@ -5420,6 +5425,11 @@
     {
       "id": "build_parser",
       "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
@@ -8673,6 +8683,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_cadence_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_cadence_row",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
@@ -9466,6 +9481,11 @@
       "id": "check_current",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "check_cut_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "check_cutoff_armed",
@@ -12548,6 +12568,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "check_notes_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_number",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -12801,6 +12826,11 @@
       "id": "check_owner_actor",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "check_owner_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "check_owner_conf",
@@ -14323,6 +14353,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_release_notes",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_release_pin",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -14953,6 +14988,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "check_rows_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_rs32",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -15556,6 +15596,21 @@
       "id": "check_sp_value",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_span_dead_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_span_first_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_span_none_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "check_spawn_calibration",
@@ -16413,14 +16468,29 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "check_tag_refused_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_tag_shape",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "check_tag_taken_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_tags",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "check_tags_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "check_target",
@@ -17786,6 +17856,11 @@
       "id": "cmd_convert",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "cmd_cut",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "cmd_decisions",
@@ -20363,6 +20438,16 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "derive_cut_due",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "derive_cut_span",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "derive_cutoff_pin",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -21873,6 +21958,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "derive_kit_deltas",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "derive_kit_dirs",
       "kind": "function",
       "file": "tools/govkit/steps/retire_reuse_lookup.py"
@@ -22668,6 +22758,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "derive_next_tag",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "derive_node_env",
       "kind": "function",
       "file": "tools/memory-tree/door_fixture.py"
@@ -23056,6 +23151,11 @@
       "id": "derive_period_budget",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "derive_period_key",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "derive_phase",
@@ -23836,6 +23936,11 @@
       "id": "derive_release_gap",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_release_notes",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "derive_release_ref",
@@ -29140,6 +29245,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/govkit/matrix.py"
     },
     {
@@ -30215,6 +30325,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/kits_cut.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/launch.py"
     },
     {
@@ -30516,6 +30631,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/workflows/spec-audit-optin.js"
+    },
+    {
+      "id": "main_cut",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "make_repo",
@@ -33493,6 +33613,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_item_rows",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "print_items",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
@@ -33681,6 +33806,11 @@
       "id": "print_note",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.sh"
+    },
+    {
+      "id": "print_notes_check",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "print_observations",
@@ -34028,6 +34158,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_session_id",
+      "kind": "function",
+      "file": "tools/runtime/kits_cut.py"
+    },
+    {
       "id": "print_session_id_refusal",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -34141,6 +34276,11 @@
       "id": "print_summary",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
+    },
+    {
+      "id": "print_tag_notes",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "print_tag_rows",
@@ -36905,6 +37045,11 @@
     {
       "id": "read_clean_env",
       "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "read_clean_env",
+      "kind": "function",
       "file": "tools/loop/factories.py"
     },
     {
@@ -37386,6 +37531,11 @@
       "id": "read_cut",
       "kind": "function",
       "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "read_cut_items",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_cutoff",
@@ -38341,6 +38491,11 @@
       "id": "read_first_commit_date",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_first_parents",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_first_passes",
@@ -40213,6 +40368,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "read_landed_tip",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "read_landed_unclosed",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -40281,6 +40441,11 @@
       "id": "read_landing_range",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "read_landing_record",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_landing_ref",
@@ -40796,6 +40961,11 @@
       "id": "read_line_release",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "read_line_tips",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_lines",
@@ -42755,6 +42925,11 @@
     {
       "id": "read_policy_value",
       "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "read_policy_value",
+      "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
     {
@@ -43116,6 +43291,11 @@
       "id": "read_public_times",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_published_tags",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_purpose_ledger",
@@ -43763,6 +43943,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "read_release_tags",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "read_releases",
       "kind": "function",
       "file": "tools/govkit/shims.py"
@@ -43806,6 +43991,11 @@
       "id": "read_remote_red",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "read_remote_state",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "read_remote_time",
@@ -51018,6 +51208,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "render_landing_line",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "render_landing_record",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -53501,6 +53696,11 @@
       "id": "resolve_core_mark",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "resolve_cut_tip",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "resolve_declaration",
@@ -58733,6 +58933,16 @@
       "file": "tools/chain-packet.test.sh"
     },
     {
+      "id": "run_cut",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "run_cut_tick",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "run_cutoff_dates",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -58901,6 +59111,11 @@
       "id": "run_deploy_verb",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_deployer_tick",
+      "kind": "function",
+      "file": "tools/runtime/kits_cut.py"
     },
     {
       "id": "run_derive",
@@ -60180,6 +60395,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/govkit/shims.py"
     },
     {
@@ -60966,6 +61186,11 @@
       "id": "run_kit_tool",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_kit_verb",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "run_kit_verb",
@@ -63483,6 +63708,11 @@
       "file": "tools/integrations/release.py"
     },
     {
+      "id": "run_release_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "run_release_hold",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -63841,6 +64071,11 @@
       "id": "run_row_end",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_row_period",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "run_row_scan",
@@ -64346,6 +64581,11 @@
       "id": "run_session_stop",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "run_session_tick",
+      "kind": "function",
+      "file": "tools/runtime/session-tick.sh"
     },
     {
       "id": "run_set",
@@ -71308,6 +71548,11 @@
       "file": "tools/runtime/selftest.py"
     },
     {
+      "id": "test_session_tick",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_shell_constructs",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
@@ -73166,6 +73411,11 @@
       "id": "write_cut35",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "write_cut_item",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "write_cutoff_fixture",
@@ -76016,6 +76266,11 @@
       "id": "write_release_plant",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "write_release_tag",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
     },
     {
       "id": "write_release_wait",

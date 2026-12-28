@@ -44,7 +44,6 @@ instructions.slices
 instructions.task-charter
 integrations.tracker
 kickoff.runs
-kits.cadence
 kits.host
 kits.watch-cadence
 leases

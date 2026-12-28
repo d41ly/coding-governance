@@ -15425,12 +15425,22 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     return 0
 
 
+def cmd_cut(root: pathlib.Path, argv: list[str]) -> int:
+    """DEPL-dShippedRelease-3 S5 — `mint`'s sibling: the kits' annotated release tag, its generated notes, their check and the
+    cadence, all `kit_release.py`'s beside this file, loaded here because it imports this module."""
+    if str(GOVKIT_DIR) not in sys.path:
+        sys.path.insert(0, str(GOVKIT_DIR))
+    import kit_release
+    return kit_release.main_cut(root, argv)
+
+
 # ------------------------------------------------------------------------------------------- main
 USAGE = """usage:
   govkit.py selfcheck [--write] [--fix]
   govkit.py shipped [--epoch]
   govkit.py version [--base <rev>]
   govkit.py mint --base <rev> [--head <rev>]
+  govkit.py cut [--tip <sha>] [--tick] [--check <file> --prev <rev> --head <rev>] [--notes <tag>]
   govkit.py plan --target <path> [--kits a,b | --all] [--coverage] [--emit-declines] [--run-discharge]
   govkit.py check --target <path> [--run-discharge]
   govkit.py apply --target <path> [--kits a,b | --all] [--resume]
@@ -15448,6 +15458,9 @@ copies, a harness `version:` field) from its entry's `version_from` constant, th
 lander` and passes it: `mint`, which `push-main.sh` runs while it prepares a landing, writes the
 next value of every kit `version` would fail over `<base>..<head>` into the working tree, every
 carrier and `[[regenerate]]` argv included. It stages and commits nothing.
+`cut` makes and pushes one annotated release tag, `gov/v<date>.<n>`, its message the notes generated from the landing
+records since the tag before it; `--tick` cuts only what `kits.cadence` says is due, `--check` prints each landing
+and kit version some notes omit, and `--notes` prints a tag's notes beside its span as it reads now. A tag is never moved.
 `plan`, `check`, `update` and `adopt` are READ-ONLY and none writes a byte; `update --write` performs
 what `update` printed. `adopt` is the BOOTSTRAP: it writes the receipt an already-installed tree
 never had, by measuring that tree against gov's own history, and `--write` is what records it. It
@@ -15936,6 +15949,8 @@ def main(argv: list[str]) -> int:
             if "--base" not in opts:
                 raise Refusal("mint needs --base <rev>, the tip the landing sits on")
             return cmd_mint(repo_root(), opts["--base"], opts.get("--head"))
+        if argv[0] == "cut":
+            return cmd_cut(repo_root(), argv[1:])
         if argv[0] == "register":
             # Every flag is required and none is echoed: a `--remote` may hold what must not be printed.
             want = ("--key", "--name", "--remote", "--branch", "--grant")

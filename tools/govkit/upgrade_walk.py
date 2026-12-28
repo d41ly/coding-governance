@@ -740,7 +740,7 @@ def check_plant_rows(ctx: dict, tree, rows: list[dict]) -> list[str]:
 
 
 def check_shim_paths(ctx: dict, tree, extra_rows: list[dict]) -> tuple[list[str], int]:
-    """S11 over the walked tree: the clone holds no tag, `read_releases` returns none, every shim row
+    """S11 over the walked tree: the clone holds no tag, so `read_releases` returns none, every shim row
     `read_shim_rows` reads is held by `check_shim_windows`, and each row whose `from` the receipt
     installs has its forwarder in the tree. Returns (reds, rows counted)."""
     _us, shims, _gk = load_engine()

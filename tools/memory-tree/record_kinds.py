@@ -27,7 +27,7 @@ layer of the kit whose writer writes the kind), `home`, `schema`, `writer`, `rea
 (one of `LIFECYCLES`), `check` and `purpose`. `purpose` is `{ text, source }`, one line of at most
 `PURPOSE_BYTES` and its source `<path>:<line>`, a tracked path and a line in it, or `owner`; or
 `{ pending = "<id>" }`, which `memory.map-purpose` grades. `home` is one glob or a list of them, each a tracked-path glob,
-a ref glob `refs/gov/<glob>` or `<git-common-dir>/<glob>`; a `fields` row's is one tracked glob, the
+a ref glob `refs/gov/<glob>` or `refs/tags/gov/<glob>`, or `<git-common-dir>/<glob>`; a `fields` row's is one tracked glob, the
 population it grades. A tracked-path glob never names a directory: one ending in `/`, or one with no `**`
 segment for which `<glob>/**` lists a tracked file, is red (TOOL-dTotalRecall-42 S4). `unarmed`, on any
 `fields` row or a typed kind's `fence` row (TOOL-dIndexedDesign-8 S14), is the non-empty reason its empty home
@@ -162,7 +162,7 @@ program, `hand` among them, it does not resolve at all. A
 field's value, only its line. A `gap-key` at an edge site, since no edge type names the class. A
 `header`, `rows` or `generated` row's records, which its `check` leg's owner grades. Whether a stream
 plan's unit id names a spec, or agrees with the specs' `order` verbs. Whether a
-non-`fields` row's tracked home matches a file, or a `refs/gov/` home a ref. Whether a `layer` tag
+non-`fields` row's tracked home matches a file, or a ref home a ref. Whether a `layer` tag
 is a row of the playbook kit's layer register: its shape only. A `WRITE_FOLDERS` value that is no
 folder (the product class's conf key) covers no home. A pocket's contents, which it never reads.
 The pocket arm reads only local branches' committed registries, so it does not see a row
@@ -237,6 +237,10 @@ LIFECYCLES = ("append-only", "current-state", "frozen", "generated", "out")
 LAYER_RE = re.compile(r"layer\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*")
 COMMON_DIR_HOME = "<git-common-dir>/"
 REF_HOME = "refs/gov/"
+#: gov's own tags, the home of the annotated release tag (DEPL-dShippedRelease-3 §8 F8); and the leads of every home
+#: no tracked path is under.
+TAG_HOME = "refs/tags/gov/"
+UNTRACKED_HOMES = (COMMON_DIR_HOME, REF_HOME, TAG_HOME)
 #: Git's own entries of a common dir, never a pocket (TOOL-dTotalRecall-18 S6): `fnmatch` patterns over an
 #: entry's name. The class is git's own transient and optional entries (TOOL-dTotalRecall-43 S41,
 #: TOOL-dTotalRecall-53 S41): its fixed layout; a lock, a merge, rebase, sequencer or bisect in flight and the
@@ -459,12 +463,12 @@ def derive_home_globs(home) -> list[str]:
 
 
 def read_own_slug_homes(rows: list[dict]) -> list[str]:
-    """The tracked-path home globs of each `CLAIMS_KINDS` row whose `claims` is `OWN_SLUG`, a `refs/gov/` or
-    `<git-common-dir>/` home skipped: the column's one reader, so check 13 never spells its value
+    """The tracked-path home globs of each `CLAIMS_KINDS` row whose `claims` is `OWN_SLUG`, a home of
+    `UNTRACKED_HOMES` skipped: the column's one reader, so check 13 never spells its value
     (TOOL-dUnclaimedCitation-1 S1). A row outside `CLAIMS_KINDS` gives no home, so a misdeclared row changes
     nothing in check 13 while `check_row` reds it (TOOL-dUnclaimedCitation-2 S1)."""
     return [g for r in rows if r.get("name") in CLAIMS_KINDS and r.get("claims") == OWN_SLUG
-            for g in derive_home_globs(r.get("home")) if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+            for g in derive_home_globs(r.get("home")) if not g.startswith(UNTRACKED_HOMES)]
 
 
 def check_column_docs(doc: str, readme: str) -> list[str]:
@@ -486,8 +490,8 @@ def check_column_docs(doc: str, readme: str) -> list[str]:
 
 
 def check_home(home, at: str, form, root) -> list[str]:
-    """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`
-    or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
+    """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`,
+    `refs/tags/gov/<glob>` or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
     is red (TOOL-dTotalRecall-42 S4): one ending in `/`, or one with no `**` segment for which `<glob>/**`
     lists a tracked file at `root`, since `:(glob)` reads a directory as no file at all."""
     if not (isinstance(home, str) or (isinstance(home, list) and home and all(isinstance(h, str) for h in home))):
@@ -497,11 +501,12 @@ def check_home(home, at: str, form, root) -> list[str]:
         return [f"{at}: the column `home` is empty: name the glob its records live at"]
     reds = []
     for g in globs:
-        lead = next((p for p in (COMMON_DIR_HOME, REF_HOME) if g.startswith(p)), "")
+        lead = next((p for p in UNTRACKED_HOMES if g.startswith(p)), "")
         rest = g[len(lead):]
         if (not rest.strip() or rest.startswith("/") or "\\" in g or ".." in rest.split("/")
                 or (not lead and ("<" in g or g.startswith("refs/")))):
-            reds.append(f"{at}: home {g!r} is none of a tracked-path glob, `{REF_HOME}<glob>` or `{COMMON_DIR_HOME}<glob>`")
+            reds.append(f"{at}: home {g!r} is none of a tracked-path glob, `{REF_HOME}<glob>`, `{TAG_HOME}<glob>` or "
+                        f"`{COMMON_DIR_HOME}<glob>`")
         elif form == "fields" and (lead or not isinstance(home, str)):
             reds.append(f"{at}: a `fields` row's home {g!r} is not one tracked-path glob, the population it grades")
         elif not lead and (g.endswith("/") or ("**" not in g.split("/") and read_tracked(root, g + "/**"))):
@@ -794,7 +799,7 @@ def check_member(row: dict, path: str, text: str) -> bool:
     if member is None or check_member_cell(member, ""):
         return False
     if not any(check_glob_path(g, path) for g in derive_home_globs(row.get("home"))
-               if not g.startswith((COMMON_DIR_HOME, REF_HOME))):
+               if not g.startswith(UNTRACKED_HOMES)):
         return False
     if any(check_glob_path(g, path) for g in member.get("not", [])):
         return False
@@ -820,7 +825,7 @@ def derive_record_kind(path: str, written_kind: str | None, rows: list[dict], te
             continue
         for g in derive_home_globs(row.get("home")):
             parts = g.split("/")
-            if (not g.startswith((COMMON_DIR_HOME, REF_HOME)) and len(parts) == len(segs)
+            if (not g.startswith(UNTRACKED_HOMES) and len(parts) == len(segs)
                     and all(fnmatch.fnmatchcase(s, p) for s, p in zip(segs, parts))):
                 return row
     return None
@@ -896,7 +901,7 @@ def scan_fence_records(root, rows: list[dict], typed_kinds) -> dict:
             continue
         name, keep = row.get("name"), []
         for glob in derive_home_globs(row.get("home")):
-            if glob.startswith((COMMON_DIR_HOME, REF_HOME)):
+            if glob.startswith(UNTRACKED_HOMES):
                 continue
             for path in read_tracked(root, glob):
                 typed = [k for k, g in grammars.items() if g.search(path)]
@@ -1456,7 +1461,7 @@ def check_homeless_records(root, rows: list[dict], kit_rel: str | None = None) -
     and reds an empty population, where it selects nothing."""
     mr = read_memory_root(root)
     globs = [g for r in rows if "member" not in r for g in derive_home_globs(r.get("home"))
-             if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+             if not g.startswith(UNTRACKED_HOMES)]
     members = [r for r in rows if "member" in r]
 
     def check_member_home(path):

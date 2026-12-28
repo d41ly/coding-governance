@@ -2572,6 +2572,32 @@ waits = ["captured"]
 deadline = "policy.run.owner-deadline"
 on-deadline = "kept"
 
+# The kits' own release (DEPL-dShippedRelease-3 S9, S10), `govkit.py cut`, run by the cadence row `kits-cut` and by a person. It
+# belongs to no build, so each end routes to `end`. The review follows the tag and holds nothing: the cut's own check of its notes
+# is the gate, and a miss the role names is an ask.
+[[item]]
+tag = "item.kits.cut"
+step = "none"
+actor = "command:kits.cut"
+needs = []
+inputs = ["layer.flow:the landing records since the last release tag", "layer.distribution:each kit's version at the two ends"]
+allowance = "one new tag at refs/tags/gov/v*, or the owner item kits-cut"
+returns = "record-kind.kit-release"
+outcomes = ["cut", "skipped", "declined", "refused"]
+witness = { class = "history", by = "the annotated tag on the remote, or the owner item of the commit it was asked about" }
+owner = "dShippedRelease"
+routes = { cut = "item.kits.notes-review", skipped = "end", declined = "end", refused = "end" }
+
+[[item]]
+tag = "item.kits.notes-review"
+step = "none"
+actor = "role:gov-deployer"
+needs = ["item.kits.cut"]
+outcomes = ["accurate", "inaccurate", "probe"]
+witness = { class = "history", by = "the role's `notes` return, over what `govkit.py cut --notes <tag>` prints" }
+owner = "dShippedRelease"
+routes = { accurate = "end", inaccurate = "end", probe = "stand-in:{prefix}/loop/probe.py" }
+
 # The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
 # from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it
 # ends routes to `end`, and the next pass picks again. An item that waits for an owner or a judgment has no outcome yet: its

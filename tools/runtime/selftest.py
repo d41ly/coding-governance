@@ -34,7 +34,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   (TOOL-dWellOiledMachine-14 AC1-AC3, AC6).
 - the host rows in `points.toml`, `hosts.py --check` over them and over a scratch registry of three refused
   rows, and `hosts.py ready` under a PATH of stubs: the tick probe's command listing the tick, listing
-  nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3); `cadence.py period` at three instants (AC4),
+  nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3), and `session-start` under GOV_TICK_HOST; `session-tick.sh`
+  over a stub tick that sleeps and fails, and with no payload, no JSON, no id and no python (DEPL-dShippedRelease-3 AC11);
+  `cadence.py period` at three instants (AC4),
   and `every-session` at two instants and with `GOV_SESSION_ID` unset and empty (TOOL-dWellOiledMachine-1000 AC1); and
   `cadence.py run` from two clones of one bare remote: a run then a witness, a first read answering the
   pre-release state from either clone, two clones started together, and a failed run handed over (AC5-AC7).
@@ -747,10 +749,15 @@ def test_hosts():
                            text=True, encoding="utf-8", errors="replace", timeout=120)
         return p.returncode, p.stdout.replace("\r", "")
     text = (HERE / "points.toml").read_text(encoding="utf-8")
-    check("13 AC1 two adapters at point.host-adapters and the point row",
-          text.count('point = "point.host-adapters"') == 2 and 'name = "point.host-adapters"' in text)
+    check("13 AC1 three adapters at point.host-adapters and the point row",
+          text.count('point = "point.host-adapters"') == 3 and 'name = "point.host-adapters"' in text)
     rc, out = run_hosts("--check")
-    check("13 AC2 the shipped host rows check clean, exit 0", rc == 0 and "2 host row(s), 0 refused" in out, (rc, out))
+    check("13 AC2 the shipped host rows check clean, exit 0", rc == 0 and "3 host row(s), 0 refused" in out, (rc, out))
+    for host, want_rc, want in (("session-start", 0, "ready"), ("os-scheduler", 1, "not registered"), (None, 1, "not registered")):
+        env = {**{k: v for k, v in SCRATCH_ENV.items() if k != "GOV_TICK_HOST"}, **({"GOV_TICK_HOST": host} if host else {})}
+        rc, out = run_hosts("ready", "session-start", env=env)
+        check(f"DEPL-dShippedRelease-3 AC11 session-start under GOV_TICK_HOST {host} reads {want}",
+              (rc, out) == (want_rc, f"host — session-start · {want}\n"), (rc, out))
     token = os.urandom(12).hex()   # generated, and its URL joined below, so no credential shape is committed here
     url = "https://" + "user" + ":" + token + "@host.example/tick"
     head = '[[point]]\nname = "point.host-adapters"\npurpose = "a fixture point"\ncontract = "none"\n'
@@ -786,6 +793,84 @@ def test_hosts():
                 os.chmod(stubs / probe, 0o755)
             rc, out = run_hosts("ready", "os-scheduler", env=env)
             check(f"13 AC3 a stub {probe} {arm}", rc == want_rc and want in out, (rc, out))
+
+
+#: The stand-in for `cadence.py` beside the hook under test: it says what it was handed, waits, and fails. Its guard keeps it
+#: quiet where `kits_cut.py` imports it.
+FX_TICK_STUB = """import json, os, sys, time
+if __name__ == "__main__":
+    print("stub · " + json.dumps([sys.argv[1:]] + [os.environ.get(k) for k in (
+        "GOV_TICK_HOST", "GOV_SESSION_ID", "CLAUDE_CODE_SESSION_ID")]), flush=True)
+    time.sleep(%d)
+    sys.exit(3)
+"""
+
+
+def test_session_tick():
+    """DEPL-dShippedRelease-3 AC11: `session-tick.sh` in a copy of this kit whose `cadence.py` is FX_TICK_STUB. The hook's
+    pipes are read to their end, so a child that held one would hold this call for as long as the stub sleeps. Red against a
+    tick run in the foreground, one that keeps the hook's stdout, and one that runs with no session id."""
+    said_by = "DEPL-dShippedRelease-3 AC11 "
+    nap = 12
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = pathlib.Path(tmp)
+        kit = root / "gov" / HERE.name
+        shutil.copytree(HERE, kit, ignore=shutil.ignore_patterns("__pycache__", "fixtures", "selftest.py", "*.test.sh"))
+        p = subprocess.run([hosts.resolve_bash(), str(kit / "session-tick.sh")], cwd=tmp, input=b"{}", capture_output=True,
+                           env={**SCRATCH_ENV, "GIT_CEILING_DIRECTORIES": str(root)}, timeout=120)
+        check(said_by + "outside a git repository the hook exits 0 and says no tick ran", (p.returncode, p.stdout + p.stderr) == (
+            0, b"session-tick: no git repository holds this hook, so no tick ran\n"), (p.returncode, p.stdout + p.stderr))
+        subprocess.run(["git", "init", "-q", str(root)], env=SCRATCH_ENV, check=True, timeout=60)
+        (kit / "cadence.py").write_text(FX_TICK_STUB % nap, encoding="utf-8", newline="\n")
+        log = root / ".git" / "gov" / "session-tick.log"
+
+        def run_hook(payload, **env):
+            log.unlink(missing_ok=True)
+            began = time.monotonic()
+            p = subprocess.run([hosts.resolve_bash(), str(kit / "session-tick.sh")], cwd=tmp, input=payload, capture_output=True,
+                               env={**SCRATCH_ENV, **env}, timeout=120)
+            return p.returncode, p.stdout + p.stderr, time.monotonic() - began
+
+        def read_log(last):
+            for _turn in range(240):
+                text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+                if last in text:
+                    break
+                time.sleep(0.5)
+            return text
+        rc, out, took = run_hook(json.dumps({"session_id": "s-hook", "source": "startup"}).encode())
+        check(said_by + "the hook exits 0, prints nothing and returns while its tick still sleeps", (rc, out) == (0, b"") and took < nap,
+              (rc, out, took))
+        text = read_log("not installed")
+        check(said_by + "the stub reads the host and the payload's session id under both names",
+              'stub · [["tick"], "session-start", "s-hook", "s-hook"]' in text, text)
+        check(said_by + "a tick that fails is said in the log, and the cut's session half runs after it",
+              "session-tick — cadence.py tick exited 3" in text and "kits.cut — not installed: no deployer here" in text, text)
+        for label, payload, env, line in (("no payload", b"", {}, "the payload names no session"),
+                                          ("a payload that is no JSON", b"{", {}, "the payload names no session"),
+                                          ("an id no session can have", b'{"session_id": "../x"}', {}, "the payload names no session"),
+                                          ("no python", b'{"session_id": "s"}', {"GOV_PYTHON": "/no/python"}, "")):
+            if label == "no python":   # an override that is set and does not run still falls to the launchers, so PATH loses them
+                env["PATH"] = os.pathsep.join(d for d in SCRATCH_ENV.get("PATH", "").split(os.pathsep) if not any(
+                    pathlib.Path(d, n).exists() for n in ("python", "python3", "py", "python.exe", "python3.exe", "py.exe")))
+                line = "no tick"
+            rc, out, _took = run_hook(payload, **env)
+            text = read_log(line)
+            check(said_by + f"{label} exits 0 and runs no tick", rc == 0 and out == b"" and line in text and "stub · " not in text,
+                  (rc, out, text[-400:]))
+        settings = root / ".claude" / "settings.json"
+        settings.parent.mkdir()
+        settings.write_text("{}\n", encoding="utf-8")
+        merge = kit.parent / "settings-merge.py"
+        shutil.copyfile(HERE.parent / merge.name, merge)
+        frags = [str(kit / f"{name}.fragment.json") for name in ("session-binding", "session-tick")]
+        p = subprocess.run([sys.executable, str(merge), str(settings), *(w for f in frags for w in ("--fragment", f))], cwd=tmp,
+                           env=SCRATCH_ENV, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        table = settings.parent / "hook-packs.json"
+        rows = json.loads(table.read_text(encoding="utf-8"))["events"]["SessionStart"] if table.is_file() else []
+        check(said_by + "settings-merge wires the fragment on a scratch target, after the binding's",
+              p.returncode == 0 and [r["name"] for r in rows] == ["session-binding", "session-tick"]
+              and rows[1]["matcher"] == "startup|resume" and "session-tick.sh" in rows[1]["command"], (p.stdout + p.stderr, rows))
 
 
 def set_session_node(clone, sid, tag, env):
@@ -2356,7 +2441,7 @@ def main():
         SCRATCH_ENV.pop("CLAUDECODE", None)   # copied at import, and each module's fixture runs under it
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
+                test_points, test_purposes, test_grants, test_harness, test_hosts, test_session_tick, test_cadence, test_facts,
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node,
                 test_build_push, test_lease_store,

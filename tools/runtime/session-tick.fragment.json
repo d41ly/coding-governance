@@ -1,0 +1,14 @@
+{
+  "name": "session-tick",
+  "purpose": "runs the cadence tick of a session's start, detached from it",
+  "event": "SessionStart",
+  "matcher": "startup|resume",
+  "marker": "session-tick.sh",
+  "hook_path": "{here}/session-tick.sh",
+  "interpreter": "bash",
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 30000,
+  "key": "none"
+}

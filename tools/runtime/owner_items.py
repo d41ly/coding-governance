@@ -7,6 +7,7 @@ the silence rule past it, and the push to an owner with no session open.
     python owner_items.py ask <kind> <build> --option <name>... --recommend <name> [the raise's flags but --attended]
     python owner_items.py decide [--build <slug>]
     python owner_items.py answer <id> <option>
+    python owner_items.py read <kind> <build>
     python owner_items.py channel
     python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]
     python owner_items.py stopped <build> <transcript> [--dry-run]
@@ -58,6 +59,10 @@ duplicate. No stop prints nothing; a transcript that shows neither prints `sessi
 exit 0. The answer to the item runs nothing. `--dry-run` prints the line and raises nothing. A node reports nothing
 until its owner registers the tick, `gov-resume-tick`, and pushes nothing until a row is at `point.notification-adapters`.
 
+`read` prints each item of `<kind>` that `<build>` raised, one TAB line `<id> <key> <utc> <option>`, oldest first: the
+key it was raised under, the UTC time it was posted, and the option it was answered or decided, `-` while it is open. It
+is how a program of another kit reads an answer (DEPL-dShippedRelease-3); a mailbox that does not read is exit 2.
+
 `answer` posts `owner <option>` as the owner's answer only with the terminal proof `profile.check_terminal_proof`
 gives; without it it prints the proposal, exit 2. `notify-dependents` posts one `withdrawn` or `superseded` mail
 to each build `loop_transition.py dependents` lists, the duplicate check making a re-run post nothing.
@@ -101,11 +106,12 @@ SAY = "owner item"
 #: the integrations kit's release program raises (DEPL-dShippedRelease-15): its approval, an engine or a verify that gave no
 #: answer, a promotion the operator runs by hand, and an environment halted after a failed verify; and the release a landed
 #: build waits for, past `build.release-ceiling` or ended without a verified commit, which the loop kit's `deploy_items.py`
-#: raises (DEPL-dShippedRelease-5 S6).
+#: raises (DEPL-dShippedRelease-5 S6); and the cut of a kit release, which the deployer's `kit_release.py` raises: whether to cut
+#: at a commit under `kits.cadence = "owner-cut"`, and what to do about a tag the remote refused (DEPL-dShippedRelease-3).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
                     "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
-                    "release-hold")
+                    "release-hold", "kits-cut")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written
@@ -508,6 +514,40 @@ def decide_owner_items(repo, build=None):
     return 0
 
 
+def print_item_rows(kind, build, repo):
+    """`read`: one line per item of `kind` that `build` raised, oldest first -> 0. The option is the first word pair of the
+    reply's body, `owner <option>` from the owner or `decided <option>` from the silence rule; an answered item whose reply does
+    not read raises Refused, since it would print as open."""
+    if kind not in OWNER_ITEM_KINDS:
+        raise Refused(f"the kind {kind!r} is none of {', '.join(OWNER_ITEM_KINDS)}")
+    items = [r for r in read_item_rows(repo) if r[5] == build and r[6].split()[2:4] == [kind, build]]
+    replies, found = {}, []
+    if any(r[3] == "answered" for r in items):
+        rc, out = run_driver(repo, "--mail", "read", build, "--local")
+        if rc != 0:
+            raise Refused(f"--mail read {build} exited {rc} · {read_last_line(out)}")
+        replies = {r[0]: r[9] for r in (ln.split("\t") for ln in out.splitlines()) if len(r) > 9}
+
+    def read_commit(at):
+        p = subprocess.run(["git", "log", "-1", "--format=%ct%n%B", at or "-", "--"], cwd=str(repo), capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=READ_TIMEOUT_S, stdin=subprocess.DEVNULL,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        return p.stdout.partition("\n") if p.returncode == 0 else ("", "", "")
+    for row in items:
+        option, stamp = "-", read_commit(row[9])[0]
+        if row[3] == "answered":
+            said = re.search(r"^(?:owner|decided) (\S+)", read_commit(replies.get(row[10]))[2], re.M)
+            if not said:
+                raise Refused(f"the answer of {row[0]} does not read")
+            option = said[1]
+        if not stamp:
+            raise Refused(f"the item {row[0]} does not read")
+        found.append((int(stamp), row[0], " ".join(row[6].split()[4:]) or "-", option))
+    for stamp, item, key, option in sorted(found):
+        print("\t".join((item, key, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(stamp)), option)))
+    return 0
+
+
 def run_answer(item, option, repo):
     """S6: the owner's answer, posted only with the terminal proof -> the exit."""
     row = next((r for r in read_item_rows(repo) if r[0] == item), None)
@@ -600,6 +640,9 @@ def build_parser():
     p = sub.add_parser("answer")
     p.add_argument("item")
     p.add_argument("option")
+    p = sub.add_parser("read")
+    p.add_argument("kind")
+    p.add_argument("build")
     sub.add_parser("channel")
     p = sub.add_parser("notify-dependents")
     p.add_argument("slug")
@@ -632,6 +675,8 @@ def main(argv) -> int:
             return decide_owner_items(repo, args.build)
         if args.verb == "answer":
             return run_answer(args.item, args.option, repo)
+        if args.verb == "read":
+            return print_item_rows(args.kind, args.build, repo)
         if args.verb == "channel":
             return print_channel(repo)
         if args.verb == "stopped":

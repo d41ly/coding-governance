@@ -2,7 +2,8 @@
 """hosts.py — the scheduler's host adapters and their row check (TOOL-dWellOiledMachine-13 S2-S4).
 
 A host is an `[[adapter]]` row of `points.toml` at `point.host-adapters`: `os-scheduler` and
-`requesting-node`, both the node tick. A row carries `tick`, the task name the tick is registered under,
+`requesting-node`, both the node tick, and `session-start`, the tick a session's start runs
+(DEPL-dShippedRelease-3 S7). A row carries `tick`, the task name the tick is registered under,
 and `remote-time`, how a node reads the remote host's clock through it, one of REMOTE_TIME_READERS.
 `check_host_row(row)` returns why it refuses the row, or None: no `tick`, a `remote-time` outside the
 list, or a string field anywhere in the row in which the redaction table finds a secret value; then
@@ -14,10 +15,13 @@ list, or a string field anywhere in the row in which the redaction table finds a
     python hosts.py ready <name>              asks the one tick probe, read_tick_registration in the
                                               unattended kit's lib-unattended.sh, through bash:
                                               `host — <name> · ready` exit 0, `· not registered` exit 1,
-                                              `· could not ask · <why>` exit 2; a name with no row exits 2
+                                              `· could not ask · <why>` exit 2; a name with no row exits 2.
+                                              A row whose tick is `session-start` has no OS task, so no probe
+                                              runs: it is ready where GOV_TICK_HOST names it, which its hook
+                                              sets, and not registered in any other process
 
-WHAT IT DOES NOT CHECK: that `tick` names the task the probe asks for, which is `gov-resume-tick` for both
-rows today; that a host declaring `custom-refs` can push one, which `lease_store.py conform --host` probes
+WHAT IT DOES NOT CHECK: that `tick` names the task the probe asks for, which is `gov-resume-tick` for each
+row whose tick is not `session-start`; that a host declaring `custom-refs` can push one, which `lease_store.py conform --host` probes
 (TOOL-dWellOiledMachine-55 S5); and the `http-date` reader itself (TOOL-dWellOiledMachine-15). A refusal
 never echoes the value it found.
 """
@@ -44,6 +48,8 @@ REMOTE_TIME_READERS = ("http-date", "none")
 # that cannot push a `refs/gov/` ref does with a lease, `branch` mapping it under `refs/heads/gov/leases/`.
 AUTH_CLASSES = ("ambient", "token", "oauth")
 FALLBACKS = ("branch", "none")
+# The tick of a host that is a session's start, and the variable `session-tick.sh` names that host in.
+SESSION_TICK, HOST_ENV = "session-start", "GOV_TICK_HOST"
 PROBE_BOUND = 60  # seconds the tick probe may take before it could not ask
 
 # The one bash rule, the `resolve_bash_py` block inlined from its canonical, and `resolve_bash`, this
@@ -225,6 +231,10 @@ def check_host_ready(name, path=None) -> int:
     if row is None:
         print(f"host — {name} · no such host · no [[adapter]] at {POINT} in {where} names it")
         return 2
+    if row.get("tick") == SESSION_TICK:
+        ready = os.environ.get(HOST_ENV) == name
+        print(f"host — {name} · {'ready' if ready else 'not registered'}")
+        return 0 if ready else 1
     try:
         lib = launch.resolve_kit_dir("unattended", "lib-unattended.sh", HERE) / "lib-unattended.sh"
         bash = resolve_bash(lib)
