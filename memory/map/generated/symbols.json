@@ -11098,6 +11098,16 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_ld_lands",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "check_ld_refused",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
       "id": "check_leak_env_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -58376,6 +58386,11 @@
       "id": "run_layout",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "run_ld_push",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
     },
     {
       "id": "run_lease",

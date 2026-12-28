@@ -95,9 +95,20 @@ When a tool cannot follow the file, it refuses and names it. It never falls back
 | `cannot be read in this clone` | fetch that commit |
 | `names <branch>, and this clone holds no refs/remotes/<remote>/<branch>` | run the `git fetch` the line prints |
 
-**Who can change the file.** Anyone who may push to the remote's default branch, a run that holds the push credential
-included. Protect that branch on the remote if only some people should. Two more limits:
+**Who can change the file.** A person, on the remote itself: through a pull request, or an edit on the remote's own page.
+The push hook refuses an ordinary push that adds, changes or removes the file on the remote's default branch, so a run
+cannot choose where it lands. Any other branch may carry the file, so a merge of the default branch into the landing branch
+goes through.
 
+| The refusal | What to do |
+|---|---|
+| `landing-declaration`: this push `adds`, `changes` or `removes` `.governance/landing-branch` on the default branch | take the change out of your push; a person makes it on the remote. The hook is local and `git push --no-verify` skips it |
+| the same, and this push `may change` the file | your clone lacks the remote's tip: `git fetch <remote>`, then push again |
+| the same, and the remote `did not say which branch is its default` | push again when the remote answers |
+
+Only branch protection on the remote holds the file against a push that skips the hook. More limits:
+
+- A forced push from a clone that never fetched the file can remove it unseen. A change of the file's mode alone is not seen either.
 - A tool that works offline trusts the clone's copy of the remote's branches, which `git update-ref` can move.
 - Where a clone's `<remote>/HEAD` points at the landing branch itself, the copy of the file on that branch is the one read.
 

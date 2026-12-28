@@ -141,6 +141,7 @@ TP=${TROOT:+$TROOT/}
 # from parts at run time; the short form `<r>/HEAD`; a flag on another line than its verb; a line that names a
 # second tracking ref; a prose file; and one listed line swapped for a new read in the same file.
 LANDING_ROWS=(
+  ".githooks/pre-push|1|a live read of the remote, whose own default branch is the one asked for"
   ".githooks/straggler-guard.sh|1|the undeclared spelling, kept for its printed bytes"
   "<prefix>/branch-reconcile/branch_reconcile.py|1|reads the pointer's own target, which the cleanup keeps"
   "<prefix>/policy/policy.py|1|a message, the pointer unset"
@@ -152,7 +153,6 @@ LANDING_ROWS=(
   "<prefix>/govkit/govkit.py|1|gov's own clone"
   "<prefix>/improve/prove.py|1|lists the remotes whose pointer is set, then asks the ladder of each"
 )
-LANDING_ROWS=("${LANDING_ROWS[@]/#<prefix>\//$TP}")
 SYM="--sym""ref"; REFS="refs/remotes/"   # assembled, so this file does not spell the shape
 LANDING="${REFS}[^[:space:]]+/HEAD$END|ls-remote.*$SYM|$SYM.*ls-remote"
 toml=$(git ls-files -- "$TOML" "${EXCLUDE[@]}")
@@ -169,7 +169,7 @@ lhits=""
   t ~ /^#/ || (f ~ /\.js$/ && t ~ /^(\/\/|\/\*|\*)/) { next }
   t ~ ENVIRON["L"] && gsub(ENVIRON["R"], "&", t) < 2 { print f ":" FNR ":" $0 }' "${lfiles[@]/#/./}")
 # One stream and never the environment, which on Windows cannot hold a population of this size.
-lbad=$({ printf 'row|%s\n' "${LANDING_ROWS[@]}"; sed 's/^/pop|/' <<<"$pop"$'\n'"$toml"; sed 's/^/hit|/' <<<"$lhits"; } | awk -F'|' '
+lbad=$({ printf 'row|%s\n' "${LANDING_ROWS[@]/#<prefix>\//$TP}"; sed 's/^/pop|/' <<<"$pop"$'\n'"$toml"; sed 's/^/hit|/' <<<"$lhits"; } | awk -F'|' '
   $1 == "row" { want[$2] = $3; next }
   $1 == "pop" { held[$2] = 1; next }
   $2 != "" { t = substr($0, 5); f = t; sub(/:.*/, "", f); got[f]++; text[f] = text[f] t "\n" }
