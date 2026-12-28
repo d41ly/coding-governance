@@ -1033,3 +1033,7 @@ gov-spec-writer	-	be4f385588b8	a9a0d8e9962b35469	state	5
 gov-spec-writer	-	be4f385588b8	a9a0d8e9962b35469	locate	0
 gov-spec-writer	-	be4f385588b8	a9a0d8e9962b35469	method	0
 gov-spec-writer	-	be4f385588b8	a9a0d8e9962b35469	content	5
+gov-builder	-	-	a732adcfd4b8f8e8e	state	10
+gov-builder	-	-	a732adcfd4b8f8e8e	locate	1
+gov-builder	-	-	a732adcfd4b8f8e8e	method	1
+gov-builder	-	-	a732adcfd4b8f8e8e	content	95
