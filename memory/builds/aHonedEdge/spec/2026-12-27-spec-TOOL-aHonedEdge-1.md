@@ -16,6 +16,8 @@
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 TOOL-aHonedEdge-16 |
 | [2026-12-28-build-TOOL-aHonedEdge-1-red-fix-3.md](../build/2026-12-28-build-TOOL-aHonedEdge-1-red-fix-3.md) | red-fix | — |
+| [2026-12-28-build-TOOL-aHonedEdge-1-red-fix-4.md](../build/2026-12-28-build-TOOL-aHonedEdge-1-red-fix-4.md) | red-fix | — |
+| [2026-12-28-build-TOOL-aHonedEdge-1-red-fix-5.md](../build/2026-12-28-build-TOOL-aHonedEdge-1-red-fix-5.md) | red-fix | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md) | log | — |
