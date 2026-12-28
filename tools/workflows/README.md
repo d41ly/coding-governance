@@ -1101,10 +1101,14 @@ scores nothing and prints what a report's appendix says:
   states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the
   loop kit's `read_report_facts` is its caller. `range` is the range the report says it read, by
   `read_report_range` there (DEPL-dShippedRelease-109): `[base, head]` in lower case and as long as the report
-  spells them, `none`, or `ambiguous` where it states two. It reads the `RANGE` token and never the label beside
+  spells them, `none`, `ambiguous` where it states two, or `symbolic`. It reads the `RANGE` token and never the label beside
   it, which the synthesis agent words freely, and only in the opening: the lines between the binding line and the
-  first `## Verdict:`, so a range the body quotes binds nothing. A symbolic end such as `HEAD` is no end. Whether
-  the range is the right one is the caller's to know.
+  first `## Verdict:`, so a range the body quotes binds nothing. `symbolic` is an opening that states no such range and
+  one with a commit id at one end and a name at the other, `<base>...HEAD` or `main...<head>`
+  (DEPL-dShippedRelease-112): a name moves, so nobody can compare that range later. An end of fewer than seven hex
+  digits is no commit id and no name, and reads `none`. `kind` is what the first line binds the report as, by
+  `read_record_kind`: `diff-review`, `spec-audit`, or `null` where it has no such binding. Whether the range or the
+  kind is the right one is the caller's to know.
 - `python3 {kit}/review_replay.py --selftest` — named arms over inline fixtures, no file
   or git access, then the factory's runner below; red when an arm of either fails or either ran fewer
   arms than its own `ARMS_DECLARED` states. It is the held leg `review-replay selftest`.

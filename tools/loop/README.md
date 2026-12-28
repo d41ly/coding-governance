@@ -717,6 +717,9 @@ per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `
 and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
 A report whose opening is not this landing's by `test_report_names_landing` files nothing too, exit 2. The line is
 `dispose — <sha8> · report states <base8>...<head8>`, or `none` or `ambiguous` in place of the range (DEPL-dShippedRelease-110).
+A report that `test_report_bound` finds bound as no review of a diff is refused before its verdict and its table are read, exit 2,
+printing `dispose — <sha8> · report carries no diff-review binding`, and one whose range has a name for an end prints
+`dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112).
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
@@ -730,6 +733,7 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | `pending`, `unfired` | held, the word itself |
 | `disposed` and any other text, where a term does not hold | held, `forged · <term>`, the first that fails |
 | `disposed`, each other term holding, on a node that cannot tell the landing's range | held, `unpinned · <why>` |
+| `disposed`, each other term holding, over a report whose range has a name for an end | held, `range unreadable` |
 | `disposed`, `path` and `verdict` holding, in an install with no review harness kit | held, `no workflows kit` |
 | any other value, an empty or absent field, or a `not-placed` not borne out | held, `forged` |
 | a record that does not read | held, its state |
@@ -747,7 +751,7 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 | `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
 | `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
 | `count` | the count the field states is `derive_report_count` of the report |
-| `landing` | the one range the report's opening states is this landing's, by `test_report_names_landing` |
+| `landing` | the report's first line binds it as a `diff-review`, by `test_report_bound`, and the one range its opening states is this landing's, by `test_report_names_landing` |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
@@ -763,12 +767,13 @@ and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg 
 `read_report_facts(text, root)` (DEPL-dShippedRelease-116) is how this kit reads a report's findings and its range. The table under
 the report's appendix has one parser, the review harness kit's `read_appendix_table`, and the range its opening states has one, that
 kit's `read_report_range` (DEPL-dShippedRelease-109). Since a kit imports no sibling both are asked as one process,
-`review_replay.py --facts -`, the report's bytes on its stdin and one line of JSON back: `table`, `rows`, `why` and `range`. It is
+`review_replay.py --facts -`, the report's bytes on its stdin and one line of JSON back: `table`, `rows`, `why`, `range` and `kind`.
+A line without `kind` is a dead probe, as one without a range is, and a `null` there says that the report has no binding. It is
 bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and none stands for another:
 
 | the reader | `read_report_facts` | the close | `dispose-landing` |
 |---|---|---|---|
-| answers `ok`, `no-appendix` or `malformed`, and a range, `none` or `ambiguous` | returns it | grades the report by it | files the rows, or refuses the report, exit 2 |
+| answers `ok`, `no-appendix` or `malformed`, a range, `none`, `ambiguous` or `symbolic`, and a kind or `null` | returns it | grades the report by it | files the rows, or refuses the report, exit 2 |
 | is not in this install | raises `LookupError` | held, `no workflows kit`, exit 3 | `no workflows kit`, exit 2 |
 | does not start, exits other than 0, runs past its bound, or prints no JSON or JSON without those facts | raises `ValueError`, `dead probe` and why | refused, exit 2 | refused, exit 2 |
 
@@ -782,8 +787,12 @@ or a row that is not as long as the head, `confirmed` in another spelling, or a 
 `test_report_names_landing(facts, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
 it has to be this landing's: its head a prefix of `<sha>`, its base a prefix of the tip before the landing, seven digits or more. A
-report that reads `none`, `HEAD` for an end among them, or `ambiguous`, a second range, names no landing. That tip is the one the
-review was pinned from: `read_pin_range(sha, root)` (DEPL-dShippedRelease-109) asks the harness's own `review_pin.py --landing` for
+report that reads `none`, an end of fewer than seven digits among them, or `ambiguous`, a second range, names no landing, and
+neither does one whose first line is no `diff-review` binding, whatever its range (DEPL-dShippedRelease-112). One that reads `symbolic`,
+`HEAD` or a branch for an end, raises `RangeUnreadable`: nobody can compare it, so it is no other landing's range either, and the
+close holds on it and never calls it forged. That is a word on the report, where `unpinned` is one on this node and another node may
+answer. The tip before the landing is the one the review was pinned from: `read_pin_range(sha, root)` (DEPL-dShippedRelease-109)
+asks the harness's own `review_pin.py --landing` for
 its `base` and where that is from. A refusal of the pin is this node's `unpinned`, with the pin's words, a landing whose range writes no one run
 record among them, and a pin that does not
 start, answer in time or print one is a dead probe, which `close` and `dispose-landing` refuse, exit 2. The pin takes the tip from

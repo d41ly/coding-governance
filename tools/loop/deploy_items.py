@@ -246,10 +246,12 @@ RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
 #: The text of the patch request one finding of a landing review files, by the landed sha and the finding's id.
 FINDING_TEXT = "landing-review %s %s"
 #: The one reader of what a review report states, the review harness kit's script asked by its `--facts`: the states of the
-#: report's table of findings that it answers (DEPL-dShippedRelease-116), its two words for an opening that states no one range,
-#: and an end of the range that it answers else (DEPL-dShippedRelease-109).
+#: report's table of findings that it answers (DEPL-dShippedRelease-116), its three words for an opening that states no one range,
+#: the last for one with an end nobody can compare, such as `HEAD` (DEPL-dShippedRelease-112), an end of the range that it answers
+#: else (DEPL-dShippedRelease-109), and what it says a report's first line binds it as, the first being a review of a diff.
 FACTS_SCRIPT, FACTS_TABLES = "review_replay.py", ("ok", "no-appendix", "malformed")
-FACTS_RANGES, RANGE_END = ("none", "ambiguous"), re.compile(r"[0-9a-f]{7,40}")
+FACTS_RANGES, RANGE_END = ("none", "ambiguous", "symbolic"), re.compile(r"[0-9a-f]{7,40}")
+FACTS_KINDS = ("diff-review", "spec-audit", None)
 #: The review harness kit's script that pins the review of a landing, what its refusal opens on, and where a pin's base is from:
 #: the lander's record on this node, or the graph.
 PIN_SCRIPT, PIN_REFUSED, PIN_RECORDED = "review_pin.py", "review_pin: REFUSED, --landing: ", "recorded"
@@ -343,6 +345,10 @@ class RemoteUnanswered(ValueError):
 
 class RangeUnpinned(ValueError):
     """This node cannot tell where the range of a landing starts, so it can hold no review report to it."""
+
+
+class RangeUnreadable(ValueError):
+    """A review report states a range with an end that is a name, which moves, so no node can hold a landing to it."""
 
 
 def read_policy_value(key, root):
@@ -2330,8 +2336,9 @@ def check_verdict_set(here=KIT):
 def read_report_facts(text, root):
     """What the review report `text` states, read by the review harness kit's own parser in a process of its own, since a kit
     imports no sibling (DEPL-dShippedRelease-116): `table`, one of `FACTS_TABLES`; `rows`, every row of its table of findings by
-    the names of its columns, whatever its verdict, a `-` cell None; `why`, what is wrong with a table that is not `ok`; and
-    `range`, the `[base, head]` its opening states or one of `FACTS_RANGES` (DEPL-dShippedRelease-109).
+    the names of its columns, whatever its verdict, a `-` cell None; `why`, what is wrong with a table that is not `ok`;
+    `range`, the `[base, head]` its opening states or one of `FACTS_RANGES` (DEPL-dShippedRelease-109); and `kind`, what its
+    first line binds it as, one of `FACTS_KINDS` (DEPL-dShippedRelease-112).
     LookupError where this install has no such kit. ValueError on a dead probe, which says nothing of the report: a script that
     does not start, exits other than 0 or does not answer in time, or whose answer is not those facts."""
     resolve_kit_dir("workflows", FACTS_SCRIPT, KIT)
@@ -2347,6 +2354,8 @@ def read_report_facts(text, root):
     if stated not in FACTS_RANGES and not (isinstance(stated, list) and len(stated) == 2 and all(
             isinstance(end, str) and RANGE_END.fullmatch(end) for end in stated)):
         raise ValueError("dead probe · %s --facts read no range, exit %d · %s" % (FACTS_SCRIPT, rc, said[-1][:200]))
+    if "kind" not in facts or facts["kind"] not in FACTS_KINDS:   # a key left out is no null, which says no binding
+        raise ValueError("dead probe · %s --facts read no binding, exit %d · %s" % (FACTS_SCRIPT, rc, said[-1][:200]))
     return facts
 
 
@@ -2409,6 +2418,12 @@ def read_pin_range(sha, root):
     return base, source
 
 
+def test_report_bound(facts):
+    """Whether the first line of a review report, by its `facts`, binds it as the review of a diff (DEPL-dShippedRelease-112). A
+    report with no such line is bound to nothing, and an audit of a spec reviewed no landing."""
+    return facts["kind"] == FACTS_KINDS[0]
+
+
 def test_report_names_landing(facts, sha, root):
     """Whether the opening of a review report, by its `facts`, states the range of the landing of the full `sha` and no other
     (DEPL-dShippedRelease-90): there is one, it ends on `sha`, and it starts at the tip before the landing, either end cut short
@@ -2416,8 +2431,14 @@ def test_report_names_landing(facts, sha, root):
     Where the lander's record is here it is the recorded one, and the one `derive_landing_prior_tip` answers passes too: a node
     with no record pins from it, and it is never the later of the two. Where no record is here, a report that starts between the
     derived tip and `sha` may start at the recorded one, which this node cannot tell. RangeUnpinned then, and where no tip reads
-    here at all: no answer, so neither a pass nor another landing's range. ValueError where the pin's own read is dead.
+    here at all: no answer, so neither a pass nor another landing's range. A report that is no `test_report_bound` one names no
+    landing. RangeUnreadable where its range has an end that is a name: that is no answer on any node, and no other landing's
+    range either (DEPL-dShippedRelease-112). ValueError where the pin's own read is dead.
     WHAT IT DOES NOT CHECK: that whoever wrote the range read it."""
+    if not test_report_bound(facts):
+        return False
+    if facts["range"] == "symbolic":
+        raise RangeUnreadable("range unreadable")
     if facts["range"] in FACTS_RANGES:
         return False
     start, end = facts["range"]
@@ -2468,8 +2489,9 @@ def run_review_disposal(sha, report, root):
     does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and where this node cannot
     tell the landing's range, the field as it was. A report whose opening does not state that range, by
     `test_report_names_landing`, files nothing either: what it states is printed, exit 2, the field as it was
-    (DEPL-dShippedRelease-110). No byte is written into the report, so the range the close reads there is the review's own
-    (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
+    (DEPL-dShippedRelease-110). So does one that is no `test_report_bound` one, asked before its verdict and its table are read, and
+    one whose range has an end that is a name, each on a line of its own (DEPL-dShippedRelease-112). No byte is written into the
+    report, so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
     The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
@@ -2487,8 +2509,14 @@ def run_review_disposal(sha, report, root):
         except LookupError:
             print("dispose — %s · %s" % (full[:8], NO_REVIEW_KIT))
             return EXIT_REFUSED
+        if not test_report_bound(facts):
+            print("dispose — %s · report carries no diff-review binding" % full[:8])
+            return EXIT_REFUSED
         rows = parse_confirmed_findings(text, facts)
         named = test_report_names_landing(facts, full, root)
+    except RangeUnreadable as e:
+        print("dispose — %s · %s · symbolic end" % (full[:8], e))
+        return EXIT_REFUSED
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
     if not named:
@@ -2619,9 +2647,10 @@ def check_review_field(slug, sha, value, root, rev=None):
     `not-placed` stands where `read_review_cause` places no review of that landing. `disposed` stands where each term does, in this
     order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, the one
     `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
-    is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85); `landing`, its
-    opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where this node cannot tell
-    that range the answer is `unpinned` and why, which is neither a pass nor a forgery, and `NO_REVIEW_KIT` where this install has no
+    is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85); `landing`, it is
+    a diff's review and its opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where
+    this node cannot tell that range the answer is `unpinned` and why, and `range unreadable` where the report's own has an end that is
+    a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. It is `NO_REVIEW_KIT` where this install has no
     reader of the report (DEPL-dShippedRelease-116). Any other value is forged. ValueError where the placement, the advertised tip,
     that reader or the pin does not answer: no answer either.
     WHAT IT DOES NOT CHECK: that a report which lists no finding beside another verdict than CLEAN found none
@@ -2649,6 +2678,8 @@ def check_review_field(slug, sha, value, root, rev=None):
         return "" if test_report_names_landing(facts, sha, root) else "forged · landing"
     except RangeUnpinned as e:
         return "unpinned · %s" % e
+    except RangeUnreadable as e:
+        return str(e)
 
 
 def check_landing_review(slug, sha, root, rev=None):

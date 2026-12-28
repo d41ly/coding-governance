@@ -66,7 +66,9 @@ JSON, for a kit that imports no sibling and so reads this process. `table` is wh
 `no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
 beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`.
 `range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
-lower case and as long as the report spells them, `none`, or `ambiguous` where it states two. The
+lower case and as long as the report spells them, `none`, `ambiguous` where it states two, or `symbolic`
+where it states none and one end of what it does state is a name such as `HEAD` (DEPL-dShippedRelease-112).
+`kind` is what its first line binds it as, by `read_record_kind`: `diff-review`, `spec-audit`, or null. The
 report is a path, or `-` for its bytes on stdin, read as UTF-8 either way, and the line is ASCII, so no
 console code page touches either end. It exits 0 on any report it could read, since each state is an answer.
 It holds no count against the one the report states: that is the replay's refusal, in `parse_appendix_rows`.
@@ -101,7 +103,7 @@ ROUND_LINE = re.compile(r"\bRound:\W{0,4}(\d+)")
 ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
-ARMS_DECLARED = 30
+ARMS_DECLARED = 33
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review"):
@@ -226,7 +228,7 @@ def print_report_facts(src):
         return 2
     rows, err = read_appendix_table(text)
     print(json.dumps({"table": err.split(":", 1)[0] if err else "ok", "why": err or "", "rows": rows or [],
-                      "range": read_report_range(text)}))
+                      "range": read_report_range(text), "kind": read_record_kind(text)}))
     return 0
 
 
@@ -365,6 +367,11 @@ def run_selftest():
         f"Range: {base}..{head}": [base, head], f"Reviewed range: `{whole.upper()}` · ROUND 1": [base, head],
         f"Reviewed range: `{base[:8]}...{head[:8]}` · ROUND 1": [base[:8], head[:8]],
         f"Range `{base[:8]}..{head[:7]}`, whole `{whole}`": [base, head]}
+    # An end that is a name, on either side; beside a range that both ends name, the range is what is stated.
+    symbolic = {f"**Reviewed range:** `{base}...HEAD`. **ROUND 1.**": "symbolic", f"Range reviewed: {base[:8]}..HEAD~2": "symbolic",
+                f"Range: origin/main...{head}": "symbolic", f"Range: v1.2.0..{head}": "symbolic", f"Range: {base}...feature-1.": "symbolic",
+                f"Range: {base}...HEAD, HEAD being {head[:8]}": "symbolic", f"Range: {base}...HEAD, that is {whole}": [base, head],
+                "Range: main...HEAD": "none"}
     arms = [
         ("known-legacy-parse", lambda: None if known3 and [i["id"] for i in known3["items"]] == ["F1", "M1"]
             and known3["items"][0]["path"] == "src/a.sh" else f"got {known3!r}"),
@@ -473,11 +480,19 @@ def run_selftest():
             else f"got {undecoded!r} / {mixed!r}")(run_facts(b"\xff"), run_facts(b"", "--known", "k.md"))),
         ("facts-range-spellings", lambda: next((f"{said!r} read as {got!r}, not {want!r}" for said, want in spellings.items()
             for got in (run_range(said),) if got != want), None)),
-        ("facts-range-opening", lambda: (lambda got: None if got == [[base, head], "ambiguous", "ambiguous", "none", "none", "none"]
+        ("facts-range-opening", lambda: (lambda got: None if got == [[base, head], "ambiguous", "ambiguous", "none"]
             else f"got {got!r}")([
             run_range(f"Range: {whole}", body=f"it quotes {foreign}...{head}"),
             run_range(f"Range: {whole}", f"after {foreign}...{base}"), run_range(f"Range: {whole}, not {foreign}...{head}"),
-            run_range("no range here", body=whole), run_range(f"Range: {base}...HEAD"), run_range(f"Range: {base[:6]}...{head}")])),
+            run_range("no range here", body=whole)])),
+        ("facts-range-symbolic", lambda: next((f"{said!r} read as {got!r}, not {want!r}" for said, want in symbolic.items()
+            for got in (run_range(said),) if got != want), None)),
+        ("facts-range-short", lambda: (lambda got: None if got == ["none"] * 5 else f"got {got!r}")([run_range(f"Range: {said}")
+            for said in (f"{base}...{head[:6]}", f"{base[:6]}...{head}", f"`{base}..{head[:6]}`. **ROUND 1.**", f"{base[:6]}...HEAD",
+                         f"{base}...")])),
+        ("facts-kind", lambda: (lambda got: None if got == ["diff-review", "spec-audit", None, None, "diff-review"] else f"got {got!r}")([
+            run_facts(text.encode("utf-8"))[1]["kind"] for text in (
+                legacy3, spec_cand, unbound_cand, "# A title\n\n" + legacy3, "\r\n" + legacy3.replace("\n", "\r\n"))])),
     ]
     passed = ran = 0
     for name, arm in arms:
@@ -503,7 +518,7 @@ def main(argv):
     ap.add_argument("--known", metavar="RECORD")
     ap.add_argument("--candidate", metavar="REPORT")
     ap.add_argument("--corpus", nargs="+", metavar="DIR")
-    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state, every row of it and the range the opening states as one JSON line; - reads stdin")
+    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state, every row of it, the range the opening states and the kind the first line binds as one JSON line; - reads stdin")
     ap.add_argument("--known-set", metavar="SRC")
     ap.add_argument("--matched", metavar="SRC")
     ap.add_argument("--window", type=int, default=10)
