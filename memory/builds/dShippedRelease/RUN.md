@@ -371,3 +371,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T12:14:37Z dispatch · item d80bbf0c DEPL-dShippedRelease-105 · reason tools/integrations/engines/compose_systemd.py tools/integrations/engines/compose-systemd-host.sh tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/README.md help/release.md
 
 2026-12-28T12:14:39Z brief · item DEPL-dShippedRelease-105 · reason f83a6f92709f memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-105-build-brief.md
+2026-12-28T12:42:57Z draw · fix-pass · DEPL-dShippedRelease-27 · 14/256 · 20261228T124257Z-257858
+
+2026-12-28T12:42:58Z dispatch · item 49f81a8f DEPL-dShippedRelease-27 · reason .githooks/prepare-commit-msg tools/push-main.sh tools/push-main.test.sh
+
+2026-12-28T12:42:59Z brief · item DEPL-dShippedRelease-27 · reason 6dc88f06b2cb memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md
