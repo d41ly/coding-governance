@@ -2949,6 +2949,57 @@ def check_patch_chain(w):
             and read_lease_chain(w, "tNone") == [], (rc, said))
 
 
+def check_release_retry(w):
+    """DEPL-dShippedRelease-30 AC8: a promotion of a landed commit that always fails, under a root whose budget has one draw left.
+    While that root's lease is live its retry waits and is not made; then it draws once and is made; and each time the owner
+    orders another, the spent budget lets none be made and asks again."""
+    sys.path.insert(0, str(di.resolve_kit_dir("integrations", di.RELEASE_SCRIPT, KIT)))
+    import release
+    one, calls, said = di.FX_BUILD, [], io.StringIO()
+    write_shared_roots(w, {one: 1})
+    write_item_holder(w)
+    sha = w.read_ref(di.FX_MAIN)
+    release.write_pass("staging", {}, w.a, sha=sha, id="none", epoch="1", build=one, approval="auto")
+
+    def run_dead_engine(_row, verb, _args, _root):
+        """An engine that never runs the commit and never answers a promotion, each call noted."""
+        calls.append(verb)
+        return (release.REFUSED if verb == "read-back" else release.UNREACHABLE), None
+
+    def run_promote():
+        """`(what the item answered, how many promotions it asked the engine for in all, the draws on the root, the owner items)`."""
+        with contextlib.redirect_stdout(said):
+            word = release.run_release_promote("staging", w.a)
+        return word, calls.count("promote"), len(read_draw_state(w, one)[2]), [option for _id, option in di.read_build_items(
+            release.RETRY_ITEM, one, w.a)]
+
+    def write_answer(option):
+        for item, answer in di.read_build_items(release.RETRY_ITEM, one, w.a):
+            if answer is None:
+                write_owner_answer(w, item, option)
+    with mock.patch.multiple(release, resolve_engine=lambda *_args: {"name": "planted"}, run_engine_verb=run_dead_engine):
+        got = [run_promote(), run_promote()]
+        w.check("S6: a retry that cannot be drawn, the root's own run still holding its lease, waits undone, tick after tick", got == [
+            (None, 1, 0, [])] * 2, got)
+        w.write_lease(one, "landed")
+        got = run_promote()
+        w.check("AC8: once it can, it draws one release-retry and is made, and its failure asks the owner", got == (None, 2, 1, [None]) and
+                read_draw_state(w, one)[2] == ["draw · release-retry · item.release.promote · 1/1"], (got, read_draw_state(w, one)))
+        for n in (1, 2):
+            write_answer("retry")
+            got = run_promote()
+            w.check("AC8: the owner's order %d to try again reads exhausted, tries nothing and asks once more" % n, got == (
+                None, 2, 1, ["retry"] * n + [None]), got)
+        write_answer(release.UNVERIFY)
+        got = run_promote()
+        w.check("and the owner's other answer ends the pass unverified", got[:3] == ("unverified", 2, 1) and release.read_pass(
+            "staging", w.a)["outcome"] == "unverified", got)
+    print(said.getvalue(), end="", flush=True)
+    rc, refused = run_budget(w.a, "draw", "--build", one, "--cause", "no-such", "--item", "item.release.promote")
+    w.check("AC8: a cause outside the closed set is refused as before", rc == 2 and "the cause no-such is outside the closed set" in refused
+            and "release-retry" in refused, (rc, refused))
+
+
 def write_distill_landing(w):
     """A landing of the fixture build with its record -> `(its sha, the record's ref)`."""
     sha = write_landed_commit(w)
@@ -4701,6 +4752,8 @@ CASES = {
     "concurrent-draws": ("patches of one closed build drawing at once from two clones, and one of them killed", check_draw_race, {}),
     "patch-chain": ("a patch of a patch on the build both came from, and roots that are live, never leased and unknown",
                     check_patch_chain, {}),
+    "release-retry": ("a promotion that always fails under a budget with one draw left, and its owner who orders it twice more",
+                      check_release_retry, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "

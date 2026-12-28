@@ -232,6 +232,22 @@ you left the value out, the first release starts the project, says `swap written
 `release-retry` item. Set the value, land it, and answer `retry`: the next tick finds the commit
 there. A name that no container has stops it too.
 
+### When a promotion fails
+
+A promotion that the engine refused or did not answer is tried once more. If that fails too, you get a
+`release-retry` item with the answers `retry` and `record-unverified`.
+
+Every such retry costs one draw on the rework budget of the build that landed the commit, its own second
+try and each one you order. That budget is
+[shared with the patches of that build](deploy.md#when-a-landing-needs-more-work-the-shared-budget), so a
+release cannot be tried without end.
+
+| The release prints | What it means |
+|---|---|
+| `… · retry · <sha> · loop: budget · drawn · …` | the retry is counted, and made now |
+| `… · retry · <sha> · loop: budget · exhausted · …` | nothing is left, so nothing is tried and you are asked again. Raise `flow.rework-budget` before you answer `retry`, or answer `record-unverified` |
+| `… · retry · <sha> · loop: budget · contention · …` | the build that landed the commit still has its lease, or another draw has it. Nothing is tried. The next tick asks again, so you need do nothing. Under `build.release-hold = "whole-close"` the build keeps its lease until the release ends, so no retry can be made: end the wait with the build's `release-hold` item |
+
 ### What it reads
 
 A deployment's id is the digest of the image that runs, asked of docker or systemd each time. Where

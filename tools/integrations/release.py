@@ -32,6 +32,10 @@ WHAT IS READ is `release.environments`, each environment's `release.env.<environ
 THE RECORDS are refs, one commit each, written once: `refs/gov/release/<sha>/<environment>` says how one promotion ended, and
 `refs/gov/release-exit/<sha>` that the commit's release is over, on a `verified` at the last environment or on any other end.
 
+A RETRY of a promotion, the pass's own and each one its owner orders, first draws one `release-retry` on the rework budget of the
+build that landed the commit (DEPL-dShippedRelease-30), so a release that keeps failing is bounded by the same count as every other
+repeat. A spent budget makes no attempt and asks the owner, and one that another draw holds keeps the pass waiting for its next tick.
+
 A DEAD READ of what a release rests on, the records first among them, is neither a stop nor an environment with none: the
 pick prints `nothing · dead probe` with why, promotes nothing and hands the lease over, and a rollback that cannot read
 which commit was verified last halts the environment. The next tick reads anew.
@@ -91,6 +95,9 @@ READ_VERBS, DEPLOYMENT_ID = ("read-current", "read-back"), re.compile(r"[!-~]{1,
 OPTIONS = {"release-approval": ("approve", "refuse"), "release-operator": ("promoted", "refuse"),
            "release-halted": ("resume", "keep-halted")}
 RETRY_ITEM, AGAIN, UNVERIFY = "release-retry", {"promote": "retry", "verify": "verify-again"}, "record-unverified"
+#: What a pass keeps about the retry of its promotion: none is under way, one is owed and not yet drawn on the budget, or it is
+#: drawn and not yet made, so a pass cut off in between neither tries without a draw nor draws twice for one try.
+RETRY_NONE, RETRY_OWED, RETRY_DRAWN = "-", "owed", "drawn"
 #: What `gov-deployer` answers about a verify that needs judgment.
 JUDGMENTS = ("real-failure", "probe-failure", "undecided")
 #: A daily period of the cadence point, whose run lease sits beside the environments' own.
@@ -382,9 +389,9 @@ def read_owner_answer(kind, options, key, held, root):
 def read_retry_answer(what, environment, held, root):
     """What the owner says of a `what`, `promote` or `verify`, that failed twice or gave no answer: `AGAIN`'s word for it, or
     `UNVERIFY`; None while the item is open, its line printed. The verify's item has a key of its own, since a commit whose
-    promotion was asked about may be asked about again."""
+    promotion was asked about may be asked about again, and so has each one after an order that a spent budget could not follow."""
     answer = read_owner_answer(RETRY_ITEM, (AGAIN[what], UNVERIFY), derive_item_key(
-        held, environment, *(["verify"] if what == "verify" else [])), held, root)
+        held, environment, *(["verify"] if what == "verify" else [held["turn"]] if held.get("turn") else [])), held, root)
     if answer is None:
         write_pass(environment, held, root, asked=what)
         print_step(environment, "held", "%s of %s waits for an owner" % (what, held["sha"][:8]))
@@ -413,16 +420,16 @@ def run_engine_verb(row, verb, args, root):
     return rc, at
 
 
-def run_engine_move(row, verb, environment, sha, expect, held, root):
+def run_engine_move(row, verb, environment, sha, expect, held, root, tries=2):
     """`verb`, `promote` or `rollback`, of `sha` into `environment` over the deployment `expect` -> `(word, the id it left)`:
     `done`; `stale` where the engine refused the compare-and-swap; `written` where it swapped and that does not run, which is
-    never tried again; `failed` where two tries were refused or unreachable, or what the engine then runs could not be read
+    never tried again; `failed` where every one of `tries` was refused or unreachable, or what the engine then runs could not be read
     back. An environment that runs `sha` already is done, but only while the lease stands, since a holder taken over reads
     another's work there.
 
     `expect` None is an environment whose last swap was written and does not run. Each try reads the id it holds now, `lost`
     where the lease is gone by then, and always asks for the swap: a `sha` that still runs there is not what was written."""
-    for _try in range(2):
+    for _try in range(tries):
         over = expect
         if expect is None:
             rc, over = run_engine_verb(row, "read-current", (environment,), root)
@@ -680,11 +687,53 @@ def run_operator_promote(environment, engine, held, root):
     return "unverified"
 
 
+def run_retry_draw(environment, held, root):
+    """One `release-retry` drawn on the budget of the build that landed the pass's commit, by the loop kit's `budget.py draw`, which
+    names the build of the first landing where that build is a patch -> whether it was drawn, False for a spent budget, or None
+    where another draw or a live run holds that budget's lease, which the next tick asks again. ValueError on a draw refused or not
+    answered."""
+    rc, said = di.run_kit_verb(root, "loop", "budget.py", "draw", "--build", held["build"], "--cause", "release-retry",
+                               "--item", ITEM_HEAD + "promote")
+    print_step(environment, "retry", held["sha"][:8], said[0])
+    if rc not in (0, 3, 4):
+        raise ValueError("the retry of %s into %s is not drawn, so it is not made: %s" % (held["sha"][:8], environment, said[0]))
+    return {0: True, 3: False}.get(rc)
+
+
+def run_promote_tries(environment, engine, held, root):
+    """The engine's `promote` of the pass tried until it does not fail, twice at most, each try but the first of a commit drawn on
+    the budget before it is made, so both tries an owner orders are -> `run_engine_move`'s answer; `("spent", None)` where no draw
+    is left for the next one, which is then not made; None where the draw has to wait. An environment that turns out to run the
+    commit already, while the lease stands, needs no retry, so nothing is drawn for one. A pass that finds a try owed makes that
+    one alone."""
+    owed = held.get("retry", RETRY_NONE) != RETRY_NONE
+    for again in (True,) if owed else (held.get("asked") == "promote", True):
+        if again and held.get("retry") != RETRY_DRAWN:
+            rc, at = run_engine_verb(engine, "read-back", (environment, held["sha"]), root)
+            if rc == DONE and check_lease_held(environment, held["epoch"], root):
+                write_pass(environment, held, root, retry=RETRY_NONE)
+                return "done", at
+            write_pass(environment, held, root, retry=RETRY_OWED)
+            drawn = run_retry_draw(environment, held, root)
+            if drawn is None:
+                return None
+            write_pass(environment, held, root, retry=RETRY_DRAWN if drawn else RETRY_NONE)
+            if not drawn:
+                return "spent", None
+        word, at = run_engine_move(engine, "promote", environment, held["sha"], held["id"], held, root, tries=1)
+        write_pass(environment, held, root, retry=RETRY_NONE)
+        if word != "failed":
+            break
+    return word, at
+
+
 def run_release_promote(environment, root):
     """`item.release.promote`: the picked commit promoted over the deployment id read at the pick -> `promoted`; `dropped`
     where the compare-and-swap was refused, nothing recorded and the lease left as it stands; `red` where the engine wrote it
     and it does not run, kept as the pass's verdict with no deployment id; `unverified` where the engine refused or did not
-    answer twice and the owner says to record it so, or said to try again and it failed again; None while that is asked."""
+    answer twice and the owner says to record it so, or said to try again and it failed again; None while that is asked, or while
+    a retry waits for its draw. Each retry draws first, by `run_promote_tries`, and one that finds the budget spent asks the owner
+    and tries nothing, as often as that owner orders it (DEPL-dShippedRelease-30 S6)."""
     held = read_pass_owed(environment, root)
     if held.get("deployment-id"):
         return "promoted"
@@ -699,7 +748,17 @@ def run_release_promote(environment, root):
     if answer is None:
         return None
     if answer == AGAIN["promote"]:
-        word, at = run_engine_move(engine, "promote", environment, held["sha"], held["id"], held, root)
+        made = run_promote_tries(environment, engine, held, root)
+        if made is None:
+            return None
+        word, at = made
+        while word == "spent":
+            answer = read_retry_answer("promote", environment, held, root)
+            if answer != AGAIN["promote"]:
+                break
+            write_pass(environment, held, root, turn=str(int(held.get("turn", "0")) + 1))
+        if word == "spent" and answer is None:
+            return None
         if word == "stale":
             print_step(environment, "stale", "compare-and-swap refused")
             remove_pass(environment, root)
@@ -712,7 +771,7 @@ def run_release_promote(environment, root):
             write_pass(environment, held, root, verdict="red")
             print_step(environment, "red", held["sha"][:8], FAILED_WORDS[WRITTEN])
             return "red"
-        if held.get("asked") != "promote" and read_retry_answer("promote", environment, held, root) is None:
+        if word == "failed" and held.get("asked") != "promote" and read_retry_answer("promote", environment, held, root) is None:
             return None
     write_pass(environment, held, root, outcome="unverified")
     print_step(environment, "unverified", "%s was not promoted" % held["sha"][:8])
