@@ -1,0 +1,498 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From 60d9b2c76750f2c0865f4c0fadffac3173671328 Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:40:05 +0200
+Subject: [PATCH] record_kinds: a ledger home is looked up in one listing
+
+check_ledger_homes asked git once for each [[ledger]] home whether it is tracked, 56 times in this tree.
+It now lists the tracked files once and asks git only for a home that listing lacks, so an unseeded home
+is still git's own answer. No line moves, so the census lines this gate prints about this file stay as they were.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: record_kinds.py --check starts 53 fewer git processes (56 ls-files calls become 3)
+Claims: work
+---
+ tools/memory-tree/record_kinds.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/memory-tree/record_kinds.py b/tools/memory-tree/record_kinds.py
+index 506ef3059f..736e3f4b18 100644
+--- a/tools/memory-tree/record_kinds.py
++++ b/tools/memory-tree/record_kinds.py
+@@ -1456,13 +1456,13 @@ def check_ledger_homes(root, rows: list[dict], legs: set) -> tuple[list[str], li
+         regs = legacy_ledger.read_registrations(root)
+     except ValueError as e:
+         return [], [f"row {n}: the [[ledger]] registrations do not read: {str(e).splitlines()[0]}" for n in named]
+-    lines, reds = [], []
++    lines, reds, tracked = [], [], set(read_tracked(root, "**"))   # one listing for every home
+     for name in named:
+         for reg in regs:
+             if reg.leg not in legs:
+                 reds.append(f"row {name}: the [[ledger]] {reg.population} of {reg.source} names the leg {reg.leg!r}, "
+                             f"no leg of {LEGS}")
+-            if not read_tracked(root, reg.home):
++            if reg.home not in tracked and not read_tracked(root, reg.home):
+                 lines.append(f"{name}: unseeded {reg.home}")
+     return lines, reds
+ 
+-- 
+2.56.1.windows.1
+
+From 12c6268f995fe1794fcfc8aeedc58d07b31fc21c Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:40:07 +0200
+Subject: [PATCH] record_kinds: the registry's rows are graded on two git reads
+
+check_row asked git once per home glob whether it names a directory, and once per purpose whether its cited
+file is tracked: 88 processes over 74 rows. check_record_kinds now lists the tracked files once, and asks for
+every home's `<glob>/**` in one call. Where that call lists a file or refuses, each home is asked apart as
+before, and a cited path the listing lacks is still asked of git, so every red keeps its own evidence.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: record_kinds.py --check starts 86 fewer git processes (88 calls become 2) on a green registry
+Claims: work
+---
+ tools/memory-tree/record_kinds.py | 30 +++++++++++++++---------------
+ 1 file changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/tools/memory-tree/record_kinds.py b/tools/memory-tree/record_kinds.py
+index 506ef3059f..a9d354250e 100644
+--- a/tools/memory-tree/record_kinds.py
++++ b/tools/memory-tree/record_kinds.py
+@@ -454,11 +454,11 @@ def check_column_docs(doc: str, readme: str) -> list[str]:
+     return reds
+ 
+ 
+-def check_home(home, at: str, form, root) -> list[str]:
++def check_home(home, at: str, form, root, flat=False) -> list[str]:
+     """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`
+     or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
+     is red (TOOL-dTotalRecall-42 S4): one ending in `/`, or one with no `**` segment for which `<glob>/**`
+-    lists a tracked file at `root`, since `:(glob)` reads a directory as no file at all."""
++    lists a tracked file at `root`, since `:(glob)` reads a directory as no file at all; `flat`, no home does."""
+     if not (isinstance(home, str) or (isinstance(home, list) and home and all(isinstance(h, str) for h in home))):
+         return [f"{at}: `home` is neither a glob nor a non-empty list of globs"]
+     globs = derive_home_globs(home)
+@@ -473,7 +473,7 @@ def check_home(home, at: str, form, root) -> list[str]:
+             reds.append(f"{at}: home {g!r} is none of a tracked-path glob, `{REF_HOME}<glob>` or `{COMMON_DIR_HOME}<glob>`")
+         elif form == "fields" and (lead or not isinstance(home, str)):
+             reds.append(f"{at}: a `fields` row's home {g!r} is not one tracked-path glob, the population it grades")
+-        elif not lead and (g.endswith("/") or ("**" not in g.split("/") and read_tracked(root, g + "/**"))):
++        elif not lead and (g.endswith("/") or (not flat and "**" not in g.split("/") and read_tracked(root, g + "/**"))):
+             reds.append(f"{at}: home {g!r} names a directory, which `:(glob)` reads as no file: name the glob of "
+                         f"its records")
+     return reds
+@@ -489,8 +489,8 @@ def check_iso_date(text: str) -> bool:
+     return True
+ 
+ 
+-def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+-    """The reds one row earns on its own, each naming the row."""
++def check_row(row: dict, n: int, legs: set, root, tool_rel: str, tracked=(), flat=False) -> list[str]:
++    """The reds one row earns on its own, each naming the row. `tracked` and `flat` spare its cells a git read each."""
+     name = row.get("name") if isinstance(row.get("name"), str) and row.get("name") else f"#{n}"
+     at, reds = f"row {name}", []
+     for col in REQUIRED:
+@@ -538,7 +538,7 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     if isinstance(row.get("lifecycle"), str) and row["lifecycle"] not in LIFECYCLES:
+         reds.append(f"{at}: the column `lifecycle` {row['lifecycle']!r} is not one of {', '.join(LIFECYCLES)}")
+     if "home" in row and not sentinel:
+-        reds += check_home(row["home"], at, form, root)
++        reds += check_home(row["home"], at, form, root, flat)
+     readers, none_why = row.get("readers"), row.get("readers-none")
+     if "readers" in row and not (isinstance(readers, list) and all(isinstance(r, str) and r for r in readers)):
+         reds.append(f"{at}: `readers` is not a list of read keys")
+@@ -548,7 +548,7 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     elif readers and "readers-none" in row:
+         reds.append(f"{at}: `readers` names keys and `readers-none` says no role reads the kind: keep one")
+     if "purpose" in row:
+-        reds += check_purpose_cell(row["purpose"], at, root)
++        reds += check_purpose_cell(row["purpose"], at, root, tracked)
+     try:
+         read_sections(row)
+     except RecordKindsError as e:
+@@ -591,10 +591,10 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     return reds
+ 
+ 
+-def check_purpose_cell(purpose, at: str, root) -> list[str]:
++def check_purpose_cell(purpose, at: str, root, tracked=()) -> list[str]:
+     """S1's grammar of one row's `purpose`: `{ text, source }` or `{ pending }`, no other key and never both
+     forms; `text` one line of at most `PURPOSE_BYTES`; `source` `owner` or `<path>:<line>`, a tracked path
+-    and a line inside it."""
++    and a line inside it, git asked of a path only where `tracked` lacks it."""
+     if not isinstance(purpose, dict):
+         return [f"{at}: `purpose` is not a table: write {{ text, source }} or {{ pending }}"]
+     reds = [f"{at}: `purpose.{k}` is no purpose key ({', '.join(PURPOSE_KEYS)})" for k in purpose if k not in PURPOSE_KEYS]
+@@ -617,8 +617,8 @@ def check_purpose_cell(purpose, at: str, root) -> list[str]:
+     if m is None:
+         return reds + [f"{at}: `purpose.source` {source!r} is neither `owner` nor `<path>:<line>`"]
+     path = pathlib.Path(root, m["path"])
+-    tracked = run_git(root, "ls-files", "--", f":(literal){m['path']}").stdout.strip()
+-    if not tracked or not path.is_file():
++    held = m["path"] in tracked or run_git(root, "ls-files", "--", f":(literal){m['path']}").stdout.strip()
++    if not held or not path.is_file():
+         return reds + [f"{at}: `purpose.source` {source!r} cites {m['path']}, which is no tracked file"]
+     if int(m["line"]) > len(path.read_bytes().decode("utf-8", "replace").rstrip("\n").split("\n")):
+         reds.append(f"{at}: `purpose.source` {source!r} cites a line past the end of {m['path']}")
+@@ -1486,10 +1486,10 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
+         return [f"{SAY}: refused · {e}"], 2
+     legs = read_leg_names(root, tool_rel)
+     reds = [] if legs is not None else [f"{tool_rel}/{LEGS} is absent or unreadable, so no `check` resolves"]
+-    legs = legs or set()
+-    names = [r.get("name") for r in rows]
+-    for n, row in enumerate(rows, 1):
+-        reds += check_row(row, n, legs, root, tool_rel)
++    legs, names, tracked = legs or set(), [r.get("name") for r in rows], set(read_tracked(root, "**"))
++    globs = [f":(glob){g}/**" for r in rows for g in derive_home_globs(r.get("home")) if "**" not in g]
++    flat = (p := run_git(root, "ls-files", "-z", "--", *globs)).returncode == 0 and not p.stdout   # no home is a directory
++    reds += [red for n, row in enumerate(rows, 1) for red in check_row(row, n, legs, root, tool_rel, tracked, flat)]
+     reds += check_writer_programs(rows, root, tool_rel)
+     reds += [f"row {k}: declared twice" for k in sorted({x for x in names if isinstance(x, str) and names.count(x) > 1})]
+     ledger_lines, ledger_reds = check_ledger_homes(root, rows, legs)
+-- 
+2.56.1.windows.1
+
+From 4ad73e4c2675b06193190e8e47bfeec32ead0441 Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:40:09 +0200
+Subject: [PATCH] gen_build_index: the slot tables are read once per
+ --check-format run
+
+scan_slot_budget read and parsed the ceiling and high-water files again for every bound build README. The
+verb now hands its calls one list that keeps both tables from the first call on. The first call still
+comes where it came before, so a missing or malformed table is refused at the same point; --doctor grades one
+README and passes no list.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: gen_build_index.py --check-format opens 368 fewer files (370 opens of the two tables become 2)
+Claims: work
+---
+ tools/memory-tree/gen_build_index.py | 26 +++++++++++++-------------
+ 1 file changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..9d6f514ee2 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3386,21 +3386,21 @@ def read_slot_mode(root: str) -> tuple:
+     return _SLOT_MODE
+ 
+ 
+-def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
++def scan_slot_budget(root: str, conf: dict, rel: str, held: list = None) -> tuple:
+     """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
+     its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
+     under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
+     the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
+-    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads."""
+-    here = resolve_slot_data_dir()
+-    limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
+-    if not os.path.exists(limits_p):
+-        raise Problem(f"{SLOT_LIMITS} is absent at {limits_p}; a slot budget with no declared "
+-                      f"ceilings would grade nothing and report clean")
+-    limits = read_slot_table(limits_p)
+-    highs = read_slot_table(hw_p) if os.path.exists(hw_p) else {}
+-    check_slot_table(limits, SLOT_LIMITS)
+-    hard, adv = [], []
++    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads. `held` keeps both tables for a run."""
++    held = [] if held is None else held
++    if not held:
++        limits_p, hw_p = (str(resolve_slot_data_dir() / name) for name in (SLOT_LIMITS, SLOT_HIGHWATER))
++        if not os.path.exists(limits_p):
++            raise Problem(f"{SLOT_LIMITS} is absent at {limits_p}; a slot budget with no declared ceilings "
++                          f"would grade nothing and report clean")
++        held += read_slot_table(limits_p), read_slot_table(hw_p) if os.path.exists(hw_p) else {}
++        check_slot_table(held[0], SLOT_LIMITS)
++    (limits, highs), hard, adv = held, [], []
+     for head, size in measure_slot_sizes(read_text(os.path.join(root, rel))):
+         cap, hw = limits.get(head), highs.get(head)
+         if cap is not None and size > cap:
+@@ -4266,12 +4266,12 @@ def cmd_check_format(root: str, conf: dict) -> int:
+         raise Problem(f"{SLOT_LIMITS} is absent at {_here / SLOT_LIMITS}; a slot budget with no "
+                       f"declared ceilings would grade nothing and report clean")
+     check_slot_table(read_slot_table(str(_here / SLOT_LIMITS)), SLOT_LIMITS)
+-    bad, adv = [], []
++    bad, adv, held = [], [], []
+     for rel in sorted(tracked):
+         for line, why in slot_violations(read_text(os.path.join(root, rel)), rel, canon=rel in bound):
+             bad.append(f"    {rel}:{line} — {why}")
+         if rel in bound:
+-            h, a = scan_slot_budget(root, conf, rel)
++            h, a = scan_slot_budget(root, conf, rel, held)
+             bad += h
+             adv += a
+     # The advisory prints BEFORE the verdict and never changes it. It also reaches nobody through the
+-- 
+2.56.1.windows.1
+
+From 1b61f49a55df0f73631f6a1d4cb569a90d3adb12 Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:40:24 +0200
+Subject: [PATCH] record_kinds: a schema source's module is parsed once
+
+read_schema_source parsed the module a row's `schema.source` names again for each row, and 23 rows name
+build_records.py. The parse is now kept for the run, keyed by the module's text, so a module that changes
+while the process runs is parsed again. The file is still read for every row.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: record_kinds.py --check parses build_records.py once in place of 23 times, about 0.22 s each, near 5 s of its run
+Claims: speed
+---
+ tools/memory-tree/record_kinds.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tools/memory-tree/record_kinds.py b/tools/memory-tree/record_kinds.py
+index 506ef3059f..b508e439fd 100644
+--- a/tools/memory-tree/record_kinds.py
++++ b/tools/memory-tree/record_kinds.py
+@@ -170,6 +170,7 @@ from __future__ import annotations
+ import argparse
+ import ast
+ import fnmatch
++import functools
+ import importlib
+ import json
+ import os
+@@ -248,6 +249,7 @@ NAME_RE = re.compile(r"[a-z][a-z0-9-]*")
+ FIELD_KEY_BANNED = "*:\"'\\"
+ FACTORY_SOURCE = re.compile(r"(?:^|/)build_records\.py:KINDS\.([^.]+)\.required$")
+ GAP_KEY_RE = re.compile(r"gap-[a-z]+-\d{2,3}")
++parse_module = functools.lru_cache(maxsize=4)(ast.parse)   # keyed by the text, so an edited module is parsed again
+ FOLLOW_GAP = re.compile(r"^gap (\S+)")
+ NOT_ARMED = 3
+ ALIAS_COMPARE_CENSUS = "alias-compare"
+@@ -394,16 +396,14 @@ def read_schema_source(root, source: str, tool_rel: str):
+     if not path_s or not dotted:
+         raise RecordKindsError(f"source {source!r} is not <path>:<NAME>[.<key>]...")
+     name, *keys = dotted.split(".")
+-    path = pathlib.Path(root, resolve_prefix(path_s, tool_rel))
+     try:
+-        tree = ast.parse(path.read_bytes().decode("utf-8"))
++        tree = parse_module(pathlib.Path(root, resolve_prefix(path_s, tool_rel)).read_bytes().decode("utf-8"))
+     except (OSError, UnicodeDecodeError, SyntaxError) as e:
+         raise RecordKindsError(f"source {source!r} does not read: {type(e).__name__}: {e}") from None
+     node = None
+     for stmt in tree.body:
+         targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target] if isinstance(stmt, ast.AnnAssign) else []
+-        if any(isinstance(t, ast.Name) and t.id == name for t in targets):
+-            node = stmt.value
++        node = stmt.value if any(isinstance(t, ast.Name) and t.id == name for t in targets) else node
+     if node is None:
+         raise RecordKindsError(f"source {source!r}: no module-level assignment to {name}")
+     for key in keys:
+-- 
+2.56.1.windows.1
+
+From 499fad19aaddeea6d5deed814434064013af5fb0 Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:40:53 +0200
+Subject: [PATCH] record_causes: the family-id grammar is read once per run
+
+derive_target_class built the tree's id grammar again for every cause it classed, and each build read
+.memory-tree.conf: 4242 times in this tree. read_grading now builds it once, after the defined ids have read the same
+conf, and hands it to each lookup; a caller that passes none still reads its root's own.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: record_causes.py --check opens about 4240 fewer files, all .memory-tree.conf, and its two checks take about half as long
+Claims: work, speed
+---
+ tools/memory-tree/record_causes.py | 22 +++++++++++-----------
+ 1 file changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/tools/memory-tree/record_causes.py b/tools/memory-tree/record_causes.py
+index 3a7ca13ed3..91e64533b5 100644
+--- a/tools/memory-tree/record_causes.py
++++ b/tools/memory-tree/record_causes.py
+@@ -416,22 +416,22 @@ def read_defined_ids(root) -> set:
+         raise ValueError(f"the defined-id set did not read: {exc}") from None
+ 
+ 
+-def derive_target_class(root, target) -> str | None:
+-    """`record-key`, `family-id` or one of `CAUSE_NATIVES`, the class `target` matches, or None for none; a
+-    native class is read only where neither of the two matches (TOOL-dWellOiledMachine-27 S5, F5)."""
++def derive_target_class(root, target, id_re=None) -> str | None:
++    """`record-key`, `family-id` or one of `CAUSE_NATIVES`, the class `target` matches, or None for none; a native class
++    is read only where neither of the two matches (TOOL-dWellOiledMachine-27 S5, F5). `id_re` None reads the conf's."""
+     if tree_lib.RECORD_KEY_RE.fullmatch(target):
+         return "record-key"
+     from id_grammar import grammar_for   # noqa: E402  the family-id grammar
+-    if re.fullmatch(grammar_for(root).ID, target):
++    if (id_re or grammar_for(root).ID_RE).fullmatch(target):
+         return "family-id"
+     return next((c for c, (pat, _r) in read_cause_natives().items() if pat.fullmatch(target)), None)
+ 
+ 
+-def check_cause_target(root, target, keys=None, ids=None) -> str | None:
++def check_cause_target(root, target, keys=None, ids=None, id_re=None) -> str | None:
+     """Why `target` does not resolve as a cause, or None where it does (TOOL-dTotalRecall-19 S5): a family
+-    id in the defined-id set, or a record key. `keys` and `ids` are the two sets, read where None. A target of a
++    id in the defined-id set, or a record key. `keys`, `ids` and the grammar `id_re` are read where None. A target of a
+     `CAUSE_NATIVES` class resolves when its resolver prints it here (TOOL-dWellOiledMachine-27 S5)."""
+-    cls = derive_target_class(root, target)
++    cls = derive_target_class(root, target, id_re)
+     if cls == "record-key":
+         keys = read_record_keys(root) if keys is None else keys
+         return None if target in keys else f"no tracked record's stem is {target}"
+@@ -591,7 +591,7 @@ def read_grading(root) -> dict:
+     whose first Serves line wears a comment prefix, TOOL-dTotalRecall-51 S3), their texts and bindings, the
+     two target sets, the registry's rows by kind, the legacy paths, `memory.legacy-anchors`, and the records
+     the standing pinned rows read (TOOL-dTotalRecall-50 S3). ValueError for a refused read."""
+-    import record_kinds   # noqa: E402  the registry's reader
++    import id_grammar, record_kinds   # noqa: E401,E402  the family-id grammar, the registry's reader
+     root = pathlib.Path(root)
+     conf = read_conf(root)
+     tracked = read_tracked(root)
+@@ -621,7 +621,7 @@ def read_grading(root) -> dict:
+     g = {"root": root, "conf": conf, "tracked": tracked, "texts": texts, "rows": rows, "legacy": legacy,
+          "note": note, "bindings": tree_lib.read_bindings(str(root), list(texts), conf),
+          "keys": read_record_keys(root, [p for p in texts if p.endswith(".md")]), "ids": read_defined_ids(root) if legacy is not None else set(),
+-         "value": read_anchor_value(root),
++         "value": read_anchor_value(root), "id_re": id_grammar.grammar_for(root).ID_RE if legacy is not None else None,
+          "pinned": {p for paths in read_pinned_records(root, read_pinned_rows(root) if legacy is not None else ())
+                     .values() for p in paths}}
+     g["drain"] = read_drained_roots(g) if legacy is not None else {}
+@@ -661,7 +661,7 @@ def read_drained_roots(g) -> dict:
+                       if ln.startswith("content-key: ")), None)
+         if first >= until and cause:
+             out[f"claims/{slug}"] = (until, cause)
+-    return {name: (until, cause, check_cause_target(root, cause, g["keys"], g["ids"]) if cause else None)
++    return {name: (until, cause, check_cause_target(root, cause, g["keys"], g["ids"], g["id_re"]) if cause else None)
+             for name, (until, cause) in out.items()}
+ 
+ 
+@@ -721,7 +721,7 @@ def check_causes(root, g=None) -> list:
+             out.append(f"{SAY}: causes · {path} · " + ("serves no unit, its kind's cause" if how == "serves"
+                                                        else ABSENT_CAUSE))
+         for t in targets:
+-            why = check_cause_target(root, t, g["keys"], g["ids"])
++            why = check_cause_target(root, t, g["keys"], g["ids"], g["id_re"])
+             if why:
+                 out.append(f"{SAY}: causes · {path} · {'Serves' if how == 'serves' else 'Caused-by'} {t} does not "
+                            f"resolve: {why}")
+-- 
+2.56.1.windows.1
+
+From 4b49472dbbd712bc2e2a683b879ae41907e47f8c Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:41:04 +0200
+Subject: [PATCH] record_causes: the writer census takes the legacy rows
+ --check has read
+
+check_kept_instrument read the ledger registrations and parsed the record-kinds-legacy home again, though
+run_check holds that answer in its grading. The census now takes it as `population`; --cause-writers, which grades
+nothing first, passes none and reads it as before.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: record_causes.py --check starts 1 fewer git process and opens about 24 fewer files, one of them the legacy ledger
+Claims: work
+---
+ tools/memory-tree/record_causes.py | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/tools/memory-tree/record_causes.py b/tools/memory-tree/record_causes.py
+index 3a7ca13ed3..4fc4a4f577 100644
+--- a/tools/memory-tree/record_causes.py
++++ b/tools/memory-tree/record_causes.py
+@@ -882,9 +882,9 @@ def read_open_literals(text) -> list:
+             if SERVES_LITERAL in ln and not any(CAUSE_LITERAL in x for x in body[n - 1:n - 1 + CAUSE_WINDOW])]
+ 
+ 
+-def check_kept_instrument(root) -> str | None:
+-    """Why the `KEPT_INSTRUMENT` reason no longer holds, or None where it does (TOOL-dTotalRecall-49 S3): the
+-    design keys read off or refuse, or the record `DESIGN_VIEW` names has no `-` row of the legacy population."""
++def check_kept_instrument(root, population=None) -> str | None:
++    """Why the `KEPT_INSTRUMENT` reason no longer holds, or None where it does (TOOL-dTotalRecall-49 S3): the design keys
++    read off or refuse, or the record `DESIGN_VIEW` names has no `-` row of `population`, `read_legacy_paths`' answer."""
+     from design_lib import DesignRefusal, read_design_conf, read_design_keys   # noqa: E402  the keys' one reader
+     try:
+         design = read_design_keys(root, read_design_conf(root))
+@@ -892,7 +892,7 @@ def check_kept_instrument(root) -> str | None:
+         return f"the design keys refuse: {exc}"
+     if not design:
+         return "the design keys are off, so DESIGN_VIEW names no record"
+-    legacy, note = read_legacy_paths(root)
++    legacy, note = population or read_legacy_paths(root)
+     if design["DESIGN_VIEW"] not in (legacy or ()):
+         return f"DESIGN_VIEW {design['DESIGN_VIEW']} has no `<path> -` row of {POPULATION}" + ("" if legacy else f" ({note})")
+     return None
+@@ -924,7 +924,7 @@ def check_kept_home(root) -> tuple:
+     return lines, reds
+ 
+ 
+-def check_cause_writers(root) -> tuple:
++def check_cause_writers(root, population=None) -> tuple:
+     """S7's writer census: `(lines, reds)` over the alias census's population, every tracked `*.py`, `*.sh`
+     and `*.js` file under the tool root (`record_kinds.read_code_paths`), test-named files excepted. It grades
+     each `**Serves:** ` literal, never each file (TOOL-dTotalRecall-53 S9): a literal is answered by a
+@@ -981,7 +981,7 @@ def check_cause_writers(root) -> tuple:
+                             f"the cause line under its Serves line, or give the line a reason of its own")
+                 continue
+             if reason == KEPT_INSTRUMENT and not instrument:   # read once, on the first literal kept for it
+-                instrument.append(check_kept_instrument(root))
++                instrument.append(check_kept_instrument(root, population))
+             why = instrument[0] if reason == KEPT_INSTRUMENT else None
+             if why is None:
+                 n_kept += 1
+@@ -1094,7 +1094,7 @@ def run_check(root) -> tuple:
+         return [f"{SAY}: unarmed · {g['note']}"], 0
+     causes, orphans = check_causes(root, g), check_orphans(root, g)
+     try:
+-        writer_lines, writer_reds = check_cause_writers(root)
++        writer_lines, writer_reds = check_cause_writers(root, (g["legacy"], g["note"]))
+     except ValueError as exc:
+         return [f"{SAY}: refused · {exc}"], 2
+     script = sum(1 for p in g["texts"] if not p.endswith(".md"))
+-- 
+2.56.1.windows.1
+
+From 2bdcecf85e3ab1fa3ea31d3d3112293f4212639f Mon Sep 17 00:00:00 2001
+From: 2-aimed <2-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:45:47 +0200
+Subject: [PATCH] record_causes: a record's cause is derived once for both
+ checks
+
+check_orphans derived again, for each of the 15944 records, the cause check_causes had just derived. check_causes now
+keeps each answer in the grading both share, as it already keeps the act answers, and the walk takes it from there;
+an orphan check run alone still derives its own.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: algorithmic cost
+Predicted: record_causes.py --check derives 15944 causes in place of 31888, near 3 s less CPU time (5.3 s to 2.3 s for the two passes)
+Claims: speed
+---
+ tools/memory-tree/record_causes.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/memory-tree/record_causes.py b/tools/memory-tree/record_causes.py
+index 3a7ca13ed3..206e329851 100644
+--- a/tools/memory-tree/record_causes.py
++++ b/tools/memory-tree/record_causes.py
+@@ -698,7 +698,7 @@ def check_causes(root, g=None) -> list:
+     g = g or read_grading(root)
+     out, acts = [], g.setdefault("acts", {})
+     for path in g["texts"]:
+-        how, targets, finding = derive_record_cause(g, path)
++        how, targets, finding = g.setdefault("causes", {})[path] = derive_record_cause(g, path)
+         if path not in g["legacy"] and ACT_RE.search(g["texts"][path]):
+             edges = []
+             try:
+@@ -788,7 +788,7 @@ def derive_reached(g) -> set:
+ 
+     causes, reached = {}, set()
+     for path in g["texts"]:
+-        how, targets, _f = derive_record_cause(g, path)
++        how, targets, _f = g.get("causes", {}).get(path) or derive_record_cause(g, path)   # `check_causes` left it
+         if how == "root" or (path in g["legacy"] and g["value"] == "none"):
+             reached.add(path)
+         else:
+-- 
+2.56.1.windows.1
+

@@ -80,7 +80,7 @@ home = "memory/builds/*/README.md"
 id-rule = "<slug>"
 schema = { form = "header", source = "{prefix}/memory-tree/gen_build_index.py:FRONT_MATTER_KEYS", fields = [
   "slug", "opened", "ids", "parents", "depends-on", "patches", "amends", "supersedes", "implements",
-  "may", "spec-audit", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
+  "may", "spec-audit", "improve", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
   "roster", "streams", "caused-by"] }
 writer = "gov_record.py new build-readme"
 readers = []

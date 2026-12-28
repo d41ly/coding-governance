@@ -149,6 +149,8 @@ memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.p
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.py::read_medians	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.py::read_run_dirs	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-warn-walk.py::read_unit	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
+memory/builds/aHonedEdge/build/2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py::render_moved.render_place	none	1	09ee7d30f52c3b691098906e3f6704c0a7ad7e48	seeded
+memory/builds/aHonedEdge/build/2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py::run_mapped.run_new_side.scan_mapped	none	1	09ee7d30f52c3b691098906e3f6704c0a7ad7e48	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::ceiling_for	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::line_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -985,7 +987,7 @@ tools/check-wiring.test.sh::seed_spawn_guard	none	1	a052fc6b1c3de8f630a8aa83d166
 tools/check-wiring.test.sh::seed_ssh_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::skill_run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::write_json_edit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/check-wiring.test.sh::write_source_edit	none	1	e04be55261e03ffd2fdcf4748105df20974f6ab8	seeded
+tools/check-wiring.test.sh::write_source_edit	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/codebase-map/adopt-codebase-map.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/adopt-codebase-map.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/adopt-codebase-map.test.sh::good	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1328,7 +1330,7 @@ tools/govkit/selftest.py::check_floor_bash.read_stub_tail	none	1	a052fc6b1c3de8f
 tools/govkit/selftest.py::check_floor_bash.test_floor_fallback	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_floor_bash.test_launcher87	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_fragment_wiring.read_pack_names	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/govkit/selftest.py::check_fragment_wiring.remove_prompt_timeout	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
+tools/govkit/selftest.py::check_fragment_wiring.remove_prompt_timeout	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/govkit/selftest.py::check_generated_attribute_arms.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_git_split_parses.scan_scopes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_halved_install_arms.check_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1344,8 +1346,8 @@ tools/govkit/selftest.py::check_kit_attestations.read_demo_attestation	none	1	a0
 tools/govkit/selftest.py::check_kit_attestations.write_moved_source	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_memory_tree_steps.read_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_memory_tree_steps.run_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/selftest.py::check_merger_rerender.read_packs	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
-tools/govkit/selftest.py::check_merger_rerender.run_gov	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
+tools/govkit/selftest.py::check_merger_rerender.read_packs	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
+tools/govkit/selftest.py::check_merger_rerender.run_gov	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/govkit/selftest.py::check_mint_verb.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_pin_successor_phases.run_clone_git	none	1	5ccaa187fec3da26fb928415bcc8b20865c8f3f1	seeded
 tools/govkit/selftest.py::check_pin_successor_phases.run_clone_reset	none	1	5ccaa187fec3da26fb928415bcc8b20865c8f3f1	seeded
@@ -1368,8 +1370,8 @@ tools/govkit/selftest.py::check_receipt_schema.read_rule_wrong49	none	1	a052fc6b
 tools/govkit/selftest.py::check_receipt_schema.read_rule_wrong49.read_verdict	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_receipt_schema.run_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_receipt_schema.write_plant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/selftest.py::check_renormalize_guard.read_staged	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
-tools/govkit/selftest.py::check_renormalize_guard.run_verb	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
+tools/govkit/selftest.py::check_renormalize_guard.read_staged	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
+tools/govkit/selftest.py::check_renormalize_guard.run_verb	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/govkit/selftest.py::check_requires_vintage.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_requires_vintage.write_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_retire_reuse_step.build_lookup_target	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
@@ -1843,6 +1845,8 @@ tools/hooks/scratch-guard.test.sh::write_card_store	none	1	2a8455a8a737cd33be660
 tools/hooks/scratch-guard.test.sh::write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_pointer	none	1	d00e7eaf1a0b1da74564f4d9f0c40bb89844153e	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/improve/prove.py::remove_tree.set_writable	none	1	89e6825255999e4b25b3ee0ab18cab20fee59315	seeded
+tools/improve/selftest.py::remove_tree.set_writable	none	1	89e6825255999e4b25b3ee0ab18cab20fee59315	seeded
 tools/lexicon/adopt-lexicon.sh::check_skill	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::read_conf_scalar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3107,7 +3111,7 @@ tools/playbook/gov_tag.py::run_plant.read_confs	none	1	65d1eb06e1e3453d4fd5a88b5
 tools/playbook/gov_tag.py::run_plant.read_edit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_git_spelled	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_intro	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/gov_tag.py::run_plant.read_ledgers	none	1	e04be55261e03ffd2fdcf4748105df20974f6ab8	seeded
+tools/playbook/gov_tag.py::run_plant.read_ledgers	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/playbook/gov_tag.py::run_plant.read_left	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_live	none	1	65d1eb06e1e3453d4fd5a88b53cfe6d9a7610c45	seeded
 tools/playbook/gov_tag.py::run_plant.read_members	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3290,7 +3294,7 @@ tools/playbook/record_extract.py::check_spec_file	none	1	a052fc6b1c3de8f630a8aa8
 tools/playbook/render_playbook.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_gemini_configured	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_import_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/render_playbook.py::check_kit_path_arms.write_receipt	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
+tools/playbook/render_playbook.py::check_kit_path_arms.write_receipt	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/playbook/render_playbook.py::check_link_target	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_override_arms.check_sentence	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_override_arms.resolve_no_kit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3313,7 +3317,7 @@ tools/playbook/render_playbook.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/playbook/render_playbook.py::render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::render_unit_slots.render_slot	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::resolve_declaration_paths.derive_one	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/render_playbook.py::resolve_kit_paths.derive_spelling	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
+tools/playbook/render_playbook.py::resolve_kit_paths.derive_spelling	none	1	f11199fc322119601208d654284cdf0b717eddb1	seeded
 tools/playbook/render_playbook.py::resolve_remote.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::run_check_render.check_entry_scope	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::run_selftest	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5472,6 +5476,7 @@ tools/unattended/unattended.sh::check_handoff_code	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.sh::check_hold_code	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_hold_condition_met	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_holder_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::check_improvement	none	1	0b2f77350ebf6ebd90b81594c0f18597e5400104	seeded
 tools/unattended/unattended.sh::check_opening_writes	none	1	c35a097ffa79bc2272a4df9bb51812e3a3554717	seeded
 tools/unattended/unattended.sh::check_owner_disposition	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_owner_gates	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5747,6 +5752,8 @@ tools/unattended/unattended.test.sh::restore_dd_origin	none	1	a052fc6b1c3de8f630
 tools/unattended/unattended.test.sh::rreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ac15_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub	none	1	2a5ef1665447ef5271d771a6a99b1a5e5d400734	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub.resolve_position_engine	none	1	2a5ef1665447ef5271d771a6a99b1a5e5d400734	seeded
 tools/unattended/unattended.test.sh::run_cf_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_cf_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_deadline_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

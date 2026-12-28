@@ -1,0 +1,360 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From bfb238d2cd7051f246886908ab349a83ecf7ea91 Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 12:56:08 +0200
+Subject: [PATCH] perf(policy): arm_kit_copies tokenizes only a file that names
+ a module beside the reader
+
+A finding needs one statement to hold the reader's name and at least one module's name, and a
+statement's text is made of the file's own tokens, so a file that spells no module name has none.
+184 tracked files name policy.py and 23 of them name a module.
+
+Class: algorithmic cost
+Predicted: arm_kit_copies tokenizes 23 files and not 184, about 2.5 s less of check_policy.py's run
+Claims: speed
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..aa0df0ab67 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -1489,7 +1489,7 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
+     out = []
+     for f in files:
+         text = policy.read_text_or_none(Path(repo, f))
+-        if text is None or name not in text:
++        if text is None or name not in text or not any(m in text for m in modules):
+             continue
+         for line, statement in scan_statements(f, text):
+             held = [m for m in modules if shapes[m].search(statement)]
+-- 
+2.56.1.windows.1
+
+From a7d5f822427aa1924f175b24c5a2f5b3ce1aa7fe Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 12:58:01 +0200
+Subject: [PATCH] perf(policy): arm_mirror_parity asks HEAD what it carries
+ only where the mirror is absent
+
+What HEAD carries decides one case alone, a working tree with no mirror file, and two git processes
+answered it on every run. They now start only in that case, and the second only where the first
+finds nothing.
+
+Class: needless process spawns
+Predicted: 2 fewer git processes in a check_policy.py run over a tree that holds its mirror
+Claims: work
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..b284f8802e 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -591,9 +591,8 @@ def arm_mirror_parity(repo, kit):
+     path = Path(repo, *MIRROR_FILE)
+     if not check_head(repo):
+         return None, "HEAD names no commit, so no mirror is rendered to compare", []
+-    carried = [rel for rel in (POLICY_REL, policy.MIRROR_REL)
+-               if (policy.run_git(repo, "cat-file", "-e", f"HEAD:{rel}") is not None)]
+-    if not path.is_file() and not carried:
++    if not path.is_file() and all(policy.run_git(repo, "cat-file", "-e", f"HEAD:{rel}") is None
++                                  for rel in (POLICY_REL, policy.MIRROR_REL)):
+         return None, f"HEAD carries neither {POLICY_REL} nor {policy.MIRROR_REL}, so no landing has rendered one", []
+     try:
+         want = policy.render_mirror(repo, "HEAD")
+-- 
+2.56.1.windows.1
+
+From 74e0728275ae9e1a1e086273652983bc7c589c27 Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 12:59:08 +0200
+Subject: [PATCH] perf(policy): derive_code_files returns the kit's prefix it
+ already asked git for
+
+arm_single_reader and arm_kit_copies each ran the same `git rev-parse --show-prefix` a second time,
+in the directory derive_code_files had just asked about.
+
+Class: needless process spawns
+Predicted: 3 fewer git processes in a check_policy.py run (two arm_single_reader rows, arm_kit_copies)
+Claims: work
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 20 ++++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..f1cd5c7255 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -1364,11 +1364,12 @@ def derive_docstring_lines(text):
+ def derive_code_files(repo, kit, tests=False):
+     """The tracked code files, CODE_PATHSPECS, outside this kit's directory, the memory root and
+     `help/`, and not a self-test by READER_SKIPPED: the population both size-cap arms read. With
+-    `tests` the self-tests too, where most copies of this kit live (TOOL-dFullSatchel-2)."""
+-    skip = tuple(p for p in ((policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip(),
+-                             read_memory_root(repo) + "/", "help/") if p)
+-    return [f for f in (policy.run_git(repo, "ls-files", "-z", "--", *CODE_PATHSPECS) or "").split("\0")
+-            if f and not f.startswith(skip) and (tests or not READER_SKIPPED.search(f))]
++    `tests` the self-tests too, where most copies of this kit live (TOOL-dFullSatchel-2). -> (this kit's
++    directory in its repository, "" at the root or outside one, the files)."""
++    prefix = (policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip()
++    skip = tuple(p for p in (prefix, read_memory_root(repo) + "/", "help/") if p)
++    return prefix, [f for f in (policy.run_git(repo, "ls-files", "-z", "--", *CODE_PATHSPECS) or "").split("\0")
++                    if f and not f.startswith(skip) and (tests or not READER_SKIPPED.search(f))]
+ 
+ 
+ # A READ of a file, never a mention (TOOL-dGroundRules-21 S18): a call or command that opens it,
+@@ -1386,8 +1387,7 @@ def arm_single_reader(repo, path, reader_dir, const=""):
+     reds neither, and a direct read reds both alike."""
+     name = posixpath.basename(path)
+     rx = re.compile(READ_SHAPE + r".*" + re.escape(name) + (rf"|\b{re.escape(const)}\b" if const else ""))
+-    prefix = (policy.run_git(reader_dir, "rev-parse", "--show-prefix") or "").strip()
+-    files = derive_code_files(repo, reader_dir)
++    prefix, files = derive_code_files(repo, reader_dir)
+     out = []
+     for f in files:
+         text = policy.read_text_or_none(Path(repo, f))
+@@ -1484,7 +1484,8 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
+         return 1, f"1 reader, {name}, its imports read and no tracked code graded", [
+             (Path(reader).as_posix(), f"imports {len(modules)} module(s) beside it, and this arm needs two: a list naming one names all")]
+     shapes = {n: re.compile(rf"(?<![\w.-]){re.escape(n)}(?![\w-])") for n in (name, *modules)}
+-    read, claimed = [f for f in derive_code_files(repo, kit, tests=True) if not f.endswith(JS_SUFFIXES)], read_claimed_files(repo)
++    prefix, code = derive_code_files(repo, kit, tests=True)
++    read, claimed = [f for f in code if not f.endswith(JS_SUFFIXES)], read_claimed_files(repo)
+     files = [f for f in read if f not in claimed]
+     out = []
+     for f in files:
+@@ -1497,7 +1498,6 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
+                 out.append((f"{f}:{line}", f"this statement names {name} and {' and '.join(held)} and not "
+                             f"{' and '.join(m for m in modules if m not in held)}, which {name} imports too; copy the "
+                             "kit's *.py and *.toml by pattern, its kit.toml left out, or name every module in one statement"))
+-    prefix = (policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip()
+     return len(files), (f"{len(files)} tracked code file(s), self-tests included, outside {prefix or 'the kit'}, "
+                         f"the memory root and help/, JavaScript unread · {len(read) - len(files)} file(s) of an installed kit left out"), out
+ 
+@@ -1573,7 +1573,7 @@ def arm_cap_census(repo, kit):
+         if cap.name not in CAP_CASES:
+             out.append((cap.name, f"has no budgets-cap-{cap.name} case in CAP_CASES"))
+     out += [(name, "is a CAP_CASES case for no census row") for name in CAP_CASES if name not in census]
+-    files, asked = derive_code_files(repo, kit), 0
++    files, asked = derive_code_files(repo, kit)[1], 0
+     for f in files:
+         for cap in scan_cap_requests(policy.read_text_or_none(Path(repo, f)) or ""):
+             asked += 1
+-- 
+2.56.1.windows.1
+
+From 80888f72043ab547189cce12fe8e90149119e5d3 Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 12:59:57 +0200
+Subject: [PATCH] perf(lib): the relative-path census runs its pattern only on
+ a line holding `relpath`
+
+CALL_RE matches no line without that literal, and its two lookbehinds made it try every position of
+every line of 501 files.
+
+Class: algorithmic cost
+Predicted: the census loop over the tracked files takes about 40 % less time, 6.8 s to 4.1 s here
+Claims: speed
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/lib/rel_path.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/lib/rel_path.py b/tools/lib/rel_path.py
+index ef828fd87e..6650b88767 100644
+--- a/tools/lib/rel_path.py
++++ b/tools/lib/rel_path.py
+@@ -122,7 +122,7 @@ def scan_bare_calls(root, files=None):
+         counts["files"] += 1
+         lines = text.split("\n")
+         calls = [(n, ln) for n, ln in enumerate(lines, 1)
+-                 if CALL_RE.search(ln) and not ln.lstrip().startswith("#")]
++                 if "relpath" in ln and CALL_RE.search(ln) and not ln.lstrip().startswith("#")]
+         if not calls:
+             continue
+         try:
+-- 
+2.56.1.windows.1
+
+From bc999fee2aeccdf6d8db0b313d1d1b607217a5b5 Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:01:43 +0200
+Subject: [PATCH] perf(memory-tree): the past-pin line reads each cited audit
+ record once a build
+
+check_audit_fold asks for a record once per unit and revision that cites it. The reader handed to it
+now keeps what it read for the length of the one call, so nothing outlives a build's line.
+
+Class: repeated reads
+Predicted: 300 fewer files opened in one render of this tree, 344 record reads becoming 44
+Claims: work
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..0471f856cc 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -83,6 +83,7 @@ import ast
+ import contextlib
+ import datetime
+ import fnmatch
++import functools
+ import hashlib
+ import importlib.util
+ import io
+@@ -2624,11 +2625,11 @@ def derive_past_pin_ids(units: list, records: list, root: str) -> list:
+             audits.append(r["path"])
+         for i, n in (r.get("pins") or {}).items():
+             top[i] = max(top.get(i, 0), n)
++    read = functools.cache(lambda p: read_text(os.path.join(root, p)))  # many units cite one record
+     return [f"{u['id']}@rev-{top[u['id']]}" for u in units
+             if u["id"] in top and int(u["rev"]) > top[u["id"]]
+             and not design_lib.check_audit_fold(read_text(u["path"]), u["id"],
+-                                                 range(top[u["id"]] + 1, int(u["rev"]) + 1), audits,
+-                                                 lambda p: read_text(os.path.join(root, p)))]
++                                                 range(top[u["id"]] + 1, int(u["rev"]) + 1), audits, read)]
+ 
+ 
+ IDS_WRAP = 300
+-- 
+2.56.1.windows.1
+
+From afd31ca0af939a8da70672756093a728bd299a73 Mon Sep 17 00:00:00 2001
+From: 1-aimed <1-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 13:02:01 +0200
+Subject: [PATCH] perf(memory-tree): --check-format reads the two slot tables
+ and each README once
+
+The budget of each bound README opened both declaration files again and then the README its own
+caller had just read. read_slot_tables loads and grades the tables once, and cmd_check_format hands
+them and the text to scan_slot_budget; --doctor still calls it with neither. It replaces three
+copies of the load, scan_unarmed_slots among them.
+
+Class: repeated reads
+Predicted: about 660 fewer files opened in a --check-format run (438 table reads and 219 README reads), and 5 fewer lines
+Claims: work, size
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 53 +++++++++++++---------------
+ 1 file changed, 24 insertions(+), 29 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..1754a3b8a7 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3360,6 +3360,19 @@ def check_slot_table(limits: dict, where: str) -> None:
+                           f"ceiling outliving its slot silently widens what it was written to bound")
+ 
+ 
++def read_slot_tables() -> tuple:
++    """`(ceilings, high-waters)`, the two declaration files parsed, the ceilings graded by `check_slot_table`.
++    An absent ceiling file refuses; an absent high-water file is an empty table."""
++    here = resolve_slot_data_dir()
++    limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
++    if not os.path.exists(limits_p):
++        raise Problem(f"{SLOT_LIMITS} is absent at {limits_p}; a slot budget with no declared "
++                      f"ceilings would grade nothing and report clean")
++    limits = read_slot_table(limits_p)
++    check_slot_table(limits, SLOT_LIMITS)
++    return limits, read_slot_table(hw_p) if os.path.exists(hw_p) else {}
++
++
+ def measure_slot_sizes(readme_text: str) -> list:
+     """`[(heading, bytes)]` over the AUTHORED slice of each canonical slot, in canon order.
+ 
+@@ -3426,22 +3439,16 @@ def read_slot_mode(root: str) -> tuple:
+     return _SLOT_MODE
+ 
+ 
+-def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
++def scan_slot_budget(root: str, conf: dict, rel: str, text=None, tables=None) -> tuple:
+     """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
+     its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
+     under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
+     the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
+-    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads."""
+-    here = resolve_slot_data_dir()
+-    limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
+-    if not os.path.exists(limits_p):
+-        raise Problem(f"{SLOT_LIMITS} is absent at {limits_p}; a slot budget with no declared "
+-                      f"ceilings would grade nothing and report clean")
+-    limits = read_slot_table(limits_p)
+-    highs = read_slot_table(hw_p) if os.path.exists(hw_p) else {}
+-    check_slot_table(limits, SLOT_LIMITS)
++    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads. A caller walking
++    many READMEs hands the README's `text` and `read_slot_tables`' answer, each read here where it is None."""
++    limits, highs = tables or read_slot_tables()
+     hard, adv = [], []
+-    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel))):
++    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel)) if text is None else text):
+         cap, hw = limits.get(head), highs.get(head)
+         if cap is not None and size > cap:
+             mode, rule = read_slot_mode(root)
+@@ -3460,16 +3467,6 @@ def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+     return hard, adv
+ 
+ 
+-def scan_unarmed_slots() -> list:
+-    """Canonical slots whose declared ceiling is blank — the ANNOUNCED unarmed state."""
+-    here = resolve_slot_data_dir()
+-    p = str(here / SLOT_LIMITS)
+-    if not os.path.exists(p):
+-        return []
+-    limits = read_slot_table(p)
+-    return [h for h, _e, _b in SLOT_CANON if limits.get(h) is None]
+-
+-
+ def read_contract_registry(root: str, conf: dict) -> set:
+     """The build READMEs the heading canon BINDS. Bound rows only; see `read_contract_rows` for both.
+ 
+@@ -4304,17 +4301,14 @@ def cmd_check_format(root: str, conf: dict) -> int:
+     bound = read_contract_registry(root, conf)
+     # The declaration is asserted on EVERY run, bound population or not. Its integrity is not
+     # conditional on anything using it.
+-    _here = resolve_slot_data_dir()
+-    if not (_here / SLOT_LIMITS).exists():
+-        raise Problem(f"{SLOT_LIMITS} is absent at {_here / SLOT_LIMITS}; a slot budget with no "
+-                      f"declared ceilings would grade nothing and report clean")
+-    check_slot_table(read_slot_table(str(_here / SLOT_LIMITS)), SLOT_LIMITS)
++    tables = read_slot_tables()
+     bad, adv = [], []
+     for rel in sorted(tracked):
+-        for line, why in slot_violations(read_text(os.path.join(root, rel)), rel, canon=rel in bound):
++        text = read_text(os.path.join(root, rel))
++        for line, why in slot_violations(text, rel, canon=rel in bound):
+             bad.append(f"    {rel}:{line} — {why}")
+         if rel in bound:
+-            h, a = scan_slot_budget(root, conf, rel)
++            h, a = scan_slot_budget(root, conf, rel, text, tables)
+             bad += h
+             adv += a
+     # The advisory prints BEFORE the verdict and never changes it. It also reaches nobody through the
+@@ -4331,7 +4325,8 @@ def cmd_check_format(root: str, conf: dict) -> int:
+             print(line)
+         return 1
+     graded = len([r for r in tracked if r in bound])
+-    unarmed = scan_unarmed_slots()
++    # Canonical slots whose declared ceiling is blank — the ANNOUNCED unarmed state.
++    unarmed = [h for h, _e, _b in SLOT_CANON if tables[0][h] is None]
+     if unarmed:
+         print(f"build-index: NOTE {len(unarmed)} canonical slot(s) ship UNARMED — no declared "
+               f"ceiling: {', '.join(unarmed)}")
+-- 
+2.56.1.windows.1
+

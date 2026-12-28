@@ -1949,9 +1949,10 @@ decide what its findings become. `review_bounds.py show` prints each after `rout
   `review.unclassed` and `review.twin` values, `"trigger"` and a `"reviewPolicy"` of the four keys, its
   `blocks` already `yes` or `no` for this cause. The cause is `owed`, `opt-in`, `recommendation` or
   `placement`. With no `--pin`, a closing diff review's call, it prints one line with no preset. It
-  refuses a cause outside the four, a subject whose review loop already ended, and a policy file it cannot
-  read, among them a non-empty `review.opt-in`, which no lens map turns into a lens swap yet. It writes
-  nothing to the run's record. The build harness takes `trigger` and `reviewPolicy` as its arguments.
+  refuses a cause outside the four, a subject whose review loop already ended, a closing review of a build that
+  still owes its [improvement step](improve.md#let-a-build-improve-itself-before-its-closing-review), naming the
+  command that comes next, and a policy file it cannot read, among them a non-empty `review.opt-in`, which no lens
+  map turns into a lens swap yet. It writes nothing to the run's record. The build harness takes `trigger` and `reviewPolicy` as its arguments.
 
 A closing review's exit under a `review.findings` value other than the default records the value on its
 row, and the unattended leg's check 2 counts the units owed by it. The review's record line carries

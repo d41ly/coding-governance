@@ -4124,6 +4124,38 @@
     ]
   },
   {
+    "name": "improve selftest",
+    "tag": "leg.gov.improve-selftest",
+    "tests": [
+      "feature.improve"
+    ],
+    "purpose": "grades planted commits and breaks each rule of the proof",
+    "argv": [
+      "python",
+      "{prefix}/improve/selftest.py"
+    ],
+    "guard": [
+      "{prefix}/improve/",
+      "{prefix}/lib/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 3900,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "runlog selftest",
     "tag": "leg.gov.runlog-selftest",
     "tests": [
