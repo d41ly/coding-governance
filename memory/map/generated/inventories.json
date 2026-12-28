@@ -552,6 +552,7 @@
       "splitlines-cuts-a-record-at-a-unicode-break.md",
       "staged-break-runs-stale-bytecode.md",
       "staged-break-substitutes-a-synthetic-value.md",
+      "started-mark-outlives-a-finished-run.md",
       "status-set-in-a-subshell.md",
       "step-depends-on-a-later-build.md",
       "stray-spacing-edit-rides-along.md",

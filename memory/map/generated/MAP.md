@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 261 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 230 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 261 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 231 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -580,6 +580,7 @@ Inventories: gate-legs: 261 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `splitlines-cuts-a-record-at-a-unicode-break.md` | playbook |
 | `staged-break-runs-stale-bytecode.md` | runlog |
 | `staged-break-substitutes-a-synthetic-value.md` | unattended |
+| `started-mark-outlives-a-finished-run.md` | annotation-style |
 | `status-set-in-a-subshell.md` | unattended |
 | `step-depends-on-a-later-build.md` | build-method |
 | `stray-spacing-edit-rides-along.md` | memory-tree-hygiene |

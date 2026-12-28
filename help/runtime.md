@@ -728,7 +728,9 @@ stopped. <!-- usage: verb:unattended.sh:--request-publish ee8ebc41 -->
 Every kit's `*.fragment.json` is a pack. Besides its name, event, matcher, marker and hook path, a pack
 names its `owner`, its `class` (`refuse`: its refusal blocks the call; `warn` and `record`: never
 block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy `key` it reads, or
-`none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it.
+`none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it. A pack
+that does nothing without some environment variable may name it as `needs-env`, in upper-case letters,
+digits and underscores: the pack is not started where that variable is unset or empty.
 
 `settings-merge.py` renders them: the packs go into the target root's `.claude/hook-packs.json`,
 whatever settings file `GOV_SETTINGS_JSON` names, which is where `check-wiring.sh --check` reads it,
@@ -751,6 +753,10 @@ The dispatcher runs the packs whose matcher takes the call, in fragment-path ord
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined. On `UserPromptSubmit` a
 refusal is emitted as the pack gave it, and its context joined; `PostToolUse` packs record and add context
 but never refuse; `StopFailure` and `SessionEnd` packs only record, so nothing they print is emitted.
+
+A pack whose `needs-env` variable is unset or empty is passed over without a journal line, so it can neither
+refuse nor fail. The render grades only the shape of the name: a misspelled one passes, and that pack then
+never runs.
 
 **How a pack says why it refused.** A `refuse` pack declares a `refusal` list, one entry per rule it
 refuses under: `rule` (lowercase words joined by `-`, once per pack), `remedy` (one line, at most 200
@@ -2173,7 +2179,8 @@ reason and the instruction to give it as the act's final answer. Its own refusal
 `handoff.py route-refusal --return <file>`, which draws one `re-dispatch` on the build's rework budget and ends its
 line `draw none · budget drawn`. It reads the build from the work order the return's `answers` names. The file the
 breaker writes has no `answers`, so over that file, or any return without one, it exits 2 and draws nothing. The
-pack reads one file and starts no process. It ships with the runtime kit and is wired like any pack:
+pack reads one file and starts no process. It declares `"needs-env": "GOV_ACT"`, so a session that holds no act
+never starts it. It ships with the runtime kit and is wired like any pack:
 `python <prefix>/settings-merge.py --fragment <prefix>/runtime/breaker-gate.fragment.json`. The dispatcher runs
 packs in fragment-path order, so a pack that sorts before it may answer an ended act's call first; that call is refused all the same.
 

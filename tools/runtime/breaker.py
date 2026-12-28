@@ -130,9 +130,11 @@ FX_GUARD = r"""let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", (
 });
 """
 # Each case's planted break, the arm's red: the count keyed on the call itself, so a rephrased call never trips it,
-# and a gate pack that reads no return, so a call passes after the trip.
+# a gate pack that reads no return, and a fragment whose `needs-env` names a variable nothing sets, so the dispatcher
+# never starts the breaker pack: under either of the last two a call passes after the trip.
 PLANTS = {"input-key": ("breaker.py", 'and ln.fields.get("rule") == rule)', 'and ln.fields.get("rule") == rule and False) + 1'),
-          "no-marker": ("breaker-gate.js", "const text = readBreakerReturn(", "const text = null && readBreakerReturn(")}
+          "no-marker": ("breaker-gate.js", "const text = readBreakerReturn(", "const text = null && readBreakerReturn("),
+          "wrong-env": ("breaker-gate.fragment.json", '"needs-env": "GOV_ACT"', '"needs-env": "GOV_ATC"')}
 
 
 def build_world(plant=None) -> pathlib.Path:
@@ -152,15 +154,18 @@ def build_world(plant=None) -> pathlib.Path:
         f.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
     (root / "packs").mkdir()
     (root / "packs" / "fx-guard.js").write_text(FX_GUARD, encoding="utf-8", newline="\n")
-    frag = json.loads((HERE / "breaker-gate.fragment.json").read_text(encoding="utf-8"))
+    frag = json.loads((kits / HERE.name / "breaker-gate.fragment.json").read_text(encoding="utf-8"))  # the copy, planted
     rel = f"k/{HERE.name}"
 
     def build_row(name, matcher, script, refusal):
         return {"name": name, "matcher": matcher, "command": f'node "${{CLAUDE_PROJECT_DIR}}/{script}"',
                 "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none",
                 "refusal": refusal}
+    breaker_row = build_row(frag["name"], frag["matcher"], f"{rel}/{frag['marker']}", frag["refusal"])
+    if "needs-env" in frag:
+        breaker_row["needs-env"] = frag["needs-env"]
     table = {"schema": 1, "events": {"PreToolUse": [
-        build_row(frag["name"], frag["matcher"], f"{rel}/{frag['marker']}", frag["refusal"]),
+        breaker_row,
         build_row("fx-guard", "Write|Edit", "packs/fx-guard.js",
                   [{"rule": "locked-file", "remedy": REMEDY, "actor": "self",
                     "remedy-call": {"tool": "Write", "input": {"file_path": "src/open.txt"}}},

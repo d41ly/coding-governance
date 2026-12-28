@@ -436,7 +436,13 @@ fi
 # Three DISTINGUISHABLE states, and keeping them apart is the unit's whole job: clean is SILENT,
 # flagged is a short list, and a broken monitor is ONE named line. Collapsing the first and third is
 # how "nothing to report" becomes indistinguishable from "the probe could not run".
-HOOK="$KIT_DIR/procmon-hook.js"
+# THE ARMS THAT TAKE A REAL CENSUS RUN A COPY OF THE KIT WITH ITS TWO BUDGETS RAISED (TOOL-aSparedStart-3).
+# The hook ends inside the budget of the fragment beside it, so over the shipped one these arms would
+# read how busy the machine is. Their subject is what an answer prints; the shipped budget is the
+# hung-census arm's, below.
+HOOK="$WORK/kit/procmon-hook.js"
+cp -r "$KIT_DIR" "$WORK/kit"
+sed -i 's/"budget-ms": *[0-9]*/"budget-ms": 90000/' "$WORK/kit/procmon-hook.fragment.json" "$WORK/kit/procmon-session.fragment.json"
 # THE CLEAN ARM RUNS AGAINST A FIXTURE ROOT, never the real one (TOOL-dUnstuckLanding, the close's
 # bar). Over the real root the census reads the HOST: a Claude Code session running in this repo for
 # longer than the shipped 4h ceiling is a live process carrying the repo path, so "clean is silent"
@@ -555,23 +561,26 @@ if [ -z "$_out" ]; then add_pass "test_throttle_suppresses_the_second_run"; else
 # the reap.py BESIDE ITSELF (TOOL-aRepatriatedFork-2 S2 derives the census argv from `__dirname`),
 # so the fixture supplies one that sleeps and runs a COPY of the hook next to it. Running gov's own
 # hook here would census gov's real reap.py, answer in seconds and exercise no bound.
+# THE SHIPPED BUDGET IS THIS ARM'S: the shipped fragment sits beside the copy, so the hook must end
+# inside what the dispatcher really gives it, say so, and leave the stamp (TOOL-aSparedStart-3).
 _slowdir="$WORK/slowroot"; mkdir -p "$_slowdir/$KIT_REL"
 git -C "$_slowdir" init -q 2>/dev/null
 cp "$ROOT/.process-monitor.conf" "$_slowdir/.process-monitor.conf"
 printf 'import time\ntime.sleep(600)\n' > "$_slowdir/$KIT_REL/reap.py"
-cp "$HOOK" "$_slowdir/$KIT_REL/procmon-hook.js"
+cp "$KIT_DIR/procmon-hook.js" "$KIT_DIR/procmon-hook.fragment.json" "$_slowdir/$KIT_REL/"
 _t0=$(date +%s)
 _out=$(printf '%s' '{"hook_event_name":"PostToolUse"}' | CLAUDE_PROJECT_DIR="$_slowdir" timeout 200 node "$_slowdir/$KIT_REL/procmon-hook.js" 2>&1); _rc=$?
 _t1=$(date +%s)
 _el=$((_t1 - _t0))
-# It must have actually WAITED — a sub-10s return means the census never started, and a
-# bounding assertion over that certifies nothing.
-if [ "$_el" -lt 10 ]; then
+# It must have actually WAITED — a sub-5s return means the census never started, and a
+# bounding assertion over that certifies nothing. The clock counts whole seconds, so 10 is admitted.
+if [ "$_el" -lt 5 ]; then
   add_fail "test_hung_census_does_not_block_the_hook (returned in ${_el}s; the census never ran, so no bound was exercised)"
-elif [ "$_rc" = 0 ] && [ "$_el" -lt 180 ]; then
+elif [ "$_rc" = 0 ] && [ "$_el" -le 10 ] && [ -f "$_slowdir/.git/procmon-stamp" ] \
+  && [[ $_out == *"could NOT run — the census did not answer within "* ]]; then
   add_pass "test_hung_census_does_not_block_the_hook (bounded at ${_el}s, exit 0)"
 else
-  add_fail "test_hung_census_does_not_block_the_hook (rc=$_rc after ${_el}s)"
+  add_fail "test_hung_census_does_not_block_the_hook (rc=$_rc after ${_el}s, said: ${_out:-<silence>})"
 fi
 
 # The declared hole's DISCHARGE PROBE is the adopter's own --check, and a probe nobody staged a
