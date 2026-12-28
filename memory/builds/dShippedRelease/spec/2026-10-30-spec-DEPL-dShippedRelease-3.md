@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-3 — `kits.cut`: the annotated release tag and its generated notes
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 17 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 17 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0414@d9d47e83 whole
 **Carries:** node:item.kits.cut
@@ -30,6 +30,7 @@
 | [2026-12-04-prompt-DEPL-dShippedRelease-3-2-spec-writer.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief.md) | journal | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-3-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-3-fix-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-fix-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-3-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 

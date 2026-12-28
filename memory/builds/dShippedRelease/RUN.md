@@ -433,3 +433,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T20:06:00Z dispatch · item 14067859 DEPL-dShippedRelease-3 · reason tools/govkit/kit_release.py tools/govkit/govkit.py tools/govkit/shims.py tools/govkit/selftest.py tools/govkit/kit.toml tools/govkit/upgrade_walk.py tools/runtime/kits_cut.py tools/runtime/session-tick.sh tools/runtime/cadence-session.fragment.json tools/runtime/hosts.py tools/runtime/points.toml tools/runtime/owner_items.py tools/runtime/kit.toml tools/runtime/cadence.py tools/runtime/selftest.py tools/runtime/README.md tools/loop/loop.toml tools/memory-tree/record-kinds.toml tools/memory-tree/record_kinds.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/releases.md help/README.md help/runtime.md help/reference/policy.md .claude/settings.json .claude/hook-packs.json
 
 2026-12-28T20:06:02Z brief · item DEPL-dShippedRelease-3 · reason 403016d423cf memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-build-brief.md
+2026-12-28T21:00:50Z draw · fix-pass · DEPL-dShippedRelease-3 · 16/256 · 20261228T210050Z-cf6990
+
+2026-12-28T21:00:50Z dispatch · item 11a7a913 DEPL-dShippedRelease-3 · reason tools/govkit/kit_release.py tools/runtime/session-tick.sh tools/roles/agents/gov-deployer.agent.md .claude/agents/gov-deployer.md .claude/roles.json
+
+2026-12-28T21:00:51Z brief · item DEPL-dShippedRelease-3 · reason d7970ef27481 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-fix-brief.md
