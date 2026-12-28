@@ -21,3 +21,13 @@ for the owner's typed opt-in.
 - AC11 — `run_plant` over `smaller` on a fresh bench — builder: an empty `gate`, the same `owed`, and `bench["runs"]` up by 13, as with the module of before.
 - AC12 — the module head of `tools/improve/prove.py`, the README and `help/improve.md` — builder: each line stands, and the `git grep` for the old words prints nothing.
 - seen-red — `improve selftest` — red `f0bf75910a` — green `f0bf75910a` — by the main loop, `prove.py` of `8f3fbd1e36` in place of the built one: the twelve plants read as proven; the built one grades all fourteen as wanted
+
+## Where the spec's text and the code still differ
+
+Found by the fold of the deviation records, and read by the main loop. None changes a criterion.
+
+- Section 4 counts 395 gate files among the 574 code files that can be graded. With the closure at 558 the count is 397,
+  and 177 are left, PINNED at `c75b0b7145`.
+- `prove.py#scan_constant` lets a fresh name pass where the literal it brings is 0, 1, None or an empty text. Section 4
+  says so of a lone 0 or 1 in the counted numbers, and not of a fresh name.
+- Option (a) of F4 keeps the wording from before record 17: a file under `.github/` names gate files too.

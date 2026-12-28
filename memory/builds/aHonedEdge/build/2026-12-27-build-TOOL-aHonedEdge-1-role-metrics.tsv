@@ -301,3 +301,11 @@ gov-builder	-	-	aa737ceb53a0de597	state	5
 gov-builder	-	-	aa737ceb53a0de597	locate	0
 gov-builder	-	-	aa737ceb53a0de597	method	1
 gov-builder	-	-	aa737ceb53a0de597	content	40
+gov-prompt-writer	-	3c5d5f6e1918	ab43f85ead9eaf011	state	1
+gov-prompt-writer	-	3c5d5f6e1918	ab43f85ead9eaf011	locate	0
+gov-prompt-writer	-	3c5d5f6e1918	ab43f85ead9eaf011	method	0
+gov-prompt-writer	-	3c5d5f6e1918	ab43f85ead9eaf011	content	9
+gov-spec-writer	-	12d9e47abc34	ad6e624a132bcb2da	state	5
+gov-spec-writer	-	12d9e47abc34	ad6e624a132bcb2da	locate	0
+gov-spec-writer	-	12d9e47abc34	ad6e624a132bcb2da	method	0
+gov-spec-writer	-	12d9e47abc34	ad6e624a132bcb2da	content	6

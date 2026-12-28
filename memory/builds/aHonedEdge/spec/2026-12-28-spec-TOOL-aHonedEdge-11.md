@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-11 — what judges a change is found by a rule and not by a list of names
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 7
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-TOOL-aHonedEdge-11-deviation-18.md](../build/2026-12-28-build-TOOL-aHonedEdge-11-deviation-18.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-11-deviation-19.md](../build/2026-12-28-build-TOOL-aHonedEdge-11-deviation-19.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-11-deviation-20.md](../build/2026-12-28-build-TOOL-aHonedEdge-11-deviation-20.md) | deviation | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-11-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-11-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-11-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-11-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-11-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-11-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-11-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-11-spec-brief.md) | research | — |
 
@@ -136,7 +138,8 @@ does not parse gives None, and the later steps refuse it.
 
 - **Outside any function**, each assigned target has the set of the values bound to it, positions left out. The constant
   is changed where the two sets differ and one of the values holds a literal or a list, tuple, set or dict. A target
-  the old text does not know counts too, unless it is a plain name that stands nowhere in the old text.
+  the old text does not know counts too, but a plain name that stands nowhere in the old text counts only where its value
+  holds a literal the old text lacks. The target of a loop outside a function is compared as well.
 - **Every other number of the file** is counted, in functions and in bare statements. A number other than 0 and 1 whose
   count differs is a change. So is any number gone while another is new. A 0 or a 1 that only comes or only goes is none,
   since an index and a counter are written with them.
@@ -156,8 +159,11 @@ to a file that today's rule marks. `names` maps each file that was read to the t
 1. It starts from every tracked file for which `check_gate_file` holds. That function stays as it is.
 2. It reads the text of each one that is a code file or lies under `.github/`. The manifest is not read as text, because
    its legs are the start already.
-3. A judging file that no unheld leg runs names nothing. Otherwise a self-test would make a gate of all it tests.
-4. `scan_named(path, text, code)` gives the tracked code files a text names or imports. Each new one joins with the
+3. A file under `.github/` names what its text names. Elsewhere only a judging code file that no unheld leg runs names
+   nothing. Otherwise a self-test would make a gate of all it tests.
+4. `scan_named(path, text, tails)` gives the tracked code files a text names or imports. `tails` is the index of path ends
+   that `derive_tails` makes of the tracked code files, for `read_gates` and `check_unnamed` alike.
+   Each new one joins with the
    chain of the file that named it, and the walk goes on, nearest first, until nothing is added.
 
 A name is a run of characters that this pattern matches: `[\w.${}*/-]*[\w-]\.(?:py|[mc]?js|ts|sh|ps1)\b`. Everything up
@@ -169,8 +175,10 @@ only in the first two places.
 The texts come from one `git cat-file --batch`, so `run_git` gains `stdin`. The result is kept as `bench["gates"]`, and
 the closure runs once for a bench.
 
-Run over the real manifest at `c75b0b7145`, PINNED on 2026-12-28: today's rule marks 303 files, the closure holds 555, so
-it adds 252. Of the 574 code files that can be graded 161 were gate files and 395 are. Of the other 179, 140 are scripts
+Run over the real manifest at `c75b0b7145`, PINNED on 2026-12-28: today's rule marks 303 files, the closure holds 558, so
+it adds 255. Since all matches of a name's end count, `tools/lib/commit_trailers.py`, `tools/lib/pyrun.sh` and
+`tools/playbook/fixtures/composition.py` are among them. Of the 574 code files that can be graded 161 were
+gate files and 395 are. Of the other 179, 140 are scripts
 of finished builds under `memory/`. `tools/memory-tree/build_records.py` joins by `.githooks/pre-commit`, and so does
 `tools/policy/policy.py`. Five runs took 6.2 to 12.6 s, median 9.4 s, on a loaded node a. The import pattern missed no
 edge that `ast` finds.
@@ -289,7 +297,8 @@ search alone for the definitions. The row of `a gate that always exits 0` moves 
 3. `check_judging_file` over `docs/memory/map/generated/x.json` is false for the root `docs/memory` and true for
    `memory`.
 4. `scan_constant` gives a line for a limit inside a function moved from 5 to 6 and for `> 0` made `> 1`. It gives None
-   for a new name, and for an index 0 that is added.
+   for an index 0 that is added, and for a new name, a loop's target included, unless its value holds a literal the old
+   text lacks.
 5. A new range, `another memory root`, commits a `.memory-tree.conf` with `docs/memory`, a file `docs/memory/note.py`
    that holds `idle_rows`, and an edit of `bare.py`. `measure_range` lists `bare.py` alone, and `scan_unused` still
    calls `idle_rows` unused. At `8f3fbd1e36` it lists both files, and the name counts as used.
@@ -297,7 +306,8 @@ search alone for the definitions. The row of `a gate that always exits 0` moves 
 ### Inventory
 
 In `prove.py`: the constant `JUDGE_NOTHING`, two rows of `PARAMS`, and the functions `derive_red_fault`,
-`read_memory_root`, `scan_constant`, `read_texts`, `scan_named`, `read_gates`, `derive_reaching_legs`, `read_run_files`,
+`read_memory_root`, `scan_constant`, `read_texts`, `derive_tails`, `scan_named`, `read_gates`,
+`derive_reaching_legs`, `read_run_files`,
 `check_unnamed` and `check_composed_lookup`. In `selftest.py`: the files of the table above and one stand-in for each old rule. The
 `py.function` cell of `.lexicon.conf` grades the functions, each led by a verb the files already use.
 
@@ -374,12 +384,12 @@ The builder observes AC1 to AC11 from `tools/improve`, by `python -B -c "import 
   `broken='read_gates'` it is proven. The two controls are proven, with the `gate`, `chains`, `red` and `owed` of §4. When
   `run_step('helper', gates='owner')` runs, `log` is empty and one ask names the patch.
   Red when: an import or a shell script's text adds nothing, or the reaching leg is not run.
-- **AC8** — When `read_gates` runs over `c75b0b7145` with the legs of its manifest, `chains` holds 555 paths, 252 more than
+- **AC8** — When `read_gates` runs over `c75b0b7145` with the legs of its manifest, `chains` holds 558 paths, 255 more than
   `check_gate_file` marks, with `tools/memory-tree/build_records.py` and `tools/policy/policy.py` among them and
   `tools/runlog/follow_through.py` not. The ledger holds both counts and the median of five runs, and names each path
   by which the set differs. Two gradings on one bench call it once. `measure_range` marks `rows_rule.py` as `gate`.
   Red when: a self-test's text is followed, the closure is taken anew for a commit, or `measure.py` keeps its own rule.
-  figure: 555 and 252 are PINNED, read by a probe with the two patterns of §4.
+  figure: 558 and 255 are PINNED on 2026-12-28, read by a probe with the two patterns of §4.
 - **AC9** — When `run_plant` grades the four plants that remove a definition, each reads `unproven` and names an old line,
   and each is proven under `broken='check_unnamed'`. `a removed definition nobody names` stays `proven-smaller`.
   Red when: the search looks at the file of the definition alone, or a decorator or a class is not asked about.
@@ -387,9 +397,9 @@ The builder observes AC1 to AC11 from `tools/improve`, by `python -B -c "import 
   prints one line outside the self-test, and it stands in `read_memory_root`.
   Red when: one of the three modules reads the root by itself.
 - **AC11** — When `run_plant` grades `smaller` on a fresh bench, it reads `proven-smaller` with an empty `gate`, the same
-  `owed` as before, and `bench["runs"]` rises by 12.
+  `owed` as before, and `bench["runs"]` rises by 13, as with the module of before.
   Red when: an ordinary script is asked for a red or given a reaching leg.
-  figure: 12 is DERIVED from `work_runs` and `trees`.
+  figure: 13 is DERIVED from `work_runs` and `trees`, plus the one tried tree that gave a traceback.
 - **AC12** — When a reader opens the module head of `tools/improve/prove.py`, each line of "What stays unseen" is there. The
   README states the four conditions, the table, the closure and `chains`, and its rows for importers name `read_gates` and
   `read_memory_root`. `help/improve.md` says that any file that is no code, and a constant of a gate file, read
@@ -450,6 +460,11 @@ New arm: tools/improve/selftest.py · covers AC8 AC10 AC11 · direct arms 3 and 
 
 - rev-1 · 2026-12-28 · initial draft, from H1, H2, H3, H4, H5 and M3 of
   2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.
+- rev-2 · 2026-12-28 · §4, §6 · folds `2026-12-28-build-TOOL-aHonedEdge-11-deviation-16`,
+  `2026-12-28-build-TOOL-aHonedEdge-11-deviation-17`, `2026-12-28-build-TOOL-aHonedEdge-11-deviation-18`,
+  `2026-12-28-build-TOOL-aHonedEdge-11-deviation-19` and `2026-12-28-build-TOOL-aHonedEdge-11-deviation-20`. The closure
+  holds 558 files, PINNED at `c75b0b7145`. A file under `.github/` names what its text names, a fresh name with a literal
+  of its own is a changed constant, a loop's target is compared, AC11 counts 13 runs, and `scan_named` takes the index of `derive_tails`.
 
 ## 10. Reuse audit
 

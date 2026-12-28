@@ -20,7 +20,7 @@ FOLD: the spec states what was built, in one rev bump and one revision-log line 
 `memory/builds/aHonedEdge/build/2026-12-28-build-TOOL-aHonedEdge-11-deviation-20.md`.
 
 ### Items
-1. Section 4, gate files, and AC8: the closure holds 558 files, 255 more than the rule of before
+1. Section 4, gate files, and AC8: the closure holds 558 files, PINNED at `c75b0b7145`, 255 more than the rule of before
 2. Section 4, gate files: a file under `.github/` names what its text names, and only a judging code file names nothing
 3. Section 4, constants, and direct arm 4: a fresh name with a literal of its own is a changed constant, and a loop's target counts
 4. AC11: the run count rises by 13
