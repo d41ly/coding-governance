@@ -288,17 +288,15 @@ done
 C="$TMP/cut"; CHOOK="$C/${HERE##*/}/${HOOK##*/}"; C_POLICY="$C/${POLICY_DIR##*/}"
 mkdir -p "${CHOOK%/*}" "$C_POLICY"
 cp "$HOOK" "$HERE/scratch-guard.js" "${CHOOK%/*}/"
-cat > "$C_POLICY/policy-mirror.js" <<'JS'
-exports.readPolicy = (key, { repo }) => {
-  const { execFileSync } = require('child_process'), { CUT_MOVE, CUT_SECOND } = process.env
-  require('fs').appendFileSync(process.env.CUT_READS, 'read\n')
-  if (CUT_MOVE) execFileSync('git', ['update-ref', 'refs/heads/main', CUT_MOVE], { cwd: repo })
-  if (CUT_SECOND) execFileSync(process.execPath, [process.argv[1]], { input: CUT_SECOND, env: { ...process.env, CUT_MOVE: '', CUT_SECOND: '' } })
-  if (process.env.CUT_END === 'answer') return { value: 'voluntary' }
-  if (process.env.CUT_END === 'refuse') throw new Error('policy: refused')
-  process.kill(process.pid, 'SIGKILL')
-}
-JS
+printf '%s\n' 'exports.readPolicy = (key, { repo }) => {' \
+  '  const { execFileSync } = require("child_process"), { CUT_MOVE, CUT_SECOND } = process.env' \
+  '  require("fs").appendFileSync(process.env.CUT_READS, "read\n")' \
+  '  if (CUT_MOVE) execFileSync("git", ["update-ref", "refs/heads/main", CUT_MOVE], { cwd: repo })' \
+  '  if (CUT_SECOND) execFileSync(process.execPath, [process.argv[1]], { input: CUT_SECOND, env: { ...process.env, CUT_MOVE: "", CUT_SECOND: "" } })' \
+  '  if (process.env.CUT_END === "answer") return { value: "voluntary" }' \
+  '  if (process.env.CUT_END === "refuse") throw new Error("policy: refused")' \
+  '  process.kill(process.pid, "SIGKILL")' \
+  '}' > "$C_POLICY/policy-mirror.js"
 D="$TMP/held"; build_fixture "$D" pushed-at-read
 DW=$(read_native_dir "$D")
 # Runs the stage's hook over a Read of the noted file, under the session id $1.
@@ -371,10 +369,8 @@ check_reads "aSparedStart-2 round 2 M1 liveness: a call with no other beside it 
 check_true "aSparedStart-2 round 2 M1: ...and its own started item goes where the ref moved" [ -z "$(read_kept_path "$D")" ]
 
 # git's config listing fails and nothing else does, by a preload, since node starts no script as git on Windows.
-cat > "$TMP/no-listing.js" <<'JS'
-const cp = require('child_process'), run = cp.spawnSync
-cp.spawnSync = (cmd, args, options) => (cmd === 'git' && args[0] === 'config' && args.includes('--list') ? { status: 1, stdout: '' } : run(cmd, args, options))
-JS
+printf '%s\n' 'const cp = require("child_process"), run = cp.spawnSync' \
+  'cp.spawnSync = (cmd, args, options) => (cmd === "git" && args[0] === "config" && args.includes("--list") ? { status: 1, stdout: "" } : run(cmd, args, options))' > "$TMP/no-listing.js"
 L="$TMP/unlisted"; build_fixture "$L" pushed-at-read
 LW=$(read_native_dir "$L")
 export NODE_OPTIONS="--require \"$(read_native_dir "$TMP")/no-listing.js\""

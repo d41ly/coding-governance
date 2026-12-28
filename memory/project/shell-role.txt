@@ -160,7 +160,7 @@ tools/lib/launcher-owner.sh	12	6a683c7ead765015bcbcf5dc294fef3fa95ab952	widened:
 tools/lib/suite-grant.sh	40	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-driver-populations.sh	76	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
 tools/unattended/check-driver-populations.test.sh	76	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
-tools/hooks/annotations-read.test.sh	331	63e263ceca1668f8d7c9caf5ad608b386babc458	widened:2026-12-27-build-TOOL-aSparedStart-2-widen-7
+tools/hooks/annotations-read.test.sh	327	63e263ceca1668f8d7c9caf5ad608b386babc458	widened:2026-12-27-build-TOOL-aSparedStart-2-widen-7
 tools/lib/region.sh	23	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
 tools/memory-tree/annotations.sh	153	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
 .githooks/prepare-commit-msg	43	8b65075e2b8745eee445748292769490c36ca56d	widened:2026-12-23-build-TOOL-dSteadyBar-8-widen-4
