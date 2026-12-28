@@ -422,15 +422,17 @@ def derive_range(repo, base):
 
 
 def build_clone(repo, work, head):
-    """Make the improver's clone under `work`: no remote, one branch `improve` at the head."""
+    """Make the improver's clone under `work`: no remote, one branch `improve` at the head, and the default branches there too."""
     prove.check_work(repo, work)
     clone = work / "clone"
     if clone.exists():
         raise prove.Refused(f"{clone} exists already and no record names it: move it away, or name another --work")
     work.mkdir(parents=True, exist_ok=True)
     try:
-        prove.run_git(repo, "clone", "-q", "--local", "--no-checkout", "--no-tags", "-c", "core.longpaths=true", str(repo), str(clone))
-        prove.run_git(clone, "remote", "remove", "origin")
+        prove.run_git(repo, "clone", "-q", "--local", "--no-checkout", "--no-tags", "-o", "source", "-c", "core.longpaths=true",
+                      str(repo), str(clone))
+        prove.run_git(clone, "remote", "remove", "source")
+        prove.set_defaults(clone, prove.read_defaults(repo), head)  # the grading makes its copies from this clone
         prove.run_git(clone, "-c", "checkout.workers=8", "checkout", "-q", "-B", "improve", head)
     except BaseException:
         prove.remove_tree(clone)

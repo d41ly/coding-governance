@@ -9128,6 +9128,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "check_defaults",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_delegated_fork",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -35001,6 +35006,11 @@
       "id": "read_default_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_defaults",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_defined",
@@ -63586,6 +63596,11 @@
       "id": "set_cf_tree",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_defaults",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "set_docs_stamp",

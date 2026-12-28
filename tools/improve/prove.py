@@ -693,8 +693,21 @@ def derive_owed_suites(files, legs):
 
 # --- copies and runs ----------------------------------------------------------------------------------------------
 
+def read_defaults(repo):
+    """Return (remote HEAD, the branch it names), both in full, for each remote whose default branch is known here."""
+    return re.findall(r"^(\S+) (refs/remotes/\S+)$", read_git(
+        repo, "for-each-ref", "--format=%(refname) %(symref)", "refs/remotes/*/HEAD"), re.M)
+
+
+def set_defaults(copy, defaults, commit):
+    """Give a copy those remote branches at `commit`, with no remote behind them."""
+    for head, ref in defaults:
+        run_git(copy, "update-ref", ref, commit)
+        run_git(copy, "symbolic-ref", head, ref)
+
+
 def build_bench(repo, work, old, new, limit=None):
-    """Return the two copies under `work`: HEAD, main and origin/main at `old` in both, and `new`'s tree in the second."""
+    """Return the two copies under `work`, HEAD and each default branch at `old` in both, and `new`'s tree in the second."""
     if not hasattr(sys, "monitoring"):
         raise Refused("this Python has no sys.monitoring; the proof needs 3.12 or newer")
     repo, work = pathlib.Path(repo).resolve(), pathlib.Path(work).resolve()
@@ -703,17 +716,19 @@ def build_bench(repo, work, old, new, limit=None):
     bench = {"repo": repo, "work": work, "sha": sha, "runs": 0, "kept": {}, "limit": limit or PARAMS["limit_seconds"],
              "observer": work / "observer"}
     objects = read_git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects")
+    defaults = read_defaults(repo)
+    branches = [ref.split("/", 3)[3] for _, ref in defaults] or ["main"]
     for side in ("old", "new"):
         copy = bench[side] = work / side
         copy.mkdir(parents=True)
-        run_git(copy, "init", "-q", "-b", "main", "--template=")
+        run_git(copy, "init", "-q", "-b", branches[0], "--template=")
         (copy / ".git/objects/info").mkdir(exist_ok=True)
         (copy / ".git/objects/info/alternates").write_text(objects + "\n", encoding="utf-8", newline="\n")
         with open(copy / ".git/config", "a", encoding="utf-8", newline="\n") as handle:
             handle.write("[core]\n\tfsmonitor = false\n\tlongpaths = true\n")  # a monitor would outlive the run
-        for ref in ("refs/heads/main", "refs/remotes/origin/main"):
-            run_git(copy, "update-ref", ref, sha["old"])
-        run_git(copy, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        for branch in branches:
+            run_git(copy, "update-ref", f"refs/heads/{branch}", sha["old"])
+        set_defaults(copy, defaults, sha["old"])
         remove_changes(bench, side)
     bench["observer"].mkdir()
     (bench["observer"] / "sitecustomize.py").write_text(OBSERVER, encoding="utf-8", newline="\n")

@@ -1033,6 +1033,7 @@ def build_fixture():
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-qm", "base")
     base, commits = run_fixture_git(repo, "rev-parse", "HEAD"), {}
+    prove.set_defaults(repo, [("refs/remotes/origin/HEAD", "refs/remotes/origin/main")], base)
     for name, (first, first_edits, claims, _, _, *more) in PLANTS.items():
         run_fixture_git(repo, "checkout", "-q", "--detach", base)
         for path, edits in ((first, first_edits), *(more[0].items() if more else ())):
@@ -1382,6 +1383,7 @@ def check_rules(expect):
         expect(got == wanted, f"the constants of a gate: {name}", got)
     check_places(expect)
     check_unnamed_names(expect)
+    check_defaults(expect)
     for composed, line in ((True, "getattr(x, 'a' + y)"), (False, "getattr(x, 'a')"), (True, "from inspect import getmembers"),
                            (True, "x.__dict__[y]"), (False, "args.dir"), (True, "globals()[y]"), (True, "find = getattr")):
         got = prove.check_composed_lookup(line + "\n")
@@ -1545,6 +1547,25 @@ def check_roots(expect):
         found = prove.measure_commit(made["repo"], commit, made["folder"] / "roots")
         expect(found["reason"] == words, "the grading finds what judges under the memory root it read", found["reason"])
     run_fixture_git(made["repo"], "checkout", "-q", "main")
+
+
+def check_defaults(expect):
+    """The copies and the improver's clone know a default branch by its own names, and know none where the source knows none."""
+    repo = build_folder() / "named"
+    repo.mkdir()
+    run_fixture_git(repo, "init", "-q", "-b", "trunk")
+    run_fixture_git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+    head = run_fixture_git(repo, "rev-parse", "HEAD")
+    for name, defaults, wanted in (("none", [], ["refs/heads/main"]), ("hub", [("refs/remotes/hub/HEAD", "refs/remotes/hub/trunk")],
+                                   ["refs/heads/trunk", "refs/remotes/hub/HEAD", "refs/remotes/hub/trunk"])):
+        prove.set_defaults(repo, defaults, head)
+        clone = improve.build_clone(repo, repo.parent / f"named-{name}", head)
+        for source, place in ((repo, "a"), (clone, "b")):
+            work = repo.parent / f"named-{name}-{place}"
+            work.mkdir()
+            refs = run_fixture_git(prove.build_bench(source, work, head, head)["old"], "for-each-ref", "--format=%(refname)").split()
+            expect(refs == wanted, f"the default branches of a copy, {name}, {place}", refs)
+        expect(not run_fixture_git(clone, "remote"), f"the clone has no remote, {name}")
 
 
 def check_breaks(expect):

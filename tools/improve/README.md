@@ -23,7 +23,7 @@ Each needs Python 3.12 or newer, for `sys.monitoring`, and git. Both use the sta
    `git --no-optional-locks`, so nothing is written there.
 2. A commit that changes nothing, or edits a **judging file**, settles from the paths alone, before any copy is made:
    every later key of the result is null or empty.
-3. Two copies are made under a fresh work directory. Both have `HEAD`, `main` and `origin/main` at the parent, and the
+3. Two copies are made under a fresh work directory. Both have `HEAD` and the default branch of each remote at the parent, and the
    second holds the commit's tree.
 4. The commands of each touched Python file are found at the parent: each leg of `<prefix>/gate-legs.json` with subject
    `repo` that runs the file and is not held, then the file's own `--check` where its source holds that word. For a gate
