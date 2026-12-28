@@ -160,6 +160,18 @@ def write_release_plant(w, sha, environment, outcome="verified"):
         **dict.fromkeys(rel.RELEASE_FIELDS, "-"), "sha": sha, "environment": environment, "outcome": outcome}))
 
 
+def render_stop(sha, outcome, environment="staging"):
+    """The line of a pick that the release of `sha`, ended `outcome`, left with nothing."""
+    return "release — %s · nothing · stopped at %s · %s" % (environment, sha[:8], outcome)
+
+
+def check_pickable(w, shas):
+    """Whether each of `shas` is green and has no release record in `staging`, so a walk that reached one would pick it."""
+    _line, landings, releases, _exits = rel.read_release_line(w.a)
+    return bool(shas) and all(rel.check_line_green(sha, landings[sha], w.a) and not rel.read_line_release(
+        sha, "staging", releases, w.a) for sha in shas)
+
+
 def read_state(w, environment="staging"):
     """`(id, sha)` of the deployment the stub engine holds in `environment`."""
     path = w.top / "state.json"
@@ -329,15 +341,17 @@ def check_pick(w):
     w.check("the newest with no verdict is passed over for the one below it", (
         got.get("sha"), got.get("id"), got.get("epoch")) == (middle, "none", "1"), got)
     rc, said = run_release(w, "item", "pick", "production")
-    w.check("the second environment has nothing while the first has not verified it", rc == 0 and
-            "production · nothing" in said and read_lease_state(w, "production")[0] == "released", said.strip())
+    w.check("the second environment has nothing while the first has not verified it, and no release of its own to name",
+            (rc, said) == (0, "release — production · nothing\n") and read_lease_state(w, "production")[0] == "released",
+            said.strip())
     rc, said = run_release(w, "tick")
     w.check("a tick goes on with the pass under way, then promotes the same commit in the second", rc == 0 and
             "staging · resumed" in said and [read_outcome(w, middle, name) for name in ("staging", "production")] ==
             ["verified"] * 2, rc)
     rc, said = run_release(w, "tick")
     w.check("then there is nothing, and no older commit is gone back to", rc == 0 and
-            said.splitlines() == ["release — staging · nothing", "release — production · nothing"], said.splitlines())
+            said.splitlines() == [render_stop(middle, "verified", name) for name in ("staging", "production")],
+            said.splitlines())
     df.write_core_plant(w, newest, "RED")
     rc, said = run_release(w, "item", "pick", "staging")
     w.check("a red commit is never picked", rc == 0 and "staging · nothing" in said, said.strip())
@@ -361,13 +375,13 @@ def check_pick_floor(w):
     w.check("an environment listed over three green landings takes the newest", rc == 0 and read_state(w)[1] == line[2] and
             read_outcome(w, line[2]) == "verified", read_state(w))
     rc, said = run_release(w, "tick")
-    w.check("and the next tick promotes no older one", (rc, said) == (0, "release — staging · nothing\n") and
+    w.check("and the next tick promotes no older one", (rc, said) == (0, render_stop(line[2], "verified") + "\n") and
             len(read_calls(w, "promote")) == 1, (said.strip(), read_calls(w, "promote")))
     line.append(write_landing(w))
     write_release_plant(w, line[3], "staging", "rolled-back")
     rc, said = run_release(w, "tick")
-    w.check("a commit rolled back is not picked again, nor any under it", rc == 0 and said.endswith("staging · nothing\n") and
-            len(read_calls(w, "promote")) == 1, said.strip())
+    w.check("a commit rolled back is not picked again, nor any under it", rc == 0 and said.endswith(
+        render_stop(line[3], "rolled-back") + "\n") and len(read_calls(w, "promote")) == 1, said.strip())
     line.append(write_landing(w))
     rc, said = run_release(w, "tick")
     w.check("and holds back no later landing", rc == 0 and "staging · picked · %s" % line[4][:8] in said and
@@ -408,27 +422,27 @@ def check_pick_stop(w):
     line = [write_landing(w) for _n in range(4)]
 
     def check_ends(floor, outcomes):
-        """Each of `outcomes` on the newest commit in turn, one tick over each: a halt is a skip, any other `nothing`."""
+        """Each of `outcomes` on the newest commit in turn, one tick over each: a halt is a skip, and any other is `nothing`
+        with that commit and its outcome."""
         for outcome in outcomes:
             write_release_plant(w, line[3], "staging", outcome)
             rc, said = run_release(w, "tick")
-            want = "skip · halted at %s, and no owner answered resume" % line[3][:8] if outcome == "halted" else "nothing"
-            w.check("%s over %s stops the tick" % (outcome, floor), rc == 0 and not read_calls(w, "promote") and
-                    said.splitlines()[-1] == "release — staging · %s" % want, said.strip())
+            want = "release — staging · skip · halted at %s, and no owner answered resume" % line[3][:8] if (
+                outcome == "halted") else render_stop(line[3], outcome)
+            w.check("%s over %s stops the tick, by name" % (outcome, floor), rc == 0 and not read_calls(w, "promote") and
+                    said.splitlines()[-1] == want, said.strip())
     check_ends("no verified release", [word for word in rel.RELEASE_OUTCOMES if word != "verified"])
     write_release_plant(w, line[0], "staging")
     check_ends("a verified one", rel.RELEASE_OUTCOMES)
-    _line, landings, releases, _exits = rel.read_release_line(w.a)
-    w.check("and the two landings between them are green and unrecorded, so a walk that went on would pick one", all(
-        rel.check_line_green(sha, landings[sha], w.a) and not rel.read_line_release(sha, "staging", releases, w.a)
-        for sha in line[1:3]), [sha[:8] for sha in line[1:3]])
+    w.check("and the two landings between them are green and unrecorded, so a walk that went on would pick one",
+            check_pickable(w, line[1:3]), [sha[:8] for sha in line[1:3]])
     write_release_plant(w, line[3], "staging", "halted")
     held = {"sha": line[3], "build": di.FX_BUILD}
     rel.read_owner_answer("release-halted", rel.OPTIONS["release-halted"], rel.derive_item_key(held, "staging"), held, w.a)
     write_answer(w, "release-halted", "resume")
     rc, said = run_release(w, "tick")
-    w.check("a halt the owner resumed goes on to a later landing alone", (rc, said) == (0, "release — staging · nothing\n") and
-            not read_calls(w, "promote"), said.strip())
+    w.check("a halt the owner resumed goes on to a later landing alone", (rc, said) == (
+        0, render_stop(line[3], "halted") + "\n") and not read_calls(w, "promote"), said.strip())
     write_release_plant(w, line[3], "staging", "paused")
     rc, said = run_release(w, "tick")
     w.check("an outcome nobody knows is refused by its name, and nothing under it is picked", rc == 2 and
@@ -446,6 +460,48 @@ def check_pick_stop(w):
     w.check("a shallow clone is refused with its remedy, for the pick and for the floor", rc == 2 and all(
         "this clone is shallow: run git fetch --unshallow" in str(text) for text in (said, got)) and
         not read_calls(w, "promote") and read_lease_state(w)[0] == "released", (said.strip(), got))
+
+
+def check_stopped(w, sha, outcome, under):
+    """The two ticks after a release of `sha` ended `outcome`: the first names it, promotes nothing and leaves the landings
+    `under` it, and the second picks the one later landing."""
+    before = read_calls(w, "promote")
+    w.check("the landings under it are green and unrecorded", check_pickable(w, under), [name[:8] for name in under])
+    rc, said = run_release(w, "tick")
+    w.check("the next tick names the commit and its outcome, and promotes nothing", rc == 0 and said.splitlines()[-1] ==
+            render_stop(sha, outcome) and read_calls(w, "promote") == before and read_lease_state(w)[0] == "released",
+            said.strip())
+    later = write_landing(w)
+    _rc, said = run_release(w, "tick")
+    w.check("and one later green landing is picked", "staging · picked · %s · over " % later[:8] in said,
+            said.strip().splitlines()[0])
+
+
+def check_new_environment_held(w):
+    """DEPL-dShippedRelease-91 AC1: a new environment is offered the newest of three green landings, and a refused approval
+    holds it there until a later one."""
+    line = [write_landing(w) for _n in range(3)]
+    set_policy(w, 'deploy.promotion = "owner-approves-each"')
+    rc, said = run_release(w, "tick")
+    w.check("the new environment asks for the newest", rc == 3 and "staging · picked · %s · over none" % line[2][:8] in said,
+            said.strip())
+    write_answer(w, "release-approval", "refuse")
+    rc, _said = run_release(w, "tick")
+    w.check("the refusal is recorded held", rc == 0 and read_outcome(w, line[2]) == "held", read_outcome(w, line[2]))
+    check_stopped(w, line[2], "held", line[:2])
+    w.check("which asks the owner anew, and the engine was never asked to promote", len(read_items(
+        w, "release-approval")) == 2 and not read_calls(w, "promote"), read_items(w, "release-approval"))
+
+
+def check_unverified_floor(w):
+    """DEPL-dShippedRelease-91 AC2: `unverified` on the newest of three green landings, over a verified one, holds the
+    environment, since the commit may be what it runs."""
+    set_policy(w)
+    line = [write_landing(w) for _n in range(3)]
+    write_release_plant(w, line[0], "staging")
+    write_release_plant(w, line[2], "staging", "unverified")
+    w.check("the verified release is the floor", rel.derive_pick_floor("staging", w.a) == line[0], line[0][:8])
+    check_stopped(w, line[2], "unverified", line[1:2])
 
 
 def check_approvals(w):
@@ -704,6 +760,8 @@ CASES = {
     "pick": ("three landings, two environments and a second holder", check_pick),
     "pick-floor": ("five landings, each way a release ends and a record that does not read", check_pick_floor),
     "pick-stop": ("each outcome over two unrecorded landings, with a verified one below and with none", check_pick_stop),
+    "pick-new-environment-held": ("a new environment whose owner refuses the newest landing", check_new_environment_held),
+    "pick-unverified-floor": ("an unverified release over an unrecorded landing and a verified one", check_unverified_floor),
     "approvals": ("the three values of deploy.promotion", check_approvals),
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
