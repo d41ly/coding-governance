@@ -473,9 +473,33 @@ A return that is refused leaves no record. One can stay where the command got as
 step did not finish: the write of the `review` field failed, or the run was stopped. Then `review` is still `pending`. Run the same
 command again: it takes the record that is there and writes no second one.
 
+**When nobody can finish the review.** An agent of the review may die each time, or the review may never be run again. Then a person can
+end it, and says why:
+
+<!-- run: no — writes a record in this tree, a request on this machine and a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+python tools/loop/deploy_items.py dispose-with-reason <sha> --reason "<why the review ends here>"
+```
+
+It writes the record for you, `memory/builds/<slug>/reviews/<date>-review-<unit>-landing-<sha>.md`, with the verdict `BLOCKED` and your
+reason as its one finding. Then it files that record as `dispose-landing` does: the reason becomes one patch request, so the landing is
+looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
+<!-- usage: script:tools/loop/deploy_items.py#dispose-with-reason e7ced53c -->
+
+| It prints | Exit | What it means |
+|---|---|---|
+| `dispose-with-reason — <sha> · <record>`, then `dispose — <sha> · disposed · 1 finding(s) · <record>` | 0 | your reason is on record, and the build can close |
+| `dispose-with-reason — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
+| `dispose-with-reason — <sha> · no range · <why>`, then `… · no report without a range disposes this landing` | 2 | this machine cannot tell which commits were landed. Run it on the machine that landed them |
+| `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, or another record of this landing is there already. The line says which |
+
+Nothing is written where the exit is 2, except as below: a record stays where the last step alone did not finish, and the same command
+again takes it. The record says only what you typed. Nobody checks it, so use this when no review can be had, and never to pass by one
+that found something.
+
 You do not commit the report, or the record. `unlease` commits it and lands it with the other records of the build.
 
-After `dispose-landing` or `record-clean`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review
+After `dispose-landing`, `record-clean` or `dispose-with-reason`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review
 and goes on to `close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts
 it twice.
 
