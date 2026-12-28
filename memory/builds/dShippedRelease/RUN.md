@@ -442,3 +442,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T21:29:42Z dispatch · item fa0a0ffe DEPL-dShippedRelease-25 · reason tools/govkit/govkit.py tools/govkit/upgrade_steps.py tools/govkit/upgrade_walk.py tools/govkit/step_gate.py tools/govkit/matrix.py tools/govkit/selftest.py tools/govkit/steps.toml tools/govkit/steps/receipt_schema_5.py tools/govkit/usage.toml tools/run-gates/receipt_fields.py tools/run-gates/check-receipt.py tools/run-gates/kit.toml tools/policy/check_policy.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/upgrade-steps.md help/deploy.md help/reference/policy.md
 
 2026-12-28T21:29:43Z brief · item DEPL-dShippedRelease-25 · reason eb72fdc83c77 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-25-build-brief.md
+2026-12-28T21:39:28Z draw · fix-pass · DEPL-dShippedRelease-30 · 17/256 · 20261228T213928Z-3ed74e
+
+2026-12-28T21:39:29Z dispatch · item 018385a6 DEPL-dShippedRelease-30 · reason tools/loop/budget.py tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/placement.py tools/loop/claim.py tools/loop/README.md tools/unattended/unattended.test.sh
+
+2026-12-28T21:39:30Z brief · item DEPL-dShippedRelease-30 · reason fb406a74b2a4 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-30-fix-brief.md
