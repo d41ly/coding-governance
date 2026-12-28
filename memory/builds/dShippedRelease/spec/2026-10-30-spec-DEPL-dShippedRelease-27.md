@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** INPROGRESS · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -25,8 +25,14 @@
 | [2026-12-28-build-DEPL-dShippedRelease-27-deviation-1034.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-deviation-1034.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-27-deviation-1035.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-deviation-1035.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-27-deviation-1036.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-deviation-1036.md) | deviation | — |
+| [2026-12-28-build-DEPL-dShippedRelease-27-widen-41.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-41.md) | widen | — |
+| [2026-12-28-build-DEPL-dShippedRelease-27-widen-42.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-42.md) | widen | — |
+| [2026-12-28-build-DEPL-dShippedRelease-27-widen-43.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-43.md) | widen | — |
+| [2026-12-28-build-DEPL-dShippedRelease-27-widen-44.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-44.md) | widen | — |
+| [2026-12-28-build-DEPL-dShippedRelease-27-widen-45.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-45.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-27-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
 <!-- /gen:spec-records -->
