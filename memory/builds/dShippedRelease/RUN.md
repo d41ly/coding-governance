@@ -438,3 +438,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T21:00:50Z dispatch · item 11a7a913 DEPL-dShippedRelease-3 · reason tools/govkit/kit_release.py tools/runtime/session-tick.sh tools/roles/agents/gov-deployer.agent.md .claude/agents/gov-deployer.md .claude/roles.json
 
 2026-12-28T21:00:51Z brief · item DEPL-dShippedRelease-3 · reason d7970ef27481 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-3-fix-brief.md
+
+2026-12-28T21:29:42Z dispatch · item fa0a0ffe DEPL-dShippedRelease-25 · reason tools/govkit/govkit.py tools/govkit/upgrade_steps.py tools/govkit/upgrade_walk.py tools/govkit/step_gate.py tools/govkit/matrix.py tools/govkit/selftest.py tools/govkit/steps.toml tools/govkit/steps/receipt_schema_5.py tools/govkit/usage.toml tools/run-gates/receipt_fields.py tools/run-gates/check-receipt.py tools/run-gates/kit.toml tools/policy/check_policy.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/upgrade-steps.md help/deploy.md help/reference/policy.md
+
+2026-12-28T21:29:43Z brief · item DEPL-dShippedRelease-25 · reason eb72fdc83c77 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-25-build-brief.md
