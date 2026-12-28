@@ -34,24 +34,33 @@ Progress on stderr says which one is running.
 
 ## Find where to look
 
-`measure.py` reads the code files a range changed and names the four to look at first, with the reason for each. It uses
-commands alone, so it costs no agent tokens: <!-- usage: script:tools/improve/measure.py 57f9b362 -->
+`measure.py` ranks the code files a range changed by how often each one changed in thirty days, and names the four to look
+at first. It starts none of their commands, and it costs no agent tokens: <!-- usage: script:tools/improve/measure.py 57f9b362 -->
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
 
 ```bash
 python tools/improve/measure.py main..HEAD
-python tools/improve/measure.py main..HEAD --budget 0 --json
+python tools/improve/measure.py main..HEAD --order aimed --budget 0 --json
 ```
 
-It runs the range's code as you, in copies, and changes nothing in your repository. Measure only a range you would run.
-It exits 0 with an answer, also where the pick is empty and it says why, and 2 where it refuses the range.
+It changes nothing in your repository. It exits 0 with an answer, also where the pick is empty and it says why, and 2 where
+it refuses the range. Since it runs nothing by default, it can pick a file whose command fails or does not repeat itself. No
+commit to such a file is proven by that command.
 
-A file passes a limit where the range added 50 net lines or more, a process launch or a definition nobody names, or
-where a command of the file now starts more processes, opens more files or opens one file more often. Files over a limit
-come first, then the files changed most often in thirty days. A limit says where to look, never that something is wrong.
+`--order aimed` measures the files too, and names the limits each one passes. **It runs the range's code as you**, in copies,
+so ask for it only over a range you would run. One trial compared the two orders, with two looks at each of three builds,
+and the measurements did not pay for themselves there, but the result turned on how two commits were counted, so it is thin
+evidence.
 
-- `--order plain`: rank by how often a file changed, with no reading. The default is `aimed`.
-- `--budget <seconds>`: how long the runs may take together. The default is 1800, and `0` starts none.
+Under `aimed` a file passes a limit where the range added 50 net lines or more, a process launch or a definition nobody
+names, or where a command of the file now starts more processes, opens more files or opens one file more often. Files over a
+limit come first, then the files changed most often in thirty days. A limit says where to look, never that something is
+wrong.
+
+- `--order aimed`: rank by the limits first. The default is `plain`, which ranks by how often a file changed and takes no
+  reading.
+- `--budget <seconds>`: how long the runs of `--order aimed` may take together. The default is 1800, and `0` starts none. The
+  default order does not use it.
 - `--repo`, `--work` and `--json` are those of `prove.py`.
 
 The first revision has to be an ancestor of the second. After a merge of `main` into your branch, name
@@ -97,8 +106,8 @@ python tools/improve/improve.py settle myBuild --drop "the release cannot wait"
 
 - `owed` prints one line and exits 0 for `not owed` and `done`, 1 for `owed`, and 2 where it cannot read. `--base` is the <!-- usage: script:tools/improve/improve.py#owed 8934135a -->
   commit the run started from, and `--anchor` how it was found: `default-branch`, `run-branch` or `local`.
-- `open` picks the files, makes the clone and writes the new unit's spec, the agent's task and the record. `--budget` is <!-- usage: script:tools/improve/improve.py#open 817a90d7 -->
-  that of `measure.py`. A second call prints the same steps and writes nothing.
+- `open` picks the files of the build's own commits that changed most often, and measures none of them. It makes the clone <!-- usage: script:tools/improve/improve.py#open 773f0ab0 -->
+  and writes the new unit's spec, the agent's task and the record. A second call prints the same steps and writes nothing.
 - `settle` grades the commits and writes the record. It can take hours, so run it in the background. A stopped run goes on <!-- usage: script:tools/improve/improve.py#settle 2cd5feae -->
   where it was. `--apply <unit>` stages one proven batch for you to commit. It refuses where a file of the batch changed
   since, where the batch it was graded on is not on the branch, and where its unit is closed or dropped.

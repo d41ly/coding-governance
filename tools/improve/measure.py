@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """measure — read the code files a range changed, with commands only, and print one ranked pick for a closing look.
 
-    python <this kit>/measure.py <base>..<head> [--order aimed|plain] [--repo <dir>] [--work <dir>] [--budget <seconds>] [--json]
+    python <this kit>/measure.py <base>..<head> [--order plain|aimed] [--repo <dir>] [--work <dir>] [--budget <seconds>] [--json]
 
-The `aimed` order reads each file from git, from its source and from runs of its own commands at both ends of the range,
-and puts the files over a limit of LIMITS first. The `plain` order ranks by touches alone and takes no reading. The
-kit's README holds the output and the name other tools import.
+The `plain` order, the default, ranks by touches alone: it takes no reading and starts no command. The `aimed` order reads
+each file from git, from its source and from runs of its own commands at both ends of the range, and puts the files over a
+limit of LIMITS first. The kit's README holds the output and the name other tools import.
 
 Exit 0 is an answer, an empty pick included, and 2 a refusal, with a `measure: REFUSING` line.
 
-The repository is read and never written. The range's code runs as you, in copies under a fresh work directory that is
-removed at the end: measure only a range you would run.
+The repository is read and never written. Under `aimed` the range's code runs as you, in copies under a fresh work
+directory that is removed at the end: ask for that order only over a range you would run.
 
 What it does NOT see:
+- whether a command of a file `plain` picks fails or does not repeat itself, since that order runs none;
 - a file with no command of its own is listed and never picked, and only a Python file can have one. A gate file among
   them may still be provable, by a leg that reaches it;
 - a definition whose name stands anywhere else as a word, in a string or a comment too, counts as used;
@@ -176,7 +177,7 @@ def derive_over(row):
     return [key for key, figure in figures.items() if figure is not None and figure >= LIMITS[key][0]]
 
 
-def measure_range(repo, base, head, order="aimed", work=None, budget=None):
+def measure_range(repo, base, head, order="plain", work=None, budget=None):
     """Read and rank the code files between two revisions, and return the object `--json` prints."""
     limits = {key: {"figure": figure, "source": source} for key, (figure, source) in LIMITS.items()}
     if budget is not None:
@@ -282,11 +283,11 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     parser = argparse.ArgumentParser(description="rank the code files a range changed for a closing look")
     parser.add_argument("range", metavar="<base>..<head>", help="two revisions, the first an ancestor of the second")
-    parser.add_argument("--order", choices=ORDERS, default="aimed",
-                        help="aimed ranks by the limits, plain by touches alone (default: %(default)s)")
+    parser.add_argument("--order", choices=ORDERS, default="plain",
+                        help="plain ranks by touches alone, aimed by the limits (default: %(default)s)")
     parser.add_argument("--repo", default=".", help="the repository that holds the range (default: here)")
     parser.add_argument("--work", help="where the run's own directory is made (default: the system temp directory)")
-    parser.add_argument("--budget", type=int, help="seconds the runs may take together; 0 starts none "
+    parser.add_argument("--budget", type=int, help="seconds the runs of --order aimed may take together; 0 starts none "
                                                    f"(default: {LIMITS['budget_seconds'][0]})")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args()

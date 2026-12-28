@@ -1083,14 +1083,17 @@ def run_plant(name, broken=None, bench=None):
         return prove.measure_commit(made["repo"], made["commits"][name], bench=bench)
 
 
-def run_range(name, broken=None, **options):
-    """Measure one range and return the object `--json` prints; `broken` names the rule a stand-in breaks first."""
+def run_range(name, broken=None, order="aimed", **options):
+    """Measure one range and return the object `--json` prints; `broken` names the rule a stand-in breaks first.
+
+    The order is `aimed` where none is named, since an arm on a reading would find nothing under the command's default.
+    """
     made, swap = build_fixture(), contextlib.nullcontext()
     if broken:
         stand_in = next(row[1] for row in RANGE_BREAKS if row[0] == broken)
         swap = mock.patch.object(measure if hasattr(measure, broken) else prove, broken, stand_in)
     with swap:
-        return measure.measure_range(made["repo"], *made["ranges"][name], **options)
+        return measure.measure_range(made["repo"], *made["ranges"][name], order, **options)
 
 
 def build_step_repository():
@@ -1151,8 +1154,8 @@ def run_answers(repo, base):
 def run_step(case, broken=None, gates="auto", stop=False, land=True):
     """Run one case through improve.py: `owed` asks alone, any other case opens, plays the improver, settles and lands.
 
-    Return the answers of `owed` in order, the lines each command printed, the record, the branch's subjects after the
-    step, the graded subjects, and the paths. `broken` names the rule a stand-in breaks; `stop` ends the first settling
+    Return the answers of `owed` in order, the lines each command printed, the commands `open` measured, the record, the
+    branch's subjects after the step, the graded subjects, and the paths. `broken` names the rule a stand-in breaks; `stop` ends the first settling
     at its second grade; `land` as False leaves the batches unapplied.
     """
     source, base = build_step_repository()
@@ -1194,7 +1197,10 @@ def run_step(case, broken=None, gates="auto", stop=False, land=True):
         if case == "open":  # what an earlier step of the slug left, as if it had been graded at this very start
             improve.write_state(improve.derive_state_file(repo, "tOne"), {
                 **improve.EMPTY_STATE, "start": run_fixture_git(repo, "rev-parse", "HEAD"), "spent": 9, "grades": {"planted": {}}})
-        got["printed"].append(improve.run_open(repo, "tOne", base, work, None if case == "real" else 0))
+        # Refused and no other error: measure_files catches it, so a step that measures fails an arm and does not end the suite
+        with mock.patch.object(prove, "measure_command", side_effect=prove.Refused("planted")) as runs:
+            got["printed"].append(improve.run_open(repo, "tOne", base, work))
+        got["measured"] = runs.call_args_list
         add_answer()
         got["record"] = (repo / improve.read_record(repo, BUILD)["path"]).read_text(encoding="utf-8")
         if case in ("bare", "merged", "open"):
@@ -1392,7 +1398,8 @@ def check_rules(expect):
     unused = measure.scan_unused(made["repo"], head, texts, *calls.call_args.args[3:])
     expect(unused == {spare: ["idle_rows"]}, "a word in it uses no name", unused)
     commit = made["commits"]["an imported gate module made compact"]
-    found = measure.measure_range(made["repo"], made["base"], commit, budget=0)
+    found = measure.measure_range(made["repo"], made["base"], commit)
+    expect(found["order"] == "plain", "the plain order is measure_range's default", found["order"])
     expect([(row["path"], row["gate"]) for row in found["files"]] == [(ROOT + "rows_rule.py", True)], "measure.py marks the same gate files",
            found["files"])
 
@@ -1721,13 +1728,16 @@ def check_range_command(expect):
     base, head = made["ranges"]["limits"]
     keys = {"base", "head", "order", "limits", "files", "pick", "no_command", "budget_reached", "empty"}
     for args in (("--json",), ()):
-        first, second = (run_cli(f"{base}..{head}", "--work", str(work), *args, tool="measure.py") for _ in range(2))
+        first, second = (run_cli(f"{base}..{head}", "--order", "aimed", "--work", str(work), *args, tool="measure.py") for _ in range(2))
         expect(first.returncode == 0 and first.stdout and first.stdout == second.stdout, "the same bytes twice", first.stderr[-300:])
         if args:
             expect(set(json.loads(first.stdout)) == keys, "one object with every key", first.stdout[:200])
         else:
             expect(first.stdout.startswith("measure: ") and "not read · " + ROOT + "mended.py --check · base · exit code 1\n"
                    in first.stdout, "a reading not taken has its line", first.stdout)
+    bare, named = (run_cli(f"{base}..{head}", *args, tool="measure.py") for args in ((), ("--order", "plain")))
+    expect(bare.returncode == 0 and bare.stdout == named.stdout and " · plain · " in bare.stdout.split("\n")[0],
+           "the plain order is the command's default", bare.stdout, bare.stderr[-300:])
     for name, lines, words in (("a page alone", 1, "the range changed no code file"),
                                ("a file with no command alone", 3, "no changed code file has a command")):
         done = run_cli("..".join(made["ranges"][name]), tool="measure.py")
@@ -1767,9 +1777,14 @@ def check_openings(expect):
     got = run_step("open")
     repo, clone, unit = got["repo"], got["work"] / "clone", "TOOL-tOne-11"
     files = {name: repo / BUILD / name for name in improve.prove.read_git_paths(repo, "ls-files", "-z", "-o", "--full-name")}
-    expect(f"- State: open\n- Units: {unit}\n" in got["record"] and "pick: " + ROOT + "list.py, " in got["record"],
+    expect(f"- State: open\n- Units: {unit}\n" in got["record"] and f"pick: {ROOT}check_more.py, {ROOT}check_rows.py, {ROOT}list.py\n" in got["record"],
            "the record is open, with the pick and the next free id", got["record"][:900])
     expect(len(files) == 3 and all(unit in name for name in files), "a record, a spec and a task are new", list(files))
+    task = "".join((repo / name).read_text(encoding="utf-8") for name in files if "/prompts/" in name)
+    expect(got["measured"] == [], "the step runs no command of a picked file", got["measured"][:1])
+    expect(" · plain · " in got["record"], "the record holds the plain table", got["record"][:900])
+    expect("do not time, profile or count" in task, "the improver is told to take no measurement", task[-900:])
+    expect("measure: " not in task, "and is given none", task[-900:])
     lines = got["printed"][0]
     expect(f"--rescope tOne --act add --item {unit} " in lines[1], "the first step adds the unit", lines)
     expect(improve.run_open(repo, "tOne", got["base"], got["work"]) == lines, "a second open prints the same lines")
@@ -1792,7 +1807,7 @@ def check_openings(expect):
     got = FIXTURE["whole merged"] = run_step("merged")
     expect(ROOT + "wait.py" not in got["record"] and ROOT + "list.py" in got["record"], "the merged files are left out", got["record"][:900])
 
-    result = measure.measure_range(got["repo"], got["base"], "HEAD", budget=0)
+    result = measure.measure_range(got["repo"], got["base"], "HEAD", "aimed", budget=0)
     aimed, plain = (improve.render_task("C:/x", {**result, "order": order}) for order in measure.ORDERS)
     whole = " ".join(aimed.split())
     for words in ("It is a scratch copy. A command grades each commit, and only what it proves is carried to the real branch.",
@@ -1906,7 +1921,7 @@ def check_refusals(expect):
             ("is no build slug", improve.run_open, (repo, "../tOne", "", work)),
             ("is no build folder", improve.run_open, (repo, "tNobody", "", work)),
             ("the range has no start", improve.run_open, (repo, "tNone", "", work)),
-            ("exists already and no record names it", improve.run_open, (repo, "tNone", got["base"], away, 0)),
+            ("exists already and no record names it", improve.run_open, (repo, "tNone", got["base"], away)),
             ("no record of the step stands", improve.run_settle, (repo, "tNone", work)),
             ("there is no clone at", improve.run_settle, (repo, "tOne", away)),
             ("gives TOOL-tOne-11 a batch", improve.run_apply, (repo, "tOne", work, "TOOL-tOne-11")),

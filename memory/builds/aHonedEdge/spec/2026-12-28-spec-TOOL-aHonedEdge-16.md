@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-28-build-TOOL-aHonedEdge-16-deviation-29.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-29.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-16-deviation-30.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-30.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-16-deviation-31.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-31.md) | deviation | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md) | research | — |

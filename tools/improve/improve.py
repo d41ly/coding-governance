@@ -2,11 +2,12 @@
 """improve — the improvement step of a build: one look before its closing review, and only what is proved lands.
 
     python <this kit>/improve.py owed <slug> [--base <sha>] [--anchor <kind>] [--repo <dir>]
-    python <this kit>/improve.py open <slug> [--base <sha>] [--work <dir>] [--budget <seconds>] [--repo <dir>]
+    python <this kit>/improve.py open <slug> [--base <sha>] [--work <dir>] [--repo <dir>]
     python <this kit>/improve.py settle <slug> [--work <dir>] [--apply <unit> | --drop <why>] [--repo <dir>]
 
-`owed` says whether the build owes the step. `open` measures the build's range, picks the files, makes a clone and
-writes the unit's spec and the improver's task. `settle` grades each commit of that clone with prove.py, puts the
+`owed` says whether the build owes the step. `open` picks the files of the build's range that changed most often, the
+order `plain` of measure.py, and runs none of their commands. It makes a clone and writes the unit's spec and the
+improver's task. `settle` grades each commit of that clone with prove.py, puts the
 proven ones into an ordinary batch and a gate batch, and grades each batch again. `settle --apply` stages one batch.
 `settle --drop` ends the step, unless a batch whose unit is not CLOSED stands on the branch or a file of it is staged. None of
 them starts an agent, commits, or writes the run-state file: they print those lines. The kit's README holds the record's
@@ -543,13 +544,13 @@ def write_state(file, state):
     os.replace(aside, file)
 
 
-def run_open(repo, slug, base, work, budget=None):
+def run_open(repo, slug, base, work):
     """Open the step: the range, the pick, the record, the clone, the unit's spec and the task. Return the next lines."""
     top, folder = resolve_build(repo, slug)
     if (record := read_record(top, folder)) is not None:
         return render_steps(top, folder, record, work)
     ends = derive_range(top, base)
-    found, today = measure.measure_range(top, *ends, "aimed", str(work), budget), datetime.date.today().isoformat()
+    found, today = measure.measure_range(top, *ends, "plain", str(work)), datetime.date.today().isoformat()
     specs = read_specs(top, folder)
     record = {"date": today, "Range": "..".join(ends), "pick": found["pick"], "batches": [], "parts": {
         "The pick": f"What `measure.py` read, {derive_mark(today)}.\n\n~~~text\n{measure.render_table(found)}\n~~~"}}
@@ -567,8 +568,7 @@ def run_open(repo, slug, base, work, budget=None):
     write_state(derive_state_file(top, slug), {"start": ends[1], **EMPTY_STATE})  # nothing an earlier step left is taken over
     write_text(top, f"{folder}/spec/{today}-spec-{unit}.md", spec)
     write_text(top, f"{folder}/prompts/{today}-prompt-{unit}-improver.md",
-               f"# {unit} — the improver's task\n\n**Serves:** log {unit}\n**Caused-by:** {unit}\n\n"
-               f"Each figure below is {derive_mark(today)}.\n\n{render_task(clone, found)}")
+               f"# {unit} — the improver's task\n\n**Serves:** log {unit}\n**Caused-by:** {unit}\n\n{render_task(clone, found)}")
     write_record(top, slug, record)
     return render_steps(top, folder, record, work)
 
@@ -976,7 +976,7 @@ def main():
     parser = argparse.ArgumentParser(description="the improvement step of a build, before its closing review")
     verbs = parser.add_subparsers(dest="verb", required=True)
     owed = verbs.add_parser("owed", help="say whether the build owes the step: exit 0 not owed or done, 1 owed")
-    start = verbs.add_parser("open", help="measure, pick, make the clone and write the unit's spec and task")
+    start = verbs.add_parser("open", help="pick the files, make the clone and write the unit's spec and task")
     settle = verbs.add_parser("settle", help="grade what the clone holds and write the record")
     for verb in (owed, start, settle):
         verb.add_argument("slug", help="the build's slug")
@@ -986,7 +986,6 @@ def main():
     owed.add_argument("--anchor", default="", help="how that commit was found: default-branch, run-branch or local")
     for verb in (start, settle):
         verb.add_argument("--work", help="the directory of the clone (default: improve-<slug> in the system temp directory)")
-    start.add_argument("--budget", type=int, help="seconds the measuring runs may take together; 0 starts none")
     ends = settle.add_mutually_exclusive_group()
     ends.add_argument("--apply", metavar="<unit>", help="stage that unit's graded batch on the branch")
     ends.add_argument("--drop", metavar="<why>", help="end the step now, for this reason")
@@ -998,7 +997,7 @@ def main():
             return code
         work = pathlib.Path(args.work).resolve() if args.work else derive_work(args.slug)
         if args.verb == "open":
-            lines = run_open(args.repo, args.slug, args.base, work, args.budget)
+            lines = run_open(args.repo, args.slug, args.base, work)
         elif args.apply:
             lines = run_apply(args.repo, args.slug, work, args.apply)
         elif args.drop is not None:
