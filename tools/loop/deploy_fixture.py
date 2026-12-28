@@ -475,7 +475,21 @@ def check_landing_forged(w):
     sha = write_landed_commit(w)
     ref = write_landing_plant(w, sha)
     true = read_git(w.hub, "log", "-1", "--format=%B", ref)[1] + "\n"
-    w.check("the record unplanted reads", read_record(w, w.b, sha)[0] == 0, sha[:8])
+    whole = read_record(w, w.b, sha)
+    w.check("the record unplanted reads", whole[0] == 0, sha[:8])
+    from loop_transition import check_parent_interfaces
+    w.write_lease(di.FX_TWO)
+    parent = check_parent_interfaces(w.b, di.FX_BUILD, di.FX_TWO)
+    conf = (w.b / ".unattended.conf").read_text(encoding="utf-8")
+    write_fixture_files(w.b, {".unattended.conf": re.sub(r"(?m)^GATE_WALL=.*\n", "", conf)})
+    noticed = [ln for ln in di.run_queue_driver(w.b, di.READ_LANDING_SH, sha)[1] if "declares no GATE_WALL" in ln]
+    got = read_record(w, w.b, sha)
+    w.check("DEPL-dShippedRelease-167: it reads the same where the driver first gives notice of a key its conf leaves out",
+            len(noticed) == 1 and got == whole, (len(noticed), got[0], got[1].strip()[:200]))
+    got = check_parent_interfaces(w.b, di.FX_BUILD, di.FX_TWO)
+    w.check("DEPL-dShippedRelease-167: and so does the witness of a parent's lease", got == parent == (
+        2, "--lease show build %s printed none" % di.FX_TWO), (got, parent))
+    write_fixture_files(w.b, {".unattended.conf": conf})
     other = "0" * 40
     plants = [("a sha field of another commit", true.replace(sha, other), "names %s" % other),
               ("a header of another commit", true.replace(sha, other, 1), "of another sha"),

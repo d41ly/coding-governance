@@ -845,13 +845,13 @@ def check_parent_interfaces(root, slug, parent):
     `MAIL_GUARD_SECONDS`, a commit still absent or a listing that does not derive, naming why."""
     import os
     import subprocess
-    from breakpoints import run_sourced   # it imports this module at its top, so here
+    from breakpoints import ONE_STREAM, run_sourced   # it imports this module at its top, so here
     from claims import resolve_remote
 
     def read_driver(script, *args):
         """`(exit, its last non-empty line)` of one sourced driver call, `(2, why)` where it does not answer."""
         try:
-            rc, out = run_sourced(root, script, args=args, timeout=MAIL_GUARD_SECONDS)
+            rc, out = run_sourced(root, ONE_STREAM + script, args=args, timeout=MAIL_GUARD_SECONDS)
         except (LookupError, OSError, subprocess.TimeoutExpired) as e:
             return 2, "the driver did not answer within %ds: %s" % (MAIL_GUARD_SECONDS, str(e) or type(e).__name__)
         lines = [ln.rstrip("\r") for ln in out.splitlines() if ln.strip()]
@@ -1019,7 +1019,7 @@ def write_dependency_notices(root, build, commit, ordinal, repost=False):
     interface and is posted nothing; exit 1, `unconfirmed`, the notice above is posted again, so one a
     refused post lost is not lost; exit 2 or a raise adds the `unread` line. Never raises."""
     import subprocess
-    from breakpoints import run_sourced   # it imports this module at its top, so here
+    from breakpoints import ONE_STREAM, run_sourced   # it imports this module at its top, so here
     subject = "interfaces %s" % build
     try:
         dependents = read_dependents(root, build)
@@ -1042,7 +1042,7 @@ def write_dependency_notices(root, build, commit, ordinal, repost=False):
         for dependent in dependents:
             if repost:   # KICK-dKeptSession-56 S33: a dependent holding the current interface is never posted again
                 try:
-                    rc, out = run_sourced(root, 'load_driver_conf && check_interface_notice "$2" "$3" "$4"',
+                    rc, out = run_sourced(root, ONE_STREAM + 'load_driver_conf && check_interface_notice "$2" "$3" "$4"',
                                           args=(dependent, subject, listing.as_posix()), timeout=MAIL_GUARD_SECONDS)
                     line = next((ln.rstrip("\r") for ln in out.splitlines()[::-1] if ln.strip()),
                                 "exit %d with no output" % rc)

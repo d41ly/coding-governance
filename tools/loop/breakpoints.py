@@ -534,6 +534,11 @@ def write_pre_placement_plant(memory_root="memory", opened=("memory/builds/tPre/
         raise
 
 
+#: What opens the script of a caller that reads the last line `run_sourced` answers: both streams made one in the order written, so
+#: a notice the driver gives as it loads its conf stands ahead of the answer and never after it (DEPL-dShippedRelease-167).
+ONE_STREAM = "exec 2>&1; "
+
+
 def run_sourced(repo, script, driver=None, *, args=(), timeout=900):
     """`(exit, output)` of `script` run by bash in `repo` after the unattended `driver` is sourced, this
     tree's where None; LookupError where the driver or a bash to run it does not resolve. `args` are passed

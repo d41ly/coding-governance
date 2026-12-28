@@ -25854,13 +25854,17 @@ same "DPR16 AC13 no line of the driver writes gov-last-fetch in place" "$(grep -
 # ---- AC14, as DEPL-dShippedRelease-30 S2 moved it: run_budget_draw over a patch build tPatch of tWr, tombstoned at
 # ---- epoch 5, the budget module a stub logging each verb it is asked: one draw and nothing else, the driver taking no
 # ---- hold on the root around it, since the module takes and ends the one there is; and each exit of that draw is the
-# ---- caller's, `contention` among them, whose line both callers relay.
+# ---- caller's, `contention` among them, whose line both callers relay. The stub names tWr to a driver that asks for the
+# ---- origin, as one with a hold of its own does, so that hold reaches tWr's lease and the last row reds on it.
 dt_wr=$(seed_lease_at tWr/build tWr build b s-o landed "$(derive_claim_now)" 5)
 run_draw_arm() { # the draw's exit · its line -> `_bd_rc _bd_why` of one run_budget_draw tPatch re-dispatch u1, the verbs logged in $LF/draws
   ( cd "$LF/c1" && write_writer_binding s1 daily-agent && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 \
       && load_driver_conf >/dev/null 2>&1
     dt_code=$1; dt_line=$2
-    run_loop_verb() { printf '%s\n' "${*:2}" >>"$LF/draws"; _bd_rc=$dt_code; _bd_why=$dt_line; _bd_out=$dt_line; return 0; }
+    run_loop_verb() {
+      printf '%s\n' "${*:2}" >>"$LF/draws"; _bd_rc=$dt_code; _bd_why=$dt_line
+      [ "$2" != origin ] || { _bd_rc=0; _bd_why="loop: budget · origin · tWr"; }
+      _bd_out=$_bd_why; return 0; }
     run_budget_draw tPatch re-dispatch u1 >/dev/null 2>&1; printf '%s %s\n' "$_bd_rc" "$_bd_why" )
 }
 for dt_a in "0|loop: budget · drawn · draw · patch:tPatch · u1 · 1/4" "4|loop: budget · contention · tWr · lease refused — live-holder · tWr/build" \
