@@ -35,6 +35,12 @@ everyone who did not write it.
     receipt written on a CRLF box and graded on an LF clone reds too, because there the raw bytes are
     the blob; that is what the receipt records, and the summary line names its schema for it.
 
+WHERE THE INSTALL CAME FROM is graded beside the files (DEPL-dShippedRelease-25). From schema 5 on, a receipt names the
+release, the kind of source and the address it came from, and `receipt_fields.py` beside this file says why the three
+cannot all be true: a release-tag receipt that names no release, an address that is a path on somebody's disk or holds
+a password. Any of them is a `FAIL` and exit 1. Below schema 5 the receipt says nothing of it, and one line says that
+nothing was graded. Whether the release exists, and whether the address answers, is not asked.
+
 NO RECEIPT IS A SKIP, AND IT SAYS SO. A tree that never adopted anything has nothing to verify, and
 a skip that looks like a pass is indistinguishable from coverage. gov's own tree holds no receipt, or
 a SOURCE-mode one whose unhashed rows are the same named skip (`derive_source_rows`), so that is the
@@ -52,6 +58,8 @@ import stat
 import subprocess
 import sys
 import tempfile
+
+import receipt_fields
 
 
 # >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
@@ -205,6 +213,22 @@ def derive_source_rows(receipt):
     return [r for r in rows if r.get("sha256")], [r for r in rows if not r.get("sha256")]
 
 
+def print_source(receipt) -> bool:
+    """One line on where the install came from; true when the receipt contradicts itself. The address is never
+    printed: a receipt this reds over may hold a password in it."""
+    if not receipt_fields.test_receipt_fields(receipt):
+        print(f"receipt source: not graded, a schema {receipt.get('schema')} receipt does not say where its install "
+              f"came from")
+        return False
+    why = receipt_fields.check_release_field(receipt)
+    if why:
+        print(f"FAIL  {why}")
+        return True
+    release, remote, came_from = receipt_fields.read_receipt_release(receipt)
+    print(f"receipt source: {came_from} · release {release or 'none'} · its address {'recorded' if remote else 'not recorded'}")
+    return False
+
+
 def print_unattributed(rows):
     """A NOTE naming how many rows `govkit update` will never grade, or silence when there are none.
 
@@ -329,12 +353,56 @@ def check_fixtures():
                         and sum(f.startswith("GIT       hash-object --stdin-paths not consulted")
                                 for f in findings) == 1))
 
+    results.extend(check_source_arms())
     results.extend(check_git_arms())
     for label, ok in results:
         print(f"ARM {'ok  ' if ok else 'FAIL'}  {label}")
     bad = [label for label, ok in results if not ok]
     print(f"fixtures: {len(results) - len(bad)}/{len(results)} arm(s) ok")
     return len(bad)
+
+
+def check_source_arms():
+    """The arms over the fields a schema-5 receipt says its source in, each the whole line it prints."""
+    https, tag = "https://example.invalid/g", "gov/v2026-01-02.1"
+    secret = "s3cr" + "etpw"  # in parts, so no scanner reads this file as holding one
+    results = []
+
+    def read_said(receipt):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            red = print_source(receipt)
+        return red, buf.getvalue().strip()
+
+    path = "FAIL  source_remote is no https, ssh or scp address, so it may be a path on somebody's disk"
+    for what, schema, release, remote, came_from, want in (
+            ("a release-tag receipt that names its release", 5, tag, https, "release-tag",
+             f"receipt source: release-tag · release {tag} · its address recorded"),
+            ("a release-tag receipt with no release", 5, None, https, "release-tag",
+             "FAIL  install_from is release-tag, and the receipt names no release"),
+            ("an any-commit receipt that names a release", 5, tag, None, "any-commit",
+             f"FAIL  install_from is any-commit, and the receipt names the release {tag!r}"),
+            ("a receipt with no install_from", 5, None, None, None,
+             "FAIL  install_from is None, which is none of release-tag, any-commit, source"),
+            ("an address that is a path", 5, None, "/srv/gov.git", "any-commit", path),
+            ("an address on a Windows drive", 5, None, "C:/gov", "any-commit", path),
+            ("`.` on a receipt that is not the kits' own", 5, None, ".", "any-commit", path),
+            ("an address with a password", 5, None, f"https://u:{secret}@example.invalid/g", "any-commit",
+             "FAIL  source_remote holds a password"),
+            ("the scp form and a later schema", 6, None, "git@example.invalid:g.git", "any-commit",
+             "receipt source: any-commit · release none · its address recorded"),
+            ("the kits' own receipt", 5, None, ".", "source", "receipt source: source · release none · its address recorded"),
+            ("a schema-3 receipt", 3, None, None, None,
+             "receipt source: not graded, a schema 3 receipt does not say where its install came from")):
+        fields = {"release": release, "source_remote": remote, "install_from": came_from}
+        got = read_said({"schema": schema, **(fields if schema >= 5 else {})})
+        results.append((f"{what} prints its one line" + ("" if got == (want.startswith("FAIL"), want) else f" — got {got}"),
+                        got == (want.startswith("FAIL"), want)))
+    got = receipt_fields.read_receipt_release({"schema": 5, "release": tag, "source_remote": https, "install_from": "release-tag"})
+    results.append(("the one reader answers the three of a schema-5 receipt", got == (tag, https, "release-tag")))
+    got = receipt_fields.read_receipt_release({"schema": 3, "release": tag})
+    results.append(("the one reader answers any-commit below schema 5, whatever the receipt holds", got == (None, None, "any-commit")))
+    return results
 
 
 def run_fixture_git(repo, *args):
@@ -504,6 +572,7 @@ def main(argv):
     findings, graded, eol_only = check_engine_rows(tree, graded_rows)
     print(f"receipt: schema {receipt.get('schema')} · {len(rows)} row(s) read · "
           f"{graded} engine row(s) graded · eol-only {eol_only}")
+    bad += print_source(receipt)
 
     if not graded and unhashed:
         print_unattributed(rows)

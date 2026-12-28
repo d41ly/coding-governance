@@ -1436,6 +1436,7 @@ tools/govkit/selftest.py::check_succession.build_pair	none	1	a052fc6b1c3de8f630a
 tools/govkit/selftest.py::check_succession.read_receipt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_succession.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_unattended_dissolve_steps.run_step	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/govkit/selftest.py::check_unreceived_entries.render_row	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/govkit/selftest.py::check_update_safety.build_gov17	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_update_safety.build_target17	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_update_safety.read_bytes17	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1640,6 +1641,9 @@ tools/govkit/steps/node_salt.py::cmd_witness	none	1	2a8455a8a737cd33be6609fe7768
 tools/govkit/steps/node_salt.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/govkit/steps/python_floor.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/receipt_schema_4.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/steps/receipt_schema_5.py::CaseWorld.__init__	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
+tools/govkit/steps/receipt_schema_5.py::CaseWorld.build_gov.write	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
+tools/govkit/steps/receipt_schema_5.py::run_step_modes.build_row	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/govkit/steps/registry_to_ledger.py::cmd_down	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/registry_to_ledger.py::cmd_up	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/registry_to_ledger.py::cmd_up.derive	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3920,6 +3924,7 @@ tools/run-gates/attr_cache.py::main	none	1	915170f0140833c6e007fb5a73ad4a202dabd
 tools/run-gates/attr_cache.py::remove_tree.set_writable	none	1	5fe964d37eed2424cff62c284c780342916a3fb2	seeded
 tools/run-gates/check-receipt.py::check_git_arms.check_drifted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/check-receipt.py::check_git_arms.run_grade	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/check-receipt.py::check_source_arms.read_said	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/run-gates/check-receipt.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/check-receipt.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/derive-ceilings.py::cmd_report	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

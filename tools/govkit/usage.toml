@@ -920,6 +920,13 @@ verb = "state"
 flags = ["--build="]
 
 [[usage]]
+id = "script:{prefix}/loop/placement.py#record"
+shape = "verb"
+entry = "{prefix}/loop/placement.py"
+verb = "record"
+flags = ["--request="]
+
+[[usage]]
 id = "script:{prefix}/loop/breakpoints.py"
 shape = "verb"
 entry = "{prefix}/loop/breakpoints.py"
@@ -1387,6 +1394,12 @@ shape = "verb"
 entry = "{prefix}/runlog/runlog.py"
 verb = "memory"
 flags = ["--from=", "--to=", "--landed=", "--transcripts=", "--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/run-gates/check-receipt.py"
+shape = "verb"
+entry = "{prefix}/run-gates/check-receipt.py"
+flags = ["--selftest"]
 
 [[usage]]
 id = "script:{prefix}/settings-merge.py"

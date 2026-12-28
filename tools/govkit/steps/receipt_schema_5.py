@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""receipt_schema_5.py — the upgrade step `govkit/receipt-schema-5` (DEPL-dShippedRelease-25, S8).
+
+    python <prefix>/govkit/steps/receipt_schema_5.py up|down|witness <target>
+    python <prefix>/govkit/steps/receipt_schema_5.py --fixture --case <name>
+
+It moves `<target>/.governance/install.json` between schema 4 and schema 5, which says where the install came from:
+`release`, `install_from` and `source_remote` in place of `gov_source`, the path of the checkout that installed it,
+then `superseded`, `deprecations`, `prior_commit` and `python_floor`. They stand ahead of `steps`, the last key.
+
+THE UP exits 0 at schema 5 or above with a valid `install_from`, writing nothing; exits 1 below schema 4, which the step
+`govkit/receipt-schema-4` lifts first; and otherwise writes the fields from this gov checkout: the release tag at the
+receipt's `gov_commit` and the address of the checkout's remote, and nothing for what no older receipt recorded.
+It reads no policy, since it installs nothing: the `update` that walks it writes the fields again for the commit it
+moves to. On gov's own source-mode receipt it writes `source` and `.`, never a tag and never an address.
+
+THE DOWN exits 0 at schema 4 or below without the fields; exits 1, writing nothing, above schema 5 or while `steps`
+holds an applied row after this step's own, whose down is owed first; and otherwise takes the fields out, sets schema 4 and puts
+`gov_source` back where it stood, the path of the gov checkout running it, or `.` on a source receipt. Those are the up's
+input bytes for every receipt that checkout wrote. It reads no before-image: the walk writes the receipt again after
+every step, so an image's after-hash would never match. THE WITNESS exits 0 at schema 5 or above with a valid `install_from`.
+
+Every write is `json.dumps(receipt, indent=2) + "\\n"` through the one atomic writer beside govkit, so a kill leaves one
+receipt or the other. Exit 0 done, 1 refused naming the receipt (nothing written) or a case that missed, 2 a usage error.
+
+THE CASES each build a scratch gov and target of their own and print one line per observation.
+"""
+
+import json
+import pathlib
+import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import govkit  # noqa: E402 — the readers of the release tag, the remote and the floor, beside this step's directory
+import upgrade_steps as steps  # noqa: E402
+
+STEP_ID = "govkit/receipt-schema-5"
+RECEIPT = ".governance/install.json"
+SCHEMA = 5
+FIELDS = steps.SOURCE_RECEIPT_KEYS
+
+
+def test_applied(receipt: dict) -> bool:
+    """Whether `receipt` is at schema 5 or above and names one of the three sources."""
+    return govkit.test_receipt_sourced(receipt) and receipt.get("install_from") in govkit.load_receipt_fields().INSTALL_SOURCES
+
+
+def cmd_up(receipt: dict):
+    """(exit code, message, the receipt to write or None)."""
+    s = receipt.get("schema", 1)
+    if test_applied(receipt):
+        return 0, f"schema {s} with `install_from`: already applied, nothing written", None
+    if s < SCHEMA - 1:
+        return 1, f"schema {s} is below 4; the step govkit/receipt-schema-4 lifts it first", None
+    root, own = govkit.repo_root(), receipt.get("mode") == "source"
+    release = None if own else govkit.read_commit_release(root, receipt.get("gov_commit"))[0]
+    kind = "source" if own else "release-tag" if release else "any-commit"
+    fields = {"release": release, "install_from": kind,
+              "source_remote": "." if own else govkit.derive_public_remote(root),
+              "superseded": receipt.get("superseded", []), "deprecations": receipt.get("deprecations", []),
+              "prior_commit": receipt.get("prior_commit"), "python_floor": govkit.read_floor_text(root)}
+    receipt["schema"] = max(s, SCHEMA)
+    govkit.set_receipt_fields(receipt, fields)
+    return 0, f"schema {s} -> {receipt['schema']}, install_from {kind}, release {release or 'none'}", receipt
+
+
+def derive_later_steps(receipt: dict) -> list[str]:
+    """The ids `receipt` records applied after this step. Its own row says where that is, since a row moves to the end
+    each time it is written; with no row of its own, gov's declared order does, an id gov does not declare being later."""
+    rows = [r for r in receipt.get("steps") or [] if isinstance(r, dict)]
+    ids = [r.get("id") for r in rows]
+    if STEP_ID in ids:
+        rows = rows[ids.index(STEP_ID) + 1:]
+    elif rows:
+        root = govkit.repo_root()
+        order = [r.id for r in steps.read_steps(root, None, steps.resolve_landed_ref(root) or "")]
+        before = set(order[:order.index(STEP_ID)]) if STEP_ID in order else set()
+        rows = [r for r in rows if r.get("id") not in before]
+    return [str(r.get("id")) for r in rows if r.get("state") == "applied"]
+
+
+def cmd_down(receipt: dict):
+    """(exit code, message, the receipt to write or None)."""
+    s = receipt.get("schema", 1)
+    held = [k for k in FIELDS if k in receipt]
+    if s < SCHEMA and not held:
+        return 0, f"schema {s} without the fields: nothing to take out", None
+    if s > SCHEMA:
+        return 1, f"schema {s} is a later step's; run its down first", None
+    later = derive_later_steps(receipt)
+    if later:
+        return 1, f"`steps` holds applied row(s) after this step's own, {', '.join(later)}; run their downs first", None
+    own = receipt.get("mode") == "source"
+    receipt["schema"] = min(s, SCHEMA - 1)
+    out = {}
+    for k, v in receipt.items():
+        if k not in FIELDS:
+            out[k] = v
+        if k == ("mode" if own else "schema") and "gov_source" not in receipt:
+            out["gov_source"] = "." if own else str(govkit.repo_root())
+    return 0, f"schema {s} -> {out['schema']}, the fields taken out and `gov_source` back", out
+
+
+def cmd_witness(receipt: dict):
+    """(exit code, message, None): applied at schema 5 or above with a valid `install_from`."""
+    ok = test_applied(receipt)
+    return (0 if ok else 1), (f"schema {receipt.get('schema', 1)!r}, install_from {receipt.get('install_from')!r}: "
+                              + ("applied" if ok else "not applied")), None
+
+
+def main(argv: list[str]) -> int:
+    """The program's line: a verb over a target's receipt, or one case; its exit."""
+    if len(argv) == 3 and argv[:2] == ["--fixture", "--case"] and argv[2] in CASES:
+        return run_fixture(argv[2])
+    verbs = {"up": cmd_up, "down": cmd_down, "witness": cmd_witness}
+    if len(argv) != 2 or argv[0] not in verbs:
+        sys.stderr.write("usage: python receipt_schema_5.py up|down|witness <target> | "
+                         f"--fixture --case {'|'.join(CASES)}\n")
+        return 2
+    path = pathlib.Path(argv[1]).resolve() / RECEIPT
+    try:
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(receipt, dict):
+            raise ValueError("it is not an object")
+        s = receipt.get("schema", 1)
+        if not isinstance(s, int) or isinstance(s, bool):
+            raise ValueError(f"its schema {s!r} is not a number")
+        code, msg, out = verbs[argv[0]](receipt)
+    except (OSError, ValueError, LookupError, steps.Refusal) as e:
+        code, msg, out = 1, str(e), None
+    if out is not None:
+        steps.write_atomic(path, json.dumps(out, indent=2) + "\n")
+    (sys.stdout if code == 0 else sys.stderr).write(
+        f"receipt-schema-5: {argv[0]} " + ("" if code == 0 else "refused ") + f"· {path.as_posix()} · {msg}\n")
+    return code
+
+
+# ------------------------------------------------------------------------------------------------- the cases
+#: The two schema steps' rows, in the order a scratch gov declares them.
+SCHEMA_STEPS = ("govkit/receipt-schema-4", STEP_ID)
+CASE_DEPLOY = 'gov_source = "local"\nprefix = "tools"\nkits = [%s]\n'
+CASE_KIT = 'id = "%s"\nhome = "%s"\n\n[[files]]\ninclude = "**"\nrole = "engine"\n\n[adopt]\nargv = []\nmutates_index = false\n'
+#: An entry no target receives, as gov's registry marks its own two.
+CASE_OWN_KIT = ('id = "%s"\nhome = "%s"\ninstallable = false\nwhy_not_installable = "gov\'s own"\n\n'
+                '[[files]]\ninclude = "**"\nrole = "project-owned"\n\n[adopt]\nargv = []\nmutates_index = false\n')
+
+
+class CaseWorld:
+    """A scratch gov at `gov` and its targets under `tmp`, run by copies of this checkout's own engine. `said` is what
+    each observation read, printed by `run_fixture` and graded by the suite."""
+
+    def __init__(self, tmp: pathlib.Path):
+        self.tmp, self.gov, self.said, self.err = tmp, tmp / "gov", [], ""
+        self.env = steps.build_fixture_env(GOVKIT_NO_REMOTE_PROBE="1")
+        self.tools = self.gov / steps.FIXTURE_PREFIX
+        self.kit = self.tools / govkit.GOVKIT_DIR.name
+
+    def check(self, what: str, ok: bool, seen="") -> None:
+        """Keep the observation `what`, whether it held, and what was read."""
+        self.said.append((what, bool(ok), str(seen)))
+
+    def build_gov(self, kits=("demo",), rows=()) -> str:
+        """The gov at one commit, its sha: this engine and the siblings it reads, a kit per `kits` holding `one.txt`, the
+        engine and the lib directory as entries no target receives, and `rows`, the step rows declared."""
+        def write(rel: str, text: str) -> None:
+            (self.gov / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.gov / rel).write_text(text, encoding="utf-8", newline="\n")
+
+        steps.load_fixture_target().build_scratch_gov(self.gov)
+        for home, anchor, names in (("govkit", "govkit.py", ("*.py", "adopters.toml", "steps/receipt_schema_*.py")),
+                                    ("lib", "python_floor.py", ("*.py", "python-floor.txt")),
+                                    ("run-gates", "receipt_fields.py", ("receipt_fields.py",)),
+                                    ("policy", "policy.py", ("*.py", "*.toml", "*.txt")),
+                                    ("process-monitor", "census.py", ("census.py",))):
+            src = govkit.resolve_kit_dir(home, anchor, govkit.GOVKIT_DIR)
+            for f in (f for pattern in names for f in src.glob(pattern)):
+                if f.name not in ("selftest.py", "check_policy.py"):
+                    write(f"{steps.FIXTURE_PREFIX}/{src.name}/{f.relative_to(src).as_posix()}", f.read_text(encoding="utf-8"))
+        own = [self.kit.name, govkit.resolve_kit_dir("lib", "python_floor.py", govkit.GOVKIT_DIR).name]
+        reg = ('[surface]\nglobs = ["{prefix}/*"]\n\n[selection]\ndefault = [%s]\n' % ", ".join(f'"{k}"' for k in kits)
+               + "".join(f'\n[[entry]]\nid = "{k}"\ndescriptor = "{{prefix}}/{k}/kit.toml"\n'
+                         + ("installable = false\n" if k in own else "") for k in (*own, *kits)))
+        write(f"{steps.FIXTURE_PREFIX}/{self.kit.name}/{steps.REGISTRY_FILE}", reg)
+        for k in own:
+            write(f"{steps.FIXTURE_PREFIX}/{k}/kit.toml", CASE_OWN_KIT % (k, k))
+        for k in kits:
+            write(f"{steps.FIXTURE_PREFIX}/{k}/kit.toml", CASE_KIT % (k, k))
+            write(f"{steps.FIXTURE_PREFIX}/{k}/one.txt", f"{k} v1\n")
+        self.write_steps(rows)
+        return self.commit("A")
+
+    def write_steps(self, ids) -> None:
+        """The scratch gov's steps file: the rows of `ids`, as this checkout spells them."""
+        text = (govkit.GOVKIT_DIR / steps.STEPS_FILE).read_text(encoding="utf-8")
+        blocks = {b.split('"', 2)[1]: "[[upgrade]]" + b.split("\n\n")[0] + "\n" for b in text.split("\n[[upgrade]]")[1:]}
+        (self.kit / steps.STEPS_FILE).write_text("\n".join(blocks[i] for i in ids), encoding="utf-8", newline="\n")
+
+    def commit(self, name: str) -> str:
+        """The scratch gov's whole tree committed as `name`; its sha."""
+        steps.run_fixture_git(self.gov, "add", "-A")
+        steps.run_fixture_git(self.gov, "commit", "-qm", name)
+        return steps.run_fixture_git(self.gov, "rev-parse", "HEAD")
+
+    def build_target(self, name: str, kits=("demo",), policy: str | None = None) -> pathlib.Path:
+        """A scratch target selecting `kits`, `policy` the text of its committed policy file."""
+        return steps.load_fixture_target().build_target(
+            self.tmp, CASE_DEPLOY % ", ".join(f'"{k}"' for k in kits), name,
+            {".governance/policy.toml": policy} if policy else None)
+
+    def run(self, *args: str) -> tuple[int, str]:
+        """The scratch gov's own `govkit.py` over `args`: (exit, what it printed)."""
+        return steps.run_fixture_govkit(self.gov, self.env, *args)
+
+    def run_step(self, verb: str, target: pathlib.Path) -> int:
+        """The scratch gov's own copy of this step, spawned as the walk spawns it; its exit, its stderr kept in `err`
+        after the receipt's path."""
+        p = subprocess.run([sys.executable, "-I", str(self.kit / "steps" / pathlib.Path(__file__).name), verb,
+                            target.as_posix()], capture_output=True, env=self.env, cwd=str(self.gov))
+        self.err = p.stderr.decode("utf-8", "replace").strip().partition(f"{RECEIPT} · ")[2]
+        return p.returncode
+
+    def commit_target(self, t: pathlib.Path) -> None:
+        """`t`'s whole tree committed, as an adopter commits what a run left."""
+        steps.run_fixture_git(t, "add", "-A")
+        steps.run_fixture_git(t, "commit", "-qm", "as the run left it")
+
+
+def read_receipt(t: pathlib.Path) -> dict:
+    """The receipt at `t`, parsed."""
+    return json.loads((t / RECEIPT).read_text(encoding="utf-8"))
+
+
+def write_receipt(t: pathlib.Path, receipt: dict) -> bytes:
+    """Plant `receipt` at `t` as govkit serializes one; its bytes."""
+    (t / RECEIPT).parent.mkdir(exist_ok=True)
+    (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return (t / RECEIPT).read_bytes()
+
+
+def build_old_receipt(gov: pathlib.Path, commit: str, rows=(), **over) -> dict:
+    """A schema-4 receipt in the key order `apply` wrote before this step was declared, installed by `gov` at `commit`."""
+    return {"schema": 4, "gov_source": str(gov), "gov_commit": commit, "prefix": "tools", "kits": ["demo"], "files": [],
+            "orders": [], "baseline": {}, "after": {}, "hook_block": {"state": "none"},
+            "gate_runner": {"kind": "none", "file": None, "emitted": [], "legs_withheld": False}, "attestations": [],
+            "steps": [{"id": i, "introduced": None, "state": "applied"} for i in rows], **over}
+
+
+def test_shape(receipt: dict) -> bool:
+    """Whether `receipt` holds the seven fields, no `gov_source`, and `steps` as its last key."""
+    return (receipt.get("schema") == SCHEMA and all(k in receipt for k in FIELDS) and "gov_source" not in receipt
+            and list(receipt)[-1] == "steps")
+
+
+def run_step_bytes(w: CaseWorld) -> None:
+    """AC9 and AC10: the up, its witness and its down over a planted schema-4 receipt, each its own process."""
+    sha = w.build_gov(rows=SCHEMA_STEPS)
+    t = w.build_target("t")
+    was = write_receipt(t, build_old_receipt(w.gov, sha, SCHEMA_STEPS[:1]))
+    first = [w.run_step(v, t) for v in ("witness", "up", "witness")]
+    up = (t / RECEIPT).read_bytes()
+    got = read_receipt(t)
+    w.check("up takes schema 4 to 5 and its witness then holds", first == [1, 0, 0] and test_shape(got), (first, list(got)))
+    w.check("up records this checkout's commit as any-commit", (got["install_from"], got["release"]) == ("any-commit", None), got)
+    w.check("up records the floor gov declares", got["python_floor"] == govkit.read_floor_text(govkit.repo_root()), got["python_floor"])
+    w.check("a second up changes no byte", w.run_step("up", t) == 0 and (t / RECEIPT).read_bytes() == up)
+    w.check("down restores the schema-4 bytes", w.run_step("down", t) == 0 and (t / RECEIPT).read_bytes() == was)
+    w.check("a second up writes what the first wrote", w.run_step("up", t) == 0 and (t / RECEIPT).read_bytes() == up)
+    later = {"id": "demo/later", "introduced": None, "state": "applied"}
+    own = {"id": STEP_ID, "introduced": None, "state": "applied"}
+    owed = "`steps` holds applied row(s) after this step's own, demo/later; run their downs first"
+    old = build_old_receipt(w.gov, sha)
+    for what, verb, planted, why in (
+            ("a later applied step beside this step's own", "down", {**got, "steps": got["steps"] + [own, later]}, owed),
+            ("a later applied step with no row of this step's", "down", {**got, "steps": got["steps"] + [later]}, owed),
+            ("a later schema", "down", {**got, "schema": 6}, "schema 6 is a later step's; run its down first"),
+            ("a schema-3 receipt", "up", {**old, "schema": 3},
+             "schema 3 is below 4; the step govkit/receipt-schema-4 lifts it first"),
+            ("a schema that is no number", "up", {**old, "schema": "4"}, "its schema '4' is not a number"),
+            ("a receipt that is no object", "witness", [], "it is not an object")):
+        held = write_receipt(t, planted)
+        rc = w.run_step(verb, t)
+        w.check(f"{verb} refuses {what} by name, writing nothing",
+                (rc, w.err) == (1, why) and (t / RECEIPT).read_bytes() == held, (rc, w.err))
+
+
+def run_update_fields(w: CaseWorld) -> None:
+    """AC3: a schema-5 receipt moved from A to B through a `[[retired]]` row and an open `[[shim]]` row."""
+    sha_a = w.build_gov(kits=("demo", "old"), rows=SCHEMA_STEPS)
+    t = w.build_target("t", kits=("demo", "old"))
+    rc, out = w.run("apply", "--target", str(t))
+    was = read_receipt(t) if rc == 0 else {}
+    w.check("the install at A is born at schema 5 with the seven fields", rc == 0 and test_shape(was), out[-600:] if rc else list(was))
+    w.check("a first install moved from no commit and carried no kit",
+            rc == 0 and (was["prior_commit"], was["superseded"], was["deprecations"]) == (None, [], []), was if rc else "")
+    w.commit_target(t)
+    reg = w.kit / steps.REGISTRY_FILE
+    reg.write_text(reg.read_text(encoding="utf-8").replace('default = ["demo", "old"]', 'default = ["demo"]').split(
+        '\n[[entry]]\nid = "old"')[0] + '\n[[retired]]\nid = "old"\nsuccessor = "demo"\nsurfaces = []\n', encoding="utf-8", newline="\n")
+    steps.run_fixture_git(w.gov, "mv", f"{steps.FIXTURE_PREFIX}/old/one.txt", f"{steps.FIXTURE_PREFIX}/demo/old.sh")
+    steps.run_fixture_git(w.gov, "rm", "-q", f"{steps.FIXTURE_PREFIX}/old/kit.toml")
+    (w.kit / "shims.toml").write_text(
+        '[[shim]]\nid = "demo/old-to-new"\nkind = "command"\nfrom = "{prefix}/demo/old.sh"\nto = "{prefix}/demo/new.sh"\nclosed = false\n\n'
+        '[[shim]]\nid = "demo/unlisted"\nkind = "command"\nfrom = "{prefix}/demo/gone.sh"\nto = "{prefix}/demo/new.sh"\nclosed = false\n',
+        encoding="utf-8", newline="\n")
+    sha_b = w.commit("B")
+    rc, out = w.run("update", "--target", str(t), "--to", sha_b, "--write")
+    got = read_receipt(t)
+    w.check("update moves the receipt to B, still at schema 5", rc == 0 and got["gov_commit"] == sha_b and test_shape(got), out[-900:])
+    w.check("prior_commit is the commit it moved from", got["prior_commit"] == sha_a, got["prior_commit"])
+    w.check("superseded names the retired kit and its successor", got["superseded"] == [{"id": "old", "successor": "demo"}], got["superseded"])
+    old = next((f["path"] for f in got["files"] if str(f.get("source")).endswith("/old.sh")), None)
+    w.check("deprecations names the open shim whose file this install lists, and no other",
+            old and got["deprecations"] == [{"id": "demo/old-to-new", "from": old, "to": f"{steps.FIXTURE_PREFIX}/demo/new.sh"}], got["deprecations"])
+    w.commit_target(t)
+    (w.tools / "demo" / "one.txt").write_text("demo v3\n", encoding="utf-8", newline="\n")
+    rc, out = w.run("update", "--target", str(t), "--to", w.commit("C"), "--write")
+    got = read_receipt(t)
+    w.check("the next update keeps the carry on record and moves prior_commit on",
+            rc == 0 and got["superseded"] == [{"id": "old", "successor": "demo"}] and got["prior_commit"] == sha_b, out[-600:])
+
+
+def run_install_from(w: CaseWorld) -> None:
+    """AC4: `install.from` over a gov with no tag, at a tag, and past it, each target's policy committed."""
+    release_tag, any_commit = 'install.from = "release-tag"\n', 'install.from = "any-commit"\n'
+    w.build_gov()
+    t = w.build_target("t-none", policy=release_tag)
+    rc, out = w.run("apply", "--target", str(t))
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("no release cut: release-tag installs as any-commit and says so",
+            rc == 0 and (got["install_from"], got["release"]) == ("any-commit", None) and "no release cut yet" in out, out[-600:])
+    tag = "gov/v2026-01-02.1"
+    steps.run_fixture_git(w.gov, "tag", "-a", tag, "-m", "a release")
+    t = w.build_target("t-at", policy=any_commit)
+    rc, out = w.run("apply", "--target", str(t))
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("at the tag the release is recorded, under any-commit too", rc == 0 and (got["install_from"], got["release"]) == ("release-tag", tag), out[-600:])
+    (w.tools / "demo" / "one.txt").write_text("demo v2\n", encoding="utf-8", newline="\n")
+    w.commit("past the tag")
+    for name, policy, what in (("t-past", release_tag, "past the tag"), ("t-unset", None, "past the tag with the key unset")):
+        t = w.build_target(name, policy=policy)
+        rc, out = w.run("apply", "--target", str(t))
+        left = steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
+        w.check(f"{what}, release-tag refuses naming the tag, writing nothing", rc == 2 and tag in out and not left, (rc, left, out[-400:]))
+    t = w.tmp / "t-past"
+    rc, out = w.run("adopt", "--target", str(t), "--write")
+    w.check("adopt --write refuses it too, writing no receipt", rc == 2 and tag in out and not (t / RECEIPT).exists(), (rc, out[-400:]))
+    t = w.tmp / "t-none"
+    w.commit_target(t)
+    rc, out = w.run("update", "--target", str(t), "--write")
+    left = steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
+    w.check("update --write refuses it too, writing nothing", rc == 2 and tag in out and not left, (rc, left, out[-400:]))
+    t = w.build_target("t-any", policy=any_commit)
+    rc, out = w.run("apply", "--target", str(t))
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("past the tag, any-commit installs with no release", rc == 0 and (got["install_from"], got["release"]) == ("any-commit", None), out[-600:])
+    t = w.tmp / "t-unborn"
+    steps.load_fixture_target().build_scratch_gov(t)
+    (t / ".governance").mkdir()
+    (t / ".governance" / "deploy.toml").write_text(CASE_DEPLOY % '"demo"', encoding="utf-8", newline="\n")
+    rc, out = w.run("apply", "--target", str(t))
+    w.check("a target with no commit reads the catalogue's default, and says it does",
+            rc == 2 and tag in out and "this target has no commit yet" in out, (rc, out[-400:]))
+
+
+def run_source_receipt(w: CaseWorld) -> None:
+    """AC11: the source-mode receipt gov writes over its own tree the first time."""
+    w.build_gov(rows=SCHEMA_STEPS)
+    steps.run_fixture_git(w.gov, "remote", "add", "origin", "https://example.invalid/gov.git")
+    steps.run_fixture_git(w.gov, "tag", "-a", "gov/v2026-01-02.1", "-m", "a release")
+    write_own_deploy(w)
+    rc, out = w.run("update", "--target", str(w.gov), "--write")
+    got = read_receipt(w.gov) if (w.gov / RECEIPT).is_file() else {}
+    w.check("a source receipt reads source, no release and `.`, though a tag and a remote are here", rc == 0 and test_shape(got)
+            and (got["install_from"], got["release"], got["source_remote"]) == ("source", None, "."), out[-600:])
+    w.check("it passes the integrity read", govkit.load_receipt_fields().check_release_field(got) == "" and got, got.get("install_from"))
+
+
+def write_own_deploy(w: CaseWorld) -> None:
+    """Gov's own deploy file in the scratch gov, which makes it a source-mode target."""
+    (w.gov / ".governance").mkdir(exist_ok=True)
+    (w.gov / ".governance" / "deploy.toml").write_text((CASE_DEPLOY % '"demo"').replace('"local"', '"."'), encoding="utf-8", newline="\n")
+
+
+def run_gov_first(w: CaseWorld) -> None:
+    """AC15: gov's own schema-4 source receipt, walked by the source-mode `update`, twice."""
+    w.build_gov(rows=SCHEMA_STEPS)
+    steps.run_fixture_git(w.gov, "remote", "add", "origin", "https://example.invalid/gov.git")
+    write_own_deploy(w)
+    write_receipt(w.gov, {"schema": 4, "mode": "source", "gov_source": ".", "prefix": "tools", "kits": ["demo"], "files": [],
+                          "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
+    rc, out = w.run("update", "--target", str(w.gov), "--write")
+    got, was = read_receipt(w.gov), (w.gov / RECEIPT).read_bytes()
+    w.check("the walk applies the step to gov's own receipt, and gov is first",
+            rc == 0 and f"step {STEP_ID} · applied" in out and "gov first:" not in out, out[-900:])
+    w.check("the receipt reads source and `.`, with no gov_source", test_shape(got)
+            and (got["install_from"], got["release"], got["source_remote"]) == ("source", None, "."), got)
+    rc, out = w.run("update", "--target", str(w.gov), "--write")
+    w.check("a second run leaves its bytes", rc == 0 and (w.gov / RECEIPT).read_bytes() == was, out[-600:])
+
+
+def run_step_modes(w: CaseWorld) -> None:
+    """AC12: `install.steps` over a row that needs the target's code and one that does not."""
+    def build_row(sid: str, needs: bool):
+        return steps.StepRow(sid, [], [], [], None, [], needs, steps.STEPS_FILE, 1, None)
+
+    rows = [build_row("demo/plain", False), build_row("demo/needs-target", True)]
+    for value, want in (("offer", "offer"), ("attended", "attended")):
+        t = w.build_target(f"t-{value}", policy=f'install.steps = "{value}"\n')
+        got = steps.derive_step_modes(rows, t)
+        w.check(f"under {value} the plain row reads {want} and the needs-target row attended",
+                got == {"demo/plain": want, "demo/needs-target": "attended"}, got)
+
+
+def run_role_pair(w: CaseWorld) -> None:
+    """AC13: the acceptance matrix's aged fixture at schema 4 holds none of schema 5's fields."""
+    import matrix  # noqa: PLC0415
+    _g, t = matrix.build_role_pair(w.tmp, "schema-4", schema=4, edits={}, aged_kit=matrix.ROLE_KIT + "\n# aged\n", aged_blobs={})
+    got = read_receipt(t)
+    w.check("a receipt forced to schema 4 holds no field of schema 5",
+            got["schema"] == 4 and not [k for k in FIELDS if k in got], list(got))
+
+
+def run_walk_fields(w: CaseWorld) -> None:
+    """AC16: an adopter at schema 4 walked through the step by `update`, rolled back past it, and walked again. The step
+    is declared under an entry the registry marks not installable (DEPL-dShippedRelease-166)."""
+    sha_a = w.build_gov(rows=SCHEMA_STEPS[:1])
+    t = w.build_target("t")
+    rc, out = w.run("apply", "--target", str(t))
+    w.check("the scratch install at A", rc == 0, out[-600:])
+    rec = read_receipt(t)
+    old = {"schema": 4, "gov_source": str(w.gov)}
+    write_receipt(t, {**old, **{k: v for k, v in rec.items() if k not in (*FIELDS, "schema", "steps")},
+                      "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
+    w.commit_target(t)
+    w.write_steps(SCHEMA_STEPS)
+    (w.tools / "demo" / "one.txt").write_text("demo v2\n", encoding="utf-8", newline="\n")
+    sha_b = w.commit("B")
+    for turn in ("the first", "the second"):  # up, down and up again: the second walk is the last run
+        rc, out = w.run("update", "--target", str(t), "--to", sha_b, "--write")
+        got = read_receipt(t)
+        w.check(f"{turn} walk applies the step, and what it wrote is on disk after the walk's own record",
+                rc == 0 and f"step {STEP_ID} · applied" in out and test_shape(got) and got["prior_commit"] == sha_a, out[-900:])
+        if turn == "the second":
+            return
+        w.commit_target(t)
+        rc, out = w.run("update", "--target", str(t), "--rollback", "--to", sha_a, "--write")
+        got = read_receipt(t)
+        w.check("the rollback leaves schema 4 with gov_source back in its place and none of the seven",
+                rc == 0 and list(got)[:3] == ["schema", "gov_source", "gov_commit"] and got["schema"] == 4
+                and got["gov_source"] == str(w.gov) and not [k for k in FIELDS if k in got] and list(got)[-1] == "steps", (out[-700:], list(got)))
+        w.commit_target(t)
+
+
+def run_killed_walk(w: CaseWorld) -> None:
+    """A walk killed between the up's write and its own record: the receipt on disk is the up's, the step recorded
+    interrupted. The next `update` must end where an unbroken one ends."""
+    sha = w.build_gov(rows=SCHEMA_STEPS)
+    t = w.build_target("t")
+    rec = build_old_receipt(w.gov, sha, SCHEMA_STEPS[:1])
+    steps.set_step_state(rec, STEP_ID, None, "failed", "interrupted: started 2026-01-02T00:00:00Z, no exit recorded")
+    write_receipt(t, rec)
+    rc_up = w.run_step("up", t)
+    w.commit_target(t)
+    rc, out = w.run("update", "--target", str(t), "--write")
+    got = read_receipt(t)
+    own = next((r for r in got.get("steps") or [] if r["id"] == STEP_ID), {})
+    w.check("the next run passes the step by its witness and keeps what the killed up wrote",
+            (rc_up, rc) == (0, 0) and test_shape(got) and own.get("state") == "applied" and "via" not in own, out[-900:])
+
+
+CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
+         "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
+         "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
+
+
+def run_case(name: str) -> list[tuple[str, bool, str]]:
+    """The observations of the case `name`, each (what, whether it held, what was read), in a scratch world of its own."""
+    with steps.build_scratch_dir(prefix="gk-rs5-") as td:
+        w = CaseWorld(pathlib.Path(td).resolve())
+        CASES[name](w)
+        return w.said
+
+
+def run_fixture(name: str) -> int:
+    """`--fixture --case <name>`: one line per observation; exit 1 where one missed or none was made."""
+    said = run_case(name)
+    for what, ok, seen in said:
+        print(f"receipt-schema-5: {name} · {'ok' if ok else 'FAILED'} · {what}" + ("" if ok else f" · {seen}"))
+    return 0 if said and all(ok for _what, ok, _seen in said) else 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
+    raise SystemExit(main(sys.argv[1:]))

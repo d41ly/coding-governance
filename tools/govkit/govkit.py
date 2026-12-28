@@ -30,6 +30,7 @@ EVERY REFUSAL PRINTS ITS OWN MESSAGE AND IS COUNTED. Exit 0 clean, 1 findings, 2
 from __future__ import annotations
 
 import ast
+import contextlib
 import functools
 import hashlib
 import importlib.util
@@ -206,7 +207,10 @@ def scan_family(text, families):
 
 KIT_GOVKIT_VERSION = "1.14"  # gov:kit govkit@1.14 — kit identity; set HERE, never from a conf
 
-RECEIPT_SCHEMA = 4  # readers accept 1 to 4; 4 is reached by the step govkit/receipt-schema-4, or by a first install's apply or adopt
+RECEIPT_SCHEMA = 5  # readers accept 1 to 5; 5 is reached by the step govkit/receipt-schema-5, or by a fresh apply or adopt
+#: The schema whose receipt says where the install came from (DEPL-dShippedRelease-25), by name since a later one raises
+#: the constant above and leaves this. Below it a receipt keeps `gov_source`, the path of the checkout that installed it.
+SOURCE_FIELDS_SCHEMA = 5
 
 # The REPO-LOCAL GATE POLICY keys, one tuple that check 7h3's predicate compiles its alternation from
 # (TOOL-dDerivedDocket-24 S14). `GATE_SELFTESTS` is TOOL-dUnstalledConvoy-28's; `INHERITED_RED_MAX_AGE`
@@ -491,6 +495,22 @@ def read_policy_value(key: str, root: pathlib.Path | str, rev: str | None = None
     if not isinstance(hit, dict) or "value" not in hit:
         raise Refusal((p.stderr or "").strip() or f"govkit: policy.py get {key} exited {p.returncode}")
     return hit["value"], hit.get("source"), hit.get("reason")
+
+
+def load_sibling(name: str):
+    """The module `<name>.py` beside this file, which itself imports this engine. The running program is bound as
+    `govkit` first, so the sibling reads it and never loads a second copy. A copy of the engine without the file is
+    a Refusal naming it."""
+    if str(GOVKIT_DIR) not in sys.path:
+        sys.path.insert(0, str(GOVKIT_DIR))
+    if __name__ == "__main__":
+        sys.modules.setdefault("govkit", sys.modules[__name__])
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as exc:
+        if exc.name != name:
+            raise
+        raise Refusal(f"govkit: no {name}.py beside {GOVKIT_DIR.as_posix()}, so what it reads is unread") from None
 
 
 def resolve_tool_path(root: pathlib.Path | str, *parts: str) -> pathlib.Path:
@@ -1018,6 +1038,19 @@ def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: s
     return 0
 
 
+@contextlib.contextmanager
+def set_remote_aside():
+    """GOV_REMOTE taken out of the environment for the block and put back after it. It names the TARGET
+    repository's remote, and an operator exporting it for an adopter's update must not steer which remote the gov
+    checkout reads (TOOL-dLadderedRemote-5)."""
+    held = os.environ.pop("GOV_REMOTE", None)
+    try:
+        yield
+    finally:
+        if held is not None:
+            os.environ["GOV_REMOTE"] = held
+
+
 def resolve_measurer_currency(root: pathlib.Path, to_commit: str) -> tuple[str, str]:
     """Is the GOV checkout doing the measuring current with its own remote?
 
@@ -1055,15 +1088,9 @@ def resolve_measurer_currency(root: pathlib.Path, to_commit: str) -> tuple[str, 
     # THE REMOTE IS THE LADDER'S (TOOL-dLadderedRemote-2): this read `branch.main.remote` and
     # defaulted to a literal name, which half-implemented the lander's ladder and asked a remote
     # that does not exist on a node naming its remote after the project. A refusal or no remote at
-    # all is `unverified` with the reason, never a guessed remote. GOV_REMOTE is set aside for this
-    # one read: it names the TARGET repository's remote, and an operator exporting it for an adopter's
-    # update must not steer which remote the gov checkout asks (TOOL-dLadderedRemote-5).
-    _held = os.environ.pop("GOV_REMOTE", None)
-    try:
+    # all is `unverified` with the reason, never a guessed remote.
+    with set_remote_aside():
         remote, _branch, _observed, refusal = resolve_remote(root)
-    finally:
-        if _held is not None:
-            os.environ["GOV_REMOTE"] = _held
     if refusal or not remote:
         return _memo.setdefault(_key, ("unverified", refusal or "this checkout has no remote to ask"))
     head, _why = read_remote_tip(root, remote, "HEAD")
@@ -4712,7 +4739,8 @@ def derive_receipt_schema(prior) -> dict:
     keeps its schema and, where it holds the key, its `steps` verbatim: the field records EVENTS,
     so D2's rule holds for it and a re-run never re-measures it. Any other prior — below 4, no
     `schema`, a non-int, or `{}` for a receipt `--re-adopt` could not parse — is written at 3 with
-    no `steps`, so only the step govkit/receipt-schema-4 lifts an existing receipt to 4. A carried
+    no `steps`, so only the step govkit/receipt-schema-4 lifts an existing receipt to 4, and only
+    govkit/receipt-schema-5 lifts one to 5. A carried
     `steps` is not checked here: `check` reports a malformed one through `read_step_states`."""
     if prior is None:
         return {"schema": RECEIPT_SCHEMA, "steps": []}
@@ -4720,6 +4748,160 @@ def derive_receipt_schema(prior) -> dict:
     if isinstance(s, int) and not isinstance(s, bool) and s >= 4:
         return {"schema": s, **({"steps": prior["steps"]} if "steps" in prior else {})}
     return {"schema": 3}
+
+
+#: Where git keeps the kits' release tags, `kit_release.py`'s own `TAG_GLOB`, which the suite holds equal: asked first, so
+#: a checkout with no release cut loads no tag reader on every install.
+RELEASE_TAG_GLOB = "refs/tags/gov/v*"
+
+
+def test_receipt_sourced(receipt) -> bool:
+    """Whether `receipt` is at a schema that says where its install came from (DEPL-dShippedRelease-25)."""
+    s = receipt.get("schema") if isinstance(receipt, dict) else None
+    return isinstance(s, int) and not isinstance(s, bool) and s >= SOURCE_FIELDS_SCHEMA
+
+
+def read_commit_release(root: pathlib.Path, commit: str | None) -> tuple[str | None, str | None]:
+    """(the release tag at `commit`, the newest release tag), each None where there is none, as
+    `kit_release.read_release_tags` reads them: the default branch's annotated `gov/v<date>.<n>` tags."""
+    if not git(root, "for-each-ref", "--count=1", "--format=%(refname)", RELEASE_TAG_GLOB).strip():
+        return None, None
+    with set_remote_aside():
+        rows = load_sibling("kit_release").read_release_tags(root)
+    return (next((r["tag"] for r in reversed(rows) if r["sha"] == commit), None), rows[-1]["tag"] if rows else None)
+
+
+def read_install_from(target: pathlib.Path) -> str:
+    """`install.from` as `target` committed it. A target with no commit yet holds no policy, so it reads the
+    catalogue's default and says so (DEPL-dShippedRelease-25 F8); any other read that fails is a Refusal."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    born = subprocess.run(["git", "-C", str(target), "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
+                          env=env, stdin=subprocess.DEVNULL).returncode == 0
+    try:
+        if born:
+            return read_policy_value("install.from", target, rev="HEAD")[0]
+        rows = load_toml(resolve_kit_dir("policy", "catalogue.toml", GOVKIT_DIR) / "catalogue.toml").get("key") or []
+    except LookupError as exc:
+        raise Refusal(f"install.from could not be read, so nothing was installed: {exc}") from None
+    value = next((r["default"] for r in rows if r.get("name") == "install.from"), None)
+    if value is None:
+        raise Refusal("install.from has no row in the policy catalogue, so nothing was installed")
+    print(f"install.from — {value}, the default: this target has no commit yet, so it holds no policy")
+    return value
+
+
+def derive_install_source(root: pathlib.Path, target: pathlib.Path, commit: str,
+                          refuse: bool = True) -> tuple[str | None, str]:
+    """`(release, install_from)` of an install of `target` from gov's `commit` (DEPL-dShippedRelease-25 S3). A
+    release tag at the commit is recorded under either value of `install.from`. With no release cut at all the
+    install is `any-commit` and says so, so the first release is no precondition of an install. Otherwise the target
+    decides: `any-commit` records none, and `release-tag` is a Refusal naming the newest release, but where `refuse`
+    is false, a rollback's, which must be able to leave a release. Every caller asks before its first write."""
+    release, newest = read_commit_release(root, commit)
+    if release:
+        return release, "release-tag"
+    if newest is None:
+        print("install.from — no release cut yet, so the receipt records any-commit")
+        return None, "any-commit"
+    if refuse and read_install_from(target) == "release-tag":
+        raise Refusal(f"install.from is release-tag for this target, and gov commit {commit[:8]} is no release. The "
+                      f"newest is {newest}: check it out in the gov checkout and run this again, or set "
+                      f"install.from = \"any-commit\" in the target's .governance/policy.toml and commit it. "
+                      f"Nothing was installed")
+    return None, "any-commit"
+
+
+def derive_public_remote(root: pathlib.Path) -> str | None:
+    """The address of the remote `root`'s kits come from, as a receipt may carry it into another repository
+    (DEPL-dShippedRelease-25 S4): the ladder's remote, `https`, `ssh` or the scp form alone, a credential in it
+    taken out. Anything else is None, with one line saying why, which names no value. The address's grammar is
+    `receipt_fields.test_public_remote`, the reader an adopter's bar runs."""
+    with set_remote_aside():
+        remote, _branch, _observed, why = resolve_remote(root)
+    if remote:
+        got = subprocess.run(["git", "-C", str(root), "remote", "get-url", remote], capture_output=True, text=True,
+                             encoding="utf-8", errors="replace")
+        url = got.stdout.strip()
+        if upgrade_steps.test_credential_bearing("source_remote", url):
+            url = upgrade_steps.REDACT_USERINFO_RE.sub(r"\1://", url)
+        try:
+            if not load_receipt_fields().test_public_remote(url):
+                why = f"the remote {remote} is no https, ssh or scp address"
+            elif upgrade_steps.test_credential_bearing("source_remote", url):
+                why = f"a credential in the address of {remote} could not be taken out"
+            else:
+                return url
+        except LookupError as exc:
+            why = str(exc)
+    print(f"source_remote — not recorded · {why or 'this gov checkout has no remote'}")
+    return None
+
+
+def load_receipt_fields():
+    """The run-gates kit's `receipt_fields.py`, the reader of a receipt's source that ships to every adopter,
+    loaded by its path. No such kit in this install raises LookupError."""
+    path = resolve_kit_dir("run-gates", "receipt_fields.py", GOVKIT_DIR) / "receipt_fields.py"
+    spec = importlib.util.spec_from_file_location("receipt_fields", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def read_floor_text(root: pathlib.Path) -> str | None:
+    """The `<major>.<minor>` interpreter floor `root` declares, by the lib directory's own `read_floor`, or None with
+    one line saying why it does not read."""
+    try:
+        path = resolve_kit_dir("lib", "python_floor.py", GOVKIT_DIR) / "python_floor.py"
+        spec = importlib.util.spec_from_file_location("govkit_python_floor", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return "%d.%d" % mod.read_floor(root)
+    except (LookupError, OSError, ValueError) as exc:
+        print(f"python_floor — not recorded · {exc}")
+        return None
+
+
+def read_deprecations(root: pathlib.Path, rows: list[dict]) -> list[dict]:
+    """`[{id, from, to}]` of each open `[[shim]]` row whose `from` is a file `rows`, a receipt's, lists: what this
+    install still calls by a name gov has moved. Each path is the install's own, a `verb` row's words after it."""
+    if not resolve_tool_path(root, GOVKIT_DIR.name, "shims.toml").is_file():
+        return []
+    homes = {f["source"]: f["path"] for f in rows if isinstance(f, dict) and f.get("source") and f.get("path")}
+    return [{"id": s["id"], **{k: " ".join([homes.get(s[k], s[k]), *s.get(f"{k}-words", [])]) for k in ("from", "to")}}
+            for s in load_sibling("shims").read_shim_rows(root) if not s["closed"] and s["from"] in homes]
+
+
+def derive_superseded(prior, successors: dict[str, str] | None = None) -> list[dict]:
+    """`[{id, successor}]` of each claim this install's life carried to a successor: the ones `prior`, its receipt,
+    records, then the ones of `successors`, a run's `{id: successor}`. A kit retired to `none` was released, never
+    carried, so it is no row."""
+    was = prior.get("superseded") if isinstance(prior, dict) else None
+    held = {r["id"]: r for r in (was if isinstance(was, list) else []) if isinstance(r, dict) and r.get("id")}
+    held.update({old: {"id": old, "successor": new} for old, new in (successors or {}).items() if new != "none"})
+    return list(held.values())
+
+
+def derive_receipt_fields(root: pathlib.Path, target: pathlib.Path, prior, came_from: tuple[str | None, str] | None = None) -> dict:
+    """Schema 5's seven fields over `prior`, the receipt the run rewrites or None (DEPL-dShippedRelease-25 S2), in
+    the order a receipt holds them, `came_from` being `derive_install_source`'s answer. Over gov's own tree
+    they say so, and hold no address, release or carry: its files are their own sources (S9)."""
+    prior = prior if isinstance(prior, dict) else {}
+    own = test_source_target(root, target)
+    release, kind = (None, "source") if own else came_from
+    return {"release": release, "install_from": kind,
+            "source_remote": "." if own else derive_public_remote(root),
+            "superseded": [] if own else derive_superseded(prior),
+            "deprecations": [] if own else read_deprecations(root, prior.get("files") or []),
+            "prior_commit": None if own else prior.get("prior_commit"),
+            "python_floor": read_floor_text(root)}
+
+
+def set_receipt_fields(receipt: dict, fields: dict) -> None:
+    """Put `fields` into `receipt` ahead of `steps`, which stays its last key, and take `gov_source` out: the
+    address stands in its place (DEPL-dShippedRelease-25 S5)."""
+    receipt.pop("gov_source", None)
+    held = {"steps": receipt.pop("steps")} if "steps" in receipt else {}
+    receipt.update({**fields, **held})
 
 
 def check_leg_claimable(argv: list[str], runner_leg: object) -> bool:
@@ -5984,6 +6166,17 @@ def cmd_check(root: pathlib.Path, target: pathlib.Path, run_discharge: bool = Fa
         upgrade_steps.read_step_states(receipt)
     except Refusal as e:
         r.fail(f"{receipt_path.as_posix()}: the receipt's step record is malformed: {e}")
+    # DEPL-dShippedRelease-25 S6: where the install came from, by the reader the target's own bar runs.
+    _why_src = f"a schema {receipt.get('schema')} receipt does not say where its install came from"
+    if test_receipt_sourced(receipt):
+        try:
+            _src_red, _why_src = load_receipt_fields().check_release_field(receipt), ""
+        except LookupError as e:
+            _src_red, _why_src = "", str(e)
+        if _src_red:
+            r.fail(f"{receipt_path.as_posix()}: {_src_red}")
+    if _why_src:
+        print(f"govkit check — receipt source: not graded, {_why_src}")
 
     # ---- DEPL-aRepatriatedFork-1 S5. `[charter]` is the render-only value class: `target_context`
     # ---- never reads it, so a key a selected kit needs as an argv or destination token, answered
@@ -8411,6 +8604,10 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             "not widen a selection on your behalf"
         )
 
+    # ---- DEPL-dShippedRelease-25 S3: which release this is, asked before anything is written, so a refusal
+    # ---- leaves no half install.
+    _came_from = derive_install_source(root, target, commit)
+
     # ---- THE WRITE PRECONDITIONS (DEPL-dCarriedReceipt-12), steps 1 and 2 of the build's
     # ---- declared order: is the target mid-operation, does its index carry unresolved merge
     # ---- stages, is any receipt-claimed path dirty, and can the lock be taken. All of it
@@ -8849,7 +9046,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # TOOL-dSafePassage-3 S5: `schema` and `steps` from the receipt this run rewrites, `steps` last.
     _rs = derive_receipt_schema(receipt)
     _rcpt_doc = {
-        "schema": _rs["schema"], "gov_source": str(root), "gov_commit": commit,
+        "schema": _rs["schema"], "gov_source": str(root), "gov_commit": commit,  # out again at schema 5, below
         "prefix": (deploy.get("prefix") or "tools"), "kits": selection + _carried_kits,
         "files": rows + _carried_rows,
         "orders": (receipt or {}).get("orders") or [], "baseline": baseline,
@@ -8859,6 +9056,9 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             "kind": gr.get("kind", "absent"), "file": gr.get("file"),
             "emitted": [], "legs_withheld": False},
         **({"steps": _rs["steps"]} if "steps" in _rs else {})}
+    if test_receipt_sourced(_rcpt_doc):
+        set_receipt_fields(_rcpt_doc, derive_receipt_fields(
+            root, target, {**(receipt or {}), "files": _rcpt_doc["files"]}, _came_from))
     (target / ".governance").mkdir(exist_ok=True)
     write_atomic(receipt_path, json.dumps(_rcpt_doc, indent=2) + "\n")
     print(f"govkit apply — receipt written ahead of CONFIGURE: {len(_rcpt_doc['files'])} row(s), "
@@ -10498,6 +10698,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         receipt = {"schema": RECEIPT_SCHEMA, "mode": "source", "gov_source": ".",
                    "prefix": str(deploy.get("prefix") or "tools"), "kits": list(deploy.get("kits") or []),
                    "files": list(_files.values()), **derive_receipt_schema(prior)}
+        if test_receipt_sourced(receipt):
+            # DEPL-dShippedRelease-25 S14: rebuilt on every run, so the fields the step wrote are written again.
+            set_receipt_fields(receipt, derive_receipt_fields(root, target, prior))
         _text = json.dumps(receipt, indent=2) + "\n"
         if prior is None or json.dumps(prior, indent=2) + "\n" != _text:
             receipt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -10587,6 +10790,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     else:
         demand_forward_vintage(root, base_commit, to_commit)
     demand_published_vintage(root, to_commit)
+    # DEPL-dShippedRelease-25 S3: asked here, before this run's first write, and recorded by the stamp at its end. A
+    # rollback is never refused, or a target could not leave a release.
+    _came_from = derive_install_source(root, target, to_commit, refuse=not rollback) if write else None
 
     claimed = receipt.get("kits") or []
     # ---- TOOL-dSafePassage-1 S4. SUCCESSION, read through the one reader. A claimed kit that is no
@@ -10617,6 +10823,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         for _w in receipt.get("files") or []:
             if successors.get(_w.get("kit"), "none") != "none":
                 _w["kit"] = successors[_w["kit"]]
+        if test_receipt_sourced(receipt):
+            # HERE, with the claims it moved, and never at the stamp: a run that is killed or ends on a finding keeps
+            # both, and the next one has no claim to carry. A receipt below schema 5 records no carry.
+            receipt["superseded"] = derive_superseded(receipt, successors)
     # ---- TOOL-aRoutedQuill-5 S4, owner F1: an entry that JOINED the registry's default set after
     # ---- this receipt's vintage is installed by `update`, as `apply --kits` would install it. The
     # ---- widening is the owner's, recorded in the registry; a `--kits`-scoped run gains nothing,
@@ -13987,6 +14197,14 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         return r.emit()
 
     receipt["gov_commit"] = to_commit
+    if test_receipt_sourced(receipt):
+        # DEPL-dShippedRelease-25 S2: the fields of the commit this run moved to, over the ones the step
+        # govkit/receipt-schema-5 may have written during it for the commit it left. A run that moved nothing keeps
+        # the commit the last move came from.
+        _fields = derive_receipt_fields(root, target, receipt, _came_from)
+        if base_commit != to_commit:
+            _fields["prior_commit"] = base_commit
+        set_receipt_fields(receipt, _fields)
     _att = write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
     print(f"govkit update — attestations: {len(_att)} kit(s) attested at {to_commit[:8]}")
     # DEPL-cMendedVintage-4 S3. dGaugedVintage-8 S2's "what it overrode" clause went with the
@@ -14576,6 +14794,7 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # ---- `--re-adopt` they are CARRIED FORWARD verbatim from the receipt being replaced, which is
     # ---- D2 below. This sentence used to say they are "NOT written", four lines above the block
     # ---- that writes them.
+    _came_from = derive_install_source(root, target, commit)  # DEPL-dShippedRelease-25 S3, ahead of the write
     (target / ".governance").mkdir(exist_ok=True)
     # `schema` is set by `derive_receipt_schema` below, once the prior receipt is read; the key is
     # opened here so it stays the envelope's first (TOOL-dSafePassage-3 S5).
@@ -14623,6 +14842,9 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # TOOL-dSafePassage-3 S5: `schema` in place and, where it is given, `steps` as the last key —
     # carried verbatim from the receipt `--re-adopt` replaces, for D2's reason, or a first install's.
     envelope.update(derive_receipt_schema(_prior))
+    if test_receipt_sourced(envelope):
+        set_receipt_fields(envelope, derive_receipt_fields(
+            root, target, {**(_prior or {}), "files": rows}, _came_from))
     write_install_receipt(target, receipt_path, envelope, attest=(root, commit))
     print(f"govkit adopt — receipt written: {len(rows)} row(s), {len(selection)} kit(s), "
           f"schema {envelope['schema']}, gov_commit {commit[:8]}")
@@ -15428,10 +15650,7 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
 def cmd_cut(root: pathlib.Path, argv: list[str]) -> int:
     """DEPL-dShippedRelease-3 S5 — `mint`'s sibling: the kits' annotated release tag, its generated notes, their check and the
     cadence, all `kit_release.py`'s beside this file, loaded here because it imports this module."""
-    if str(GOVKIT_DIR) not in sys.path:
-        sys.path.insert(0, str(GOVKIT_DIR))
-    import kit_release
-    return kit_release.main_cut(root, argv)
+    return load_sibling("kit_release").main_cut(root, argv)
 
 
 # ------------------------------------------------------------------------------------------- main
