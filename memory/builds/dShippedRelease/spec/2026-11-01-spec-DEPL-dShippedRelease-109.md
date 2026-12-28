@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-109 — the landing term reads the range the report's own opening states
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-109-deviation-994.md](../build/2026-12-28-build-DEPL-dShippedRelease-109-deviation-994.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-109-deviation-995.md](../build/2026-12-28-build-DEPL-dShippedRelease-109-deviation-995.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-109-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-109-1-spec-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-109-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-109-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-109-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-109-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-109-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-109-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-109-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-109-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -37,21 +39,36 @@ holds and compares it with the pin.
 
 - **S1** — The read. `read_report_range(text)` in `tools/workflows/replay_scorer.py`, beside the `RANGE` it
   reads, takes the opening block, the lines after the first non-blank line and ahead of the first
-  `## Verdict:` line, and collects every `RANGE` token in it. One distinct pair is the range, none reads `none`, and two
-  distinct pairs read `ambiguous`. A line past the verdict heading cannot match. It rides
+  `## Verdict:` line, and collects every `RANGE` token in it. Pairs whose ends are cuts of one another are one range,
+  answered by its longest ends in lower case. No pair reads `none`, and pairs that disagree read `ambiguous`. The
+  read holds no repository, so it lengthens no end: a report that spells its range short is answered as short.
+  A line past the verdict heading cannot match. It rides
   DEPL-dShippedRelease-116's `--facts` door of `tools/workflows/review_replay.py` as the key `range`. Observed by AC1, AC2.
 - **S2** — The spellings. The read takes the token and never the label, so `**Reviewed range:**`,
-  `Range reviewed`, `Range:`, a `. **ROUND 1.**` tail, two dots and any 7-to-40-hex end all read alike.
-  Observed by AC1.
+  `Range reviewed`, `Range:`, a `. **ROUND 1.**` tail and two dots all read alike. An end is any 7-to-40-hex
+  run, and S4's prefix compare is what makes a short end and a whole one the same landing. Observed by AC1.
 - **S3** — The pin. `read_pin_range(sha, root)` in `tools/loop/deploy_items.py` spawns
   `python review_pin.py --landing <sha>`, resolved through
-  `resolve_kit_dir("workflows", "review_pin.py", here)`, and reads `base` from its JSON line, since
-  unit 14 S3 places the pin in that kit and a kit imports no sibling. Observed by AC3.
+  `resolve_kit_dir("workflows", "review_pin.py", here)`, and answers `base` and `base-source` from its JSON
+  line, since unit 14 S3 places the pin in that kit and a kit imports no sibling. `base-source` is `recorded`,
+  by the lander on this node, or `prior-derived`, from the graph. Two failures are kept apart:
+  - A refusal of the pin raises `RangeUnpinned` with the pin's own words, among them that no tip reads here
+    and that the landing's range writes no one run record.
+  - A pin that does not start, does not answer in time, exits otherwise or prints no such base raises
+    `ValueError`, `dead probe`, which the close and `dispose-landing` refuse, exit 2.
+
+  Observed by AC3, and each failure by `check_pin_door` in `tools/loop/deploy_fixture.py`.
 - **S4** — The compare. `test_report_names_landing(facts, sha, root)` is true when the stated base is a
   case-folded prefix of the pin's `base` and the stated head a prefix of `<sha>`, each at least 7 hex.
-  Observed by AC3.
+  Two nodes can pin one landing from two bases, so where the pin answers, the compare keeps unit 90 S2's answers:
+  - On the node whose lander recorded the tip, the tip derived from the graph passes too.
+  - A node that derives its tip raises `RangeUnpinned` for a report that starts past it, inside the landing,
+    since that start may be the recorded tip.
+
+  Observed by AC3, and the two nodes by `check_range_reads` in `tools/loop/deploy_fixture.py`.
 - **S5** — The term. `check_review_field` fails a stated range that differs, printing
-  `forged · landing`. Observed by AC3, AC4.
+  `forged · landing`, and answers a `RangeUnpinned` of S3 or S4 as `unpinned · <why>`. Either holds the close,
+  exit 3, and `dispose-landing` refuses on either, exit 2. Observed by AC3, AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -59,7 +76,7 @@ holds and compares it with the pin.
 - A `...HEAD` spelling and a report with no binding line: DEPL-dShippedRelease-112.
 - The fixture's planted reports: DEPL-dShippedRelease-111.
 - A normalised spelling pinned in the harness's prompt: §8 F1.
-- A refused pin: review ids 12 and 52, in the minors batch.
+- A refused pin past S3's `unpinned · <why>`, such as a class it names: review ids 12 and 52, in the minors batch.
 
 ### Edges
 
@@ -98,12 +115,12 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 | facts | `read_report_facts` answers; no workflows kit holds, printing `no workflows kit` | 116 |
 | `verdict` | the blob holds exactly one `## Verdict:` line, a member of the closed set | 84 |
 | `count` | the table rule, every row adjudicated, the shape line agrees, `<n>` equals the confirmed rows | 115, 118, 117, 116 |
-| `landing` | a `diff-review` binding, and the opening's range equals this landing's pin | 112, 109 |
+| `landing` | a `diff-review` binding, and the opening's range is this landing's by S4; a node that cannot tell prints `unpinned · <why>` in place of `forged · landing`, and a dead pin is refused, exit 2 | 112, 109 |
 
 ### Supersedes
 
 - Unit 90 §1's "a harness-written report need not hold the line": S1 reads the range whatever its label.
-- Unit 90 S2 whole, and §4's first two Evidence bullets, its Alternatives and §10's "no writer of the line stands under `tools/`".
+- Unit 90 S2's range and tip bullets, whose reads S1 and S3 move behind the harness kit's doors, while its answers on two nodes stand in S4 and S5; and §4's first two Evidence bullets, its Alternatives and §10's "no writer of the line stands under `tools/`".
 - Unit 90 AC1's "stamped with that landing's range", which reads "stating that landing's range".
 - Unit 90 §3's non-goal on the harness stands: nothing here changes it.
 - The term table of units 83, 84, 85 and 90: the table above.
@@ -121,6 +138,7 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 - `tools/workflows/review_replay.py`: the key on the door, and its arms
 - `tools/loop/deploy_items.py`: S3, S4, S5
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `help/deploy.md`, `tools/loop/README.md`, `tools/workflows/README.md`: the user docs of §5
 
 ### Alternatives rejected
 
@@ -131,18 +149,19 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 
 - security — the term reads the tip's blob and the landing's pin. A session able to land a new report stating this range passes, in the open on the default branch, as unit 90 §5 states.
 - perf / scale — one spawn per close and per disposal.
-- error / empty / loading states — S1 names `none` and `ambiguous`, and DEPL-dShippedRelease-110 and -112 state what each answers.
+- error / empty / loading states — S1 names `none` and `ambiguous`, and DEPL-dShippedRelease-110 and -112 state what each answers. S3 names a refused pin, `unpinned`, and a failed one, `dead probe`.
 - observability — each state prints the line §2 names, on green and red.
 - risks — provenance holding a second range reads `ambiguous` and refuses; the harness's opening holds one, and AC2 plants the refusal.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` states that the range stands below the report's first line, in words of the writer's choice, and what a dead pin prints. `tools/workflows/README.md` and `tools/loop/README.md` describe the key `range`, and the second names `read_pin_range`.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python tools/workflows/review_replay.py --facts <plant>` reads plants spelling one
   range as `**Reviewed range:** `<a>...<b>`. **ROUND 1.**`, `Range reviewed: <a>...<b>`, `Range: <a>..<b>`
-  and an 8-hex form, each prints the same `range` pair.
+  and an 8-hex form, each whole form prints the same `range` pair, and the 8-hex form prints its own ends,
+  which open that pair's.
   Red when: a spelling the harness's agent uses reads as a different range.
 - **AC2** — When `--facts` reads a plant whose body, past `## Verdict:`, quotes another range, it prints
   the opening's pair; on a plant whose opening holds two pairs it prints `ambiguous`.
@@ -157,7 +176,7 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `integrations release`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `integrations release` · `govkit selftest`
 
 New arm: tools/workflows/review_replay.py · covers AC1 AC2 · the spelling plants, their failing case the read run over the whole text · `ARMS_DECLARED` there rises by the arms added
 
@@ -179,6 +198,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC3 · `review-range-spellings`,
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §1, §2 S1, §3, §4, §7, §8 F1, §10 · re-grounded on HEAD `04fefcde5c`: the range grammar moved from `review_replay.py` to `replay_scorer.py`, so the read lands beside it and Files touched follows, the harness's opening gained a `**Caused-by:**` line, unit 90 is quoted as it now reads, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S1 to S5, §3, §4, §5, §6 AC1, §7 · the built unit's deviation records folded, each checked against the pass commits `4c8101d603` and `f2a63ef99d`: 2026-12-28-build-DEPL-dShippedRelease-109-deviation-992 (one range written in two lengths is one range, and a short one keeps its own ends), 2026-12-28-build-DEPL-dShippedRelease-109-deviation-993 (the compare keeps the two answers of two nodes, and `unpinned` where a node cannot tell), 2026-12-28-build-DEPL-dShippedRelease-109-deviation-994 (a pin that refuses is `unpinned`, which a landing that writes no one run record now is, and one that fails is a dead probe), 2026-12-28-build-DEPL-dShippedRelease-109-deviation-995 (`help/deploy.md` and the README of each of the two kits state the read, so the leg line gains `govkit selftest`, whose guard `tools/workflows/README.md` trips); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-109-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
