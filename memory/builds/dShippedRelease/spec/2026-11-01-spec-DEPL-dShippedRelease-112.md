@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-112 — a report with no binding line or a symbolic range end is refused as unreadable
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-112-1-acceptance-ledger.md](../build/2026-12-28-build-DEPL-dShippedRelease-112-1-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-DEPL-dShippedRelease-112-deviation-1001.md](../build/2026-12-28-build-DEPL-dShippedRelease-112-deviation-1001.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-112-deviation-1002.md](../build/2026-12-28-build-DEPL-dShippedRelease-112-deviation-1002.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-112-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-112-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-112-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-112-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-112-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-112-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-112-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-112-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -77,6 +79,9 @@ different, and a report with no binding line is bound to nothing.
 - `tools/workflows/review_replay.py`: S1's key on the door, and AC3's arm
 - `tools/loop/deploy_items.py`: S1, S2, S3
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `help/deploy.md`: the two refusal lines of S1 and S2, and S3's word at the close, each with its repair
+- `tools/loop/README.md`: the key `kind`, the word `symbolic`, and what the disposal and the close answer on each
+- `tools/workflows/README.md`: the key `kind` and the word `symbolic` on the `--facts` door
 
 ### Alternatives rejected
 
@@ -91,7 +96,9 @@ different, and a report with no binding line is bound to nothing.
 - risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` states both refusal lines of `dispose-landing`, the word `range unreadable` of the
+  close beside `unpinned`, and what a person does with each. The READMEs of the loop kit and the review harness
+  kit state the key `kind` and the word `symbolic`.
 
 ## 6. Acceptance criteria
 
@@ -108,7 +115,10 @@ different, and a report with no binding line is bound to nothing.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `integrations release`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `integrations release` · `deploy items` · `review-replay selftest` · `govkit selftest`
+
+The first arm below runs in the leg `deploy items`, and the second in the leg `review-replay selftest`. This unit
+adds no leg and changes none.
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · a report with no binding line, its failing case `symbolic` read as `none` · none
 
@@ -128,6 +138,7 @@ New arm: tools/workflows/review_replay.py · covers AC3 · a 6-hex plant, its fa
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §2 S1, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: `read_record_kind` and `extract_range` moved to `replay_scorer.py`, so Files touched follows, the harness now writes the shas its probe resolved and refs only where it did not answer, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §4 Files touched, §5 user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `c6a1b35b72`: 2026-12-28-build-DEPL-dShippedRelease-112-deviation-1001 (the help page and both kits' READMEs state the refusals, the close's word, the key `kind` and the word `symbolic`), 2026-12-28-build-DEPL-dShippedRelease-112-deviation-1002 (the arms run in the legs `deploy items` and `review-replay selftest`, which the leg line now names, and with them `govkit selftest`, whose guard the folded `tools/workflows/README.md` trips, as the spec-token checker named it); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-112-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
