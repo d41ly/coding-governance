@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-142 — `record-clean` compares the return's `key` with this landing, so a stale clean return is refused
 
-**Status:** INPROGRESS · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-142-deviation-1078.md](../build/2026-12-28-build-DEPL-dShippedRelease-142-deviation-1078.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-142-deviation-1079.md](../build/2026-12-28-build-DEPL-dShippedRelease-142-deviation-1079.md) | deviation | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-142-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-142-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-142-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-142-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
