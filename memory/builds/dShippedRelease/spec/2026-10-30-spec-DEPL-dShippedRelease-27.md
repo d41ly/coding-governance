@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** INPROGRESS · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
