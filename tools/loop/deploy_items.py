@@ -247,7 +247,7 @@ RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
 FINDING_TEXT, APPENDIX_HEADING = "landing-review %s %s", "## Appendix — every finding"
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
 #: one disposed, with its count and its report (DEPL-dShippedRelease-14).
-REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · \d+ finding\(s\) · (?P<report>\S.*)")
+REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<count>\d+) finding\(s\) · (?P<report>\S.*)")
 #: The line a review report states its verdict on.
 VERDICT_LINE = re.compile(r"^## Verdict:[ \t]*(\S.*?)[ \t]*$", re.M)
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
@@ -2311,12 +2311,18 @@ def write_review_patches(slug, sha, findings, root):
         write_patch_filing(slug, sha, FINDING_TEXT % (sha, finding), root)
 
 
+def derive_reviews_folder(slug, root):
+    """The one folder the review reports of the build `slug` sit in, from the root and ending on a slash."""
+    return "%s/builds/%s/reviews/" % (resolve_memory_root(root), slug)
+
+
 def test_report_path(report, slug, root):
-    """Whether `report` spells a path under the build folder of `slug`, from the root with `/` between its parts: none of them
-    empty, `.` or `..`, and no colon, backslash or control character in it. What stands at that path is the caller's to read."""
-    folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
-    return (report.startswith(folder) and report.isprintable() and not {":", "\\"} & set(report)
-            and not {"", ".", ".."} & set(report.split("/")))
+    """Whether `report` spells a path directly under `derive_reviews_folder`, from the root with `/` between its parts: none of
+    them empty, `.` or `..`, and no colon, backslash or control character in it. What stands at that path is the caller's to
+    read."""
+    folder = derive_reviews_folder(slug, root)
+    return (report.startswith(folder) and "/" not in report[len(folder):] and report.isprintable()
+            and not {":", "\\"} & set(report) and not {"", ".", ".."} & set(report.split("/")))
 
 
 def run_review_disposal(sha, report, root):
@@ -2324,8 +2330,8 @@ def run_review_disposal(sha, report, root):
     the build that landed `sha`, and only then the landing record's `review` set to `disposed`, its count and that path -> 0; 2
     where the field was not written. A second run files nothing and writes nothing. ValueError on a report that does not read
     or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing, or lies where its record lands from
-    (DEPL-dShippedRelease-83, DEPL-dShippedRelease-109)."""
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90), or is a `.md` file, the only one of
+    that folder `LANDING_RECORDS` lands."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2333,8 +2339,8 @@ def run_review_disposal(sha, report, root):
         return LANDING_EXITS[state]
     slug = got["builds"].split()[0]
     if not test_report_path(report, slug, root):
-        raise ValueError("the report %s disposes nothing: name a file under %s/builds/%s/ by its path from the root, with / between "
-                         "its parts" % (report, resolve_memory_root(root), slug))
+        raise ValueError("the report %s disposes nothing: name a file directly under %s by its path from the root, with / "
+                         "between its parts" % (report, derive_reviews_folder(slug, root)))
     try:
         findings = parse_confirmed_findings((root / report).read_bytes().decode("utf-8").replace("\r\n", "\n"))
     except (OSError, ValueError) as e:
@@ -2441,35 +2447,47 @@ def check_core_settled(slug, sha, root):
     return read_core_settlement(sha, root)
 
 
-def check_review_field(slug, sha, value, root, rev=None):
-    """'' where `value`, the `review` field of the landing of the full `sha` by `slug`, stands by what no writer of the field
-    controls, else `forged` (DEPL-dShippedRelease-73). `not-placed` stands where `read_review_cause` places no review of that
-    landing. `disposed` stands where its report, a `test_report_path`, is a file with a `VERDICT_LINE` in the commit `rev`,
-    which is the tip the remote advertises now where none is given. Any other value is forged. ValueError where the placement
-    or that tip does not read: no answer, so neither a pass nor a forgery.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing, what its verdict says, and its count
-    (DEPL-dShippedRelease-84, DEPL-dShippedRelease-85, DEPL-dShippedRelease-90)."""
+def read_landing_report(slug, value, root, rev=None):
+    """`(count, path, text)` of the report the `disposed` field `value` names: the count it states, the path, a `test_report_path`
+    of the build `slug`, and the file there in the commit `rev`, which is the tip the remote advertises now where none is given.
+    None where `value` does not parse, names any other path, or that commit holds no file at it (DEPL-dShippedRelease-83).
+    ValueError where the tip does not read: no answer, so not a forgery."""
     passed = REVIEW_PASSES.fullmatch(value)
-    if passed and passed["policy"]:
-        stands = read_review_cause(slug, sha, root) is None
-    elif passed and test_report_path(passed["report"], slug, root):
-        why = ""
-        if rev is None:
-            rev, why = read_advertised_tip(root)
+    if not (passed and passed["report"] and test_report_path(passed["report"], slug, root)):
+        return None
+    if rev is None:
+        rev, why = read_advertised_tip(root)
         if not rev:
             raise ValueError("the advertised tip is unread: %s" % why)
-        rc, text = read_git(root, "cat-file", "blob", "%s:%s" % (rev, passed["report"]))
-        stands = rc == 0 and bool(VERDICT_LINE.search(text))
-    else:
-        stands = False
-    return "" if stands else "forged"
+    rc, text = read_git(root, "cat-file", "blob", "%s:%s" % (rev, passed["report"]))
+    return (int(passed["count"]), passed["report"], text) if rc == 0 else None
+
+
+def check_review_field(slug, sha, value, root, rev=None):
+    """'' where `value`, the `review` field of the landing of the full `sha` by `slug`, stands by what no writer of the field
+    controls, else `forged`, and for a `disposed` one `forged · <term>`, the first term that fails (DEPL-dShippedRelease-73).
+    `not-placed` stands where `read_review_cause` places no review of that landing. `disposed` stands where each term does, in this
+    order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, that report has
+    a `VERDICT_LINE`. Any other value is forged. ValueError where the placement or the advertised tip does not read: no answer,
+    so neither a pass nor a forgery.
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing, what its verdict says, and its count
+    (DEPL-dShippedRelease-84, DEPL-dShippedRelease-85, DEPL-dShippedRelease-90)."""
+    if value.partition(" · ")[0] != "disposed":
+        passed = REVIEW_PASSES.fullmatch(value)
+        return "" if passed and read_review_cause(slug, sha, root) is None else "forged"
+    report = read_landing_report(slug, value, root, rev)
+    if report is None:
+        return "forged · path"
+    _count, _path, text = report
+    return "" if VERDICT_LINE.search(text) else "forged · verdict"
 
 
 def check_landing_review(slug, sha, root, rev=None):
     """`(held, why)`: whether the `review` field of the landing record lets the build close (DEPL-dShippedRelease-14 S2): a review
     disposed does, and so does one the policy placed nowhere, on a line that says nobody reviewed the landing, so that this
     pass never reads as a clean review. Each does only where `check_review_field` finds it stands, a report read in the commit
-    `rev`. `pending` holds, and `unfired`, each named, any other value as `forged`, and a record that does not read."""
+    `rev`. `pending` holds, and `unfired`, each named, any other value by that function's answer, and a record
+    that does not read."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         return False, render_landing_unread(state, got)

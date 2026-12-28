@@ -721,15 +721,26 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | `review` | the close |
 |---|---|
 | `not-placed · <value>`, and `read_review_cause` places no review of the landing | passes, printing `landing review — <sha8> · not placed · <value>` |
-| `disposed · <n> finding(s) · <report>`, the report a file of the build's folder holding a `## Verdict:` line | passes |
+| `disposed · <n> finding(s) · <report>`, and each term of the table below holds | passes |
 | `pending`, `unfired` | held, the word itself |
-| any other value, an empty or absent field, or either of the first two not borne out | held, `forged` |
+| `disposed` and any other text, where a term does not hold | held, `forged · <term>`, the first that fails |
+| any other value, an empty or absent field, or a `not-placed` not borne out | held, `forged` |
 | a record that does not read | held, its state |
 | a placement or a default branch that does not read | refused, exit 2 |
 
 `read_review_cause` reads the policy and the build's folder as the landed commit holds them, through `read_breakpoints` with that
 commit as its `at`, for the verb that writes `not-placed` and for the close alike, so nothing changed since turns an honest
-answer into a forged one. The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
+answer into a forged one.
+
+`read_landing_report(slug, value, root, rev)` (DEPL-dShippedRelease-83) is the one read of a `disposed` field: it answers the
+count, the path and the text of the report, or `None`. `check_review_field` tests these over it, in this order:
+
+| the term | it holds where |
+|---|---|
+| `path` | the value parses, its path sits directly under the build's `reviews` folder, by `test_report_path`, and a file is there in the commit read |
+| `verdict` | the report has a `## Verdict:` line |
+
+The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
 
 What this does not check: that the report reviewed this landing, what its verdict says or whether its count is right; and

@@ -13893,6 +13893,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_report",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_rounds_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -22776,6 +22781,11 @@
       "id": "derive_review_verdict",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "derive_reviews_folder",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_rm_failure",
@@ -38211,6 +38221,11 @@
       "id": "read_landing_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_landing_report",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_landing_rows",

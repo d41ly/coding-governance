@@ -12,7 +12,7 @@ units forward, which hands its lease to the next run, with a draw on a closed bu
 landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next run that holds it (DEPL-dShippedRelease-95), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
 run again after the disposal (DEPL-dShippedRelease-60), its field forged
-(DEPL-dShippedRelease-73) and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
+(DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80), each over a scratch world of its own.
 
     python deploy_fixture.py --all
@@ -738,12 +738,13 @@ def check_late_carried(w, report):
     early = w.run_verb(w.a, "close", name, sha)
     write_core_plant(w, sha, "GREEN")
     disposed = "disposed · 0 finding(s) · "
-    for ac, value in (("AC1", "not-placed · x"), ("AC1", FX_REVIEWED), ("AC2", disposed + report.replace("landing", "none")),
-                      ("AC2", disposed + "memory/builds/%s/README.md" % name)):
+    for ac, value, why in (("AC1", "not-placed · x", "forged"), ("AC1", FX_REVIEWED, "forged"),
+                           ("AC2", disposed + report.replace("landing", "none"), "forged · path"),
+                           ("AC2", disposed + "memory/builds/%s/README.md" % name, "forged · path")):
         write_landing_plant(w, sha, review=value, **FX_HANDED)
         rc, said = w.run_verb(w.a, "close", name, sha)
-        w.check("DEPL-dShippedRelease-73 %s: %s under owed holds the close as forged" % (ac, value), rc == 3 and
-                "close — %s · held · check_landing_review · forged\n" % name in said and "not placed" not in said, (rc, said))
+        w.check("DEPL-dShippedRelease-73 %s: %s under owed holds the close as %s" % (ac, value, why), rc == 3 and
+                "close — %s · held · check_landing_review · %s\n" % (name, why) in said and "not placed" not in said, (rc, said))
     write_landing_plant(w, sha, review=disposed + report, **FX_HANDED)
     tip, stood = w.read_ref(di.FX_MAIN), w.read_ref(lease)
     rc, said = run_deploy(w, w.a, "close", name, sha)
@@ -1147,8 +1148,8 @@ def check_review_owed(w, sha):
     w.check("DEPL-dShippedRelease-14 AC2: and it holds the close, named", rc == 3 and "close — %s · held · check_landing_review · pending\n" %
             di.FX_BUILD in said, (rc, said))
     fields = {key: "x" for key in di.LANDING_FIELDS}
-    for value, want in (("lgtm", "forged"), ("disposed", "forged"), ("disposed · x finding(s) · r.md", "forged"),
-                        ("disposed · 0 finding(s) · ", "forged"), ("not-placed", "forged"), ("", "forged"), (None, "forged"),
+    for value, want in (("lgtm", "forged"), ("disposed", "forged · path"), ("disposed · x finding(s) · r.md", "forged · path"),
+                        ("disposed · 0 finding(s) · ", "forged · path"), ("not-placed", "forged"), ("", "forged"), (None, "forged"),
                         ("pending", "pending"), ("unfired", "unfired")):
         kept = {k: v for k, v in fields.items() if k != "review"} if value is None else {**fields, "review": value}
         with mock.patch.object(di, "read_landing", lambda *_args, kept=kept: (di.RECORDED, kept)):
@@ -1160,7 +1161,7 @@ def check_review_owed(w, sha):
         w.check("DEPL-dShippedRelease-14 S2: so does a record that reads %s" % state, not got[0] and "the landing record is " + state in got[1], got)
     write_landing_plant(w, sha, core="green", review="lgtm")
     rc, said = run_reviewed_close(w, sha)
-    w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · forged" in said, (rc, said))
+    w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · forged\n" in said, (rc, said))
     write_landing_plant(w, sha, core="green", review="pending")
     report = write_review_report(w, "## Verdict: CLEAN")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
@@ -1169,7 +1170,7 @@ def check_review_owed(w, sha):
         0, "disposed · 0 finding(s) · " + report), (rc, held, said))
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-73 S2: a report no landing has brought to the default branch yet holds the close", rc == 3 and
-            "held · check_landing_review · forged" in said, (rc, said))
+            "held · check_landing_review · forged · path\n" in said, (rc, said))
     return report, fired
 
 
@@ -1229,12 +1230,14 @@ def check_review_values(w):
             (2, [call], ["pending"]) and head not in got[3], got)
     got = run_review("owed", "2", pin=(2, ["REFUSED, planted"]))
     w.check("DEPL-dShippedRelease-60 S1: a landing nobody can pin fires no review", got[:3] == (2, [], []) and "planted" in got[3], got)
-    folder, stood = "memory/builds/%s/" % di.FX_BUILD, read_git(w.a, "rev-parse", "HEAD")[1]
-    spelled = [name for name in ("reviews/r.md", "../%s/reviews/r.md" % di.FX_TWO, "reviews/./r.md", "reviews//r.md", "reviews/", "a:r.md",
-                                 "a\\r.md", "r.md\nx") if di.test_report_path(folder + name, di.FX_BUILD, w.a)]
-    spelled += [path for path in ("r.md", "./%sr.md" % folder, folder.replace("/%s/" % di.FX_BUILD, "/%s/r.md" % di.FX_TWO))
+    folder, stood = "memory/builds/%s/reviews/" % di.FX_BUILD, read_git(w.a, "rev-parse", "HEAD")[1]
+    spelled = [name for name in ("r.md", "../../%s/reviews/r.md" % di.FX_TWO, "../reviews/r.md", "../README.md", "deep/r.md", "./r.md",
+                                 "/r.md", "", "..", "a:r.md", "a\\r.md", "r.md\nx") if di.test_report_path(folder + name, di.FX_BUILD, w.a)]
+    spelled += [path for path in ("r.md", "./%sr.md" % folder, folder.replace("reviews/", "r.md"), folder.replace("reviews/", "reviews.md"),
+                                  folder.replace("/%s/" % di.FX_BUILD, "/%s/" % di.FX_TWO) + "r.md")
                 if di.test_report_path(path, di.FX_BUILD, w.a)]
-    w.check("DEPL-dShippedRelease-73 S2: a report is named by a plain path under its build's folder", spelled == ["reviews/r.md"], spelled)
+    w.check("DEPL-dShippedRelease-73 S2 and DEPL-dShippedRelease-83 S1: a report is named by a plain path directly under its build's "
+            "reviews folder", spelled == ["r.md"], spelled)
     run_fixture_git(w.a, "checkout", "-q", "--detach")
     specs = di.render_fixture_specs(di.FX_BUILD, ["CLOSED"])
     shas = [di.write_fixture_commit(w.a, files, "a landing") for files in (
@@ -1314,6 +1317,32 @@ def check_review_unfired(w, sha):
     rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
     w.check("DEPL-dShippedRelease-79 AC3: a landing nobody walked holds the close by that word, and never as forged", rc == 3 and
             "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
+
+
+def check_review_report(w, sha):
+    """DEPL-dShippedRelease-83 AC1 and AC2 over the green landing of `sha`, whose review is owed and whose leases are over: a real
+    report of another build on the default branch, named by its own path and by one that climbs to it out of this build's
+    reviews folder, each holds the close by the term `path`. That the same report passes where its folder is its build's own
+    keeps either from passing by a report nobody could read. Then the reads no path test decides, at that commit."""
+    folder, name = "memory/builds/%s/reviews/", "2026-01-01-review-%s.md"
+    other = folder % di.FX_TWO + name % "real"
+    whole, none = (FX_REPORT % (verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
+    own = folder % di.FX_BUILD
+    tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole})
+    value = "disposed · 0 finding(s) · "
+    for ac, path in (("AC1", other), ("AC2", own + "../../%s/reviews/%s" % (di.FX_TWO, name % "real"))):
+        write_landing_plant(w, sha, core="green", review=value + path)
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+        w.check("DEPL-dShippedRelease-83 %s: %s holds the close as no report of this build" % (ac, path), rc == 3 and
+                "close — %s · held · check_landing_review · forged · path\n" % di.FX_BUILD in said, (rc, said))
+    got = [di.check_review_field(slug, sha, value + path, w.a, tip) for slug, path in (
+        (di.FX_TWO, other), (di.FX_BUILD, other), (di.FX_BUILD, own + name % "real"), (di.FX_BUILD, own + name % "none"),
+        (di.FX_BUILD, own + "deep/r.md"), (di.FX_BUILD, own + "deep"), (di.FX_BUILD, own + name % "mute"))]
+    w.check("DEPL-dShippedRelease-83 S1: a report passes in its own build's reviews folder alone, and one that states no verdict is "
+            "forged by that term", got == ["", "forged · path", "", *["forged · path"] * 3, "forged · verdict"], got)
+    read = di.read_landing_report(di.FX_BUILD, "disposed · 2 finding(s) · " + own + name % "real", w.a, tip)
+    w.check("DEPL-dShippedRelease-83 S1: the read gives the count stated, the path and the file's text", read == (
+        2, own + name % "real", whole.strip()), read)
 
 
 def check_review_first_walk(w, sha):
@@ -1776,6 +1805,7 @@ def check_core_routes(w):
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
     check_review_unfired(w, green)
+    check_review_report(w, green)
 
 
 def check_core_ci(w):
@@ -2732,6 +2762,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-range": "engine-two-runs-queue", "review-range-second-node": "engine-two-runs-queue",
               "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
+              "review-forged-other-build": "core-routes", "review-forged-traversal": "core-routes",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
