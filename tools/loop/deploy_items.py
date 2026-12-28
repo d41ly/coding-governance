@@ -274,6 +274,15 @@ REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<coun
 VERDICT_LINE = re.compile(r"^## Verdict:(.*)$", re.M)
 REPORT_VERDICTS = ("CLEAN", "CLEAN WITH FIXES", "BLOCKED")
 HYGIENE_SCRIPT, GRADED_VERDICT = "check-memory-hygiene.sh", re.compile(r'\bv != "([^"]*)"')
+#: What the review harness writes in the verdict cell of a finding, and the ones of them that say somebody judged it
+#: (DEPL-dShippedRelease-118). Then the harness's script, and its two lists of those words: what it asks a skeptic to answer, and what
+#: it takes into its ledger, beside the word it writes there for a finding that has none of them.
+REPORT_ROW_VERDICTS = ("confirmed", "refuted", "uncertain", "unverified")
+ROW_JUDGED = REPORT_ROW_VERDICTS[:2]
+HARNESS_SCRIPT, HARNESS_WORD = "tier2-review.js", re.compile(r"'([^']*)'")
+HARNESS_ASKS = re.compile(r"^const VERDICT_SCHEMA = .*?^ +verdict: \{ type: 'string', enum: \[([^\]]*)\]", re.M | re.S)
+HARNESS_WRITES = re.compile(r"^const ledger = .*?^ +verdict: v && \[([^\]]*)\]\.indexOf\(v\.verdict\) !== -1 \? v\.verdict : ('[^']*')",
+                            re.M | re.S)
 #: What a return of the review harness says where its review found nothing and it wrote no report, each key `record-clean` reads
 #: in the order it reads them: the first three tell such a return from every other, and the rest are what its record is written
 #: from (DEPL-dShippedRelease-113).
@@ -376,6 +385,10 @@ class ShapeDiffers(ValueError):
 
 class AppendixMissing(ValueError):
     """A review report holds no table of findings, and its verdict or the review harness's own line says that there are some."""
+
+
+class RowsUnjudged(ValueError):
+    """The table of a review report holds a finding that nobody confirmed or refuted, so the review is not over."""
 
 
 def read_policy_value(key, root):
@@ -2344,20 +2357,30 @@ def test_verdict_borne_out(verdict, count):
     return verdict is not None and (verdict != "BLOCKED" or count > 0)
 
 
-def check_verdict_set(here=KIT):
-    """`(held, why)`: whether `REPORT_VERDICTS` is the set `HYGIENE_SCRIPT` grades a review record by, read as the literals of its
-    `GRADED_VERDICT` compares, the script being that of the install `here` is a kit of. A tree with no such kit is not graded, and
-    a script with no such compare holds another set.
-    WHAT IT DOES NOT CHECK: that the script finds and trims the line as `read_report_verdict` does."""
+def read_harness_verdicts(text):
+    """`(what it does, the words)` for each list of row verdicts in the review harness's script `text`: what its ledger writes, then what
+    it asks a skeptic for, each with the ledger's word for a finding that has no verdict. A list it does not hold has no words."""
+    writes, asks = HARNESS_WRITES.search(text), HARNESS_ASKS.search(text)
+    unjudged = HARNESS_WORD.findall(writes[2]) if writes else []
+    return [("writes", HARNESS_WORD.findall(writes[1]) + unjudged if writes else []),
+            ("asks for", HARNESS_WORD.findall(asks[1]) + unjudged if asks else [])]
+
+
+def check_verdict_set(case, here=KIT):
+    """`(held, why)`: whether the closed set of the row `case` of `VERDICT_SETS` is the one that the script of its other kit states,
+    each time it does, the kit being that of the install `here` is a kit of. A tree with no such kit is not graded, and a script that
+    does not state the set where it is looked for holds another one.
+    WHAT IT DOES NOT CHECK: that the hygiene script finds and trims the line as `read_report_verdict` does, and that whoever copies
+    the harness's table into a report copies its words."""
+    name, held, kit, script, read_stated = VERDICT_SETS[case]
     try:
-        text = (resolve_kit_dir("memory-tree", HYGIENE_SCRIPT, here) / HYGIENE_SCRIPT).read_text(encoding="utf-8")
+        text = (resolve_kit_dir(kit, script, here) / script).read_text(encoding="utf-8")
     except LookupError:
-        return True, "not graded · no memory-tree kit"
-    graded = GRADED_VERDICT.findall(text)
-    if sorted(graded) == sorted(REPORT_VERDICTS):
-        return True, "held"
-    return False, "MISSED · REPORT_VERDICTS holds %s and %s grades %s" % (
-        " / ".join(REPORT_VERDICTS), HYGIENE_SCRIPT, " / ".join(graded) or "none")
+        return True, "not graded · no %s kit" % kit
+    for does, stated in read_stated(text):
+        if sorted(stated) != sorted(held):
+            return False, "MISSED · %s holds %s and %s %s %s" % (name, " / ".join(held), script, does, " / ".join(stated) or "none")
+    return True, "held"
 
 
 def read_report_facts(text, root):
@@ -2404,21 +2427,29 @@ def check_report_table(facts, verdict):
         raise AppendixMissing("no appendix under %s" % verdict)
 
 
+def check_row_verdicts(rows):
+    """The rows of `rows`, those of a report's table, whose finding nobody confirmed or refuted: the verdict is `uncertain` or
+    `unverified`, or it is no member of `REPORT_ROW_VERDICTS` at all, an empty cell and another spelling of a member among them
+    (DEPL-dShippedRelease-118)."""
+    return [row for row in rows if row["verdict"] not in ROW_JUDGED]
+
+
 def derive_confirmed_rows(facts, verdict):
     """The rows of `facts`, `read_report_facts`' answer, whose verdict is `confirmed`, none for a report with no table: the ones
     `derive_report_count` counts and `dispose-landing` files. `verdict` is the report's own, and `check_report_table` is asked of
-    both ahead of any row, so nobody has a count of a report that lost its table. ValueError where that raises, and on a table
-    nobody can count by, with what is wrong with it: a verdict that says `confirmed` in any other spelling, and a confirmed finding
-    with no id of its own. ShapeDiffers, a ValueError too, where the harness's own line states another count than the table has such rows
+    both ahead of any row, so nobody has a count of a report that lost its table. ValueError where that raises, and on a confirmed
+    finding with no id of its own. RowsUnjudged, a ValueError too, with how many there are, where `check_row_verdicts` answers any row,
+    whatever the report's verdict: a review that is not over has no count (DEPL-dShippedRelease-118). ShapeDiffers, one more, where the
+    harness's own line states another count than the table has such rows
     (DEPL-dShippedRelease-117). The rows are the count, and that line only a guard on it: a report with no such line, or none with a
     count, takes its rows as they are.
-    WHAT IT DOES NOT CHECK: that a verdict which says anything else is `refuted` (DEPL-dShippedRelease-118), that the line
-    under the head is no finding (DEPL-dShippedRelease-143), and a harness's line that was changed with the table, or that lost its
-    own spelling."""
+    WHAT IT DOES NOT CHECK: that the line under the head is no finding (DEPL-dShippedRelease-143), a harness's line that was changed
+    with the table, or that lost its own spelling, and a row nobody judged that was lost on the way: that line counts those too, and
+    nothing reads it for them."""
     check_report_table(facts, verdict)
-    for word in (row["verdict"] or "" for row in facts["rows"]):
-        if word != "confirmed" and "confirmed" in word.casefold():
-            raise ValueError(TABLE_UNREAD + "a verdict reads %r, and only confirmed is counted" % word)
+    unjudged = check_row_verdicts(facts["rows"])
+    if unjudged:
+        raise RowsUnjudged("%d finding(s) not adjudicated" % len(unjudged))
     found = [row for row in facts["rows"] if row["verdict"] == "confirmed"]
     if not all(row["id"] for row in found) or len({row["id"] for row in found}) != len(found):
         raise ValueError(TABLE_UNREAD + "a confirmed finding has no id of its own")
@@ -2538,8 +2569,8 @@ def run_review_disposal(sha, report, root):
     `test_report_names_landing`, files nothing either: what it states is printed, exit 2, the field as it was
     (DEPL-dShippedRelease-110). So does one that is no `test_report_bound` one, asked before its verdict and its table are read, and
     one whose range has an end that is a name, each on a line of its own (DEPL-dShippedRelease-112), one whose table is
-    `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117), and one that is `AppendixMissing`, its verdict on that line
-    (DEPL-dShippedRelease-115). No byte is written into the
+    `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117), one that is `AppendixMissing`, its verdict on that line
+    (DEPL-dShippedRelease-115), and one with `RowsUnjudged`, how many on that line (DEPL-dShippedRelease-118). No byte is written into the
     report, so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
     The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
     full = resolve_full_sha(sha, root)
@@ -2566,7 +2597,7 @@ def run_review_disposal(sha, report, root):
     except RangeUnreadable as e:
         print("dispose — %s · %s · symbolic end" % (full[:8], e))
         return EXIT_REFUSED
-    except (ShapeDiffers, AppendixMissing) as e:
+    except (ShapeDiffers, AppendixMissing, RowsUnjudged) as e:
         print("dispose — %s · %s" % (full[:8], e))
         return EXIT_REFUSED
     except (OSError, ValueError) as e:
@@ -2789,7 +2820,7 @@ def check_review_field(slug, sha, value, root, rev=None):
     `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
     is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85), nor one that the
     harness's own line counts otherwise (DEPL-dShippedRelease-117), nor a report whose verdict or whose line says that it lost its
-    table (DEPL-dShippedRelease-115); `landing`, it is
+    table (DEPL-dShippedRelease-115), nor one with a finding nobody judged (DEPL-dShippedRelease-118); `landing`, it is
     a diff's review and its opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where
     this node cannot tell that range the answer is `unpinned` and why, and `range unreadable` where the report's own has an end that is
     a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. It is `NO_REVIEW_KIT` where this install has no
@@ -3045,7 +3076,8 @@ PLANTS = {
     "decides-remote-kept": "decides-carries, the kept branch on the remote alone, unfetched here",
     "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values",
     "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each",
-    "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by"}
+    "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by",
+    "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
 RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
@@ -3065,8 +3097,12 @@ ONE_RULE = "parents-one-rule"
 RULE_ROWS = (("parent-landed", None, 0), ("parent-superseded", None, 0), ("parent-held", None, 3),
              ("parent-withdrawn", None, 4), ("spec-run-landing", None, 0), ("spec-run-one-closed", None, 3),
              ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2))
-#: The case that runs `check_verdict_set` over this tree and builds no repository.
-ONE_SET = "verdicts-one-set"
+#: The cases that run `check_verdict_set` over this tree and build no repository. Each: the constant and its members, the kit and the
+#: script that state the same set, and how to read that script for `(what it does, the members)`.
+VERDICT_SETS = {
+    "verdicts-one-set": ("REPORT_VERDICTS", REPORT_VERDICTS, "memory-tree", HYGIENE_SCRIPT,
+                         lambda text: [("grades", GRADED_VERDICT.findall(text))]),
+    "row-verdicts-one-set": ("REPORT_ROW_VERDICTS", REPORT_ROW_VERDICTS, "workflows", HARNESS_SCRIPT, read_harness_verdicts)}
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -4161,8 +4197,8 @@ def run_landing_fixture(case):
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
-    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, and `ONE_SET` runs
-    `check_verdict_set`."""
+    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, and a row of
+    `VERDICT_SETS` `check_verdict_set`."""
     from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
@@ -4170,8 +4206,8 @@ def run_fixture(case, value):
         missed = [row[0] for row in RULE_ROWS if not check_parents_rule(*row)]
         print("deploy: fixture · %s · %s" % (case, "MISSED · " + " ".join(missed) if missed else "held"))
         return 1 if missed else 0
-    if case == ONE_SET:
-        held, why = check_verdict_set()
+    if case in VERDICT_SETS:
+        held, why = check_verdict_set(case)
         print("deploy: fixture · %s · %s" % (case, why))
         return 0 if held else 1
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
@@ -4242,7 +4278,7 @@ def run_selftest():
               rc, opening, needle) for plant, value, rc, opening, needle in owed]
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "")
               for plant in (ONE_RULE, *LANDING_PLANTS)]
-    cases.append((ONE_SET, ["--fixture", "--plant", ONE_SET], 0, "deploy: fixture · %s · " % ONE_SET, ""))
+    cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · " % plant, "") for plant in VERDICT_SETS]
     return run_selftest_cases(main, cases, "deploy: selftest")
 
 
