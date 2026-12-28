@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** CLOSED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -34,6 +34,8 @@
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-27-3-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-3-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-27-4-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-4-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief-2.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief-2.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md) | research | — |
@@ -90,11 +92,13 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   record per (SHA, artifact environment), the environment spelled `artifact:<url>`, by
   `python release.py record <sha> artifact:<url> --outcome verified`, `write_release`'s verb
   (DEPL-dShippedRelease-15 S11), the integrations kit found through `resolve_kit_dir`, an absent kit exiting
-  2 naming it. A second publish of one pair prints `publish — already recorded` and writes nothing. It
-  refuses a URL that is not `https` or that carries a userinfo part, and a `<sha>` the default branch does
-  not contain. An `artifact:` environment is never a member of `release.environments`, so no `release.*`
-  pass picks it. The atlas is the first subject: the page `help/deploy.md` names the verb and the publisher
-  runs it, and no instrument changes. Observed by AC4.
+  2 naming it. A second publish of one pair prints `publish — already recorded` and writes nothing.
+  `check_publication(url)` judges the address first. It refuses a URL that is not `https`, that carries a
+  userinfo part, or that has a query or fragment parameter named as a credential is, such as `token` or `sig`,
+  and never repeats a refused address, one that does not parse included. It does not read the path, so a secret
+  there passes. A `<sha>` the default branch does not contain is refused too. An `artifact:` environment is
+  never a member of `release.environments`, so no `release.*` pass picks it. The atlas is the first subject: the page `help/deploy.md` names the verb and says that the
+  whole address is published, the publisher runs it, and no instrument changes. Observed by AC4.
 - **S4** — The squash, read at the landing. `derive_squash_commits(rng)` finds each commit of the
   `--no-merges` range whose message holds git's `Squashed commit of the following:` line, and
   `check_squash_landing(prior, sha)` acts by `commits.squash`, per the table in §4. The lander
@@ -132,10 +136,15 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   `settings = ".codex/hooks.json"` and a fourth kind, `config = ".codex/config.toml"`, because a kind names
   one path and Codex has two; `resolve_install_target` stays as it is.
   `tools/govkit/govkit.py#run_fragment_merges` and its rollback half, `#remove_wired_fragments` there, each
-  resolve the settings path per harness of `runtime.harnesses`, calling
-  `resolve_install_target("settings", [harness])` once for each, in place of the literal `.claude/settings.json`
-  both spell, so a Codex-only install writes no `.claude/settings.json`; `GOV_SETTINGS_JSON` keeps its meaning for
-  `claude-code`. The merge itself is unchanged: `tools/settings-merge.py#run` takes the path as an argument and
+  ask `#derive_settings_targets` there for the settings path of each harness of `runtime.harnesses`, in place of
+  the literal `.claude/settings.json`, so a Codex-only install writes no `.claude/settings.json`. It calls the
+  runtime kit's `harness.py install-target` verb as a process, once for each harness, through
+  `tools/govkit/upgrade_steps.py#resolve_harness_target`, split out of `#resolve_skill_home` there.
+  `GOV_SETTINGS_JSON` keeps its meaning for `claude-code`. An unread `runtime.harnesses`
+  wires no hook and says why; with no policy or runtime kit beside the deployer, and no other harness named,
+  the answer is `claude-code`'s file. Taking an entry out renders only the settings files that stand and makes
+  none: where none stands, only the pack table changes, by a merge handed a settings file outside the target.
+  The merge itself is unchanged: `tools/settings-merge.py#run` takes the path as an argument and
   creates an absent file, and it writes the pack table, the one list of hooks its dispatcher runs, at
   `.claude/hook-packs.json` whatever that path is, so that file stands under a Codex-only install too (§8 F8), and
   the fragments a run added are the first harness's answer, the table being one. No kit row lands a `config` target today, so that
@@ -198,7 +207,7 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   different question from the range, which is why TOOL-dWellOiledMachine-39 §8 F3's reading is not followed.
 - The research measured git's default squash message as 0 parsed trailers and two indented raw lines
   (research-git-pockets:50), which is the input S5 reads.
-- `run_fragment_merges` and `remove_wired_fragments` write `.claude/settings.json` by literal, and
+- `run_fragment_merges` and `remove_wired_fragments` wrote `.claude/settings.json` by literal, and
   `settings-merge.py` takes the settings path as its first argument, so S8 changes the argument and not the
   merge. Every hook runs behind one dispatcher since TOOL-dWellOiledMachine-10, and
   `tools/settings-merge.py#resolve_pack_table` fixes the pack table at the target root's `.claude/` by
@@ -292,8 +301,9 @@ where `runtime.harnesses` names `codex`.
 
 ## 5. Production-readiness checklist
 
-- security: `publish` refuses a non-`https` URL and any userinfo part, so no credential reaches a record. S9
-  reads bytes and runs no target code.
+- security: `publish` refuses a non-`https` URL, any userinfo part and any query or fragment parameter named as
+  a credential is, and repeats no refused address. A secret in the path is not seen. S9 reads bytes and runs
+  no target code.
 - perf / scale: one `rev-list` and one trailer read at a landing; S6 is bounded at 200 commits.
 - error / empty / loading states: a landing with an empty range writes `0 commit(s)`; `prior-derived` says
   the range was derived and not recorded.
@@ -437,13 +447,16 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
 - rev-6 · 2026-12-26 · §2 S1, S2, S4 to S10, §3, §4, §5, §6 AC3, AC5, AC10 and AC13, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the external parents read as landed, the `[[trailer]]` table is in `edges.toml`, the native-class readers load from the memory-tree kit alone, so S2's class moves there (F7), every hook runs behind one dispatcher whose pack table stays under `.claude/`, so AC10 names the settings file (F8) and the rollback half joins S8, the absent Codex file is already created by the merge, the squash arm sits at the landed hook's opening exit and leaves the filler's four keys out of the union, `commits.squash` drains its docs row, the leg line gains `record door fixtures` and `recall floor`, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-7 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-28 · §2 S1, S4, S5, S6 and S9, §4, §5, §6 AC6, AC7 and AC8, §7 · the built unit's deviation records folded, each checked against the pass commits `ea98a910fc` and `bb83ee891c`: 2026-10-30-build-DEPL-dShippedRelease-27-deviation-271 and 2026-10-30-build-DEPL-dShippedRelease-27-deviation-272 (stated here already), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1028 (the prior tip), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1029 (the union), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1030 (no landing record), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1031 (an unanswered check), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1033 (the trust step), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1035 (the files) and 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1036 (the cases). The leg line gains the legs `tools/runtime/harness.py` trips.
+- rev-9 · 2026-12-28 · §2 S3 and S8, §4, §5, §10 · the two deviation records that rev-8 held are folded, each checked against the fix pass `09b8b4876d`, which made the code do what they say: 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1032 (the refused address) and 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1034 (the harness reads and the rollback). No criterion moved.
 
 ## 10. Reuse audit
 
 The seams extended, each landed but `landing_prior_tip` (unit 12) and `record-kind.release` (unit 15): `read_commits` (TOOL-dDeclaredLoop-23 S3) with `landing_prior_tip`;
 the `[[native]]` table, `intake-key` (TOOL-dWellOiledMachine-27 S5) the precedent, and `tools/memory-tree/record_causes.py`
 where its class lives; `record-kind.release`; `tools/govkit/govkit.py#run_fragment_merges` and
-`resolve_install_target`. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, names each, and
+`resolve_install_target`, reached by its verb `install-target`. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, names each. The build found one more,
+`tools/govkit/upgrade_steps.py#resolve_skill_home`, whose read of that verb is split out as `resolve_harness_target`, and
 no existing seam handles a squash in the lander. Its row was verified at source, at `cmd_land`,
 `check_carry_set`, `derive_carry_set`, `run_fragment_merges`, `cmd_apply` and `cmd_update`. Two recall hits
 disagree with source: research-git-pockets:153 says the lander re-emits
