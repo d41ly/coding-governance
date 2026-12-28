@@ -3457,7 +3457,8 @@ run_squash_check() { # the kits that resolve · commits.squash's answer · the l
 sq_ref="push-main: REFUSING — commits.squash is refuse, and"
 while IFS='|' read -r sq_kits sq_val sq_rc sq_line sq_want; do
   sq_got=$(run_squash_check "$sq_kits" "$sq_val" "$sq_rc" "$sq_line")
-  [ "$sq_got" = "$(printf '%b' "$sq_want")" ] && ok "59 commits.squash '$sq_val', kits '$sq_kits', check-squash exit $sq_rc: ${sq_got##*$'\n'}" \
+  printf -v sq_text '%b' "$sq_want"
+  [ "$sq_got" = "$sq_text" ] && ok "59 commits.squash '$sq_val', kits '$sq_kits', check-squash exit $sq_rc: ${sq_got##*$'\n'}" \
     || bad "59 commits.squash '$sq_val', kits '$sq_kits', check-squash exit $sq_rc: expected '$sq_want', got '$sq_got'"
 done <<SQ
 policy loop|re-emit-union|0|a note\nsquash — bbb · lossy · 1 commit(s) · ccc|push-main: squash — bbb · lossy · 1 commit(s) · ccc\nexit 0

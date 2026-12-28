@@ -3028,6 +3028,7 @@ cmd_land() {
       exit 1
     fi
     check_carry_set "$R" || exit 1
+    # arm-signature: this landing holds a squash (named above). Land its commits as they were made
     check_squash_landing "$R" "$(git rev-parse --verify HEAD)" || exit 1
     # arm-signature: not-local · 1 red
     check_carry_bindings "$R" || exit 1
@@ -3310,6 +3311,7 @@ while [ "$attempt" -le "$max" ]; do
     exit 0
   fi
   # As in cmd_land. A remote with no such branch yet has no tip to read a range from (DEPL-dShippedRelease-27 S4).
+  # arm-signature: this landing holds a squash (named above). Land its commits as they were made
   [ -z "$was" ] || check_squash_landing "$was" "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   check_landing_verdict "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   # THE FENCE READ under `--slug`, once per attempt and before the clear (TOOL-dPlacedRequest-15 S3,

@@ -35,12 +35,12 @@ msg=$1
 [ -f "$msg" ] || exit 0
 print_union_skip() { echo "prepare-commit-msg: $1, so the trailers of the squashed commits were not written again." >&2; exit 0; }
 write_squash_union() { # -> exit 0 always; the union appended to the message, its mark last, or one line why not
-  local top base program="" resolver="" py lines line size=0 tool_root=tools kit_name=loop
+  local top base program="" resolver="" py lines line size=0 tool_root=tools kit_name=loop lib_kit=lib
   local -a owed=()
   top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
   for base in "$top/$tool_root" "$top"; do
     [ -n "$program" ] || [ ! -f "$base/$kit_name/deploy_items.py" ] || program="$base/$kit_name/deploy_items.py"
-    [ -n "$resolver" ] || [ ! -f "$base/lib/resolve-python.sh" ] || resolver="$base/lib/resolve-python.sh"
+    [ -n "$resolver" ] || [ ! -f "$base/$lib_kit/resolve-python.sh" ] || resolver="$base/$lib_kit/resolve-python.sh"
   done
   [ -n "$program" ] || print_union_skip "the loop kit is not installed under '$top'"
   [ -n "$resolver" ] || print_union_skip "the python-launcher resolver is not beside this tree"
