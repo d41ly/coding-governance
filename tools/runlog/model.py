@@ -644,6 +644,45 @@ def read_git_range(root, revs, paths=()) -> list:
 # The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
 # named on its marker line and gated by the resolve-python self-test.
 # >>> remote_ladder_py -- canonical copy: resolve_remote.py in the gov lib dir (byte-identical; gated)
+def read_landing(root, rev):
+    """-> (branch, refusal): the branch .governance/landing-branch names at <rev>, a commit or a ref. Both
+    are empty where <rev> holds no file. A failed read is a refusal, never "no file", and no refusal prints
+    the content. Bytes are read: text mode would accept a leading space or a lone CR.
+    """
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        except OSError:
+            return None
+        return p.stdout if p.returncode == 0 else None
+
+    at = ".governance/landing-branch at " + rev
+    unread = at + " cannot be read in this clone. Fetch that commit first."
+    # --full-tree: without it the path is taken from <root>, and a subdirectory reads "no file".
+    row = read("ls-tree", "--full-tree", rev, "--", ".governance/landing-branch")
+    if row is None:
+        return "", unread
+    if not row:
+        return "", ""
+    data = b""
+    if row.startswith(b"100"):
+        data = read("cat-file", "blob", row.split()[2].decode("ascii"))
+        if data is None:
+            return "", unread
+    try:
+        name = data.rstrip(b"\r\n").decode("utf-8")
+        # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+        said = read("check-ref-format", "--branch", name) if name else None
+    except ValueError:  # no UTF-8, or a NUL no argument can carry
+        said = None
+    if said is None or said.rstrip(b"\r\n") != name.encode("utf-8"):
+        return "", (at + " does not hold one line naming one branch. A person corrects it on the remote, "
+                    "then this clone fetches.")
+    return name, ""
+
+
 def resolve_remote(root):
     """-> (remote, branch, observed, refusal) for the repository at <root>. Fetches nothing.
 
@@ -651,8 +690,9 @@ def resolve_remote(root):
               Several remotes and none chosen, or a chosen name that is not a remote here, is a
               REFUSAL naming GOV_REMOTE. No remote at all is remote "" and NO refusal: the caller
               keeps its own no-remote fallback.
-    observed  the branch refs/remotes/<remote>/HEAD names, or "". A caller whose GOV_DEFAULT_BRANCH
-              only CROSS-CHECKS the observation reads this one.
+    observed  the branch refs/remotes/<remote>/HEAD names, or "", then the branch .governance/landing-branch
+              names there: one hop, read at the tracking ref. A caller whose GOV_DEFAULT_BRANCH only
+              CROSS-CHECKS the observation reads this one.
     branch    GOV_DEFAULT_BRANCH, else observed, else "".
     A refusal empties the other three, so no caller can pick a remote the ladder refused.
     """
@@ -694,46 +734,56 @@ def resolve_remote(root):
         head = read("symbolic-ref", "--quiet", pre + "HEAD")
         if head.startswith(pre) and len(head) > len(pre):
             observed = head[len(pre):]
+            landing, why = read_landing(root, head)
+            # A default branch this clone never fetched declares nothing here, and its readers say the ref is missing.
+            if why and read("rev-parse", "--verify", "--quiet", head + "^{commit}"):
+                return "", "", "", why
+            if landing and not read("rev-parse", "--verify", "--quiet", pre + landing + "^{commit}"):
+                return "", "", "", (".governance/landing-branch at %s names %s, and this clone holds no %s. Fetch it: "
+                                    "git fetch %s +refs/heads/%s:%s."
+                                    % (head, landing, pre + landing, remote, landing, pre + landing))
+            observed = landing or observed
     return remote, os.environ.get("GOV_DEFAULT_BRANCH") or observed, observed, ""
 # <<< remote_ladder_py
 
 
 def read_refs(root) -> dict:
-    """Every branch and remote-tracking ref with its sha, the checked-out branch, and the target of
-    the remote's HEAD, the remote being the ladder's. ONE ref listing through `run_git`; a detached
-    HEAD costs one more. The inlined ladder spawns up to four git processes of its own, which
+    """Every branch and remote-tracking ref with its sha, the checked-out branch, and the tracking ref of
+    the branch the ladder observes on its remote. ONE ref listing through `run_git`; a detached
+    HEAD costs one more. The inlined ladder spawns up to eight git processes of its own, which
     `GIT_CALLS` does NOT count, so the model's git-call figure understates this read by that many
     (TOOL-dLadderedRemote-5). The key keeps its name `origin_head`, which `resolve_default_ref` and the model's readers
     spell, though it now names whichever remote the ladder resolved (TOOL-dLadderedRemote-2). A
     ladder refusal or no remote leaves it None, so the reader falls back to a local main or master
-    exactly as a clone without that symref always did."""
+    exactly as a clone without that symref always did; but a landing declaration the ladder refuses
+    raises ValueError, since that fallback would name the branch builds do not land on
+    (TOOL-aNamedLanding-1)."""
     # `for-each-ref` spells a hex byte `%1f`, not `log`'s `%x1f`; the log spelling passes through as
     # text and every line then fails to split, which reads as a clone with no refs at all.
-    raw = run_git(root, ["for-each-ref", "--format=%(HEAD)%1f%(refname)%1f%(objectname)%1f%(symref)",
+    raw = run_git(root, ["for-each-ref", "--format=%(HEAD)%1f%(refname)%1f%(objectname)",
                          "refs/heads", "refs/remotes"]).decode("utf-8", "replace")
-    remote, _branch, _observed, refusal = resolve_remote(root)
-    remote_head = f"refs/remotes/{remote}/HEAD" if remote and not refusal else None
-    refs, head, origin_head = {}, None, None
+    remote, _branch, observed, refusal = resolve_remote(root)
+    if refusal.startswith(".governance/landing-branch at "):
+        raise ValueError(f"runlog: {refusal}")
+    refs, head = {}, None
     for line in raw.split("\n"):
         bits = line.split("\x1f")
-        if len(bits) != 4:
+        if len(bits) != 3:
             continue
-        mark, name, sha, symref = bits
+        mark, name, sha = bits
         refs[name] = sha
         if mark.strip() == "*":
             head = sha
-        if remote_head and name == remote_head and symref:
-            origin_head = symref
     if raw.strip() and not refs:
         raise ValueError("runlog: for-each-ref printed lines this reader could not split, so every ref "
                          "would read as absent")
     if head is None:
         head = run_git(root, ["rev-parse", "--verify", "-q", "HEAD"]).decode().strip() or None
-    return {"refs": refs, "head": head, "origin_head": origin_head}
+    return {"refs": refs, "head": head, "origin_head": f"refs/remotes/{remote}/{observed}" if observed else None}
 
 
 def resolve_default_ref(refs, default_ref=None) -> tuple:
-    """`(refname, branch name)` of the default branch: a given ref, else the remote HEAD's target that
+    """`(refname, branch name)` of the default branch: a given ref, else the remote's branch that
     `read_refs` resolved, else a local main, else a local master. `(None, None)` when none resolves."""
     table = refs["refs"]
     for cand in (default_ref, refs.get("origin_head"), "refs/heads/main", "refs/heads/master"):

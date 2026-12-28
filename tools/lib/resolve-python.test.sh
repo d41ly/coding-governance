@@ -1172,6 +1172,34 @@ build_rr_fixture "$RR/detached" && add_rr_remote "$RR/detached" incms && add_rr_
 build_rr_fixture "$RR/badcfg" && add_rr_remote "$RR/badcfg" incms && git -C "$RR/badcfg" config branch.feature.remote zz
 build_rr_fixture "$RR/tag" && add_rr_remote "$RR/tag" incms && add_rr_remote "$RR/tag" origin trunk && git -C "$RR/tag" config branch.feature.remote origin && git -C "$RR/tag" tag feature
 build_rr_fixture "$RR/ambig" && add_rr_remote "$RR/ambig" incms && git -C "$RR/ambig" branch incms/main
+# TOOL-aNamedLanding-1: the declared landing branch. Each fixture's remote points at `main`, whose tracking ref
+# holds the file, unless its row is about the pointer; `land` is fetched unless its row is about that. The
+# checkout holds no such file, so a reader of the work tree answers `main` on every row that says `land`.
+add_rr_declaration() { # dir · branch · printf format of the content · [dir] -> the remote's tracking ref of that branch holding the file, or a directory of that name
+  local t; t=$(printf "$3" | git -C "$1" hash-object -w --stdin) || return 1
+  t=$(printf '100644 blob %s\tlanding-branch\n' "$t" | git -C "$1" mktree) || return 1
+  [ -z "${4:-}" ] || t=$(printf '040000 tree %s\tlanding-branch\n' "$t" | git -C "$1" mktree) || return 1
+  t=$(printf '040000 tree %s\t.governance\n' "$t" | git -C "$1" mktree) || return 1
+  t=$(git -C "$1" -c user.email=t@e -c user.name=t commit-tree -m d -p HEAD "$t") && git -C "$1" update-ref "refs/remotes/incms/$2" "$t"
+}
+while IFS='|' read -r fx text kind; do
+  build_rr_fixture "$RR/$fx" && add_rr_remote "$RR/$fx" incms && git -C "$RR/$fx" update-ref refs/remotes/incms/land HEAD \
+    && add_rr_declaration "$RR/$fx" main "$text" "$kind" || bad "the declaration fixture $fx was not built"
+done <<<'decl|land\r\n|
+nonl|land|
+onland|land\n|
+third|land\n|
+two-lines|land\nmain\n|
+empty||
+badname|a..b\n|
+previous|@{-1}\n|
+dirpath|land\n|dir
+untracked|land\n|'
+mkdir -p "$RR/decl/sub"
+add_rr_declaration "$RR/onland" land 'land\n' && git -C "$RR/onland" symbolic-ref refs/remotes/incms/HEAD refs/remotes/incms/land
+add_rr_declaration "$RR/third" land 'third\n' && git -C "$RR/third" update-ref refs/remotes/incms/third HEAD
+git -C "$RR/untracked" update-ref -d refs/remotes/incms/land
+build_rr_fixture "$RR/unfetched" && git -C "$RR/unfetched" remote add incms ../incms.git && git -C "$RR/unfetched" symbolic-ref refs/remotes/incms/HEAD refs/remotes/incms/main
 RR_ROWS="one||incms|main|main|
 two|||||cannot choose a remote: GOV_REMOTE is unset, branch feature has no configured remote, and this repository has 2 remotes (incms origin). Name it: export GOV_REMOTE=<remote>.
 two|GOV_REMOTE=incms|incms|main|main|
@@ -1183,7 +1211,20 @@ dot||incms|main|main|
 detached|||||cannot choose a remote: GOV_REMOTE is unset, a detached HEAD has no configured remote, and this repository has 2 remotes (incms origin). Name it: export GOV_REMOTE=<remote>.
 badcfg|||||branch.feature.remote names zz, which is no remote of this repository (incms). Name one that is: export GOV_REMOTE=<remote>.
 tag||origin|trunk|trunk|
-ambig||incms|main|main|"
+ambig||incms|main|main|
+decl||incms|land|land|
+nonl||incms|land|land|
+onland||incms|land|land|
+third||incms|land|land|
+decl|GOV_DEFAULT_BRANCH=dev|incms|dev|land|
+decl/sub||incms|land|land|
+two-lines|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+empty|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+badname|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+previous|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+dirpath|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+untracked|||||.governance/landing-branch at refs/remotes/incms/main names land, and this clone holds no refs/remotes/incms/land. Fetch it: git fetch incms +refs/heads/land:refs/remotes/incms/land.
+unfetched||incms|main|main|"
 rr_k=0
 while IFS='|' read -r fx envset want; do
   [ -n "$fx" ] || continue
@@ -1195,7 +1236,24 @@ while IFS='|' read -r fx envset want; do
   [ "$rr_py" = "$want" ] || bad "remote ladder row $rr_k ($fx ${envset:-no env}): Python printed '$rr_py', the table says '$want'"; ok
   [ "$rr_sh" = "$want" ] || bad "remote ladder row $rr_k ($fx ${envset:-no env}): shell printed '$rr_sh', the table says '$want'"; ok
 done <<<"$RR_ROWS"
-[ "$rr_k" = 12 ] || bad "the remote ladder table read as $rr_k rows, not 12"; ok
+[ "$rr_k" = 25 ] || bad "the remote ladder table read as $rr_k rows, not 25"; ok
+# The parse alone, given a commit's sha from a subdirectory: a commit that holds the file, one that holds none,
+# and one this clone lacks, which is never "no file" (TOOL-aNamedLanding-1).
+rl_none=$(git -C "$RR/decl" rev-parse HEAD); rl_held=$(git -C "$RR/decl" rev-parse refs/remotes/incms/main)
+printf -v rl_gone '%040d' 7; rl_k=0
+while read -r rev want; do
+  rl_k=$((rl_k+1))
+  case $rev in held) rev=$rl_held ;; none) rev=$rl_none ;; *) rev=$rl_gone ;; esac
+  want=${want/<rev>/$rev}
+  rl_py=$("$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from resolve_remote import read_landing; print("|".join(read_landing(sys.argv[2], sys.argv[3])))' "$HERE" "$RR/decl/sub" "$rev" | tr -d '\r')
+  rl_sh=$(cd "$RR/decl/sub" && bash -c '. "$1"; read_landing_sh "$2"; printf "%s|%s %s\n" "$RR_LANDING" "$RR_WHY" "$?"' _ "$HERE/resolve-remote.sh" "$rev")
+  [ "$rl_py" = "$want" ] || bad "read_landing at $rev printed '$rl_py', not '$want'"; ok
+  case $want in "|"?*) want="$want 1" ;; *) want="$want 0" ;; esac
+  [ "$rl_sh" = "$want" ] || bad "read_landing_sh at $rev printed '$rl_sh', not '$want'"; ok
+done <<<'held land|
+none |
+gone |.governance/landing-branch at <rev> cannot be read in this clone. Fetch that commit first.'
+[ "$rl_k" = 3 ] || bad "the parse table read as $rl_k rows, not 3"; ok
 
 # ---- 2e. THE KIT RESOLVER'S RECEIPT JOIN, BEHAVIOUR (TOOL-dRenderedAnchor-2) ----------------------
 # Parity holds each inline copy of `resolve_kit_dir` to its canonical; this holds the canonical to the

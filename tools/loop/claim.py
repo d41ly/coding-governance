@@ -144,7 +144,7 @@ def check_claim_slug(slug):
 
 def derive_origin_sha(root, origin):
     """The newest commit of the default branch touching `origin`'s build folder, or None. The default branch
-    is `refs/remotes/<remote>/HEAD`'s by the loop kit's remote ladder, HEAD where the clone has none."""
+    is the loop kit's remote ladder's, a declared `.governance/landing-branch` followed; HEAD where the clone has none."""
     from claims import resolve_remote
     remote, branch, _observed, refusal = resolve_remote(str(root))
     tip = "refs/remotes/%s/%s" % (remote, branch) if remote and branch and not refusal else "HEAD"

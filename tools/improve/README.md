@@ -23,8 +23,9 @@ Each needs Python 3.12 or newer, for `sys.monitoring`, and git. Both use the sta
    `git --no-optional-locks`, so nothing is written there.
 2. A commit that changes nothing, or edits a **judging file**, settles from the paths alone, before any copy is made:
    every later key of the result is null or empty.
-3. Two copies are made under a fresh work directory. Both have `HEAD` and the default branch of each remote at the parent, and the
-   second holds the commit's tree.
+3. Two copies are made under a fresh work directory. Both have `HEAD` and the default branch of each remote at the parent, with
+   the branch that `.governance/landing-branch` names there, if any, and the second holds the commit's tree. A declaration
+   that names no branch of this clone is refused.
 4. The commands of each touched Python file are found at the parent: each leg of `<prefix>/gate-legs.json` with subject
    `repo` that runs the file and is not held, then the file's own `--check` where its source holds that word. For a gate
    file up to two of the legs that reach it join them (below). A touched code file with none settles `unproven`.
@@ -213,9 +214,10 @@ range prints the same bytes where the counts repeat and the budget is not reache
    record. A README the run could have written counts only where a prompt record at that base quotes the owner asking. The
    unattended driver asks it before it fires a closing review and before it records a round of one, and refuses both on
    exit 1 alone.
-2. **`open`** picks from the build's own commits, from the fork off the default branch or from `--base`, by the `plain`
-   order. With a pick it makes `<work>/clone`, with no remote, starts an empty state of the settling, and writes the record,
-   the unit's micro-spec and the improver's task. An empty pick settles the record at once.
+2. **`open`** picks from the build's own commits, from the fork off the default branch, or off the one that
+   `.governance/landing-branch` names there, or from `--base`, by the `plain` order. With a pick it makes `<work>/clone`,
+   with no remote, starts an empty state of the settling, and writes the record, the unit's micro-spec and the improver's
+   task. An empty pick settles the record at once.
 3. The main loop starts one `gov-builder` on the task and stops it at the limit.
 4. **`settle`** plants each commit of the clone on the start by `git merge-tree`, grades it with `measure_commit` over one
    bench, and keeps each verdict in `gov/improve/<slug>.json` under the repository's common git folder, which the improver

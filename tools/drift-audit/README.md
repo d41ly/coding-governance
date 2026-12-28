@@ -324,7 +324,7 @@ to: `(base refs/remotes/origin/main @ 1a2b3c4d)`. It is resolved remote-first:
    (TOOL-dLadderedRemote-2). The remote is `GOV_REMOTE`, else the current branch's configured
    remote, else the repository's only remote. Several remotes and none chosen refuse with exit 2,
    naming `GOV_REMOTE`. The name is `GOV_DEFAULT_BRANCH`, else the branch `refs/remotes/<remote>/HEAD`
-   names, else a refusal naming both and `git remote set-head <remote> -a`.
+   names or the one that branch names in `.governance/landing-branch`, else a refusal naming both and `git remote set-head <remote> -a`.
 3. `refs/remotes/<remote>/<name>`, whenever it resolves.
 4. A clone with **no remote at all** compares against `refs/heads/<name>` and says so on stderr.
    There is no staler or fresher copy of the branch in such a clone, so local is the record.

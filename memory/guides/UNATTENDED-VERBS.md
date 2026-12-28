@@ -1111,7 +1111,7 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   for a mailbox intake naming a proof. It writes no ref and takes no slug.
 - `--overlaps` — the overlap probe for a session that never preflights, which the orientation
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
-  the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,
+  the last fetch, from the LOCAL tip of the branch builds land on, so no network. It takes no slug,
   writes nothing and always exits 0; other than one remote, or no symref, is one UNAVAILABLE line.
   Ahead of the probe it prints the design-index block, at most three lines, as the policy key
   `design.overlap` says: under `warn` and `refuse`, how many pairs of live specs in different builds

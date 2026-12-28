@@ -111,8 +111,8 @@ PATTERNS=(
 SH_PATTERNS=(
   "(^|[^A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*=$N([[:space:];]|\$)"
 )
-if [ -n "$TROOT" ]; then SH_INCLUDE=("$TROOT/*.sh" "skills/*.sh" ".githooks/*")
-else SH_INCLUDE=("*.sh" ".githooks/*"); fi
+if [ -n "$TROOT" ]; then SH_INCLUDE=("$TROOT/*.sh" "skills/*.sh" ".githooks/*"); TOML="$TROOT/*.toml"
+else SH_INCLUDE=("*.sh" ".githooks/*"); TOML="*.toml"; fi
 args=()
 for p in "${PATTERNS[@]}"; do args+=(-e "$p"); done
 sh_args=()
@@ -130,8 +130,65 @@ hits=$({ git grep -n -I -E "${args[@]}" -- "${INCLUDE[@]}" "${EXCLUDE[@]}" 2>/de
                if (p ~ /\.js$/ && t ~ /^(\/\/|\/\*|\*)/) next
                print }' || true)
 
+# THE LANDING SHAPE (TOOL-aNamedLanding-1). `.governance/landing-branch` names the branch builds land on and the
+# remote ladder follows it, so a reader that asks for the remote's HEAD by itself misses it: a line spelling
+# `refs/remotes/<anything>/HEAD`, or `ls-remote` with its symref flag. The population is the one above and every
+# tracked `*.toml` under the tool root, for this shape alone. Skipped: the bodies of the ladder and gov_ref_sh
+# blocks, whose copies the parity table holds, and a line with a second `refs/remotes/`, a fixture's write.
+TP=${TROOT:+$TROOT/}
+# THE ONE EXCEPTION TO THE PURE BAN, `<path>|<lines>|<why>`: a file over its count prints each of its lines, one
+# under it is a stale row, and a row whose file is not in the population is passed over. NOT SEEN: a ref joined
+# from parts at run time; the short form `<r>/HEAD`; a flag on another line than its verb; a line that names a
+# second tracking ref; a prose file; and one listed line swapped for a new read in the same file.
+LANDING_ROWS=(
+  ".githooks/straggler-guard.sh|1|the undeclared spelling, kept for its printed bytes"
+  "${TP}branch-reconcile/branch_reconcile.py|1|reads the pointer's own target, which the cleanup keeps"
+  "${TP}policy/policy.py|1|a message, the pointer unset"
+  "${TP}policy/policy-shim.sh|1|the same message"
+  "${TP}runtime/workspace.py|1|a message, the pointer unset"
+  "${TP}unattended/unattended.sh|5|two live reads, two messages, one alias skip"
+  "${TP}unattended/lib-unattended.sh|1|a live read"
+  "${TP}unattended/check-unattended.sh|1|a live read"
+  "${TP}govkit/govkit.py|1|gov's own clone"
+  "${TP}improve/prove.py|1|lists the remotes whose pointer is set, then asks the ladder of each"
+)
+SYM="--sym""ref"; REFS="refs/remotes/"   # assembled, so this file does not spell the shape
+LANDING="${REFS}[^[:space:]]+/HEAD$END|ls-remote.*$SYM|$SYM.*ls-remote"
+toml=$(git ls-files -- "$TOML" "${EXCLUDE[@]}")
+lhits=$(git grep -l -I -E -e "$LANDING" -- "${INCLUDE[@]}" "$TOML" "${EXCLUDE[@]}" 2>/dev/null)
+lfiles=(); [ -z "$lhits" ] || mapfile -t lfiles <<<"$lhits"
+lhits=""
+# `./` before each name, so awk never reads a path holding `=` as an assignment.
+[ "${#lfiles[@]}" -eq 0 ] || lhits=$(L="$LANDING" R="$REFS" awk '
+  FNR == 1 { block = 0 }
+  /^[ \t]*# >>> (remote_ladder_sh|remote_ladder_py|gov_ref_sh) / { block = 1 }
+  /^[ \t]*# <<< (remote_ladder_sh|remote_ladder_py|gov_ref_sh)/ { block = 0 }
+  block { next }
+  { t = $0; sub(/^[ \t]+/, "", t); f = substr(FILENAME, 3) }
+  t ~ /^#/ || (f ~ /\.js$/ && t ~ /^(\/\/|\/\*|\*)/) { next }
+  t ~ ENVIRON["L"] && gsub(ENVIRON["R"], "&", t) < 2 { print f ":" FNR ":" $0 }' "${lfiles[@]/#/./}")
+# One stream and never the environment, which on Windows cannot hold a population of this size.
+lbad=$({ printf 'row|%s\n' "${LANDING_ROWS[@]}"; sed 's/^/pop|/' <<<"$pop"$'\n'"$toml"; sed 's/^/hit|/' <<<"$lhits"; } | awk -F'|' '
+  $1 == "row" { want[$2] = $3; next }
+  $1 == "pop" { held[$2] = 1; next }
+  $2 != "" { t = substr($0, 5); f = t; sub(/:.*/, "", f); got[f]++; text[f] = text[f] t "\n" }
+  END {
+    for (f in got) if (got[f] > want[f] + 0) printf "%s", text[f]
+    for (f in want) if ((f in held) && got[f] + 0 < want[f])
+      print f ": a stale LANDING_ROWS row says " want[f] " line(s) and the file holds " got[f] + 0
+  }' | sort -t: -k1,1 -k2,2n)
+
 if [ "$MODE" = --list ]; then
   printf '%s\n' "$pop" | sed 's/^/population  /'
+  [ -z "$toml" ] || sed 's/^/population, landing shape  /' <<<"$toml"
+fi
+if [ -n "$lbad" ]; then
+  # Both classes print before the exit, so one run names everything there is to fix.
+  # arm-signature: read the remote's HEAD beside the remote ladder
+  [ -z "$hits" ] || printf '%s\n' "$hits"
+  printf '%s\n' "$lbad"
+  echo "remote-literals: FAILED — the line(s) above read the remote's HEAD beside the remote ladder, or a LANDING_ROWS count is stale. A reader takes the ladder's answer, which follows .governance/landing-branch; a line that must stay is counted in its file's row, with why."
+  exit 1
 fi
 if [ -n "$hits" ]; then
   # The self-test's verdict arm asserts this text (check-arms, TOOL-aGraftedHelix-47).

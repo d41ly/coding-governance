@@ -2377,6 +2377,32 @@ else
 fi
 cd "$pfx_home" || exit 2
 
+# ---- TOOL-aNamedLanding-1 AC5: THE BRANCH `.governance/landing-branch` NAMES IS THE ONE GATED --------
+# The remote's HEAD is main, whose file names `land`, and a raw push of `land` is refused as raw-push. Red
+# with the remote's HEAD read by itself: the push is another branch's, and lands. A file naming a branch
+# this clone does not hold refuses the push before any ref is classified.
+nl="$tmp/nl"
+git init -q --template= --bare -b main "$nl/mirror.git"; git init -q --template= -b main "$nl/work"
+cd "$nl/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir .governance; printf 'land\r\n' > .governance/landing-branch
+git add -A; git commit -q -m "the declaration"; git branch land
+git remote add mirror "$nl/mirror.git"; git push -q --no-verify mirror main land; git remote set-head mirror main >/dev/null 2>&1
+nl_was=$(git -C "$nl/mirror.git" rev-parse refs/heads/land)
+git checkout -q land; git commit -q --allow-empty -m work
+msg=$( ( unset GOV_DEFAULT_BRANCH; git push -q mirror land 2>&1 ) )
+case "$msg|$(read_token)|$(git -C "$nl/mirror.git" rev-parse refs/heads/land)" in
+  *"refusing a raw push"*"|raw-push|$nl_was") ok "NL1 AC5 a raw push of the declared landing branch is refused as raw-push" ;;
+  *) bad "NL1 AC5 a raw push of the declared landing branch was not refused as raw-push: ${msg:-<push SUCCEEDED>} | token '$(read_token)'" ;;
+esac
+git update-ref -d refs/remotes/mirror/land
+msg=$( ( unset GOV_DEFAULT_BRANCH; git push -q mirror land:refs/heads/other 2>&1 ) )
+case "$msg|$(read_token)" in
+  *".governance/landing-branch at refs/remotes/mirror/main names land"*"|default-branch") ok "NL1 a declaration this clone cannot follow refuses the push as default-branch" ;;
+  *) bad "NL1 a declaration this clone cannot follow did not refuse as default-branch: ${msg:-<push SUCCEEDED>} | token '$(read_token)'" ;;
+esac
+cd "$pfx_home" || exit 2
+
 # ---- TOOL-aMendedFleet-3: A MERGE THAT LOSES A DEFINITION, refused on the default branch -----------
 # A fixture whose sideB adds `fb` and whose main merges sideB resolving the conflict to main's side,
 # which is merge `01c22e155`'s shape. The lexicon kit is copied to the fixture's root under the name

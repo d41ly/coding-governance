@@ -5199,8 +5199,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     echo "lease not written — $CL_WHY"; return 2
   fi
   if [ "$act" = acquire ]; then
-    hd=$(GIT symbolic-ref -q "refs/remotes/$CR_NAME/HEAD" 2>/dev/null) || hd=""
-    ASHA=""; [ -z "$hd" ] || ASHA=$(GIT rev-parse --verify --quiet "$hd^{commit}" 2>/dev/null) || ASHA=""
+    resolve_overlap_anchor "$CR_NAME"
     case "$kind" in run|request) check_cross_run_overlap "" acquire ;; *) check_cross_run_overlap "$name" acquire ;; esac \
       || { echo "lease refused — overlap · $tail · $OV_WHY"; remove_gov_queue_hold; return 1; }
   fi
@@ -6461,9 +6460,32 @@ write_request_text() { # content key -> 0 published or already published, 2 not 
 # no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
 # is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
 # RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_row=${_rl_row#* blob }
+      _rl_text=$("$_rl_git" cat-file blob "${_rl_row%%[[:space:]]*}" 2>/dev/null) || return 1 ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
 resolve_remote_sh() {
   local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
-  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_WHY=""
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_LANDING=""; RR_WHY=""
   _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
   _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
   _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
@@ -6492,6 +6514,19 @@ resolve_remote_sh() {
   if [ -n "$RR_REMOTE" ]; then
     _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
     case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
   fi
   RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
   return 0
@@ -7595,8 +7630,17 @@ print_design_overlaps() { # the default-branch tracking ref, or empty -> the blo
     END { for (i = 1; i <= n && i <= 2; i++) print "  " o[i] " · " p[o[i]] (i == 2 && n > 2 ? " · +" n - 2 " more pair(s)" : "") }' <<<"$_ovout"
   return 0
 }
+# THE PROBE'S OFFLINE ANCHOR, one for its two callers (TOOL-aNamedLanding-1): the LOCAL tracking ref of the
+# branch the remote ladder observes, so a declared landing branch is followed. A refusal is printed and leaves
+# ASHA empty, which the probe reports as UNAVAILABLE.
+resolve_overlap_anchor() { # remote -> ASHA, empty where no tip resolves; RR_OBSERVED and RR_WHY the ladder's; 0 always
+  ASHA=""
+  GOV_REMOTE=$1 RR_GIT=GIT resolve_remote_sh || { echo "unattended: $RR_WHY"; return 0; }
+  [ -z "$RR_OBSERVED" ] || ASHA=$(GIT rev-parse --verify --quiet "refs/remotes/$1/$RR_OBSERVED^{commit}" 2>/dev/null) || ASHA=""
+  return 0
+}
 # `--overlaps`: the probe above for a session that never preflights - the orientation card calls it
-# (KICK-aMendedFleet-2). The anchor is the LOCAL `refs/remotes/<remote>/HEAD` target, never
+# (KICK-aMendedFleet-2). The anchor is the offline one above, never
 # `observe_anchor`, so no ls-remote, no fetch and no network: the refs the probe joins are as of
 # the last fetch either way. No slug, so its own declared paths come from the specs its diff
 # changed. Other than one remote, or no symref, is one UNAVAILABLE line. Always returns 0.
@@ -7605,17 +7649,19 @@ print_overlaps() {
   local nrem rem ref
   nrem=$(GIT remote | grep -c . || true)
   rem=$(GIT remote | head -1); ref=""
-  [ "$nrem" != 1 ] || ref=$(GIT symbolic-ref -q "refs/remotes/$rem/HEAD" 2>/dev/null) || ref=""
+  if [ "$nrem" = 1 ]; then
+    resolve_overlap_anchor "$rem"
+    [ -z "$RR_OBSERVED" ] || ref="refs/remotes/$rem/$RR_OBSERVED"
+  fi
   print_design_overlaps "$ref"
   if [ "$nrem" != 1 ]; then
     echo "unattended: overlap probe UNAVAILABLE — this clone declares $nrem remotes, and the probe reads the tracking refs of exactly one"
     return 0
   fi
-  if [ -z "$ref" ]; then
+  if [ -z "$RR_OBSERVED$RR_WHY" ]; then
     echo "unattended: overlap probe UNAVAILABLE — refs/remotes/$rem/HEAD is unset in this clone, so no local default-branch tip anchors the probe"
     return 0
   fi
-  ASHA=$(GIT rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null) || ASHA=""
   check_cross_run_overlap ""
   return 0
 }

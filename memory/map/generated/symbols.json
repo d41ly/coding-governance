@@ -1393,6 +1393,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "add_declaration",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
+    },
+    {
       "id": "add_deploy_kits",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -1796,6 +1801,11 @@
       "id": "add_row",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "add_rr_declaration",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
     },
     {
       "id": "add_rr_remote",
@@ -2424,6 +2434,11 @@
     },
     {
       "id": "arm_landing",
+      "kind": "function",
+      "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "arm_landing_names",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
     },
@@ -9256,6 +9271,11 @@
       "id": "check_declarations",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "check_declared_branch",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_declared_class",
@@ -37123,6 +37143,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "read_guard",
+      "kind": "function",
+      "file": ".githooks/straggler-guard.test.sh"
+    },
+    {
       "id": "read_guard_misses",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -38238,6 +38263,86 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/gate-lint/coverage_join.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/lib/resolve_remote.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/loop/claims.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/memory-tree/coverage_join.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/runtime/facts.py"
+    },
+    {
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -38246,6 +38351,61 @@
       "id": "read_landing_places",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": ".githooks/straggler-guard.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/lib/resolve-remote.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/memory-tree/check-verdict-epoch.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/memory-tree/gov-claim.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/policy/policy-shim.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/run-gates/run-held-wsl.sh"
+    },
+    {
+      "id": "read_landing_sh",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_landing_ticket",
@@ -52303,6 +52463,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "resolve_overlap_anchor",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "resolve_own_claim",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -53200,6 +53365,11 @@
     {
       "id": "resolve_remote",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "resolve_remote",
+      "kind": "function",
       "file": "tools/lib/resolve_remote.py"
     },
     {
@@ -53251,6 +53421,11 @@
       "id": "resolve_remote_sh",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
+    },
+    {
+      "id": "resolve_remote_sh",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
     },
     {
       "id": "resolve_remote_sh",
@@ -59396,6 +59571,11 @@
       "id": "run_plant_killed_reaper_holding_successor",
       "kind": "function",
       "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "run_plant_landing",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_laundering",
@@ -67483,6 +67663,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_read_refs_landing",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_read_roots_drops_a_trailing_comment",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -71176,6 +71361,11 @@
       "id": "write_landing_place",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_landing_ref",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "write_landing_ref",

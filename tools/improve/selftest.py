@@ -1384,6 +1384,7 @@ def check_rules(expect):
     check_places(expect)
     check_unnamed_names(expect)
     check_defaults(expect)
+    check_declared_branch(expect)
     for composed, line in ((True, "getattr(x, 'a' + y)"), (False, "getattr(x, 'a')"), (True, "from inspect import getmembers"),
                            (True, "x.__dict__[y]"), (False, "args.dir"), (True, "globals()[y]"), (True, "find = getattr")):
         got = prove.check_composed_lookup(line + "\n")
@@ -1566,6 +1567,49 @@ def check_defaults(expect):
             refs = run_fixture_git(prove.build_bench(source, work, head, head)["old"], "for-each-ref", "--format=%(refname)").split()
             expect(refs == wanted, f"the default branches of a copy, {name}, {place}", refs)
         expect(not run_fixture_git(clone, "remote"), f"the clone has no remote, {name}")
+
+
+def check_declared_branch(expect):
+    """The branch `.governance/landing-branch` names is where a range starts and where a copy points; one nobody can follow is refused."""
+    folder, declaration = build_folder(), ".governance/landing-branch"
+    repo = folder / "declared"
+    repo.mkdir()
+    run_fixture_git(repo, "init", "-q", "-b", "main")
+    base = write_commit(repo, "base", {"page.md": "base\n"})
+    commits = {name: write_commit(repo, name, {declaration: text}) for name, text in (
+        ("one branch", "land\n"), ("two lines", "land\nmain\n"), ("a branch not fetched", "gone\n"))}
+    run_fixture_git(repo, "checkout", "-q", "-b", "land", base)
+    tip = write_commit(repo, "landed", {declaration: "third\n"})  # a stale copy, which nothing may follow
+    run_fixture_git(repo, "checkout", "-q", "-b", "work")
+    head = write_commit(repo, "a pass", {"page.md": "a pass\n"})
+    run_fixture_git(repo, "remote", "add", "hub", "../nowhere")
+    remote = "refs/remotes/hub/"
+    prove.set_defaults(repo, [(remote + "HEAD", remote + "main")], base)
+    run_fixture_git(repo, "update-ref", remote + "land", tip)
+    with mock.patch.dict(os.environ, GOV_REMOTE="another"):
+        got = improve.derive_range(repo, ""), prove.read_defaults(repo), os.environ["GOV_REMOTE"]
+    expect(got == ((base, head), [(remote + "HEAD", remote + "main")], "another"), "with no declaration the default branch stands", got)
+    run_fixture_git(repo, "update-ref", remote + "main", commits["one branch"])
+    got = improve.derive_range(repo, "")
+    expect(got == (tip, head), "the range starts at the fork from the declared branch", got, base, tip)
+    clone = improve.build_clone(repo, folder / "declared-clone", head)
+    for source, place in ((repo, "the repository"), (clone, "the clone")):
+        work = folder / f"declared-{place[4:]}-bench"
+        work.mkdir()
+        copy = prove.build_bench(source, work, head, head)["old"]
+        refs = run_fixture_git(copy, "for-each-ref", "--format=%(refname)").split()
+        expect(refs == ["refs/heads/land", "refs/heads/main", remote + "HEAD", remote + "land", remote + "main"],
+               f"a copy of {place} holds the declared branch and the default one", refs)
+        ends = [run_fixture_git(copy, "symbolic-ref", name) for name in ("HEAD", remote + "HEAD")]
+        expect(ends == ["refs/heads/land", remote + "land"], f"a copy of {place} points at the declared branch", ends)
+    for name, words in (("two lines", "does not hold one line"), ("a branch not fetched", "names gone, and this clone holds no")):
+        run_fixture_git(repo, "update-ref", remote + "main", commits[name])
+        for call in (lambda: prove.read_defaults(repo), lambda: improve.derive_range(repo, base)):
+            try:
+                got = call()
+            except prove.Refused as err:
+                got = str(err)
+            expect(got[:26] == declaration and words in got, f"a declaration of {name} is refused", got)
 
 
 def check_breaks(expect):

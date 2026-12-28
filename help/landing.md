@@ -72,6 +72,35 @@ The ticket is on the remote, so everyone who can read the remote can read it. It
 The machine name and the path are never in the ticket. The attended landing prints them beside its digest in its
 own terminal, on the line that says the ticket was taken, so you can match a digest to a clone.
 
+## Land on a branch other than the default one
+
+Builds land on the remote's default branch unless that branch says otherwise. To keep the default branch as it is and
+land builds on another one, a person adds one file **on the default branch** of the remote:
+
+- The file is `.governance/landing-branch`.
+- It holds one line, the short name of the branch, for example `release-train`. That branch must exist on the remote.
+
+Then each clone fetches: `git fetch <remote>`. From then on every tool that works from the clone uses the named branch: the policy
+file is read there, the hooks are copied from there, the lander lands there and the push hook guards it. The clone's
+`<remote>/HEAD` may keep pointing at the default branch.
+
+`GOV_DEFAULT_BRANCH`, where it is set, still wins wherever it won before. A copy of the file on another branch is not
+read. To go back, remove the file on the default branch and fetch.
+
+When a tool cannot follow the file, it refuses and names it. It never falls back to `main`:
+
+| The line says that `.governance/landing-branch at <ref>` | What to do |
+|---|---|
+| `does not hold one line naming one branch` | correct the file on the remote's default branch, then fetch |
+| `cannot be read in this clone` | fetch that commit |
+| `names <branch>, and this clone holds no refs/remotes/<remote>/<branch>` | run the `git fetch` the line prints |
+
+**Who can change the file.** Anyone who may push to the remote's default branch, a run that holds the push credential
+included. Protect that branch on the remote if only some people should. Two more limits:
+
+- A tool that works offline trusts the clone's copy of the remote's branches, which `git update-ref` can move.
+- Where a clone's `<remote>/HEAD` points at the landing branch itself, the copy of the file on that branch is the one read.
+
 ## Whose commit a merge is
 
 `push-main.sh --carry --slug <slug>` lists the commits a landing would publish that came in through your local
