@@ -188,7 +188,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-143 — `read_appendix_table` reads `malformed` on a table with no separator line](spec/2026-11-01-spec-DEPL-dShippedRelease-143.md) | 16 | 2 | CLOSED | rev-4 | 2026-12-28 |
 | [DEPL-dShippedRelease-30 — the patch build's shared budget: one red, one patch, a draw on the root's lease and the third keep-waiting](spec/2026-10-30-spec-DEPL-dShippedRelease-30.md) | 16 | 2 | INPROGRESS | rev-6 | 2026-12-28 |
 | [DEPL-dShippedRelease-3 — `kits.cut`: the annotated release tag and its generated notes](spec/2026-10-30-spec-DEPL-dShippedRelease-3.md) | 17 | 2 | CLOSED | rev-6 | 2026-12-28 |
-| [DEPL-dShippedRelease-25 — the receipt's schema 5: `release`, `source_remote` and the step that raises it](spec/2026-10-30-spec-DEPL-dShippedRelease-25.md) | 18 | 2 | CLOSED | rev-7 | 2026-12-26 |
+| [DEPL-dShippedRelease-25 — the receipt's schema 5: `release`, `source_remote` and the step that raises it](spec/2026-10-30-spec-DEPL-dShippedRelease-25.md) | 18 | 2 | INPROGRESS | rev-7 | 2026-12-26 |
 | [DEPL-dShippedRelease-61 — gov's own harnesses declare `install.from`, so the default refuses no suite once a tag exists](spec/2026-10-30-spec-DEPL-dShippedRelease-61.md) | 19 | 2 | DEFERRED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-62 — the `release-tag` refusal runs before the first write, on `apply` and on `update`](spec/2026-10-30-spec-DEPL-dShippedRelease-62.md) | 19 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-63 — `derive_public_remote` strips the whole userinfo of a non-ssh remote](spec/2026-10-30-spec-DEPL-dShippedRelease-63.md) | 19 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 920 bound to this build, across 4 record folder(s).
+Records: 921 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-25-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md` and 385 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-25-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-25-fix-brief.md` and 386 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-25-deviation-1100.md`, `2026-12-29-build-DEPL-dShippedRelease-25-deviation-1099.md` and 371 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |

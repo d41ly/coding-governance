@@ -447,3 +447,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T21:39:29Z dispatch · item 018385a6 DEPL-dShippedRelease-30 · reason tools/loop/budget.py tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/placement.py tools/loop/claim.py tools/loop/README.md tools/unattended/unattended.test.sh
 
 2026-12-28T21:39:30Z brief · item DEPL-dShippedRelease-30 · reason fb406a74b2a4 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-30-fix-brief.md
+2026-12-28T22:39:06Z draw · fix-pass · DEPL-dShippedRelease-25 · 18/256 · 20261228T223906Z-78e1b9
+
+2026-12-28T22:39:07Z dispatch · item 171fbb84 DEPL-dShippedRelease-25 · reason tools/govkit/steps/receipt_schema_5.py tools/govkit/selftest.py
+
+2026-12-28T22:39:08Z brief · item DEPL-dShippedRelease-25 · reason 21bb28a00384 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-25-fix-brief.md
