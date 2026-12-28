@@ -380,3 +380,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T13:03:43Z dispatch · item 969941de DEPL-dShippedRelease-130 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md help/deploy.md
 
 2026-12-28T13:03:45Z brief · item DEPL-dShippedRelease-130 · reason 05c467319885 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md
+
+2026-12-28T13:31:47Z dispatch · item be017a1c DEPL-dShippedRelease-124 · reason tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/README.md help/release.md
+
+2026-12-28T13:31:50Z brief · item DEPL-dShippedRelease-124 · reason 3da4b3696b00 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-124-build-brief.md
