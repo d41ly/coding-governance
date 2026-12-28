@@ -418,22 +418,28 @@ def read_appendix_table(text):
 
     The one read of that table: `parse_appendix_rows` filters it, and `review_replay.py --facts` prints it.
     The error opens on its kind, `no-appendix` or `malformed`: no heading or no table under it, or a
-    missing column and a row whose cell count differs from the header's. No count is asked for here.
+    missing column, a row whose cell count differs from the header's and a row below the end of the table
+    (DEPL-dShippedRelease-137). The table ends at its first line that opens on no bar, and from there to the
+    end of the report a line that opens or closes on a bar is a row that has no place. No count is asked for here.
     Cell encoding inverted: `\\|` is a literal bar, and a cell reading `-` is an absent value.
     Rows split on a newline ONLY: `splitlines` also breaks on U+2028, `\\x85` and others a cell may
-    carry, and one cut row ends the table and drops every row after it.
+    carry, and one cut row ends the table.
+    WHAT IT DOES NOT CHECK: that the line under the header is a separator, and a row that left nothing behind.
     """
     lines = text.replace("\r\n", "\n").split("\n")
     starts = [i for i, line in enumerate(lines) if line.strip() == APPENDIX_HEADING]
     if not starts:
         return None, "no-appendix: no `" + APPENDIX_HEADING + "` heading"
-    table = []
-    for line in lines[starts[0] + 1:]:
-        if line.strip().startswith("|"):
-            table.append([c.strip().replace("\\|", "|") for c in CELL_SPLIT.split(line.strip())[1:-1]])
+    table, ended, stray = [], False, None
+    for at, line in enumerate(lines[starts[0] + 1:], starts[0] + 2):
+        parts = CELL_SPLIT.split(line.strip())
+        if not ended and line.strip().startswith("|"):
+            table.append([c.strip().replace("\\|", "|") for c in parts[1:-1]])
         elif table:
-            break
-    if len(table) < 2:
+            ended = True
+            if stray is None and len(parts) > 1 and "" in (parts[0], parts[-1]):
+                stray = at
+    if len(table) < 2 and stray is None:
         return None, "no-appendix: the heading carries no table"
     header = table[0]
     for col in ("id", "lens", "ref", "verdict"):
@@ -443,6 +449,8 @@ def read_appendix_table(text):
         if len(cells) != len(header):
             row = dict(zip(header, cells)).get("id", "?")
             return None, f"malformed: row {row} holds {len(cells)} cells against {len(header)} columns"
+    if stray is not None:
+        return None, f"malformed: line {stray} is a row below the end of the table"
     return [{h: (None if c == "-" else c) for h, c in zip(header, cells)} for cells in table[2:]], None
 
 
