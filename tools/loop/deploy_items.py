@@ -225,6 +225,8 @@ CLOSER_FIELD, EPOCH_NONE = "handover-epoch", "-"
 #: names the landing, so the epoch of that hand-over is read again whoever holds the lease since. And this node's copy of the
 #: leases, as the driver fetches them (DEPL-dShippedRelease-95).
 EPOCH, HANDOVER_LINE, LEASE_CACHE = re.compile(r"[1-9][0-9]{0,17}"), "handover: %s", "refs/gov/remote/leases/%s/build"
+#: What stands ahead of a draw's row on the lease record that holds it (DEPL-dShippedRelease-30).
+DRAW_KEY = "draw: "
 #: What `--deploy review` writes on `review` once its trigger fired: no other item writes it, so it reads as a review still open
 #: and never as one nobody placed (DEPL-dShippedRelease-60).
 REVIEW_FIRED = "pending"
@@ -3845,6 +3847,36 @@ def run_landing_records(slug, sha, root, closing=False, release=None):
         print("records — nothing to land")
         return NOTHING_OWED
     return 0
+
+
+# ------------------------------------------------------------------------------- the shared budget of a chain of patches
+def read_lease_draws(slug, root, at=None):
+    """The draw rows on the build lease of `slug`, oldest first: the `draw` key of each record on the first-parent chain of the
+    commit `at`, else of this node's copy of that lease, [] where there is none. ValueError where the chain does not read."""
+    at = at or resolve_commit(root, LEASE_CACHE % slug)
+    if at is None:
+        return []
+    rc, said = read_git(root, "log", "--first-parent", "--reverse", "--format=%B%x00", "--grep=^" + DRAW_KEY, at, "--")
+    if rc != 0:
+        raise ValueError("the draws on the build lease of %s do not read here, git log exited %d" % (slug, rc))
+    return [ln.removeprefix(DRAW_KEY) for text in said.split("\0") for ln in text.splitlines() if ln.startswith(DRAW_KEY)]
+
+
+def read_root_budget(root_slug, root, at=None):
+    """The budget of the build `root_slug` with every draw on it counted: `budget.py`'s `read_budget_rows` of its own rows, then
+    each row of `read_lease_draws` over `at` added to `spent` and `draws`, so the count and the total stay derived and the frozen
+    total is the root's (DEPL-dShippedRelease-30 S3). `read` names the lease where it gave a row. ValueError on a row that is no
+    draw, which no writer of this kit makes. Without `at` it reads this node's copy of the lease and asks no remote."""
+    from budget import ROW, read_budget_rows   # it imports this module, so here
+    held, leased = read_budget_rows(root_slug, root), read_lease_draws(root_slug, root, at)
+    for row in leased:
+        hit = ROW.fullmatch(row)
+        if not hit or hit.group(3) is None:
+            raise ValueError("the draw row %r on the build lease of %s is outside its grammar" % (row, root_slug))
+        held["draws"].append((hit.group(3), hit.group(4)))
+    held["spent"] += len(leased)
+    held["read"] += ["refs/gov/leases/%s/build" % root_slug] if leased else []
+    return held
 
 
 # ------------------------------------------------------------------------------------------ the plants

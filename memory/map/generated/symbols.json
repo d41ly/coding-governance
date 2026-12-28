@@ -37988,6 +37988,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_drawn_budget",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
+    },
+    {
       "id": "read_drift_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -40601,6 +40606,11 @@
       "id": "read_lease_class",
       "kind": "function",
       "file": "tools/runtime/unit_holder.py"
+    },
+    {
+      "id": "read_lease_draws",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_lease_epoch",
@@ -44486,6 +44496,11 @@
       "id": "read_root",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_root_budget",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_root_conf_lines",

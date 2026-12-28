@@ -167,6 +167,8 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
+# one module whether run or imported, so `deploy_items.py`, which reads a root's budget, reads it through this one
+sys.modules.setdefault("budget", sys.modules[__name__])
 from adapt import read_disposition_release, read_newest_dispositions, read_run_file  # noqa: E402
 from claim import CACHE_NS, NO_VALUE, read_claim_body  # noqa: E402
 from loop_lib import (LoopError, check_conf_name, derive_conf_constants, derive_conf_reads,  # noqa: E402
@@ -463,17 +465,17 @@ def read_patch_parent(build, root, moves=None):
     return parents[0]
 
 
-def resolve_budget_root(slug, root):
+def resolve_budget_root(slug, root, moves=None):
     """The build whose budget a patch chain ending at `slug` draws on, `slug` itself where it patches nothing
     (DEPL-dShippedRelease-69 S5): each build's origin the `origin-slug` of its claim, as this node's cache holds it, or
-    `read_patch_parent`'s where no claim is here, walked until a build has none. ValueError naming the chain on a cycle
-    and on one longer than `ROOT_STEPS`."""
+    `read_patch_parent`'s where no claim is here, walked until a build has none. `moves`, the recorded moves of `slug` where
+    the caller read them. ValueError naming the chain on a cycle and on one longer than `ROOT_STEPS`."""
     chain = [slug]
     while True:
         if read_git(root, "rev-parse", "--verify", "--quiet", "%s/%s" % (CACHE_NS, chain[-1]))[0] == 0:
             origin = read_claim_body(root, chain[-1]).get("origin-slug", NO_VALUE)
         else:
-            origin = read_patch_parent(chain[-1], root) or NO_VALUE
+            origin = read_patch_parent(chain[-1], root, moves if len(chain) == 1 else None) or NO_VALUE
         if origin == NO_VALUE:
             return chain[-1]
         chain.append(origin)
@@ -484,10 +486,17 @@ def resolve_budget_root(slug, root):
 
 def derive_patch_origin(build, root, moves=None):
     """The build whose budget `build`'s draws land on where `build` is a patch build: the root `resolve_budget_root`
-    walks to from the build `read_patch_parent` names, never a patch between the two. None for any other build;
-    ValueError as those two refuse."""
-    parent = read_patch_parent(build, root, moves)
-    return resolve_budget_root(parent, root) if parent else None
+    walks to from it, never a patch between the two. None for any other build; ValueError as that walk refuses."""
+    top = resolve_budget_root(build, root, moves)
+    return None if top == build else top
+
+
+def read_drawn_budget(build, root):
+    """`read_budget_rows` of `build` with the rows its lease holds added, `deploy_items.py`'s `read_root_budget`: what every
+    reader of a budget's state asks, since a patch's draw on a closed build is on that build's lease and in no file of it
+    (DEPL-dShippedRelease-30 S3)."""
+    from deploy_items import read_root_budget   # it loads the deploy items, so here and only for a read of a budget's state
+    return read_root_budget(build, root)
 
 
 def read_lease_cache_ref(tail):
@@ -523,13 +532,13 @@ def read_period_key(key):
 
 def budget_state(build, root=".", held=None):
     """`open <spent>/<total>`, `spent`, or `unfrozen <spent>/<total>` where no freeze row is held; `held`,
-    what `read_budget_rows` answered where the caller read it, else a fresh read. A cadence period's key,
+    what `read_drawn_budget` answered where the caller read it, else a fresh read. A cadence period's key,
     `run/<cadence>/<period>`, answers `open <spent>/<total>` or `exhausted <spent>/<total>` from
     `derive_period_budget` (TOOL-dWellOiledMachine-59 S4)."""
     if build.startswith("run/"):
         spent, total = derive_period_budget(*read_period_key(build), root=root)
         return "%s %d/%d" % ("exhausted" if spent >= total else "open", spent, total)
-    held = read_budget_rows(build, root) if held is None else held
+    held = read_drawn_budget(build, root) if held is None else held
     if held["spent"] >= held["total"]:
         return "spent"
     return "%s %d/%d" % ("open" if held["frozen_any"] else "unfrozen", held["spent"], held["total"])
@@ -549,7 +558,7 @@ def classify_repeat(event):
 def count_returns(build, item, root="."):
     """`(n, converging or non-converging)`: the draws naming `item`, and whether they passed
     `flow.route-backs`. A spec subject's `review-round` draws are counted and never end its loop."""
-    held = read_budget_rows(build, root)
+    held = read_drawn_budget(build, root)
     mine = [cause for cause, it in held["draws"] if it == item]
     spec_rounds = item != build and mine and all(c == "review-round" for c in mine)
     return len(mine), "non-converging" if len(mine) > held["route-backs"] and not spec_rounds else "converging"
@@ -599,12 +608,12 @@ def read_period_ending(key, root):
 
 def read_ending(build, root, held=None, any_state=False):
     """The ending line of `build` at HEAD of `root`: `loop: budget · ending · <ending|none> · <state word>
-    <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_budget_rows`
+    <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_drawn_budget`
     answered where the caller read it, else a fresh read; `any_state`, the ending `derive_ending`'s in
     every state rather than only a spent one. ValueError on a value or a row the grammar refuses;
     LookupError where a kit does not resolve."""
     root = pathlib.Path(root)
-    held = read_budget_rows(build, root) if held is None else held
+    held = read_drawn_budget(build, root) if held is None else held
     state = budget_state(build, root, held).split(" ", 1)[0]
     value = read_ending_value(root)
     units = dict(read_build_specs(build, root))
@@ -2290,7 +2299,7 @@ def main(argv):
             said = []
             if args.explain:   # TOOL-dDeclaredLoop-75 S2, S7: the root, its source, and what was read
                 said.append("%s: budget · root %s · from %s" % ((SAY,) + resolve_memory_root_source(root)))
-            held = read_budget_rows(args.build, root)
+            held = read_drawn_budget(args.build, root)
             if args.explain:
                 said += ["%s: budget · read %s" % (SAY, p) for p in held["read"] or ["none"]]
                 said += ["%s: budget · no draw id · %s" % (SAY, r) for r in held["rows"]
