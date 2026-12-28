@@ -1097,7 +1097,7 @@ scores nothing and prints what a report's appendix says:
   that imports no sibling (DEPL-dShippedRelease-116). Of its appendix, `table` is `ok`, `no-appendix` or `malformed`,
   `rows` holds every row by its column names whatever its verdict, a `-` cell `null`, and `why` says what is
   wrong with a table that is not `ok`. `-` reads the report's bytes on stdin. It exits 0 on any report it could
-  read and 2 on one it could not, or beside another mode. It does not hold the rows to the count the report
+  read and 2 on one it could not, or beside another mode. It does not hold the rows to a count the report
   states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the
   loop kit's `read_report_facts` is its caller. `range` is the range the report says it read, by
   `read_report_range` there (DEPL-dShippedRelease-109): `[base, head]` in lower case and as long as the report
@@ -1108,7 +1108,11 @@ scores nothing and prints what a report's appendix says:
   (DEPL-dShippedRelease-112): a name moves, so nobody can compare that range later. An end of fewer than seven hex
   digits is no commit id and no name, and reads `none`. `kind` is what the first line binds the report as, by
   `read_record_kind`: `diff-review`, `spec-audit`, or `null` where it has no such binding. Whether the range or the
-  kind is the right one is the caller's to know.
+  kind is the right one is the caller's to know. `shape` is how many confirmed findings the report's own
+  `review-shape … at=synth …` line states, by `read_shape_confirmed` (DEPL-dShippedRelease-117): an integer, `-` where that
+  line has no count, or `null` where there is no such line. It reads the last such line above the appendix's heading, whole and at
+  column one as the harness orders it, so a line that a finding quotes in a sentence, a cell or a code span is none. Whether
+  that count has to be the confirmed rows' is the caller's to know too.
 - `python3 {kit}/review_replay.py --selftest` — named arms over inline fixtures, no file
   or git access, then the factory's runner below; red when an arm of either fails or either ran fewer
   arms than its own `ARMS_DECLARED` states. It is the held leg `review-replay selftest`.

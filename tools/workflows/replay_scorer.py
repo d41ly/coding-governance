@@ -118,6 +118,9 @@ JOINED = re.compile(r"(?<![\w/~^@.-])([\w@][\w/~^@-]*(?:\.[\w/~^@-]+)*)\.\.\.?([
 STATED = re.compile(r"\bconfirmed\W{0,6}(\d+)", re.IGNORECASE)
 #: The count as the harness states it: the `review-shape` line the synthesis copies above the appendix.
 SHAPE_STATED = re.compile(r"^\W*review-shape\b.*?\bconfirmed=(\d+)", re.IGNORECASE | re.MULTILINE)
+#: That line as the synthesis stage renders it, at column one and by `tier2-review.js#renderShapeLine`'s own field order, with the count
+#: it states there: its digits, or the `-` of a count the run has not produced.
+SHAPE_SYNTH = re.compile(r"review-shape kind=(?:\S+ )+?at=synth (?:\S+ )*?confirmed=([0-9]+|-)(?= |$)")
 ITEM_ID = re.compile(r"[A-Za-z]{0,3}\d+(?:-\d+)?")
 SEVERITY = re.compile(r"\**(?:blocker|high|medium|low)\**", re.IGNORECASE)
 RAW_IDS = re.compile(r"\d+(?:\s*,\s*\d+)*")
@@ -327,6 +330,23 @@ def extract_stated_count(text):
     head = text.split(APPENDIX_HEADING, 1)[0]
     m = SHAPE_STATED.search(head) or STATED.search(head)
     return int(m.group(1)) if m else None
+
+
+def read_shape_confirmed(text):
+    """How many confirmed findings a report's own `review-shape … at=synth …` line states, an integer, or `-` where that line has no
+    count; None where the report holds no such line (DEPL-dShippedRelease-117).
+
+    The synthesis copies the line whole and alone, right above the appendix. So only a `SHAPE_SYNTH` line is read, the last one above
+    the appendix's heading: one of an earlier stage, or one that a finding quotes in its prose, states no count of this report.
+    WHAT IT DOES NOT CHECK: that a line which is respelled, or stands under that heading, was meant as this one. It reads as none.
+    """
+    stated = None
+    for line in text.replace("\r\n", "\n").split("\n"):
+        if line.strip() == APPENDIX_HEADING:
+            break
+        found = SHAPE_SYNTH.match(line)
+        stated = found.group(1) if found else stated
+    return stated if stated in (None, "-") else int(stated)
 
 
 def read_appendix_table(text):

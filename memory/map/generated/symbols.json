@@ -1028,6 +1028,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "ShapeDiffers",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "ShareFixture",
       "kind": "class",
       "file": "tools/process-monitor/selftest.py"
@@ -42981,6 +42986,11 @@
       "id": "read_shape",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "read_shape_confirmed",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "read_shape_enforce",
