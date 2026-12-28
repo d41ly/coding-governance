@@ -35,7 +35,7 @@ log="$common/gov/session-tick.log"
 
 run_session_tick() { # payload -> the tick, then the cut's session half; every line of it in the log
   local sid
-  printf 'session-tick — %s · %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$root"
+  TZ=UTC printf 'session-tick — %(%Y-%m-%dT%H:%M:%SZ)T · %s\n' -1 "$root"
   cd "$root" || return 0
   sid=$(printf '%s' "$1" | bash "$HERE/pyrun.sh" kits_cut.py session-id) || { echo "session-tick — no tick: the payload names no session"; return 0; }
   sid=${sid%$'\r'}

@@ -104,4 +104,10 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
 - Verifies: claim, verdict — re-checks its subject, and only its subject.
 - Context: cold — its packet holds the artifact, the criterion and the claim, and the author's reasoning is withheld.
+
+## Items
+
+- item.kits.notes-review
+  - inputs: field.input.notes?, field.input.landing?, field.input.verify?
+  - return: outcome:accurate|inaccurate|real-failure|probe-failure|undecided, subject:text, evidence:text, misses:list?
 [/.claude/agents/gov-deployer.md]
