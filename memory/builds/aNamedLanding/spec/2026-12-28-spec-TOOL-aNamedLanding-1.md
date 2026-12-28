@@ -18,6 +18,9 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-4-builder.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-4-builder.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-1-5-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-5-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-1-6-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-6-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-1-7-builder.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-7-builder.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 |
 
 <!-- /gen:spec-records -->
