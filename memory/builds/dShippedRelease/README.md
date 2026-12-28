@@ -170,7 +170,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-117 — a report's shape line is compared with its rows where that line exists](spec/2026-11-01-spec-DEPL-dShippedRelease-117.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
 | [DEPL-dShippedRelease-118 — a row left unadjudicated stops the disposal, so a degraded review certifies nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-118.md) | 14 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-129 — a planted `handover-epoch` reaches the chain read, so unit 123 S4's exit 1 is observed](spec/2026-11-01-spec-DEPL-dShippedRelease-129.md) | 14 | 2 | CLOSED | rev-4 | 2026-12-28 |
-| [DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets](spec/2026-10-30-spec-DEPL-dShippedRelease-27.md) | 14 | 2 | INPROGRESS | rev-7 | 2026-12-27 |
+| [DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets](spec/2026-10-30-spec-DEPL-dShippedRelease-27.md) | 14 | 2 | CLOSED | rev-7 | 2026-12-27 |
 | [DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart](spec/2026-10-30-spec-DEPL-dShippedRelease-77.md) | 14 | 2 | CLOSED | rev-9 | 2026-12-28 |
 | [DEPL-dShippedRelease-86 — `release.pick` stops at the newest SHA carrying any record for E](spec/2026-10-30-spec-DEPL-dShippedRelease-86.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
 | [DEPL-dShippedRelease-91 — A frozen environment says why, and a new environment takes the newest SHA once](spec/2026-10-30-spec-DEPL-dShippedRelease-91.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 753 bound to this build, across 4 record folder(s).
+Records: 754 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -364,9 +364,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-28-build-DEPL-dShippedRelease-95-deviation-954.md`, `2026-12-28-build-DEPL-dShippedRelease-95-deviation-953.md` and 291 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-28-build-DEPL-dShippedRelease-95-widen-36.md`, `2026-12-28-build-DEPL-dShippedRelease-95-widen-35.md` and 43 more under build/ |
+| widen | `2026-12-28-build-DEPL-dShippedRelease-95-widen-36.md`, `2026-12-28-build-DEPL-dShippedRelease-95-widen-35.md` and 44 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-28-build-DEPL-dShippedRelease-95-1-acceptance-ledger.md`, `2026-12-28-build-DEPL-dShippedRelease-91-1-acceptance-ledger.md` and 65 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->
