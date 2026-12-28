@@ -25,7 +25,9 @@ record of a review that found nothing, whose harness returns no report (DEPL-dSh
 its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), nor from one that counts a finding or
 reviewed no diff (DEPL-dShippedRelease-135), and the return of a review that ran in another tree and names its report by its absolute
 path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish, written from a person's reason (DEPL-dShippedRelease-130), and a landing whose
-build closes once its release ended, its wait, its ceiling, its owner's answers and its close (DEPL-dShippedRelease-5), each
+build closes once its release ended, its wait, its ceiling, its owner's answers and its close (DEPL-dShippedRelease-5), and the
+one budget a build shares with every patch after it, drawn on at once from two clones, by a chain of patches and by a release's
+retry, the one patch of a red however many file it, and the third answer to keep waiting (DEPL-dShippedRelease-30), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -50,8 +52,8 @@ which the memory-tree kit's own fixture drives; the default branch's bar, the cl
 landed commit one script of the case's; a real remote CI, whose backend the `core-ci` case stubs; that the review harness still
 returns the keys `render_clean_return` plants, which only a run of it shows, but for the words `engine-walk` reads out of its
 script; and that the opening `render_review_report` writes is still the one the harness's prompt orders, which is prose an agent
-reads: a prompt that moves it turns no case red, and no other leg compares the two; and a release that ran, whose end the cases of
-DEPL-dShippedRelease-5 plant.
+reads: a prompt that moves it turns no case red, and no other leg compares the two; a release that ran, whose end the cases of
+DEPL-dShippedRelease-5 plant; and an owner's terminal, which `keep-waiting-third` stands in for past the refusal of none.
 """
 import argparse
 import concurrent.futures
@@ -270,6 +272,29 @@ BEAT=$TOMB; run_act lost-draw draw build "$ONE" --row "$ROW"; BEAT=""
 set_lease "$TWO" "$HELD"
 run_act no-hold draw build "$TWO" --row "$ROW"
 '''
+#: A draw by the loop kit's `budget.py` in a process of its own, `argv` the file it writes each lease act and its answer to, the
+#: file it waits for between taking the root's lease and drawing on it, `-` for none, then the module's own words.
+FX_WATCHED_DRAW = """import pathlib, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, %r)
+import budget
+import deploy_items as di
+log, go, run_held = pathlib.Path(sys.argv[1]), sys.argv[2], di.run_root_lease
+def run_watched(root, act, *rest):
+    until = time.monotonic() + 300
+    while act == "draw" and go != "-" and not pathlib.Path(go).exists() and time.monotonic() < until:
+        time.sleep(0.1)
+    rc, said = run_held(root, act, *rest)
+    with log.open("a", encoding="utf-8", newline="\\n") as fh:
+        fh.write("%%s %%d %%s\\n" %% (act, rc, said))
+    return rc, said
+di.run_root_lease = run_watched
+sys.exit(budget.main(sys.argv[3:]))
+"""
+#: The driver's own draw, as its `--review` and its `--dispatch` make it: `$2` the build, `$3` the cause and `$4` the item.
+FX_DRIVER_DRAW = r"""load_driver_conf || exit 2
+run_budget_draw "$2" "$3" "$4"; echo "exit $_bd_rc · $_bd_why"
+"""
 #: What `--trigger` answers for each subject from `$3` on, on the run of the build `$2`, in one driver process: its lines, then
 #: its exit and the subject.
 FX_TRIGGERS = r'''load_driver_conf || exit 2
@@ -2706,6 +2731,343 @@ def check_lease_draw(w):
     check_act("S7: a lease this session holds, and not for a draw, is no hold", "no-hold", 1, "lease refused — no-hold · ", tip=live)
 
 
+def write_shared_roots(w, roots, closed=True):
+    """The builds of `roots`, `{slug: total}`, on main: each README closed, unless `closed` is false, beside a run record whose
+    budget is frozen at that total, as a build that was over before anything patched it. Both clones have it checked out."""
+    files = {}
+    for slug, total in roots.items():
+        files["memory/builds/%s/README.md" % slug] = di.render_fixture_readme(slug, "", "CLOSED" if closed else "OPEN")
+        files["memory/builds/%s/RUN.md" % slug] = di.render_fixture_run(slug, "LANDED") + (
+            "2026-01-01T00:00:00Z budget · frozen · 1 unit(s) · %d\n" % total)
+        files.update(di.render_fixture_specs(slug, ["CLOSED" if closed else "OPEN"]))
+    write_main_commit(w, files, "builds that are over")
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+
+
+def write_patch_claims(w, **origins):
+    """The claim of each patch build of `origins` on the hub, its `origin-slug` the build it patches, and in both clones."""
+    for slug, origin in origins.items():
+        w.write_hub_commit("refs/gov/claims/%s" % slug, "gov-claim claims/%s\n\nclaimant-key: a:fx\nsession: fx\ndisposition: patch\n"
+                           "origin-slug: %s\n" % (slug, origin))
+    for clone in (w.a, w.b):
+        run_fixture_git(clone, "fetch", "-q", FIXTURE_REMOTE, "+refs/gov/claims/*:refs/gov/remote/claims/*")
+
+
+def write_lease_chain(w, slug, *records):
+    """The build lease of `slug` on the hub as a chain, oldest first, of `records`: each a status, an epoch and a last line, ''
+    for none -> its tip."""
+    ref, tip, tree = "refs/gov/leases/%s/build" % slug, "", w.run_hub_input("", "mktree")
+    for status, epoch, line in records:
+        text = (di.FX_LEASE % (slug, slug, status)).replace("epoch: 1\n", "epoch: %d\n" % epoch) + (line and line + "\n")
+        tip = w.run_hub_input(text, "-c", "user.name=fx", "-c", "user.email=fx@invalid", "commit-tree", tree, *(["-p", tip] if tip else []))
+    run_fixture_git(w.hub, "update-ref", ref, tip)
+    return tip
+
+
+def read_lease_chain(w, slug):
+    """`[(commit, its parent, its keys)]` of the build lease of `slug` on the hub, newest first, [] where it holds none."""
+    if not w.read_ref("refs/gov/leases/%s/build" % slug):
+        return []
+    rows = run_fixture_git(w.hub, "log", "--first-parent", "--format=%H%x00%P%x00%B%x1e", "refs/gov/leases/%s/build" % slug)
+    return [(at, parent, dict(ln.split(": ", 1) for ln in body.splitlines() if ": " in ln)) for at, parent, body in (
+        row.strip().split("\0") for row in rows.split("\x1e") if row.strip())]
+
+
+def read_draw_state(w, slug):
+    """`(status, epoch, its draw rows oldest first)` of the build lease of `slug` on the hub."""
+    chain = read_lease_chain(w, slug)
+    return (chain[0][2]["status"], chain[0][2]["epoch"], [keys["draw"] for _at, _parent, keys in reversed(chain) if "draw" in keys]) if chain else None
+
+
+def run_budget(clone, *argv, **put):
+    """`run_loop_kit` of `budget.py`."""
+    return run_loop_kit(clone, "budget.py", *argv, **put)
+
+
+def run_draw(clone, build, *more, **put):
+    """`run_budget` of one draw of the patch `build`."""
+    return run_budget(clone, "draw", "--build", build, "--cause", "fix-pass", "--item", "item.deploy.close", *more, **put)
+
+
+class WatchedDraw:
+    """One draw of the patch `build` in `clone`, started now and in a process of its own, `FX_WATCHED_DRAW`: `held`, it stops
+    between taking the root's lease and drawing on it until `let_go`."""
+
+    def __init__(self, w, clone, build, held=False, **put):
+        self.name = "draw-%d" % len(list(w.top.glob("draw-*.log")))
+        self.log, self.go = w.top / (self.name + ".log"), w.top / (self.name + ".go")
+        self.log.touch()
+        program = w.top / "watched.py"
+        program.write_text(FX_WATCHED_DRAW % str(KIT), encoding="utf-8", newline="\n")
+        self.process = subprocess.Popen(
+            [sys.executable, str(program), str(self.log), str(self.go) if held else "-", "draw", "--build", build, "--cause", "fix-pass",
+             "--item", "item.deploy.close"], cwd=str(clone), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace", env=read_clean_env(**put))
+
+    def measure_acts(self, start):
+        """How many lease acts it noted that start with `start`, an act and its exit."""
+        return sum(ln.startswith(start + " ") for ln in self.log.read_text(encoding="utf-8").splitlines())
+
+    def set_free(self):
+        self.go.touch()
+
+    def read_end(self):
+        """`(exit, its first line)` once it ended, everything it said and noted printed."""
+        said = self.process.communicate(timeout=300)[0].replace("\r", "")
+        print(self.log.read_text(encoding="utf-8") + said, end="", flush=True)
+        return self.process.returncode, said.partition("\n")[0]
+
+
+def write_draw_sessions(w):
+    """The two sessions of a race, each bound in the clone it draws from, the first the world's own -> the environment that names
+    the second."""
+    for clone, sid in ((w.a, di.FX_SID), (w.a, FX_SID_NEXT), (w.b, FX_SID_NEXT)):
+        di.run_runtime_verb(clone, "session_binding.py", "set", sid, "node", "a")
+    return {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
+
+
+def check_draw_race(w):
+    """DEPL-dShippedRelease-30 AC2 and AC3: patches of one root drawing at once from two clones, each a process of its own. The one
+    that takes the root's lease second loses it twice, then counts what the first one drew, in both orders of arrival; a third
+    race is left to run as it falls. Then a drawer killed while it held the lease, whose hold the next draw ends."""
+    one, two, other = di.FX_BUILD, di.FX_TWO, write_draw_sessions(w)
+    write_shared_roots(w, {one: 1, two: 6})
+    write_main_commit(w, {".governance/policy.toml": "[leases]\nqueued-claim-days = 0\n"})
+    write_patch_claims(w, tPatchOne=one, tPatchTwo=one, tPatchThree=two, tPatchFour=two)
+    drawn = "loop: budget · drawn · draw · patch:%s · item.deploy.close · %s"
+
+    def run_race(root, first, second):
+        """The exits and first lines of `first`, which holds the lease until `second` lost it twice, and of `second`."""
+        w.write_lease(root, "landed")
+        holder = WatchedDraw(w, first[0], first[1], held=True, **first[2])
+        took = check_waited(lambda: holder.measure_acts("acquire 0") == 1)
+        loser = WatchedDraw(w, second[0], second[1], **second[2])
+        lost = check_waited(lambda: loser.measure_acts("acquire 1") >= 2)
+        holder.set_free()
+        return took and lost, holder.read_end(), loser.read_end()
+    got = run_race(one, (w.a, "tPatchOne", {}), (w.b, "tPatchTwo", other))
+    state = read_draw_state(w, one)
+    w.check("AC2: with room for one draw, the first draws, and the second, which lost the lease twice, reads that and is refused", got == (
+        True, (0, drawn % ("tPatchOne", "1/1")), (3, "loop: budget · exhausted · %s · 1/1 · flow.on-exhausted" % one)), got)
+    w.check("AC2: the root's lease holds one draw and is a tombstone again", state == (
+        "landed", "3", ["draw · patch:tPatchOne · item.deploy.close · 1/1"]), state)
+    got = run_race(two, (w.b, "tPatchThree", other), (w.a, "tPatchFour", {}))
+    w.check("AC3: with room for both, on a root closed longer ago than leases.queued-claim-days, both draw, the other clone first", got == (
+        True, (0, drawn % ("tPatchThree", "1/6")), (0, drawn % ("tPatchFour", "2/6"))), got)
+    both = [WatchedDraw(w, w.a, "tPatchThree"), WatchedDraw(w, w.b, "tPatchFour", **other)]
+    got = sorted(d.read_end() for d in both)
+    counts = [row.rpartition(" · ")[2] for row in read_draw_state(w, two)[2]]
+    w.check("AC3: and both draw where they start together, each counted once", [rc for rc, _said in got] == [0, 0] and counts == [
+        "1/6", "2/6", "3/6", "4/6"] and read_draw_state(w, two)[0] == "landed", (got, counts))
+    tip = w.read_ref("refs/gov/leases/%s/build" % two)
+    rc, said = w.run_script(w.a, DRIVER, "--lease", "prune", "build", two)
+    swept = w.run_script(w.a, DRIVER, "--lease", "prune")
+    w.check("AC3: and the aged tombstone is never pruned, named or swept", rc == 1 and "prune refused — tombstone · %s/build" % two in said
+            and swept[0] == 0 and w.read_ref("refs/gov/leases/%s/build" % two) == tip, (rc, said, swept))
+
+    killed = WatchedDraw(w, w.a, "tPatchThree", held=True)
+    check_waited(lambda: killed.measure_acts("acquire 0") == 1)
+    killed.process.kill()
+    killed.process.communicate(timeout=60)
+    held = w.read_ref("refs/gov/leases/%s/build" % two)
+    rc, said = run_draw(w.b, "tPatchFour", **other)
+    w.check("a drawer killed with the lease leaves a hold that keeps every other session's draw out, and nothing is written over it",
+            rc == 4 and said.startswith("loop: budget · contention · %s · lease refused — live-holder · " % two) and w.read_ref(
+                "refs/gov/leases/%s/build" % two) == held and read_draw_state(w, two)[0] == "held", (rc, said))
+    set_lease_aged(w.b, two)
+    ends = run_draw(w.b, "tPatchFour", **other)
+    state = read_draw_state(w, two)
+    w.check("until it reads stale: then the next draw takes it, writes its own row once and ends it", (ends[0], state[0], state[1], len(
+        state[2]), state[2][-1]) == (0, "landed", "7", 5, "draw · patch:tPatchFour · item.deploy.close · 5/6"), (ends, state))
+    killed = WatchedDraw(w, w.a, "tPatchThree", held=True)
+    check_waited(lambda: killed.measure_acts("acquire 0") == 1)
+    killed.process.kill()
+    killed.process.communicate(timeout=60)
+    ends = run_draw(w.a, "tPatchThree")
+    state = read_draw_state(w, two)
+    w.check("and the killed drawer's own session needs no wait: its next draw goes on under that hold and is counted once", (
+        ends[0], state[0], state[1], len(state[2])) == (0, "landed", "8", 6), (ends, state))
+
+
+def check_patch_chain(w):
+    """DEPL-dShippedRelease-30 AC1, AC6, AC7 and AC9: a patch and a patch of that patch on the lease of the build both came from,
+    one draw by the module and one through the driver, over a root that a landing had handed over once; a root whose lease is live,
+    held by another session, by the drawer's own and by nobody between two runs, each refused as contention with nothing written,
+    then ended and drawn on; and a root that never had a lease, one still open, and one nobody ever opened."""
+    import budget
+    one, two, other = di.FX_BUILD, di.FX_TWO, write_draw_sessions(w)
+    write_shared_roots(w, {one: 7, two: 5, "tOldRoot": 3})
+    write_shared_roots(w, {"tOpenRoot": 3}, closed=False)
+    write_patch_claims(w, tMid=one, tLast="tMid", tOther=two, tLate="tOldRoot", tEarly="tOpenRoot")
+    landed = w.read_ref(di.FX_MAIN)
+    tomb = write_lease_chain(w, one, (di.LEASE_HANDED, 1, di.HANDOVER_LINE % landed), ("live", 2, ""), ("landed", 2, ""))
+    roots = [budget.resolve_budget_root(slug, w.a) for slug in (one, "tMid", "tLast")]
+    w.check("AC1: a root, its patch and the patch of that patch all draw on the root", roots == [one] * 3, roots)
+    rc, said = run_draw(w.a, "tMid")
+    chain = read_lease_chain(w, one)
+    w.check("AC9: a draw by the module raises the epoch by one, and the record that holds its row is the one that ends the hold", rc == 0
+            and (chain[0][2]["draw"], chain[0][2]["status"], chain[0][2]["epoch"], chain[1][2]["status"], chain[1][2]["epoch"], chain[1][1]) == (
+                "draw · patch:tMid · item.deploy.close · 1/7", "landed", "3", "held", "3", tomb) and chain[0][1] == chain[1][0], (rc, said, chain[:2]))
+    tip = chain[0][0]
+    ends = di.run_queue_driver(w.a, FX_DRIVER_DRAW, "tLast", "re-dispatch", "TOOL-tLast-1")
+    chain = read_lease_chain(w, one)
+    w.check("AC9: so does one through the driver, which takes no hold of its own around it", ends[1][-1] ==
+            "exit 0 · loop: budget · drawn · draw · patch:tLast · TOOL-tLast-1 · 2/7" and (chain[0][2]["status"], chain[0][2]["epoch"], len(chain),
+            chain[1][1]) == ("landed", "4", 7, tip) and chain[0][2]["draw"].startswith("draw · patch:tLast · "), (ends, chain[:2]))
+    states = [run_budget(w.a, "state", "--build", slug)[1] for slug in (one, "tMid")]
+    w.check("AC1: both are counted on the root and none on the patch between", states == ["open 2/7\n", "unfrozen 0/4\n"], states)
+    epoch, handed = di.read_lease_epoch(one, w.b), di.read_handovers(one, w.b)
+    w.check("a root that was handed over once still reads so, and at the epoch the draws left", (epoch, handed) == (4, [(landed, 1)]) and
+            di.read_handover_epoch(one, landed, w.b) == 1, (epoch, handed))
+
+    lease = "refs/gov/leases/%s/build" % two
+    for word, clone, who, label in (("live", w.b, other, "held by another session"), ("live", w.a, {}, "held by the drawing session itself"),
+                                    ("held", w.a, {}, "paused by the drawing session"), (di.LEASE_HANDED, w.b, other, "free between two runs")):
+        w.write_lease(two, word)
+        tip = w.read_ref(lease)
+        rc, said = run_draw(clone, "tOther", **who)
+        w.check("AC6: a root whose lease is %s is contention, and nothing is written" % label, rc == 4 and said.startswith(
+            "loop: budget · contention · %s · lease refused — live-holder · " % two) and w.read_ref(lease) == tip, (rc, said))
+    w.write_lease(two, "live")
+    write_fixture_files(w.top, {"lander": FX_LANDER, "lander.rc": "0\n", "lander.log": ""})
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % two)
+    ends = di.run_queue_driver(w.a, FX_UNLEASE, (w.top / "lander").as_posix(), two, landed)
+    rc, said = run_draw(w.b, "tOther", **other)
+    w.check("AC6: once its holder's --deploy unlease ended it, the same draw is made", ends[0] == 0 and (rc, read_draw_state(w, two)) == (
+        0, ("landed", "2", ["draw · patch:tOther · item.deploy.close · 1/5"])), (ends, rc, said))
+
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+    di.write_fixture_commit(w.a, {"later.txt": "a commit the other clone has not fetched\n"}, "later")
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    rc, said = run_draw(w.b, "tLate", **other)
+    w.check("AC7: a closed root that never had a lease is drawn on, from a clone behind main too, and has its tombstone then", (
+        rc, read_draw_state(w, "tOldRoot")) == (0, ("landed", "1", ["draw · patch:tLate · item.deploy.close · 1/3"])), (rc, said))
+    rc, said = run_draw(w.b, "tEarly", **other)
+    w.check("AC7: one that is still open is contention, and no lease is made for it", rc == 4 and "contention · tOpenRoot · lease refused — live-root · "
+            in said and read_lease_chain(w, "tOpenRoot") == [], (rc, said))
+    rc, said = run_budget(w.b, "draw", "--build", "tNone", "--cause", budget.RELEASE_RETRY, "--item", "item.release.promote", **other)
+    w.check("AC7: and a slug nobody opened is refused by name", rc == 2 and "budget · refused · " in said and "no-root · tNone/build" in said
+            and read_lease_chain(w, "tNone") == [], (rc, said))
+
+
+def check_release_retry(w):
+    """DEPL-dShippedRelease-30 AC8: a promotion of a landed commit that always fails, under a root whose budget has one draw left.
+    While that root's lease is live its retry waits and is not made; then it draws once and is made; and each time the owner
+    orders another, the spent budget lets none be made and asks again."""
+    sys.path.insert(0, str(di.resolve_kit_dir("integrations", di.RELEASE_SCRIPT, KIT)))
+    import release
+    one, calls, said = di.FX_BUILD, [], io.StringIO()
+    write_shared_roots(w, {one: 1})
+    write_item_holder(w)
+    sha = w.read_ref(di.FX_MAIN)
+    release.write_pass("staging", {}, w.a, sha=sha, id="none", epoch="1", build=one, approval="auto")
+
+    def run_dead_engine(_row, verb, _args, _root):
+        """An engine that never runs the commit and never answers a promotion, each call noted."""
+        calls.append(verb)
+        return (release.REFUSED if verb == "read-back" else release.UNREACHABLE), None
+
+    def run_promote():
+        """`(what the item answered, how many promotions it asked the engine for in all, the draws on the root, the owner items)`."""
+        with contextlib.redirect_stdout(said):
+            word = release.run_release_promote("staging", w.a)
+        return word, calls.count("promote"), len(read_draw_state(w, one)[2]), [option for _id, option in di.read_build_items(
+            release.RETRY_ITEM, one, w.a)]
+
+    def write_answer(option):
+        for item, answer in di.read_build_items(release.RETRY_ITEM, one, w.a):
+            if answer is None:
+                write_owner_answer(w, item, option)
+    with mock.patch.multiple(release, resolve_engine=lambda *_args: {"name": "planted"}, run_engine_verb=run_dead_engine):
+        got = [run_promote(), run_promote()]
+        w.check("S6: a retry that cannot be drawn, the root's own run still holding its lease, waits undone, tick after tick", got == [
+            (None, 1, 0, [])] * 2, got)
+        w.write_lease(one, "landed")
+        got = run_promote()
+        w.check("AC8: once it can, it draws one release-retry and is made, and its failure asks the owner", got == (None, 2, 1, [None]) and
+                read_draw_state(w, one)[2] == ["draw · release-retry · item.release.promote · 1/1"], (got, read_draw_state(w, one)))
+        for n in (1, 2):
+            write_answer("retry")
+            got = run_promote()
+            w.check("AC8: the owner's order %d to try again reads exhausted, tries nothing and asks once more" % n, got == (
+                None, 2, 1, ["retry"] * n + [None]), got)
+        write_answer(release.UNVERIFY)
+        got = run_promote()
+        w.check("and the owner's other answer ends the pass unverified", got[:3] == ("unverified", 2, 1) and release.read_pass(
+            "staging", w.a)["outcome"] == "unverified", got)
+    print(said.getvalue(), end="", flush=True)
+    rc, refused = run_budget(w.a, "draw", "--build", one, "--cause", "no-such", "--item", "item.release.promote")
+    w.check("AC8: a cause outside the closed set is refused as before", rc == 2 and "the cause no-such is outside the closed set" in refused
+            and "release-retry" in refused, (rc, refused))
+
+
+def run_loop_kit(clone, script, *argv, **put):
+    """`(exit, output)` of the loop kit's `script` run as a process in `clone`, `put` set in its environment."""
+    rc, said, _err = run_bounded([sys.executable, str(KIT / script), *argv], str(clone), 300, env=read_clean_env(**put), merge=True)
+    print(said, end="", flush=True)
+    return rc, said
+
+
+def write_red_placement(clone, key, build, check="pending"):
+    """The placement block of the request `key` as a `patch` of `build`, as a filer places one, its `check:` the word given."""
+    from placement import write_placement_blocks
+    write_placement_blocks(clone / ".git/requests" / (key + ".placement"), [{
+        "placed-utc": "2026-01-01T00:00:00Z", "disposition": "patch", "build": build, "playbook": "none", "reason": "its bar is red",
+        "evidence": "none", "observations": "0", "placer": "declared", "scenarios": "scenario.patch", "facts": "entry=patch", "check": check}])
+
+
+def check_double_filing(w):
+    """DEPL-dShippedRelease-30 AC5: one red filed by the landing's own node, by a second session there, by a second clone, and by a
+    cadence in a third, each with a placement of its own. One claim is made, under the slug the key and the origin give, and each
+    later filer is told so at the check of its placement or at its lost claim, draws nothing on its request and owes no fresh slug."""
+    from claim import check_claim_slug
+    one, other = di.FX_BUILD, write_draw_sessions(w)
+    write_shared_roots(w, {one: 4})
+    write_main_commit(w, {"memory/project/readme-contract.txt": ""}, "the registry an entry writes its row in")
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+    sha, text = w.read_ref(di.FX_MAIN), di.RED_TEXT % w.read_ref(di.FX_MAIN)
+    write_landing_plant(w, sha, core="red")
+    w.write_lease(one, "landed")
+    key = di.derive_red_key(sha)
+    slug = di.derive_patch_slug(key, one)
+    third = w.top / "c"
+    run_fixture_git(w.top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "c")
+    di.run_runtime_verb(third, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    for clone in (w.a, w.b):
+        w.check("the landing's filing keys as the red does", di.write_patch_filing(one, sha, text, clone) == key, key)
+    di.run_runtime_verb(third, "intake.py", "file", "--origin", "cadence", "--filer", "item.maintain.sweep", text=text)
+    for clone in (w.a, w.b, third):
+        write_red_placement(clone, key, one)
+    ends = [run_loop_kit(clone, "placement.py", "check", "--request", key, **who) for clone, who in ((w.a, {}), (w.b, other), (third, other))]
+    w.check("before anything is claimed a landing's filing passes and a cadence's is refused, as ever", [rc for rc, _said in ends] == [0, 0, 1] and
+            "intake cadence does not ratify" in ends[2][1], ends)
+    write_red_placement(third, key, one, "pass")   # as one that was let by, so that it reaches the claim too
+    rc, said = run_loop_kit(w.a, "placement.py", "record", "--request", key)
+    check_claim_slug(slug)
+    w.check("S7: a passed one prints the one slug its build may have, a legal one", rc == 0 and said.splitlines()[-1] == "slug: %s" % slug and
+            re.fullmatch(r"fPatch[a-p]{12}", slug), said)
+    rc, said = w.run_script(w.a, DRIVER, "--entry-claim", "fPatchElse", "--request", key)
+    w.check("S7: and no other is claimed for it", rc == 2 and "the patch of this red has one slug, %s" % slug in said and not run_fixture_git(
+        w.hub, "for-each-ref", "refs/gov/claims/"), (rc, said))
+    first = w.run_script(w.a, DRIVER, "--entry-claim", slug, "--request", key)
+    w.check("the first filer claims it", first[0] == 0 and "entry-claim — %s · claimed · patch" % slug in first[1], first)
+    filed, claim = "patch — already filed · %s\n" % slug, w.read_ref("refs/gov/claims/%s" % slug)
+    lost = [w.run_script(clone, DRIVER, "--entry-claim", slug, "--request", key, **other) for clone in (w.a, w.b, third)]
+    w.check("AC5: a second session, a second clone and a cadence that lose the claim are told it is filed", lost == [(0, filed)] * 3, lost)
+    kept = [(clone / ".git/requests" / (key + ".placement")).read_text(encoding="utf-8") for clone in (w.a, third)]
+    late = [run_loop_kit(clone, "placement.py", "check", "--request", key, **who) for clone, who in ((w.a, {}), (w.b, other), (third, other))]
+    w.check("AC5: so is each at the check of its placement, ahead of the intake that refuses a cadence, and the placement stands", late == [
+        (0, filed)] * 3 and kept == [(clone / ".git/requests" / (key + ".placement")).read_text(encoding="utf-8") for clone in (w.a, third)], late)
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/claims/", "refs/gov/requests/").split()
+    w.check("AC5: one claim stands, where it was, and no request drew a route back", refs == ["refs/gov/claims/%s" % slug] and w.read_ref(
+        refs[0]) == claim, refs)
+    rc, said = run_draw(w.a, slug)
+    w.check("AC5: the one build draws once on the root", rc == 0 and read_draw_state(w, one)[2] == [
+        "draw · patch:%s · item.deploy.close · 1/4" % slug], (rc, said))
+    rc, said = w.run_script(w.a, DRIVER, "--entry-claim", slug, "--request", key)
+    w.check("and its own claimant goes on with it as before", rc == 0 and "resumed by this claimant" in said, (rc, said))
+
+
 def write_distill_landing(w):
     """A landing of the fixture build with its record -> `(its sha, the record's ref)`."""
     sha = write_landed_commit(w)
@@ -4364,6 +4726,59 @@ def check_release_answers(w):
     w.check("S4: a chain that holds what no answer renders ends nothing", rc == 2 and "is no answer" in said, (rc, said))
 
 
+def check_waiting_limit(w):
+    """DEPL-dShippedRelease-30 AC4 over one landing whose record is planted, whose build is over and whose ceiling has always passed:
+    its owner answers `keep-waiting` three times. Twice the wait is declared again; the third time the hold is parked, no later
+    ceiling asks a fourth time, and only the owner at a terminal, or a release that verifies, ends it."""
+    write_item_holder(w)
+    sha = write_landed_commit(w)
+    chain, walked = "refs/gov/%s/%s/%s" % (di.HOLD_NS, di.FX_BUILD, sha), []
+    write_landing_plant(w, sha, closes=di.AFTER_RELEASE)
+    set_release_policy(w, "build.release-ceiling = 0", "run.owner-deadline = 48")
+    w.write_lease(di.FX_BUILD, "landed")
+    w.run_verb(w.a, "released-wake", di.FX_BUILD, sha)
+    parked = "released — %s · parked at the third keep-waiting answer\n" % sha[:8]
+    for turn in (1, 2, 3):
+        run_hold_sweep(w, walked)
+        items = di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)
+        write_owner_answer(w, items[-1][0], di.KEEP_WAITING)
+        rc, said = run_hold_sweep(w, walked)
+        words = [a["answer"] for a in di.read_hold_answers(di.FX_BUILD, sha, w.a)]
+        got = (len(items), words, read_hold_word(w, sha), parked in said)
+        w.check("AC4: answer %d %s" % (turn, "parks the hold, no wait left open" if turn == 3 else "declares the wait again"), got == (
+            turn, [di.KEEP_WAITING] * turn + ([di.PARKED] if turn == 3 else []), ("closed" if turn == 3 else "open", "closed"), turn == 3),
+            (rc, got, said))
+    at = w.read_ref(chain)
+    run_hold_sweep(w, walked)
+    rc, said = w.run_verb(w.a, "release-hold", di.FX_BUILD, sha)
+    w.check("AC4: past the ceiling, and asked by hand, it stays parked and opens no fourth item", rc == 0 and said == parked and w.read_ref(
+        chain) == at and len(di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)) == 3 and read_hold_word(w, sha) == ("closed", "closed"), (rc, said))
+    w.check("and the close says what holds it", di.check_released(di.FX_BUILD, sha, w.a) == (False, "parked at the third keep-waiting answer"),
+            di.check_released(di.FX_BUILD, sha, w.a))
+    rc, said = run_loop_kit(w.a, "deploy_items.py", "hold-close", di.FX_BUILD, sha)
+    w.check("AC4: hold-close with no terminal is refused, nothing written", rc == 2 and "no interactive terminal" in said and
+            w.read_ref(chain) == at and not walked, (rc, said))
+    import policy_edit
+    with mock.patch.object(policy_edit, "check_terminal_proof", lambda: "tty-cli"), mock.patch.object(
+            di, "run_deploy_items", lambda *_args, **ends_at: walked.append(ends_at) or 0):
+        rc, said = w.run_verb(w.a, "hold-close", di.FX_BUILD, sha)
+        last = di.read_hold_answers(di.FX_BUILD, sha, w.a)[-1]
+        w.check("S8: the owner's at one ends it, his proof on the record, and walks the build on to its close", (rc, last["answer"], last["by"],
+                walked) == (0, di.CLOSE_ANYWAY, "owner at a terminal, tty-cli", [{"after": di.SNAPSHOT_ITEM}]), (rc, last, walked, said))
+        run_fixture_git(w.hub, "update-ref", chain, at + "~1")
+        rc, said = w.run_verb(w.a, "hold-close", di.FX_BUILD, sha)
+        w.check("S8: a hold that is not parked is its owner item's to answer, though its third answer was cut off before the park", rc == 2 and
+                "is not parked, its last answer being keep-waiting" in said and w.read_ref(chain) != at, (rc, said))
+        rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+        w.check("S8: and the next one to look parks it", rc == 0 and parked in said and di.read_hold_answers(di.FX_BUILD, sha, w.a)[-1][
+            "answer"] == di.PARKED, (rc, said))
+    write_exit_plant(w, sha, di.VERIFIED)
+    with mock.patch.object(di, "check_unleased", lambda *_args: (True, "planted")):
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+    w.check("a release that verifies after all still ends a parked hold, at the close, which goes on to its next term", rc == 3 and
+            "released — %s · answer: verified" % sha[:8] in said and "held · check_released" not in said, (rc, said))
+
+
 def check_landed_park(w):
     """DEPL-dShippedRelease-5 AC11: the item of a build whose run is over, past the owner's deadline, is acked and stays the
     owner's to answer, under both values that would park it, where a live run's is parked and its lease released."""
@@ -4455,6 +4870,12 @@ CASES = {
                      check_release_walk, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "landing-squash": ("a squash refused by both landings, landed by one, and one with its trailers lost", check_landing_squash, {}),
+    "concurrent-draws": ("patches of one closed build drawing at once from two clones, and one of them killed", check_draw_race, {}),
+    "patch-chain": ("a patch of a patch on the build both came from, and roots that are live, never leased and unknown",
+                    check_patch_chain, {}),
+    "release-retry": ("a promotion that always fails under a budget with one draw left, and its owner who orders it twice more",
+                      check_release_retry, {}),
+    "double-filing": ("one red filed by two sessions of its node, by a second clone and by a cadence", check_double_filing, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
@@ -4471,6 +4892,7 @@ CASES = {
                      check_release_hold, {}),
     "release-answers": ("one landing whose release ended unverified, its owner's answers, and the ends of two others",
                         check_release_answers, {}),
+    "keep-waiting-third": ("one landing whose owner answers keep-waiting three times over a ceiling that has passed", check_waiting_limit, {}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),
@@ -4500,6 +4922,8 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
+              "old-tombstone": "concurrent-draws", "draw-killed": "concurrent-draws", "root-live": "patch-chain",
+              "pre-lease-root": "patch-chain", "no-root": "patch-chain", "draw-epoch": "patch-chain",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
               "review-range": "engine-two-runs-queue", "review-range-second-node": "engine-two-runs-queue",
               "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",

@@ -57,20 +57,36 @@ at its first draw made while it defines a spec, counting its units then.
 THE DRAW. `record_draw(build, cause, item)` writes one draw row, the freeze row first where one is owed,
 and answers `drawn`; once spent equals total it writes nothing and answers `exhausted`, and the build
 ends as `flow.on-exhausted` names. The cause is one of `CAUSES`, and `patch:<slug>` is
-derived, never given: a build whose newest recorded move carries `scenario.patch` draws on the root
-`resolve_budget_root` walks to from the first build its README's `parents:` or `depends-on:` names, as
+derived, never given: a build that patches another draws on the root
+`resolve_budget_root` walks to, by the `origin-slug` of its claim or, where its newest recorded move carries `scenario.patch`,
+by the first build its README's `parents:` or `depends-on:` names, as
 `patch:<its slug>`, so a patch of a patch draws on the build both came from. `release-retry` is a release's retry, the
-release's own word. `draw` appends the rows to the build's
+release's own word.
+
+THE DRAW ON A ROOT (DEPL-dShippedRelease-30). A patch build's draw and every `release-retry` is one record on the root's
+build lease, by `deploy_items.py`'s `run_root_draw`: the lease of a build that is over is taken `--for draw`, the budget
+counted over that very hold, and the row written as the record that ends it, `landed` again one epoch on, its `draw` key
+
+    draw · <cause> · <item> · <spent>/<total>
+
+with no draw id, its commit being its identity. So two draws on one root serialise on that lease's compare-and-swap, whichever
+clone they come from. A root whose own run still has its lease, live, paused or between two runs, one that is still open on the
+default branch, and one another draw holds through every try answer `contention`: nothing is drawn, and the draw site asks again
+at its next act. A closed root that never had a lease gets its tombstone by its first draw. Where the repository takes no leases,
+`RUN_CLAIMS` not on or no driver's conf, the draw is a row in a file, as every other draw is.
+
+THE HOME OF EVERY OTHER DRAW. `draw` appends the rows to the build's
 newest log record and commits that record alone, its subject `loop budget(<slug>): <cause> <spent>/<total>`,
 or, with no log record, appends them to the run-state file (`write_budget_rows`), under any
-`transitions.record` set; a build with neither refuses the draw. Where the originating build of a patch
+`transitions.record` set; a build with neither refuses the draw. With no leases, where the originating build of a patch
 draw holds no log record and the set holds no `log`, the rows go to the patch build's own run-state
 file, each suffixed ` · budget <origin>`, and a patch build with none refuses the draw. The transition
 writer's rows under a set without `log` take `render_budget_fields`. `classify_repeat` answers `contention` for a repetition
 another build or the remote caused, which draws nothing; `count_returns` counts one item's draws against
 `flow.route-backs`, a spec subject's `review-round` draws never ending its loop; `promotion_target` answers
 `unit`, `ask` or `on-exhausted`; `budget_state` answers `open <spent>/<total>`, `spent` or
-`unfrozen <spent>/<total>`.
+`unfrozen <spent>/<total>`. Those three and `ending` count a build's rows and the draws on its lease alike, `read_drawn_budget`,
+the lease as this node's cache holds it, so none of them asks a remote.
 
 THE PRE-CLAIM BUDGET (TOOL-dPlacedRequest-14). A request loops at entry before any build exists: placed,
 refused by its check and placed again, or claimed under a slug another session holds and retried. Its
@@ -102,7 +118,8 @@ through `loop_transition.py`'s `read_build_specs`, and the owner's newest dispos
 `EXHAUSTED_ITEM` through `adapt.py`'s `read_disposition_release`.
 
 Exit: `draw` prints `loop: budget · drawn · <row>` and exits 0, `loop: budget · exhausted · <slug> ·
-<spent>/<total> · flow.on-exhausted` and exits 3, `loop: budget · refused · <why>` and exits 2, and
+<spent>/<total> · flow.on-exhausted` and exits 3, `loop: budget · contention · <root> · <why>` and exits 4, nothing drawn,
+`loop: budget · refused · <why>` and exits 2, and
 `loop: unarmed · <why>`, exit 2, where the policy or memory-tree kit does not resolve, never a default.
 After a `drawn` or `exhausted` verdict, one `loop: budget · disagrees · <row> · typed <a>, derived <b>`
 line per disagreeing row of the build drawn on, in the order read, so the verdict stays the first line.
@@ -121,9 +138,7 @@ otherwise, the ids the units whose status is neither `CLOSED` nor `WONTDO`; the 
 `loop: budget · read <path>` line per entry of `read_budget_rows`' `read`, or `loop: budget · read none`,
 then one `loop: budget · no draw id · <row>` line per draw row read with no draw id, which counts as its
 own draw (TOOL-dDeclaredLoop-75 S2, S7). `origin` prints `loop: budget · origin · <slug|none>`, exit 0, the build
-`derive_patch_origin` answers, the root whose budget a patch build draws on; the unattended driver asks
-it of each live claim before a patch build draws, and refuses the draw where another live run is a
-patch of the same origin (TOOL-dDeclaredLoop-67 S35). `state` prints `budget_state`'s one line, `open
+`derive_patch_origin` answers, the root whose budget a patch build draws on. `state` prints `budget_state`'s one line, `open
 <spent>/<total>`, `spent` or `unfrozen <spent>/<total>`, bare, exit 0, and refuses as `origin` does; the
 kickoff engine's card prints it as its `budget —` line (TOOL-dDeclaredLoop-104, KICK-dKeptSession-26 S6).
 `count` prints `count_returns`' answer for one item, `<n> converging|non-converging`, bare, exit 0, and refuses
@@ -141,7 +156,8 @@ two worktrees' draws on one record are two appended rows, which only a union mer
 `--fixture --plant <case>` builds a scratch repository under the
 host temp directory, runs the case and prints `held` or `MISSED`; `--selftest` runs every plant.
 
-WHAT THIS DOES NOT CHECK: two racing draws, which are two rows; a row typed by hand with a right
+WHAT THIS DOES NOT CHECK: two racing draws in files, which are two rows, those on a root's lease alone being one after the
+other; that a clone behind the default branch holds every row a root landed; a row typed by hand with a right
 ordinal; two distinct draws minting one id, in one second with the same 24 random bits, which count
 as one; two byte-identical rows written before the id, which a union merge of the record keeps once;
 a claim this node never fetched, whose build is walked by its README instead; the `research` cause's site on a build, which no writer reaches yet; a period's `released` record written
@@ -167,6 +183,8 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
+# one module whether run or imported, so `deploy_items.py`, which reads a root's budget, reads it through this one
+sys.modules.setdefault("budget", sys.modules[__name__])
 from adapt import read_disposition_release, read_newest_dispositions, read_run_file  # noqa: E402
 from claim import CACHE_NS, NO_VALUE, read_claim_body  # noqa: E402
 from loop_lib import (LoopError, check_conf_name, derive_conf_constants, derive_conf_reads,  # noqa: E402
@@ -190,6 +208,7 @@ EXHAUSTED_ITEM = "item.flow.on-exhausted"
 #: The statuses `derive_ending` reads: a unit witnessed green, and one that counts for nothing.
 CLOSED, WONTDO = "CLOSED", "WONTDO"
 CAUSES = ("route-back", "fix-pass", "review-round", "re-dispatch", "research", "release-retry")
+RELEASE_RETRY = CAUSES[-1]
 PATCH = "patch:"
 PATCH_SCENARIO = "scenario.patch"
 #: How many builds `resolve_budget_root` walks past before it refuses the chain.
@@ -267,11 +286,12 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
                          "each conf alone with the key unset, each folder's root and the conf it came from",
           "attr-missing": "a draw appended to a log record in a scratch repository with no .gitattributes, then one "
                           "under the union line",
-          "patch-concurrent": "the sourced driver's draw for tFixPatch, its claims read standing in with one live row "
-                              "naming tFixPatchTwo, a patch of the same origin, then one naming tFix, no patch",
+          "patch-concurrent": "the sourced driver's draw for tFixPatch, then for tFixPatchTwo, a patch of the same root, "
+                              "its claims read standing in with the other one live",
           "unset-driver-root": "the driver's conf setting no MEMORY_ROOT beside the memory tree's records, one draw; "
                                "then the build moved under records, both confs naming it, a draw and ending --explain",
-          "patch-claims-unread": "the sourced driver's draw for tFixPatch, its claims read standing in as failed",
+          "patch-claims-unread": "the sourced driver's draw for tFixPatch, its claims read standing in as failed, which "
+                                 "it no longer asks",
           "trailing-slash-agree": "the driver's conf naming MEMORY_ROOT=memory/ beside the memory tree's memory, "
                                   "one draw",
           "no-confs": "the memory tree's conf taken out and no driver's conf written, the root read",
@@ -463,17 +483,17 @@ def read_patch_parent(build, root, moves=None):
     return parents[0]
 
 
-def resolve_budget_root(slug, root):
+def resolve_budget_root(slug, root, moves=None):
     """The build whose budget a patch chain ending at `slug` draws on, `slug` itself where it patches nothing
     (DEPL-dShippedRelease-69 S5): each build's origin the `origin-slug` of its claim, as this node's cache holds it, or
-    `read_patch_parent`'s where no claim is here, walked until a build has none. ValueError naming the chain on a cycle
-    and on one longer than `ROOT_STEPS`."""
+    `read_patch_parent`'s where no claim is here, walked until a build has none. `moves`, the recorded moves of `slug` where
+    the caller read them. ValueError naming the chain on a cycle and on one longer than `ROOT_STEPS`."""
     chain = [slug]
     while True:
         if read_git(root, "rev-parse", "--verify", "--quiet", "%s/%s" % (CACHE_NS, chain[-1]))[0] == 0:
             origin = read_claim_body(root, chain[-1]).get("origin-slug", NO_VALUE)
         else:
-            origin = read_patch_parent(chain[-1], root) or NO_VALUE
+            origin = read_patch_parent(chain[-1], root, moves if len(chain) == 1 else None) or NO_VALUE
         if origin == NO_VALUE:
             return chain[-1]
         chain.append(origin)
@@ -484,10 +504,17 @@ def resolve_budget_root(slug, root):
 
 def derive_patch_origin(build, root, moves=None):
     """The build whose budget `build`'s draws land on where `build` is a patch build: the root `resolve_budget_root`
-    walks to from the build `read_patch_parent` names, never a patch between the two. None for any other build;
-    ValueError as those two refuse."""
-    parent = read_patch_parent(build, root, moves)
-    return resolve_budget_root(parent, root) if parent else None
+    walks to from it, never a patch between the two. None for any other build; ValueError as that walk refuses."""
+    top = resolve_budget_root(build, root, moves)
+    return None if top == build else top
+
+
+def read_drawn_budget(build, root):
+    """`read_budget_rows` of `build` with the rows its lease holds added, `deploy_items.py`'s `read_root_budget`: what every
+    reader of a budget's state asks, since a patch's draw on a closed build is on that build's lease and in no file of it
+    (DEPL-dShippedRelease-30 S3)."""
+    from deploy_items import read_root_budget   # it loads the deploy items, so here and only for a read of a budget's state
+    return read_root_budget(build, root)
 
 
 def read_lease_cache_ref(tail):
@@ -523,13 +550,13 @@ def read_period_key(key):
 
 def budget_state(build, root=".", held=None):
     """`open <spent>/<total>`, `spent`, or `unfrozen <spent>/<total>` where no freeze row is held; `held`,
-    what `read_budget_rows` answered where the caller read it, else a fresh read. A cadence period's key,
+    what `read_drawn_budget` answered where the caller read it, else a fresh read. A cadence period's key,
     `run/<cadence>/<period>`, answers `open <spent>/<total>` or `exhausted <spent>/<total>` from
     `derive_period_budget` (TOOL-dWellOiledMachine-59 S4)."""
     if build.startswith("run/"):
         spent, total = derive_period_budget(*read_period_key(build), root=root)
         return "%s %d/%d" % ("exhausted" if spent >= total else "open", spent, total)
-    held = read_budget_rows(build, root) if held is None else held
+    held = read_drawn_budget(build, root) if held is None else held
     if held["spent"] >= held["total"]:
         return "spent"
     return "%s %d/%d" % ("open" if held["frozen_any"] else "unfrozen", held["spent"], held["total"])
@@ -549,7 +576,7 @@ def classify_repeat(event):
 def count_returns(build, item, root="."):
     """`(n, converging or non-converging)`: the draws naming `item`, and whether they passed
     `flow.route-backs`. A spec subject's `review-round` draws are counted and never end its loop."""
-    held = read_budget_rows(build, root)
+    held = read_drawn_budget(build, root)
     mine = [cause for cause, it in held["draws"] if it == item]
     spec_rounds = item != build and mine and all(c == "review-round" for c in mine)
     return len(mine), "non-converging" if len(mine) > held["route-backs"] and not spec_rounds else "converging"
@@ -599,12 +626,12 @@ def read_period_ending(key, root):
 
 def read_ending(build, root, held=None, any_state=False):
     """The ending line of `build` at HEAD of `root`: `loop: budget · ending · <ending|none> · <state word>
-    <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_budget_rows`
+    <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_drawn_budget`
     answered where the caller read it, else a fresh read; `any_state`, the ending `derive_ending`'s in
     every state rather than only a spent one. ValueError on a value or a row the grammar refuses;
     LookupError where a kit does not resolve."""
     root = pathlib.Path(root)
-    held = read_budget_rows(build, root) if held is None else held
+    held = read_drawn_budget(build, root) if held is None else held
     state = budget_state(build, root, held).split(" ", 1)[0]
     value = read_ending_value(root)
     units = dict(read_build_specs(build, root))
@@ -617,6 +644,11 @@ def read_ending(build, root, held=None, any_state=False):
 
 
 # ------------------------------------------------------------------------------------------ the writers
+class DrawContention(ValueError):
+    """The root of a draw is under a lease another draw or the root's own run holds, so nothing was drawn: no refusal, and the
+    same draw made later may be."""
+
+
 def freeze_budget(build, root):
     """The freeze row of `build` at HEAD, `budget · frozen · <units> unit(s) · <total>`, or None where any
     home of the build already holds one. The transition writer writes it on `designing` to `building`."""
@@ -637,7 +669,10 @@ def read_merge_attribute(root, rel):
 
 def record_draw(build, cause, item, root=".", lines=None, moves=None, notes=None, merges=None):
     """`("drawn", row)` after writing one draw row of `build`, a freeze row before it where one is owed,
-    or `("exhausted", "<slug> · <spent>/<total>")` writing nothing. Where `lines` is a list the rows are
+    or `("exhausted", "<slug> · <spent>/<total>")` writing nothing. A patch build's draw, and a `RELEASE_RETRY`,
+    is one record on the build lease of the root it draws on, `deploy_items.py`'s `run_root_draw`, whatever `lines`
+    holds, and `DrawContention` where that lease is not free (DEPL-dShippedRelease-30). Every other draw, and
+    those two where this repository takes no leases, is a row in a file: where `lines` is a list the rows are
     added to it, the transition writer's record, and no file is written, save a patch build's, which
     lands on its originating build's home, or, where that build holds no log record and the set holds no
     `log`, on the patch build's own run-state file, each row suffixed ` · budget <origin>` and the answer
@@ -649,8 +684,16 @@ def record_draw(build, cause, item, root=".", lines=None, moves=None, notes=None
     root = pathlib.Path(root).absolute()
     moves = read_transitions(build, root) if moves is None else moves
     origin, suffix = derive_patch_origin(build, root, moves), ""
+    cause = PATCH + build if origin and cause != RELEASE_RETRY else cause
+    if origin or cause == RELEASE_RETRY:
+        from deploy_items import CONTENTION, LEASES_OFF, run_root_draw   # as in `read_drawn_budget`
+        answer, said = run_root_draw(origin or build, cause, item, root)
+        if answer == CONTENTION:
+            raise DrawContention("%s · %s" % (origin or build, said))
+        if answer != LEASES_OFF:
+            return answer, said
     if origin:
-        patch, build, cause, lines, moves = build, origin, PATCH + build, None, None
+        patch, build, lines, moves = build, origin, None, None
     held = read_budget_rows(build, root, moves)
     if origin and not held["record"] and "log" not in read_record_channels(root, "HEAD"):
         run = read_run_file(root, patch)
@@ -1933,8 +1976,8 @@ def run_budget_plant(case):
                       "under %s the draw exited %d printing %d notice(s), owed %d: %r" % (name, rc, len(said), owed,
                                                                                          out.strip()))
         elif case in ("patch-concurrent", "patch-claims-unread"):
-            # TOOL-dDeclaredLoop-67 AC24 (S35): two live patch runs of one origin; TOOL-dDeclaredLoop-75 AC28 (S28):
-            # a claim read that fails refuses the draw
+            # DEPL-dShippedRelease-30 S2: two live patches of one root both draw, in turn, and no claim is read for it;
+            # with leases off, as here, their rows are the root's record's
             import subprocess
             from loop_lib import resolve_kit_dir
             from loop_witness import HOLD_CONF, read_clean_env, resolve_bash
@@ -1963,33 +2006,17 @@ def run_budget_plant(case):
             script = ('load_driver_conf || exit 3; fx_claimed=$1; read_claims() { %s }; '
                       'run_budget_draw "$2" fix-pass item.deploy.close; '
                       'printf "draw · rc %%s · %%s\\n" "$_bd_rc" "$_bd_why"' % stand_in)
-            row = "draw · patch:%s · item.deploy.close · 1/4" % PATCH_BUILD
-            runs = (("a live patch peer", peer, True), ("a live build that is no patch", FX_BUILD, False))
-            if case == "patch-claims-unread":
-                runs = (("a claim read that failed", "", None),)
-            for name, claimed, refused in runs:
-                before = record.read_bytes()
+            runs = ((PATCH_BUILD, peer), (peer, PATCH_BUILD))[:1 if case == "patch-claims-unread" else 2]
+            for n, (drawer, claimed) in enumerate(runs, 1):
                 p = subprocess.run([bash, "-c", '. "$1" || exit 2; shift; ' + script, "_", driver.as_posix(), claimed,
-                                    PATCH_BUILD], cwd=str(top), capture_output=True, text=True, encoding="utf-8",
+                                    drawer], cwd=str(top), capture_output=True, text=True, encoding="utf-8",
                                    errors="replace", env=dict(read_clean_env(), GOV_DEFAULT_BRANCH="main"), timeout=600)
                 said = next((ln for ln in p.stdout.splitlines() if ln.startswith("draw · rc ")), "no draw line")
-                print("%s: fixture · %s · %s · exit %d · %s" % (SAY, case, name, p.returncode, said))
-                if refused is None:
-                    owed = "draw · rc 2 · budget: patch draw refused — claims unread: fx: the remote did not answer"
-                    spent = read_budget_rows(FX_BUILD, top)["spent"]
-                    check(said == owed and record.read_bytes() == before and spent == 0,
-                          "the draw over an unread claim set read %r, owed %r, the record %s, %d draw(s) counted" % (
-                              said + " " + p.stderr.strip()[-300:], owed,
-                              "unchanged" if record.read_bytes() == before else "written", spent))
-                elif refused:
-                    owed = "draw · rc 2 · budget: patch draw refused — %s on node-b is a live patch run of %s" % (peer, FX_BUILD)
-                    check(said == owed and record.read_bytes() == before,
-                          "the second patch draw read %r, owed %r, the record %s" % (
-                              said + " " + p.stderr.strip()[-300:], owed,
-                              "unchanged" if record.read_bytes() == before else "written"))
-                else:
-                    check(said.startswith("draw · rc 0 · %s: budget · drawn · %s" % (SAY, row)) and row in record.read_text(
-                        encoding="utf-8"), "the control draw read %r: %s" % (said, p.stderr.strip()[-300:]))
+                print("%s: fixture · %s · %s · exit %d · %s" % (SAY, case, drawer, p.returncode, said))
+                row = "draw · patch:%s · item.deploy.close · %d/4" % (drawer, n)
+                check(said.startswith("draw · rc 0 · %s: budget · drawn · %s" % (SAY, row)) and row in record.read_text(
+                    encoding="utf-8") and read_drawn_budget(FX_BUILD, top)["spent"] == n,
+                      "the draw of %s read %r: %s" % (drawer, said, p.stderr.strip()[-300:]))
         elif case == "confs-disagree":   # TOOL-dDeclaredLoop-72 AC3: two confs naming two roots
             write_fixture_files(top, {".unattended.conf": "MEMORY_ROOT=records\n"})
             run_fixture_git(top, "add", "-A")
@@ -2290,7 +2317,7 @@ def main(argv):
             said = []
             if args.explain:   # TOOL-dDeclaredLoop-75 S2, S7: the root, its source, and what was read
                 said.append("%s: budget · root %s · from %s" % ((SAY,) + resolve_memory_root_source(root)))
-            held = read_budget_rows(args.build, root)
+            held = read_drawn_budget(args.build, root)
             if args.explain:
                 said += ["%s: budget · read %s" % (SAY, p) for p in held["read"] or ["none"]]
                 said += ["%s: budget · no draw id · %s" % (SAY, r) for r in held["rows"]
@@ -2301,6 +2328,9 @@ def main(argv):
     except LookupError as e:
         print("%s: unarmed · %s" % (SAY, e))
         return 2
+    except DrawContention as e:
+        print("%s: budget · contention · %s" % (SAY, e))
+        return 4
     except (ValueError, OSError) as e:
         print("%s: budget · refused · %s" % (SAY, e))
         return 2

@@ -2055,6 +2055,8 @@ tools/loop/composition.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	
 tools/loop/composition.py::run_composition_plant.check_owed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.read_tags	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/deploy_fixture.py::WatchedDraw.__init__	none	1	98d208dea73233e3313d5e3e30a6072fff5f8ab8	seeded
+tools/loop/deploy_fixture.py::WatchedDraw.set_free	none	1	98d208dea73233e3313d5e3e30a6072fff5f8ab8	seeded
 tools/loop/deploy_fixture.py::build_hidden_kit.resolve_other	none	1	72da01a728435edaffe7bf6964d961cbe5c92e66	seeded
 tools/loop/deploy_fixture.py::check_carried_close.read_leases	none	1	a599c532e4d3ac1de6e41121127cc78ec8127569	seeded
 tools/loop/deploy_fixture.py::check_clean_record.read_records	none	1	74831f294be281265a67e0dd43b841ceac371bb9	seeded
@@ -2079,6 +2081,7 @@ tools/loop/deploy_fixture.py::check_reason_record.read_state	none	1	bbb56963e6f2
 tools/loop/deploy_fixture.py::check_reason_record.run_reason	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_fixture.py::check_record_reads.run_failing.run_planted	none	1	d181b27460a7b16563c3a7d9cb973ea9024f1447	seeded
 tools/loop/deploy_fixture.py::check_records_order.write_records	none	1	60f848fb89547774f9c5457fb6e35cc66b6efcd1	seeded
+tools/loop/deploy_fixture.py::check_release_retry.write_answer	none	1	98d208dea73233e3313d5e3e30a6072fff5f8ab8	seeded
 tools/loop/deploy_fixture.py::check_return_bound.run_changed	none	1	c1102b7e9a48e10b0caf67dc72e956e25796971d	seeded
 tools/loop/deploy_fixture.py::check_review_disposed.read_filed	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_review_first_walk.run_logged	none	1	517f0ec4173785d445883dd27a87ca03ebb47b8f	seeded
@@ -5893,6 +5896,7 @@ tools/unattended/unattended.test.sh::remove_ob_hook	none	1	c0e51fe536b46b1fe6513
 tools/unattended/unattended.test.sh::remove_wave_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::render_card_append	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::render_wr_answer	none	1	72a5b3370bcca939fcea47cd5f7bd411cbc27b8e	seeded
+tools/unattended/unattended.test.sh::resolve_fleet_tag	none	1	98d208dea73233e3313d5e3e30a6072fff5f8ab8	seeded
 tools/unattended/unattended.test.sh::resolve_health_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_index_generator	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_kit_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5963,6 +5967,7 @@ tools/unattended/unattended.test.sh::run_render_helper.resolve_kit_dir	none	1	a0
 tools/unattended/unattended.test.sh::run_render_helper.resolve_python	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_render_helper.run_bounded	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_request_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_request_draw	none	1	98d208dea73233e3313d5e3e30a6072fff5f8ab8	seeded
 tools/unattended/unattended.test.sh::run_ring_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_rq_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_rr_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

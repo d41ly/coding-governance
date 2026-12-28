@@ -84,7 +84,10 @@ request known by its record's id alone is data with provenance and never consent
 rows the index generator's `--asks --build` prints; `none` a session card routing no unit. A request whose
 intake record holds receipts none of which ratifies, the runtime kit's `intake.py ratifies` answering so, is
 refused `intake <origins> does not ratify` under every disposition but `breakpoint` and `ask`, so a request no
-owner session typed reaches an owner breakpoint or an ask and never a build (TOOL-dWellOiledMachine-27 S4). A claimed
+owner session typed reaches an owner breakpoint or an ask and never a build (TOOL-dWellOiledMachine-27 S4). Ahead of all of
+that, a `patch` of a landing's red whose one build is claimed under this request already prints `patch — already filed · <slug>`
+and exits 0, whoever filed it and from whichever origin, the block's `check:` left as it is, so nothing more is claimed for it;
+the claims are read from the remote first, and ones that do not read are the failed fact (DEPL-dShippedRelease-30 S7). A claimed
 observation under `verify-before-place` is `observations-unverified` until its probe record carries a
 verdict. A failed fact under `placement.check` = `refuse` prints `placement: refused — <disposition> ·
 <fact>` and exits 1, the route back to `item.entry.place`; under `record` it writes `recorded <fact>` and
@@ -132,7 +135,9 @@ BASE by `check_authorization`.
 
 RECORD. `record` prints the newest block's `disposition`, its `reenters` where it is not `none`, `build`,
 `playbook`, `reason`, `scenarios` and `facts` lines, the lines the claim commit carries, when its `check:`
-reads `pass` or `recorded`; any other block prints nothing and exits 1. Its `disposition`, `build`, `playbook`
+reads `pass` or `recorded`; any other block prints nothing and exits 1. For the patch of a landing's red it prints one more,
+`slug: <the one slug its build may have>`, the slug to hand `--entry-claim`, which takes no other (DEPL-dShippedRelease-30 S7).
+Its `disposition`, `build`, `playbook`
 and `reason` are read through the runtime kit's `ratify.py disposition --build <the block's build> --request
 <key>`, found by `resolve_kit_dir` and run as a subprocess, so a build placed on another node, whose disposition
 only its claim commit carries, reads as placed (TOOL-dWellOiledMachine-5 S5); a verb answering none, or not
@@ -1147,20 +1152,43 @@ def check_placement_scenarios(root, block):
     return failed, "+".join(want) + (DEFAULT_MARK if defaulted else ""), evaluated, notes
 
 
+def read_red_claim(root, key, block):
+    """`(line, fact)` of the claim of the one build that patches the red `block` places, every claim fetched first: the line
+    `read_filed_patch` answers where it is of this request, or the fact that the claims do not read; both None for any other
+    placement, for a claim nobody made, and where no unattended kit is here to hold one."""
+    from claim import derive_red_patch, read_filed_patch   # it imports this module's fixtures, so here
+    from deploy_items import READ_KEPT_CLAIMS_SH, run_queue_driver
+    slug = derive_red_patch(root, key, block.get("disposition"), block.get("build", NO_VALUE))
+    if slug is None:
+        return None, None
+    try:
+        rc, said = run_queue_driver(root, READ_KEPT_CLAIMS_SH)
+    except LookupError:
+        return None, None
+    except ValueError as e:
+        rc, said = 2, [str(e)]
+    return (read_filed_patch(root, key, slug), None) if rc == 0 else (None, "the claims were not read, so whether %s is filed is "
+                                                                      "unknown: %s" % (slug, said[-1]))
+
+
 def check_placement(root, common, store, key):
     """The `check` verb over request `key`'s newest block. -> `(exit, lines)`, the verdict written into the
-    block's `check:` line first, and its `scenarios:` and `facts:` rewritten on a pass or under `record`."""
+    block's `check:` line first, and its `scenarios:` and `facts:` rewritten on a pass or under `record`. A red's patch
+    that is filed already is the one answer that writes nothing."""
     path = store / ("%s.placement" % key)
     blocks = parse_placement_blocks(path)
     if not blocks:
         return 1, ["%s: refused — no placement · %s" % (SAY, key)]
     block = blocks[-1]
+    filed, unread = read_red_claim(root, key, block)
+    if filed:
+        return 0, [filed]
     value = read_placement_policy(root, CHECK_KEY, "probe.observations")
     fact = None
     if block.get("observations", "0") not in ("0", "") and value["probe.observations"] == "verify-before-place" \
             and read_probe_verdict(store, key) is None:
         fact = "observations-unverified: requests/%s.probe.md carries no verdict" % key
-    fact = fact or check_intake_fact(root, key, block.get("disposition", "")) \
+    fact = fact or unread or check_intake_fact(root, key, block.get("disposition", "")) \
         or check_disposition_fact(root, common, store, key, block)
     try:
         failed, chosen, evaluated, notes = check_placement_scenarios(root, block)
@@ -1215,10 +1243,14 @@ def read_record_lines(root, key, block):
     """`record`'s lines: `print_claim_lines` of `block`, its `disposition`, `build`, `playbook` and `reason` read
     through the runtime kit's `ratify.py disposition --build <block's build> --request <key>`, found by
     `resolve_kit_dir` and run in `root` (TOOL-dWellOiledMachine-5 S5), the block's own where the runtime kit does
-    not resolve. -> `(exit, lines)`: 1 and one refusal line where that verb answers none or not within its bound."""
+    not resolve; then `slug:`, the one slug the patch of a landing's red may be claimed under (DEPL-dShippedRelease-30 S7).
+    -> `(exit, lines)`: 1 and one refusal line where that verb answers none or not within its bound."""
+    from claim import derive_red_patch   # it imports this module's fixtures, so here
     rc, lines = print_claim_lines(block)
     if rc != 0:
         return rc, lines
+    slug = derive_red_patch(root, key, block.get("disposition"), block.get("build", NO_VALUE))
+    lines += ["slug: %s" % slug] if slug else []
     try:
         script = resolve_kit_dir("runtime", "ratify.py", KIT) / "ratify.py"
     except LookupError:

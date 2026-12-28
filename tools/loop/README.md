@@ -1061,6 +1061,7 @@ first line that fits is what it does:
 | the hold's chain ends on `verified` or `close-unreleased` | nothing more: the close may go on |
 | the newest end of a release that contains the commit reads `verified` | writes `verified`, with that record's id |
 | no environment in `release.environments`, or no integrations kit | what `policy-file.on-missing-expansion` says: exit 2, or a reported pass |
+| the chain ends on `parked`, or on the `KEEP_WAITING_LIMIT`th `keep-waiting` | `check_keep_waiting_limit` (DEPL-dShippedRelease-30): writes `parked` where it is not there yet, closes both waits, and prints `released — <sha8> · parked at the third keep-waiting answer`. No later ceiling asks |
 | the owner's item is answered | writes the answer once, and reads again |
 | the item is open, a release ended otherwise and no answer names that end yet, or the deadline passed | the item raised, or found, and the wait `release-hold` on the answer |
 | anything else | the wait `deploy.released`, with the seconds `derive_release_clock` leaves |
@@ -1070,6 +1071,11 @@ The chain is `refs/gov/release-hold/<build>/<sha>`, one commit per answer, `writ
 one more than that count is in the item's key, so an answer counted twice writes nothing the second time, and each ceiling asks one
 question. An answer is mail to the project, posted under the project's name and not the build's, so the wait on it looks at
 `refs/gov/mail/project/`.
+
+A parked hold ends by a release that verifies, or by the owner's `hold-close <slug> <sha>`, which writes `close-unreleased` and runs what a
+wake runs. It is admitted where `policy_edit.py`'s `check_terminal_proof` finds an interactive terminal, and refused before any read
+elsewhere, exit 2, so an agent's shell ends none. A pty wrapper that gives an agent a terminal passes, as it does for that kit's other
+owner verbs.
 
 `derive_release_clock` counts `build.release-ceiling` from this node's first sighting of the landing record, or of the last
 `keep-waiting`, by the change feed. A node that never saw it counts nothing as elapsed.
@@ -1127,7 +1133,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
-python <prefix>/loop/deploy_items.py released | released-wake | release-hold | measure-keep-waiting <slug> <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py released | released-wake | release-hold | measure-keep-waiting | hold-close <slug> <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
@@ -1368,15 +1374,41 @@ route. `origin --build <slug>` prints `loop: budget · origin · <slug|none>`, t
 draws land on: `resolve_budget_root` (DEPL-dShippedRelease-69) walks from the build it patches through each claim's
 `origin-slug`, or a patch's README where this node holds no claim of it, to the build that patches nothing, so a patch of a
 patch draws on the root and never on the patch between, and a cycle or a chain past `ROOT_STEPS` is refused by name. The
-unattended driver's draw asks it of each live claim before a patch build draws,
-refusing the draw where another live run is a patch of the same origin. The plants `attr-missing` and
-`patch-concurrent` observe both. `count --build <slug> --item <item>` prints `count_returns`' answer for
+plants `attr-missing` and `patch-of-patch` observe both. `count --build <slug> --item <item>` prints `count_returns`' answer for
 one item, `<n> converging|non-converging`, its draws against `flow.route-backs`: the adopt program's
 decisions verb draws one `re-dispatch` per below-floor round and reads it, so its round bound is the
 budget's and never a caller's flag (TOOL-dLinkedLibrary-8 S6). `disposition --build <slug> --item <tag>`
 prints `loop: budget · disposition · <tag> · <word> · <path>`, exit 0, for the newest disposition record of
 that item, its path last, or `… · <tag> · unrecorded`, exit 1; the runtime kit's `ratify.py` finds the
 commit of the owner's plan-gate record through it (TOOL-dWellOiledMachine-1003).
+
+**The draw on a root** (DEPL-dShippedRelease-30). A patch build's draw, and each `release-retry`, is no row in a file: it is one
+record on the root's build lease. `deploy_items.py`'s `run_root_draw` takes that lease with the driver's
+`--lease acquire build <root> --for draw`, counts the budget by `read_root_budget` over the hold it has just made, and writes the
+row with `--lease draw`, whose one push is the append and the release. The row is the record's `draw` key, the status is `landed`
+again and the epoch one on. The count and the write are bound to one commit by `--after <tip>`, so no draw made between the two
+is missed, and a hold is given back on every way out but a kill. A killed draw's hold is ended by the next draw: at once by one of
+its own session, and by another's once it reads stale, `leases.expiry-hours` on. It answers one of these:
+
+| Answer | `budget.py draw` | What happened |
+|---|---|---|
+| `drawn` | exit 0 | one record on the lease holds the row |
+| `exhausted` | exit 3 | the lease was given back with no row |
+| `contention` | exit 4 | the root's own run has the lease, live, paused or between two runs, or the root is still open, or another draw held it for `DRAW_ATTEMPTS` tries `DRAW_PAUSE_S` seconds apart. Nothing is drawn, and the caller's next act asks again |
+| a refusal | exit 2 | the default branch holds no such build, or the remote did not answer |
+| `off` | | the repository takes no leases, so the row goes to a file as every other draw's does |
+
+**One red, one patch.** The patch a landing's red files is a request whose text is `default-branch-red <sha>` and nothing else, so
+two nodes, or a cadence that finds the same commit red, file one key. `derive_patch_slug` gives that key one slug: the node letter
+of the build that landed, `Patch`, and the key with each digit `0` to `9` written `g` to `p`, since a build slug holds letters
+alone. `placement.py record` prints it as `slug: <slug>`, `claim.py body` refuses another, and the create of
+`refs/gov/claims/<slug>` is the fence. A later filer reads `patch — already filed · <slug>`, exit 0, at `placement.py check` or at
+its lost `--entry-claim`, and draws nothing. The case `double-filing` observes it over three clones.
+
+`state`, `ending`, `target` and `count` read a budget by `read_drawn_budget`, the build's rows and the draws on this node's copy
+of its lease, so a node that has not fetched a lease since a draw counts one fewer until it does; the draw itself reads the lease
+it holds. No claim is read: two live patches of one root draw one after the other. The cases `concurrent-draws` and `patch-chain`
+of `deploy_fixture.py` observe it over two clones.
 
 ```bash
 python <prefix>/loop/budget.py draw --build <slug> --cause <cause> --item <item>

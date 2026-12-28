@@ -796,6 +796,7 @@ def check_no_cas(w):
     write_registry(w)
     set_policy(w)
     last = write_landing(w)
+    w.write_lease(di.FX_BUILD, "landed")   # a retry draws on the budget of the build that landed, which is over
     write_mode(w, promote=[4, 2])
     rc, _said = run_release(w, "tick")
     w.check("an engine that failed twice raises one item and holds", rc == 3 and len(read_items(w, "release-retry")) == 1 and
@@ -933,6 +934,7 @@ def check_restart_fails(w):
         got.get("outcome"), got.get("route")) == ("rolled-forward", "roll-forward") and read_written(w) == (onward, True) and
         read_calls(w, "rollback") == calls and len(read_asks(w)) == len(asks) + 1 and not read_items(w, "release-halted"), got)
     fix = write_landing(w)
+    w.write_lease(di.FX_BUILD, "landed")   # as in `check_no_cas`
     write_mode(w, promote=[6])
     rc, said = run_release(w, "tick")
     w.check("the next landing goes over it, and an exit of no known meaning is unreachable and tried again", rc == 0 and

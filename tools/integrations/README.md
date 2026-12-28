@@ -90,6 +90,11 @@ printed. Any other exit is a dead probe.
   environment may run that commit. A person puts the commit back, or deletes the ref that the line names; no tick does either.
 - `release.py record` takes any commit, one that is not on the default branch too, and that one then holds the environment so.
 - A refused compare-and-swap records nothing and releases nothing.
+- A promotion that failed is tried once more, and again where its owner orders it. Each such retry first draws one `release-retry` on
+  the rework budget of the build that landed the commit, by the loop kit's `budget.py draw` (DEPL-dShippedRelease-30). Where the draw
+  says `exhausted` nothing is tried and the owner is asked, under a new item each time. Where it says `contention`, because that
+  build's lease is not free, the pass waits, exit 3, and its next tick asks again: the file of the pass says that a retry is owed, so
+  no try is ever made without its draw. A commit the environment turns out to run already needs no retry and draws nothing.
 - A promotion that was made and does not run is a red: nobody is asked to retry it, and `deploy.on-verify-fail` decides. A
   rollback that does not run halts the environment. The id read again before a rollback counts only while the lease stands.
 - A record is written once. A second writer with the same outcome changes nothing, and one with another is refused.

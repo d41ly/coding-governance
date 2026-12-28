@@ -559,7 +559,7 @@ that commit ended without a verified check. It has two answers:
 
 | Answer | What happens |
 |---|---|
-| `keep-waiting`, recommended | the hours start again from your answer. You are asked again when they are over, or when another release ends badly |
+| `keep-waiting`, recommended | the hours start again from your answer. You are asked again when they are over, or when another release ends badly. The third such answer [parks the wait](#the-third-keep-waiting) |
 | `close-unreleased` | the build closes at the next tick without a release. Its last record says `release-outcome=close-unreleased` |
 
 Give it as you answer any
@@ -571,6 +571,7 @@ Give it as you answer any
 | `released — <sha> · pass · at-landing` | 0 | the build waits for no release |
 | `released — <sha> · pass · verified` or `· pass · close-unreleased` | 0 | the wait is over, and the build can close |
 | `released — waiting · close held · <sha>` | 0 | the walk goes on and the close waits |
+| `released — <sha> · parked at the third keep-waiting answer` | as the line below it | nobody is asked any more. See [The third keep-waiting](#the-third-keep-waiting) |
 | `released — waiting · whole-close held · <sha>` | 3 | the walk stops here and the build keeps its leases |
 | `released — <sha> · pass · policy-file.on-missing-expansion: fallback-reported · …` | 0 | no release can come, because no environment is listed or the `integrations` kit is not installed. The build closes without one, and the line says which |
 | `deploy.released — refused · policy-file.on-missing-expansion: refuse · …` | 2 | the same, and your policy does not let that pass. List an environment, or change one of the two keys |
@@ -579,6 +580,22 @@ Give it as you answer any
 Every answer is a commit on the ref `refs/gov/release-hold/<slug>/<sha>`, so it outlives the build's mail.
 `git log refs/gov/remote/release-hold/<slug>/<sha>` shows them after a read.
 
+#### The third keep-waiting
+
+You can answer `keep-waiting` twice and the wait starts again. The third time the wait is parked. An answer that was taken for you
+because you were silent counts too. No clock runs any more and you get no more items. The build stays landed and not closed.
+
+A release of that commit, or of a later one, that verifies still ends it: run `--deploy close <slug> <sha>` then. To close the build
+without a release, type this at a terminal of your own:
+
+```bash
+python tools/loop/deploy_items.py hold-close <slug> <sha>
+```
+
+<!-- usage: script:tools/loop/deploy_items.py#hold-close f52b75df -->
+It writes `close-unreleased` down as your word and moves the build on to its close. An agent has no such terminal, so for it the command
+ends with `deploy.hold-close — refused`, exit 2. So does a wait that is not parked: answer its owner item instead.
+
 ### When the close waits
 
 `close` prints `close — <slug> · held · <condition> · <why>` and names the first condition that does not hold:
@@ -586,7 +603,7 @@ Every answer is a commit on the ref `refs/gov/release-hold/<slug>/<sha>`, so it 
 | Condition | What it needs |
 |---|---|
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
-| `check_released` | the release your build waits for has verified, or you answered `close-unreleased`. `after-release-verifies` means that it still waits: see [Wait for a release before the close](#wait-for-a-release-before-the-close) |
+| `check_released` | the release your build waits for has verified, or you answered `close-unreleased`. `after-release-verifies` means that it still waits: see [Wait for a release before the close](#wait-for-a-release-before-the-close). `parked at the third keep-waiting answer` means that it no longer asks you: see [The third keep-waiting](#the-third-keep-waiting) |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
 | `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path`, `verdict`, `count` or `landing`, names what is wrong with the report. `unpinned` means that this machine cannot tell the landing's range: run `close` on the machine that landed it. `range unreadable` means that the report states a range with a name in it, such as `HEAD`, which no machine can compare. `no workflows kit` means that the kit which reads the report is not installed here. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
@@ -613,6 +630,57 @@ there, lands it with your lander and removes both again.
 push and records that the build is over.
 
 With `RUN_CLAIMS` off there is no lease to end: the last form prints `deploy — dark: RUN_CLAIMS is off` and does nothing.
+
+## When a landing needs more work: the shared budget
+
+A landing can cost more work after its build is over. Its full bar turns red and a patch build repairs it, that patch can need a
+patch of its own, or its release fails and is tried again. All of that draws on one budget: the rework budget of the build it began
+with, the root. So a landing cannot be repaired without end. The size of that budget is `flow.rework-budget`: see
+[How much rework a build may do](loop.md#how-much-rework-a-build-may-do).
+
+**What draws.** Each repeated act of a patch build draws once: a review round after the first, a unit sent out again, a move back. A
+patch of a patch draws on the root too, and never on the patch between.
+
+**Where the row is.** On the root's build lease on the remote, `refs/gov/leases/<root>/build`, and in no file. See what is left, and
+then the draws themselves:
+
+```bash
+python tools/loop/budget.py state --build <root>
+git log --first-parent --format=%B refs/gov/remote/leases/<root>/build
+```
+
+`state` prints `open <spent>/<total>`, or `spent` once nothing is left. It reads this machine's copy of the lease, so it can miss a draw
+another machine has just made. The draw itself never does.
+
+**Why a closed build's lease is taken and given back.** A build that is over leaves a lease that nobody can take, its tombstone. A draw is
+the one exception. It takes the lease, counts the draws on it, and writes its own row as the record that ends the lease again. Two patches
+that draw at once therefore go one after the other, and the second counts the first one's row. If the budget had room for one, the
+second is told `exhausted`. A build that closed before leases existed has no tombstone, and its first draw makes it.
+
+You type none of this: the driver draws where a review round or a dispatch repeats. This is what a draw prints:
+
+| It prints | Exit | What it means |
+|---|---|---|
+| `loop: budget · drawn · draw · patch:<slug> · <item> · <spent>/<total>` | 0 | the draw is on the root's lease |
+| `loop: budget · exhausted · <root> · <spent>/<total> · flow.on-exhausted` | 3 | nothing is left. Raise `flow.rework-budget`, or let the patch build end as `flow.on-exhausted` says |
+| `loop: budget · contention · <root> · <why>` | 4 | nothing is drawn. Another draw has the lease, or the root is not over yet: its run still holds it, paused it, or left units for another run. Run it again later. A red on the full bar comes before the build's leases end, so a patch that starts at once can meet this: `--deploy unlease` on the root ends it |
+| `loop: budget · refused · <why>` | 2 | the remote did not answer, or `no-root`: the default branch holds no build of that name |
+
+### One red, one patch
+
+A red files one patch, however many machines see it. Its request says `default-branch-red <sha>` and nothing more, so every filing of
+it has one key, and the patch build has one name made from that key: a letter for the node of the build that landed, `Patch`, and twelve
+letters, such as `dPatchgahbicjdkelf`. `python tools/loop/placement.py record --request <key>` prints it as `slug: <name>`, and
+`--entry-claim` takes no other.
+
+The first run to claim that name builds the patch. Every later one, a scheduled job among them, reads
+`patch — already filed · <name>`, exit 0, and draws nothing. Leave the patch to the run that holds it.
+
+### If a draw was killed
+
+A draw killed between taking the lease and giving it back leaves the lease held. No other session can draw on that root until the lease reads stale,
+which is `leases.expiry-hours` after your machine first saw it held. The next draw then ends it. The killed session need not wait: its own next draw
+ends it at once. The killed draw itself counts for nothing.
 
 ## Fill in a field
 

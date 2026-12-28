@@ -50,7 +50,7 @@
 #   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
 #   unattended.sh --fork-state <slug> <unit>#<F-id>                # who decided one F-item of a unit's section 8: agent, owner, open or absent; read-only, 2 on a refused item
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
-#   unattended.sh --lease draw build <slug> --row <row>            # the draw held by --for draw written on its root and released, one commit and one push: a landed record at the hold's epoch whose `draw` key is the row; 0 drawn, 1 refused, 2 not written
+#   unattended.sh --lease draw build <slug> --row <row> [--after <tip>]   # the draw held by --for draw written on its root and released, one commit and one push: a landed record at the hold's epoch whose `draw` key is the row, with --after on that tip alone; 0 drawn, 1 refused, 2 not written
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
@@ -87,7 +87,7 @@
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
 #   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
-#   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
+#   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed or already filed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
 #   unattended.sh --request-consent <content key>                  # the consent predicate, read-only: 0 this session typed the request here, 1 relayed
 #   unattended.sh --request-check <content key>                    # the request ref's proof checked after one bounded fetch: 0 proven, 1 unproven, 2 not read
 #   unattended.sh --beat <slug>                                    # the tick's heartbeat: renew a LIVE run's own claim when due
@@ -3137,9 +3137,18 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
   case "$mode:$cls" in
     lease:none) case "$la" in acquire|take-over|draw) CW_ACT=create ;; *) CW_CAUSE=none; return 3 ;; esac ;;
     lease:offered) case "$la" in acquire|take-over|draw) CW_CAUSE=offered; return 1 ;; *) CW_CAUSE=none; return 3 ;; esac ;;
-    lease:mine) case "$la" in release) CW_ACT=write ;; *) CW_ACT=renew ;; esac ;;
-    lease:same) case "$la" in take-over) CW_ACT=take ;; release) CW_ACT=write ;; *) CW_ACT=rewrite ;; esac ;;
-    lease:foreign-released) case "$la" in acquire|take-over|draw) CW_ACT=take ;; *) CW_CAUSE=none; return 3 ;; esac ;;
+    # DEPL-dShippedRelease-30 - A DRAW TAKES NOTHING THAT IS NOT OVER: a run's own lease, live or paused, stays as it
+    # is though its holder is the one that draws, and so does one between two runs. The hold it would write over either
+    # is no draw's, so no draw could end it, and the run would be out of its own lease.
+    lease:mine|lease:same)
+      case "$la:$cls:$CW_DRAW" in
+        draw:*:) CW_CAUSE=live-holder; return 1 ;;
+        release:*) CW_ACT=write ;;
+        take-over:same:*) CW_ACT=take ;;
+        *:mine:*) CW_ACT=renew ;;
+        *) CW_ACT=rewrite ;;
+      esac ;;
+    lease:foreign-released) case "$la" in acquire|take-over) CW_ACT=take ;; draw) CW_CAUSE=live-holder; return 1 ;; *) CW_CAUSE=none; return 3 ;; esac ;;
     lease:foreign-stale) case "$la" in take-over) CW_ACT=take-announced ;; acquire) CW_CAUSE=live-holder; CW_HINT=take-over; return 1 ;; *) CW_CAUSE=live-holder; return 1 ;; esac ;;
     # THE DRAW (S4): `--for draw` takes a tombstone, and a draw's hold once its renewing beat is stale by
     # `check_deadline_passed` over `leases.expiry-hours` (its F6); a beat writing `renews: -`, one the
@@ -5121,6 +5130,10 @@ LEASE_STALE_HINT=' · stale, so --lease take-over takes it'
 # S8: `--for draw` over a lease ref the remote does not hold mints the hold where `check_draw_root` finds the build
 # closed on the default branch, and is refused `live-root`, exit 1, or `no-root`, exit 2, otherwise. A draw spends the
 # budget of a build that is over, and a hold on any other would keep its own next run out.
+# DEPL-dShippedRelease-30 S2: `draw` takes `--after <tip>`, the hold its caller counted the budget over, and is refused
+# `epoch-fence` on any other tip, so a row counted before another draw landed is never written after it, whichever
+# session holds the lease by then. An acquisition `--for draw` is never queued either: a hold a later flush took would
+# be nobody's, and it runs no overlap probe, since a draw writes no path.
 check_draw_row() { # row -> 0 when it reads `draw · <cause> · <item> · <spent>/<total>`, one line
   local LC_ALL=C re='^draw · [A-Za-z0-9._:+@-]+ · [A-Za-z0-9._:+@-]+ · [0-9]+/[0-9]+$'
   [[ $1 =~ $re ]]
@@ -5138,8 +5151,8 @@ check_draw_root() { # slug -> 0 a closed build of the advertised tip; 1 a live o
     *) DR_WHY="the status of $1 did not read: ${DR_WHY:-exit $_bd_rc}"; return 2 ;;
   esac
 }
-run_lease_verb() { # act · kind · name · sub · witness · release status · purpose · offer target · draw row -> 0 written, 1 refused, 2 not written
-  local act="$1" kind="${2:-}" name="${3:-}" sub="${4:-}" warg="${5:-}" as="${6:-}" fp="${7:-}" to="${8:-}" row="${9:-}" ref tail lname sl tag sid st rc wv wit wk="" k hd ow la ot os odl=""
+run_lease_verb() { # act · kind · name · sub · witness · release status · purpose · offer target · draw row · draw's tip -> 0 written, 1 refused, 2 not written
+  local act="$1" kind="${2:-}" name="${3:-}" sub="${4:-}" warg="${5:-}" as="${6:-}" fp="${7:-}" to="${8:-}" row="${9:-}" after="${10:-}" ref tail lname sl tag sid st rc wv wit wk="" k hd ow la ot os odl=""
   # OFF IS AN OUTCOME (TOOL-dPlacedRequest-34 S23): with RUN_CLAIMS not on, every act this verb runs
   # prints `lease — off · <tail>`, the act's own word where it names no lease, reads and writes
   # nothing and exits 0, so a caller never reads the switch as a refusal; `fence` keeps its line.
@@ -5248,7 +5261,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   elif [ -n "$CL_OFFLINE" ]; then
     ow=$CL_WHY
     read_lease_policy leases.offline >/dev/null
-    [ "$act" != draw ] || LP_VALUE=refuse
+    [ "$act" != draw ] && [ "$la" != draw ] || LP_VALUE=refuse
     case "$LP_VALUE" in
       refuse) echo "lease refused — offline · $tail · $ow"; return 1 ;;
       follow-leases)
@@ -5270,7 +5283,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   else
     echo "lease not written — $CL_WHY"; return 2
   fi
-  if [ "$act" = acquire ]; then
+  if [ "$la" = acquire ]; then
     hd=$(GIT symbolic-ref -q "refs/remotes/$CR_NAME/HEAD" 2>/dev/null) || hd=""
     ASHA=""; [ -z "$hd" ] || ASHA=$(GIT rev-parse --verify --quiet "$hd^{commit}" 2>/dev/null) || ASHA=""
     case "$kind" in run|request) check_cross_run_overlap "" acquire ;; *) check_cross_run_overlap "$name" acquire ;; esac \
@@ -5286,6 +5299,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   WL_LINE=""
   if [ "$act" = draw ]; then
     [ -n "$CW_DRAW" ] || { echo "lease refused — no-hold · $tail · it is no draw's hold: --lease acquire build $name --for draw takes one"; return 1; }
+    [ -z "$after" ] || [ "$after" = "$CW_SHA" ] || { echo "lease refused — epoch-fence · $tail · the hold this draw counted over is ${after:0:8}, and the lease is at ${CW_SHA:0:8}"; return 1; }
     WL_LINE="draw: $row"
   elif [ "$la:$CW_ACT" = draw:create ]; then
     check_draw_root "$name"; rc=$?
@@ -6763,7 +6777,10 @@ run_request_draw() { # content key · cause · item -> 0 drawn, 3 exhausted, 2 n
 # (`add_claim_key`) and exits 4 until `flow.wait-ceiling` has passed, then prints an owner item and exits
 # 1; an overlap the probe notes under `leases: warn` adds `overlap:` and proceeds. Then `claim.py
 # scaffold` commits the derived plan record alone and `claim.py record` writes the first transition
-# record. -> 0 claimed or resumed, 1 refused, 2 not written, 3 the request's pre-claim budget spent, 4
+# record. A RED'S PATCH IS FILED ONCE (DEPL-dShippedRelease-30 S7): where the claim under another key is of this very
+# request, and the slug is the one the patch of that red may have, `claim.py filed` prints `patch — already filed · <slug>`
+# and the verb exits 0, having drawn nothing and claimed nothing: the build is the first filer's, and no fresh slug is owed.
+# -> 0 claimed or resumed, or filed by another, 1 refused, 2 not written, 3 the request's pre-claim budget spent, 4
 # waiting, 5 a fresh slug owed; 4 and 5 are printed by name beside the code.
 # WHAT THIS DOES NOT CHECK: that the other key's claim is live, since a claim never expires; a lease
 # `queued` offline, read as taken, its flush deciding it later.
@@ -6791,7 +6808,7 @@ add_claim_key() { # claim ref · the claim header `claim.py body` rendered · on
   [ "$rc" = 0 ] || { echo "claim not written — '$3' was not added to $ref: $GOVREF_WHY"; return 2; }
   return 0
 }
-run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
+run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 claimed or already filed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
   local slug="$1" key="$2" pf="$3" pieces="$4" py d tag sid msg disp f rc hit="" c out line cause own="" ref
   local _st=$status _nc=${#RUNLOG_CHECKS[@]}
   local -a pa=()
@@ -6834,6 +6851,12 @@ run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 c
   esac
   if [ "$rc" = 1 ]; then
     if [ "$CLM_KEY" != "$tag:$sid" ]; then
+      out=$("$py" "$d/claim.py" filed --request "$key" --slug "$slug" 2>&1); rc=$?; out=${out//$'\r'/}
+      case "$rc:$out" in
+        "0:patch — already filed · "*) printf '%s\n' "$out"; return 0 ;;
+        1:) ;;
+        *) echo "claim not written — $slug · claimed under another key, and whether it is this request's own patch did not read: ${out##*$'\n'}"; return 2 ;;
+      esac
       run_request_draw "$key" route-back item.entry.claim; rc=$?
       [ "$rc" != 3 ] || { echo "claim refused — $slug · claimed under another key, and the request's pre-claim budget is spent"; return 3; }
       # A DRAW NOT RECORDED STOPS (TOOL-dPlacedRequest-34 S42): a route-back no row counts is no lap.
@@ -11137,72 +11160,12 @@ run_budget_verb() { # verb · flag=value... -> sets _bd_why to the script's firs
   [ -n "$_bd_out" ] && printf '%s\n' "$_bd_out"
   return 0
 }
-# THE CONCURRENT PATCH DRAW (TOOL-dDeclaredLoop-67 S35). A patch build draws on its origin's budget, so two
-# live patch runs of one origin would each count their own draws against one total. Before a patch build
-# draws, the claims are read quietly and each live claim but this slug's is asked its origin through
-# `budget.py origin`; an equal origin draws nothing and answers `_bd_rc=2`, which both callers already relay
-# through their own refusal, so no new refusal site is added here. A slug whose origin does not read is
-# skipped. A claim read that fails refuses the draw the same way, naming CL_WHY, since a peer it could not
-# see may be drawing on the same origin (TOOL-dDeclaredLoop-75 S28).
-check_patch_peers() { # slug -> 0 to draw; 1 with _bd_rc=2 and _bd_why naming the live peer or the unread claims
-  local slug="$1" mine row peer node rest verdict
-  local -a _cp_rows
-  _bd_root=""
-  run_loop_verb budget.py origin "--build=$slug" || return 0
-  [ "$_bd_rc" = 0 ] || return 0
-  mine=${_bd_why##* · }
-  [ -n "$mine" ] && [ "$mine" != none ] || return 0
-  _bd_root=$mine
-  if ! read_claims quiet; then
-    _bd_rc=2
-    _bd_why="budget: patch draw refused — claims unread: $CL_WHY"
-    return 1
-  fi
-  mapfile -t _cp_rows <<< "$CLAIM_ROWS"
-  for row in "${_cp_rows[@]}"; do
-    # slug, node, status, beat-age-s, verdict: the claim row's first five fields
-    peer=${row%%$'\t'*}; rest=${row#*$'\t'}; node=${rest%%$'\t'*}
-    rest=${rest#*$'\t'}; rest=${rest#*$'\t'}; rest=${rest#*$'\t'}; verdict=${rest%%$'\t'*}
-    # a unit or cadence lease's name carries a `/` and names no build of its own (TOOL-dPlacedRequest-1)
-    [ "$verdict" = live ] && [ -n "$peer" ] && [ "$peer" != "$slug" ] && [ "${peer#*/}" = "$peer" ] || continue
-    run_loop_verb budget.py origin "--build=$peer" || continue
-    [ "$_bd_rc" = 0 ] && [ "${_bd_why##* · }" = "$mine" ] || continue
-    _bd_rc=2
-    _bd_why="budget: patch draw refused — $peer on $node is a live patch run of $mine"
-    return 1
-  done
-  return 0
-}
-# THE DRAW'S HOLD (TOOL-dPlacedRequest-16 S4 and F7): a patch build draws only while it holds its closed
-# root's lease, `--lease acquire build <root> --for draw` before the draw and `--lease release build
-# <root> --as landed` after every draw answer, both through `run_lease_verb` in a subshell, so two draws
-# on one closed root serialise. An acquire that does not exit 0, or queues offline, refuses the draw
-# with `_bd_rc=2` and its line; a release that does not exit 0 prints its line and leaves the hold,
-# which a later draw takes once stale. With RUN_CLAIMS off, or no readable origin, it draws as before.
+# ONE HOLD PER DRAW, THE MODULE'S (DEPL-dShippedRelease-30 S2): the root of a patch build is taken, drawn on and
+# given back by `budget.py draw` itself, in this driver's own `--lease acquire --for draw` and `--lease draw`, so this
+# caller holds no lease around it and asks no peer: two live patches of one root serialise on that root's lease. Its
+# exit 4, `contention`, is relayed by both callers as every exit but 0 is, and nothing was drawn.
 run_budget_draw() { # slug · cause · item -> as run_budget_verb; on `exhausted`, _bd_why names the remedy
-  local _bd_held="" _bd_line _bd_lrc _bd_prc _bd_pwhy
-  # The peers' refusal is held while the hold is acquired: an acquire that does not take the hold names
-  # its own line first, a queued one included, and a peer refusal releases the hold it took.
-  check_patch_peers "$1"; _bd_prc=$?; _bd_pwhy=${_bd_why:-}
-  if [ -n "${_bd_root:-}" ] && [ "$RUN_CLAIMS" = on ]; then
-    _bd_line=$(run_lease_verb acquire build "$_bd_root" "" "" "" draw 2>/dev/null); _bd_lrc=$?
-    _bd_line=${_bd_line##*$'\n'}; _bd_line=${_bd_line%$'\r'}
-    case "$_bd_lrc:$_bd_line" in
-      0:*" · queued"*|0:*"queued — already"*|[!0]*)
-        _bd_rc=2; _bd_why="budget: patch draw refused — $_bd_line"; return 0 ;;
-    esac
-    _bd_held=$_bd_root
-  fi
-  if [ "$_bd_prc" = 0 ]; then
-    run_budget_verb draw "--build=$1" "--cause=$2" "--item=$3"
-  else
-    _bd_rc=2; _bd_why=$_bd_pwhy
-  fi
-  if [ -n "$_bd_held" ]; then
-    _bd_line=$(run_lease_verb release build "$_bd_held" "" "" landed 2>/dev/null) \
-      || printf '%s\n' "${_bd_line##*$'\n'}"
-  fi
-  [ "$_bd_prc" = 0 ] || return 0
+  run_budget_verb draw "--build=$1" "--cause=$2" "--item=$3"
   # THE LAP REFUSAL NAMES ITS REMEDY (TOOL-dDeclaredLoop-31 S5), after the module's line, which keeps naming
   # flow.on-exhausted: end the build while no exhaustion row stands, else the ending that row recorded.
   [ "$_bd_rc" = 3 ] || return 0
@@ -24390,13 +24353,13 @@ while [ $# -gt 0 ]; do
                           if [ $# -lt 2 ] || [ -z "$2" ]; then echo "lease not written — $1 takes a value"; _rl_rc=2; break; fi
                           case "$1" in --witness) LV_WIT=$2 ;; --as) LV_AS=$2 ;; --to) LV_TO=$2 ;; --after) LV_AFTER=$2 ;; --row) LV_ROW=$2 ;; *) LV_FOR=$2 ;; esac
                           shift 2 ;;
-                        --*) echo "lease not written — --lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row> or a fence's --after <tip>, not $1"; _rl_rc=2; break ;;
+                        --*) echo "lease not written — --lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row>, or --after <tip> of a draw or a fence, not $1"; _rl_rc=2; break ;;
                         *) LV_POS+=("$1"); shift ;;
                       esac
                     done
                     if [ -n "$_rl_rc" ]; then :
-                    elif [ -n "$LV_AFTER" ] && [ "$LV_ACT" != fence ]; then
-                      echo "lease not written — --after belongs to --lease fence alone"; _rl_rc=2
+                    elif [ -n "$LV_AFTER" ] && [ "$LV_ACT" != fence ] && [ "$LV_ACT" != draw ]; then
+                      echo "lease not written — --after belongs to --lease fence and --lease draw alone"; _rl_rc=2
                     elif [ -n "$LV_ROW" ] && [ "$LV_ACT" != draw ]; then
                       echo "lease not written — --row belongs to --lease draw alone"; _rl_rc=2
                     elif [ "$LV_ACT" = flush ]; then
@@ -24434,7 +24397,7 @@ while [ $# -gt 0 ]; do
                     elif [ "${#LV_POS[@]}" -lt 2 ] || [ "${#LV_POS[@]}" -gt 3 ]; then
                       echo "lease not written — --lease <act> <kind> <name> [<sub>]: build <slug>, unit <slug> <id>, run <cadence> <period> or request <content key>"; _rl_rc=2
                     else
-                      run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO" "$LV_ROW"; _rl_rc=$?
+                      run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO" "$LV_ROW" "$LV_AFTER"; _rl_rc=$?
                     fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dWellOiledMachine-58 S7 and S9 - the two closing items the record door admits, life.quiesce and
