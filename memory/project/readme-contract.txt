@@ -303,3 +303,4 @@ memory/builds/aDistantLatch/README.md	bound	1	ceaf112cfab3e0ee85cfbf2ac3012effa1
 memory/builds/aSparedStart/README.md	bound	1	7bc5c93dee232fba7fc82a34c0177cef23bb65b2	seeded
 memory/builds/aGoodNeighbour/README.md	bound	1	a030d58b0df7daac535555a8e1aa62ffe3fa8f43	seeded
 memory/builds/aProppedDoor/README.md	bound	1	bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f	seeded
+memory/builds/aFullMint/README.md	bound	1	b917efc76fae87c494f6971e1c8de768f9bd03dc	seeded

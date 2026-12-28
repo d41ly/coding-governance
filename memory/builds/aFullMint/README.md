@@ -1,0 +1,83 @@
+---
+slug: aFullMint
+opened: 2026-12-29
+ids: KICK-aFullMint-2 TOOL-aFullMint-1
+authorized-by: prompt
+status: OPEN
+---
+
+# aFullMint — a landing's version step owes nothing when it ends
+
+## The problem this build exists to solve
+
+The lander writes the kit versions a landing owes, and that writing can fail the landing's own merge bar in two ways. A
+version marker of one kit can sit in a file another kit ships, so raising the first kit changes the second kit's bytes and
+leaves the second unraised. And a marker can sit in a file the kickoff manifest watches, so the manifest check asks for an
+audit of a change that holds nothing to audit. On 2026-12-28 both happened in one landing and cost a second bar of about
+35 minutes and two repairs by hand.
+
+## Expected improvements
+
+- One version step raises every kit the landing owes, those its own writes moved included, and each kit once.
+- The kickoff manifest check asks for no audit where a watched file moved its version markers and nothing else.
+- A watched file whose content moved still fails that check.
+
+## Detriments if this is not built
+
+- Every landing that raises the hooks kit or the memory tree kit can spend a bar on a red it made itself.
+- Each such red is repaired by hand, in the one part of a landing that exists so nobody writes a version by hand.
+
+## Build-level rules
+
+- No spec audit is declared for this build.
+- Both landing paths are checked: the attended one, and `--prepare` with `--land`.
+- Every new test is seen red on the code before the fix.
+- No slow suite runs without the owner's typed opt-in; one that is owed is named at the wrap-up.
+- Every trial runs in a scratch worktree or clone and pushes nothing.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-aFullMint-1` | one `mint` run raises every kit its own writes moved, each kit once, and ends when none is owed |
+| 2 | `KICK-aFullMint-2` | the kickoff manifest's drift check owes no audit for a change that moved version markers alone |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
+ids KICK-aFullMint-2 TOOL-aFullMint-1
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 3 bound to this build, across 1 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-2-orienter.md` and 1 more under prompts/ |
+| card ref | `refs/gov/builds/aFullMint/card` |
+<!-- /gen:build-routes -->
