@@ -2042,6 +2042,7 @@ tools/loop/deploy_fixture.py::check_range_reads.read_named	none	1	789eef60bc736a
 tools/loop/deploy_fixture.py::check_reason_record.read_filed	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_fixture.py::check_reason_record.read_state	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_fixture.py::check_reason_record.run_reason	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
+tools/loop/deploy_fixture.py::check_record_reads.run_failing.run_planted	none	1	d181b27460a7b16563c3a7d9cb973ea9024f1447	seeded
 tools/loop/deploy_fixture.py::check_records_order.write_records	none	1	60f848fb89547774f9c5457fb6e35cc66b6efcd1	seeded
 tools/loop/deploy_fixture.py::check_review_disposed.read_filed	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_review_first_walk.run_logged	none	1	517f0ec4173785d445883dd27a87ca03ebb47b8f	seeded

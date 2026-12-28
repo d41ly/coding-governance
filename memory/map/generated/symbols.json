@@ -268,6 +268,11 @@
       "file": "tools/memory-tree/record_find.py"
     },
     {
+      "id": "FindingsMissing",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "Fixture",
       "kind": "class",
       "file": "tools/memory-tree/deviation_join.py"
@@ -13786,6 +13791,11 @@
       "id": "check_record_lines",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_record_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_record_times",
@@ -42668,6 +42678,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "read_record_message",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_record_origin",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -51186,6 +51201,11 @@
       "id": "render_rows",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "render_rows_lost",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "render_rule_findings",
