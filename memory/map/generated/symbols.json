@@ -49233,6 +49233,11 @@
       "file": "tools/runlog/runlog.py"
     },
     {
+      "id": "render_range_respelled",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "render_readme",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"

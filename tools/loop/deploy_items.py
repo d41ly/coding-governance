@@ -2465,11 +2465,12 @@ def run_review_disposal(sha, report, root):
     """`dispose-landing`: each confirmed finding of the review record `report`, a path from `root`, filed as a patch request of
     the build that landed `sha`, and only then the landing record's `review` set to `disposed`, `derive_report_count` of it and
     that path -> 0; 2 where the field was not written. A second run files nothing and writes nothing. ValueError on a report that
-    does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and on one whose opening
-    does not state this landing's range, by `test_report_names_landing`, the field as it was. No byte is written into the report,
-    so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line
-    ends as one newline, as git's own output is for the close. The rows it files are the ones it counts, from one
-    `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
+    does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and where this node cannot
+    tell the landing's range, the field as it was. A report whose opening does not state that range, by
+    `test_report_names_landing`, files nothing either: what it states is printed, exit 2, the field as it was
+    (DEPL-dShippedRelease-110). No byte is written into the report, so the range the close reads there is the review's own
+    (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
+    The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2487,13 +2488,13 @@ def run_review_disposal(sha, report, root):
             print("dispose — %s · %s" % (full[:8], NO_REVIEW_KIT))
             return EXIT_REFUSED
         rows = parse_confirmed_findings(text, facts)
-        if not test_report_names_landing(facts, full, root):
-            stated = facts["range"]
-            raise ValueError("its opening states %s, and it needs the one range of this landing, from the tip before it to %s" % (
-                {"none": "no range", "ambiguous": "more than one range"}[stated] if stated in FACTS_RANGES else "...".join(stated),
-                full[:8]))
+        named = test_report_names_landing(facts, full, root)
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
+    if not named:
+        stated = facts["range"]
+        print("dispose — %s · report states %s" % (full[:8], stated if stated in FACTS_RANGES else "...".join(end[:8] for end in stated)))
+        return EXIT_REFUSED
     write_review_patches(slug, full, rows, root)
     value = "disposed · %d finding(s) · %s" % (derive_report_count(facts), report)
     if write_core_fields(full, {"review": value}, got, root):

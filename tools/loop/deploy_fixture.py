@@ -1048,6 +1048,12 @@ def write_review_report(w, stated, verdict, *rows):
     return path
 
 
+def render_range_respelled(text):
+    """The review report `text` of `FX_REPORT` with the one range its opening states spelled as another review wrote it: another
+    label, no code span and two dots. A report that states two is returned as it stands."""
+    return re.sub(r"\*\*Reviewed range:\*\* `(\w+)\.\.\.(\w+)`\.", r"Range reviewed: \1..\2 ·", text)
+
+
 def run_reviewed_close(w, sha):
     """`(exit, output)` of the close of the landing of `sha` asked with its leases taken as over, in this process."""
     with mock.patch.multiple(di, check_unleased=lambda *_args: (True, "planted"), test_late_records_lease=lambda *_args: True):
@@ -1390,9 +1396,9 @@ def check_review_disposed(w, sha):
     """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, one that
     lists nothing beside a verdict that is not clean, then two confirmed findings filed once each however often it is asked. The
     verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by. A report whose
-    opening does not state this landing's one range files nothing, and the one that does is not written into
-    (DEPL-dShippedRelease-90 AC2), and neither does the sound one where no workflows kit is there to read it
-    (DEPL-dShippedRelease-116 AC3) -> that report of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
+    opening does not state this landing's one range files nothing and what it states is printed, whatever its spelling, and neither it
+    nor the one that does is written into (DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110). The sound one files nothing where
+    no workflows kit is there to read it (DEPL-dShippedRelease-116 AC3) -> that report of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
     def read_filed():
         return {p.stem: p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md")}
     before, stated = read_filed(), render_landing_range(w, sha)
@@ -1415,13 +1421,20 @@ def check_review_disposed(w, sha):
     found = "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed")
     tip = stated.partition("...")[0]
     other = "%s...%s" % (read_git(w.a, "rev-parse", tip + "^")[1][:8], tip)   # the landing before this one
-    for what, wrong, why in (("another landing's range", other, other), ("no range", "%s...HEAD" % tip, "no range"),
-                             ("two ranges", "%s` and `%s" % (stated, other), "more than one range")):
-        rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, wrong, *found))
-        w.check("DEPL-dShippedRelease-90 AC2: a report that states %s is refused before anything is filed, the field as it was" % what,
-                rc == 2 and "disposes nothing: its opening states %s, and it needs the one range of this landing" % why in said and
-                read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
+    for ac, what, wrong, word in (("AC1", "another landing's range", other, other), ("AC2", "no range", "%s...HEAD" % tip, "none"),
+                                  ("AC2", "two ranges", "%s` and `%s" % (stated, other), "ambiguous")):
+        report = write_review_report(w, wrong, *found)
+        write_fixture_files(w.a, {report: render_range_respelled((w.a / report).read_text(encoding="utf-8"))})
+        run_fixture_git(w.a, "add", "--", report)   # so that a write into the report is a change of its own in the status
+        rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
+        status = read_git(w.a, "status", "--porcelain", "--", report)[1]
+        run_fixture_git(w.a, "reset", "-q", "--", report)
+        w.check("DEPL-dShippedRelease-90 AC2 and DEPL-dShippedRelease-110 %s: a report that states %s is refused by that word before "
+                "anything is filed, the field and the report as they were" % (ac, what), (rc, said, status) == (
+                    2, "dispose — %s · report states %s\n" % (sha[:8], word), "A  " + report) and read_filed() == before and
+                dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said, status))
     report = write_review_report(w, stated, *found)
+    blob = read_git(w.a, "hash-object", "--no-filters", "--", report)
     text = (w.a / report).read_text(encoding="utf-8")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, "./" + report)
     w.check("DEPL-dShippedRelease-73 S2: a path the close would call forged is refused before anything is filed", rc == 2 and
@@ -1443,8 +1456,9 @@ def check_review_disposed(w, sha):
     again = w.run_verb(w.a, "dispose-landing", sha, report)
     w.check("DEPL-dShippedRelease-14 AC5: and asked again none", again[0] == 0 and "filed" not in again[1] and
             receipts == {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*.intake")}, again)
-    stood = (w.a / report).read_text(encoding="utf-8")
-    w.check("DEPL-dShippedRelease-90 AC2: neither run wrote a byte into the report", stood == text, stood)
+    stood = read_git(w.a, "hash-object", "--no-filters", "--", report)
+    w.check("DEPL-dShippedRelease-90 AC2 and DEPL-dShippedRelease-110 AC3: neither run wrote a byte into the report", blob[0] == 0 and
+            stood == blob, (blob, stood))
     return report, text, held
 
 
@@ -1603,7 +1617,7 @@ def check_review_report(w, sha, landed, report, text, held):
     stands = render_landing_range(w, sha)
     whole, none = (FX_REPORT % (stands, verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
     own = folder % di.FX_BUILD
-    spelled = whole.replace("**Reviewed range:** `%s`." % stands, "Range reviewed: %s ·" % stands.replace("...", ".."))
+    spelled = render_range_respelled(whole)
     stated = {"fine": "## Verdict: fine", "twice": "## Verdict: CLEAN\n\n## Verdict: CLEAN", "blocked": "## Verdict: BLOCKED"}
     listed = "\n%s\n\n%s\n| 1 | l | r | confirmed | x |\n" % (FX_APPENDIX, FX_COLUMNS)
     tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole,
@@ -3094,7 +3108,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-forged-verdict": "core-routes", "review-forged-blocked": "core-routes",
               "review-forged-count": "core-routes", "review-forged-old-report": "core-routes",
               "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
-              "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
+              "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
