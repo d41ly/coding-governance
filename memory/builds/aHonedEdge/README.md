@@ -60,7 +60,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 10 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 10 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14
 
 <!-- gen:build-units -->
@@ -75,10 +75,10 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL
 | [TOOL-aHonedEdge-11 — what judges a change is found by a rule and not by a list of names](spec/2026-12-28-spec-TOOL-aHonedEdge-11.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-28 |
 | [TOOL-aHonedEdge-12 — what lands is what was graded, under the policy that stands when it lands](spec/2026-12-28-spec-TOOL-aHonedEdge-12.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-28 |
 | [TOOL-aHonedEdge-13 — the proof is neither fooled by a moved value nor stopped by a weak witness](spec/2026-12-28-spec-TOOL-aHonedEdge-13.md) | 9 | 2 | CLOSED | rev-2 | 2026-12-28 |
-| [TOOL-aHonedEdge-14 — the proof for a gate file is made simple and strict](spec/2026-12-28-spec-TOOL-aHonedEdge-14.md) | 10 | 2 | INPROGRESS | rev-1 | 2026-12-28 |
+| [TOOL-aHonedEdge-14 — the proof for a gate file is made simple and strict](spec/2026-12-28-spec-TOOL-aHonedEdge-14.md) | 10 | 2 | CLOSED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 119 bound to this build, across 4 record folder(s).
+Records: 123 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -116,13 +116,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md`, `2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md` and 56 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md`, `2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md` and 59 more under prompts/ |
 | reviews | `2026-12-28-review-TOOL-aHonedEdge-13-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-28-review-TOOL-aHonedEdge-10-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-28-build-TOOL-aHonedEdge-14-deviation-28.md`, `2026-12-28-build-TOOL-aHonedEdge-14-deviation-27.md` and 26 more under build/ |
 | red-fix | `2026-12-28-build-TOOL-aHonedEdge-12-red-fix-2.md`, `2026-12-27-build-TOOL-aHonedEdge-3-red-fix-1.md` |
 | widen | `2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md`, `2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md` and 1 more under build/ |
 | research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`, `2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md` |
-| logs | `2026-12-28-build-TOOL-aHonedEdge-13-acceptance-ledger.md`, `2026-12-28-build-TOOL-aHonedEdge-12-acceptance-ledger.md` and 21 more under build/ |
+| logs | `2026-12-28-build-TOOL-aHonedEdge-14-acceptance-ledger.md`, `2026-12-28-build-TOOL-aHonedEdge-13-acceptance-ledger.md` and 22 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->

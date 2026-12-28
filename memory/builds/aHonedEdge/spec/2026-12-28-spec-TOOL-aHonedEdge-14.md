@@ -1,14 +1,20 @@
 # TOOL-aHonedEdge-14 — the proof for a gate file is made simple and strict
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 10
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 |
+| [2026-12-28-build-TOOL-aHonedEdge-14-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aHonedEdge-14-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-TOOL-aHonedEdge-14-deviation-26.md](../build/2026-12-28-build-TOOL-aHonedEdge-14-deviation-26.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-14-deviation-27.md](../build/2026-12-28-build-TOOL-aHonedEdge-14-deviation-27.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-14-deviation-28.md](../build/2026-12-28-build-TOOL-aHonedEdge-14-deviation-28.md) | deviation | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-14-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-14-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-14-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -94,7 +100,8 @@ functions, and one sequence of numbers and uses for each function, class body an
    `check_fixed` and the list of class members. In a function, every attribute of a local name counts.
 3. **A fresh name has no pass.** A target that comes with a literal, a collection or another name as its value is a change.
 4. **An outer function's local is an outer name** in a function that stands inside. A lambda belongs to its function.
-5. **One key for one source.** An alias with several imports in one scope is keyed by all of them, in source order. A plain
+5. **One key for one source.** An alias with several imports in one scope has a key that lists their sources by the depth of
+   the import and then, once more, by its line. Where they all name one source, that source is the key. A plain
    outer name, an outer function's local and an imported name have keys that never meet: `=name`, `^name`, and the source.
 6. **A star import** that comes or changes is a changed constant. One that only goes is none.
 
@@ -155,7 +162,8 @@ of its own statement. The one source by another import stands in `min(n, lim.CAP
 over the same files:
 
 - **Nothing:** `<file> of the batch of <unit> holds a staged change: commit it, or unstage it with git restore --staged --
-  <files>, which keeps it in the working tree`. The paths are joined by `shlex.join`.
+  <staged files>, which keeps it in the working tree`. The command names the files that hold a staged change and no other
+  file of the batch, a rename as both its names. The paths are joined by `shlex.join`.
 - **A file:** `<file> of the batch of <unit> holds a staged change, and <other> a later one: commit them, or sort them out
   by hand`. No command is printed.
 
@@ -216,8 +224,10 @@ graded runs, which are the proof. Then they name what it does not see, the pages
 
 - a text, a truth value or a pattern in a function or outside any assignment, unless an expression compared whole holds it;
 - an expression or a use that only goes, and a 0 or a 1 that alone comes or goes outside such an expression;
-- another function called in place of one, and an operation that holds only calls and plain local names;
-- a local name exchanged for another where no number, outer name or attribute stands in the same expression;
+- another function called in place of one, one of Python's own names in place of another, such as an exception, and an
+  operation that holds only calls and plain local names;
+- a local name exchanged for another where no number, outer name or attribute stands in the same expression, and with it the
+  local name, parameter or argument a number is given to;
 - the statements around an expression: a branch turned round, a return that comes earlier;
 - what a star import binds, and a limit that is read when the gate runs.
 
@@ -378,6 +388,10 @@ New arm: tools/improve/selftest.py · covers AC8 AC9 · the states over `improve
 
 - rev-1 · 2026-12-28 · initial draft, from H1 to H7 and M1 to M4 of
   2026-12-28-review-TOOL-aHonedEdge-13-diff-review-round3.
+- rev-2 · 2026-12-28 · §4 · folds `2026-12-28-build-TOOL-aHonedEdge-14-deviation-26`,
+  `2026-12-28-build-TOOL-aHonedEdge-14-deviation-27` and `2026-12-28-build-TOOL-aHonedEdge-14-deviation-28`. The command of a
+  refused drop names the staged files alone. The pages name two more limits of the check on constants. The key of several
+  imports holds their depth and their line, and one source gives one key.
 
 ## 10. Reuse audit
 
