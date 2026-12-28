@@ -95,6 +95,8 @@ is collected, to `render_drive_line` per `[[drive]]` row of the selected kits' d
 gives the workflow the row names (TOOL-dDeclaredLoop-1), then kit and row order; with no loop kit, or a loop
 definition that does not read, kit and row order alone (TOOL-dDeclaredLoop-25). A selection with no row drops the section, heading and region. A selected
 kit whose descriptor is found neither beside this engine nor at the registry's path refuses the render.
+`resolve_kit_paths` names each `<prefix>/<home>/` of a row, and of the template, at the directory this install
+holds that kit in (PLAY-aFittedClock-2); an answer, an adopter's rule and a unit's text keep their bytes.
 
 THE RE-FOUNDED CHARTER (PLAY-dOrderedCharter-2). Four more lines expand before the placeholder set is
 collected, each only where the template carries it. `{{OVERRIDE_RULE}}` is the sentence `OVERRIDE_SENTENCES`
@@ -561,6 +563,8 @@ DRIVE_LINE_RE = re.compile(r'^[ \t]*\{\{DRIVE\}\}[ \t]*$', re.M)
 DRIVE_HEADING = '## Drive — how to start and advance the loop'
 DRIVE_FIELDS = ('stage', 'role', 'command', 'when')
 DRIVE_START = 'start'
+# PLAY-aFittedClock-2: a kit path as gov's rows and template spell it; group 1 is the kit's home in gov's tree.
+KIT_PATH_RE = re.compile(r'<prefix>/([A-Za-z0-9._-]+)/')
 # The policy kit's DERIVED_WHY, spelled again because a kit imports no sibling; the selftest runs the real reader.
 POLICY_DERIVED_LINE = 'a derived default no reader computes yet'
 # PLAY-dOrderedCharter-2: the re-founded charter's four expanded lines.
@@ -1946,6 +1950,27 @@ def resolve_kit_descriptor(engine_dir: Path, spelled: str) -> Path | None:
     return hit if rel and hit.is_file() else None
 
 
+def resolve_kit_paths(text: str, engine_dir: Path) -> str:
+    """`text` with each kit path's `<prefix>/<home>/` naming the directory that holds the kit in this install
+    (PLAY-aFittedClock-2): `<prefix>/` and its path below the tool root, this engine's parent, or its path from
+    the repository root where it sits elsewhere. The anchor is the kit's `kit.toml`, never the cited file, which
+    a first install may not have rendered yet. A home nothing resolves stays as written."""
+    here = Path(engine_dir).absolute()   # never resolve(): both sides of relative_to keep resolve_kit_dir's spelling
+    tool_root = here.parent
+    root = next((d for d in (here, *here.parents) if (d / '.git').exists()), here)
+
+    def derive_spelling(m) -> str:
+        try:
+            kit = resolve_kit_dir(m.group(1), 'kit.toml', here)
+        except LookupError:
+            return m.group(0)
+        if tool_root in kit.parents:
+            return f'<prefix>/{kit.relative_to(tool_root).as_posix()}/'
+        return f'{kit.relative_to(root).as_posix()}/'
+
+    return KIT_PATH_RE.sub(derive_spelling, text)
+
+
 def read_workflows(engine_dir: Path) -> list[dict]:
     """The roles kit's `workflows.toml` rows, found as `derive_role_roster` finds that kit; [] with none."""
     try:
@@ -1973,7 +1998,8 @@ def read_drive_rows(engine_dir: Path, kits: list[str]) -> list[dict]:
     loop kit every row keeps kit and row order, and so with a loop definition that does not read, whose guard is
     the `loop definition` leg, never this render (TOOL-dDeclaredLoop-25). A selected
     kit whose descriptor no place holds refuses, naming the kit. A kit id
-    that left the registry with a `[[retired]]` row reads as its successor (PLAY-dOrderedCharter-31 S10)."""
+    that left the registry with a `[[retired]]` row reads as its successor (PLAY-dOrderedCharter-31 S10). Each
+    string value names a kit at its directory here, through `resolve_kit_paths`, so every reader holds one answer."""
     reg = tomllib.loads(read_input(resolve_declaration_paths(engine_dir, engine_dir)[1], 'the govkit registry'))
     spelled = {e.get('id'): e.get('descriptor', '') for e in reg.get('entry', [])}
     try:
@@ -1987,7 +2013,8 @@ def read_drive_rows(engine_dir: Path, kits: list[str]) -> list[dict]:
             raise Refusal(f'the drive section reads every selected kit\'s descriptor, and the kit {kit} has '
                           f'none beside this engine or at the registry\'s path {spelled.get(kit) or "(no row)"}')
         desc = tomllib.loads(read_input(path, f'the descriptor of {kit}'))
-        rows += [{**r, 'kit': kit, 'row': n} for n, r in enumerate(desc.get('drive', []), 1) if isinstance(r, dict)]
+        rows += [{**{k: resolve_kit_paths(v, engine_dir) if isinstance(v, str) else v for k, v in r.items()},
+                  'kit': kit, 'row': n} for n, r in enumerate(desc.get('drive', []), 1) if isinstance(r, dict)]
     try:
         loop_lib, loop_kit = load_loop_kit(engine_dir)
         stages = loop_lib.read_workflow_order(loop_kit)
@@ -2079,6 +2106,8 @@ def render(engine_dir: Path, gov_root: Path, target: Path,
     # PLAY-dOrderedCharter-12 S5: render provenance never loads. The template keeps its marker, which this
     # render and its parity readers read from the source; the lock's charter row carries it (main).
     text = TEMPLATE_MARKER_LINE_RE.sub('', text)
+    # PLAY-aFittedClock-2 S3: here, while the text is the template's alone, so no adopter's word is rewritten.
+    text = resolve_kit_paths(text, engine_dir)
 
     notes = [f'retired   drop_blocks {d} — {legacy[d]}; remove it from deploy.toml' for d in retired]
     if answers.get('playbook_path'):   # PLAY-dOrderedCharter-34 S5: the seeded copy is no input of the render
@@ -2319,6 +2348,66 @@ def check_scope_arms(check_arm) -> None:
             gate.write_text(f'exit {code}\n', encoding='utf-8')
             rc, said = run_main('--check-render', '--scope', 'claims', '--target', tgt)
             check_arm(rc == code, f'the claims scope carries the gate\'s exit {code}', said)
+
+
+def check_kit_path_arms(check_arm) -> None:
+    """PLAY-aFittedClock-2 AC1 to AC4: installs whose receipt moved a kit, each a git repository holding its
+    engine, since `resolve_kit_dir` reads a receipt from nowhere else."""
+    import tempfile
+    iu = load_units_module()
+
+    def write_receipt(tgt: Path, home: str, path: str) -> None:
+        (tgt / '.governance' / 'install.json').write_text(json.dumps(
+            {'files': [{'source': iu.derive_tool_rel(home, 'kit.toml'), 'path': path}]}), encoding='utf-8')
+
+    cited = '<prefix>/workflows/tier2-review.js'
+    kept = ' <prefix>/nokit/a.py <prefix>/push-main.sh <prefix>/<home>/a.js'
+    with tempfile.TemporaryDirectory() as td:
+        made, tgt = write_render_target(Path(td), tpl=f'# fixture charter\n\n- Run {cited}.\n- Answer {{{{ANSWER}}}}.\n')
+        eng = tgt / iu.derive_kit_rel('')
+        shutil.copytree(made, eng, dirs_exist_ok=True)
+        with open(tgt / '.governance' / 'deploy.toml', 'a', encoding='utf-8') as fh:
+            fh.write(f'answer = "{cited}"\n')
+        # A root install holds every directory below its tool root, so there the far one keeps the token.
+        far = 'other/deep/a.js' if iu.derive_kit_prefix() else '<prefix>/other/deep/a.js'
+        for path, want in (('other/deep/kit.toml', far),
+                           (iu.derive_tool_rel('review-harness', 'kit.toml'), '<prefix>/review-harness/a.js')):
+            (tgt / path).parent.mkdir(parents=True)
+            (tgt / path).write_text('id = "review-harness"\n', encoding='utf-8')
+            write_receipt(tgt, 'workflows', path)
+            got = resolve_kit_paths('<prefix>/workflows/a.js' + kept, eng)
+            check_arm(got == want + kept, f'a kit the receipt puts at {path} is named {want}, and nothing else moves', got)
+        bodies = [render(eng, tgt, tgt)[0]]
+        (tgt / path).with_name('tier2-review.js').write_text('// fixture\n', encoding='utf-8')
+        bodies.append(render(eng, tgt, tgt)[0])
+        check_arm('- Run <prefix>/review-harness/tier2-review.js.' in bodies[0] and f'- Answer {cited}.' in bodies[0],
+                  'the template line names the install\'s directory and the answer keeps its bytes', bodies[0])
+        check_arm(bodies[0] == bodies[1], 'the render is the same before and after the cited file exists', bodies[1])
+
+    try:   # the drive fixture copies the real loop reader, which a smaller install does not hold
+        resolve_kit_dir('loop', 'loop_lib.py', Path(__file__).resolve().parent)
+    except LookupError as exc:
+        print(f'  unarmed: the drive half of the kit paths needs a loop kit, and {exc}')
+        return
+    with tempfile.TemporaryDirectory() as td:
+        c, home = iu.Case(Path(td), []), iu.DRIVE_KITS[0]
+        read_git(c.top, 'init', '-q')
+        gov, here = f'<prefix>/{home}/fixture.py', '<prefix>/moved-kit/fixture.py'
+        iu.write_drive_tree(c, iu.DRIVE_DIR_ROWS.replace('fixture.py', gov))
+        moved = iu.derive_tool_rel('moved-kit', 'kit.toml')
+        (c.top / moved).parent.mkdir()
+        (c.top / iu.derive_tool_rel(home, 'kit.toml')).rename(c.top / moved)
+        write_receipt(c.top, home, moved)
+        eng = c.top / iu.derive_kit_rel('')
+        said = '\n'.join(iu.run_drive(c.top, '--list', eng)[0])
+        check_arm(here in said and gov not in said, 'drive --list names the directory the receipt holds', said)
+        iu.write_drive_charter(c)
+        charter = (c.top / CANON).read_text(encoding='utf-8')
+        for spelled, want in ((here, 0), (gov, 1)):
+            c.write_file(CANON, charter.replace(gov, spelled).replace(here, spelled))
+            lines, rc = iu.run_drive(c.top, '--check', eng)
+            check_arm(rc == want and (spelled in '\n'.join(lines)) == bool(want),
+                      f'drive --check exits {want} over a charter naming {spelled}', '\n'.join(lines))
 
 
 PRACTICE_ROW = '\n[[practice]]\ntag = "practice.{0}"\n{1}line = "{2}"\n[practice.reach]\nbuild = "x"\n'
@@ -3819,6 +3908,7 @@ def run_selftest() -> int:
               'an absent roles kit prints the resolver\'s reason and refuses',
               f'refused {got!r}, stderr {said!r}')
     check_scope_arms(check_arm)
+    check_kit_path_arms(check_arm)
     check_practice_arms(check_arm)
     check_override_arms(check_arm)
     check_map_arms(check_arm)
@@ -4754,4 +4844,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.80"  # gov:kit playbook-render@1.80
+KIT_PLAYBOOK_RENDER_VERSION = "1.81"  # gov:kit playbook-render@1.81

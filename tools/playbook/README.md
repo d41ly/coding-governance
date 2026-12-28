@@ -343,8 +343,11 @@ one `BEGIN IMMEDIATE` transaction, never unlinked (PLAY-dOrderedCharter-55). Row
 commit re-parses only the blobs it changed and one blob at two paths is parsed once; a worktree's
 uncommitted edits are its own `dirty_path` rows, keyed by `derive_worktree_key`, served to it alone.
 Freshness is keyed on the blob, the extractor and the extractor's version, the first 12 hex of the
-SHA-256 over its module file and its import closure (`import_walk.derive_module_closure`), in
-`blob_parsed`, written when a run yields no row too: a newly registered
+SHA-256 over its module file and its import closure (`import_walk.derive_module_closure`), ordered by file name
+and never by where the checkout lies. The closure is read with the memory-tree the registry's own directory
+finds, so a worktree reads another's extractors with that one's own copy of memory-tree and derives the versions
+that one derives for itself (TOOL-aFaithfulMirror-1); a registry with no kit beside it, a fixture's, is read with
+the running kit's, and a kit that finds none is refused (TOOL-aGoodNeighbour-1). The key is kept in `blob_parsed`, written when a run yields no row too: a newly registered
 extractor reads the old blobs, an edited module or helper re-runs its extractors, and a blob that yields nothing is
 not read again (PLAY-dOrderedCharter-44). A set of rows is stored once, under `derive_row_key`, a key made from
 the rows, their order, the extractor, the blob and, for the names a path gives them, the path. Each version keeps
@@ -382,7 +385,9 @@ blob of the very bytes it parses: the rows of an old edit, one a worktree edited
 committed over, wait for `--gc`, which alone sweeps the ledgers whole (TOOL-aPrunedIndex-3). A helper imported from another
 module is outside that version, so its edit needs `--rebuild`. The file is stamped `user_version` =
 `INDEX_SCHEMA`; a file of another stamp is rebuilt from nothing, printing `tag-index — rebuilt: schema
-<old> to <new>`.
+<old> to <new>`. A change to how a version, a conf key or a versions digest is derived moves `INDEX_SCHEMA` too, as
+a change of the tables does: each worktree reads its neighbours by its own rule, so two rules sharing one file
+would collect each other's rows.
 Blobs are read through memory-tree's `tree_lib.read_blobs_at` and the conf through its `id_grammar`, both
 reached with the inline `resolve_kit_dir`, as `policy_value.py` reaches the policy kit's `policy.py get`.
 

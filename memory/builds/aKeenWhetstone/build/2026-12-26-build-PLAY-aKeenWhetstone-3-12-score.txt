@@ -1,0 +1,44 @@
+# **Serves:** log PLAY-aKeenWhetstone-3
+# **Caused-by:** PLAY-aKeenWhetstone-3
+L1 · a plan loses when more than 10% of its improvements add a collision with a build in flight
+L2 · a plan loses when, for more than half its changes, the proof cannot run before other code is built on top
+L3 · a plan loses when it adds more than 25% to the median build's agent time
+L4 · a plan loses when more than half of all passes take an agent turn of their own and its arm proves nothing on some file
+
+plan A Touch · LOSES on L2 L4
+  L1 · not met · 0.0% (0/1650)
+  L2 · met · 92.4% (1524/1650)
+  L3 · not met · 5.0% (median of 37 builds)
+  L4 · met · 100.0% (602/602), arm T proves nothing on 3 of 4 files
+
+plan B Closing pass · stands
+  L1 · not met · 0.0% (0/642) + 0/5 proven commits outside x 25.2% (162/642) = 0.0%
+  L2 · not met · 0.0% (0/642)
+  L3 · not met · 6.5% (median of 37 builds)
+  L4 · not met · 0.0% (0/602), arm W proves nothing on 1 of 4 files
+
+plan C Sweep · LOSES on L1
+  L1 · met · 54.7% (76/139)
+  L2 · not met · 0.0% (0/139)
+  L3 · not met · 0.0% (median of 37 builds)
+  L4 · not met · 0.0% (0/602), arm M proves nothing on 2 of 4 files
+
+plan D Detector · stands
+  L1 · not met · 0.0% (0/322) + 0/4 proven commits outside x 25.2% (162/642) = 0.0%
+  L2 · not met · 0.0% (0/322)
+  L3 · not met · 5.2% (median of 37 builds)
+  L4 · not met · 0.0% (0/602), arm M proves nothing on 2 of 4 files
+
+plan E Two-speed · LOSES on L1
+  L1 · met · 16.6% (40/241) + 0/4 proven commits outside x 25.2% (162/642) = 16.6%
+  L2 · not met · 0.0% (0/241)
+  L3 · not met · 6.5% (median of 37 builds)
+  L4 · not met · 0.0% (0/602), arm M proves nothing on 2 of 4 files
+
+| Rank | Plan | Yield | Improvements, by version | Improvements, by path | Million tokens | Score, by version | Score, by path | Coverage | Owner decisions |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | B Closing pass | 5/4 | 800.0 | 367.5 | 29.24 | 27.36 | 12.57 | 25.4% | 1 |
+| 2 | D Detector | 4/4 | 322.0 | 213.0 | 16.76 | 19.22 | 12.71 | 13.6% | 2 |
+
+ranking · THE ORDER IS NOT SETTLED: counting each path once it is D B
+tokens the arms really used · not supplied

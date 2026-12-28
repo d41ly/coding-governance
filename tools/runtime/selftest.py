@@ -71,7 +71,7 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   five of them under the planted break each reds on (TOOL-dWellOiledMachine-53 AC1-AC7).
 - `beat.py fixture`: the node beat's three cases over a scratch node home, each under the planted break it reds on
   (TOOL-dWellOiledMachine-52 AC1-AC3).
-- `intake.py fixture`: the intake record's twelve cases over scratch repositories, eight of them under the planted
+- `intake.py fixture`: the intake record's cases over scratch repositories, eight of them under the planted
   break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5,
   TOOL-dWellOiledMachine-76 AC1 AC2).
 - `ratify.py fixture`: the ratification witness's five cases over scratch repositories, four of them under the planted

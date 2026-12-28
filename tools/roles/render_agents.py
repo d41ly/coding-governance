@@ -1135,7 +1135,8 @@ def check_frame_cases(state, handoff, root, sub):
     number; opening with `w` in place of `x` at either caller reds that caller's row. `rival-case`: a name
     taken under another letter case counts, so the next number is derived; listing with `glob` reds it where that minds
     the case, on Linux and macOS and not on Windows. `out-overwrites`:
-    `--out` twice leaves the second task. NOT CHECKED: two processes at once, which the plant stands in for."""
+    `--out` twice leaves the second task. `scaffold-texts` is `check_scaffold_case`'s. NOT CHECKED: two processes at
+    once, which the plant stands in for."""
     prompts = root / "mem" / "builds" / "fxFix" / "prompts"
     rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
                                                  "question=q", "--input", "spec=spec.md"))
@@ -1168,6 +1169,7 @@ def check_frame_cases(state, handoff, root, sub):
               "frame-valid exited %d printing %r with %r, the --framed-by render %d with %r, not two lines, the "
               "description and one file whose task equals that render's" % (rc, out, said, rc2, said2))
     builder = made[0].relative_to(root).as_posix() if made else rel
+    check_scaffold_case(state, handoff, root, sub, good)
 
     def write_variant(folder, name, body):
         """The writer's handoff copied into the build's `folder`, its task `body`, its marker naming that path and
@@ -1285,6 +1287,46 @@ def check_frame_cases(state, handoff, root, sub):
         held = lib.load_text(root / out_rel) if rc == 0 else ""
         check_arm(state, 24, out.strip() == out_rel and [s for s in specs if s in held] == [spec],
                   "out-overwrites (%s) exited %d with %r, not 0 with that task alone in %s" % (spec, rc, said, out_rel))
+
+
+def check_scaffold_case(state, handoff, root, sub, framing):
+    """Arm 24's `scaffold-texts` (TOOL-aLeanOrder-1 AC4) over `check_frame_cases`' fixture: a `gov-spec-writer` joins the
+    catalogue for this case alone, with an unfilled scaffold of the fixture's unit and a file named as the checker beside the kit.
+    Both routes place one `framing` on the same task, which holds the three texts, and the prompt writer's order holds them
+    inside its `### input:work-order` fence and nowhere outside one. Staged red with `render_handoff`'s call of
+    `render_scaffold_texts` removed. NOT CHECKED: the texts against a real scaffold, which arm 79 of the adopter
+    self-test does."""
+    kit = handoff.KIT_DIR
+    role, checker = kit / "agents" / "gov-spec-writer.agent.md", kit.parent / handoff.SPEC_CHECKER
+    spec = root / "mem" / "builds" / "fxFix" / "spec" / "2026-12-27-spec-PLAY-fxFix-1.md"
+    spec.parent.mkdir(exist_ok=True)
+    role.write_text("---\nname: gov-spec-writer\ndescription: d\ntools: Read, Write\nmodel: inherit\nworkflow: w1\n"
+                    "reads: input:spec?\nwrites: spec\nreturn: outcome:done, summary:text\n---\n\nBody.\n", encoding="utf-8")
+    checker.write_text("# stub\n", encoding="utf-8")
+    spec.write_text("# PLAY-fxFix-1 \u2014 t\n\n%s the goal>\n" % handoff.SCAFFOLD_MARKER, encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "."], capture_output=True, stdin=subprocess.DEVNULL,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    try:
+        given = ("--input", "spec=" + spec.relative_to(root).as_posix())
+        rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-spec-writer",
+                                                     "--input", "question=q", *given))
+        if rc:
+            check_arm(state, 24, False, "scaffold-texts: the prompt writer's render exited %d with %r" % (rc, said))
+            return
+        texts = (handoff.COMPLETE_TEXT.split("\n")[0], handoff.CLOSING_HEAD, handoff.BUDGET_HEAD)
+        order = lib.load_text(root / rel.strip())
+        bare = [line for _n, line in lib.read_unfenced_lines(order)]
+        check_arm(state, 24, all(t in order.split("\n") and t not in bare for t in texts),
+                  "scaffold-texts: the prompt writer's order holds %r of the three texts inside a fence"
+                  % [t in order.split("\n") and t not in bare for t in texts])
+        first, second, _made, tasks = run_frame_routes(handoff, root, sub, root / rel.strip(), "pw20", framing,
+                                                       ("--role", "gov-spec-writer", *given))
+        check_arm(state, 24, len(tasks) == 2 and tasks[0] == tasks[1] and all(t in tasks[0].split("\n") for t in texts),
+                  "scaffold-texts: frame exited %d with %r and --framed-by %d with %r, not one task holding the three "
+                  "texts" % (first[0], first[2], second[0], second[2]))
+    finally:
+        for p in (role, checker, spec):
+            p.unlink()
 
 
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a

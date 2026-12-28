@@ -1649,8 +1649,8 @@ def load_leg_reader(name, root) -> tuple:
 
 def derive_leg_version(name, root) -> str:
     """The reader's version, DERIVED (S2): the first 12 hex of the SHA-256 over the bytes of every module
-    of its module's closure under `import_walk.derive_module_closure`, in path order, then its params' key:
-    `import_walk.derive_closure_version`, the one rule (TOOL-dTotalRecall-43 S21)."""
+    of its module's closure under `import_walk.derive_module_closure`, ordered by file name, then its params'
+    key: `import_walk.derive_closure_version`, the one rule (TOOL-dTotalRecall-43 S21)."""
     return load_leg_reader(name, root)[2]
 
 

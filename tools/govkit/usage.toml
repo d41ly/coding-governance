@@ -1172,6 +1172,39 @@ entry = "{prefix}/process-monitor/wait.py"
 flags = ["--bound=", "--every=", "--exists=", "--matches"]
 
 [[usage]]
+id = "script:{prefix}/improve/prove.py"
+shape = "verb"
+entry = "{prefix}/improve/prove.py"
+flags = ["--repo=", "--work=", "--limit=", "--time", "--json"]
+
+[[usage]]
+id = "script:{prefix}/improve/measure.py"
+shape = "verb"
+entry = "{prefix}/improve/measure.py"
+flags = ["--order=", "--repo=", "--work=", "--budget=", "--json"]
+
+[[usage]]
+id = "script:{prefix}/improve/improve.py#owed"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "owed"
+flags = ["--base=", "--anchor=", "--repo="]
+
+[[usage]]
+id = "script:{prefix}/improve/improve.py#open"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "open"
+flags = ["--base=", "--work=", "--repo="]
+
+[[usage]]
+id = "script:{prefix}/improve/improve.py#settle"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "settle"
+flags = ["--work=", "--apply=", "--drop=", "--repo="]
+
+[[usage]]
 id = "script:{prefix}/runtime/profile.py#show"
 shape = "verb"
 entry = "{prefix}/runtime/profile.py"
@@ -1216,6 +1249,12 @@ id = "script:{prefix}/check-wiring.sh"
 shape = "verb"
 entry = "{prefix}/check-wiring.sh"
 flags = ["--check", "--fix", "--session", "--resolve-fragment="]
+
+[[usage]]
+id = "script:{prefix}/check-spec-tokens.py"
+shape = "verb"
+entry = "{prefix}/check-spec-tokens.py"
+flags = ["--list", "--legs-for=", "--spec=", "--pass-spec=", "--run-checks=", "--input-key=", "--help"]
 
 [[usage]]
 id = "script:{prefix}/playbook/positional.py#check"
