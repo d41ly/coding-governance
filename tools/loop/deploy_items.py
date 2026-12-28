@@ -9,7 +9,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
 (DEPL-dShippedRelease-14). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
 disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred it writes nothing and holds
-(DEPL-dShippedRelease-114).
+(DEPL-dShippedRelease-114). `publish` records what a commit was published as, `landing-carries` derives what a landing moved, and
+`check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -29,6 +30,7 @@ disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred 
     python deploy_items.py review <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <path>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
+    python deploy_items.py publish <sha> <url> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py carry-forward | handover-epoch | build-status --slug <slug> [--sha <sha>] [--root <path>]
     python deploy_items.py handover-landing --slug <slug> --epoch <n> [--root <path>]
@@ -52,9 +54,10 @@ holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
 `build-status` 0 for a build closed at the commit, 1 for any other and for `absent`, no
-README there. Each exits 2 on a refused read.
+README there; `publish` 0 for a publication recorded, now or already. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
-record`, `field` and `distill` write, and write nothing. So is `landing-records`, which commits what a records landing
+record`, `field`, `distill` and `carries` write, `landing-carries` for the last, and write nothing. `check-squash` is the lander's, 1
+where `commits.squash` refuses a squash, and `squash-union` the commit hook's: it prints the trailers a squash owes. So is `landing-records`, which commits what a records landing
 carries, 0 with a commit to land and 5 with none; `--closing` records there the transition `close` found owed, 3 for one the
 writer refuses. Run an item through the driver, `--deploy <item>`: it names the verb the record door reads, and lands what
 `close` owes. README.md, "The Deploy items", states the reads and what they do not check.
@@ -216,6 +219,21 @@ UNLANDED = "unlanded"
 #: onto. And what `prior-source` says of a prior tip read from the graph, and of one the graph does not answer.
 LANDER_MERGE = r"^merge: .* land onto [^ ]+ at ([0-9a-f]{8})$"
 PRIOR_DERIVED, PRIOR_UNDERIVED = "prior-derived", "prior-underived"
+#: The record's `carries` (DEPL-dShippedRelease-27): the range the landing moved, the count of its commits that are no merge, then one
+#: clause each for the squashes in it that lost their trailers, for the commits of the default branch before it that no landing names,
+#: and for a range that starts at a tip the graph answered.
+CARRIES = re.compile(r"([0-9a-f]{40,64})\.\.([0-9a-f]{40,64}) · (\d+) commit\(s\)(?: · squash: lossy · \d+ commit\(s\))?"
+                     r"(?: · outside: \d+ commit\(s\))?(?: · " + PRIOR_DERIVED + ")?")
+#: The line git opens a squash's own message on, the trailer that says its commits' trailers were written again, and the values of
+#: `commits.squash`, the default first.
+SQUASH_LINE, SQUASH_KEY, SQUASH_UNION = "Squashed commit of the following:", "Gov-Squash", "union"
+SQUASH_MODES = REEMIT, REFUSE_SQUASH, ACCEPT_LOSS = ("re-emit-union", "refuse", "accept-loss")
+#: How far back from the tip before a landing `derive_outside_commits` reads, in commits of the first-parent line.
+OUTSIDE_BOUND = 200
+#: The environment a publication is recorded under, beside no environment of `release.environments`, and what a parameter of its
+#: address is named where it holds a credential: one of these words anywhere in the name, or one of these names.
+ARTIFACT, CREDENTIAL_WORDS = "artifact:%s", ("token", "secret", "passw", "apikey", "credential", "signature")
+CREDENTIAL_NAMES = ("auth", "code", "key", "pwd", "sig")
 #: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
 RECORDED, ABSENT, REFUSED, DEAD = "recorded", "absent", "refused", "dead probe"
 LANDING_EXITS = {RECORDED: 0, ABSENT: 1, REFUSED: 1, DEAD: 2}
@@ -229,6 +247,11 @@ UNARMED = "unarmed"
 READ_LANDING_SH = r'''load_driver_conf || exit 2
 read_landing_ref "$2" "${3:-landing}" || { echo "$LANDING_WHY"; exit 2; }
 echo "tip ${LANDING_TIP:--}"
+'''
+#: And its read of every landing record into this node's cache.
+READ_LANDINGS_SH = r'''load_driver_conf || exit 2
+read_gov_namespace quiet refs/gov/landing || { echo "$GN_WHY"; exit 2; }
+rm -rf "$GN_DIR"
 '''
 #: The core verdict the post-merge script writes per landed sha: its namespace under `refs/gov/`, the directory of its
 #: copies in the git common dir, its keys in the order written, the words two of them hold, and the keys printed.
@@ -1669,6 +1692,214 @@ def print_distill_check(sha, root, at=None):
     why = check_distill_field(got, read_stand_ins(*read_definition(KIT)))
     print("distill — %s · %s" % (full[:8], why or got["distill"]))
     return 1 if why else 0
+
+
+# ------------------------------------------------------------------------------------- what a landing carried
+def read_landing_prior(sha, root):
+    """`(tip, derived)`: the tip of the default branch before the landing of the full `sha`, and whether the graph answered it.
+    The tip the lander recorded is taken as it is, but not where it holds `sha` already, as a landing run again, or from another
+    clone, records it: no range starts there, so the wider one `derive_landing_prior_tip` answers does. ValueError for a commit
+    that is no landing, and where neither tip reads."""
+    got = read_landing_outcome(sha, root)
+    tip, remote = got["landing_prior_tip"], got["from"] == "remote"
+    if got["class"] not in LANDING_CLASSES:
+        raise ValueError("%s is no landing, its outcome is %s" % (sha[:8], got["class"]))
+    if remote and tip == "-":
+        raise ValueError(got["prior-source"])
+    if tip != "-" and read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] != 0:
+        return tip, remote
+    return derive_landing_prior_tip(sha, root), True
+
+
+def read_range_commits(rng, keys, root, *options):
+    """The commits of `rng` that are no merge, by the memory-tree kit's one trailer reader, `options` more words of its `git log`.
+    ValueError where git reads no such range."""
+    read_memory_tree("commit_trailers.py")
+    import commit_trailers
+    try:
+        return commit_trailers.read_commits(str(root), ["--no-merges", *options, rng], keys)
+    except OSError as e:
+        raise ValueError("the range %s does not read: %s" % (rng, str(e).splitlines()[0])) from None
+
+
+def derive_squash_commits(rng, root):
+    """`[(sha, whether it carries the union)]` of each squash in `rng`, newest first: a commit whose message holds the line git opens
+    a squash's own message on. An install whose trailer table lacks the key wrote the union on none. It does not see a squash whose
+    message somebody wrote anew, which reads as any other commit."""
+    read_memory_tree("commit_trailers.py")
+    import commit_trailers
+    keys = (SQUASH_KEY,) if SQUASH_KEY in commit_trailers.read_key_table()[0] else ()
+    return [(c["sha"], SQUASH_UNION in c["trailers"].get(SQUASH_KEY, ())) for c in read_range_commits(
+        rng, keys, root, "--extended-regexp", "--grep=^%s$" % SQUASH_LINE)]
+
+
+def derive_squash_loss(squashes, mode):
+    """The squashes of `squashes`, `derive_squash_commits`' answer, that lost their trailers under `mode`: each that carries no union,
+    and each at all where the project accepts the loss."""
+    return [sha for sha, union in squashes if not union or mode == ACCEPT_LOSS]
+
+
+def check_squash_landing(prior, sha, root, mode=None):
+    """Whether `commits.squash` lets the commits `<prior>..<sha>` land, one line printed for what they hold -> 0, or 1 where the value
+    is `refuse` and one of them is a squash, whatever it carries: the value says that a squash does not land. `mode` is the value
+    where the caller read it, as the lander does. ValueError on another value and on a range that does not read."""
+    mode = mode or read_policy_value("commits.squash", root)
+    if mode not in SQUASH_MODES:
+        raise ValueError("commits.squash reads %s, none of %s" % (mode, ", ".join(SQUASH_MODES)))
+    squashes = derive_squash_commits("%s..%s" % (prior, sha), root)
+    refused = mode == REFUSE_SQUASH and bool(squashes)
+    named = [found for found, _union in squashes] if refused else derive_squash_loss(squashes, mode)
+    word = "refused" if refused else "lossy" if named else "kept" if squashes else "none"
+    print("squash — %s · %s" % (sha[:8], word if word == "none" else "%s · %d commit(s)%s" % (
+        word, len(named or squashes), "".join(" · " + found[:8] for found in named[:5]))))
+    return 1 if refused else 0
+
+
+def derive_outside_commits(prior, root):
+    """The commits of the default branch that no landing names, from the tip `prior` back along the first-parent line to the newest
+    commit with a landing record, `OUTSIDE_BOUND` commits at most: each with one parent, as a squash button of a host leaves one,
+    which never runs the lander. Nothing where the remote holds no landing record yet, since the last landing before `prior` is then
+    unsaid. ValueError where the records or the line do not read.
+    WHAT IT DOES NOT CHECK: who wrote a record, or what such a commit is; a lander's own commit that nobody recorded counts too."""
+    rc, said = run_queue_driver(root, READ_LANDINGS_SH)
+    if rc != 0:
+        raise ValueError("the landing records do not read: %s" % said[-1])
+    named = set(read_git(root, "for-each-ref", "--format=%(refname:lstrip=4)", LANDING_CACHE)[1].split())
+    rc, line = read_git(root, "rev-list", "--first-parent", "--parents", "--max-count=%d" % OUTSIDE_BOUND, prior, "--")
+    if rc != 0:
+        raise ValueError("the first-parent line of %s does not read, git rev-list exited %d" % (prior[:8], rc))
+    found = []
+    for commit, *parents in (row.split() for row in line.splitlines() if named):
+        if commit in named:
+            break
+        found += [commit] if len(parents) == 1 else []
+    return found
+
+
+def derive_landing_carries(sha, root):
+    """What the landing of the full `sha` carried, one line of the form `CARRIES`: the range from the tip before it, since the default
+    branch holds `sha` once it is pushed, the count of its commits that are no merge, the lander's own among them, and a clause each
+    for squashes that lost their trailers, for commits that came outside a landing and for a range whose start the graph answered.
+    The list is `read_landing_carries`' to derive, and is never stored."""
+    prior, derived = read_landing_prior(sha, root)
+    rng = "%s..%s" % (prior, sha)
+    lost = derive_squash_loss(derive_squash_commits(rng, root), read_policy_value("commits.squash", root))
+    outside = derive_outside_commits(prior, root)
+    return " · ".join([rng, "%d commit(s)" % len(read_range_commits(rng, (), root)),
+                       *(["squash: lossy", "%d commit(s)" % len(lost)] if lost else []),
+                       *(["outside: %d commit(s)" % len(outside)] if outside else []), *([PRIOR_DERIVED] if derived else [])])
+
+
+def read_landing_carries(sha, root):
+    """The commits the landing of the full `sha` carried, newest first, off the range its record states. ValueError where no record
+    reads, where `carries` is unset or states no range that ends on `sha`, and where that range holds another count than it says:
+    any push grant can write the field, so what it says is a claim."""
+    state, got = read_landing(sha, root)
+    if state != RECORDED:
+        raise ValueError(render_landing_unread(state, got))
+    said = CARRIES.fullmatch(got["carries"])
+    if not said or said[2] != sha:
+        raise ValueError("the record of %s states no range it carried: %s" % (sha[:8], got["carries"][:60]))
+    rc, commits = read_git(root, "rev-list", "--no-merges", "%s..%s" % (said[1], said[2]), "--")
+    if rc != 0 or len(commits.split()) != int(said[3]):
+        raise ValueError("the range %s..%s holds no %s commit(s) here" % (said[1][:8], said[2][:8], said[3]))
+    return commits.split()
+
+
+def print_landing_carries(sha, root, at=None):
+    """`derive_landing_carries` of the landing of `sha`, printed for the driver to set on its record -> 0; one line and
+    `CHANGE_EXITS`'s exit where no record reads. A range the lander's own record gave stands over one that the graph would give, so
+    a node that did not land it never writes over the better answer."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root, at)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return CHANGE_EXITS[state]
+    said, held = derive_landing_carries(full, root), CARRIES.fullmatch(got["carries"])
+    print(got["carries"] if held and held[2] == full and said.endswith(PRIOR_DERIVED) and
+          not got["carries"].endswith(PRIOR_DERIVED) else said)
+    return 0
+
+
+def read_filler_keys():
+    """The trailer keys that say who made one commit, the runtime kit's `GOV_KEYS`, read as text since that module loads its kit."""
+    text = (resolve_kit_dir("runtime", "commit_keys.py", KIT) / "commit_keys.py").read_text(encoding="utf-8")
+    said = re.search(r'^GOV_KEYS = \(("[^)]*)\)', text, re.M)
+    if not said:
+        raise ValueError("the runtime kit's commit_keys.py states no GOV_KEYS")
+    return re.findall(r'"([^"]+)"', said[1])
+
+
+def derive_squash_union(text):
+    """The trailer lines a squash of git's own message `text` owes, its last the mark that they were written: each line git indented
+    by four spaces that reads `<Key>: <value>` for a key of the trailer table, but the four that say who made one commit, a value
+    folded onto the lines under it joined, each line once, in the order found. A `Pass: none` is left out beside a `Pass:` that names
+    a unit, since one `none` takes the units off every reader of the commit. Nothing where the message is no squash's."""
+    if SQUASH_LINE not in text.splitlines():
+        return []
+    read_memory_tree("commit_trailers.py")
+    import commit_trailers
+    keys = {key.lower(): key for key in commit_trailers.read_key_table()[0]
+            if key not in (*read_filler_keys(), SQUASH_KEY)}
+    found, last = [], False
+    for line in text.splitlines():
+        said = re.fullmatch(r"    ([A-Za-z0-9-]+)[ \t]*:[ \t]*(\S.*?)[ \t]*", line)
+        if said and said[1].lower() in keys:
+            found.append([keys[said[1].lower()], said[2]])
+        elif last and re.match(r"    [ \t]+\S", line):
+            found[-1][1] += " " + line.strip()
+            continue
+        last = bool(said) and said[1].lower() in keys
+    units = any(key == "Pass" and value != "none" for key, value in found)
+    return list(dict.fromkeys("%s: %s" % (key, value) for key, value in found
+                              if not (units and key == "Pass" and value == "none"))) + ["%s: %s" % (SQUASH_KEY, SQUASH_UNION)]
+
+
+def print_squash_union(path, root):
+    """`derive_squash_union` of the message file `path`, printed for the commit hook to append, and nothing where `commits.squash` is
+    another value than `re-emit-union` -> 0."""
+    if read_policy_value("commits.squash", root) == REEMIT:
+        print("\n".join(derive_squash_union(pathlib.Path(path).read_text(encoding="utf-8", errors="surrogateescape"))))
+    return 0
+
+
+def check_publication(url):
+    """None where `url` may be written into a record that everyone who reads the remote reads, else why not, in words that never repeat
+    it: it is `https`, names a host, and holds no user, no password and no parameter named as a credential is. It does not read the
+    path, so a secret spelled there passes."""
+    import urllib.parse
+    try:
+        at = urllib.parse.urlsplit(url)
+        named = [key.lower() for part in (at.query, at.fragment) for key, _value in urllib.parse.parse_qsl(part, keep_blank_values=True)]
+        if at.scheme != "https" or not at.hostname or re.search(r"[\s\x00-\x1f\x7f]", url):
+            return "the address is no https URL of one word"
+    except ValueError as e:
+        return "the address does not parse: %s" % e
+    if "@" in at.netloc:
+        return "the address names a user or a password"
+    if any(key in CREDENTIAL_NAMES or any(word in key.replace("-", "").replace("_", "") for word in CREDENTIAL_WORDS) for key in named):
+        return "a parameter of the address is named as a credential is, and the whole address is published"
+    return None
+
+
+def write_publication(sha, url, root):
+    """`publish`: that the commit `sha` of the default branch is what `url` shows, one release record of the integrations kit in the
+    environment `artifact:<url>`, which no release pass picks, since `release.environments` names none -> 0, for one that stands
+    already too. ValueError on an address `check_publication` refuses, on a commit the default branch does not contain, and where that
+    kit does not resolve or write."""
+    full = resolve_full_sha(sha, root)
+    why = check_publication(url) or check_landing_held(full, root)
+    if why:
+        raise ValueError(why)
+    where = ARTIFACT % url
+    if "outcome\tverified" in run_kit_verb(root, "integrations", "release.py", "read", full, where)[1]:
+        print("publish — already recorded · %s · %s" % (full[:8], url))
+        return 0
+    rc, said = run_kit_verb(root, "integrations", "release.py", "record", full, where, "--outcome", "verified")
+    if rc != 0:
+        raise ValueError(said[-1])
+    print("publish — recorded · %s · %s" % (full[:8], url))
+    return 0
 
 
 # ---------------------------------------------------------------------------------------- the core verdict
@@ -4380,6 +4611,22 @@ def main(argv):
     pt.add_argument("sha")
     pt.add_argument("--at", required=True)
     pt.add_argument("--root", default=".")
+    pf = sub.add_parser("landing-carries", help="print what a landing carried, for the driver's --deploy carries, and write nothing")
+    pf.add_argument("sha")
+    pf.add_argument("--at", required=True)
+    pf.add_argument("--root", default=".")
+    pe = sub.add_parser("check-squash", help="say whether commits.squash lets the squashes of a range land, for the lander")
+    pe.add_argument("prior", help="the tip of the default branch before the landing")
+    pe.add_argument("sha")
+    pe.add_argument("--mode", choices=SQUASH_MODES, help="the value of commits.squash, where the caller read it")
+    pe.add_argument("--root", default=".")
+    pi = sub.add_parser("squash-union", help="print the trailers a squash's message owes, for the commit hook, and write nothing")
+    pi.add_argument("message", help="the file git holds the message in")
+    pi.add_argument("--root", default=".")
+    pi = sub.add_parser("publish", help="record that a commit of the default branch is what a public address shows")
+    pi.add_argument("sha")
+    pi.add_argument("url")
+    pi.add_argument("--root", default=".")
     pb = sub.add_parser("landing-body", help="print the record the driver's --deploy record writes, and write nothing")
     pb.add_argument("build")
     pb.add_argument("sha")
@@ -4401,7 +4648,8 @@ def main(argv):
     if not args.verb:
         ap.error("a verb, or --fixture --plant <case>, or --selftest")
     root = pathlib.Path(args.root)
-    say = "landing" if "landing" in args.verb else "deploy.%s" % args.verb
+    say = "landing" if "landing" in args.verb else {"publish": "publish", "check-squash": "squash", "squash-union": "squash"}.get(
+        args.verb, "deploy.%s" % args.verb)
     try:
         if args.verb == "admit":
             return run_admit(args.slug, root)
@@ -4459,6 +4707,14 @@ def main(argv):
             return run_deploy_close(args.build, args.sha, root)
         if args.verb == "landing-records":
             return run_landing_records(args.build, args.sha, root, args.closing, args.release_outcome)
+        if args.verb == "landing-carries":
+            return print_landing_carries(args.sha, root, args.at)
+        if args.verb == "check-squash":
+            return check_squash_landing(args.prior, args.sha, root, args.mode)
+        if args.verb == "squash-union":
+            return print_squash_union(args.message, root)
+        if args.verb == "publish":
+            return write_publication(args.sha, args.url, root)
         if args.verb == "landing-distill":
             return run_deploy_distill(args.build, args.sha, root, args.at)
         if args.verb == "landing-body":

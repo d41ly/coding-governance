@@ -3,7 +3,7 @@
 
 An adapter is an `[[adapter]]` row of `points.toml` at `point.harness-adapters`, whose `table` names its file
 under `harnesses/`. A table holds `[install]`, the path each install kind lands at (`skill`, `agent`, `settings`,
-`roles`), and one `[[capability]]` row per measurement: `name`, `value`, `measured-on` (a UTC date) and
+`roles`, `config`), and one `[[capability]]` row per measurement: `name`, `value`, `measured-on` (a UTC date) and
 `binary-version` (two to four dotted integers). A row whose value is `unmeasured` reads as absent; it carries
 neither date nor version, or those of the run that found it unmeasurable. Nothing is written from documentation.
 `GOV_HARNESS_TABLES`, a directory, is where each table is read instead, by its file name, and written:
@@ -25,7 +25,7 @@ application-bundled copies, and `[detect]`, the environment variable and prefix 
 Exit 2 is a refusal by name: an unknown capability, an unregistered harness, an unreadable table.
 
 WHAT IT DOES NOT CHECK: that a row's value is true of the binary, which only a measurement says; an
-`[install]` key outside the four kinds; and, in `--check-targets`, `side_effects` or a `write` or `check`
+`[install]` key outside the five kinds; and, in `--check-targets`, `side_effects` or a `write` or `check`
 argv, which name no install target, or a literal that does not begin with `.claude/`.
 """
 from __future__ import annotations

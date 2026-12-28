@@ -4443,6 +4443,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "build_fixture_gov",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "build_fixture_index",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -9028,6 +9033,11 @@
       "file": "tools/runtime/preflight.py"
     },
     {
+      "id": "check_codex_targets",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_cold23",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
@@ -11363,9 +11373,19 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_landing_carries",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_landing_carry",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_landing_class",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_landing_class",
@@ -11411,6 +11431,11 @@
       "id": "check_landing_review",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_landing_squash",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_landing_subject",
@@ -13368,6 +13393,16 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "check_publication",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_publication_once",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_publish",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -15271,6 +15306,21 @@
       "id": "check_split_plant",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "check_squash_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_squash_landing",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_squash_loss",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_ssh_keepalive",
@@ -19703,6 +19753,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_codex_hooks",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "derive_command_file",
       "kind": "function",
       "file": "tools/playbook/core.py"
@@ -21523,6 +21578,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "derive_landing_carries",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_landing_class",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -21531,6 +21591,11 @@
       "id": "derive_landing_gate",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_landing_id",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "derive_landing_prior_tip",
@@ -22266,6 +22331,11 @@
       "id": "derive_output_digest",
       "kind": "function",
       "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "derive_outside_commits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_outside_probe_plant",
@@ -23458,6 +23528,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_retrust",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "derive_return_arms",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -24153,6 +24228,11 @@
       "file": "tools/govkit/steps/review_rounds.py"
     },
     {
+      "id": "derive_settings_targets",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_settings_values",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -24341,6 +24421,21 @@
       "id": "derive_spread_start",
       "kind": "function",
       "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "derive_squash_commits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_squash_loss",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_squash_union",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_stage_default",
@@ -27458,6 +27553,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "load_codex_targets",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "load_composition",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -28461,6 +28561,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "main",
@@ -32768,6 +32873,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "print_landing_carries",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_landing_change",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -33318,6 +33428,11 @@
       "file": "tools/memory-recall/check-recall.py"
     },
     {
+      "id": "print_squash_union",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_stage_efforts",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -33431,6 +33546,11 @@
       "id": "print_touched_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_trust_steps",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "print_unattributed",
@@ -37513,6 +37633,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_filler_keys",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_fingerprint_lines",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -38295,6 +38420,11 @@
     {
       "id": "read_harness_names",
       "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "read_harness_names",
+      "kind": "function",
       "file": "tools/runtime/discover.py"
     },
     {
@@ -38593,9 +38723,19 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "read_hook_commands",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "read_hook_const",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_hook_hashes",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "read_hook_members",
@@ -39358,9 +39498,19 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "read_landing_carries",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_landing_ids",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_landing_lenses",
@@ -39385,6 +39535,11 @@
     {
       "id": "read_landing_prior",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_landing_prior",
+      "kind": "function",
       "file": "tools/workflows/review_pin.py"
     },
     {
@@ -39396,6 +39551,11 @@
       "id": "read_landing_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_landing_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_landing_report",
@@ -42236,6 +42396,11 @@
       "id": "read_range",
       "kind": "function",
       "file": "tools/unattended/replay.py"
+    },
+    {
+      "id": "read_range_commits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_raw_output",
@@ -46296,6 +46461,11 @@
       "id": "read_windows_identity",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_wired",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "read_wired",
@@ -50768,6 +50938,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "render_retrust_order",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "render_return_arm",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -52603,6 +52778,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "resolve_harness_target",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "resolve_health_log",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -52696,6 +52876,11 @@
       "id": "resolve_home",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "resolve_hook_file",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "resolve_hook_file",
@@ -53426,6 +53611,11 @@
       "id": "resolve_lander_kit",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "resolve_lander_kit",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "resolve_landing_at",
@@ -58046,6 +58236,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "run_fixture",
@@ -63246,6 +63441,11 @@
       "id": "run_splice_check",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "run_squash_check",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "run_sr",
@@ -71323,6 +71523,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_carried_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_carries_policy",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
@@ -73143,6 +73348,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "write_landing_carries",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_landing_distill",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -73668,6 +73878,11 @@
       "file": "tools/roles/answered-calls.test.sh"
     },
     {
+      "id": "write_outcome_plant",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_outcomes",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
@@ -74168,6 +74383,11 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "write_publication",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_published_conf",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -74541,6 +74761,11 @@
       "id": "write_retired_health_log",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_retrust_row",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
     },
     {
       "id": "write_return",
@@ -75116,6 +75341,21 @@
       "id": "write_specimen",
       "kind": "function",
       "file": "tools/gate-lint/fork-count.sh"
+    },
+    {
+      "id": "write_squash",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "write_squash_hook",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "write_squash_policy",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_sr_backlog",

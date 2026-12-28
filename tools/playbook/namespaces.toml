@@ -387,3 +387,11 @@ class = "intake-key"
 owner = "dWellOiledMachine"
 pattern = "gen_build_index:PLACED_REQUEST_KEY"
 resolver = "record_causes:--print-intake-keys"
+
+# DEPL-dShippedRelease-27 S2: a landing, the word the `carries` edge of edges.toml starts from; members are the
+# landing records this clone has read, `refs/gov/remote/landing/<sha>`, each by the first twelve digits of its commit.
+[[native]]
+class = "landing"
+owner = "dShippedRelease"
+pattern = "record_causes:LANDING_RE"
+resolver = "record_causes:--print-landing-ids"

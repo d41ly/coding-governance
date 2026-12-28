@@ -8,6 +8,7 @@
     python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's
     python <prefix>/memory-tree/record_causes.py --print-act-ids       # the act class's members, this clone's
     python <prefix>/memory-tree/record_causes.py --print-intake-keys   # the intake-key class's members, this node's
+    python <prefix>/memory-tree/record_causes.py --print-landing-ids   # the landing class's members, this clone's
     python <prefix>/memory-tree/record_causes.py --backfill            # write the cause line the causes check lacks
     python <prefix>/memory-tree/record_causes.py --backfill --build <slug>   # write it in one build's records alone
     python <prefix>/memory-tree/record_causes.py --cause-writers       # the writer census's lines alone
@@ -50,7 +51,9 @@ resolves as a family id, a record key, or a member of one of `CAUSE_NATIVES`, th
 `session` classes, their patterns and `--print-*` resolvers the namespace registry's `[[native]]` rows read
 through the playbook kit's `edge_grammar.py --native-classes`; such a native cause is a root of its own.
 `--print-intake-keys` prints the `intake-key` class's members: each `<git-common-dir>/requests/*.intake` key
-this node holds and each `refs/gov/requests/<key>` this clone holds.
+this node holds and each `refs/gov/requests/<key>` this clone holds. `--print-landing-ids` prints the `landing`
+class's (DEPL-dShippedRelease-27): a landing whose record this clone has read, `landing-` and the first twelve digits
+of its commit; no cause may name one.
 
 THE WRITER CENSUS (`check_cause_writers`, TOOL-dTotalRecall-36 S7). Every tracked `*.py`, `*.sh` or `*.js`
 file under the tool root, the alias census's walk (`record_kinds.read_code_paths`), test-named files
@@ -154,6 +157,8 @@ STAND_IN_RE = re.compile(r"owner|lease-[A-Za-z0-9][A-Za-z0-9_-]*")
 #: the `act` class (TOOL-dWellOiledMachine-35 S1): I15's act id, its one compiled form, here because the
 #: native-class reader imports a pattern's module with only this kit on `sys.path`
 ACT_RE = re.compile(r"act-[0-9a-f]{12}")
+#: The `landing` class's id (DEPL-dShippedRelease-27 S2), and where this clone keeps the landing records it has read.
+LANDING_RE, LANDING_CACHE = re.compile(r"landing-[0-9a-f]{12}"), "refs/gov/remote/landing/"
 #: the `session` class: the roles kit's lowercase-UUID session id (handoff.py's SESSION_ID_RE), carried
 #: because this kit imports no sibling kit; a change to the session id's shape moves both
 SESSION_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
@@ -338,6 +343,18 @@ def read_act_ids(root) -> list:
     this clone holds that ACT_RE matches; no fetch is made."""
     out = run_git(root, "for-each-ref", "--format=%(refname)", "refs/gov/bindings/").stdout.split()
     return sorted(a for a in (r.rsplit("/", 1)[-1] for r in out) if ACT_RE.fullmatch(a))
+
+
+def derive_landing_id(sha) -> str:
+    """The `landing` id of the landed commit `sha`, whose first twelve digits it holds."""
+    return f"landing-{sha[:12]}"
+
+
+def read_landing_ids(root) -> list:
+    """The `landing` class's members (DEPL-dShippedRelease-27 S2): the id of each landed commit whose record this clone
+    has read into `refs/gov/remote/landing/<sha>`; no fetch is made, and what a record says is not read here."""
+    out = run_git(root, "for-each-ref", "--format=%(refname)", LANDING_CACHE).stdout.split()
+    return sorted(i for i in (derive_landing_id(r.rsplit("/", 1)[-1]) for r in out) if LANDING_RE.fullmatch(i))
 
 
 def read_intake_keys(root) -> list:
@@ -1726,6 +1743,9 @@ def main(argv) -> int:
         rc = 0 if lines else 3
     elif argv == ["--print-intake-keys"]:   # TOOL-dWellOiledMachine-27 S5, F6
         lines = read_intake_keys(root)
+        rc = 0 if lines else 3
+    elif argv == ["--print-landing-ids"]:   # DEPL-dShippedRelease-27 S2
+        lines = read_landing_ids(root)
         rc = 0 if lines else 3
     elif len(argv) == 3 and argv[:2] == ["--fixture", "--plant"]:
         lines, rc = run_fixture(argv[2])

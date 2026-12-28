@@ -165,6 +165,8 @@ import deploy_items as di
 %s
 sys.exit(di.main(sys.argv[1:]))
 '''
+#: A kit's script as a clone runs it, this tree's own by its path: its folder, then the script twice.
+FX_LAUNCH = "import runpy, sys\nsys.path.insert(0, %r)\nsys.argv[0] = %r\nrunpy.run_path(%r, run_name='__main__')\n"
 #: Two such changes. The definition less the stand-in of the decision rows: the day `build.distill` lands with no reader
 #: of what it writes. And an item that claims rows it never joined.
 FX_RETIRED = '''held = di.read_definition
@@ -3516,6 +3518,227 @@ def check_engine_close(w):
     check_late_held(w, red)
 
 
+def write_carried_landing(w):
+    """Three commits and a merge among them landed on main by a merge the lander prepares, the outcome record left in the clone `a`
+    -> `(the tip before, the landed commit, the three)`."""
+    prior, own = w.read_ref(di.FX_MAIN), "memory/builds/%s/%%s.txt" % di.FX_BUILD
+    run_fixture_git(w.a, "checkout", "-q", "-B", "side", FIXTURE_REMOTE + "/main")
+    three = [di.write_fixture_commit(w.a, {own % "side": "the side branch\n"}, "TOOL-%s-1: on a branch of its own" % di.FX_BUILD)]
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % di.FX_BUILD, FIXTURE_REMOTE + "/main")
+    three += [di.write_fixture_commit(w.a, {own % n: n + "\n"}, "TOOL-%s-1: %s" % (di.FX_BUILD, n)) for n in ("one", "two")]
+    run_fixture_git(w.a, "merge", "-q", "--no-ff", "-m", "merge the side branch", "side")
+    run_fixture_git(w.a, "checkout", "-q", "-B", "landing", FIXTURE_REMOTE + "/main")
+    run_fixture_git(w.a, "merge", "-q", "--no-ff", "-m", "merge: %s — land onto %s/main at %s" % (di.FX_BUILD, FIXTURE_REMOTE, prior[:8]),
+                    "branch/%s-run" % di.FX_BUILD)
+    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    write_outcome_plant(w, sha, prior)
+    return prior, sha, set(three)
+
+
+def write_outcome_plant(w, sha, prior):
+    """The outcome record a gated landing of `sha` onto `prior` leaves in the clone `a`."""
+    write_fixture_files(di.resolve_outcome_path(sha, w.a).parent, {
+        sha: "class: landed-gated\nlanding_prior_tip: %s\nallow: %s\nrun: plant\nbar: default\n" % (prior, sha)})
+
+
+def check_landing_carries(w):
+    """DEPL-dShippedRelease-27 AC1, AC3, AC4 and the second node of AC2: one landing of three commits and a merge, what it carried
+    worked out by a clone that did not land it and then by the one that did, its native id, and its publication."""
+    prior, sha, three = write_carried_landing(w)
+    ref, rng = write_landing_plant(w, sha), "%s..%s" % (prior, sha)
+    printer = "memory-tree", "record_causes.py", "--print-landing-ids"
+    unread = [di.run_kit_verb(clone, *printer) for clone in (w.a, w.b)]
+    w.check("AC3: a clone that read no landing prints no id, exit 3", unread == [(3, ["exit 3"])] * 2, unread)
+    read_record(w, w.b, sha)
+    at = w.read_ref(ref)
+    rc, said = w.run_verb(w.b, "landing-carries", sha, "--at", at)
+    w.check("AC2 carries-second-node: with no outcome record the range is the graph's, and its value ends on that", (rc, said) == (
+        0, "%s · 3 commit(s) · %s\n" % (rng, di.PRIOR_DERIVED)), (rc, said))
+    rc, said = run_deploy(w, w.a, "carries", sha)
+    got = dict(read_record(w, w.b, sha)[2])["carries"]
+    w.check("AC1 carries-merges: the driver sets the range the landing moved, its merges in no count", rc == 0 and got == rng + " · 3 commit(s)"
+            and said.endswith("carries set\ncarries: %s\n" % got), (rc, said, got))
+    w.check("AC1: the one reader answers those three, where the range from the default branch is empty", set(di.read_landing_carries(
+        sha, w.b)) == three and not read_git(w.b, "rev-list", FIXTURE_REMOTE + "/main..HEAD")[1], sorted(three))
+    rc, said = w.run_verb(w.b, "landing-carries", sha, "--at", w.read_ref(ref))
+    w.check("a node whose range is derived leaves the recorded one", (rc, said) == (0, got + "\n"), (rc, said))
+    forged = []
+    for text in ("-", got.replace("3 commit", "9 commit"), "%s..%s · 0 commit(s)" % (sha, prior)):
+        write_landing_plant(w, sha, carries=text)
+        try:
+            forged.append(di.read_landing_carries(sha, w.b))
+        except ValueError as e:
+            forged.append(str(e).split(": ")[0].split(" holds ")[0])
+    w.check("a field that is unset, miscounts or names another landing is refused", forged == ["the record of %s states no range it carried" % (
+        sha[:8]), "the range %s..%s" % (prior[:8], sha[:8]), "the record of %s states no range it carried" % sha[:8]], forged)
+    write_outcome_plant(w, sha, sha)
+    w.check("a landing run again, whose record names its own commit as the tip before it, reads the graph's", di.read_landing_prior(
+        sha, w.a) == (prior, True), prior[:8])
+    check_landing_class(w, sha, printer)
+    check_publication_once(w, sha)
+
+
+def check_landing_class(w, sha, printer):
+    """DEPL-dShippedRelease-27 AC3: the native class, through the playbook kit's own readers of the registry's row."""
+    home = di.resolve_kit_dir("playbook", "edge_grammar.py", KIT)
+    sys.path.insert(0, str(home))
+    import edge_grammar
+    row_of, name = edge_grammar.read_native_classes(home / "namespaces.toml", str(w.b)), "landing-" + sha[:12]
+    got = di.run_kit_verb(w.b, *printer)
+    w.check("AC3 landing-class: a clone that read the landing prints its id", got == (0, [name]), got)
+    classes = [edge_grammar.derive_native_class(target, row_of) for target in (name, "landing-zz", "landing-" + sha)]
+    members = [edge_grammar.read_native_members(row_of["landing"], clone, {}) for clone in (w.b, w.hub)]
+    w.check("AC3: the class takes that id and no other shape, resolves it here and is unarmed where none was read",
+            classes == ["landing", None, None] and list(members[0] or ()) == [name] and members[1] is None, (classes, members))
+
+
+def check_publication_once(w, sha):
+    """DEPL-dShippedRelease-27 AC4: one record per commit and address, and no record for an address that holds a credential or for a
+    commit that did not land."""
+    url = "https://example.invalid/atlas"
+    said = [w.run_verb(w.a, "publish", sha[:12], url) for _ in (1, 2)]
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/release/%s/" % sha).split()
+    text = read_git(w.hub, "log", "-1", "--format=%B", refs[0])[1] if refs else ""
+    w.check("AC4 publication: a second publish of one pair writes nothing", said == [(0, "publish — recorded · %s · %s\n" % (sha[:8], url)), (
+        0, "publish — already recorded · %s · %s\n" % (sha[:8], url))] and len(refs) == 1 and "environment: artifact:%s\n" % url in text and
+        "outcome: verified" in text, (said, refs, text))
+    loose = di.write_fixture_commit(w.a, {"own.txt": "unpushed\n"}, "unpushed")
+    refused = [(sha, "http://example.invalid/atlas", "no https URL"), (sha, "https://u:p@example.invalid/", "a user or a password"),
+               (sha, "https://u@example.invalid/", "a user or a password"), (sha, "https://example.invalid/?Access-Token=p4ss", "a credential"),
+               (sha, "https://example.invalid/?X-Amz-Signature=p4ss", "a credential"), (sha, "https://example.invalid/#sig=p4ss", "a credential"),
+               (sha, "https://example.invalid/a b", "no https URL"), (sha, "https:///atlas", "no https URL"),
+               (loose, url, "does not contain it")]
+    got = [w.run_verb(w.a, "publish", commit, address) for commit, address, _why in refused]
+    w.check("AC4: an address that is no https one or holds a credential, and a commit that did not land, exit 2 and are not repeated",
+            all(rc == 2 and why in text and "p4ss" not in text and "u:p" not in text for (rc, text), (_c, _a, why) in zip(got, refused)), got)
+    w.check("an address whose parameter only looks near one passes", di.check_publication("https://example.invalid/a?author=x&page=2#design=3") is
+            None, url)
+    with build_hidden_kit(script="release.py"):
+        got = w.run_verb(w.a, "publish", sha, url + "/2")
+    w.check("AC4: with no integrations kit it exits 2 naming it", got[0] == 2 and "no integrations kit" in got[1] and len(run_fixture_git(
+        w.hub, "for-each-ref", "refs/gov/release/%s/" % sha).splitlines()) == 1, got)
+
+
+#: The three commits a squash case makes, each with the trailers a session gives it, and what the union of them is, in git's own order,
+#: the newest first: a value folded onto a second line whole, `none` left out beside a unit, a key of no table and the filler's own
+#: keys left out too.
+FX_SQUASHED = ("one\n\nPass: TOOL-fixture-1\nDecided: the first way\n  over the second\nGov-Session: s-one\nCo-Authored-By: Fx <fx@example.invalid>",
+               "two\n\nthe body\n\nPass: TOOL-fixture-2\nDecided: a second choice\nGov-Session: s-two\nGov-Act: act-0123456789ab",
+               "records: three\n\nPass: none")
+FX_UNION = ["Pass: TOOL-fixture-2", "Decided: a second choice", "Pass: TOOL-fixture-1", "Decided: the first way over the second",
+            "Gov-Squash: union"]
+
+
+def write_squash_hook(w):
+    """The clone `a`, ready to land, with this repository's own commit hook beside the stub push hook, the policy reader the lander asks,
+    the kit and the two scripts that hook reads, and the session the owner's."""
+    prefix = KIT.parent.name
+    hook = next(d / ".githooks/prepare-commit-msg" for d in KIT.parents if (d / ".githooks/prepare-commit-msg").is_file())
+    kits = [di.resolve_kit_dir(home, anchor, KIT) / anchor for home, anchor in (("runtime", "commit_keys.py"), ("policy", "policy.py"))]
+    files = {"%s/%s/%s" % (prefix, p.parent.name, p.name): FX_LAUNCH % (str(p.parent), str(p), str(p)) for p in kits}
+    for name in ("resolve-python.sh", "refuse-wrong-shell.sh"):
+        shared = next(KIT.parent.glob("*/" + name))
+        files["%s/%s/%s" % (prefix, shared.parent.name, name)] = shared.read_text(encoding="utf-8")
+    write_fixture_files(w.a, {".git/gov/hooks/prepare-commit-msg": hook.read_text(encoding="utf-8"), **files})
+    (w.a / ".git/gov/hooks/prepare-commit-msg").chmod(0o755)
+    di.run_runtime_verb(w.a, "session_binding.py", "set", di.FX_SID, "owner", "yes")
+
+
+def write_squash(w, name, *options):
+    """Three commits on the branch `name` squashed onto the run branch and committed with git's own message, `options` more words of
+    git's own -> `(the commit, its message)`."""
+    run_fixture_git(w.a, "checkout", "-q", "-B", name)
+    for n, text in enumerate(FX_SQUASHED):
+        write_fixture_files(w.a, {"memory/builds/%s/%s-%d.txt" % (di.FX_BUILD, name, n): name + "\n"})
+        run_fixture_git(w.a, "add", "-A")
+        run_fixture_git(w.a, "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", text)
+    run_fixture_git(w.a, "checkout", "-q", "branch/%s-run" % di.FX_BUILD)
+    run_fixture_git(w.a, "merge", "-q", "--squash", name)
+    run_fixture_git(w.a, *options, "commit", "-q", "--no-edit")
+    return read_git(w.a, "log", "-1", "--format=%H%n%B")[1].split("\n", 1)
+
+
+def write_squash_policy(w, value):
+    """`commits.squash` set to `value` on the hub's main, and the clone `a` told."""
+    return write_main_commit(w, {".governance/policy.toml": '[commits]\nsquash = "%s"\n' % value})
+
+
+def check_landing_squash(w):
+    """DEPL-dShippedRelease-27 AC5, AC6, AC7, AC8 and AC13, and the branch of AC2 that carries nothing foreign: a squash committed under the
+    hook, refused by both landings under `refuse` and landed under the default, one the hook never saw, and one a host made."""
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    write_squash_hook(w)
+    write_squash_policy(w, "re-emit-union")
+    made, message = write_squash(w, "kept")
+    trailers = read_git(w.a, "log", "-1", "--format=%(trailers:only,unfold)")[1].splitlines()
+    w.check("AC5 squash-reemit: the squash carries each trailer its commits had, once, and the mark last", trailers == FX_UNION and
+            di.SQUASH_LINE in message, (made[:8], trailers))
+    w.check("AC13 squash-filler: in the owner's session the squash carries no line of the filler's", "\nGov-Session:" not in message and
+            "    Gov-Session: s-one" in message, message[-300:])
+    run_fixture_git(w.a, "commit", "-q", "--allow-empty", "-m", "TOOL-%s-1: x" % di.FX_BUILD)
+    plain = read_git(w.a, "log", "-1", "--format=%B")[1]
+    w.check("AC13: a plain commit of the same session still does", plain == "TOOL-%s-1: x\n\nGov-Session: %s" % (di.FX_BUILD, di.FX_SID), plain)
+    hook = (w.a / ".git/gov/hooks/prepare-commit-msg").read_text(encoding="utf-8")
+    head = [ln for ln in hook.partition("\nset -u")[0].splitlines() if "squash" in ln]
+    w.check("AC13: the hook's head comment names both arms on one line", any("the filler" in ln and "the squash arm" in ln for ln in head), head)
+    refused = write_squash_policy(w, di.REFUSE_SQUASH)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    carried = w.run_push_main(w.a, "--carry", "--slug", di.FX_BUILD)
+    rc, said = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)
+    w.check("AC6 squash-refuse: --land refuses it before the push, though it carries the union", rc == 1 and w.read_ref(di.FX_MAIN) == refused and
+            " · refused · 1 commit(s) · %s\n" % made[:8] in said and "REFUSING — commits.squash is refuse" in said and
+            "gating + pushing" not in said, (rc, said[-500:]))
+    run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
+    rc, said = w.run_push_main(w.a, "--slug", di.FX_BUILD)
+    w.check("AC6: and so does the attended landing", rc == 1 and w.read_ref(di.FX_MAIN) == refused and
+            "REFUSING — commits.squash is refuse" in said and "gating + pushing" not in said, (rc, said[-500:]))
+    run_fixture_git(w.a, "checkout", "-q", "branch/%s-run" % di.FX_BUILD)
+    run_fixture_git(w.a, "branch", "-q", "-f", "main", refused)
+    stood = [read_git(w.a, "rev-parse", "HEAD")[1], write_squash(w, "unread")[1]]
+    w.check("AC5: under another value the hook leaves git's message as it is", "Gov-Squash" not in stood[1] and "\nPass:" not in stood[1], stood[1][-200:])
+    run_fixture_git(w.a, "reset", "-q", "--hard", stood[0])
+    prior = write_squash_policy(w, "re-emit-union")
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    rc, said = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)
+    sha = w.read_ref(di.FX_MAIN)
+    w.check("AC5: under the default it lands", rc == 0 and sha == read_git(w.a, "rev-parse", "HEAD")[1] and " · kept · 1 commit(s)" in said, (
+        rc, said[-300:]))
+    got = di.derive_landing_carries(sha, w.a)
+    count = len(read_git(w.a, "rev-list", "--no-merges", "%s..%s" % (prior, sha))[1].split())
+    w.check("AC2 carries-carry-set and AC5: with nothing foreign in its carry set the landing still names its commits, and no loss",
+            "FOREIGN" not in carried[1] and "carry " not in carried[1] and got == "%s..%s · %d commit(s)" % (prior, sha, count) and count > 1,
+            (carried, got))
+    write_landing_plant(w, sha)
+    check_squash_loss(w, sha)
+
+
+def check_squash_loss(w, landed):
+    """DEPL-dShippedRelease-27 AC7 and AC8, past the landing of `landed`, which has a record: one commit a host's button left on main, then a
+    landing of a squash the hook never saw, read under each value of the key."""
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    hosted = write_main_commit(w, {"hosted.txt": "a button\n"}, "a squash a host made (#7)")
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % di.FX_BUILD, FIXTURE_REMOTE + "/main")
+    lost = write_squash(w, "lost", "-c", "core.hooksPath=/dev/null")[0]
+    run_fixture_git(w.a, "push", "-q", "--no-verify", FIXTURE_REMOTE, "HEAD:main")
+    write_outcome_plant(w, lost, hosted)
+    for mode, rc_of, loss in (("re-emit-union", 0, "lossy"), (di.ACCEPT_LOSS, 0, "lossy"), (di.REFUSE_SQUASH, 1, "refused")):
+        rc, said = w.run_verb(w.a, "check-squash", hosted, lost, "--mode", mode)
+        with mock.patch.object(di, "read_policy_value", lambda _key, _root, mode=mode: mode):
+            got = di.derive_landing_carries(lost, w.a)
+        w.check("AC7 squash-accept, squash-unmarked and AC8 squash-hosted: under %s the record names the loss and the commit no landing names" % mode,
+                (rc, said) == (rc_of, "squash — %s · %s · 1 commit(s) · %s\n" % (lost[:8], loss, lost[:8])) and got ==
+                "%s..%s · 1 commit(s) · squash: lossy · 1 commit(s) · outside: 1 commit(s)" % (hosted, lost), (rc, said, got))
+    marked = di.derive_squash_commits("%s^..%s" % (landed, landed), w.a)
+    w.check("AC7: where the loss is accepted a squash with the union is lossy too, and by the default none is", [union for _s, union in marked] ==
+            [True] and [len(di.derive_squash_loss(marked, mode)) for mode in di.SQUASH_MODES] == [0, 0, 1], marked)
+    w.check("a message that is not git's own squash owes nothing", di.derive_squash_union("x\n\n    Pass: TOOL-fixture-1\n") == [], "no lines")
+    for ref in run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", di.LANDING_NS).split():
+        run_fixture_git(w.hub, "update-ref", "-d", ref)
+    w.check("with no landing on record nothing says where the last one was, so no commit is counted", di.derive_outside_commits(hosted, w.a) == [],
+            hosted[:8])
+
+
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
@@ -3534,6 +3757,7 @@ CASES = {
     "engine-two-runs-late-close": ("a spec run whose closer is killed, closed late beside the build run that took its lease",
                                    check_late_beside, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
+    "landing-squash": ("a squash refused by both landings, landed by one, and one with its trailers lost", check_landing_squash, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
@@ -3548,6 +3772,7 @@ CASES = {
                                 {"parent": di.FX_PARENT}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
+    "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),
     "landing-idempotent": ("one landing recorded twice, and commits that are no landing", check_landing_idempotent, {}),
     "landing-takeover": ("a landing recorded from the clone that never landed it", check_landing_takeover, {}),
     "landing-forged": ("records any push grant could write", check_landing_forged, {}),
@@ -3559,7 +3784,10 @@ CASES = {
     "distill-no-reader": ("the decision rows' stand-in gone, and no reader of them", check_distill_no_reader, {}),
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
-CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
+CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landing-carries", "landing-class": "landing-carries",
+              "publication": "landing-carries", "carries-carry-set": "landing-squash", "squash-reemit": "landing-squash",
+              "squash-refuse": "landing-squash", "squash-accept": "landing-squash", "squash-unmarked": "landing-squash",
+              "squash-hosted": "landing-squash", "squash-filler": "landing-squash", "engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
               "engine-records-queued": "engine-records", "engine-records-owner-orders": "engine-records",
               "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
               "engine-records-snapshot": "engine-records", "engine-records-foreign": "engine-records",
