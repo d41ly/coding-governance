@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-113 — `record-clean` writes the landing review's record when the harness returned none
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-113-deviation-1003.md](../build/2026-12-28-build-DEPL-dShippedRelease-113-deviation-1003.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-113-deviation-1004.md](../build/2026-12-28-build-DEPL-dShippedRelease-113-deviation-1004.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-113-deviation-1005.md](../build/2026-12-28-build-DEPL-dShippedRelease-113-deviation-1005.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-113-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-113-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-113-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-113-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-113-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-113-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-113-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-113-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -33,18 +35,26 @@ the one writer of that record, so all four terms still read a landed blob.
 
 - **S1** — The writer. `write_clean_record(sha, harness_return, root)` in `tools/loop/deploy_items.py`,
   reached as `python deploy_items.py record-clean <sha> <return.json>`, takes a return reading `report`
-  null, `exit` `complete` and `pending` empty. It writes
-  `memory/builds/<slug>/reviews/<date>-review-<first id of units>-landing-<sha8>.md`. Observed by AC1.
+  null, `exit` `complete` and `pending` empty, which also holds a `round`, a `note` and an `appendix` of the
+  kind S2 writes from. It writes
+  `memory/builds/<slug>/reviews/<date>-review-<first id of units>-landing-<sha8>.md`, one per landing: where a
+  record of the landing stands already, S3 says what a run does with it. Observed by AC1.
 - **S2** — The bytes, in the order the `harness.tier2-review.synth-record-diff` prompt of
   `tools/workflows/tier2-review.js` states: line 1 `**Serves:** diff-review <the record's units>`, line 2
   `**Caused-by:** <the first of them>`, a title, the range line stating `read_pin_range`'s base
   and `<sha>` and the return's `round`, then `## Verdict: CLEAN`, a paragraph quoting the return's `note`,
   and the return's `appendix` when it is non-empty. Observed by AC1, AC2.
 - **S3** — One route. The verb then runs `dispose-landing <sha> <that path>`, so the value is written by
-  one writer and S5 of unit 14 lands the record. Observed by AC1.
+  one writer and S5 of unit 14 lands the record. A disposal that raises takes the record written here away.
+  A later run over the same landing writes no second record and overwrites none. A landing disposed already is
+  printed, exit 0. A record that a run left before its disposal is disposed as it stands, whatever its date.
+  One that says something else is named, exit 2. Observed by AC1.
 - **S4** — Everything else refuses, exit 2, writing nothing: a return with a `report`, one with `pending`
-  non-empty, a `<return.json>` that does not parse, and a record whose `units` holds no id. A return
-  with `exit` `deferred-platform` is DEPL-dShippedRelease-114's. Observed by AC3.
+  non-empty, one with no `round`, `note` or `appendix` of the kind S2 writes from, a `<return.json>` that does
+  not parse, a record whose `units` holds no id, and a landing whose range `read_pin_range` refuses. A return
+  is refused by the first key that fails, in the order S1 names them, on the line
+  `record-clean — <sha8> · not a clean return · <key>`. A landing with no record of its own exits 1, as
+  `dispose-landing` does. A return with `exit` `deferred-platform` is DEPL-dShippedRelease-114's. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -103,6 +113,8 @@ The harness returned no report: <note>.
 - `tools/loop/deploy_fixture.py`: the cases of §6
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: `record-clean`
 - `help/deploy.md`: what a clean landing review writes
+- `tools/govkit/usage.toml`: the usage row of `record-clean`, whose fingerprint `help/deploy.md` anchors
+- `tools/loop/README.md`: what the writer refuses, and what it does not check
 
 ### Alternatives rejected
 
@@ -113,7 +125,7 @@ The harness returned no report: <note>.
 
 - security — the verb reads a local JSON file a session supplies, and writes one record under the build's own folder. It is self-asserted, as units 85 and 90 §5 concede of any report a session can land, and it opens no new hole.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — S4 names each refused state, and AC3 plants them.
+- error / empty / loading states — S4 names each refused state and S3 each state a later run meets. AC3 plants a return with a `report`, one with `pending` non-empty and a file that does not parse. The arm of §7 plants the rest, but for the landing with no record of its own, which nothing plants on this verb.
 - observability — the verb prints the record's path, and `dispose-landing` its own line.
 - risks — a `note` holding a `## Verdict:` line would forge a second verdict; S2 writes the `note` on one line, prefixed, so unit 84's one-line test reads only the heading.
 - testing — the criteria of §6 and the arm of §7.
@@ -136,7 +148,7 @@ The harness returned no report: <note>.
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a `report` null return, its failing case the record written with no `dispose-landing` · none
 
@@ -155,6 +167,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a `report` null r
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: a new record owes a `**Caused-by:**` line, second in the harness's opening and graded by the landed causes check, so S2 writes it and the sample shows it, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §2 S1, S3 and S4, §4 Files touched, §5 error states, §7 · the built unit's deviation records folded, each checked against the pass commit `b788927106`: 2026-12-28-build-DEPL-dShippedRelease-113-deviation-1003 (a later run over one landing writes no second record and overwrites none), 2026-12-28-build-DEPL-dShippedRelease-113-deviation-1004 (the return refused by the first key that fails, the three keys S2 writes from among them, and the refusals of the range and of a landing with no record), 2026-12-28-build-DEPL-dShippedRelease-113-deviation-1005 (the usage row and the loop kit's README). §5 follows S4, and the leg line gains the legs whose guards the folded `tools/govkit/usage.toml` trips, as the spec-token checker named them; by the brief 2026-12-28-prompt-DEPL-dShippedRelease-113-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
