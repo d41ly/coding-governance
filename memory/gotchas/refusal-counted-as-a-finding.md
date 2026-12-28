@@ -6,6 +6,7 @@ universal: false
 cause: logic
 language: any
 platform: any
+coexists-with: rule-stated-with-no-check-that-fails
 from: 2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1#H1
 ---
 
