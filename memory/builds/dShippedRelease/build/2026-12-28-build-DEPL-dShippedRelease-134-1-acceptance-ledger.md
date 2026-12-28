@@ -13,8 +13,8 @@ alone by `--case`, over a bare remote, two clones, `RUN_CLAIMS` on, a stub engin
   `nothing · dead probe`, one of the two commits, which this clone lacks, and `off this clone's line`, with one more like it.
   It exits 2, runs no `promote` there, and the lease reads `released`.
 - AC2 — `python release_fixture.py --case pick-stale-clone` — in the same tick `production`, whose only release is on a commit
-  the clone lacks, prints the same line and is not promoted into, though the environment before it has a commit to offer. `edge`,
-  whose releases are all on the line, is released into by that tick.
+  the clone lacks, prints the same line and runs no `promote`, though the environment before it has a commit to offer: the one
+  `promote` the case records is for `edge`, whose releases are all on the line.
 - AC3 — `python release_fixture.py --case route-stale-clone` — the branch is rewritten between a red promotion and its rollback,
   the newer verified commit off the line and an older one on it. `rollback-and-ask` prints `rollback · dead probe` with the newer
   commit, ends `halted`, raises one `release-halted` item and asks the engine for no `rollback`. The next tick records it and raises
