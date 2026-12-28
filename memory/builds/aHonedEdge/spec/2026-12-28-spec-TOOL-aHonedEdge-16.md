@@ -1,16 +1,22 @@
 # TOOL-aHonedEdge-16 — the improvement step picks by the plain order
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-1 · base a030d58b · streams tooling · order 11
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-1 · base a030d58b · streams tooling · order 11
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 |
+| [2026-12-28-build-TOOL-aHonedEdge-16-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-TOOL-aHonedEdge-16-deviation-29.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-29.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-16-deviation-30.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-30.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-16-deviation-31.md](../build/2026-12-28-build-TOOL-aHonedEdge-16-deviation-31.md) | deviation | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-16-3-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-3-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-16-4-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-4-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-16-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -84,14 +90,16 @@ trial's script names its order, and the self-test is below.
 |---|---|
 | `run_range` | takes `order="aimed"` and hands it on, so each arm on a reading keeps its meaning, `check_range_breaks` included |
 | `run_step`, `check_refusals` | hand `run_open` no budget |
-| `check_places` | its direct call of `measure_range` names no order and no budget, and also expects `order` to be `plain` |
+| `run_step` | replaces `prove.measure_command` around every open and hands back the calls as `measured` |
+| `check_rules` | its direct call of `measure_range` names no order and no budget, and also expects `order` to be `plain` |
 | `check_openings` | the expected pick is `check_more.py`, `check_rows.py`, `list.py`; the direct call of `measure_range` names `aimed` |
-| `check_openings` | the new arm for S1, below |
+| `check_openings` | the new arm for S1, below, which reads those calls |
 | `check_range_command` | the two readings that are compared byte for byte name `--order aimed`; the new arm for S2 stands beside them |
 
-**The arm for S1** opens the step while `prove.measure_command` is replaced by a stand-in that raises `prove.Refused`. It
-expects four things: the stand-in was never called, the record holds ` · plain · `, the task holds `do not time, profile or
-count`, and the task holds no `measure: `. The stand-in raises `Refused`, which `measure_files` catches, so a break gives
+**The arm for S1** stands in two functions. `run_step` replaces `prove.measure_command` around every open by a stand-in that
+raises `prove.Refused`, and hands back the calls as `measured`. `check_openings` reads them and expects four things: the
+stand-in was never called, the record holds ` · plain · `, the task holds `do not time, profile or count`, and the task
+holds no `measure: `. The stand-in raises `Refused`, which `measure_files` catches, so a break gives
 failed assertions and does not end the suite. With the old order in `run_open` all four fail, by probe.
 
 **The arm for S2** runs `measure.py` over the range `limits` with no order and with `--order plain`. The two outputs are
@@ -119,6 +127,8 @@ second example becomes `--order aimed --budget 0 --json`, the list entry of `--o
 `773f0ab0`, DERIVED from the row by `derive_usage_fingerprint` of `tools/govkit/docs_leg.py`. The row of `measure.py` keeps
 its flags, so its stamp stays.
 
+The kit's entry in `WIRE-INTO-PROJECT.md` says that `measure.py` starts a command only under `--order aimed`.
+
 ### Migration
 
 The kit is not on the default branch yet, so no caller of `open --budget` exists outside this build, and the kit's version
@@ -127,7 +137,7 @@ stays. A record that an earlier `open` wrote is read as before.
 ### Files touched (estimate)
 
 `tools/improve/improve.py` · `tools/improve/measure.py` · `tools/improve/selftest.py` · `tools/improve/README.md` ·
-`help/improve.md` · `tools/govkit/usage.toml`
+`help/improve.md` · `tools/govkit/usage.toml` · `WIRE-INTO-PROJECT.md`
 
 ### Bug classes
 
@@ -160,9 +170,9 @@ functions named. BEFORE for AC4 is `git archive 60e72ad3bb tools/improve`, unpac
   `--order plain`, and the first line holds ` · plain · `. `measure.measure_range(repo, base, head)["order"]` is `plain`.
   Red when: one of the two defaults still reads `aimed`.
 - **AC4** — When `measure.py --order aimed` of the new code and `measure.py` of BEFORE, with no order, run over that same
-  range, their outputs are equal, as text and under `--json`. `check_ranges`, `check_range_breaks`, `check_range_command`,
-  `check_places`, `check_openings` and `check_refusals`, each called with a function that prints what does not hold, print
-  nothing.
+  range, their outputs are equal, as text and under `--json`. `check_rules`, `check_ranges`, `check_range_breaks`,
+  `check_range_command`, `check_places`, `check_openings` and `check_refusals`, each called with a function that prints what
+  does not hold, print nothing.
   Red when: the aimed order changed, or an arm on a reading now runs under the plain order.
 - **AC5** — When `python tools/improve/improve.py open tOne --budget 0` runs, it exits 2 with `unrecognized arguments`.
   `git grep -n "budget" -- tools/improve/improve.py` prints only the line `not graded: the budget was spent`. The row of
@@ -194,3 +204,6 @@ none
 
 - rev-1 · 2026-12-28 · initial draft. Recall terms used: aimed plain order pick measure_range run_open budget improver
   render_task trial touches kept.
+- rev-2 · 2026-12-28 · §4 §5 · folds `2026-12-28-build-TOOL-aHonedEdge-16-deviation-29`,
+  `2026-12-28-build-TOOL-aHonedEdge-16-deviation-30` and `2026-12-28-build-TOOL-aHonedEdge-16-deviation-31`. The call with no
+  order stands in `check_rules`, the stand-in stands in `run_step`, and the runbook is a touched file.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TOOL-aHonedEdge-4's second count: grade a commit by prove.py with the line numbers of moved places mapped.
 
-**Serves:** experiment TOOL-aHonedEdge-4
+**Serves:** log TOOL-aHonedEdge-4
 **Caused-by:** TOOL-aHonedEdge-15
 
     python <this file> --check
@@ -85,11 +85,12 @@ def run_check():
              (both, 2, 2), (both, 3, None), (both, 4, 6), (both, 23, None), (both, 24, 23)]
     for hunks, line, wanted in cases:
         assert derive_moved_line(line, hunks) == wanted, (hunks, line, wanted, derive_moved_line(line, hunks))
-    hunks = {"a/b.py": came}
-    assert render_moved("a/b.py:11 x · a/b.py:9", hunks) == "a/b.py:17 x · a/b.py:9"
-    for same in ("c/a/b.py:11", "a/b.py: 11", "a/bxpy:11", "count 11"):  # another file, no place, no such file, a figure
+    path = "a/b.py"
+    hunks = {path: came}
+    assert render_moved(f"{path}:11 x · {path}:9", hunks) == f"{path}:17 x · {path}:9"
+    for same in (f"c/{path}:11", f"{path}: 11", "a/bxpy:11", "count 11"):  # another file, no place, no such file, a figure
         assert render_moved(same, hunks) == same, same
-    assert render_moved("a/b.py:10", {"a/b.py": gone}) == "a/b.py:10"  # the commit changed that line, so the number stays
+    assert render_moved(f"{path}:10", {path: gone}) == f"{path}:10"  # the commit changed that line, so the number stays
     print(f"moved-lines: {len(cases) + 6} cases as wanted")
 
 

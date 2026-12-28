@@ -4825,7 +4825,7 @@
      ],
      "planted": "bafa90bd9a42503d154b7cc74636347acd2acb0f",
      "kept": false,
-     "why": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11723 · kept homonym: the shim install.on-shim-call mode\r`",
+     "why": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@e4d9ed8ce0ec:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@684c68b3da70:11723 · kept homonym: the shim install.on-shim-call mode\r`",
      "found": {
       "commit": "bafa90bd9a42503d154b7cc74636347acd2acb0f",
       "parent": "743781bdbfaffc60927c2d522bcbbff459826f26",
@@ -4835,7 +4835,7 @@
        "behaviour-changed"
       ],
       "proven": false,
-      "reason": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11723 · kept homonym: the shim install.on-shim-call mode\r`",
+      "reason": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@e4d9ed8ce0ec:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@684c68b3da70:11723 · kept homonym: the shim install.on-shim-call mode\r`",
       "files": [
        "tools/memory-tree/gen_build_index.py"
       ],
@@ -5456,7 +5456,7 @@
      ],
      "planted": "93846cce2fa61237697b8ee7f172651f13ea9305",
      "kept": false,
-     "why": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11715 · kept homonym: the shim install.on-shim-call mode\r`",
+     "why": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@e4d9ed8ce0ec:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@447b8e54e459:11715 · kept homonym: the shim install.on-shim-call mode\r`",
      "found": {
       "commit": "93846cce2fa61237697b8ee7f172651f13ea9305",
       "parent": "743781bdbfaffc60927c2d522bcbbff459826f26",
@@ -5466,7 +5466,7 @@
        "behaviour-changed"
       ],
       "proven": false,
-      "reason": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py:11715 · kept homonym: the shim install.on-shim-call mode\r`",
+      "reason": "tools/memory-tree/record_kinds.py --check · the unaltered tree · stdout line 104: old `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@e4d9ed8ce0ec:11717 · kept homonym: the shim install.on-shim-call mode\r`, new `record-kinds: alias-compare · tools/memory-tree/gen_build_index.py@447b8e54e459:11715 · kept homonym: the shim install.on-shim-call mode\r`",
       "files": [
        "tools/memory-tree/gen_build_index.py"
       ],

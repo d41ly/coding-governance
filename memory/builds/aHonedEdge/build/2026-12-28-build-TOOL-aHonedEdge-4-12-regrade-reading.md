@@ -8,6 +8,10 @@ The rules are in `memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHoned
 `11-moved-lines.json` holds the deciding count, taken by `8-moved-lines.py`. The figures are PINNED on 2026-12-28, node a.
 The first result, `6-result.md`, stays as it is.
 
+One thing in `9-regrade-verdicts.json` was added by hand after the grading: each quoted line number of the build-index generator
+carries the blob it was read in, as `path@blob:line`, since the citation check asks for it. The two new blobs exist in the
+trial's clones alone. The grader printed `path:line`.
+
 ## The three counts
 
 | Count | aimed kept | plain kept | tokens for a kept change, aimed | plain | the aimed look |
