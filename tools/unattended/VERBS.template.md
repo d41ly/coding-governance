@@ -1250,7 +1250,10 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   follows: where it exists, one bounded fetch reads its `claimant-key`, this claimant's (`<fleet
   tag>:<session>`) resuming at the first step not witnessed with no slug pre-check, another key drawing
   `route-back` on `item.entry.claim` through `--request-draw` and exiting 5, a fresh slug owed (3 once
-  the request's budget is spent); with none, the memory-tree kit's `check_slug_claimed` runs as the local
+  the request's budget is spent). The one exception is the patch of a landing's red (DEPL-dShippedRelease-30): it has one
+  slug, derived from its key and its origin and printed by `placement.py record` as `slug: <slug>`, `claim.py body` refuses any
+  other (exit 2), and where the claim under another key is of that same request the verb prints `patch — already filed ·
+  <slug>` and exits 0, drawing nothing: the build is the first filer's and this run drives none; with none, the memory-tree kit's `check_slug_claimed` runs as the local
   pre-check and the claim is created by compare-and-swap with an empty expected sha, its body the
   claimant key, session, content key, disposition, reason, scenarios and facts, and on a patch the origin
   slug and its newest default-branch commit. A read or create that does not answer takes

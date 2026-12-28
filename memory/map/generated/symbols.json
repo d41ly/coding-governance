@@ -9838,6 +9838,11 @@
       "file": "tools/playbook/record_extract.py"
     },
     {
+      "id": "check_double_filing",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_down_floor",
       "kind": "function",
       "file": "tools/lib/python_floor.py"
@@ -23108,6 +23113,11 @@
       "file": "tools/loop/budget.py"
     },
     {
+      "id": "derive_patch_slug",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_path_deviations",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -23791,6 +23801,11 @@
       "id": "derive_red_key",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_red_patch",
+      "kind": "function",
+      "file": "tools/loop/claim.py"
     },
     {
       "id": "derive_redacted",
@@ -38468,6 +38483,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "read_filed_patch",
+      "kind": "function",
+      "file": "tools/loop/claim.py"
+    },
+    {
       "id": "read_filed_receipt",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -43733,6 +43753,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_red_claim",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
       "id": "read_red_counts",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -43751,6 +43776,11 @@
       "id": "read_red_line",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "read_red_request",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_red_route",
@@ -53923,6 +53953,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "resolve_fleet_tag",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "resolve_floor_interpreter",
       "kind": "function",
       "file": "tools/lib/python_floor.py"
@@ -61623,6 +61658,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_loop_kit",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_loop_move",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
@@ -63961,6 +64001,11 @@
       "id": "run_request_draw",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_request_draw",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_request_draw_plant",
@@ -76281,6 +76326,11 @@
       "id": "write_red_fix_rows",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_red_placement",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_red_promotion",

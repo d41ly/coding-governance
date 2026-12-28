@@ -299,6 +299,9 @@ CORE_ITEM, CORE_OPTIONS = "core-verdict", ("rerun", "leave-open")
 RECORD_PENDING, NOT_RECORDED = "record pending", "not recorded"
 #: The text of the one patch request a red files, Maintain's own, and what an exception that excuses the red names.
 RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
+#: That request as a text already kept, whole, and the letter each digit of its key is written as in the slug of its one build,
+#: since a build slug holds letters alone (DEPL-dShippedRelease-30 S7).
+RED_REQUEST, SLUG_LETTERS = re.compile(re.escape(RED_TEXT % "") + r"([0-9a-f]{40}|[0-9a-f]{64})"), str.maketrans("0123456789", "ghijklmnop")
 #: The text of the patch request one finding of a landing review files, by the landed sha and the finding's id.
 FINDING_TEXT = "landing-review %s %s"
 #: The one reader of what a review report states, the review harness kit's script asked by its `--facts`: the states of the
@@ -454,6 +457,8 @@ READ_CLAIMS_SH = r'''load_driver_conf || exit 2
 read_gov_namespace quiet refs/gov/claims || { echo "$GN_WHY"; exit 2; }
 rm -rf "$GN_DIR"
 '''
+#: The same read where a repository with no conf of the driver has no claims to read.
+READ_KEPT_CLAIMS_SH = '[ -f "$(git rev-parse --show-toplevel)/.unattended.conf" ] || exit 0\n' + READ_CLAIMS_SH
 #: The calls of the release hold: its chain fetched, an answer written on the tip read, every exit record fetched, and the
 #: first sighting this node has of each commit of a ref, `$2` the ref and the commits after it.
 READ_HOLD_SH = r'''load_driver_conf || exit 2
@@ -2101,6 +2106,20 @@ def derive_red_key(sha):
     """The content key of the one patch request the red of the landed `sha` files, the text both its readers key."""
     from request import derive_request_content_key
     return derive_request_content_key(RED_TEXT % sha)
+
+
+def derive_patch_slug(key, origin_slug):
+    """The one slug of the build that patches a red: the node letter of the build that landed it, then `Patch`, then the request's
+    `key` with each digit written as a letter. Two nodes that file one red name one slug by it, and so meet in one claim."""
+    return "%sPatch%s" % (origin_slug[0], key.translate(SLUG_LETTERS))
+
+
+def read_red_request(key, root):
+    """The landed sha whose red the request `key` asks to be patched, off the text this node keeps of it, else None. The text says so
+    alone and whole, and keys to `key`, so more words, or another request's text under this name, is none."""
+    kept = resolve_common_dir(root) / "requests" / ("%s.md" % key)
+    hit = RED_REQUEST.fullmatch(kept.read_text(encoding="utf-8", errors="replace").strip()) if kept.is_file() else None
+    return hit[1] if hit and derive_red_key(hit[1]) == key else None
 
 
 def read_core_start(sha, root):

@@ -1392,6 +1392,13 @@ its own session, and by another's once it reads stale, `leases.expiry-hours` on.
 | a refusal | exit 2 | the default branch holds no such build, or the remote did not answer |
 | `off` | | the repository takes no leases, so the row goes to a file as every other draw's does |
 
+**One red, one patch.** The patch a landing's red files is a request whose text is `default-branch-red <sha>` and nothing else, so
+two nodes, or a cadence that finds the same commit red, file one key. `derive_patch_slug` gives that key one slug: the node letter
+of the build that landed, `Patch`, and the key with each digit `0` to `9` written `g` to `p`, since a build slug holds letters
+alone. `placement.py record` prints it as `slug: <slug>`, `claim.py body` refuses another, and the create of
+`refs/gov/claims/<slug>` is the fence. A later filer reads `patch — already filed · <slug>`, exit 0, at `placement.py check` or at
+its lost `--entry-claim`, and draws nothing. The case `double-filing` observes it over three clones.
+
 `state`, `ending`, `target` and `count` read a budget by `read_drawn_budget`, the build's rows and the draws on this node's copy
 of its lease, so a node that has not fetched a lease since a draw counts one fewer until it does; the draw itself reads the lease
 it holds. No claim is read: two live patches of one root draw one after the other. The cases `concurrent-draws` and `patch-chain`

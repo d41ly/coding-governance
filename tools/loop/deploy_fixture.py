@@ -2737,6 +2737,7 @@ def write_shared_roots(w, roots, closed=True):
         files["memory/builds/%s/README.md" % slug] = di.render_fixture_readme(slug, "", "CLOSED" if closed else "OPEN")
         files["memory/builds/%s/RUN.md" % slug] = di.render_fixture_run(slug, "LANDED") + (
             "2026-01-01T00:00:00Z budget · frozen · 1 unit(s) · %d\n" % total)
+        files.update(di.render_fixture_specs(slug, ["CLOSED" if closed else "OPEN"]))
     write_main_commit(w, files, "builds that are over")
     run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
 
@@ -2777,10 +2778,8 @@ def read_draw_state(w, slug):
 
 
 def run_budget(clone, *argv, **put):
-    """`(exit, output)` of the loop kit's `budget.py` run as a process in `clone`, `put` set in its environment."""
-    rc, said, _err = run_bounded([sys.executable, str(KIT / "budget.py"), *argv], str(clone), 300, env=read_clean_env(**put), merge=True)
-    print(said, end="", flush=True)
-    return rc, said
+    """`run_loop_kit` of `budget.py`."""
+    return run_loop_kit(clone, "budget.py", *argv, **put)
 
 
 def run_draw(clone, build, *more, **put):
@@ -2998,6 +2997,73 @@ def check_release_retry(w):
     rc, refused = run_budget(w.a, "draw", "--build", one, "--cause", "no-such", "--item", "item.release.promote")
     w.check("AC8: a cause outside the closed set is refused as before", rc == 2 and "the cause no-such is outside the closed set" in refused
             and "release-retry" in refused, (rc, refused))
+
+
+def run_loop_kit(clone, script, *argv, **put):
+    """`(exit, output)` of the loop kit's `script` run as a process in `clone`, `put` set in its environment."""
+    rc, said, _err = run_bounded([sys.executable, str(KIT / script), *argv], str(clone), 300, env=read_clean_env(**put), merge=True)
+    print(said, end="", flush=True)
+    return rc, said
+
+
+def write_red_placement(clone, key, build, check="pending"):
+    """The placement block of the request `key` as a `patch` of `build`, as a filer places one, its `check:` the word given."""
+    from placement import write_placement_blocks
+    write_placement_blocks(clone / ".git/requests" / (key + ".placement"), [{
+        "placed-utc": "2026-01-01T00:00:00Z", "disposition": "patch", "build": build, "playbook": "none", "reason": "its bar is red",
+        "evidence": "none", "observations": "0", "placer": "declared", "scenarios": "scenario.patch", "facts": "entry=patch", "check": check}])
+
+
+def check_double_filing(w):
+    """DEPL-dShippedRelease-30 AC5: one red filed by the landing's own node, by a second session there, by a second clone, and by a
+    cadence in a third, each with a placement of its own. One claim is made, under the slug the key and the origin give, and each
+    later filer is told so at the check of its placement or at its lost claim, draws nothing on its request and owes no fresh slug."""
+    from claim import check_claim_slug
+    one, other = di.FX_BUILD, write_draw_sessions(w)
+    write_shared_roots(w, {one: 4})
+    write_main_commit(w, {"memory/project/readme-contract.txt": ""}, "the registry an entry writes its row in")
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+    sha, text = w.read_ref(di.FX_MAIN), di.RED_TEXT % w.read_ref(di.FX_MAIN)
+    write_landing_plant(w, sha, core="red")
+    w.write_lease(one, "landed")
+    key = di.derive_red_key(sha)
+    slug = di.derive_patch_slug(key, one)
+    third = w.top / "c"
+    run_fixture_git(w.top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "c")
+    di.run_runtime_verb(third, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    for clone in (w.a, w.b):
+        w.check("the landing's filing keys as the red does", di.write_patch_filing(one, sha, text, clone) == key, key)
+    di.run_runtime_verb(third, "intake.py", "file", "--origin", "cadence", "--filer", "item.maintain.sweep", text=text)
+    for clone in (w.a, w.b, third):
+        write_red_placement(clone, key, one)
+    ends = [run_loop_kit(clone, "placement.py", "check", "--request", key, **who) for clone, who in ((w.a, {}), (w.b, other), (third, other))]
+    w.check("before anything is claimed a landing's filing passes and a cadence's is refused, as ever", [rc for rc, _said in ends] == [0, 0, 1] and
+            "intake cadence does not ratify" in ends[2][1], ends)
+    write_red_placement(third, key, one, "pass")   # as one that was let by, so that it reaches the claim too
+    rc, said = run_loop_kit(w.a, "placement.py", "record", "--request", key)
+    check_claim_slug(slug)
+    w.check("S7: a passed one prints the one slug its build may have, a legal one", rc == 0 and said.splitlines()[-1] == "slug: %s" % slug and
+            re.fullmatch(r"fPatch[a-p]{12}", slug), said)
+    rc, said = w.run_script(w.a, DRIVER, "--entry-claim", "fPatchElse", "--request", key)
+    w.check("S7: and no other is claimed for it", rc == 2 and "the patch of this red has one slug, %s" % slug in said and not run_fixture_git(
+        w.hub, "for-each-ref", "refs/gov/claims/"), (rc, said))
+    first = w.run_script(w.a, DRIVER, "--entry-claim", slug, "--request", key)
+    w.check("the first filer claims it", first[0] == 0 and "entry-claim — %s · claimed · patch" % slug in first[1], first)
+    filed, claim = "patch — already filed · %s\n" % slug, w.read_ref("refs/gov/claims/%s" % slug)
+    lost = [w.run_script(clone, DRIVER, "--entry-claim", slug, "--request", key, **other) for clone in (w.a, w.b, third)]
+    w.check("AC5: a second session, a second clone and a cadence that lose the claim are told it is filed", lost == [(0, filed)] * 3, lost)
+    kept = [(clone / ".git/requests" / (key + ".placement")).read_text(encoding="utf-8") for clone in (w.a, third)]
+    late = [run_loop_kit(clone, "placement.py", "check", "--request", key, **who) for clone, who in ((w.a, {}), (w.b, other), (third, other))]
+    w.check("AC5: so is each at the check of its placement, ahead of the intake that refuses a cadence, and the placement stands", late == [
+        (0, filed)] * 3 and kept == [(clone / ".git/requests" / (key + ".placement")).read_text(encoding="utf-8") for clone in (w.a, third)], late)
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/claims/", "refs/gov/requests/").split()
+    w.check("AC5: one claim stands, where it was, and no request drew a route back", refs == ["refs/gov/claims/%s" % slug] and w.read_ref(
+        refs[0]) == claim, refs)
+    rc, said = run_draw(w.a, slug)
+    w.check("AC5: the one build draws once on the root", rc == 0 and read_draw_state(w, one)[2] == [
+        "draw · patch:%s · item.deploy.close · 1/4" % slug], (rc, said))
+    rc, said = w.run_script(w.a, DRIVER, "--entry-claim", slug, "--request", key)
+    w.check("and its own claimant goes on with it as before", rc == 0 and "resumed by this claimant" in said, (rc, said))
 
 
 def write_distill_landing(w):
@@ -4754,6 +4820,7 @@ CASES = {
                     check_patch_chain, {}),
     "release-retry": ("a promotion that always fails under a budget with one draw left, and its owner who orders it twice more",
                       check_release_retry, {}),
+    "double-filing": ("one red filed by two sessions of its node, by a second clone and by a cadence", check_double_filing, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "

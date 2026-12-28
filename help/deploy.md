@@ -649,7 +649,19 @@ You type none of this: the driver draws where a review round or a dispatch repea
 | `loop: budget · contention · <root> · <why>` | 4 | nothing is drawn. Another draw has the lease, or the root is not over yet: its run still holds it, paused it, or left units for another run. Run it again later. A red on the full bar comes before the build's leases end, so a patch that starts at once can meet this: `--deploy unlease` on the root ends it |
 | `loop: budget · refused · <why>` | 2 | the remote did not answer, or `no-root`: the default branch holds no build of that name |
 
-**If a draw was killed** between taking the lease and giving it back, no other session can draw on that root until the lease reads stale,
+### One red, one patch
+
+A red files one patch, however many machines see it. Its request says `default-branch-red <sha>` and nothing more, so every filing of
+it has one key, and the patch build has one name made from that key: a letter for the node of the build that landed, `Patch`, and twelve
+letters, such as `dPatchgahbicjdkelf`. `python tools/loop/placement.py record --request <key>` prints it as `slug: <name>`, and
+`--entry-claim` takes no other.
+
+The first run to claim that name builds the patch. Every later one, a scheduled job among them, reads
+`patch — already filed · <name>`, exit 0, and draws nothing. Leave the patch to the run that holds it.
+
+### If a draw was killed
+
+A draw killed between taking the lease and giving it back leaves the lease held. No other session can draw on that root until the lease reads stale,
 which is `leases.expiry-hours` after your machine first saw it held. The next draw then ends it. The killed session need not wait: its own next draw
 ends it at once. The killed draw itself counts for nothing.
 

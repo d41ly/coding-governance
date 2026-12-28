@@ -87,7 +87,7 @@
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
 #   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
-#   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
+#   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed or already filed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
 #   unattended.sh --request-consent <content key>                  # the consent predicate, read-only: 0 this session typed the request here, 1 relayed
 #   unattended.sh --request-check <content key>                    # the request ref's proof checked after one bounded fetch: 0 proven, 1 unproven, 2 not read
 #   unattended.sh --beat <slug>                                    # the tick's heartbeat: renew a LIVE run's own claim when due
@@ -6777,7 +6777,10 @@ run_request_draw() { # content key · cause · item -> 0 drawn, 3 exhausted, 2 n
 # (`add_claim_key`) and exits 4 until `flow.wait-ceiling` has passed, then prints an owner item and exits
 # 1; an overlap the probe notes under `leases: warn` adds `overlap:` and proceeds. Then `claim.py
 # scaffold` commits the derived plan record alone and `claim.py record` writes the first transition
-# record. -> 0 claimed or resumed, 1 refused, 2 not written, 3 the request's pre-claim budget spent, 4
+# record. A RED'S PATCH IS FILED ONCE (DEPL-dShippedRelease-30 S7): where the claim under another key is of this very
+# request, and the slug is the one the patch of that red may have, `claim.py filed` prints `patch — already filed · <slug>`
+# and the verb exits 0, having drawn nothing and claimed nothing: the build is the first filer's, and no fresh slug is owed.
+# -> 0 claimed or resumed, or filed by another, 1 refused, 2 not written, 3 the request's pre-claim budget spent, 4
 # waiting, 5 a fresh slug owed; 4 and 5 are printed by name beside the code.
 # WHAT THIS DOES NOT CHECK: that the other key's claim is live, since a claim never expires; a lease
 # `queued` offline, read as taken, its flush deciding it later.
@@ -6805,7 +6808,7 @@ add_claim_key() { # claim ref · the claim header `claim.py body` rendered · on
   [ "$rc" = 0 ] || { echo "claim not written — '$3' was not added to $ref: $GOVREF_WHY"; return 2; }
   return 0
 }
-run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
+run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 claimed or already filed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
   local slug="$1" key="$2" pf="$3" pieces="$4" py d tag sid msg disp f rc hit="" c out line cause own="" ref
   local _st=$status _nc=${#RUNLOG_CHECKS[@]}
   local -a pa=()
@@ -6848,6 +6851,12 @@ run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 c
   esac
   if [ "$rc" = 1 ]; then
     if [ "$CLM_KEY" != "$tag:$sid" ]; then
+      out=$("$py" "$d/claim.py" filed --request "$key" --slug "$slug" 2>&1); rc=$?; out=${out//$'\r'/}
+      case "$rc:$out" in
+        "0:patch — already filed · "*) printf '%s\n' "$out"; return 0 ;;
+        1:) ;;
+        *) echo "claim not written — $slug · claimed under another key, and whether it is this request's own patch did not read: ${out##*$'\n'}"; return 2 ;;
+      esac
       run_request_draw "$key" route-back item.entry.claim; rc=$?
       [ "$rc" != 3 ] || { echo "claim refused — $slug · claimed under another key, and the request's pre-claim budget is spent"; return 3; }
       # A DRAW NOT RECORDED STOPS (TOOL-dPlacedRequest-34 S42): a route-back no row counts is no lap.

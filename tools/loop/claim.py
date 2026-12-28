@@ -4,6 +4,7 @@
     python claim.py body --request <key> --slug <slug> --claimant <tag>:<session> [--pieces <n>]
     python claim.py precheck --slug <slug>
     python claim.py read --slug <slug>
+    python claim.py filed --request <key> --slug <slug>
     python claim.py route --cause <cause> --slug <slug>
     python claim.py scaffold --slug <slug> --request <key> [--pieces <n>]
     python claim.py record --slug <slug>
@@ -19,6 +20,14 @@ naming `--pieces`), and prints the claim commit's message: `gov-claim claims/<sl
 `render_claim_body`'s keys, shared interface I23: `claimant-key`, `session`, `content-key`, `disposition`,
 `reason`, `scenarios`, `facts`, and on a patch `origin-slug` and `origin-sha`, the newest default-branch
 commit touching the origin's build folder. The reason is the placement's, already redacted and capped.
+A RED'S PATCH HAS ONE SLUG (DEPL-dShippedRelease-30 S7): where the request is the patch of a landing's red, its kept text
+`default-branch-red <sha>` alone, `derive_red_patch` answers that slug from the request's key and the origin, `placement.py
+record` prints it as `slug: <slug>`, and BODY refuses any other, exit 2. So two nodes that file one red race for one claim,
+and the second finds it there.
+FILED prints `patch — already filed · <slug>`, exit 0, where `<slug>` is the one slug of the red's patch `<key>` asks for and the
+claim this node's cache holds of it carries that key: the build is another filer's, and nothing is owed. Any other request, slug
+or claim prints nothing, exit 1. The driver's lost create asks it before it draws a route back, and `placement.py check`
+asks the same before it reads a fact.
 PRECHECK runs the memory-tree kit's `check_slug_claimed`, the local pre-check of a fresh claim alone: a
 resuming claimant never runs it, since it would find its own claim, scaffold and transition commits.
 READ prints `read_claim_body`, the claim ref's keys as this node's cache ref `refs/gov/remote/claims/<slug>`
@@ -140,6 +149,20 @@ def check_claim_slug(slug):
     if not (backlog.SLUG_RE.match(slug) and slug[0].isalpha() and slug[0].islower()):
         raise ClaimRefused("claim not written — `%s` is not a build slug: the node's own lower-case tag, then a CamelCase "
                            "adjective-noun, letters and digits only" % slug, 2)
+
+
+def derive_red_patch(root, key, disposition, origin):
+    """The one slug of the build that a `patch` of the build `origin` opens where the request `key` is the patch of a landing's red,
+    whichever origin filed it, by `deploy_items.py`'s `derive_patch_slug`; None for any other request or disposition."""
+    if disposition != "patch" or origin in ("", NO_VALUE):
+        return None
+    from deploy_items import derive_patch_slug, read_red_request   # it loads the deploy items, so here
+    return derive_patch_slug(key, origin) if read_red_request(key, root) else None
+
+
+def read_filed_patch(root, key, slug):
+    """`patch — already filed · <slug>` where the claim of `slug`, as this node's cache holds it, is of the request `key`, else None."""
+    return "patch — already filed · %s" % slug if read_claim_body(root, slug).get("content-key") == key else None
 
 
 def derive_origin_sha(root, origin):
@@ -322,6 +345,10 @@ def run_claim_verb(args):
             raise ClaimRefused("claim refused — %s · the placement's disposition %s opens no claimed build: new, patch "
                                "or repeat" % (args.request, disposition))
         check_claim_slug(args.slug)
+        owed = derive_red_patch(root, args.request, disposition, lines.get("build", NO_VALUE))
+        if owed and args.slug != owed:
+            raise ClaimRefused("claim not written — %s · the patch of this red has one slug, %s, so that two nodes filing it meet "
+                               "in one claim" % (args.slug, owed), 2)
         counted = (args.pieces or "").isdigit() and int(args.pieces) > 0
         if disposition == "repeat" and not counted:
             raise ClaimRefused("claim not written — a repeat claim takes --pieces <n>, a positive whole number, the count "
@@ -350,6 +377,11 @@ def run_claim_verb(args):
         if not body:
             return 1, ["%s — %s · no claim reads at %s/%s" % (SAY, args.slug, CACHE_NS, args.slug)]
         return 0, ["%s: %s" % kv for kv in body.items()]
+    if args.verb == "filed":
+        lines = read_claim_lines(root, args.request)
+        owed = derive_red_patch(root, args.request, lines.get("disposition"), lines.get("build", NO_VALUE))
+        said = read_filed_patch(root, args.request, args.slug) if owed == args.slug else None
+        return (0, [said]) if said else (1, [])
     if args.verb == "route":
         held = read_claim_policy(root, "leases", "leases.offline", "flow.wait-ceiling")
         try:
@@ -713,6 +745,9 @@ def main(argv):
     for verb, what in (("precheck", "the local pre-check of a fresh claim"), ("read", "print the claim body"),
                        ("record", "write the build's first transition record")):
         sub.add_parser(verb, help=what).add_argument("--slug", required=True)
+    filed = sub.add_parser("filed", help="say whether a red's patch is claimed already, under its one slug")
+    for flag in ("--slug", "--request"):
+        filed.add_argument(flag, required=True)
     route = sub.add_parser("route", help="route a lease refusal's cause")
     route.add_argument("--cause", required=True)
     route.add_argument("--slug", required=True)
@@ -729,7 +764,7 @@ def main(argv):
         cases = [(p, ["--fixture", "--plant", p], 0, "%s: %s · " % (SAY, p), "· held") for p in PLANTS]
         return run_selftest_cases(main, cases, "%s: fixtures" % SAY)
     if args.plant or args.verb is None:
-        ap.error("a verb, body, precheck, read, route, scaffold or record, or --fixture [--plant <case>]")
+        ap.error("a verb, body, precheck, read, filed, route, scaffold or record, or --fixture [--plant <case>]")
     if getattr(args, "request", None) is not None and not REQUEST_KEY.fullmatch(args.request):
         print("claim not written — --request %r is no content key of 12 hex digits" % args.request)
         return 2

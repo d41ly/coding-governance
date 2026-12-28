@@ -26527,6 +26527,36 @@ ec_out=$(run_request_arm --entry-claim dZqClaim --request "$rd_key"); ec_rc=$?
 same "DPR21 AC5 a repeat with no --pieces exits 2 in one line, no claim ref created" \
   "$ec_rc $(printf '%s\n' "$ec_out" | grep -c .) $(git --git-dir="$LF/origin.git" for-each-ref refs/gov/claims | grep -c .)" "2 1 0"
 hit  "$ec_out" "--pieces"
+# ---- DEPL-dShippedRelease-30 S7 — A LOST CREATE ASKS WHETHER THE PATCH IS FILED ALREADY, before it draws a route back.
+# ---- Over a claim another claimant holds and a stub claim.py whose `filed` answers as the case says: its line and exit 0
+# ---- end the verb at 0, exit 1 with nothing said is the route back and the fresh slug as before, and anything else, a crash
+# ---- of the stub here, writes nothing and draws nothing. The real `filed` is `deploy_fixture.py --case double-filing`'s.
+ec_c=$(git --git-dir="$LF/origin.git" commit-tree "$(git --git-dir="$LF/origin.git" mktree </dev/null)" -m $'gov-claim claims/dRed\n\nclaimant-key: z:other\nsession: other')
+git --git-dir="$LF/origin.git" update-ref refs/gov/claims/dRed "$ec_c"
+mkdir -p "$LF/kit"
+cat > "$LF/kit/claim.py" <<'EC_STUB'
+import os, sys
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+if sys.argv[1] == "body":
+    print("gov-claim claims/dRed\n\nclaimant-key: a:me\ndisposition: patch")
+elif sys.argv[1] == "read":
+    print("claimant-key: z:other")
+elif os.environ["EC_CASE"] == "filed":
+    print("patch — already filed · dRed")
+else:
+    sys.exit("the claims were eaten" if os.environ["EC_CASE"] == "crash" else 1)
+EC_STUB
+for dt_row in "filed|0|patch — already filed · dRed" \
+    "crash|2|claim not written — dRed · claimed under another key, and whether it is this request's own patch did not read: the claims were eaten" \
+    "other|5|drew route-back item.entry.claim"; do
+  ec_want=${dt_row#*|}
+  ec_out=$( cd "$LF/c1" && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=qA GOV_RUNLOG=0 EC_CASE="${dt_row%%|*}" && set +u && . "$SCRIPT" >/dev/null 2>&1 && load_driver_conf >/dev/null 2>&1
+    resolve_kit_dir() { printf '%s\n' "$LF/kit"; }; resolve_fleet_tag() { echo a; }; run_request_draw() { echo "drew $2 $3"; }
+    run_entry_claim dRed "$rd_key" 0 "" 2>/dev/null ); ec_rc=$?
+  same "DSR30 S7 a lost create over a claim that reads ${dt_row%%|*} exits ${ec_want%%|*}, a route back drawn for none but the last" \
+    "$ec_rc|${ec_out%%$'\n'*}" "$ec_want"
+done
+git --git-dir="$LF/origin.git" update-ref -d refs/gov/claims/dRed
 # ---- TOOL-dPlacedRequest-99 S8 — THE USAGE LINE NAMES EVERY EXIT run_entry_claim RETURNS, IN ITS
 # ---- HEADER'S WORDS. Read statically from the driver: the `--entry-claim` usage line's exit list
 # ---- equals the function header's; every literal `return <n>` in the body, and every code a
