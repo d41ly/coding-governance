@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart
 
-**Status:** INPROGRESS · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -20,6 +20,7 @@
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-3-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-3-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-4-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-4-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-77-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-fold.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-reground-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-reground-brief.md) | journal | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief.md) | journal | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
