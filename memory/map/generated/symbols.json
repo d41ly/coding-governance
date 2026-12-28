@@ -12523,6 +12523,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_pick_stop",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_pickaxe_parity",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"

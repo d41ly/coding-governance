@@ -64,7 +64,9 @@ printed. Any other exit is a dead probe.
 ## What the program guarantees, and what it does not
 
 - Each setting, both headers and both probes are read before the environment's lease is taken.
-- An id, a lease, a record or a setting that does not read stops the pass. None is read as empty.
+- An id, a lease, a record or a setting that does not read stops the pass. None is read as empty. A shallow clone stops it
+  too, since a release under the cut would read as none.
+- A pick stops at the newest commit with a record in the environment, whatever its outcome, and never goes under it.
 - A refused compare-and-swap records nothing and releases nothing.
 - A record is written once. A second writer with the same outcome changes nothing, and one with another is refused.
 - It does not check that an engine whose header says `native` or `built` compares anything. Run your engine against a stale

@@ -17,7 +17,8 @@ A release moves one commit into one environment at a time:
 5. It runs your check against the environment.
 6. It writes down how that ended, and hands the lease over.
 
-An older commit that a release passed over is never gone back to.
+An older commit that a release passed over is never gone back to. That holds however the last release
+there ended: after a failed check or a refused approval, only a later landing moves the environment on.
 
 ## Turning it on
 
@@ -79,7 +80,7 @@ It prints one line per step, `release — <environment> · <what>`:
 | Line | Meaning |
 |---|---|
 | `no environments` | The list is empty, so nothing ran. |
-| `nothing` | No green landed commit is left for this environment. |
+| `nothing` | No commit this environment may take is newer than the last one released here, however that release ended. |
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
 | `skip · another run of this node works on it` | A tick of this node is still at work there. |
 | `picked · <sha> · over <id>` | The commit it will promote, and the deployment it will replace. |
@@ -88,6 +89,9 @@ It prints one line per step, `release — <environment> · <what>`:
 | `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
 
 The command exits 0 when it is done or has nothing to do, 2 when it refused, and 3 when it waits.
+
+A release needs the whole history of the default branch, and refuses a shallow clone. A CI job often
+checks out a few commits alone. Give that job a full checkout, or run `git fetch --unshallow` in it first.
 
 ## The settings
 

@@ -404,7 +404,7 @@ def read_release_line(root):
     """`(commits, landings, releases, exits)`: the default branch's first-parent line as the remote advertises it now, newest
     first, then the commit of each landing record by its sha, of each release record by its ref under the namespace, and of
     each exit record by its sha, all read in one fetch. ValueError where the remote does not answer, which is never an empty
-    line."""
+    line, and where the clone is shallow: a release under the cut would read as none."""
     rc, said = di.run_queue_driver(root, READ_REFS_SH)
     if rc != 0:
         raise ValueError("the landings and the releases do not read: %s" % said[-1])
@@ -414,6 +414,9 @@ def read_release_line(root):
     rc, line = read_git(root, "rev-list", "--first-parent", tip)
     if rc != 0:
         raise ValueError("the line of %s does not read" % tip[:8])
+    rc, shallow = read_git(root, "rev-parse", "--is-shallow-repository")
+    if rc != 0 or shallow.strip() != "false":
+        raise ValueError("the line of %s is cut short, since this clone is shallow: run git fetch --unshallow" % tip[:8])
     held = {"landing": {}, RELEASE_NS: {}, EXIT_NS: {}}
     rc, rows = read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
         "refs/gov/remote/%s/" % space for space in held))
