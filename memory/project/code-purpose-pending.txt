@@ -5730,6 +5730,8 @@ tools/unattended/unattended.test.sh::restore_dd_origin	none	1	a052fc6b1c3de8f630
 tools/unattended/unattended.test.sh::rreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ac15_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub	none	1	2a5ef1665447ef5271d771a6a99b1a5e5d400734	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub.resolve_position_engine	none	1	2a5ef1665447ef5271d771a6a99b1a5e5d400734	seeded
 tools/unattended/unattended.test.sh::run_cf_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_cf_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_deadline_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

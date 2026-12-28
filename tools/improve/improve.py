@@ -16,9 +16,14 @@ Exit 0 done, 1 the step is owed (`owed` alone), 2 a refusal, with an `improve: R
 What it does NOT see:
 - the record is a file of the branch, so a run could write one by hand: the closing review reads it;
 - how long the improver ran is the main loop's to hold; the record names the time the agent ledger gives;
-- a file that is not UTF-8 gives another patch id here than `git show | git patch-id` gives a person.
+- a file that is not UTF-8 gives another patch id here than `git show | git patch-id` gives a person;
+- the state of a settling lies outside what the improver is handed, and not outside what its user can write; the log of
+  the clone names the repository it came from;
+- the policy is the landed one this clone knows, so an owner's change that was not fetched is not seen, and neither is one
+  that lands between the staging and the commit.
 """
 import argparse
+import copy
 import datetime
 import json
 import os
@@ -48,6 +53,7 @@ ASK = (r"(?i)(?<![\w-])improve:\s*\d{4}-\d\d-\d\d|(?<![a-z])opt[ -]?in\s+(?:in|i
 DONE = ("CLOSED", "WONTDO")
 HEAD = ("State", "Units", "Range", "Outcome")
 KINDS = ("ordinary", "gate")
+EMPTY_STATE = {"spent": 0, "grades": {}, "batches": {}, "second": None}  # what a settling knows at its start
 KIT_PATH = f"{prove.ROOT_SLASH}{prove.KIT.name}"
 COMMAND = f"python {KIT_PATH}/improve.py"
 TASK = """\
@@ -299,7 +305,7 @@ def check_opt_in(repo, base, folder, header, anchor):
 
 
 def read_record(top, folder):
-    """Return the build's one record: its head, its parts and the batches with a unit; None where none stands."""
+    """Return the build's one record: its head, its parts and the batches of its `Units`; None where none stands."""
     paths = sorted((top / folder / "build").glob("*-improvement.md"))
     if not paths:
         return None
@@ -317,7 +323,7 @@ def read_record(top, folder):
         record["parts"][title.strip()] = body.strip("\n")
     for line in record["parts"].get("The batches", "").splitlines():
         cells = [cell.strip() for cell in line.strip("|").split(" | ")]
-        if cells[0] in KINDS and re.search(r"-\d+$", cells[1]):
+        if cells[0] in KINDS and cells[1] in read_units(record):
             record["batches"].append({"kind": cells[0], "unit": cells[1], "files": cells[5].split(", "), "patch": cells[6]})
     return record
 
@@ -343,6 +349,16 @@ def write_record(top, slug, record):
     for title, body in record["parts"].items():
         lines += ["", f"## {title}", "", body]
     write_text(top, record["path"], "\n".join(lines) + "\n")
+
+
+def write_batch_end(record, unit, went, held):
+    """Rewrite the row of one unit's batch in the record's table: `held` is its unit cell now, and `went` its last one."""
+    lines = record["parts"].get("The batches", "").split("\n")
+    for n, line in enumerate(lines):
+        kind, *cells = line.strip("|").split(" | ")
+        if kind.strip() in KINDS and cells[0] == unit:
+            lines[n] = f"|{kind} | {' | '.join([held, *cells[1:-1]])} {render_row(went)}"
+    record["parts"]["The batches"] = "\n".join(lines)
 
 
 def derive_mark(date):
@@ -499,7 +515,7 @@ def render_steps(top, folder, record, work):
                   "commit the run-state file in a records commit, `Pass: none`: the next line needs an empty index",
                   f"{COMMAND} settle {slug}{place} --apply {unit}, then commit with the subject and trailers it prints",
                   f"set the status of {specs[unit]['path']} to CLOSED in the next records commit"]
-    steps += [f'{driver} --rescope {slug} --act retire --item {unit} --reason "the improvement step ended with nothing to land"'
+    steps += [f'{driver} --rescope {slug} --act retire --item {unit} --reason "this unit of the improvement step lands nothing"'
               for unit in units if unit in specs and specs[unit]["status"] == "WONTDO"]
     return [f"improve: {slug} · {record['State']} · {record['path']} · {record['Outcome']}"] + [
         f"{n}. {step}" for n, step in enumerate(steps, 1)]
@@ -508,6 +524,20 @@ def render_steps(top, folder, record, work):
 def derive_work(slug):
     """The directory `open` and `settle` share where the caller names none."""
     return pathlib.Path(tempfile.gettempdir()).resolve() / f"improve-{slug}"
+
+
+def derive_state_file(top, slug):
+    """The file that holds the state of a build's settling, one for every worktree and outside what the improver is handed."""
+    common = prove.read_git(top, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return pathlib.Path(common) / "gov" / "improve" / f"{slug}.json"
+
+
+def write_state(file, state):
+    """Put the state on disk in one step, so a stopped run finds the last whole one."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    aside = file.with_suffix(".tmp")
+    aside.write_text(json.dumps(state), encoding="utf-8")
+    os.replace(aside, file)
 
 
 def run_open(repo, slug, base, work, budget=None):
@@ -531,6 +561,7 @@ def run_open(repo, slug, base, work, budget=None):
                   path=f"{folder}/build/{today}-build-{unit}-improvement.md")
     spec = render_unit_spec(top, folder, record, unit, max((row["order"] for row in specs.values()), default=0) + 1)
     clone = build_clone(top, work, ends[1])
+    write_state(derive_state_file(top, slug), {"start": ends[1], **EMPTY_STATE})  # nothing an earlier step left is taken over
     write_text(top, f"{folder}/spec/{today}-spec-{unit}.md", spec)
     write_text(top, f"{folder}/prompts/{today}-prompt-{unit}-improver.md",
                f"# {unit} — the improver's task\n\n**Serves:** log {unit}\n**Caused-by:** {unit}\n\n"
@@ -612,7 +643,7 @@ def read_session(top, folder, unit):
             f"{'it passed' if over else 'inside'} its limit of {limit} minutes")
 
 
-def measure_commits(clone, start, state, write_state, read_bench):
+def measure_commits(clone, start, state, file, read_bench):
     """Return a row for each commit of the clone, oldest first; each verdict is kept as soon as it is made.
 
     A row holds `sha`, `subject`, `predicted`, `planted`, `proven`, `why` and `found`, the last None where nothing graded it.
@@ -645,14 +676,14 @@ def measure_commits(clone, start, state, write_state, read_bench):
                         grade["why"] = f"prove.py refused it: {err}"
                 state["grades"][sha] = grade
                 state["spent"] = round(state["spent"] + time.monotonic() - begun, 1)
-                write_state()
+                write_state(file, state)
             row.update(state["grades"][sha])
             if row["found"]:
                 row["proven"], row["why"] = row["found"]["proven"], row["found"]["reason"]
     return rows
 
 
-def measure_batches(clone, work, start, rows, state, write_state, read_bench):
+def measure_batches(clone, work, start, rows, state, file, read_bench):
     """Build and grade the two batches in order; return each with its commit, rows, files, patch id and verdict.
 
     A row that conflicts inside its batch, or whose batch fails as a whole, gets its new reason and is kept no longer.
@@ -675,7 +706,7 @@ def measure_batches(clone, work, start, rows, state, write_state, read_bench):
                 except (prove.Refused, OSError) as err:
                     found = {"proven": False, "verdicts": ["refused"], "reason": str(err), "owed": []}
             state["batches"][key] = {"commit": commit, "found": found}
-            write_state()
+            write_state(file, state)
         commit, found = state["batches"][key]["commit"], state["batches"][key]["found"]
         files = prove.read_commit(clone, commit)[2]
         batches.append({"kind": kind, "commit": commit, "parent": parent, "rows": held, "found": found, "files": files, "unit": None,
@@ -739,6 +770,8 @@ def write_waiting_batch(top, folder, record, clone, batch):
     text = (f"A PROVEN GATE CHANGE WAITS FOR THE OWNER. The improvement step of {slug} proved a change to {', '.join(batch['files'])} "
             f"and policy {GATES_KEY} is owner, so it is on no branch. `git apply --index {path}` stages it, and {record['path']} holds "
             "the proof")
+    if batch["parent"] != record["Range"].split("..")[1]:
+        text += ". It was graded on top of the ordinary batch, so it is applied only where that one stands on the branch"
     accept = f"the patch is landed in a commit of its own with patch id {batch['patch']}, or the owner declines it"
     try:
         kit = resolve_kit_dir("memory-tree", "gov_record.py", prove.KIT)
@@ -763,7 +796,7 @@ def run_settle(repo, slug, work):
         raise prove.Refused(f"no record of the step stands, so there is nothing to settle: {COMMAND} open {slug} comes first")
     if record["State"] == "settled":
         return render_steps(top, folder, record, work)
-    clone, start, unit, file = work / "clone", record["Range"].split("..")[1], record["unit"], work / "state.json"
+    clone, start, unit, file = work / "clone", record["Range"].split("..")[1], record["unit"], derive_state_file(top, slug)
     if not (clone / ".git").is_dir():
         raise prove.Refused(f"there is no clone at {clone}: name the --work that open was given")
     if prove.run_git(clone, "merge-base", "--is-ancestor", start, "HEAD", check=False)[0]:
@@ -773,14 +806,8 @@ def run_settle(repo, slug, work):
     except (OSError, ValueError):
         state = {}
     if state.get("start") != start:
-        state = {"start": start, "spent": 0, "grades": {}, "batches": {}, "second": None}
-
-    def write_state():
-        """Put the state on disk in one step, so a stopped run finds the last whole one."""
-        aside = file.with_suffix(".tmp")
-        aside.write_text(json.dumps(state), encoding="utf-8")
-        os.replace(aside, file)
-    waits, bench = resolve_policy_value(top, GATES_KEY) == "owner", {}
+        state = {"start": start, **copy.deepcopy(EMPTY_STATE)}
+    bench = {}
     loose = len(prove.read_git_paths(clone, "status", "--porcelain", "-z", "-uno"))
     with prove.build_scratch_dir(str(work / "b")) as made:
         def read_bench():
@@ -788,8 +815,9 @@ def run_settle(repo, slug, work):
             if not bench:
                 bench.update(prove.build_bench(clone, made, start, start))
             return bench
-        rows = measure_commits(clone, start, state, write_state, read_bench)
-        batches = measure_batches(clone, work, start, rows, state, write_state, read_bench)
+        rows = measure_commits(clone, start, state, file, read_bench)
+        batches = measure_batches(clone, work, start, rows, state, file, read_bench)
+    waits = resolve_policy_value(top, GATES_KEY) == "owner"  # after the hours of grading, in which the owner may land it
     for batch in batches:
         batch["went"] = "dropped: " + batch["found"]["reason"]
     landed = [batch for batch in batches if batch["found"]["proven"] and not (waits and batch["kind"] == "gate")]
@@ -797,7 +825,7 @@ def run_settle(repo, slug, work):
     for n, batch in enumerate(landed):
         if n and not state["second"]:
             state["second"] = derive_unit_id(top, folder, slug)
-            write_state()
+            write_state(file, state)
         batch.update(unit=state["second"] if n else unit, went="a commit of its own on the branch")
     for batch in held:
         batch["went"] = write_waiting_batch(top, folder, record, clone, batch)
@@ -823,32 +851,56 @@ def run_settle(repo, slug, work):
 
 
 def run_apply(repo, slug, work, unit):
-    """Stage one unit's batch, or refuse with nothing staged; return the message its commit needs."""
+    """Stage one unit's batch, or refuse with nothing staged; return the message its commit needs.
+
+    A gate batch is turned into a waiting one where the owner has taken the decision back since the settling.
+    """
     top, folder = resolve_build(repo, slug)
-    record, clone = read_record(top, folder), work / "clone"
+    record, clone, file = read_record(top, folder), work / "clone", derive_state_file(top, slug)
     batch = next((row for row in record["batches"] if row["unit"] == unit), None) if record else None
     if batch is None or record["State"] != "settled":
         raise prove.Refused(f"no settled record of {slug} gives {unit} a batch")
+    status = read_specs(top, folder).get(unit, {}).get("status", "no spec")
+    if status in (*DONE, "no spec"):
+        raise prove.Refused(f"{unit} reads {status}, so its batch is not staged")
     if staged := prove.read_git_paths(top, "diff", "--cached", "--name-only", "-z"):
         raise prove.Refused(f"the index holds a change already: {staged[0]}")
+    if not (clone / ".git").is_dir():
+        raise prove.Refused(f"there is no clone at {clone}: name the --work that open was given")
     try:
-        graded = json.loads((work / "state.json").read_text(encoding="utf-8"))["batches"]
-    except (OSError, ValueError, KeyError):
-        raise prove.Refused(f"{work} holds no graded batch: name the --work that settle was given") from None
+        graded = json.loads(file.read_text(encoding="utf-8"))["batches"]
+    except (OSError, ValueError, KeyError, TypeError):
+        graded = {}
+    if not graded:
+        raise prove.Refused(f"{file} holds no graded batch")
     commit = next((row["commit"] for key, row in graded.items() if key.startswith(batch["kind"] + " ") and row["found"]["proven"]
                    and derive_patch_id(clone, "show", "--format=", row["commit"], "--", *batch["files"]) == batch["patch"]), None)
     if commit is None:
-        raise prove.Refused(f"{work} holds no batch with the patch id the record gives for {unit}")
-    for path in batch["files"]:
+        raise prove.Refused(f"{file} holds no batch with the patch id the record gives for {unit}")
+    parent = prove.read_git(clone, "rev-parse", f"{commit}^")
+    if batch["kind"] == "gate" and resolve_policy_value(top, GATES_KEY) == "owner":
+        went = write_waiting_batch(top, folder, record, clone, {**batch, "commit": commit, "parent": parent})
+        prove.run_git(top, "reset", "-q", "--", f"{folder}/BACKLOG.md")  # the ask's door stages what it writes
+        write_batch_end(record, unit, went, "none")
+        record["Outcome"] = "; the gate batch waits for the owner · PINNED on ".join(record["Outcome"].rsplit(" · PINNED on ", 1))
+        write_record(top, slug, record)
+        write_retired(top, folder, unit, record["path"])  # last: a stop before it leaves the step owed, which is loud
+        raise prove.Refused(
+            f"{GATES_KEY} reads owner now, so nothing is staged and the gate batch of {unit} {went} · next: commit the record, the "
+            f"spec, the patch and the ask in a records commit, Pass: none, then run settle {slug} for the lines that remain")
+    ground = prove.read_commit(clone, parent)[2] if parent != record["Range"].split("..")[1] else []
+    for path in [*ground, *batch["files"]]:
         here, there = (prove.run_git(side, "rev-parse", "--verify", "-q", f"{name}:{path}", check=False)[1]
-                       for side, name in ((top, "HEAD"), (clone, f"{commit}^")))
+                       for side, name in ((top, "HEAD"), (clone, parent)))
+        if here != there and path in ground:
+            below = next((row["unit"] for row in record["batches"] if row["kind"] == "ordinary"), "no unit")
+            raise prove.Refused(f"the ordinary batch of {below} does not stand on the branch as it was graded: {path}")
         if here != there:
             raise prove.Refused(f"{path} moved on the branch after the batch was graded")
     if moved := prove.read_git_paths(top, "diff", "--name-only", "-z", "--", *batch["files"]):
         raise prove.Refused(f"{moved[0]} has a change that is not committed")
     patch = work / "apply.patch"
-    patch.write_bytes(prove.run_git(clone, "diff-tree", "-p", "--binary", "--full-index", "--no-renames", "--no-color", f"{commit}^",
-                                    commit)[1])
+    patch.write_bytes(prove.run_git(clone, "diff-tree", "-p", "--binary", "--full-index", "--no-renames", "--no-color", parent, commit)[1])
     prove.run_git(top, "apply", "--index", "--whitespace=nowarn", str(patch))
     if derive_patch_id(top, "diff", "--cached", "--", *batch["files"]) != batch["patch"]:
         prove.run_git(top, "apply", "--index", "--whitespace=nowarn", "-R", str(patch))
@@ -870,9 +922,15 @@ def run_drop(repo, slug, work, why):
         record = {"unit": unit, "path": f"{folder}/build/{today}-build-{unit}-improvement.md", "date": today, "batches": [],
                   "Units": "none", "Range": "not read", "parts": {}}
     units = read_units(record)
-    if units and all(specs.get(unit, {}).get("status") == "CLOSED" for unit in units):
-        raise prove.Refused(f"{units[-1]} is CLOSED, so its batch has landed: revert its commit instead")
-    record.update(State="settled", Outcome=f"dropped: {why} · {derive_mark(today)}")
+    closed = [unit for unit in units if specs.get(unit, {}).get("status") == "CLOSED"]
+    if closed and all(specs.get(unit, {}).get("status") in DONE for unit in units):
+        raise prove.Refused(f"{closed[-1]} is CLOSED, so its batch has landed: revert its commit instead")
+    for batch in record["batches"]:
+        if batch["unit"] not in closed:
+            write_batch_end(record, batch["unit"], f"dropped: {why}", batch["unit"])
+    # a unit with no readable spec can never read CLOSED, so it leaves the record and `owed` waits for it no longer
+    record.update(State="settled", Units=" ".join(unit for unit in units if unit in specs) or "none",
+                  Outcome=f"dropped: {why} · {derive_mark(today)}")
     for unit in units:
         write_retired(top, folder, unit, record["path"])
     write_record(top, slug, record)
@@ -895,7 +953,7 @@ def main():
         verb.add_argument("--base", default="", help="the commit the run started from")
     owed.add_argument("--anchor", default="", help="how that commit was found: default-branch, run-branch or local")
     for verb in (start, settle):
-        verb.add_argument("--work", help="the directory of the clone and the grades (default: improve-<slug> in the system temp directory)")
+        verb.add_argument("--work", help="the directory of the clone (default: improve-<slug> in the system temp directory)")
     start.add_argument("--budget", type=int, help="seconds the measuring runs may take together; 0 starts none")
     ends = settle.add_mutually_exclusive_group()
     ends.add_argument("--apply", metavar="<unit>", help="stage that unit's graded batch on the branch")

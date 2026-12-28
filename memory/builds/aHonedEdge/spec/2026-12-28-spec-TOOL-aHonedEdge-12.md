@@ -8,6 +8,10 @@
 |---|---|---|
 | [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
+| [2026-12-28-build-TOOL-aHonedEdge-12-deviation-21.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-21.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-12-deviation-22.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-22.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-12-deviation-23.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-23.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md) | widen | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

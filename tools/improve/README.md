@@ -157,19 +157,26 @@ range prints the same bytes where the counts repeat and the budget is not reache
 
 1. **`owed`** answers from the policy key `improve.close`, the `improve:` key of the build's README at `--base`, and the
    record. A README the run could have written counts only where a prompt record at that base quotes the owner asking. The
-   unattended driver asks it before it records a closing review round, and refuses the round on exit 1 alone.
+   unattended driver asks it before it fires a closing review and before it records a round of one, and refuses both on
+   exit 1 alone.
 2. **`open`** measures the build's own commits, from the fork off the default branch or from `--base`. With a pick it makes
-   `<work>/clone`, with no remote, and writes the record, the unit's micro-spec and the improver's task. An empty pick
-   settles the record at once.
+   `<work>/clone`, with no remote, starts an empty state of the settling, and writes the record, the unit's micro-spec and
+   the improver's task. An empty pick settles the record at once.
 3. The main loop starts one `gov-builder` on the task and stops it at the limit.
 4. **`settle`** plants each commit of the clone on the start by `git merge-tree`, grades it with `measure_commit` over one
-   bench, and keeps each verdict in `<work>/state.json`. The proven commits form an ordinary batch and a gate batch, which
-   stands on the first. Each batch is graded again as a whole and becomes one unit.
-5. **`settle --apply <unit>`** stages a batch where the index is empty and each of its files is what was graded, then
-   compares the patch id. The main loop commits it.
+   bench, and keeps each verdict in `gov/improve/<slug>.json` under the repository's common git folder, which the improver
+   is not handed. That is no lock: its user can write there, and the log of the clone names the repository. The proven
+   commits form an ordinary batch and a gate batch, which stands on the first. Each batch is graded again as a whole and
+   becomes one unit.
+5. **`settle --apply <unit>`** stages a batch where its unit is open, the index is empty and each of its files is what was
+   graded, then compares the patch id. A gate batch that was graded on the ordinary one is staged only where each file of
+   that one stands at `HEAD` as it was graded, so not before it landed, after a revert or over a later edit. The main
+   loop commits it.
 
 Under `improve.gates` at `owner` the gate batch gets no unit: it becomes `<date>-build-<unit>-improvement-gate.patch` and
-one ask. `settle --drop <why>` ends the step from any state.
+one ask. The key is read twice, after the grading and once more by `--apply`. Where it reads `owner` only then, nothing is
+staged, the batch is turned into the same patch and ask, and its unit is retired. `settle --drop <why>` ends the step from
+any state: a unit with no readable spec leaves the record, and each batch that did not land says why.
 
 The record is `<date>-build-<unit>-improvement.md`, one per build. Its head has four lines, `State`, `Units`, `Range` and
 `Outcome`, and its parts are the pick, the commits, the batches, the session and what is owed. `read_record` reads it back,
