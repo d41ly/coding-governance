@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-115 — no appendix is valid only on a clean verdict, so the guard reads what the count does not
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-115-deviation-1016.md](../build/2026-12-28-build-DEPL-dShippedRelease-115-deviation-1016.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-115-deviation-1017.md](../build/2026-12-28-build-DEPL-dShippedRelease-115-deviation-1017.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-115-deviation-1018.md](../build/2026-12-28-build-DEPL-dShippedRelease-115-deviation-1018.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-115-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-115-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-115-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-115-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-115-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-115-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-115-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-115-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -28,22 +30,28 @@
 Close finding id 4 of `reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md`, HIGH, which shares item H3 with
 ids 30 and 49 (DEPL-dShippedRelease-116, -117). Unit 85 S1 counts 0 for a report with no table, and
 `dispose-landing` takes `<n>` from the same function, so the guard shares its input with what it
-guards. A `CLEAN WITH FIXES` report that lost its appendix writes `disposed · 0 finding(s)`, files nothing
-and passes `count`, and unit 85 §5's "loud direction" is false. This unit keys the empty case on inputs
-the count does not read: the verdict and the shape line.
+guards. `dispose-landing` refused a report with no table under a verdict other than `CLEAN` already, in a
+sentence of its own, and the close did not: a field of `disposed · 0 finding(s)` over a `CLEAN WITH FIXES`
+report that lost its appendix passed `count`, and unit 85 §5's "loud direction" is false. On both sides a
+`CLEAN` report with no table counted 0 whatever its shape line said. This unit keys the empty case on inputs
+the count does not read, the verdict and the shape line, in one rule for both sides that replaces that
+sentence.
 
 ## 2. Scope (IN)
 
 - **S1** — The rule. `check_report_table(facts, verdict)` in `tools/loop/deploy_items.py` passes a report
   with a table, and passes a report with none only on `## Verdict: CLEAN` with no shape line or with a
   shape line reading `confirmed=0`. Observed by AC1, AC2, AC3.
-- **S2** — The writer. `dispose-landing` calls S1 before it files anything, and a failure is refused,
-  exit 2, printing `dispose — <sha8> · no appendix under <verdict>`, with `review` keeping its value.
-  Observed by AC1.
-- **S3** — The term. `check_review_field` calls S1, and a failure prints `forged · count`. Observed by
-  AC4.
+- **S2** — The writer. `dispose-landing` reaches S1 before it files anything, through
+  `derive_confirmed_rows(facts, verdict)`, the one read of the rows, which asks S1 ahead of any row. A report
+  with no table that S1 fails is refused, exit 2, printing `dispose — <sha8> · no appendix under <verdict>`,
+  with `review` keeping its value. Observed by AC1.
+- **S3** — The term. `check_review_field` reaches S1 through `derive_report_count(facts, verdict)`, the number
+  of those same rows, and a failure prints `forged · count`. Neither asker names the rule itself, and no
+  caller has a count without it. Observed by AC4.
 - **S4** — A malformed table. A table the door calls `malformed`, a missing column, fails S1 under any
-  verdict. Observed by AC2.
+  verdict. `dispose-landing` refuses it, exit 2, in the words it had for a table that does not read, which
+  name the column, and not on the line of S2, since that report holds an appendix. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -95,7 +103,8 @@ the count does not read: the verdict and the shape line.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S2, S3, S4
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_fixture.py`: the checks of §6 in the case `core-routes`, and its other name `review-no-appendix`
+- `help/deploy.md`, `tools/loop/README.md`: the user docs of §5
 
 ## 5. Production-readiness checklist
 
@@ -106,13 +115,13 @@ the count does not read: the verdict and the shape line.
 - risks — a `CLEAN` report that lost its appendix and its shape line reads clean; the verdict is the review's word, and nothing then says otherwise.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` states which reports with no table are refused, the line `dispose-landing` prints for one and what to do about it, and the close's row for the term `count`. `tools/loop/README.md` states the rule as a table.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_items.py dispose-landing <sha> <report>` runs on a `CLEAN WITH FIXES` report
   whose appendix heading is renamed, it exits 2 printing `no appendix`, `review` keeps its value and the
-  intake stub's log is empty.
+  clone's request files are as they were before it, the case driving the real intake.
   Red when: confirmed findings vanish on `disposed · 0 finding(s)`.
 - **AC2** — When it runs on a `CLEAN` report stating `confirmed=2` with no appendix, on one stating
   `confirmed=-`, and on one whose table has no `verdict` column, each exits 2.
@@ -121,14 +130,15 @@ the count does not read: the verdict and the shape line.
   `confirmed=0`, each writes `disposed · 0 finding(s)`.
   Red when: the honest clean record, DEPL-dShippedRelease-113's, is refused.
 - **AC4** — When `python deploy_fixture.py --case review-no-appendix` sets the field by hand to the report
-  of AC1, `--deploy close` exits 3 printing `forged · count`.
+  of AC1, `--deploy close` exits 3 printing `forged · count`. That name runs the case `core-routes`, which
+  holds the disposals of AC1, AC2 and AC3 too.
   Red when: writer and term agree on 0 over a report that lost its findings.
 
 ## 7. Gates
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 · `review-no-appendix`, its failing case a report with no table counted 0 · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 · `core-routes`, which `review-no-appendix` also names, and which grades a table of reports in the fixture's own process beside those landings; its failing case a report with no table counted 0 · none
 
 ## 8. Open questions
 
@@ -141,11 +151,12 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the population of reports with no appendix is re-measured, line citations become names, and the retired reuse lookup gives way to the scout's record; no scope, design or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §1, §2 S2, S3 and S4, §4 Files touched, §5 user docs, §6 AC1 and AC4, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `ff1e93ec7d`: 2026-12-28-build-DEPL-dShippedRelease-115-deviation-1014 (the disposal refused a report with no table under another verdict than `CLEAN` already, and the close alone let it by), 2026-12-28-build-DEPL-dShippedRelease-115-deviation-1015 (both askers reach the rule through the one read of the rows, which takes the verdict), 2026-12-28-build-DEPL-dShippedRelease-115-deviation-1016 (a malformed table is refused by its column's name, and only a missing one prints `no appendix`), 2026-12-28-build-DEPL-dShippedRelease-115-deviation-1017 (the help page and the loop kit's README state the refusal), 2026-12-28-build-DEPL-dShippedRelease-115-deviation-1018 (`review-no-appendix` is a second name of `core-routes`, and that nothing was filed is read off the clone's request files); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-115-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
-The seam extended is `check_review_field` and `dispose-landing` (units 73, 14), reading DEPL-dShippedRelease-116's
-facts. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no reader
+The seam extended is `derive_confirmed_rows`, the one read of the rows that `check_review_field` and
+`dispose-landing` (units 73, 14) both go through, over DEPL-dShippedRelease-116's facts. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no reader
 of a report's empty case, and `tools/workflows/replay_scorer.py#parse_appendix_rows` refuses every report with no
 appendix whatever its verdict, so no existing seam fits and §4's table is new. The recall probe surfaced
 TOOL-dMergedTally-1 and unit 79, which agree with this reading.

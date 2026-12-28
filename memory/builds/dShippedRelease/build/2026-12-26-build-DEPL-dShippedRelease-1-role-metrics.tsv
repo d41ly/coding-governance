@@ -877,3 +877,11 @@ gov-builder	-	-	a8780d90f5e194fce	state	13
 gov-builder	-	-	a8780d90f5e194fce	locate	5
 gov-builder	-	-	a8780d90f5e194fce	method	4
 gov-builder	-	-	a8780d90f5e194fce	content	47
+gov-prompt-writer	-	fa8ea7b9a3c1	ab289b4d063eb7da5	state	1
+gov-prompt-writer	-	fa8ea7b9a3c1	ab289b4d063eb7da5	locate	0
+gov-prompt-writer	-	fa8ea7b9a3c1	ab289b4d063eb7da5	method	0
+gov-prompt-writer	-	fa8ea7b9a3c1	ab289b4d063eb7da5	content	5
+gov-spec-writer	-	bb2fefdea1d5	a5dc241c6a962dce3	state	3
+gov-spec-writer	-	bb2fefdea1d5	a5dc241c6a962dce3	locate	0
+gov-spec-writer	-	bb2fefdea1d5	a5dc241c6a962dce3	method	0
+gov-spec-writer	-	bb2fefdea1d5	a5dc241c6a962dce3	content	9
