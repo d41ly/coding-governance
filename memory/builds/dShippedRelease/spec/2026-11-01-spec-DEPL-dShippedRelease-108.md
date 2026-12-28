@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-108 — `run_deploy_items` runs `--deploy review` at one fixed step, so a default landing reaches `not-placed`
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-108-deviation-985.md](../build/2026-12-28-build-DEPL-dShippedRelease-108-deviation-985.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-108-deviation-986.md](../build/2026-12-28-build-DEPL-dShippedRelease-108-deviation-986.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-108-deviation-987.md](../build/2026-12-28-build-DEPL-dShippedRelease-108-deviation-987.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-108-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-108-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-108-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-108-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-108-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-108-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-108-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-108-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -27,8 +29,9 @@ Close finding id 1 of `reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-au
 Unit 14 S6 runs the verb only before the item a `derive_breakpoints` row's `position` names, and
 `opt-in`, the catalogue default, places no row. So the `not-placed` write in `run_deploy_review` is
 unreachable from `run_deploy_items`, `review` stays `unfired`, and every landing at the default holds at
-`deploy.close`. Unit 80's AC1 stays green because its fixture calls the verb directly. This unit gives
-the walk one unconditional step and proves the default through the real walk.
+`deploy.close`. Unit 80's AC1 stays green because its fixture calls the verb directly. The walk owes one
+unconditional step, which unit 14's pass `7f9333b005` built, and this unit proves the default through the
+real walk.
 
 ## 2. Scope (IN)
 
@@ -42,8 +45,9 @@ the walk one unconditional step and proves the default through the real walk.
   a review. Observed by AC1, AC2.
 - **S3** — The leg before the landing. `--deploy run <slug> --to-land` stops ahead of
   `item.deploy.land`, so it never reaches the step. Observed by AC3.
-- **S4** — The fixture. `--case review-first-walk` runs `--deploy run <slug>` through the real walk and
-  then `--deploy close`, with no direct call of `--deploy review`. Observed by AC1, AC2.
+- **S4** — The fixture. At the default, `--case review-first-walk` runs `--deploy run <slug> <sha>` through
+  the real walk, whose last item is `--deploy close`, and makes no direct call of `--deploy review` over that
+  landing. The walk under `owed` names no commit. Observed by AC1, AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -55,7 +59,7 @@ the walk one unconditional step and proves the default through the real walk.
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-80` — the verb's arms, which decide fire or `not-placed` at this step
-- **consumes-from** `DEPL-dShippedRelease-14` — S6's step, whose row condition this unit supersedes
+- **consumes-from** `DEPL-dShippedRelease-14` — S6's step, which that unit's pass built with no row condition
 - **consumes-from** `DEPL-dShippedRelease-4` — `run_deploy_items` and its stop rule
 - **hands-off** `DEPL-dShippedRelease-138` — the text and code the batch repairs (round-4 ids 15, 50, 53)
 
@@ -71,15 +75,17 @@ the walk one unconditional step and proves the default through the real walk.
 
 ### Supersedes
 
-- Unit 14 S6's row condition: the step runs on every walk that reaches `item.deploy.notify`.
+- Unit 14 S6's row condition, which S6 holds no more since that unit's rev-9: the step runs on every walk that reaches `item.deploy.notify`.
 - Unit 14's Rollout line stands, and is true only with this step.
 - Unit 14 AC3's last clause stands, now read at this step.
 - Unit 80 S4's direct call, and the commands of unit 80 AC1 and AC2: each reads through `--deploy run`.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2
-- `tools/loop/deploy_fixture.py`: S4
+- `tools/loop/deploy_fixture.py`: S4, and the reading of AC3
+
+No product file is edited: the step of S1, S2 and S3 stood already in `run_deploy_items`, built by unit 14's
+pass `7f9333b005`.
 
 ### Alternatives rejected
 
@@ -96,22 +102,25 @@ the walk one unconditional step and proves the default through the real walk.
 - observability — the verb prints its own line on every value, and the walk prints the stop.
 - risks — a walk stopped at this step under `owed` holds `deploy.notify`, as unit 14 §8 F5 chose.
 - testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
+- migration — N/A — no product code changes, so no installed state moves.
 - user docs — N/A — `help/deploy.md` already states when a landing review runs (unit 14 S7).
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python deploy_fixture.py --case review-first-walk` runs `--deploy run <slug>` at the
+- **AC1** — When `python deploy_fixture.py --case review-first-walk` runs `--deploy run <slug> <sha>` at the
   catalogue default with no direct call of the verb, `read-landing` prints
-  `review<TAB>not-placed · review.deploy=opt-in`, `--deploy close` prints `not placed` and records its
-  transition, and the stub's log holds no `--trigger`.
+  `review<TAB>not-placed · review.deploy=opt-in`. The walk's last item, `--deploy close`, prints `not placed`,
+  passes, and finds its transition on the default branch, where the records landing of `deploy.unlease` put
+  it. The walk's output holds no line that the driver's own `--trigger` prints for a review it fires.
   Red when: the step is keyed on a `derive_breakpoints` row, so `review` stays `unfired` and the close
   holds.
-- **AC2** — When the same case runs under `review.deploy = "owed"`, `--deploy run` exits 3 with
-  `item.deploy.notify` unrun, and the stub's log holds one `--trigger`.
+- **AC2** — When the same case runs under `review.deploy = "owed"`, `--deploy run <slug>` exits 3 with
+  `item.deploy.notify` unrun, and its output holds one line that the driver's own `--trigger` prints for a
+  review it fires.
   Red when: the walk passes the review, or fires it after the notice.
-- **AC3** — When `--deploy run <slug> --to-land` runs in that case, the stub's log holds no
-  `--deploy review` line.
+- **AC3** — When `--deploy run <slug> --to-land` runs in that case, the items the walk names are the three
+  ahead of the landing, `item.deploy.current`, `item.deploy.mandate` and `item.deploy.parents`, and no line of
+  it names a review.
   Red when: the step runs ahead of the landing, with no landing record to read.
 
 ## 7. Gates
@@ -130,11 +139,13 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: a landing review is placed before `item.deploy.notify` alone, so S2 says why no second place holds one, the breakpoint rule is cited as landed, and the reuse audit reads the landed loop kit and the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §1, §2 S4, §3 Edges, §4 Supersedes and Files touched, §5 migration, §6 AC1, AC2 and AC3, §10 · the built unit's deviation records folded, each checked against the pass commit `4085be9e3c`: 2026-12-28-build-DEPL-dShippedRelease-108-deviation-985 (the step of S1, S2 and S3 stood already, built by DEPL-dShippedRelease-14, so the pass changes the fixture alone and no product code), 2026-12-28-build-DEPL-dShippedRelease-108-deviation-986 (a fired review is counted by the line the driver's own trigger prints in the walk's output, with no stub, and AC3 compares the items the walk names), 2026-12-28-build-DEPL-dShippedRelease-108-deviation-987 (the walk at the default names its commit and ends on `--deploy close`, which finds the transition landed, and the walk under `owed` names none). No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
-The seam extended is `run_deploy_items` (unit 4 S1), with the arms of `run_deploy_review` (unit 80). The scout's
-record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no walker of items, and at
+The seam is `run_deploy_items` (unit 4 S1), with the arms of `run_deploy_review` (unit 80). Unit 14's pass
+extended it with the step, and this unit's extends `tools/loop/deploy_fixture.py#check_review_first_walk` over
+it. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no walker of items, and at
 `04fefcde5c` the landed loop kit holds none: `tools/loop/loop_lib.py#derive_needs_order` orders items and runs
 nothing. So no existing seam fits outside the parent's own module. The recall probe surfaced units 14, 1 and 79,
 which agree with this reading.
