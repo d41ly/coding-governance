@@ -112,7 +112,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict](spec/2026-10-30-spec-DEPL-dShippedRelease-10.md) | 1 | 2 | CLOSED | rev-10 | 2026-12-26 |
+| [DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict](spec/2026-10-30-spec-DEPL-dShippedRelease-10.md) | 1 | 2 | CLOSED | rev-11 | 2026-12-28 |
 | [DEPL-dShippedRelease-100 — The ended-leg record holds a deleted path too, so the `[path]` arm reads what the `[leg]` arm reads](spec/2026-10-30-spec-DEPL-dShippedRelease-100.md) | 2 | 2 | CLOSED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-21 — a purpose on every kit, descriptors for govkit and lib, and inline copies generated](spec/2026-10-30-spec-DEPL-dShippedRelease-21.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement](spec/2026-10-30-spec-DEPL-dShippedRelease-65.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
@@ -184,7 +184,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166
 | [DEPL-dShippedRelease-137 — `read_appendix_table` reads `malformed` on a row it cannot place](spec/2026-11-01-spec-DEPL-dShippedRelease-137.md) | 15 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-5 — the `deploy.released` wait: `build.release-ceiling` as its deadline and the release hold's one owner item](spec/2026-10-30-spec-DEPL-dShippedRelease-5.md) | 15 | 2 | CLOSED | rev-7 | 2026-12-28 |
 | [DEPL-dShippedRelease-134 — a release record off the local first-parent line reads as dead, so a stale clone promotes nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-134.md) | 16 | 2 | CLOSED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-142 — `record-clean` compares the return's `key` with this landing, so a stale clean return is refused](spec/2026-11-01-spec-DEPL-dShippedRelease-142.md) | 16 | 2 | CLOSED | rev-3 | 2026-12-27 |
+| [DEPL-dShippedRelease-142 — `record-clean` compares the return's `key` with this landing, so a stale clean return is refused](spec/2026-11-01-spec-DEPL-dShippedRelease-142.md) | 16 | 2 | CLOSED | rev-4 | 2026-12-28 |
 | [DEPL-dShippedRelease-143 — `read_appendix_table` reads `malformed` on a table with no separator line](spec/2026-11-01-spec-DEPL-dShippedRelease-143.md) | 16 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-30 — the patch build's shared budget: one red, one patch, a draw on the root's lease and the third keep-waiting](spec/2026-10-30-spec-DEPL-dShippedRelease-30.md) | 16 | 2 | INPROGRESS | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-3 — `kits.cut`: the annotated release tag and its generated notes](spec/2026-10-30-spec-DEPL-dShippedRelease-3.md) | 17 | 2 | DEFERRED | rev-5 | 2026-12-27 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 873 bound to this build, across 4 record folder(s).
+Records: 877 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 366 more under prompts/ |
+| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 370 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-28-build-DEPL-dShippedRelease-95-deviation-954.md`, `2026-12-28-build-DEPL-dShippedRelease-95-deviation-953.md` and 348 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
