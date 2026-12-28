@@ -68,10 +68,13 @@ beside the other two; `why` says what is wrong, empty beside `ok`. A null cell i
 `range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
 lower case and as long as the report spells them, `none`, `ambiguous` where it states two, or `symbolic`
 where it states none and one end of what it does state is a name such as `HEAD` (DEPL-dShippedRelease-112).
-`kind` is what its first line binds it as, by `read_record_kind`: `diff-review`, `spec-audit`, or null. The
+`kind` is what its first line binds it as, by `read_record_kind`: `diff-review`, `spec-audit`, or null.
+`shape` is how many findings its `review-shape … at=synth …` line says are confirmed, by `read_shape_confirmed`
+(DEPL-dShippedRelease-117): an integer, `-` where that line has no count, or null where there is no such line. The
 report is a path, or `-` for its bytes on stdin, read as UTF-8 either way, and the line is ASCII, so no
 console code page touches either end. It exits 0 on any report it could read, since each state is an answer.
-It holds no count against the one the report states: that is the replay's refusal, in `parse_appendix_rows`.
+It holds no count against the one the report states: that is the replay's refusal, in `parse_appendix_rows`, and
+of `shape` beside `rows` the caller's.
 Nor does it know which range the report should state: that is the caller's.
 
 THE SCORING CORE lives in `replay_scorer.py`, the replay scorer factory, as its `review-replay`
@@ -97,13 +100,14 @@ import replay_scorer  # noqa: E402
 from replay_scorer import (  # noqa: E402 -- the review-replay instance's scoring core, which lives in the factory
     SERVES_PREFIX, SPEC_SERVES_PREFIX, check_same_file, extract_line_ref, extract_range, extract_section_ref,
     extract_stated_count, extract_subject_pins, extract_tag_ref, measure_recall, measure_replay, parse_appendix_rows,
-    parse_candidates, parse_record_findings, read_appendix_table, read_record_kind, read_report_range)
+    parse_candidates, parse_record_findings, read_appendix_table, read_record_kind, read_report_range,
+    read_shape_confirmed)
 
 ROUND_LINE = re.compile(r"\bRound:\W{0,4}(\d+)")
 ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
-ARMS_DECLARED = 33
+ARMS_DECLARED = 34
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review"):
@@ -228,7 +232,7 @@ def print_report_facts(src):
         return 2
     rows, err = read_appendix_table(text)
     print(json.dumps({"table": err.split(":", 1)[0] if err else "ok", "why": err or "", "rows": rows or [],
-                      "range": read_report_range(text), "kind": read_record_kind(text)}))
+                      "range": read_report_range(text), "kind": read_record_kind(text), "shape": read_shape_confirmed(text)}))
     return 0
 
 
@@ -372,6 +376,25 @@ def run_selftest():
                 f"Range: origin/main...{head}": "symbolic", f"Range: v1.2.0..{head}": "symbolic", f"Range: {base}...feature-1.": "symbolic",
                 f"Range: {base}...HEAD, HEAD being {head[:8]}": "symbolic", f"Range: {base}...HEAD, that is {whole}": [base, head],
                 "Range: main...HEAD": "none"}
+    # The line of a real spec audit's report, over a table of as many confirmed rows beside its refuted ones.
+    shape_line = ("review-shape kind=spec-audit round=1 intensity=full at=synth raw=73 confirmed=69 refuted=4 unverified=0 blocker=1 high=16 "
+                  "medium=45 low=7 agents=11 out-tokens=590431")
+    shape_rows = "\n".join(f"| {n} | reuse | x.md:§3 | {'confirmed' if n <= 69 else 'refuted'} |" for n in range(1, 74))
+
+    def run_shape(above, below=""):
+        """`(shape, confirmed rows)` that `--facts` prints for a report with the lines `above` over its appendix's heading, `below` under it."""
+        text = build_spec_record(shape_rows, 69).replace("## Appendix", above + "\n\n## Appendix") + "\n\n" + below
+        _rc, facts, _line = run_facts(text.encode("utf-8"))
+        return facts["shape"], sum(1 for row in facts["rows"] if row["verdict"] == "confirmed")
+
+    earlier, quoted = shape_line.replace("at=synth raw=73 confirmed=69", "at=verify raw=73 confirmed=7"), shape_line.replace("=69", "=5")
+    shapes = {
+        "the real line": ((shape_line,), 69), "with its cost fields": ((shape_line + " trigger=owed shape=- efforts=- role-sha=-",), 69),
+        "no count": ((shape_line.replace("confirmed=69", "confirmed=-"),), "-"), "no line": (("",), None),
+        "an earlier stage's line": ((earlier,), None), "that one below the real line": ((shape_line + "\n" + earlier,), 69),
+        "one quoted in a sentence, in a cell and in a code span": ((f"it prints {quoted}\n| {quoted} |\n`{quoted}`",), None),
+        "one quoted whole above the real line": ((quoted + "\n\n" + shape_line,), 69), "one under the table": (("", quoted), None),
+        "a word for a count": ((shape_line.replace("=69", "=69x"),), None)}
     arms = [
         ("known-legacy-parse", lambda: None if known3 and [i["id"] for i in known3["items"]] == ["F1", "M1"]
             and known3["items"][0]["path"] == "src/a.sh" else f"got {known3!r}"),
@@ -493,6 +516,8 @@ def run_selftest():
         ("facts-kind", lambda: (lambda got: None if got == ["diff-review", "spec-audit", None, None, "diff-review"] else f"got {got!r}")([
             run_facts(text.encode("utf-8"))[1]["kind"] for text in (
                 legacy3, spec_cand, unbound_cand, "# A title\n\n" + legacy3, "\r\n" + legacy3.replace("\n", "\r\n"))])),
+        ("facts-shape", lambda: next((f"{what} read as {got!r}, not {want!r}" for what, (lines, want) in shapes.items()
+            for got in (run_shape(*lines),) if got != (want, 69)), None)),
     ]
     passed = ran = 0
     for name, arm in arms:
@@ -518,7 +543,7 @@ def main(argv):
     ap.add_argument("--known", metavar="RECORD")
     ap.add_argument("--candidate", metavar="REPORT")
     ap.add_argument("--corpus", nargs="+", metavar="DIR")
-    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state, every row of it, the range the opening states and the kind the first line binds as one JSON line; - reads stdin")
+    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state, every row of it, the range the opening states, the kind the first line binds and the count the shape line states as one JSON line; - reads stdin")
     ap.add_argument("--known-set", metavar="SRC")
     ap.add_argument("--matched", metavar="SRC")
     ap.add_argument("--window", type=int, default=10)

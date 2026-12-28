@@ -304,7 +304,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
 | `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
 | `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
-| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read |
+| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read. Or the report's own `review-shape` line, above the table, says `confirmed=` another number than the table has confirmed rows |
 | `disposed · …` | `forged · landing` | the opening of the report, below its first line and above its `## Verdict:` line, does not state the range of this landing, or it states another range too. Or its first line does not start with `**Serves:** diff-review`, so it is not the review of a change |
 | `disposed · …` | `range unreadable` | the opening of the report states a range with a name at one end, such as `<base>...HEAD`. A name moves, so no machine can say which commits were read. Repair it as a `forged` one. Running `close` on another machine does not help |
 | `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one. A landing that changed no `RUN.md` of a build has no range on any machine: `--deploy review` starts no review of it, and no report disposes one |
@@ -337,6 +337,10 @@ These reports are refused, exit 2, and `review` stays as it was:
 - one whose table under `## Appendix — every finding` does not read: it has no `id`, `lens`, `ref` or `verdict` column, a row has
   more or fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id
   of its own. The line says which
+- one whose table confirms more or fewer findings than the `review-shape` line above it says, in `confirmed=<n>`. The line reads
+  `dispose — <sha> · <rows> row(s) against confirmed=<n>`. The review wrote that line when it counted, and copied the table after it,
+  so a row was lost or added on the way. Bring the table back from the review's own findings, or review the landing again. Do not
+  change the number to fit. A report with no such line, or one that says `confirmed=-`, is counted by its table alone
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
 - one whose first line does not start with `**Serves:** diff-review`, such as the audit of a spec. The line reads
   `dispose — <sha> · report carries no diff-review binding`. Name the report of the review of this landing
@@ -455,7 +459,8 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 - `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
   of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
 - `close` checks that the report of a finished review is there, states a verdict and the range of this landing, and confirms as
-  many findings as `review` counts. It does not check that anyone read the change.
+  many findings as `review` counts, and as its own `review-shape` line says where it has one. It does not check that anyone read
+  the change.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - `close` does not read whether a release worked: no step reads a release yet.
 - A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.

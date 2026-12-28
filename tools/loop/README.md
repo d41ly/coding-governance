@@ -719,7 +719,9 @@ A report whose opening is not this landing's by `test_report_names_landing` file
 `dispose — <sha8> · report states <base8>...<head8>`, or `none` or `ambiguous` in place of the range (DEPL-dShippedRelease-110).
 A report that `test_report_bound` finds bound as no review of a diff is refused before its verdict and its table are read, exit 2,
 printing `dispose — <sha8> · report carries no diff-review binding`, and one whose range has a name for an end prints
-`dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112).
+`dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112). One whose table confirms another number of
+findings than the harness's own `review-shape` line states prints `dispose — <sha8> · <rows> row(s) against confirmed=<n>`, exit 2
+(DEPL-dShippedRelease-117).
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
@@ -795,13 +797,14 @@ and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg 
 `read_report_facts(text, root)` (DEPL-dShippedRelease-116) is how this kit reads a report's findings and its range. The table under
 the report's appendix has one parser, the review harness kit's `read_appendix_table`, and the range its opening states has one, that
 kit's `read_report_range` (DEPL-dShippedRelease-109). Since a kit imports no sibling both are asked as one process,
-`review_replay.py --facts -`, the report's bytes on its stdin and one line of JSON back: `table`, `rows`, `why`, `range` and `kind`.
-A line without `kind` is a dead probe, as one without a range is, and a `null` there says that the report has no binding. It is
+`review_replay.py --facts -`, the report's bytes on its stdin and one line of JSON back: `table`, `rows`, `why`, `range`,
+`kind` and `shape`. A line without `kind` or `shape` is a dead probe, as one without a range is. A `null` in `kind` says that the
+report has no binding, and one in `shape` that it has no line of the harness's to count by. It is
 bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and none stands for another:
 
 | the reader | `read_report_facts` | the close | `dispose-landing` |
 |---|---|---|---|
-| answers `ok`, `no-appendix` or `malformed`, a range, `none`, `ambiguous` or `symbolic`, and a kind or `null` | returns it | grades the report by it | files the rows, or refuses the report, exit 2 |
+| answers `ok`, `no-appendix` or `malformed`, a range, `none`, `ambiguous` or `symbolic`, a kind or `null`, and a count, `-` or `null` | returns it | grades the report by it | files the rows, or refuses the report, exit 2 |
 | is not in this install | raises `LookupError` | held, `no workflows kit`, exit 3 | `no workflows kit`, exit 2 |
 | does not start, exits other than 0, runs past its bound, or prints no JSON or JSON without those facts | raises `ValueError`, `dead probe` and why | refused, exit 2 | refused, exit 2 |
 
@@ -811,6 +814,17 @@ answer into the field that the term `count` then holds to it. It counts what `de
 One that cannot be counted by raises, and says why: a table that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column
 or a row that is not as long as the head, `confirmed` in another spelling, or a confirmed finding with no id of its own.
 `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
+
+An agent copies the table into the report, so a copy that lost a row agrees with itself. `derive_confirmed_rows` therefore holds the
+rows to the one number the report states apart from them, `shape` (DEPL-dShippedRelease-117). Both callers ask that one function:
+
+| `shape`, over a table that reads | the rows |
+|---|---|
+| their own number | are the count |
+| another number | `ShapeDiffers`: `dispose-landing` prints both numbers, exit 2, and the close reads `forged · count` |
+| `-`, a line with no count, or `null`, no such line | are the count, and nothing compares them |
+
+The line is never the count itself: the rows are what gets filed.
 
 `test_report_names_landing(facts, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
@@ -838,7 +852,8 @@ node is never called forged on another. `dispose-landing` refuses what reads `un
 
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
 that one with no such table, and a verdict other than `CLEAN`,
-found nothing (DEPL-dShippedRelease-115), which `dispose-landing` refuses and the term lets by beside a count of none; that a
+found nothing (DEPL-dShippedRelease-115), which `dispose-landing` refuses and the term lets by beside a count of none; that the
+harness's line and the table were not changed together, or that a line which lost its own spelling was meant as one; that a
 verdict which says anything but `confirmed` is `refuted` (DEPL-dShippedRelease-118); that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
 a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
