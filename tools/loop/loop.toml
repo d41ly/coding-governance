@@ -2575,7 +2575,8 @@ on-deadline = "kept"
 # The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
 # from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it
 # ends routes to `end`, and the next pass picks again. An item that waits for an owner or a judgment has no outcome yet: its
-# command exits 3 and the next tick asks again. `dropped` is a holder that was taken over, whose effect is void.
+# command exits 3 and the next tick asks again. `dropped` is a holder that was taken over, whose effect is void. A promotion that
+# was written and does not run is `red`, and goes past the verify to the route of a failed one (DEPL-dShippedRelease-105).
 [[item]]
 tag = "item.release.pick"
 step = "none"
@@ -2623,10 +2624,10 @@ needs = [["item.release.approve-owner", "item.release.approve-auto"]]
 inputs = ["layer.integrations:the environment's deploy engine and the deployment id read at the pick"]
 allowance = "the environment, through its engine"
 returns = "none"
-outcomes = ["promoted", "dropped", "unverified"]
+outcomes = ["promoted", "dropped", "red", "unverified"]
 witness = { class = "history", by = "the engine's deployment id, read back by the commit and the environment" }
 owner = "dShippedRelease"
-routes = { promoted = "item.release.verify", dropped = "end", unverified = "item.release.record" }
+routes = { promoted = "item.release.verify", dropped = "end", red = "item.release.route", unverified = "item.release.record" }
 
 [[item]]
 tag = "item.release.verify"
@@ -2645,7 +2646,7 @@ routes = { green = "item.release.record", red = "item.release.route", unverified
 tag = "item.release.route"
 step = "none"
 actor = "command:release.route"
-needs = ["item.release.verify"]
+needs = [["item.release.promote", "item.release.verify"]]
 inputs = ["layer.instruction:deploy.on-verify-fail", "layer.integrations:the last commit verified in the environment"]
 allowance = "the environment, through its engine, the intake and the owner item"
 returns = "record-kind.routing"

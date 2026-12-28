@@ -50,8 +50,9 @@ CASE_JOBS, CASE_BOUND_S = 6, 1200
 #: The session of the second holder, another than the world's own.
 FX_OTHER = df.FX_SID_NEXT
 FX_POLICY = ".governance/policy.toml"
-#: The stub engine: a deployment an environment in `state.json`, each call a line of `calls`, and `mode.json` what goes wrong,
-#: the exits its next calls of a verb take, or `blind`.
+#: The stub engine: a deployment an environment in `state.json`, its `file` the commit last written there, each call a line of
+#: `calls`, and `mode.json` what goes wrong: the exits its next calls of a verb take, or `blind`. A planned 5 is a swap that was
+#: made and does not run, the new deployment down, or with `old-runs` the one before it still up.
 FX_ENGINE = '''import json, pathlib, sys
 here = pathlib.Path(__file__).parent
 def read(name):
@@ -60,18 +61,19 @@ def read(name):
 verb, env, *rest = sys.argv[1:] + [""]
 state, mode = read("state.json"), read("mode.json")
 now = state.get(env, {"id": "none", "sha": ""})
-code = 0
+code = plan = 0
 if mode.get(verb):
-    code = mode[verb].pop(0)
+    code = plan = mode[verb].pop(0)
     (here / "mode.json").write_text(json.dumps(mode))
-elif verb == "read-back":
-    code = 0 if rest[0] == now["sha"] else 2
-elif verb in ("promote", "rollback"):
+if verb == "read-back" and not plan:
+    code = 0 if rest[0] == now["sha"] and not now.get("down") else 2
+elif verb in ("promote", "rollback") and plan in (0, 5):
     if rest[2] != now["id"] and not mode.get("blind"):
         code = 3
     else:
         made = state["made"] = state.get("made", 0) + 1
-        now = state[env] = {"id": "dep-%d" % made, "sha": rest[0]}
+        new = {"id": "dep-%d" % made, "sha": rest[0], "down": plan == 5}
+        now = state[env] = {**(now if plan == 5 and mode.get("old-runs") else new), "file": rest[0]}
         (here / "state.json").write_text(json.dumps(state))
 if verb != "probe":
     with open(here / "calls", "a") as said:
@@ -177,6 +179,12 @@ def read_state(w, environment="staging"):
     path = w.top / "state.json"
     now = (json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}).get(environment, {"id": "none", "sha": ""})
     return now["id"], now["sha"]
+
+
+def read_written(w, environment="staging"):
+    """`(sha, down)`: the commit the stub engine last wrote in `environment`, and whether what it holds there is down."""
+    now = json.loads((w.top / "state.json").read_text(encoding="utf-8"))[environment]
+    return now["file"], now["down"]
 
 
 def read_calls(w, *verbs):
@@ -677,6 +685,127 @@ def check_on_fail(w):
     w.check("and stays so where the answer, or silence, keeps it", "skip · halted at %s" % stop[:8] in said, said.strip())
 
 
+def check_restart_fails(w):
+    """DEPL-dShippedRelease-105 AC2: a promotion the engine wrote and did not start goes to the route as a red, under each value
+    of `deploy.on-verify-fail`, asked once and with no owner asked to retry."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    good = write_landing(w)
+    w.check("the first commit is verified", run_release(w, "tick")[0] == 0 and read_outcome(w, good) == "verified",
+            read_state(w))
+    for old_runs, what in ((False, "the new deployment, down"), (True, "the one before it, still running")):
+        before = read_state(w)[0]
+        back = write_landing(w)
+        write_mode(w, promote=[5], **{"old-runs": old_runs})
+        rc, said = run_release(w, "tick")
+        got = read_hub_record(w, rel.derive_release_ref(back, "staging"))
+        asked, over = read_calls(w, "promote")[1:], read_calls(w, "rollback")[-1:]
+        w.check("%s · one promote, then the route of the setting, and no verify" % what, rc == 0 and [
+            ln for ln in asked if back in ln] == ["promote staging %s --expect %s = 5" % (back, before)] and (
+            got.get("outcome"), got.get("route"), got.get("deployment-id"), got.get("witness")) == (
+            "rolled-back", "rollback-and-ask", "-", "-") and "red · %s · written and not running" % back[:8] in said, got)
+        there = re.search(r"staging · rollback · over (\S+)", said)
+        w.check("%s · its id is read again and rolled back over" % what, bool(there) and (there[1] == before) == old_runs and
+                over == ["rollback staging %s --expect %s = 0" % (good, there[1])], over)
+        w.check("%s · the verified commit runs, and is what is written there" % what, read_state(w)[1] == good and
+                read_written(w) == (good, False), (read_state(w), read_written(w)))
+    set_policy(w)
+    onward = write_landing(w)
+    write_mode(w, promote=[5])
+    calls, asks = read_calls(w, "rollback"), read_asks(w)
+    rc, _said = run_release(w, "tick")
+    got = read_hub_record(w, rel.derive_release_ref(onward, "staging"))
+    w.check("roll-forward files the ask and leaves it there, down", rc == 0 and (
+        got.get("outcome"), got.get("route")) == ("rolled-forward", "roll-forward") and read_written(w) == (onward, True) and
+        read_calls(w, "rollback") == calls and len(read_asks(w)) == len(asks) + 1 and not read_items(w, "release-halted"), got)
+    fix = write_landing(w)
+    write_mode(w, promote=[6])
+    rc, said = run_release(w, "tick")
+    w.check("the next landing goes over it, and an exit of no known meaning is unreachable and tried again", rc == 0 and
+            "promote · unreachable · exit 6" in said and read_outcome(w, fix) == "verified" and
+            read_written(w) == (fix, False), said.strip().splitlines()[-1:])
+    stop = write_landing(w)
+    write_mode(w, **{"read-current": [5]})
+    rc, said = run_release(w, "tick")
+    w.check("a read that exits 5 is no answer and no red", rc == 2 and "read-current · unreachable · exit 5" in said and
+            read_outcome(w, stop) is None, said.strip())
+    set_policy(w, 'deploy.on-verify-fail = "halt-and-alert"')
+    write_mode(w, promote=[5])
+    rc, _said = run_release(w, "tick")
+    got = read_hub_record(w, rel.derive_release_ref(read_written(w)[0], "staging"))
+    w.check("halt-and-alert halts it with one owner item", rc == 0 and (got.get("outcome"), got.get("route")) == (
+        "halted", "halt-and-alert") and read_written(w)[1] and len(read_items(w, "release-halted")) == 1, got)
+    w.check("and nobody was asked to retry", not read_items(w, "release-retry"), read_items(w, "release-retry"))
+
+
+def check_restart_fails_taken(w):
+    """DEPL-dShippedRelease-105 AC2: the holder of a promotion that does not run, taken over before its route, whose read answers
+    the next holder's deployment."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    write_release_plant(w, write_landing(w), "staging")
+    taken = write_landing(w)
+    write_mode(w, promote=[5])
+    for name in ("pick", "approve-auto", "promote", "promote"):
+        run_release(w, "item", name, "staging")
+    w.check("a pass that is red stays so, and is not promoted again", rel.read_pass("staging", w.a).get("verdict") == "red" and
+            len(read_calls(w, "promote")) == 1, read_calls(w, "promote"))
+    run_release(w, "item", "pick", "staging", clone=w.b, session=FX_OTHER)   # it sees the lease live, and that ages from here
+    write_lease_age(w.b)
+    for name in ("pick", "approve-auto", "promote"):
+        run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
+    theirs, calls = read_state(w), read_calls(w, "rollback")
+    rc, said = run_release(w, "item", "route", "staging")
+    w.check("a holder taken over reads the new holder's id and rolls nothing back over it", rc == 0 and theirs[1] == taken and
+            "dropped · the lease moved past epoch" in said and read_calls(w, "rollback") == calls and read_state(w) == theirs and
+            read_outcome(w, taken) is None, said.strip().splitlines()[-1:])
+
+
+def check_restart_fails_first(w):
+    """DEPL-dShippedRelease-105 AC3: a first deployment that does not run, and each rollback that cannot put one back, halts with
+    one owner item under `rollback-and-ask`."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+
+    def check_halted(what, sha, said, rolls):
+        """The release of `sha` ended halted with one more owner item, the engine asked for `rolls` rollbacks since the last one,
+        and the owner lets the environment go on."""
+        items, calls = read_items(w, "release-halted"), read_calls(w, "rollback")
+        got = read_hub_record(w, rel.derive_release_ref(sha, "staging"))
+        w.check("%s halts, with one owner item" % what, (got.get("outcome"), got.get("route")) == (
+            "halted", "rollback-and-ask") and len([1 for _id, option in items if option is None]) == 1 and
+            not read_items(w, "release-retry"), (got.get("outcome"), items))
+        w.check("%s asked the engine for %d rollback(s)" % (what, rolls), len(calls) - check_halted.seen == rolls and
+                "staging · route · rollback-and-ask · halted" in said, calls[check_halted.seen:])
+        check_halted.seen = len(calls)
+        write_answer(w, "release-halted", "resume")
+    check_halted.seen = 0
+    first = write_landing(w)
+    write_mode(w, promote=[5])
+    _rc, said = run_release(w, "tick")
+    w.check("the next tick finds the environment held", "skip · halted at %s" % first[:8] in run_release(w, "tick")[1],
+            first[:8])
+    check_halted("a first deployment that does not run", first, said, 0)
+    good = write_landing(w)
+    w.check("the next landing goes over what is down", run_release(w, "tick")[0] == 0 and read_outcome(w, good) == "verified" and
+            read_written(w) == (good, False), read_state(w))
+    both = write_landing(w)
+    write_mode(w, promote=[5], rollback=[5])
+    _rc, said = run_release(w, "tick")
+    w.check("the rollback's exit is said", "rollback to %s · written and not running" % good[:8] in said and
+            read_written(w) == (good, True), read_written(w))
+    check_halted("a rollback that does not run either", both, said, 1)
+    again = write_landing(w)
+    write_verify_exit(w, again, 1)
+    write_mode(w, rollback=[5])
+    _rc, said = run_release(w, "tick")
+    check_halted("a rollback of a failed verify that does not run", again, said, 1)
+    blind = write_landing(w)
+    write_mode(w, promote=[5])
+    for name in ("pick", "approve-auto", "promote"):
+        run_release(w, "item", name, "staging")
+    write_mode(w, **{"read-current": [4, 4]})
+    _rc, said = run_release(w, "tick")
+    check_halted("an engine that cannot say what is there now", blind, said, 0)
+
+
 def check_record(w):
     """AC11: one record an environment, one exit, the lease handed over, and a second writer that writes nothing."""
     set_policy(w, environments=("staging", "production"))
@@ -766,6 +895,11 @@ CASES = {
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
     "on-fail": ("the three values of deploy.on-verify-fail", check_on_fail),
+    "promote-restart-fails": ("a promotion written and not running, under each value of deploy.on-verify-fail",
+                              check_restart_fails),
+    "promote-restart-fails-taken": ("the same, its holder taken over before the route", check_restart_fails_taken),
+    "promote-restart-fails-first": ("the same with no verified commit, and a rollback that does not run",
+                                    check_restart_fails_first),
     "record": ("two environments passed, then every second writer", check_record),
     "runs": ("the project's own job and a node's tick", check_runs),
     "wake": ("a build whose lease is a tombstone", check_wake),

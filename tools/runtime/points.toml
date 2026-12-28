@@ -40,7 +40,7 @@ contract = "declared by the layer register's layer.flow row"
 [[point]]
 name = "point.flow.release"
 purpose = "the release.* program and its engines"
-contract = "a row carries the adapter header, and its run argv takes its kind's words: a release-runner none; a verify <environment> <sha>, exit 0 green, 1 red, 3 needing judgment, any other a dead probe; a deploy-engine read-current <environment>, promote <environment> <sha> --expect <id>, rollback <environment> <sha> --expect <id> and read-back <environment> <sha>, exit 0 done, 2 refused, 3 compare-and-swap refused, 4 unreachable, where read-current and read-back print the id of the deployment the environment runs now, none for an empty one, read-back exits 2 where that is another commit, and promote and rollback change nothing where the id is not the expected one (DEPL-dShippedRelease-15 S5)"
+contract = "a row carries the adapter header, and its run argv takes its kind's words: a release-runner none; a verify <environment> <sha>, exit 0 green, 1 red, 3 needing judgment, any other a dead probe; a deploy-engine read-current <environment>, promote <environment> <sha> --expect <id>, rollback <environment> <sha> --expect <id> and read-back <environment> <sha>, exit 0 done, 2 refused with nothing swapped, 3 compare-and-swap refused, 4 unreachable, and from promote and rollback alone 5 swapped and not running, any other read as 4, where read-current and read-back print the id of the deployment the environment runs now, none for an empty one, read-back exits 2 where that is another commit, and promote and rollback change nothing where the id is not the expected one (DEPL-dShippedRelease-15 S5, DEPL-dShippedRelease-105 S1)"
 
 [[adapter]]
 point = "point.flow.release"

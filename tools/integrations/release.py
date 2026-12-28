@@ -20,6 +20,11 @@ THE FENCE is the engine's compare-and-swap. Each `promote` and `rollback` names 
 made, so a holder that was taken over changes nothing: the engine refuses it, exit 3, and the pass records nothing and releases
 nothing. A record is written only while the lease still stands at the pass's epoch.
 
+A SWAP THAT DOES NOT RUN, the engine's exit 5, is a red and no refusal: the environment may be down, so nothing is tried again
+and nobody asked, the verify is passed by, and `item.release.route` acts on it as on a failed verify. The environment then holds
+the deployment before it, still running, or the one just written, down. Which one is not known here, so a rollback reads its id
+anew and names it only while the lease still stands: an id read under a lease that is gone may be the next holder's.
+
 WHAT IS READ is `release.environments`, each environment's `release.env.<environment>.engine`, `.verify` and `.production`,
 `deploy.runs`, `deploy.promotion` and `deploy.on-verify-fail`, all at the landed revision, and the adapters at
 `point.flow.release` of the runtime kit's registry, whose header `adapters.py` grades. An empty list runs nothing.
@@ -65,8 +70,11 @@ RELEASE_FIELDS = ("sha", "environment", "outcome", "deployment-id", "prior-id", 
 RELEASE_EXIT_FIELDS = ("sha", "outcome", "environment", "release-id")
 #: How a promotion ends.
 RELEASE_OUTCOMES = ("verified", "held", "rolled-forward", "rolled-back", "halted", "unverified")
-#: The exits of a deploy engine: done, refused, refused by its compare-and-swap, and unreachable, which any other exit is too.
-DONE, REFUSED, STALE, UNREACHABLE = 0, 2, 3, 4
+#: The exits of a deploy engine: done, refused with nothing swapped, refused by its compare-and-swap, unreachable, which any
+#: exit that is none of these is too, and written, a swap that was made and does not run, which only a verb that swaps answers.
+DONE, REFUSED, STALE, UNREACHABLE, WRITTEN = 0, 2, 3, 4, 5
+#: What a failed call is called in the line that names it.
+FAILED_WORDS = {REFUSED: "refused", UNREACHABLE: "unreachable", WRITTEN: "written and not running"}
 #: The verbs of an engine that answer a deployment id, and what such an answer is: one line of one word. An environment that
 #: holds nothing answers `none`.
 READ_VERBS, DEPLOYMENT_ID = ("read-current", "read-back"), re.compile(r"[!-~]{1,200}")
@@ -364,35 +372,50 @@ def read_retry_answer(what, environment, held, root):
 # ------------------------------------------------------------------------------------------------- the engine
 def run_engine_verb(row, verb, args, root):
     """`(exit, the deployment id or None)` of the engine `row`'s `verb` with `args`, the one caller of an engine: `DONE`,
-    `REFUSED`, `STALE` or `UNREACHABLE`, as any other exit is, a run cut off and one that never started among them. A verb of
-    `READ_VERBS` whose answer is not one word is unreachable too: an id nobody can read is never an empty one."""
+    `REFUSED`, `STALE`, `WRITTEN` or `UNREACHABLE`, as any other exit is, a run cut off and one that never started among them. A
+    verb of `READ_VERBS` writes nothing, so its `WRITTEN` is unreachable, and so is an answer of it that is not one word: an id
+    nobody can read is never an empty one."""
     rc, out, err = adapters.run_adapter_argv(row, "run", (verb, *args), root)
     said = [ln.strip() for ln in out.splitlines() if ln.strip()]
     at = said[0] if len(said) == 1 and DEPLOYMENT_ID.fullmatch(said[0]) else None
-    if rc not in (DONE, REFUSED, STALE, UNREACHABLE) or (rc == DONE and verb in READ_VERBS and at is None):
+    if rc not in (DONE, REFUSED, STALE, UNREACHABLE, WRITTEN) or verb in READ_VERBS and (
+            rc == WRITTEN or rc == DONE and at is None):
         why = "its answer is no deployment id" if rc == DONE else "exit %d" % rc
         rc = UNREACHABLE
     else:
         why = ""
     if rc not in (DONE, STALE) and not (verb == "read-back" and rc == REFUSED):
         last = (err.strip().splitlines() or [why])[-1]
-        print("%s — engine %s · %s · %s%s" % (SAY, row["name"], verb, "refused" if rc == REFUSED else "unreachable",
+        print("%s — engine %s · %s · %s%s" % (SAY, row["name"], verb, FAILED_WORDS[rc],
                                               " · %s" % redaction.render_redacted(last) if last else ""), flush=True)
     return rc, at
 
 
 def run_engine_move(row, verb, environment, sha, expect, held, root):
     """`verb`, `promote` or `rollback`, of `sha` into `environment` over the deployment `expect` -> `(word, the id it left)`:
-    `done`; `stale` where the engine refused the compare-and-swap; `failed` where two tries were refused or unreachable, or
-    what the engine then runs could not be read back. An environment that runs `sha` already is done, but only while the lease
-    stands, since a holder taken over reads another's work there."""
+    `done`; `stale` where the engine refused the compare-and-swap; `written` where it swapped and that does not run, which is
+    never tried again; `failed` where two tries were refused or unreachable, or what the engine then runs could not be read
+    back. An environment that runs `sha` already is done, but only while the lease stands, since a holder taken over reads
+    another's work there.
+
+    `expect` None is an environment whose last swap was written and does not run. Each try reads the id it holds now, `lost`
+    where the lease is gone by then, and always asks for the swap: a `sha` that still runs there is not what was written."""
     for _try in range(2):
-        rc, at = run_engine_verb(row, "read-back", (environment, sha), root)
-        if rc == DONE and check_lease_held(environment, held["epoch"], root):
-            return "done", at
-        rc, _at = run_engine_verb(row, verb, (environment, sha, "--expect", expect), root)
-        if rc == STALE:
-            return "stale", None
+        over = expect
+        if expect is None:
+            rc, over = run_engine_verb(row, "read-current", (environment,), root)
+            if rc != DONE:
+                continue
+            if not check_lease_held(environment, held["epoch"], root):
+                return "lost", None
+            print_step(environment, verb, "over %s" % over)
+        else:
+            rc, at = run_engine_verb(row, "read-back", (environment, sha), root)
+            if rc == DONE and check_lease_held(environment, held["epoch"], root):
+                return "done", at
+        rc, _at = run_engine_verb(row, verb, (environment, sha, "--expect", over), root)
+        if rc in (STALE, WRITTEN):
+            return {STALE: "stale", WRITTEN: "written"}[rc], None
         if rc == DONE:
             rc, at = run_engine_verb(row, "read-back", (environment, sha), root)
             return ("done", at) if rc == DONE else ("failed", None)
@@ -609,12 +632,14 @@ def run_operator_promote(environment, engine, held, root):
 
 def run_release_promote(environment, root):
     """`item.release.promote`: the picked commit promoted over the deployment id read at the pick -> `promoted`; `dropped`
-    where the compare-and-swap was refused, nothing recorded and the lease left as it stands; `unverified` where the engine
-    refused or did not answer twice and the owner says to record it so, or said to try again and it failed again; None while
-    that is asked."""
+    where the compare-and-swap was refused, nothing recorded and the lease left as it stands; `red` where the engine wrote it
+    and it does not run, kept as the pass's verdict with no deployment id; `unverified` where the engine refused or did not
+    answer twice and the owner says to record it so, or said to try again and it failed again; None while that is asked."""
     held = read_pass_owed(environment, root)
     if held.get("deployment-id"):
         return "promoted"
+    if held.get("verdict") == "red":
+        return "red"
     if held.get("approval") not in ("auto", "approved"):
         raise ValueError("%s is not approved into %s" % (held["sha"][:8], environment))
     engine = resolve_engine(environment, root)
@@ -633,6 +658,10 @@ def run_release_promote(environment, root):
             write_pass(environment, held, root, deployment_id=at)
             print_step(environment, "promoted", held["sha"][:8], "as %s" % at)
             return "promoted"
+        if word == "written":
+            write_pass(environment, held, root, verdict="red")
+            print_step(environment, "red", held["sha"][:8], FAILED_WORDS[WRITTEN])
+            return "red"
         if held.get("asked") != "promote" and read_retry_answer("promote", environment, held, root) is None:
             return None
     write_pass(environment, held, root, outcome="unverified")
@@ -709,9 +738,11 @@ def write_failure_ask(environment, sha, root):
 
 
 def run_release_rollback(environment, held, root):
-    """`rollback-and-ask`: the environment put back on the last commit verified in it, over the deployment this pass made, and
-    verified again -> `rolled-back`; `dropped` where the compare-and-swap was refused; `halted` where there is no such commit,
-    where the engine or that verify did not answer green, and where the operator alone runs the engine."""
+    """`rollback-and-ask`: the environment put back on the last commit verified in it, over the deployment this pass made, or,
+    where that does not run, over the one it holds now, and verified again -> `rolled-back`; `dropped` where the
+    compare-and-swap was refused, or the lease was gone before one; `halted` where there is no such commit, where the engine or
+    that verify did not answer green, a rollback written and not running among them, and where the operator alone runs the
+    engine."""
     target = derive_pick_floor(environment, root)
     if target is None:
         print_step(environment, "no verified commit to roll back to")
@@ -719,25 +750,27 @@ def run_release_rollback(environment, held, root):
     if di.read_policy_value("deploy.runs", root) == "operator":
         print_step(environment, "the operator rolls back to %s" % target[:8])
         return "halted"
-    word, at = run_engine_move(resolve_engine(environment, root), "rollback", environment, target, held["deployment-id"], held,
-                               root)
-    if word == "stale":
-        print_step(environment, "dropped", "compare-and-swap refused")
+    word, at = run_engine_move(resolve_engine(environment, root), "rollback", environment, target, held.get("deployment-id"),
+                               held, root)
+    if word in ("stale", "lost"):
+        print_step(environment, "dropped", "compare-and-swap refused" if word == "stale" else
+                   "the lease moved past epoch %s, and nothing is rolled back" % held["epoch"])
         return "dropped"
     rc = run_verify_adapter(environment, target, root)[0] if word == "done" else None
-    print_step(environment, "rollback to %s" % target[:8], word if rc is None else "as %s, verify exit %d" % (at, rc))
+    print_step(environment, "rollback to %s" % target[:8], {"written": FAILED_WORDS[WRITTEN]}.get(word, word) if (
+        rc is None) else "as %s, verify exit %d" % (at, rc))
     return "rolled-back" if rc == 0 else "halted"
 
 
 def run_release_route(environment, root):
-    """`item.release.route`: a failed verify acted on as `deploy.on-verify-fail` says, that value and the outcome kept for the
-    release record -> `rolled-forward`, `rolled-back` or `halted`, each with its one ask filed, a halt with an owner item too;
-    `dropped` where a rollback met another holder's deployment, which records nothing."""
+    """`item.release.route`: a red, a failed verify or a promotion that does not run, acted on as `deploy.on-verify-fail` says,
+    that value and the outcome kept for the release record -> `rolled-forward`, `rolled-back` or `halted`, each with its one ask
+    filed, a halt with an owner item too; `dropped` where a rollback met another holder's deployment, which records nothing."""
     held = read_pass_owed(environment, root)
     if held.get("route"):
         return held["outcome"]
     if held.get("verdict") != "red":
-        raise ValueError("no verify of %s failed in %s" % (held["sha"][:8], environment))
+        raise ValueError("no promotion and no verify of %s failed in %s" % (held["sha"][:8], environment))
     value = di.read_policy_value("deploy.on-verify-fail", root)
     word = {"roll-forward": "rolled-forward", "halt-and-alert": "halted"}.get(value) or run_release_rollback(
         environment, held, root)
