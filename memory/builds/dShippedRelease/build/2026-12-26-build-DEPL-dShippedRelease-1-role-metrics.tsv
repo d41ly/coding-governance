@@ -713,3 +713,11 @@ gov-builder	-	-	a9e346ac1cef95d8f	state	5
 gov-builder	-	-	a9e346ac1cef95d8f	locate	0
 gov-builder	-	-	a9e346ac1cef95d8f	method	7
 gov-builder	-	-	a9e346ac1cef95d8f	content	41
+gov-prompt-writer	-	44ef31291bd0	a145a11d87e7215bd	state	1
+gov-prompt-writer	-	44ef31291bd0	a145a11d87e7215bd	locate	0
+gov-prompt-writer	-	44ef31291bd0	a145a11d87e7215bd	method	0
+gov-prompt-writer	-	44ef31291bd0	a145a11d87e7215bd	content	5
+gov-spec-writer	-	73cec031f7da	a84adffc5e6360def	state	4
+gov-spec-writer	-	73cec031f7da	a84adffc5e6360def	locate	1
+gov-spec-writer	-	73cec031f7da	a84adffc5e6360def	method	1
+gov-spec-writer	-	73cec031f7da	a84adffc5e6360def	content	10
