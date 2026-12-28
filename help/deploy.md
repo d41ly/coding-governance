@@ -66,7 +66,8 @@ Three answers are not a record:
 - `refused`: the record cannot be trusted, and the line says why. Everyone who may push can write one, so a record is
   refused when it names another commit, when its fields are not exactly the ones above, or when the default branch does
   not contain the commit. These two exit 1.
-- `dead probe`: the remote did not answer, so nothing is known. This exits 2.
+- `dead probe`: the remote did not answer, or git could not read the record it sent, so nothing is known. The line says which, and
+  repeats what git said. Run it again. This exits 2.
 
 ## See what a landing carried
 
@@ -377,7 +378,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
 | `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
 | `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
-| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read. Or the report's own `review-shape` line, above the table, says `confirmed=` another number than the table has confirmed rows. Or the report has no table, and either its verdict is not `CLEAN` or that line says anything but `confirmed=0`. Or the table lists a finding whose verdict is neither `confirmed` nor `refuted` |
+| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read. Or the report's own `review-shape` line, above the table, says `confirmed=` another number than the table has confirmed rows. Or the report has no table, and either its verdict is not `CLEAN` or that line says anything but `confirmed=0`. Or the table lists nothing, or no `confirmed` finding while the verdict is not `CLEAN`. Or it lists a finding whose verdict is neither `confirmed` nor `refuted` |
 | `disposed · …` | `forged · landing` | the opening of the report, below its first line and above its `## Verdict:` line, does not state the range of this landing, or it states another range too. Or its first line does not start with `**Serves:** diff-review`, so it is not the review of a change |
 | `disposed · …` | `range unreadable` | the opening of the report states a range with a name at one end, such as `<base>...HEAD`. A name moves, so no machine can say which commits were read. Repair it as a `forged` one. Running `close` on another machine does not help |
 | `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one. A landing that changed no `RUN.md` of a build has no range on any machine: `--deploy review` starts no review of it, and no report disposes one |
@@ -413,7 +414,12 @@ These reports are refused, exit 2, and `review` stays as it was:
   value but 0, `-` among them. The line reads `dispose — <sha> · no appendix under <verdict>`. The table was lost on the way, so bring
   it back from the review's own findings, or review the landing again. Do not change the verdict or the number to fit. A `CLEAN`
   report with no table is accepted where that line says `confirmed=0`, or where there is no such line
-- one that says `BLOCKED` and confirms no finding
+- one whose table has a head and no finding under it, whatever the verdict. The line reads `dispose — <sha> · table holds no row`. A
+  review that found nothing writes no table at all, so the findings were lost on the way: bring them back from the review's own
+  findings, or review the landing again
+- one that says `CLEAN WITH FIXES` or `BLOCKED`, and whose table lists refuted findings alone. The line reads
+  `dispose — <sha> · no confirmed row under <verdict>`. The confirmed ones were lost in the same way, so bring them back in the same
+  way. Do not change the verdict to fit. A `CLEAN` report over refuted findings is accepted
 - one whose table under `## Appendix — every finding` does not read: it has no `id`, `lens`, `ref` or `verdict` column, a row has
   more or fewer cells than the head, or a confirmed finding has no id of its own. The line says which
 - one whose table lists a finding whose `verdict` cell reads anything but `confirmed` or `refuted`. The line reads

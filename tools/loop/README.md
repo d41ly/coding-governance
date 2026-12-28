@@ -611,6 +611,11 @@ then. A lease that does not read is exit 2 and no record. A record written befor
 | `refused` | why the claim fails | 1 |
 | `dead probe` | why nothing was read | 2 |
 
+The text comes from `read_record_message(root, at, tries)`, which `read_core_verdict` asks too (DEPL-dShippedRelease-165). A
+`git log` that fails says nothing of the commit, so the dead probe reads `the record's commit <sha8> does not read: git log exited
+<n>, <git's own last line>`. Where the same call's fetch named the commit it has to be here, so git is asked twice; for a commit that
+`--at` names, once. A first try that failed is not told where the second one answered.
+
 A push grant is enough to write the ref, so the reader refuses a record whose header or `sha` is not the ref's, one
 with a field missing, unknown, repeated or misplaced, one whose outcome is none of `LANDING_CLASSES`, and one whose
 commit the default branch does not contain. The writer runs the last check too, so it leaves no record that its own
@@ -750,7 +755,9 @@ printing `dispose — <sha8> · report carries no diff-review binding`, and one 
 `dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112). One whose table confirms another number of
 findings than the harness's own `review-shape` line states prints `dispose — <sha8> · <rows> row(s) against confirmed=<n>`, exit 2
 (DEPL-dShippedRelease-117). One that holds no table where `check_report_table` asks for one prints
-`dispose — <sha8> · no appendix under <verdict>`, exit 2 (DEPL-dShippedRelease-115). One with a finding that `check_row_verdicts`
+`dispose — <sha8> · no appendix under <verdict>`, exit 2 (DEPL-dShippedRelease-115), and one whose table lists nothing, or nothing
+confirmed beside another verdict than `CLEAN`, prints `dispose — <sha8> · table holds no row` or
+`dispose — <sha8> · no confirmed row under <verdict>`, exit 2 (DEPL-dShippedRelease-136). One with a finding that `check_row_verdicts`
 flags prints `dispose — <sha8> · <k> finding(s) not adjudicated`, exit 2 (DEPL-dShippedRelease-118).
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
@@ -924,7 +931,7 @@ or a row that is not as long as the head, or a confirmed finding with no id of i
 `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
 
 A finding that nobody confirmed or refuted is no finding to file and none to leave out: the review is not over. `derive_confirmed_rows`
-asks `check_row_verdicts(rows)` for those rows ahead of its count (DEPL-dShippedRelease-118), whatever the report's verdict:
+asks `check_row_verdicts(rows)` for those rows first (DEPL-dShippedRelease-118), whatever the report's verdict:
 
 | the `verdict` cell | the row |
 |---|---|
@@ -948,20 +955,25 @@ rows to the one number the report states apart from them, `shape` (DEPL-dShipped
 
 The line is never the count itself: the rows are what gets filed.
 
-A report that lost its table and one that never had a finding both hold no row, so the count cannot tell them apart.
-`derive_confirmed_rows` therefore asks `check_report_table(facts, verdict)` first, which goes by the report's verdict and by that same
-line (DEPL-dShippedRelease-115). Both callers ask it through that one function:
+A report that lost its table or its rows and one that never had a finding confirm nothing alike, so the count cannot tell them apart.
+`derive_confirmed_rows` therefore asks `check_report_table(facts, verdict)` ahead of that compare, which goes by the report's verdict,
+by its rows (DEPL-dShippedRelease-136) and, where it has no table, by that same line (DEPL-dShippedRelease-115). The harness writes
+no table over no finding, so one with a head and no row is a copy that lost them. Both callers ask it through that one function. Which
+rule answers which report, the first line that fits:
 
-| the table | the verdict | `shape` | the report |
-|---|---|---|---|
-| reads | any | any | passes, and the compare above follows |
-| none | `CLEAN` | `null`, no such line, or 0 | passes, and counts none |
-| none | `CLEAN` | another number, or `-` | `AppendixMissing` |
-| none | `CLEAN WITH FIXES`, `BLOCKED` | any | `AppendixMissing` |
-| `malformed` | any | any | raises, and says what is wrong with the table |
+| the table | its rows | the verdict | `shape` | the answer |
+|---|---|---|---|---|
+| `malformed` | - | any | any | raises, and says what is wrong with the table |
+| none | - | `CLEAN` | `null`, no such line, or 0 | passes, and counts none |
+| none | - | `CLEAN` | another number, or `-` | `AppendixMissing` |
+| none | - | `CLEAN WITH FIXES`, `BLOCKED` | any | `AppendixMissing` |
+| reads | one that nobody judged, whatever stands beside it | any | any | `RowsUnjudged` |
+| reads | none | any | any | `FindingsMissing`, `table holds no row` |
+| reads | none that is confirmed | `CLEAN WITH FIXES`, `BLOCKED` | any | `FindingsMissing`, `no confirmed row under <verdict>` |
+| reads | any other | any | any | passes, and the compare above follows |
 
-On `AppendixMissing` `dispose-landing` prints the verdict, files nothing and exits 2, and the close reads `forged · count`. A field that
-counts 0 over a `BLOCKED` report is held ahead of it, by the term `verdict`.
+On `AppendixMissing` and `FindingsMissing` `dispose-landing` prints the line, files nothing and exits 2, and the close reads
+`forged · count`. A field that counts 0 over a `BLOCKED` report is held ahead of them, by the term `verdict`.
 
 `test_report_names_landing(facts, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
@@ -988,8 +1000,8 @@ A node that has no record and derives no tip answers `unpinned` for every report
 node is never called forged on another. `dispose-landing` refuses what reads `unpinned` too, exit 2, and says why.
 
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
-that a `CLEAN` report which lost both its table and the harness's line had no finding; that a table with no row, or with none
-confirmed under `CLEAN WITH FIXES`, was copied whole (DEPL-dShippedRelease-136); that the
+that a `CLEAN` report which lost both its table and the harness's line had no finding; that one which lost that line and kept a
+refuted row had no confirmed one; that the
 harness's line and the table were not changed together, or that a line which lost its own spelling was meant as one; that a row nobody
 judged was not lost with its line's `unverified=` still counting it, since that number is not read; that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
