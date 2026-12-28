@@ -4129,14 +4129,21 @@
     "tests": [
       "feature.improve"
     ],
-    "purpose": "grades planted commits and breaks each rule of the proof command",
+    "purpose": "grades planted commits and breaks each rule of the proof",
     "argv": [
       "python",
       "{prefix}/improve/selftest.py"
     ],
     "guard": [
       "{prefix}/improve/",
-      "{prefix}/lib/"
+      "{prefix}/lib/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",

@@ -839,7 +839,7 @@ def read_marked(repo, revision, legs):
     return {path: (path,) for path in paths if prove.check_gate_file(path, legs)}, {}
 
 
-def check_name_alone(bench, path, names, old, standing):
+def check_name_alone(bench, _path, names, _old, standing):
     """The excuse of a removed definition as it was: its name, or that of one around it, stands nowhere."""
     return any(prove.run_git(bench["new"], "grep", "-qwF", "-e", names[n - 1], check=False)[0] == 1
                for n in range(1, len(names) + 1) if names[:n] not in standing)
@@ -874,7 +874,7 @@ BREAKS = (
 )
 
 
-def derive_by_touches(files, order):
+def derive_by_touches(files, _order):
     """The ranking with the limits ignored."""
     return sorted(files, key=lambda row: (-row["touches"], row["path"]))
 
@@ -945,7 +945,7 @@ EDITS.update(spent=EDITS["two"], real=EDITS["two"], bare={}, merged={}, open={})
 MARKS = "".join(f"# {n}\n#\n#\n#\n" for n in range(1, 10))  # nine places far enough apart to stand alone
 
 
-def measure_by_name(repo, commit, work=None, limit=None, timed=False, bench=None):
+def measure_by_name(repo, commit, _work=None, bench=None, **_):
     """The stand-in for the grading: proven unless the subject opens with `bad`, with the shipped rule of the bench."""
     sha, parent, files, kind, claims = prove.read_commit(repo, commit)
     if bench and bench["sha"]["old"] != parent:
@@ -1716,7 +1716,7 @@ def check_ranges(expect):
         value for row in plain["files"] for command in row["commands"] for key in measure.RUN_COUNTS for value in command[key].values()]
     expect(taken and set(taken) == {None}, "the plain order takes no reading", taken)
 
-    def read_stub(bench, side, argv):
+    def read_stub(_bench, _side, argv):
         """One command refused, one slower than the budget, the others alike."""
         if argv[0] == ROOT + "starts.py":
             raise prove.Refused("planted")
