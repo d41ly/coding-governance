@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-28-build-TOOL-aHonedEdge-13-deviation-24.md](../build/2026-12-28-build-TOOL-aHonedEdge-13-deviation-24.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-13-deviation-25.md](../build/2026-12-28-build-TOOL-aHonedEdge-13-deviation-25.md) | deviation | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

@@ -7,9 +7,10 @@
 
 `owed` says whether the build owes the step. `open` measures the build's range, picks the files, makes a clone and
 writes the unit's spec and the improver's task. `settle` grades each commit of that clone with prove.py, puts the
-proven ones into an ordinary batch and a gate batch, and grades each batch again. `settle --apply` stages one batch and
-`settle --drop` ends the step at any time. None of them starts an agent, commits, or writes the run-state file: they
-print those lines. The kit's README holds the record's parts and the rules.
+proven ones into an ordinary batch and a gate batch, and grades each batch again. `settle --apply` stages one batch.
+`settle --drop` ends the step, unless a batch of it is staged or stands on the branch with its unit not CLOSED. None of
+them starts an agent, commits, or writes the run-state file: they print those lines. The kit's README holds the record's
+parts and the rules.
 
 Exit 0 done, 1 the step is owed (`owed` alone), 2 a refusal, with an `improve: REFUSING` line.
 
@@ -19,10 +20,12 @@ What it does NOT see:
 - a file that is not UTF-8 gives another patch id here than `git show | git patch-id` gives a person;
 - the state of a settling lies outside what the improver is handed, and not outside what its user can write; the log of
   the clone names the repository it came from;
+- a batch that landed split over several commits, or changed on the way, is not found by a drop, which goes by the patch id;
 - the policy is the landed one this clone knows, so an owner's change that was not fetched is not seen, and neither is one
   that lands between the staging and the commit.
 """
 import argparse
+import contextlib
 import copy
 import datetime
 import json
@@ -911,8 +914,26 @@ def run_apply(repo, slug, work, unit):
             f"Pass: {unit}"]
 
 
+def derive_landing(top, record, batch):
+    """Return the commit by which a batch stands on the branch, or None: the newest one that made or took back its change decides.
+
+    Such a commit has the recorded patch id over the batch's files, forward for a landing and in reverse for a revert.
+    """
+    files = ["--", *batch["files"]]
+    for sha in prove.read_git(top, "rev-list", "--topo-order", "--no-merges", f"{record['Range'].split('..')[1]}..HEAD", *files).split():
+        for landed, args in ((True, ("show", "--format=", sha)), (False, ("diff", sha, f"{sha}^"))):
+            with contextlib.suppress(prove.Refused):  # a change with no patch id matches nothing
+                if derive_patch_id(top, *args, *files) == batch["patch"]:
+                    return sha if landed else None
+    return None
+
+
 def run_drop(repo, slug, work, why):
-    """End the step with a reason: a settled record, each open unit retired. It needs no clone and no record."""
+    """End the step with a reason: a settled record, each open unit retired. It needs no clone and no record.
+
+    It refuses while a batch whose unit is not CLOSED is staged or stands on the branch, since the record would say that it
+    was dropped.
+    """
     top, folder = resolve_build(repo, slug)
     if not (why := prove.render_plain(why).strip()):
         raise prove.Refused("--drop needs a reason")
@@ -925,6 +946,13 @@ def run_drop(repo, slug, work, why):
     closed = [unit for unit in units if specs.get(unit, {}).get("status") == "CLOSED"]
     if closed and all(specs.get(unit, {}).get("status") in DONE for unit in units):
         raise prove.Refused(f"{closed[-1]} is CLOSED, so its batch has landed: revert its commit instead")
+    for batch in (batch for batch in record["batches"] if batch["unit"] not in closed):
+        unit, files = batch["unit"], batch["files"]
+        if staged := prove.read_git_paths(top, "diff", "--cached", "--name-only", "-z", "--", *files):
+            raise prove.Refused(f"{staged[0]} of the batch of {unit} is staged: commit it, or take it out with "
+                                f"git restore --staged --worktree {' '.join(files)}")
+        if sha := derive_landing(top, record, batch):
+            raise prove.Refused(f"the batch of {unit} has landed in {sha[:10]}: set its spec to CLOSED, or revert that commit")
     for batch in record["batches"]:
         if batch["unit"] not in closed:
             write_batch_end(record, batch["unit"], f"dropped: {why}", batch["unit"])

@@ -446,6 +446,86 @@ class Visitor:
 if sys.argv[1:] == ["--check"]:
     print("rows", rows)
 '''
+# two definitions that nothing names, one that a base class calls, one that is used, and one whose call no run comes to
+SPARES_PY = READ_ROWS + '''\
+
+
+def spare_rows():
+    return rows
+
+
+def idle_limit():
+    return len(rows) > 9
+
+
+class Kind:
+    def __init_subclass__(cls):
+        cls.tell(rows)
+
+
+class Idle(Kind):
+    def tell(items):
+        return items
+
+
+def holds_blank(items):
+    return "" in items
+
+
+def holds_twins(items):
+    return len(set(items)) < len(items)
+
+
+print("rows", rows, len(set(rows)) > 40 and holds_twins(rows))
+sys.exit(len(set(rows)) != 40 or holds_blank(rows))
+'''
+BASE_PY = '''\
+import os
+import pathlib
+import sys
+
+
+def check_base(rows):
+    unique = set(rows)
+    return len(unique) != 40
+
+
+if sys.argv[1:] == ["--check"]:
+    path = pathlib.Path("data/rows.txt")
+    rows = path.read_text(encoding="utf-8").split() if path.exists() else []
+    print("rows", rows)
+    sys.exit(check_base(rows))
+'''
+LOADS_PY = '''\
+import pathlib
+
+import rows_base
+
+rows = pathlib.Path("data/rows.txt").read_text(encoding="utf-8").split()
+print("ready", hasattr(rows_base, "os"))
+'''
+DEEP_PY = '''\
+def check_deep(rows):
+    if len(set(rows)) != 40:
+        found = len(rows)
+        return f"rows {found}"
+    return ""
+'''
+SOUR_PY = '''\
+def check_sour(rows):
+    unique = set(rows)
+    return len(unique) != 40
+'''
+USES_DEEP_PY = READ_ROWS.replace("import sys\n", "import sys\n\nimport rows_deep\n") + '''\
+print("rows", rows)
+said = rows_deep.check_deep(rows)
+print(said)
+sys.exit(bool(said))
+'''
+USES_SOUR_PY = READ_ROWS.replace("import sys\n", "import sys\n\nimport rows_sour\n") + '''\
+print("rows", rows, rows_sour.check_sour(rows))
+sys.exit(1)
+'''
 # it leaves a stamp, two numbered files, a longer config and new stat data, repairs a fault and prints a clock and a limit
 STAMP_PY = r'''import os
 import pathlib
@@ -486,6 +566,9 @@ LEGS = [
       for name in ("halts", "reads", "pairs", "uses")),
     {"name": "rules", "subject": "repo", "chunk": "product", "argv": ["bash", "{prefix}/check-rules.sh"]},
     {"name": "held by its chunk", "subject": "repo", "chunk": "selftests", "argv": ["python3", "{prefix}/deaf.py", "--held"]},
+    *({"name": " ".join(words), "subject": "repo", "chunk": "product", "argv": ["python3", "{prefix}/" + words[0], *words[1:]]}
+      for words in (["check_spares.py"], ["loads_base.py"], ["loads_deep.py"], ["names_deep.py"], ["uses_deep.py"],
+                    ["uses_deep.py", "two"], ["uses_deep.py", "three"], ["uses_sour.py"])),
 ]
 FILES = {
     ROOT + "list.py": LIST_PY, ROOT + "wait.py": WAIT_PY, ROOT + "deaf.py": DEAF_PY, ROOT + "lone.py": "print('alone')\n",
@@ -495,6 +578,10 @@ FILES = {
     ROOT + "tally.py": TALLY_PY, ROOT + "rows-highwater.txt": "50\n", ROOT + "rules.toml": "most = 900\n",
     ROOT + "rows_rule.py": RULE_PY, ROOT + "check_uses.py": USES_PY,
     ROOT + "rules.py": GATE_PY + "# it takes --check\n", ROOT + "check-rules.sh": 'python3 "$(dirname "$0")/rules.py" --check\n',
+    ROOT + "check_spares.py": SPARES_PY, ROOT + "rows_base.py": BASE_PY, ROOT + "loads_base.py": LOADS_PY,
+    ROOT + "rows_deep.py": DEEP_PY, ROOT + "loads_deep.py": DEAF_PY.replace("import sys\n", "import sys\n\nimport rows_deep\n"),
+    ROOT + "names_deep.py": '# rows_deep.py is judged elsewhere\nprint("ready")\n', ROOT + "uses_deep.py": USES_DEEP_PY,
+    ROOT + "rows_sour.py": SOUR_PY, ROOT + "uses_sour.py": USES_SOUR_PY,
     ROOT + "calls.py": CALLS_PY, ROOT + "shapes.py": SHAPES_PY, ROOT + "draws.py": DRAWS_PY, ROOT + "verbs.py": VERBS_PY,
     ROOT + "gate-legs.json": json.dumps(LEGS, indent=1) + "\n", ROOT + "list.test.py": "pass\n",
     ROOT + "fixtures/rows.json": "[]\n", ROOT + "size-limits.txt": "list.py 900\n",
@@ -514,6 +601,7 @@ LOOSE_PAIRS = [(SPARE, ""), ("sys.exit(count > most)", f"sys.exit({SPARE[8:-1]} 
 SHORTER_TALLY = [("count = len(rows)\n", ""), ('rows, count > int', 'rows, len(rows) > int'), ('"many", count', '"many", len(rows)')]
 TWICE = "    unique = set(rows)\n    return len(unique) != len(rows)\n"
 RULE_EDIT = [(TWICE, "    return len(set(rows)) != len(rows)\n")]
+ONE_LINE = ("    unique = set(rows)\n    return len(unique) != 40\n", "    return len(set(rows)) != 40\n")
 # name: (file, edits, Claims trailer, wanted verdicts, words the reason has to hold[, {another file: its edits}])
 PLANTS = {
     "fewer processes": ("list.py", [FEWER], "work", ["proven-less-work"], "each part"),
@@ -591,6 +679,33 @@ PLANTS = {
                               "size", ["unproven"], "verbs.py old line"),
     "an imported gate module made compact": ("rows_rule.py", RULE_EDIT, "size", ["proven-smaller"], "each part"),
     "a script of a shell leg made compact": ("rules.py", GATE_EDIT, "size", ["proven-smaller"], "each part"),
+    "a dead definition of a gate": ("check_spares.py", [("def spare_rows():\n    return rows\n\n\n", "")], "size",
+                                    ["proven-smaller"], "each part"),
+    "a dead definition that holds a number": ("check_spares.py", [("def idle_limit():\n    return len(rows) > 9\n\n\n", "")], "size",
+                                              ["proven-smaller"], "each part"),
+    "a definition nothing names that runs": (
+        "check_spares.py", [("class Idle(Kind):\n    def tell(items):\n        return items\n\n\n", "")], "size", ["unproven"],
+        "Idle is named nowhere else"),
+    "a live helper inlined in a looser form": (
+        "check_spares.py", [('def holds_blank(items):\n    return "" in items\n\n\n', ""), ("holds_blank(rows)", '"" in rows and not rows')],
+        "size", ["unproven"], "a changed line did not run"),
+    "a live helper no run entered inlined in a looser form": (
+        "check_spares.py", [("def holds_twins(items):\n    return len(set(items)) < len(items)\n\n\n", ""), ("holds_twins(rows)", "not rows")],
+        "size", ["unproven"], "a changed line did not run"),
+    "a red of another rule beside an earlier edit": (
+        "check_pairs.py", [*LOOSE_PAIRS, ("unique = set(rows)", "unique = set(row for row in rows)")], "size", ["unproven"],
+        "a changed line did not run"),
+    "the first rule of a gate made compact": (
+        "check_pairs.py", [("unique = set(rows)\nif len(unique)", "if len(set(rows))"), ("rows\", len(unique)", "rows\", len(set(rows))")],
+        "size", ["proven-smaller"], "each part"),
+    "a leg that only imports": ("rows_base.py", [ONE_LINE], "size", ["proven-smaller"], "each part"),
+    "a leg that only imports and differs": ("rows_base.py", [ONE_LINE, ("import os\n", "")], "size", ["behaviour-changed"],
+                                            "loads_base.py"),
+    "a finding branch of an imported module": (
+        "rows_deep.py", [('        found = len(rows)\n        return f"rows {found}"\n', '        return f"rows {len(rows)}"\n')], "size",
+        ["proven-smaller"], "each part"),
+    "a leg that fails": ("rows_sour.py", [ONE_LINE], "size", ["unproven"], "uses_sour.py: exit code 1"),
+    "a clock in a timed run": ("stamp.py", [SHORTER_STAMP], "speed", ["proven-smaller"], "each part"),
 }
 
 # --- the planted ranges -------------------------------------------------------------------------------------------
@@ -702,6 +817,14 @@ def check_name_alone(bench, path, names, old, standing):
                for n in range(1, len(names) + 1) if names[:n] not in standing)
 
 
+def scan_unnamed(bench, path):
+    """The dead definitions by the new tree alone, so a live helper that the commit inlined is one."""
+    old = prove.ast.parse(prove.read_side_text(bench["old"], path))
+    standing = {names for _, names in prove.read_statements(prove.read_side_text(bench["new"], path)).values()}
+    return {node.name: [node] for node in old.body
+            if hasattr(node, "name") and prove.check_unnamed(bench, path, (node.name,), old, standing)}
+
+
 # (plant, the function of prove.py whose rule is broken, the stand-in that breaks it)
 BREAKS = (
     ("a test edited", "check_judging_file", lambda *_: False),
@@ -722,6 +845,9 @@ BREAKS = (
     *((name, "check_unnamed", check_name_alone) for name in (
         "a handler its own file composes", "a handler another file composes", "a function a decorator registers",
         "a method nobody names")),
+    ("a dead definition of a gate", "scan_dead", lambda *_: {}),
+    # the other live helper is run, so it would still read as a definition that ran
+    ("a live helper no run entered inlined in a looser form", "scan_dead", scan_unnamed),
     ("more processes", "measure_work", measure_swapped),
     ("faster", "measure_pairs", read_not_shown),
     ("fewer processes", "measure_work", measure_swapped),
@@ -1167,24 +1293,30 @@ def check_plants(expect):
     expect(not control["passed_over"], "a status and a clock repeat themselves", control["passed_over"])
     slower = seen["slower"]["speed"]
     expect(slower["reading"] == "not-shown" and len(slower["pairs"]) == prove.PARAMS["pairs"], "a slower plant is timed", slower)
+    clock = seen["a clock in a timed run"]["speed"]
+    expect(clock and len(clock["pairs"]) == prove.PARAMS["pairs"], "a command that prints its own time is timed", clock)
+    check_legs(expect, seen)
 
 
 def check_rules(expect):
     """The rules by themselves: the conditions of a planted red, a bench of one's own, the memory root and the constants."""
     made, path = build_fixture(), ROOT + "check_rows.py"
-    red, calm = "a gate that goes red", "a gate that always exits 0"
+    red, longer = "a gate that goes red", "a red of another rule"
     benches = [build_plant_bench(name) for name in ("b1", "b2", "b3")]
-    run_plant(calm, bench=benches[0])
-    after, alone = (run_plant(red, bench=bench)["commands"][0] for bench in benches[:2])
+    run_plant(longer, bench=benches[0])
+    after, alone = (run_plant("the first rule of a gate made compact", bench=bench)["commands"][0] for bench in benches[:2])
+    walked = [len(bench["kept"][ROOT + "check_pairs.py",]["tried"]) for bench in benches[:2]]
+    expect(walked[0] > walked[1], "the plant graded before walked further", walked)
     expect(after["red"] is True and [after["trees"], after["red"]] == [alone["trees"], alone["red"]],
            "a planted red does not depend on the plants graded before", after["trees"], alone["trees"])
+    run_plant(red, bench=benches[1])
 
     kept, text = benches[1]["kept"][path,], prove.read_side_text(benches[1]["old"], path)
     lines, statements = [n for n, line in enumerate(text.split("\n"), 1) if line.startswith(("unique", "count"))], prove.read_statements(text)
 
-    def read_fault(tree, lines=lines, gone=None):
+    def read_fault(tree, lines=lines, gone=None, dead=()):
         """What a tree lacks, beside the kept reading of the tree without the file or another one."""
-        return prove.derive_red_fault(tree, path, lines, statements, lambda file: gone or kept["deleted"][file])
+        return prove.derive_red_fault(tree, path, lines, statements, dead, lambda file: gone or kept["deleted"][file])
     tree = next(tree for tree in kept["tried"] if tree["operation"] == "a digit changed" and read_fault(tree) is None)
     run = tree["run"]
     ran = {**run["lines"], path: run["lines"][path] - {lines[0]}}
@@ -1194,9 +1326,14 @@ def check_rules(expect):
             ("the file is gone or halved", read_fault({**tree, "operation": "deleted"})),
             ("a changed line did not run", read_fault({**tree, "run": {**run, "lines": ran}})),
             ("a changed line did not run", read_fault(tree, [])),
+            ("a changed line did not run", read_fault(tree, [], dead=lines)),
+            ("a changed line did not run", read_fault({**tree, "run": {**run, "lines": ran}}, dead=lines[1:])),
+            ("it refuses", read_fault({**tree, "run": {**run, "exit": 2}}, dead=lines)),
             ("it prints what it prints without the file", read_fault(tree, gone=run))):
         expect(got == words, f"a tree that is no planted red: {words}", got)
-    side = prove.read_old_side(benches[1], [path], (path, [], statements))
+    got = read_fault({**tree, "run": {**run, "lines": {**ran, path: ()}}}, dead=lines)
+    expect(got is None, "no line of a dead definition has to run", got)
+    side = prove.read_old_side(benches[1], [path], (path, [], statements, ()))
     expect(side["red"] is False and not side["lacked"], "no changed line asks for no red", side["red"], side["lacked"])
 
     counts = [benches[2]["runs"]]
@@ -1213,6 +1350,7 @@ def check_rules(expect):
     path = "docs/memory/map/generated/x.json"
     answers = [prove.check_judging_file(path, "docs/memory"), prove.check_judging_file(path)]
     expect(answers == [False, True], "what judges nothing is found under the memory root alone", answers)
+    check_roots(expect)
     base = "import sys\n\nLIMIT = 900\n\n\ndef check(rows):\n    if len(rows) > 5:\n        return rows\n    return len(rows) > 0\n"
     for name, was, becomes, wanted in (
             ("a limit in a function", "> 5", "> 6", (7, 7)), ("a zero made one", "> 0", "> 1", (9, 9)),
@@ -1223,6 +1361,7 @@ def check_rules(expect):
             ("an index", "return rows\n", "return rows[0]\n", None), ("a text that does not parse", "import sys", "import", None)):
         got = prove.scan_constant(base, base.replace(was, becomes, 1))
         expect(got == wanted, f"the constants of a gate: {name}", got)
+    check_places(expect)
     for composed, line in ((True, "getattr(x, 'a' + y)"), (False, "getattr(x, 'a')"), (True, "from inspect import getmembers"),
                            (True, "x.__dict__[y]"), (False, "args.dir"), (True, "globals()[y]"), (True, "find = getattr")):
         got = prove.check_composed_lookup(line + "\n")
@@ -1244,12 +1383,98 @@ def check_rules(expect):
            found["files"])
 
 
+def check_legs(expect, seen):
+    """The legs that reach a gate file: which are commands, which are passed over and why, and how many are asked."""
+    def read_passed(found, name):
+        """The reasons for which one leg of a graded plant was passed over."""
+        return [row["reason"] for row in found["passed_over"] if row["argv"] == [ROOT + name]]
+    only, path = seen["a leg that only imports"], ROOT + "rows_base.py"
+    expect([row["argv"] for row in only["commands"]] == [[path, "--check"]] and f"legs: 1 more reach {path}" in only["owed"]
+           and read_passed(only, "loads_base.py") == ["0 of 12 altered trees changed the old output, 2 are needed"],
+           "a leg that shows too little is no command, and is owed", only["commands"], only["passed_over"], only["owed"])
+    deep, path = seen["a finding branch of an imported module"], ROOT + "rows_deep.py"
+    expect([row["argv"] for row in deep["commands"]] == [[ROOT + "uses_deep.py"], [ROOT + "uses_deep.py", "two"]]
+           and any(row["red"] for row in deep["commands"]), "two legs that ran the body are the commands", deep["commands"])
+    expect(read_passed(deep, "names_deep.py") == [f"it runs no line of {path}"] and not read_passed(deep, "loads_deep.py")
+           and f"legs: 3 more reach {path}" in deep["owed"], "the other three legs are owed", deep["passed_over"], deep["owed"])
+    asked = list(FIXTURE["bench"]["ran"])
+    expect((ROOT + "loads_deep.py",) in asked and (ROOT + "uses_deep.py", "three") not in asked, "no leg is asked past the second place", asked)
+    bench = build_plant_bench("b0")
+    with mock.patch.dict(prove.PARAMS, legs_asked=1):
+        run_plant("a finding branch of an imported module", bench=bench)
+    expect(len(bench["ran"]) == 1, "no more legs are asked than the limit", list(bench["ran"]))
+    sour = seen["a leg that fails"]
+    expect(read_passed(sour, "uses_sour.py") == ["exit code 1"] and f"{ROOT}uses_sour.py: exit code 1" in prove.render_line(sour),
+           "a leg that fails is named with its exit code", sour["passed_over"], prove.render_line(sour))
+
+
+def check_places(expect):
+    """The constants of a gate file with their place: a value or a name that moved is seen, and four edits are none."""
+    pair, swap = "A = 5\nB = 9\n", lambda text, a, b: text.replace(a, "?").replace(b, a).replace("?", b)
+    rule = pair + "def check(n, m):\n    return n > A or m > {}\n"
+    choice = "if s:\n    x = 3\nelse:\n    x = 9\n"
+    inner = "def check(s):\n" + re.sub("(?m)^", "    ", choice) + "return x\n"
+    kind = "class Rule:\n    A = 5\n    B = 9\n\n    def check(self, n):\n        return n > self.A\n"
+    for name, was, becomes in (
+            ("a target rebound", pair + "LIMIT = A\n", pair + "LIMIT = B\n"),
+            ("a list rebound", "A = ['x']\nB = ['x', 'y']\nSPARED = A\n", "A = ['x']\nB = ['x', 'y']\nSPARED = B\n"),
+            ("another name in a comparison", rule.format("A"), rule.format("B")),
+            ("another name in the module body", pair + "n = len(x)\nprint(n > A)\n", pair + "n = len(x)\nprint(n > B)\n"),
+            ("two numbers exchanged", *(f"def check(n, m):\n    return n > {a} or m > {b}\n" for a, b in ((3, 200), (200, 3)))),
+            ("two numbers exchanged in the module body", *(f"print(n > {a} or m > {b})\n" for a, b in ((3, 200), (200, 3)))),
+            ("two bindings exchanged", "X = 3\nX = 9\n", "X = 9\nX = 3\n"),
+            ("two branches exchanged", choice, swap(choice, "3", "9")), ("two branches of a function", inner, swap(inner, "3", "9")),
+            ("another import source", "from lim import CAP as LIMIT\n", "from lim import SOFT as LIMIT\n"),
+            ("another import source in a function", *(
+                f"def check(n):\n    from lim import {word} as top\n    return n > top\n" for word in ("CAP", "SOFT"))),
+            ("two names exchanged", rule.format("B"), pair + "def check(n, m):\n    return n > B or m > A\n"),
+            ("another attribute of a module", *(f"import lim\ndef check(n):\n    return n > lim.{word}\n" for word in ("CAP", "SOFT"))),
+            ("another class value", kind, kind.replace("self.A", "self.B")),
+            *((f"another name in {place}", pair + text.format("A"), pair + text.format("B")) for place, text in (
+                ("an argument", "def check(n):\n    return min(n, {})\n"), ("a keyword", "def check(n):\n    return f(n, top={})\n"),
+                ("a default", "def check(n, top={}):\n    return n > top\n"), ("a return", "def check():\n    return {}\n"),
+                ("a default of the same name", "def check(n, A={}):\n    return n > A\n"),
+                ("a local assignment", "def check(n):\n    top = {}\n    return n > top\n"))),
+            ("another receiver", *(f"A = {{}}\nB = {{}}\ndef check(n):\n    return {word}.get(n)\n" for word in "AB")),
+            ("a use made a number", rule.format("B"), rule.format("0")),
+            ("a 0 that goes here and a 1 that comes there", "def f(n):\n    return n > 0\ndef g(n):\n    return n\n",
+             "def f(n):\n    return n\ndef g(n):\n    return n > 1\n")):
+        got = prove.scan_constant(was, becomes)
+        expect(got and all(got), f"a constant moved: {name}", got)
+    calls = "def f(n):\n    return n\ndef g(n):\n    return n\ndef check(n):\n    return {}(n)\n"
+    for name, was, becomes in (
+            ("a use that only goes", rule.format("B"), pair + "def check(n, m):\n    return n > A\n"),
+            ("another function called", calls.format("f"), calls.format("g")),
+            ("one source by another import", "import lim\ndef check(n):\n    return n > lim.CAP\n",
+             "from lim import CAP\ndef check(n):\n    return n > CAP\n"),
+            ("an index dropped", "def check(rows):\n    return rows[0]\n", "def check(rows):\n    return rows\n")):
+        got = prove.scan_constant(was, becomes)
+        expect(got is None, f"no constant moved: {name}", got)
+
+
+def check_roots(expect):
+    """What judges nothing lies under the memory root of the graded commit's parent."""
+    made = build_fixture()
+    answers = [prove.check_judging_file(f"docs/memory/builds/b/{path}", "docs/memory") for path in ("build/x.tsv", "x.tsv")]
+    expect(answers == [False, True], "the evidence of a build judges nothing in its build folder alone", answers)
+    run_fixture_git(made["repo"], "checkout", "-q", "--detach", made["ranges"]["another memory root"][1])
+    shorter = (made["repo"] / ROOT / "list.py").read_text(encoding="utf-8").replace(*SHORTER)
+    for path, words in (("docs/memory/map/generated/x.json", "no run reached docs/memory/map/generated/x.json"),
+                        ("memory/map/generated/x.json", "it edits a file that judges it: memory/map/generated/x.json")):
+        commit = write_commit(made["repo"], "a render", {ROOT + "list.py": shorter, path: "{}\n"}, "\n\nClaims: size")
+        run_fixture_git(made["repo"], "checkout", "-q", "--detach", "HEAD~1")
+        found = prove.measure_commit(made["repo"], commit, made["folder"] / "roots")
+        expect(found["reason"] == words, "the grading finds what judges under the memory root it read", found["reason"])
+    run_fixture_git(made["repo"], "checkout", "-q", "main")
+
+
 def check_breaks(expect):
     """Grade the plants of BREAKS under their stand-ins; each verdict has to move."""
     for name, function, stand_in in BREAKS:
         got = run_plant(name, broken=function)
         # a stand-in that is a rule as it was lets its plant through whole; a loosened limit still lacks a planted red
-        let_through = stand_in in (scan_one_way, check_red_by_exit, check_judging_name, read_marked, check_name_alone)
+        let_through = stand_in in (scan_one_way, check_red_by_exit, check_judging_name, read_marked, check_name_alone,
+                                   scan_unnamed)
         moved = got["proven"] if let_through else got["verdicts"] != PLANTS[name][3]
         expect(moved, f"{name}: the verdict moves when {function} is broken", got["verdicts"], got["reason"])
 
@@ -1683,6 +1908,13 @@ def check_applies(expect):
 
     got = run_step("two", land=False)
     check_refused({**got, "work": got["work"].parent / "away"}, first, "with no clone", "there is no clone at")
+    spec = improve.read_specs(got["repo"], BUILD)[first]
+    file = got["repo"] / spec["path"]
+    for name in ("deleted", "unreadable"):
+        file.unlink() if name == "deleted" else file.write_text(
+            spec["text"].replace("**Status:** ", "**State:** ", 1), encoding="utf-8", newline="\n")
+        check_refused(got, first, f"with its spec {name}", f"{first} reads no spec")
+        file.write_text(spec["text"], encoding="utf-8", newline="\n")
     file = improve.derive_state_file(got["repo"], "tOne")
     held = file.read_bytes()
     file.unlink()
@@ -1709,6 +1941,54 @@ def check_applies(expect):
         file.write_text(spec["text"], encoding="utf-8", newline="\n")
         check_refused(got, gone, f"after a drop with {name}, the spec back", f"gives {gone} a batch")
         expect("--apply" not in " ".join(improve.run_settle(repo, "tOne", got["work"])), f"and settle offers no landing with {name}")
+    check_drops(expect)
+
+
+def check_drops(expect):
+    """A drop while a batch is staged or stands on the branch, after each way out, and beside a batch that landed."""
+    first, second, dropped = "TOOL-tOne-11", "TOOL-tOne-12", "dropped: a probe"
+
+    def read_state(repo):
+        """The record and the specs of the build, by their bytes."""
+        return {path.name: path.read_bytes() for name in ("build", "spec") for path in (repo / BUILD / name).iterdir()}
+
+    def check_refused(got, name, *words):
+        """A drop refuses with these words and writes nothing."""
+        before = read_state(got["repo"])
+        said = read_refusal(improve.run_drop, got["repo"], "tOne", got["work"], "a probe")
+        expect(all(word in said for word in words), f"a drop {name} is refused", said)
+        expect(read_state(got["repo"]) == before, f"a drop {name} writes nothing")
+
+    def check_dropped(got, name, ends):
+        """A drop ends the step, and the record's rows say what became of each batch."""
+        improve.run_drop(got["repo"], "tOne", got["work"], "a probe")
+        rows = [line[2:-2].split(" | ") for line in read_state(got["repo"])[pathlib.Path(improve.read_record(
+            got["repo"], BUILD)["path"]).name].decode("utf-8").splitlines() if line.startswith(("| ordinary |", "| gate |"))]
+        said = improve.derive_answer(got["repo"], "tOne", got["base"], "default-branch")
+        expect([row[-1] for row in rows] == ends and said[1].startswith("improve: done"), f"a drop {name} ends the step", rows, said)
+
+    got = run_step("two", land=False)
+    improve.run_apply(got["repo"], "tOne", got["work"], first)
+    check_refused(got, "of a staged batch", f"{ROOT}list.py of the batch of {first} is staged", f"git restore --staged --worktree {ROOT}list.py")
+    run_fixture_git(got["repo"], "restore", "--staged", "--worktree", ROOT + "list.py")
+    check_dropped(got, "after the restore", [dropped, dropped])
+
+    got = run_step("two", land=False)
+    repo = got["repo"]
+    run_fixture_git(repo, "commit", "-qm", improve.run_apply(repo, "tOne", got["work"], first)[3])
+    landed = run_fixture_git(repo, "rev-parse", "HEAD")
+    write_commit(repo, "a late change", {ROOT + "list.py": (repo / ROOT / "list.py").read_text(encoding="utf-8") + "# late\n"})
+    check_refused(got, "of a batch on the branch", f"the batch of {first} has landed in {landed[:10]}", "set its spec to CLOSED",
+                  "revert that commit")
+    run_fixture_git(repo, "revert", "--no-edit", landed)
+    check_dropped(got, "after the revert", [dropped, dropped])
+
+    got = run_step("two", land=False)
+    repo = got["repo"]
+    run_fixture_git(repo, "commit", "-qm", improve.run_apply(repo, "tOne", got["work"], first)[3])
+    write_status(repo, first, "CLOSED")
+    check_dropped(got, "beside a landed batch", ["a commit of its own on the branch", dropped])
+    expect(improve.read_specs(repo, BUILD)[second]["status"] == "WONTDO", "and retires the other unit alone")
 
 
 def check_session(expect):

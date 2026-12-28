@@ -102,7 +102,9 @@ python tools/improve/improve.py settle myBuild --drop "the release cannot wait"
 - `settle` grades the commits and writes the record. It can take hours, so run it in the background. A stopped run goes on <!-- usage: script:tools/improve/improve.py#settle 2cd5feae -->
   where it was. `--apply <unit>` stages one proven batch for you to commit. It refuses where a file of the batch changed
   since, where the batch it was graded on is not on the branch, and where its unit is closed or dropped.
-  `--drop <why>` ends the step at any time, with or without a clone, a record or the unit's spec.
+  `--drop <why>` ends the step, with or without a clone, a record or the unit's spec. It refuses while a batch is staged
+  or has landed with its unit still open, and says how to go on: commit it or restore its files, close the unit or revert
+  the commit.
 - `--work <dir>` is where the clone is kept, `improve-<slug>` in the system temp directory by default, and
   `--repo` is that of `prove.py`. The grades are kept in your repository's own git folder, `.git/gov/improve/<slug>.json`,
   away from the clone the agent works in. `open` and `settle` exit 2 where they refuse.
@@ -140,7 +142,9 @@ gate: tools/policy/policy.py <- .githooks/pre-commit
 ```
 
 A check is a script that `gate-legs.json` names, a git hook or a `check-*` file, and each script that one of them names or
-imports. The legs that use such a file run as well, the two nearest ones.
+imports. The legs that use such a file run as well, two at most, and those that run the changed function come first. A leg that
+shows a difference decides the verdict. One that shows too little takes no proof away. `--json` lists each leg that did not
+count under `passed_over`, with the reason: it failed, it runs no line of the check, or it showed too little.
 
 A check that never fails proves nothing, so its commit owes one thing more, a **planted red**: an altered input on which the
 old check finds something and the new one says the same. The command looks for one itself. `no planted red for <path>`
@@ -149,17 +153,30 @@ means it found none, and the commit reads `unproven`. The line counts what each 
 - `the old gate passes`: the check found nothing wrong with it.
 - `it refuses`: the check stopped with another exit than 1, or crashed. It could not read its input, so its rule never ran.
 - `the file is gone or halved`, `it prints what it prints without the file`: the same, seen another way.
-- `a changed line did not run`: the check failed before it came to the lines the commit changed.
+- `a changed line did not run`: the check failed before it came to the lines the commit changed. A commit that changes both
+  what a check does when it passes and what it does when it finds something always reads so: split it.
 - `the commit changes no old line of it`: nothing old was changed, so no failure can be tied to the commit.
 
-A commit that changes a limit, a list or a pattern of a check reads `does-not-apply`, and so does one that changes a number
-inside its functions. A 0 or a 1 that is only added or only removed passes, since an index is written with one.
+A function or class of a check that nothing named and that the commit removes needs no such failure: its lines are left out.
+`<name> is named nowhere else and still ran` means that something called it all the same.
+
+`no command exercises <path>` ends with `<leg>: exit code 1`, or another reason, where a leg uses the check and failed. Mend
+that leg, or name a command that works.
+
+A commit reads `does-not-apply` where it changes a constant of a check, and a constant is compared with its place:
+
+- the value of a name outside any function: a limit, a list or a pattern, another name put in its place, another import;
+- a number inside a function, and a name from outside it that the function uses, by their order. So two limits that change
+  places are seen, and so is a rule pointed at another limit.
+
+A 0 or a 1 that is only added or only removed passes, and so does a name that is only used less. A number or a name that moves
+to another function is refused too, also where nothing is loosened: have a person review that one.
 
 ## What is owed
 
 The command starts no held suite. `owed: suite <name>` names each one whose guard covers a touched file, and
 `owed: timing` a change of the kind that should also be timed, with `--time`. `owed: legs: 3 more reach <path>` counts the
-legs that use a touched check and were not run here; your merge bar runs them. A proven commit still owes all of these.
+legs that use a touched check and are no part of the proof; your merge bar runs them. A proven commit still owes all of these.
 
 ## What it does not see
 
@@ -170,7 +187,10 @@ legs that use a touched check and were not run here; your merge bar runs them. A
 - A file's time or mode, an empty folder, and what stands inside a repository the command made.
 - The figure of a clock. A printed duration that differed between runs of the old code is not compared, and any other is.
 - A check that runs its changed lines and then fails for another reason. That failure counts as the planted red.
-- In a check, a text or a pattern inside a function, a comparison turned round, and a 0 or a 1 that only comes or only goes.
+- In a check: a text, a truth value or a pattern inside a function or outside any assignment, a changed sign, a comparison
+  turned round, a 0 or a 1 that only comes or only goes, an outer name that is only used less, another function called in
+  place of one, a local name or an attribute of an object exchanged for another, and a class value that a base class in
+  another file sets.
 - A check that no other names in full: one named in parts, by `python -m`, or only in a data file. It is graded as ordinary
   code, and so is one that a self-test alone runs.
 - A removed function that nothing names but a framework calls by itself, or one whose name another language puts together.
