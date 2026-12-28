@@ -13,6 +13,11 @@
       "file": "tools/memory-recall/extract.py"
     },
     {
+      "id": "AppendixMissing",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "BasicAccounting",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
@@ -14068,6 +14073,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "check_report_table",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_request_chain",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -15926,6 +15936,11 @@
       "id": "check_table_row",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_table_rule",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_tag_entry",

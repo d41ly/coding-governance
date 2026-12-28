@@ -1463,27 +1463,31 @@ def build_hidden_kit(home=None, script=di.FACTS_SCRIPT):
 
 
 def check_review_disposed(w, sha, earlier):
-    """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, one that
-    lists nothing beside a verdict that is not clean, then two confirmed findings filed once each however often it is asked. The
+    """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, then two
+    confirmed findings filed once each however often it is asked. The
     verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by. A report whose
     opening does not state this landing's one range files nothing and what it states is printed, whatever its spelling, and neither it
     nor the one that does is written into (DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110). One of them is a real report of
     `earlier`, the landing of this build before it (DEPL-dShippedRelease-111 AC2). One bound to nothing, an audit of a spec, whatever
     else is wrong with it, and a range that ends on a name each file nothing, by a line of its own (DEPL-dShippedRelease-112), and so
-    does one whose table lost a row the harness's own line counts (DEPL-dShippedRelease-117 AC1). The
+    does one whose table lost a row the harness's own line counts (DEPL-dShippedRelease-117 AC1), and one that lost its table, by its
+    verdict or by that line (DEPL-dShippedRelease-115 AC1 and AC2). The
     sound one files nothing where no workflows kit is there to read it (DEPL-dShippedRelease-116 AC3). Last, two reports of the same
-    findings, one with no such line and one whose line has no count, are each disposed at their rows (DEPL-dShippedRelease-117 AC2)
+    findings, one with no such line and one whose line has no count, are each disposed at their rows (DEPL-dShippedRelease-117 AC2),
+    and two that found nothing and hold no table, one with no such line and one whose line counts 0, at none (DEPL-dShippedRelease-115 AC3)
     -> that sound report of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
     def read_filed():
         return {p.stem: p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md")}
     before, (base, head) = read_filed(), read_landing_range(w, sha)
+    nothing = render_review_report(base, head, "CLEAN", shape=render_report_fault(FX_SHAPE, " confirmed=2 ", " confirmed=0 "))
     for what, text, why in (
-            ("no verdict line", render_report_fault(render_review_report(base, head, "CLEAN"), "## Verdict: CLEAN", "no verdict here"),
-             "it does not state one verdict"),
-            ("findings said and none listed", render_review_report(base, head, "BLOCKED"),
-             "its verdict is BLOCKED and it holds no table of findings: no-appendix: ")):
+            ("DEPL-dShippedRelease-14 AC5: a report with no verdict line", render_report_fault(
+                nothing, "## Verdict: CLEAN", "no verdict here"), "it does not state one verdict"),
+            ("DEPL-dShippedRelease-115 AC2: a clean report whose table has no verdict column", render_report_fault(render_review_report(
+                base, head, "CLEAN", [(1, "refuted")]), "| verdict |", "| Verdict |"),
+             "its table of findings does not read: malformed: the appendix has no `verdict` column")):
         rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, text))
-        w.check("DEPL-dShippedRelease-14 AC5: a report with %s is refused, the field as it was" % what, rc == 2 and why in said and
+        w.check("%s is refused, the field as it was" % what, rc == 2 and why in said and
                 read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
     refused = []
     blocked = render_review_report(base, head, "BLOCKED", [(1, "confirmed")])
@@ -1515,7 +1519,13 @@ def check_review_disposed(w, sha, earlier):
             ("DEPL-dShippedRelease-112 AC2", "ends its range on HEAD", render_report_fault(honest, stated, "%s...HEAD" % base[:8]),
              "range unreadable · symbolic end"),
             ("DEPL-dShippedRelease-117 AC1", "lost a confirmed row that the harness's line counts", render_report_fault(
-                honest, " confirmed=2 ", " confirmed=3 "), "2 row(s) against confirmed=3")):
+                honest, " confirmed=2 ", " confirmed=3 "), "2 row(s) against confirmed=3"),
+            ("DEPL-dShippedRelease-115 AC1", "found something and whose appendix goes by another heading", render_report_fault(
+                honest, FX_APPENDIX, "## Findings"), "no appendix under CLEAN WITH FIXES"),
+            ("DEPL-dShippedRelease-115 AC2", "is clean, lists nothing and says confirmed=2", render_report_fault(
+                nothing, " confirmed=0 ", " confirmed=2 "), "no appendix under CLEAN"),
+            ("DEPL-dShippedRelease-115 AC2", "is clean, lists nothing and says confirmed=-", render_report_fault(
+                nothing, " confirmed=0 ", " confirmed=- "), "no appendix under CLEAN")):
         report = write_review_report(w, render_range_respelled(wrong))
         run_fixture_git(w.a, "add", "--", report)   # so that a write into the report is a change of its own in the status
         rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
@@ -1551,15 +1561,18 @@ def check_review_disposed(w, sha, earlier):
     stood = read_git(w.a, "hash-object", "--no-filters", "--", report)
     w.check("DEPL-dShippedRelease-90 AC2 and DEPL-dShippedRelease-110 AC3: neither run wrote a byte into the report", blob[0] == 0 and
             stood == blob, (blob, stood))
-    lines = {"no line of the harness's": render_report_fault(honest, FX_SHAPE + "\n\n", ""),
-             "no count on that line": render_report_fault(honest, " confirmed=2 ", " confirmed=- ")}
-    for n, (what, bare) in enumerate(lines.items(), 1):
+    two, none = ("DEPL-dShippedRelease-117 AC2: a report of two confirmed rows with ", 2), (
+        "DEPL-dShippedRelease-115 AC3: a clean report with no table and ", 0)
+    lines = ((*two, "no line of the harness's", render_report_fault(honest, FX_SHAPE + "\n\n", "")),
+             (*two, "no count on that line", render_report_fault(honest, " confirmed=2 ", " confirmed=- ")),
+             (*none, "no line of the harness's", render_review_report(base, head, "CLEAN")), (*none, "a line that counts none", nothing))
+    for n, (which, count, what, bare) in enumerate(lines, 1):
         path = report.replace(".md", "-%d.md" % n)   # a path of its own, so that the field has something new to say
         write_fixture_files(w.a, {path: bare})
         rc, said = w.run_verb(w.a, "dispose-landing", sha, path)
         (w.a / path).unlink()
-        w.check("DEPL-dShippedRelease-117 AC2: a report of two confirmed rows with %s is disposed at those rows" % what, rc == 0 and
-                dict(read_record(w, w.a, sha)[2])["review"] == "disposed · 2 finding(s) · " + path, (rc, said))
+        w.check("%s%s is disposed at the rows it has" % (which, what), rc == 0 and
+                dict(read_record(w, w.a, sha)[2])["review"] == "disposed · %d finding(s) · %s" % (count, path), (rc, said))
     return report, text, held
 
 
@@ -1687,7 +1700,7 @@ def check_count_reads(w):
     None where it refuses it, and that the close and `dispose-landing` both go by that answer: the field with it passes, each other
     count is forged by the term `count`, and the verb files nothing for a table that has none. Each table is read once, by the
     review harness kit's `--facts` (DEPL-dShippedRelease-116), and that answer is handed to each side. Each is the one of a rendered
-    report, whole or altered in what its name says."""
+    report that says it found something, whole or altered in what its name says."""
     whole = render_review_report("2" * 40, "1" * 40, "CLEAN WITH FIXES", [(1, "confirmed"), (2, "refuted"), (3, "confirmed")])
     title, _blank, head, line, *rows = whole[whole.index(FX_APPENDIX):].rstrip("\n").split("\n")
     bar, more = "a \\| b", render_report_fault(rows[2], "| 3 |", "| 4 |")
@@ -1698,8 +1711,8 @@ def check_count_reads(w):
         return "|".join([cells[0], cells.pop(1 + FX_COLUMNS.index("verdict")), *cells[1:]])
     tables = {
         "as the harness writes it": (2, [title, "", head, line, *rows]),
-        "no table": (0, []), "a title and no table": (0, [title, "", "none"]), "a head and no row": (0, [title, "", head, line]),
-        "a table under another title": (0, ["## Findings", "", head, line, *rows]),
+        "no table": (None, []), "a title and no table": (None, [title, "", "none"]), "a head and no row": (0, [title, "", head, line]),
+        "a table under another title": (None, ["## Findings", "", head, line, *rows]),
         "its verdict column moved": (2, [title, "", *(render_verdict_first(row) for row in (head, line, *rows))]),
         "a bar in a cell ahead of the verdict": (1, [title, "", head, line, render_report_fault(rows[0], "own.txt:1", bar)]),
         "the word in another column": (0, [title, "", head, line, render_report_fault(rows[1], bar, "confirmed")]),
@@ -1728,7 +1741,7 @@ def check_count_reads(w):
         text = whole[:whole.index(FX_APPENDIX)] + "\n".join([*lines, ""])
         facts = di.read_report_facts(text, w.a)
         try:
-            got[what] = di.derive_report_count(facts)
+            got[what] = di.derive_report_count(facts, di.read_report_verdict(text))
         except ValueError:
             got[what] = None
         for count in range(4):
@@ -1739,8 +1752,8 @@ def check_count_reads(w):
         try:
             filed[what] = len(di.parse_confirmed_findings(text, facts)) == want
         except ValueError as e:
-            filed[what] = "it holds no table of findings: " in str(e) if want == 0 else want is None and (
-                " row(s) against confirmed=" if what in counted else "does not read: ") in str(e)
+            filed[what] = want is None and (" row(s) against confirmed=" if what in counted else "no appendix under " if facts[
+                "table"] == "no-appendix" else "does not read: ") in str(e)
     w.check("DEPL-dShippedRelease-85 S1: a report's count is the rows its verdict column confirms, and a table that cannot be "
             "counted by is refused", got == {what: want for what, (want, _lines) in tables.items()}, got)
     w.check("DEPL-dShippedRelease-117 S2 to S4: the harness's line refuses a table with another number of confirmed rows, on both sides, "
@@ -1750,7 +1763,39 @@ def check_count_reads(w):
         terms.values()), [key for key, held in terms.items() if not held])
     w.check("DEPL-dShippedRelease-85 S1: and as many are filed, or the report is refused and what is wrong with it is named", all(
         filed.values()), filed)
+    check_table_rule(w)
     check_facts_door(w)
+
+
+def check_table_rule(w):
+    """DEPL-dShippedRelease-115 S1 to S4 with no landing: which of no table, a table that reads and one that is malformed may stand
+    under each verdict and each count the harness's own line can state, and that the close and `dispose-landing` answer each alike.
+    The facts say nothing of a verdict, so each report is read once, by the review harness kit's `--facts`, and graded under all three."""
+    def render_ruled(verdict, count, table):
+        """A report of `verdict` whose harness's line says `count`, which has no such line where that is None, over that table."""
+        shape = None if count is None else render_report_fault(FX_SHAPE, " confirmed=2 ", " confirmed=%s " % count)
+        text = render_review_report("2" * 40, "1" * 40, verdict, () if table == "none" else [(1, "confirmed"), (2, "confirmed")], shape)
+        return render_report_fault(text, "| verdict |", "| Verdict |") if table == "malformed" else text
+    want, got, unread = {}, {}, "its table of findings does not read: malformed: the appendix has no `verdict` column"
+    for table, count in (("none", None), ("none", 0), ("none", 1), ("none", "-"), ("read", None), ("read", 2), ("malformed", None)):
+        facts = di.read_report_facts(render_ruled("CLEAN", count, table), w.a)
+        for verdict in di.REPORT_VERDICTS:
+            text, rows = render_ruled(verdict, count, table), 2 if table == "read" else 0
+            try:
+                said = "%d filed" % len(di.parse_confirmed_findings(text, facts))
+            except ValueError as e:
+                said = str(e)
+            with mock.patch.multiple(di, read_landing_report=lambda *_args, rows=rows, text=text: (rows, "r.md", text),
+                                     read_report_facts=lambda *_args, facts=facts: facts, test_report_names_landing=lambda *_args: True):
+                closed = di.check_review_field(di.FX_BUILD, "1" * 40, "disposed · %d finding(s) · r.md" % rows, w.a)
+            got[table, count, verdict] = said, closed
+            passes = table == "read" or table == "none" and verdict == "CLEAN" and count in (None, 0)
+            term = "verdict" if verdict == "BLOCKED" else "count"
+            want[table, count, verdict] = ("%d filed" % rows, "") if passes else (
+                "no appendix under " + verdict if table == "none" else unread, "forged · " + term)
+    w.check("DEPL-dShippedRelease-115 S1 to S4: a report with no table passes on a clean verdict whose harness line, if any, counts "
+            "none, one with a malformed table never, and the close and the disposal answer alike", got == want, {
+                key: (said, want[key]) for key, said in got.items() if said != want[key]})
 
 
 def check_facts_door(w):
@@ -1848,7 +1893,8 @@ def check_review_report(w, sha, landed, report, text, held):
     `landed` once its bar is green (DEPL-dShippedRelease-111 AC2). A report bound to nothing, and an audit of a spec, that state this
     very landing's range hold it by that term too, and one that ends its range on `HEAD` holds it as unreadable and not as forged
     (DEPL-dShippedRelease-112). A report of two confirmed rows whose harness line counts three holds a field of two by the term
-    `count` (DEPL-dShippedRelease-117 AC1). With the workflows kit hidden, an honest report holds the close by that kit's
+    `count` (DEPL-dShippedRelease-117 AC1), and so does one that found something and lost its appendix a field of none
+    (DEPL-dShippedRelease-115 AC4). With the workflows kit hidden, an honest report holds the close by that kit's
     absence (DEPL-dShippedRelease-116 AC3). A node with no outcome record and no prepared merge to read can tell no
     range, and calls the honest report unpinned and not forged. Last, that landing disposed by a report whose range line is spelled
     as another review wrote it, two dots between short ends, is held by no term of the close (DEPL-dShippedRelease-109 AC3)."""
@@ -1864,7 +1910,9 @@ def check_review_report(w, sha, landed, report, text, held):
                 ("unbound", "A review of "), ("audit", "**Serves:** spec-audit "))},
               "symbolic": render_report_fault(whole, "...%s`" % sha[:8], "...HEAD`"),
               "short": render_review_report(*stands, "CLEAN WITH FIXES", [(1, "confirmed"), (3, "confirmed")], render_report_fault(
-                  FX_SHAPE, "confirmed=2", "confirmed=3"))}
+                  FX_SHAPE, "confirmed=2", "confirmed=3")),
+              "bare": render_report_fault(render_review_report(*stands, "CLEAN WITH FIXES", [(1, "confirmed"), (3, "confirmed")],
+                                                               FX_SHAPE), FX_APPENDIX, "## Findings")}
     tip = write_main_commit(w, {
         other: whole, own + name % "real": whole, own + name % "mute": render_report_fault(whole, clean, "no verdict here"),
         own + "deep/r.md": whole, own + name % "spelled": spelled, **{own + name % what: said for what, said in stated.items()},
@@ -1887,7 +1935,9 @@ def check_review_report(w, sha, landed, report, text, held):
             "close — %s · held · check_landing_review · no workflows kit\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
     for what, field in (("DEPL-dShippedRelease-85 AC1: a report of two confirmed findings beside a count of 0", value + report), (
             "DEPL-dShippedRelease-117 AC1: a report whose table lost a row that the harness's line counts, beside a count of the rest,",
-            "disposed · 2 finding(s) · " + own + name % "short")):
+            "disposed · 2 finding(s) · " + own + name % "short"), (
+            "DEPL-dShippedRelease-115 AC4: a report of two findings whose appendix goes by another heading, beside a count of 0,",
+            value + own + name % "bare")):
         write_landing_plant(w, sha, core="green", review=field)
         rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
         w.check("%s holds the close by its count" % what, rc == 3 and
@@ -3426,6 +3476,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
               "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-unbound-report": "core-routes",
               "review-symbolic-range": "core-routes", "review-shape-mismatch": "core-routes",
+              "review-no-appendix": "core-routes",
               "review-trigger-landed": "core-routes",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
