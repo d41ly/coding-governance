@@ -75,3 +75,9 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-28T00:13:07Z dispatch · item 99e72287 TOOL-aHonedEdge-12 · reason tools/improve/improve.py tools/improve/selftest.py tools/improve/README.md help/improve.md help/loop.md memory/map/generated/symbols.json tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md memory/project/shell-role.txt
 
 2026-12-28T00:13:10Z brief · item TOOL-aHonedEdge-12 · reason 7383ab16c041 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md
+
+2026-12-28T01:07:32Z rescope · item add TOOL-aHonedEdge-13 · reason the fix pass over round 2 of the closing review: its one high, eight medium and one low item, all accepted
+2026-12-28T01:07:53Z budget · frozen · 8 unit(s) · 20
+2026-12-28T01:07:53Z draw · review-round · aHonedEdge · 1/20 · 20261228T010753Z-0c662e
+
+2026-12-28T01:07:55Z review · item aHonedEdge · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 3 · minors 11 · to units · disposition promote

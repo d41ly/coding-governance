@@ -19,3 +19,12 @@ The closing review found that `prove.py` can call a commit proven that it did no
 4. If neither look keeps anything, the trial decides nothing, and the record says so to the owner.
 5. The first result stays as it is, and the new record names both counts and each commit whose verdict moved, with its
    reason.
+
+## Started, stopped and set again
+
+Added on 2026-12-28 at 03:07, node a, PINNED. The regrading began at `99e72287d9` and was stopped after three commits of
+look 1-aimed: `203ec65680` and `d08e61d2c7` were kept again, and `e4f35b51ff` was dropped for want of a planted red.
+Round 2 of the closing review then found that the proof is still too loose in one place and too strict in two, and
+TOOL-aHonedEdge-13 repairs that. So the regrading starts again from the first commit once that unit has landed on this
+branch. Rules 1 to 5 stand, with TOOL-aHonedEdge-13 beside the two units rule 1 names. The three verdicts above are
+thrown away and are written down here so that nobody can say they were not seen.

@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 234 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 237 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -403,6 +403,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `ab-arm-never-did-the-work.md` | run-gates |
 | `absence-assertion-over-whole-file-text.md` | baseline |
 | `absence-read-from-one-of-several-homes.md` | build-method |
+| `added-witness-vetoes-a-sufficient-one.md` | improve |
 | `adopter-migration-sweep.md` | review-harnesses |
 | `advisory-line-no-caller-relays.md` | memory-tree-hygiene |
 | `agent-output-interpolated-into-an-instruction.md` | unattended |
@@ -571,6 +572,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |
 | `row-driver-emits-a-plausible-file-with-rows-missing.md` | memory-tree-merge-driver |
+| `rule-driven-below-its-call-site.md` | improve |
 | `rule-stated-with-no-check-that-fails.md` | build-method |
 | `second-implementation-is-not-a-second-opinion.md` | unattended |
 | `settings-edit-takes-effect-mid-session.md` | agent-cap |
@@ -610,6 +612,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `usage-exit-list-lags-its-function.md` | unattended |
 | `vacuous-any-over-an-empty-input.md` | process-monitor |
 | `vacuous-selector-empty-population.md` | baseline |
+| `values-compared-without-their-place.md` | improve |
 | `verdict-printed-before-the-step-that-reverts-it.md` | govkit |
 | `verdict-reads-unpinned-git-settings.md` | push-main |
 | `waiver-row-that-hides-nothing-reds.md` | memory-tree-hygiene |
