@@ -22871,7 +22871,7 @@ for la_row in "bogus build tFix|the act is acquire, renew, release, take-over, o
     "release build tFix --as bogus|a release names its status with --as" \
     "renew build tFix --as landed|--as names a release's status" \
     "renew build tFix --witness|--witness takes a value" \
-    "renew build tFix --bogus x|--lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row> or a fence's --after <tip>, not --bogus" \
+    "renew build tFix --bogus x|--lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row>, or --after <tip> of a draw or a fence, not --bogus" \
     "renew build tFix --row x|lease not written — --row belongs to --lease draw alone" \
     "draw unit tFix TOOL-tFix-2 --row x|lease not written — --lease draw names a build lease, and a unit lease holds no draw" \
     "draw build tFix|lease not written — --lease draw takes --row 'draw · <cause> · <item> · <spent>/<total>', not ''" \
@@ -25609,12 +25609,13 @@ if in_shard 8; then
 # holds, releases and re-takes a stale hold, which reads a tombstone at every depth (AC4, AC11); a
 # deleted ref's epoch is read from the feed (AC5); a queued claim older than the bound, or with no
 # recorded fetch, is refused `epoch-fence` (AC6, AC10), and one queued before a release yields (AC7);
-# the prune deletes only a run's tombstone (AC8); the stamp is never torn (AC13); a patch draw runs
-# only under its root's hold, the budget module a stub (AC14). AC2 and AC16 are the run-claim and
+# the prune deletes only a run's tombstone (AC8); the stamp is never torn (AC13); a patch draw takes
+# no hold of the driver's own, the budget module a stub (AC14). AC2 and AC16 are the run-claim and
 # settle arms' `released` rows, AC12 the GH19 arm. Staged reds, at the close: `preflight:foreign-
-# terminal`'s take restored for a build lease, the new rows classed after `mine`, a draw past a
-# refused acquire, and the age refusal cut. Waived by README rule 8 with the rest of this suite.
-# WHAT THIS BLOCK DOES NOT DRIVE: a `renews: -` beat on a draw's hold, and a real budget module.
+# terminal`'s take restored for a build lease, the new rows classed after `mine`, the driver taking
+# a hold of its own around the draw, and the age refusal cut. Waived by README rule 8 with the rest of this suite.
+# WHAT THIS BLOCK DOES NOT DRIVE: a `renews: -` beat on a draw's hold, and a real budget module, whose draw takes
+# and ends the hold itself: `deploy_fixture.py`'s `concurrent-draws` and `patch-chain` do.
 # ==================================================================================================
 LF=$(mktemp -d); write_lease_fixture
 dt_feed="$LF/c1/.git/gov-feed.log"
@@ -25804,6 +25805,26 @@ hit  "$dt_out" "lease refused — no-hold · tNh/build · it is no draw's hold: 
 mv "$LF/origin.git" "$LF/away.git"; dt_out=$(run_lease_arm draw build tNh --row "$dt_l"); dt_rc=$?; mv "$LF/away.git" "$LF/origin.git"
 same "DSR69 S7 a draw whose remote does not answer exits 1 and queues nothing" "$dt_rc $(cat "$LF/c1/.git/gov-queue.log" 2>/dev/null | grep -c tNh)" "1 0"
 hit  "$dt_out" "lease refused — offline · tNh/build · "
+# ---- DEPL-dShippedRelease-30 S2: `--for draw` leaves every lease that is not over as it is, the caller's own live
+# ---- one, its own paused one and one released between two runs, and an unanswered remote queues no hold; `--after`
+# ---- holds a draw to the tip its caller counted over.
+for dt_a in live held released; do
+  dt_tip=$(seed_lease_at tNt/build tNt build a s1 "$dt_a" "$(derive_claim_now)" 1)
+  dt_out=$(run_lease_arm acquire build tNt --for draw); dt_rc=$?
+  same "DSR30 S2 a draw over this session's own $dt_a lease exits 1, unmoved" "$dt_rc $(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tNt/build)" "1 $dt_tip"
+  hit  "$dt_out" "lease refused — live-holder · tNt/build · node a · session s1 · "
+done
+seed_lease_at tAf/build tAf build b s-o landed "$(derive_claim_now)" 5 >/dev/null
+mv "$LF/origin.git" "$LF/away.git"; dt_out=$(run_lease_arm acquire build tAf --for draw); dt_rc=$?; mv "$LF/away.git" "$LF/origin.git"
+same "DSR30 S2 an acquisition for a draw whose remote does not answer exits 1 and queues nothing" "$dt_rc $(cat "$LF/c1/.git/gov-queue.log" 2>/dev/null | grep -c tAf)" "1 0"
+hit  "$dt_out" "lease refused — offline · tAf/build · "
+run_lease_arm acquire build tAf --for draw >/dev/null
+dt_tip=$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tAf/build); dt_off=$(printf '%040d' 0)
+dt_out=$(run_lease_arm draw build tAf --row "$dt_l" --after "$dt_off"); dt_rc=$?
+same "DSR30 S2 a draw counted over another tip exits 1, the hold unmoved" "$dt_rc $(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tAf/build)" "1 $dt_tip"
+hit  "$dt_out" "lease refused — epoch-fence · tAf/build · the hold this draw counted over is 00000000, and the lease is at ${dt_tip:0:8}"
+dt_out=$(run_lease_arm draw build tAf --row "$dt_l" --after "$dt_tip"); dt_rc=$?
+same "DSR30 S2 ...and one counted over the hold itself is written on it" "$dt_rc $(read_lease_field tAf/build status) $(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tAf/build^)" "0 landed $dt_tip"
 # ---- AC12: CLAIM_READS names both new classes; the GH19 arm types each of their cells.
 dt_rows=$(sed -n 's/^CLAIM_READS="\(.*\)"$/\1/p' "$SCRIPT")
 hit  "$dt_rows" "foreign-tombstone"
@@ -25830,43 +25851,26 @@ dt_got=$(GOVFEED_DIR="$LF/c1/.git"; pol=strict
 same "DPR16 AC13 200 reads beside 200 stamp writes never read last-fetch: -" "$dt_got" "read 0"
 same "DPR16 AC13 ...and the writes moved the stamp" "$(grep -c '^20[0-9-]*T[0-9:]*Z$' "$dt_lf") $(grep -c '^2026-11-19T00:00:00Z$' "$dt_lf")" "1 0"
 same "DPR16 AC13 no line of the driver writes gov-last-fetch in place" "$(grep -c '> *"[^"]*gov-last-fetch"' "$SCRIPT")" "0"
-# ---- AC14: run_budget_draw over a patch build tPatch of tWr, tombstoned at epoch 5, the budget module
-# ---- a stub logging each draw: the draw is wrapped in the hold; another session's fresh hold, and the
-# ---- origin renamed away, refuse it drawing nothing; with RUN_CLAIMS off it draws, no lease moving.
+# ---- AC14, as DEPL-dShippedRelease-30 S2 moved it: run_budget_draw over a patch build tPatch of tWr, tombstoned at
+# ---- epoch 5, the budget module a stub logging each verb it is asked: one draw and nothing else, the driver taking no
+# ---- hold on the root around it, since the module takes and ends the one there is; and each exit of that draw is the
+# ---- caller's, `contention` among them, whose line both callers relay.
 dt_wr=$(seed_lease_at tWr/build tWr build b s-o landed "$(derive_claim_now)" 5)
-run_draw_arm() { # [off] -> `_bd_rc _bd_why` of one run_budget_draw tPatch re-dispatch u1, the draws logged in $LF/draws
+run_draw_arm() { # the draw's exit · its line -> `_bd_rc _bd_why` of one run_budget_draw tPatch re-dispatch u1, the verbs logged in $LF/draws
   ( cd "$LF/c1" && write_writer_binding s1 daily-agent && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 \
       && load_driver_conf >/dev/null 2>&1
-    [ "${1:-}" != off ] || RUN_CLAIMS=off
-    run_loop_verb() {
-      case "$2" in
-        origin) _bd_rc=0; case "$3" in --build=tPatch) _bd_why="loop: budget · origin · tWr" ;; *) _bd_why="loop: budget · origin · none" ;; esac ;;
-        draw) printf '%s\n' "${*:2}" >>"$LF/draws"; _bd_rc=0; _bd_why="loop: budget · drawn" ;;
-      esac
-      _bd_out=$_bd_why; return 0; }
+    dt_code=$1; dt_line=$2
+    run_loop_verb() { printf '%s\n' "${*:2}" >>"$LF/draws"; _bd_rc=$dt_code; _bd_why=$dt_line; _bd_out=$dt_line; return 0; }
     run_budget_draw tPatch re-dispatch u1 >/dev/null 2>&1; printf '%s %s\n' "$_bd_rc" "$_bd_why" )
 }
-: >"$LF/draws"
-dt_out=$(run_draw_arm)
-same "DPR16 AC14 the wrapped draw sets _bd_rc 0 and draws one row" "${dt_out%% *} $(grep -c . "$LF/draws")" "0 1"
-same "DPR16 AC14 the root's log reads landed 6, held 6, then the epoch-5 tombstone" \
-  "$(git --git-dir="$LF/origin.git" log --format=%H refs/gov/leases/tWr/build | head -3 | while read -r dt_c; do git --git-dir="$LF/origin.git" log -1 --format=%B "$dt_c" | awk '/^status: /{ s = $2 } /^epoch: /{ e = $2 } END { printf "%s@%s ", s, e }'; done)$(git --git-dir="$LF/origin.git" rev-parse 'refs/gov/leases/tWr/build~2')" \
-  "landed@6 held@6 landed@5 $dt_wr"
-LA_SID=s2 run_lease_arm acquire build tWr --for draw >/dev/null
-dt_tip=$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tWr/build)
-dt_out=$(run_draw_arm)
-same "DPR16 AC14 another session's fresh hold refuses the draw, nothing drawn or moved" \
-  "${dt_out%% *} $(grep -c . "$LF/draws") $(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tWr/build)" "2 1 $dt_tip"
-hit  "$dt_out" "budget: patch draw refused — lease refused — live-holder · tWr/build"
-LA_SID=s2 run_lease_arm release build tWr --as landed >/dev/null; run_lease_arm acquire build tZ2 >/dev/null
-mv "$LF/origin.git" "$LF/away.git"; dt_out=$(run_draw_arm); mv "$LF/away.git" "$LF/origin.git"
-same "DPR16 AC14 an offline acquire refuses the draw, nothing drawn" "${dt_out%% *} $(grep -c . "$LF/draws")" "2 1"
-hit  "$dt_out" "queued"
-rm -f "$LF/c1/.git/gov-queue.log"
-dt_tip=$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tWr/build)
-dt_out=$(run_draw_arm off)
-same "DPR16 AC14 with RUN_CLAIMS off it draws and no lease moves" \
-  "${dt_out%% *} $(grep -c . "$LF/draws") $(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tWr/build)" "0 2 $dt_tip"
+for dt_a in "0|loop: budget · drawn · draw · patch:tPatch · u1 · 1/4" "4|loop: budget · contention · tWr · lease refused — live-holder · tWr/build" \
+    "2|loop: budget · refused · no draw is made on tWr"; do
+  : >"$LF/draws"
+  dt_out=$(run_draw_arm "${dt_a%%|*}" "${dt_a#*|}")
+  same "DSR30 S2 a draw the module answers ${dt_a%%|*} is that answer, asked once and nothing else asked" "$dt_out|$(cat "$LF/draws")" \
+    "${dt_a%%|*} ${dt_a#*|}|draw --build=tPatch --cause=re-dispatch --item=u1"
+done
+same "DSR30 S2 ...and the driver moves no lease of the root around it" "$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tWr/build)" "$dt_wr"
 # ---- THE NEW REFUSAL AND DECLINE BRANCHES (refusal-branch-with-no-arm): a renew or release of a
 # ---- `released` lease holds nothing to act on; the prune refuses a unit lease, a run lease missing its
 # ---- period, an unanswered remote and RUN_CLAIMS off, each exit 2 but the unit's 1.
@@ -26730,7 +26734,7 @@ same "DPR29 S1 a re-fence over no lease on the remote is refused epoch-fence, ex
 fa_out=$(run_lease_arm fence build tFix --after "${fa_old:0:12}"); fa_rc=$?
 same "DPR29 S1 an --after that is no full sha exits 2 before any read" "$fa_rc|${fa_out%%: *}" "2|lease not written — --after takes the full sha of the lease tip a fence read"
 fa_out=$(run_lease_arm renew build tFix --after "$fa_old"); fa_rc=$?
-same "DPR29 S1 --after on any act but fence exits 2" "$fa_rc|$fa_out" "2|lease not written — --after belongs to --lease fence alone"
+same "DPR29 S1 --after on any act but fence and draw exits 2" "$fa_rc|$fa_out" "2|lease not written — --after belongs to --lease fence and --lease draw alone"
 sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$LF/c1/.unattended.conf"
 fb_out=$(run_lease_arm fence build tFix); fb_rc=$?
 same "DPR15 AC5 with the switch off it prints one fence — none line, exit 0" "$fb_rc|$fb_out" "0|fence — none · leases are off"

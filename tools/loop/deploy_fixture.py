@@ -270,6 +270,29 @@ BEAT=$TOMB; run_act lost-draw draw build "$ONE" --row "$ROW"; BEAT=""
 set_lease "$TWO" "$HELD"
 run_act no-hold draw build "$TWO" --row "$ROW"
 '''
+#: A draw by the loop kit's `budget.py` in a process of its own, `argv` the file it writes each lease act and its answer to, the
+#: file it waits for between taking the root's lease and drawing on it, `-` for none, then the module's own words.
+FX_WATCHED_DRAW = """import pathlib, sys, time
+sys.dont_write_bytecode = True
+sys.path.insert(0, %r)
+import budget
+import deploy_items as di
+log, go, run_held = pathlib.Path(sys.argv[1]), sys.argv[2], di.run_root_lease
+def run_watched(root, act, *rest):
+    until = time.monotonic() + 300
+    while act == "draw" and go != "-" and not pathlib.Path(go).exists() and time.monotonic() < until:
+        time.sleep(0.1)
+    rc, said = run_held(root, act, *rest)
+    with log.open("a", encoding="utf-8", newline="\\n") as fh:
+        fh.write("%%s %%d %%s\\n" %% (act, rc, said))
+    return rc, said
+di.run_root_lease = run_watched
+sys.exit(budget.main(sys.argv[3:]))
+"""
+#: The driver's own draw, as its `--review` and its `--dispatch` make it: `$2` the build, `$3` the cause and `$4` the item.
+FX_DRIVER_DRAW = r"""load_driver_conf || exit 2
+run_budget_draw "$2" "$3" "$4"; echo "exit $_bd_rc · $_bd_why"
+"""
 #: What `--trigger` answers for each subject from `$3` on, on the run of the build `$2`, in one driver process: its lines, then
 #: its exit and the subject.
 FX_TRIGGERS = r'''load_driver_conf || exit 2
@@ -2706,6 +2729,226 @@ def check_lease_draw(w):
     check_act("S7: a lease this session holds, and not for a draw, is no hold", "no-hold", 1, "lease refused — no-hold · ", tip=live)
 
 
+def write_shared_roots(w, roots, closed=True):
+    """The builds of `roots`, `{slug: total}`, on main: each README closed, unless `closed` is false, beside a run record whose
+    budget is frozen at that total, as a build that was over before anything patched it. Both clones have it checked out."""
+    files = {}
+    for slug, total in roots.items():
+        files["memory/builds/%s/README.md" % slug] = di.render_fixture_readme(slug, "", "CLOSED" if closed else "OPEN")
+        files["memory/builds/%s/RUN.md" % slug] = di.render_fixture_run(slug, "LANDED") + (
+            "2026-01-01T00:00:00Z budget · frozen · 1 unit(s) · %d\n" % total)
+    write_main_commit(w, files, "builds that are over")
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+
+
+def write_patch_claims(w, **origins):
+    """The claim of each patch build of `origins` on the hub, its `origin-slug` the build it patches, and in both clones."""
+    for slug, origin in origins.items():
+        w.write_hub_commit("refs/gov/claims/%s" % slug, "gov-claim claims/%s\n\nclaimant-key: a:fx\nsession: fx\ndisposition: patch\n"
+                           "origin-slug: %s\n" % (slug, origin))
+    for clone in (w.a, w.b):
+        run_fixture_git(clone, "fetch", "-q", FIXTURE_REMOTE, "+refs/gov/claims/*:refs/gov/remote/claims/*")
+
+
+def write_lease_chain(w, slug, *records):
+    """The build lease of `slug` on the hub as a chain, oldest first, of `records`: each a status, an epoch and a last line, ''
+    for none -> its tip."""
+    ref, tip, tree = "refs/gov/leases/%s/build" % slug, "", w.run_hub_input("", "mktree")
+    for status, epoch, line in records:
+        text = (di.FX_LEASE % (slug, slug, status)).replace("epoch: 1\n", "epoch: %d\n" % epoch) + (line and line + "\n")
+        tip = w.run_hub_input(text, "-c", "user.name=fx", "-c", "user.email=fx@invalid", "commit-tree", tree, *(["-p", tip] if tip else []))
+    run_fixture_git(w.hub, "update-ref", ref, tip)
+    return tip
+
+
+def read_lease_chain(w, slug):
+    """`[(commit, its parent, its keys)]` of the build lease of `slug` on the hub, newest first, [] where it holds none."""
+    if not w.read_ref("refs/gov/leases/%s/build" % slug):
+        return []
+    rows = run_fixture_git(w.hub, "log", "--first-parent", "--format=%H%x00%P%x00%B%x1e", "refs/gov/leases/%s/build" % slug)
+    return [(at, parent, dict(ln.split(": ", 1) for ln in body.splitlines() if ": " in ln)) for at, parent, body in (
+        row.strip().split("\0") for row in rows.split("\x1e") if row.strip())]
+
+
+def read_draw_state(w, slug):
+    """`(status, epoch, its draw rows oldest first)` of the build lease of `slug` on the hub."""
+    chain = read_lease_chain(w, slug)
+    return (chain[0][2]["status"], chain[0][2]["epoch"], [keys["draw"] for _at, _parent, keys in reversed(chain) if "draw" in keys]) if chain else None
+
+
+def run_budget(clone, *argv, **put):
+    """`(exit, output)` of the loop kit's `budget.py` run as a process in `clone`, `put` set in its environment."""
+    rc, said, _err = run_bounded([sys.executable, str(KIT / "budget.py"), *argv], str(clone), 300, env=read_clean_env(**put), merge=True)
+    print(said, end="", flush=True)
+    return rc, said
+
+
+def run_draw(clone, build, *more, **put):
+    """`run_budget` of one draw of the patch `build`."""
+    return run_budget(clone, "draw", "--build", build, "--cause", "fix-pass", "--item", "item.deploy.close", *more, **put)
+
+
+class WatchedDraw:
+    """One draw of the patch `build` in `clone`, started now and in a process of its own, `FX_WATCHED_DRAW`: `held`, it stops
+    between taking the root's lease and drawing on it until `let_go`."""
+
+    def __init__(self, w, clone, build, held=False, **put):
+        self.name = "draw-%d" % len(list(w.top.glob("draw-*.log")))
+        self.log, self.go = w.top / (self.name + ".log"), w.top / (self.name + ".go")
+        self.log.touch()
+        program = w.top / "watched.py"
+        program.write_text(FX_WATCHED_DRAW % str(KIT), encoding="utf-8", newline="\n")
+        self.process = subprocess.Popen(
+            [sys.executable, str(program), str(self.log), str(self.go) if held else "-", "draw", "--build", build, "--cause", "fix-pass",
+             "--item", "item.deploy.close"], cwd=str(clone), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace", env=read_clean_env(**put))
+
+    def measure_acts(self, start):
+        """How many lease acts it noted that start with `start`, an act and its exit."""
+        return sum(ln.startswith(start + " ") for ln in self.log.read_text(encoding="utf-8").splitlines())
+
+    def set_free(self):
+        self.go.touch()
+
+    def read_end(self):
+        """`(exit, its first line)` once it ended, everything it said and noted printed."""
+        said = self.process.communicate(timeout=300)[0].replace("\r", "")
+        print(self.log.read_text(encoding="utf-8") + said, end="", flush=True)
+        return self.process.returncode, said.partition("\n")[0]
+
+
+def write_draw_sessions(w):
+    """The two sessions of a race, each bound in the clone it draws from, the first the world's own -> the environment that names
+    the second."""
+    for clone, sid in ((w.a, di.FX_SID), (w.a, FX_SID_NEXT), (w.b, FX_SID_NEXT)):
+        di.run_runtime_verb(clone, "session_binding.py", "set", sid, "node", "a")
+    return {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
+
+
+def check_draw_race(w):
+    """DEPL-dShippedRelease-30 AC2 and AC3: patches of one root drawing at once from two clones, each a process of its own. The one
+    that takes the root's lease second loses it twice, then counts what the first one drew, in both orders of arrival; a third
+    race is left to run as it falls. Then a drawer killed while it held the lease, whose hold the next draw ends."""
+    one, two, other = di.FX_BUILD, di.FX_TWO, write_draw_sessions(w)
+    write_shared_roots(w, {one: 1, two: 6})
+    write_main_commit(w, {".governance/policy.toml": "[leases]\nqueued-claim-days = 0\n"})
+    write_patch_claims(w, tPatchOne=one, tPatchTwo=one, tPatchThree=two, tPatchFour=two)
+    drawn = "loop: budget · drawn · draw · patch:%s · item.deploy.close · %s"
+
+    def run_race(root, first, second):
+        """The exits and first lines of `first`, which holds the lease until `second` lost it twice, and of `second`."""
+        w.write_lease(root, "landed")
+        holder = WatchedDraw(w, first[0], first[1], held=True, **first[2])
+        took = check_waited(lambda: holder.measure_acts("acquire 0") == 1)
+        loser = WatchedDraw(w, second[0], second[1], **second[2])
+        lost = check_waited(lambda: loser.measure_acts("acquire 1") >= 2)
+        holder.set_free()
+        return took and lost, holder.read_end(), loser.read_end()
+    got = run_race(one, (w.a, "tPatchOne", {}), (w.b, "tPatchTwo", other))
+    state = read_draw_state(w, one)
+    w.check("AC2: with room for one draw, the first draws, and the second, which lost the lease twice, reads that and is refused", got == (
+        True, (0, drawn % ("tPatchOne", "1/1")), (3, "loop: budget · exhausted · %s · 1/1 · flow.on-exhausted" % one)), got)
+    w.check("AC2: the root's lease holds one draw and is a tombstone again", state == (
+        "landed", "3", ["draw · patch:tPatchOne · item.deploy.close · 1/1"]), state)
+    got = run_race(two, (w.b, "tPatchThree", other), (w.a, "tPatchFour", {}))
+    w.check("AC3: with room for both, on a root closed longer ago than leases.queued-claim-days, both draw, the other clone first", got == (
+        True, (0, drawn % ("tPatchThree", "1/6")), (0, drawn % ("tPatchFour", "2/6"))), got)
+    both = [WatchedDraw(w, w.a, "tPatchThree"), WatchedDraw(w, w.b, "tPatchFour", **other)]
+    got = sorted(d.read_end() for d in both)
+    counts = [row.rpartition(" · ")[2] for row in read_draw_state(w, two)[2]]
+    w.check("AC3: and both draw where they start together, each counted once", [rc for rc, _said in got] == [0, 0] and counts == [
+        "1/6", "2/6", "3/6", "4/6"] and read_draw_state(w, two)[0] == "landed", (got, counts))
+    tip = w.read_ref("refs/gov/leases/%s/build" % two)
+    rc, said = w.run_script(w.a, DRIVER, "--lease", "prune", "build", two)
+    swept = w.run_script(w.a, DRIVER, "--lease", "prune")
+    w.check("AC3: and the aged tombstone is never pruned, named or swept", rc == 1 and "prune refused — tombstone · %s/build" % two in said
+            and swept[0] == 0 and w.read_ref("refs/gov/leases/%s/build" % two) == tip, (rc, said, swept))
+
+    killed = WatchedDraw(w, w.a, "tPatchThree", held=True)
+    check_waited(lambda: killed.measure_acts("acquire 0") == 1)
+    killed.process.kill()
+    killed.process.communicate(timeout=60)
+    held = w.read_ref("refs/gov/leases/%s/build" % two)
+    rc, said = run_draw(w.b, "tPatchFour", **other)
+    w.check("a drawer killed with the lease leaves a hold that keeps every other session's draw out, and nothing is written over it",
+            rc == 4 and said.startswith("loop: budget · contention · %s · lease refused — live-holder · " % two) and w.read_ref(
+                "refs/gov/leases/%s/build" % two) == held and read_draw_state(w, two)[0] == "held", (rc, said))
+    set_lease_aged(w.b, two)
+    ends = run_draw(w.b, "tPatchFour", **other)
+    state = read_draw_state(w, two)
+    w.check("until it reads stale: then the next draw takes it, writes its own row once and ends it", (ends[0], state[0], state[1], len(
+        state[2]), state[2][-1]) == (0, "landed", "7", 5, "draw · patch:tPatchFour · item.deploy.close · 5/6"), (ends, state))
+    killed = WatchedDraw(w, w.a, "tPatchThree", held=True)
+    check_waited(lambda: killed.measure_acts("acquire 0") == 1)
+    killed.process.kill()
+    killed.process.communicate(timeout=60)
+    ends = run_draw(w.a, "tPatchThree")
+    state = read_draw_state(w, two)
+    w.check("and the killed drawer's own session needs no wait: its next draw goes on under that hold and is counted once", (
+        ends[0], state[0], state[1], len(state[2])) == (0, "landed", "8", 6), (ends, state))
+
+
+def check_patch_chain(w):
+    """DEPL-dShippedRelease-30 AC1, AC6, AC7 and AC9: a patch and a patch of that patch on the lease of the build both came from,
+    one draw by the module and one through the driver, over a root that a landing had handed over once; a root whose lease is live,
+    held by another session, by the drawer's own and by nobody between two runs, each refused as contention with nothing written,
+    then ended and drawn on; and a root that never had a lease, one still open, and one nobody ever opened."""
+    import budget
+    one, two, other = di.FX_BUILD, di.FX_TWO, write_draw_sessions(w)
+    write_shared_roots(w, {one: 7, two: 5, "tOldRoot": 3})
+    write_shared_roots(w, {"tOpenRoot": 3}, closed=False)
+    write_patch_claims(w, tMid=one, tLast="tMid", tOther=two, tLate="tOldRoot", tEarly="tOpenRoot")
+    landed = w.read_ref(di.FX_MAIN)
+    tomb = write_lease_chain(w, one, (di.LEASE_HANDED, 1, di.HANDOVER_LINE % landed), ("live", 2, ""), ("landed", 2, ""))
+    roots = [budget.resolve_budget_root(slug, w.a) for slug in (one, "tMid", "tLast")]
+    w.check("AC1: a root, its patch and the patch of that patch all draw on the root", roots == [one] * 3, roots)
+    rc, said = run_draw(w.a, "tMid")
+    chain = read_lease_chain(w, one)
+    w.check("AC9: a draw by the module raises the epoch by one, and the record that holds its row is the one that ends the hold", rc == 0
+            and (chain[0][2]["draw"], chain[0][2]["status"], chain[0][2]["epoch"], chain[1][2]["status"], chain[1][2]["epoch"], chain[1][1]) == (
+                "draw · patch:tMid · item.deploy.close · 1/7", "landed", "3", "held", "3", tomb) and chain[0][1] == chain[1][0], (rc, said, chain[:2]))
+    tip = chain[0][0]
+    ends = di.run_queue_driver(w.a, FX_DRIVER_DRAW, "tLast", "re-dispatch", "TOOL-tLast-1")
+    chain = read_lease_chain(w, one)
+    w.check("AC9: so does one through the driver, which takes no hold of its own around it", ends[1][-1] ==
+            "exit 0 · loop: budget · drawn · draw · patch:tLast · TOOL-tLast-1 · 2/7" and (chain[0][2]["status"], chain[0][2]["epoch"], len(chain),
+            chain[1][1]) == ("landed", "4", 7, tip) and chain[0][2]["draw"].startswith("draw · patch:tLast · "), (ends, chain[:2]))
+    states = [run_budget(w.a, "state", "--build", slug)[1] for slug in (one, "tMid")]
+    w.check("AC1: both are counted on the root and none on the patch between", states == ["open 2/7\n", "unfrozen 0/4\n"], states)
+    epoch, handed = di.read_lease_epoch(one, w.b), di.read_handovers(one, w.b)
+    w.check("a root that was handed over once still reads so, and at the epoch the draws left", (epoch, handed) == (4, [(landed, 1)]) and
+            di.read_handover_epoch(one, landed, w.b) == 1, (epoch, handed))
+
+    lease = "refs/gov/leases/%s/build" % two
+    for word, clone, who, label in (("live", w.b, other, "held by another session"), ("live", w.a, {}, "held by the drawing session itself"),
+                                    ("held", w.a, {}, "paused by the drawing session"), (di.LEASE_HANDED, w.b, other, "free between two runs")):
+        w.write_lease(two, word)
+        tip = w.read_ref(lease)
+        rc, said = run_draw(clone, "tOther", **who)
+        w.check("AC6: a root whose lease is %s is contention, and nothing is written" % label, rc == 4 and said.startswith(
+            "loop: budget · contention · %s · lease refused — live-holder · " % two) and w.read_ref(lease) == tip, (rc, said))
+    w.write_lease(two, "live")
+    write_fixture_files(w.top, {"lander": FX_LANDER, "lander.rc": "0\n", "lander.log": ""})
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % two)
+    ends = di.run_queue_driver(w.a, FX_UNLEASE, (w.top / "lander").as_posix(), two, landed)
+    rc, said = run_draw(w.b, "tOther", **other)
+    w.check("AC6: once its holder's --deploy unlease ended it, the same draw is made", ends[0] == 0 and (rc, read_draw_state(w, two)) == (
+        0, ("landed", "2", ["draw · patch:tOther · item.deploy.close · 1/5"])), (ends, rc, said))
+
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+    di.write_fixture_commit(w.a, {"later.txt": "a commit the other clone has not fetched\n"}, "later")
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    rc, said = run_draw(w.b, "tLate", **other)
+    w.check("AC7: a closed root that never had a lease is drawn on, from a clone behind main too, and has its tombstone then", (
+        rc, read_draw_state(w, "tOldRoot")) == (0, ("landed", "1", ["draw · patch:tLate · item.deploy.close · 1/3"])), (rc, said))
+    rc, said = run_draw(w.b, "tEarly", **other)
+    w.check("AC7: one that is still open is contention, and no lease is made for it", rc == 4 and "contention · tOpenRoot · lease refused — live-root · "
+            in said and read_lease_chain(w, "tOpenRoot") == [], (rc, said))
+    rc, said = run_budget(w.b, "draw", "--build", "tNone", "--cause", budget.RELEASE_RETRY, "--item", "item.release.promote", **other)
+    w.check("AC7: and a slug nobody opened is refused by name", rc == 2 and "budget · refused · " in said and "no-root · tNone/build" in said
+            and read_lease_chain(w, "tNone") == [], (rc, said))
+
+
 def write_distill_landing(w):
     """A landing of the fixture build with its record -> `(its sha, the record's ref)`."""
     sha = write_landed_commit(w)
@@ -4455,6 +4698,9 @@ CASES = {
                      check_release_walk, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "landing-squash": ("a squash refused by both landings, landed by one, and one with its trailers lost", check_landing_squash, {}),
+    "concurrent-draws": ("patches of one closed build drawing at once from two clones, and one of them killed", check_draw_race, {}),
+    "patch-chain": ("a patch of a patch on the build both came from, and roots that are live, never leased and unknown",
+                    check_patch_chain, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
@@ -4500,6 +4746,8 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
+              "old-tombstone": "concurrent-draws", "draw-killed": "concurrent-draws", "root-live": "patch-chain",
+              "pre-lease-root": "patch-chain", "no-root": "patch-chain", "draw-epoch": "patch-chain",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
               "review-range": "engine-two-runs-queue", "review-range-second-node": "engine-two-runs-queue",
               "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",

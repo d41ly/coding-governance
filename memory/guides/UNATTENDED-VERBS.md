@@ -724,10 +724,14 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--as landed|aborted|withdrawn` on a release; `--lease flush` pushes this node's queued offline
   writes. `--lease acquire build <slug> --for draw` holds a closed build for a patch's draw on its budget, over
   its tombstone or, where the remote holds no lease of it, over nothing, refused `live-root` (exit 1) while its
-  README on the default branch reads live and `no-root` (exit 2) where there is none; `--lease draw build <slug>
-  --row 'draw · <cause> · <item> · <spent>/<total>'` then writes that row and releases the hold in one commit,
-  `lease — <tail> · drawn · epoch <n>`, and refuses `no-hold` (exit 1) a lease that is no draw's hold, exit 2 any
-  other row (DEPL-dShippedRelease-69). `--lease offer <kind> <name> [<sub>] --to <fleet tag>` offers an absent or `released`
+  README on the default branch reads live and `no-root` (exit 2) where there is none. Any lease that is not over is
+  refused `live-holder`, the caller's own and one released between two runs among them, and a remote that does not
+  answer refuses it `offline`, since no hold is queued; it runs no overlap probe. `--lease draw build <slug>
+  --row 'draw · <cause> · <item> · <spent>/<total>' [--after <tip>]` then writes that row and releases the hold in one commit,
+  `lease — <tail> · drawn · epoch <n>`, and refuses `no-hold` (exit 1) a lease that is no draw's hold, `epoch-fence`
+  (exit 1) one that is not at `<tip>`, the hold its caller counted the budget over, exit 2 any
+  other row (DEPL-dShippedRelease-69, DEPL-dShippedRelease-30). Both are the acts of the loop kit's `budget.py draw`,
+  which takes the lease, counts and ends it itself, so no other caller holds it around a draw. `--lease offer <kind> <name> [<sub>] --to <fleet tag>` offers an absent or `released`
   lease to one node for `leases.offer-seconds`, printing `lease — <tail> · offer <target> · epoch <n>`,
   and `--to <fleet tag>/<session>` to one session of it; inside the window every other node, and
   every other session of the named one, is refused `offered`. A tag `fleet.toml` does not hold, or
@@ -767,7 +771,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   chain and the new tip's `epoch` is `<tip>`'s; a later epoch, a tip off that chain, leases off and
   no lease on the remote are each `lease refused — epoch-fence` (exit 1), a foreign holder keeping
   its own cause word, and a read that does not answer `lease refused — offline` (exit 1), which the
-  lander reads `unreachable`. `--after` on any other act, or no full sha, exits 2.
+  lander reads `unreachable`. `--after` on any act but this and `draw`, or no full sha here, exits 2.
   `--lease status <kind> <name> [<sub>]` reads one lease and writes nothing: one TAB-separated line,
   `<tail> <fleet tag> <session> <status> <verdict> <epoch>`, or `lease — none · <tail>` (exit 0); a
   read that does not answer is `lease not written` (exit 2). `placement.py check` reads it, never

@@ -225,8 +225,20 @@ CLOSER_FIELD, EPOCH_NONE = "handover-epoch", "-"
 #: names the landing, so the epoch of that hand-over is read again whoever holds the lease since. And this node's copy of the
 #: leases, as the driver fetches them (DEPL-dShippedRelease-95).
 EPOCH, HANDOVER_LINE, LEASE_CACHE = re.compile(r"[1-9][0-9]{0,17}"), "handover: %s", "refs/gov/remote/leases/%s/build"
-#: What stands ahead of a draw's row on the lease record that holds it (DEPL-dShippedRelease-30).
-DRAW_KEY = "draw: "
+#: What stands ahead of a draw's row on the lease record that holds it, how often one draw tries for the root's lease, and the
+#: seconds between two tries. Then the four words `run_root_draw` answers with (DEPL-dShippedRelease-30).
+DRAW_KEY, DRAW_ATTEMPTS, DRAW_PAUSE_S = "draw: ", 5, 2
+DRAWN, EXHAUSTED, CONTENTION, LEASES_OFF = "drawn", "exhausted", "contention", "off"
+#: One act of the lease verb on a root, `$2` onward its words, or the word of a switched-off verb where this repository has no
+#: conf of the driver and so no lease. The refusals of that verb that say the read did not answer, the ones that say another draw
+#: holds the lease or took it first, and the start of a write whose push did not complete, which the next try may make.
+ROOT_LEASE_SH = r"""[ -f "$(git rev-parse --show-toplevel)/.unattended.conf" ] || { echo "lease — off · no .unattended.conf"; exit 0; }
+( load_driver_conf && main --lease "${@:2}" ) 2>/dev/null
+"""
+LEASE_UNREAD, LEASE_TAKEN = "lease refused — offline · ", re.compile(r"lease refused — (?:epoch-fence · |live-holder · .* · status held · )")
+PUSH_DEAD = re.compile(r"lease not written — (?:the push was |git push exited )")
+#: What the driver says of a default branch whose tip nobody has fetched here, which one fetch mends.
+TIP_UNFETCHED = "a tip this clone does not have"
 #: What `--deploy review` writes on `review` once its trigger fired: no other item writes it, so it reads as a review still open
 #: and never as one nobody placed (DEPL-dShippedRelease-60).
 REVIEW_FIRED = "pending"
@@ -381,7 +393,7 @@ rm -rf "$GN_DIR"
 #: The walk (DEPL-dShippedRelease-4): the step whose items it runs, the tag of its landing, and the items it judges here.
 DEPLOY_STEP, MANDATE_ITEM, CLOSE_ITEM = "step.deploy", "item.deploy.mandate", "item.deploy.close"
 SNAPSHOT_ITEM = "item.deploy.snapshot"
-SAY_WALK, SAY_CLOSE, SAY_WIRED = "deploy", "close", "wired"
+SAY_WALK, SAY_CLOSE, SAY_WIRED, SAY_DRAW = "deploy", "close", "wired", "draw"
 #: The driver's verb of the landing review, which is a breakpoint of the walk and no item of it.
 REVIEW_VERB = "review"
 #: The runtime kit's point whose adapter rows run a command item for the supervisor (DEPL-dShippedRelease-58).
@@ -3877,6 +3889,90 @@ def read_root_budget(root_slug, root, at=None):
     held["spent"] += len(leased)
     held["read"] += ["refs/gov/leases/%s/build" % root_slug] if leased else []
     return held
+
+
+def run_root_lease(root, act, slug, *flags):
+    """`(exit, its line)` of the driver's `--lease <act> build <slug>` with `flags`: the last line of its own the verb printed."""
+    rc, said = run_queue_driver(root, ROOT_LEASE_SH, act, "build", slug, *flags)
+    return rc, next((ln for ln in reversed(said) if ln.startswith("lease ")), said[-1])
+
+
+def test_draw_landed(slug, at, row, root):
+    """Whether the draw `row` made over the hold `at` is on the lease of `slug`, off this node's copy: a record there whose parent
+    is that hold and whose `draw` key is that row. A push whose answer was lost is told from one that failed by it."""
+    rc, said = read_git(root, "log", "--first-parent", "--format=%P%x00%B%x1e", LEASE_CACHE % slug, "--")
+    return rc == 0 and any(text.strip().startswith(at + "\0") and DRAW_KEY + row in text.splitlines() for text in said.split("\x1e"))
+
+
+def run_draw_release(slug, root):
+    """The hold of this session on the lease of `slug` given back, `landed` again, asked until the driver answers, `DRAW_ATTEMPTS`
+    times at most -> '' where it is no longer this session's hold, given back now or taken by another, else the driver's line."""
+    for n in range(DRAW_ATTEMPTS):
+        if n:
+            time.sleep(DRAW_PAUSE_S)
+        rc, said = run_root_lease(root, "release", slug, "--as", "landed")
+        if rc in (0, 1) and not said.startswith(LEASE_UNREAD):
+            return ""
+    return said
+
+
+def run_held_draw(slug, cause, item, root):
+    """One draw over the hold this session has just taken on the lease of `slug` -> `(DRAWN, its row)`, `(EXHAUSTED, the count)`, or
+    `(None, why)` where another took the hold meanwhile or the push did not complete, and nothing was drawn. The budget is counted
+    over the hold's own commit and the row is written on that commit alone, so no draw made between the two is ever missed. That
+    write is the release too; on every other way out of here, an error among them, the hold is given back first. ValueError where
+    the budget does not read, the remote did not answer or the driver refused the write."""
+    at, drawn = resolve_commit(root, LEASE_CACHE % slug), False
+    try:
+        held = read_root_budget(slug, root, at)
+        if held["spent"] >= held["total"]:
+            return EXHAUSTED, "%s · %d/%d" % (slug, held["spent"], held["total"])
+        row = "draw · %s · %s · %d/%d" % (cause, item, held["spent"] + 1, held["total"])
+        rc, said = run_root_lease(root, "draw", slug, "--row", row, "--after", at)
+        drawn = rc == 0
+    finally:
+        left = "" if drawn else run_draw_release(slug, root)
+        if left:
+            print("%s: the hold of a draw on %s is not given back, and stops every other draw on it until it reads stale · %s" % (
+                SAY_DRAW, slug, left), file=sys.stderr)
+    if drawn or test_draw_landed(slug, at, row, root):
+        return DRAWN, row
+    if rc == 1 and not said.startswith(LEASE_UNREAD) or PUSH_DEAD.match(said):
+        return None, said
+    raise ValueError("no draw is made on %s: %s" % (slug, said))
+
+
+def run_root_draw(slug, cause, item, root):
+    """One draw on the budget of the build `slug`, over but for the draws on it, as one record on its build lease
+    (DEPL-dShippedRelease-30 S2) -> `(DRAWN, its row)`; `(EXHAUSTED, "<slug> · <spent>/<total>")`, nothing written;
+    `(CONTENTION, why)`, nothing drawn, where another draw held the lease through `DRAW_ATTEMPTS` tries, or the build's own run
+    still has it, which no try outlasts and the caller's next act asks again; `(LEASES_OFF, why)` where this repository takes no
+    leases, so the row belongs in a file. The driver's `--for draw` takes the lease by compare-and-swap, over a tombstone, over a
+    killed draw's stale hold, or over nothing where the build is closed on the default branch, and `run_held_draw` ends it again.
+    ValueError for a build that branch does not hold, a remote that does not answer and any other refusal.
+    WHAT IT DOES NOT CHECK: that the root's own rows in this tree are the ones it landed: a clone behind the default branch counts
+    fewer."""
+    fetched = False
+    for n in range(DRAW_ATTEMPTS):
+        if n:
+            time.sleep(DRAW_PAUSE_S)
+        rc, said = run_root_lease(root, "acquire", slug, "--for", "draw")
+        if said.startswith("lease — off · "):
+            return LEASES_OFF, said
+        if rc == 0:
+            answer, said = run_held_draw(slug, cause, item, root)
+            if answer:
+                return answer, said
+        elif TIP_UNFETCHED in said and not fetched:
+            fetched = True
+            read_advertised_tip(root)
+        elif rc == 1 and not said.startswith(LEASE_UNREAD) and not LEASE_TAKEN.match(said):
+            return CONTENTION, said
+        elif rc != 1 and not PUSH_DEAD.match(said) or said.startswith(LEASE_UNREAD):
+            raise ValueError("no draw is made on %s: %s" % (slug, said))
+    if PUSH_DEAD.match(said):
+        raise ValueError("no draw is made on %s: %s" % (slug, said))
+    return CONTENTION, said
 
 
 # ------------------------------------------------------------------------------------------ the plants

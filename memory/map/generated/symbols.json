@@ -218,6 +218,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "DrawContention",
+      "kind": "class",
+      "file": "tools/loop/budget.py"
+    },
+    {
       "id": "DriftError",
       "kind": "class",
       "file": "tools/drift-audit/drift_report.py"
@@ -1311,6 +1316,11 @@
       "id": "Walk",
       "kind": "class",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "WatchedDraw",
+      "kind": "class",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "WindowsPin",
@@ -9843,6 +9853,11 @@
       "file": "tools/loop/budget.py"
     },
     {
+      "id": "check_draw_race",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_draw_root",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -13033,9 +13048,9 @@
       "file": "tools/unattended/pass-tree.sh"
     },
     {
-      "id": "check_patch_peers",
+      "id": "check_patch_chain",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_patch_ratified",
@@ -37988,6 +38003,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_draw_state",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "read_drawn_budget",
       "kind": "function",
       "file": "tools/loop/budget.py"
@@ -40596,6 +40616,11 @@
       "id": "read_lease_cache_ref",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_lease_chain",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "read_lease_class",
@@ -57680,6 +57705,11 @@
     {
       "id": "run_budget",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "run_budget",
+      "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
@@ -59248,9 +59278,19 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "run_draw",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_draw_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_draw_release",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_drill",
@@ -60866,6 +60906,11 @@
       "id": "run_heartbeat_missing",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_held_draw",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_held_restart",
@@ -64061,6 +64106,16 @@
       "id": "run_rollup",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
+    },
+    {
+      "id": "run_root_draw",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_root_lease",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_rot24_gate",
@@ -69688,6 +69743,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_draw_landed",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_drift_delta",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -73653,6 +73713,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_draw_sessions",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_drift_history",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -75043,6 +75108,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "write_lease_chain",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_lease_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -75626,6 +75696,11 @@
       "id": "write_pass",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "write_patch_claims",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_patch_filing",
@@ -76876,6 +76951,11 @@
       "id": "write_shard",
       "kind": "function",
       "file": "tools/memory-tree/transition-audit.test.sh"
+    },
+    {
+      "id": "write_shared_roots",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_shims",

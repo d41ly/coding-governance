@@ -313,9 +313,13 @@ that moved before the push, `epoch-fence`; and no draw is queued, so an unanswer
 or a record with that line, through `held` records only is a DRAW'S HOLD: its holder reads it `mine` and keeps it `held`, and
 everyone else reads a tombstone, a later draw taking it only once this node first saw its renewing
 beat more than `leases.expiry-hours` ago (`live-holder` before, and while that beat carries `renews:
--` or is unsighted). The driver wraps a patch draw in that acquire and release on the root
-`budget.py origin` names; an acquire that does not take the hold, a queued one included, refuses the
-draw, and with `RUN_CLAIMS` off it draws as before. The class order: a `released` record, then a
+-` or is unsighted). `--for draw` takes nothing else: a run's own lease, live or paused and its holder the
+caller or not, and one released between two runs are refused `live-holder`, and an unanswering
+remote refuses it `offline`, since no hold is ever queued. The loop kit's `budget.py draw` makes
+both acts on the root a patch build draws on, `--lease draw` with `--after <tip>`, the hold it
+counted the budget over, so a row counted before another draw landed is refused `epoch-fence`; no
+other caller holds the root around a draw, and with `RUN_CLAIMS` off the row is written to a file
+as before (DEPL-dShippedRelease-30). The class order: a `released` record, then a
 build or unit tombstone, BEFORE the identity rows; a draw's hold after them. `--lease prune` deletes,
 by compare-and-swap on the tip it read, each cadence `run` lease and legacy run claim terminal past
 `leases.queued-claim-days` by the observer clock, and never a build or unit lease: naming one prints
@@ -398,10 +402,10 @@ Every take of the run columns bumps the epoch. The `lease` column, by act:
 | claim read | `lease` acquire | `lease` take-over | `lease` renew | `lease` release |
 |---|---|---|---|---|
 | none | create, epoch 1; `--for draw` mints a hold on a closed build alone | create, epoch 1 | not written, exit 2 | not written, exit 2 |
-| `released` | take, epoch +1 | take, epoch +1 | not written, exit 2 | not written, exit 2 |
+| `released` | take, epoch +1; `--for draw` refused `live-holder` | take, epoch +1 | not written, exit 2 | not written, exit 2 |
 | build or unit tombstone | refused `tombstone`; `--for draw` takes it, epoch +1 | refused `tombstone` | refused `tombstone` | refused `tombstone` |
-| mine | renew | renew | renew | write the status |
-| same session | rewrite | take, epoch +1 | rewrite | write the status |
+| mine | renew; `--for draw` refused `live-holder` unless it is a draw's hold | renew | renew | write the status |
+| same session | rewrite; `--for draw` as `mine` | take, epoch +1 | rewrite | write the status |
 | foreign `live` or `held` | refused `live-holder` | refused `live-holder` | refused `live-holder` | refused `live-holder` |
 | foreign `stale` | refused `live-holder`, naming `take-over` | take, announced, epoch +1 | refused `live-holder` | refused `live-holder` |
 | foreign `terminal` | refused `tombstone` | refused `tombstone` | refused `tombstone` | refused `tombstone` |

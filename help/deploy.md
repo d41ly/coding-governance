@@ -614,6 +614,45 @@ push and records that the build is over.
 
 With `RUN_CLAIMS` off there is no lease to end: the last form prints `deploy — dark: RUN_CLAIMS is off` and does nothing.
 
+## When a landing needs more work: the shared budget
+
+A landing can cost more work after its build is over. Its full bar turns red and a patch build repairs it, that patch can need a
+patch of its own, or its release fails and is tried again. All of that draws on one budget: the rework budget of the build it began
+with, the root. So a landing cannot be repaired without end. The size of that budget is `flow.rework-budget`: see
+[How much rework a build may do](loop.md#how-much-rework-a-build-may-do).
+
+**What draws.** Each repeated act of a patch build draws once: a review round after the first, a unit sent out again, a move back. A
+patch of a patch draws on the root too, and never on the patch between.
+
+**Where the row is.** On the root's build lease on the remote, `refs/gov/leases/<root>/build`, and in no file. See what is left, and
+then the draws themselves:
+
+```bash
+python tools/loop/budget.py state --build <root>
+git log --first-parent --format=%B refs/gov/remote/leases/<root>/build
+```
+
+`state` prints `open <spent>/<total>`, or `spent` once nothing is left. It reads this machine's copy of the lease, so it can miss a draw
+another machine has just made. The draw itself never does.
+
+**Why a closed build's lease is taken and given back.** A build that is over leaves a lease that nobody can take, its tombstone. A draw is
+the one exception. It takes the lease, counts the draws on it, and writes its own row as the record that ends the lease again. Two patches
+that draw at once therefore go one after the other, and the second counts the first one's row. If the budget had room for one, the
+second is told `exhausted`. A build that closed before leases existed has no tombstone, and its first draw makes it.
+
+You type none of this: the driver draws where a review round or a dispatch repeats. This is what a draw prints:
+
+| It prints | Exit | What it means |
+|---|---|---|
+| `loop: budget · drawn · draw · patch:<slug> · <item> · <spent>/<total>` | 0 | the draw is on the root's lease |
+| `loop: budget · exhausted · <root> · <spent>/<total> · flow.on-exhausted` | 3 | nothing is left. Raise `flow.rework-budget`, or let the patch build end as `flow.on-exhausted` says |
+| `loop: budget · contention · <root> · <why>` | 4 | nothing is drawn. Another draw has the lease, or the root is not over yet: its run still holds it, paused it, or left units for another run. Run it again later. A red on the full bar comes before the build's leases end, so a patch that starts at once can meet this: `--deploy unlease` on the root ends it |
+| `loop: budget · refused · <why>` | 2 | the remote did not answer, or `no-root`: the default branch holds no build of that name |
+
+**If a draw was killed** between taking the lease and giving it back, no other session can draw on that root until the lease reads stale,
+which is `leases.expiry-hours` after your machine first saw it held. The next draw then ends it. The killed session need not wait: its own next draw
+ends it at once. The killed draw itself counts for nothing.
+
 ## Fill in a field
 
 The steps after a landing do this for you. By hand:
