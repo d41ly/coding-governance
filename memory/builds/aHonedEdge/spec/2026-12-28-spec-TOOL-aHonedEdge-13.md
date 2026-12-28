@@ -1,13 +1,19 @@
 # TOOL-aHonedEdge-13 — the proof is neither fooled by a moved value nor stopped by a weak witness
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 9
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 9
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 |
+| [2026-12-28-build-TOOL-aHonedEdge-13-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aHonedEdge-13-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-TOOL-aHonedEdge-13-deviation-24.md](../build/2026-12-28-build-TOOL-aHonedEdge-13-deviation-24.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-13-deviation-25.md](../build/2026-12-28-build-TOOL-aHonedEdge-13-deviation-25.md) | deviation | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-13-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-13-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-13-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -218,7 +224,7 @@ this order:
 
 | File | What it does | Legs |
 |---|---|---|
-| `check_spares.py` | reads the rows as `READ_ROWS` does, prints them, and exits by `len(set(rows)) != 40 or holds_blank(rows)`. It holds four definitions beside `holds_blank(items)`, which returns `"" in items` | itself |
+| `check_spares.py` | reads the rows as `READ_ROWS` does, prints them with `len(set(rows)) > 40 and holds_twins(rows)`, and exits by `len(set(rows)) != 40 or holds_blank(rows)`. It holds four definitions beside `holds_blank(items)`, which returns `"" in items`, and `holds_twins(items)`, which returns `len(set(items)) < len(items)` and which no run enters | itself |
 | `rows_base.py` | imports `os` for nothing; `check_base(rows)` is `unique = set(rows)` and `return len(unique) != 40`; its `--check` prints the rows and exits by it | none |
 | `loads_base.py` | imports `rows_base`, reads the rows, prints `ready` and whether `rows_base` has `os` | itself |
 | `rows_deep.py` | `check_deep(rows)` returns a text made of `found = len(rows)` where not 40 different rows stand, else an empty one | none |
@@ -228,17 +234,18 @@ this order:
 | `rows_sour.py` | `check_sour(rows)`, written like `check_base` | none |
 | `uses_sour.py` | calls `check_sour`, prints, and exits 1 always | itself |
 
-The four of `check_spares.py` are `idle_rows()`, which returns `rows`; `idle_limit()`, which returns `len(rows) > 9`;
+The four of `check_spares.py` are `spare_rows()`, which returns `rows`; `idle_limit()`, which returns `len(rows) > 9`;
 a base class `Kind`, whose `__init_subclass__` calls `cls.tell(rows)`; and `class Idle(Kind)` with `tell(items)`, which
 returns `items`.
 
 | Plant | Edits | Wanted | Reason holds | BEFORE |
 |---|---|---|---|---|
-| a dead definition of a gate | `idle_rows` goes | `proven-smaller` | `each part` | `unproven`, no planted red |
+| a dead definition of a gate | `spare_rows` goes | `proven-smaller` | `each part` | `unproven`, no planted red |
 | a dead definition that holds a number | `idle_limit` goes | `proven-smaller` | `each part` | `does-not-apply` |
 | a definition nothing names that runs | `Idle` goes | `unproven` | `Idle is named nowhere else` | `proven-smaller` |
 | a live helper inlined in a looser form | `holds_blank` goes, its call becomes `"" in rows and not rows` | `unproven` | `a changed line did not run` | the same |
 | a red of another rule beside an earlier edit | `LOOSE_PAIRS`, and `set(rows)` in the line of `unique` becomes `set(row for row in rows)` | `unproven` | `a changed line did not run` | the same |
+| a live helper no run entered inlined in a looser form | `holds_twins` goes, its call becomes `not rows` | `unproven` | `a changed line did not run` | the same |
 | the first rule of a gate made compact | in `check_pairs.py` the line of `unique` goes and both its uses hold `set(rows)` | `proven-smaller` | `each part` | the same |
 | a leg that only imports | `check_base` in one line | `proven-smaller` | `each part` | `unproven`, 0 of 12 |
 | a leg that only imports and differs | the same, and `import os` goes | `behaviour-changed` | `loads_base.py` | the same |
@@ -250,8 +257,9 @@ The column BEFORE was read by probe on 2026-12-28, PINNED. The rows that read th
 repairs REVIEW rejects would prove the fourth and the fifth.
 
 `BREAKS` gains two rows on `scan_dead`. For `a dead definition of a gate` the stand-in returns nothing. For `a live helper
-inlined in a looser form` it returns what `check_unnamed` alone excuses, which is the rejected fix, and the plant is then
-proven.
+no run entered inlined in a looser form` it returns what `check_unnamed` alone excuses, which is the rejected fix, and the
+plant is then proven. `a live helper inlined in a looser form` stays `unproven` under it, since `holds_blank` runs on the
+unaltered tree.
 
 ### The arms of M4 to M8
 
@@ -369,8 +377,8 @@ the scratch directory.
   is not among the thirteen of the probe.
   Red when: ordinary edits are refused in numbers the probe did not show.
   figure: PINNED on 2026-12-28, by a probe of the rule of §4.
-- **AC4** — When `run_plant` grades the first five plants of §4, each has its wanted verdict and reason. Under
-  `broken='scan_dead'` the dead definition is not proven and the live helper is.
+- **AC4** — When `run_plant` grades the first six plants of §4, each has its wanted verdict and reason. Under
+  `broken='scan_dead'` the dead definition is not proven and the live helper no run entered is.
   Red when: the lines of a dead definition are asked for on the red tree, or a live one's are not.
 - **AC5** — When `derive_red_fault` gets the kept red tree of `check_rows.py` with every changed line in `dead`, it returns None.
   With an empty `lines` it returns `a changed line did not run`, and with the exit at 2 `it refuses`.
@@ -471,6 +479,9 @@ New arm: tools/improve/selftest.py · covers AC10 AC11 AC12 AC13 · the argument
 
 - rev-1 · 2026-12-28 · initial draft, from H1, M1 to M8 and L1 of
   2026-12-28-review-TOOL-aHonedEdge-10-diff-review-round2.
+- rev-2 · 2026-12-28 · §4, §6 · folds `2026-12-28-build-TOOL-aHonedEdge-13-deviation-24` and
+  `2026-12-28-build-TOOL-aHonedEdge-13-deviation-25`. The dead definition of the fixture is `spare_rows`. The live helper of
+  `BREAKS` is a plant of its own over `holds_twins`, and AC4 names it.
 
 ## 10. Reuse audit
 

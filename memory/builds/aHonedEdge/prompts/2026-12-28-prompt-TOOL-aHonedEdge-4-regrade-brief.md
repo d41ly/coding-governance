@@ -28,3 +28,8 @@ Round 2 of the closing review then found that the proof is still too loose in on
 TOOL-aHonedEdge-13 repairs that. So the regrading starts again from the first commit once that unit has landed on this
 branch. Rules 1 to 5 stand, with TOOL-aHonedEdge-13 beside the two units rule 1 names. The three verdicts above are
 thrown away and are written down here so that nobody can say they were not seen.
+
+The regrading that counts started at `8c39628888`, on 2026-12-28 at 04:00, PINNED. One thing has to stand beside its
+result: the rule for constants in TOOL-aHonedEdge-13 was not chosen blind. Its spec, F1, weighed two readings and gives
+the number of trial commits each would refuse, 13 and 26 of 42, PINNED on 2026-12-28. It took the first, for the reason
+it states.
