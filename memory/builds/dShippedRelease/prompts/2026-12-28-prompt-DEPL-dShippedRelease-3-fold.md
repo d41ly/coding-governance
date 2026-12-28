@@ -24,6 +24,7 @@ FOLD: bring `memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRel
 - `memory/builds/dShippedRelease/build/2026-12-28-build-DEPL-dShippedRelease-3-deviation-1090.md`
 - `memory/builds/dShippedRelease/build/2026-12-28-build-DEPL-dShippedRelease-3-deviation-1091.md`
 - `memory/builds/dShippedRelease/build/2026-12-28-build-DEPL-dShippedRelease-3-deviation-1092.md`
+- `memory/builds/dShippedRelease/build/2026-12-28-build-DEPL-dShippedRelease-3-deviation-1093.md`
 
 ### Items
 
