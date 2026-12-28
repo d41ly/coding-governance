@@ -1,0 +1,639 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From d278e205a164272e582a90880b37dfcd9f218906 Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:01:52 +0200
+Subject: [PATCH] perf(govkit): one listing of the tracked files serves every
+ rule pool of a run
+
+resolve_rule_pool asked `git ls-files` again for each `**` rule, and selfcheck resolves every
+entry in seven passes. The callers that hold the listing now hand it down as `files`; a caller
+that passes none asks git as before. selfcheck keeps two listings, one on each side of the
+`git add` its --write makes, so no pass reads an older index than it did.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: about 110 fewer git processes in `selfcheck` (214 before) and 16 fewer in `epoch` (71 before)
+Claims: work, speed
+---
+ tools/govkit/govkit.py | 60 ++++++++++++++++++++++--------------------
+ 1 file changed, 32 insertions(+), 28 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..ab09e14e7d 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -687,7 +687,7 @@ UNLANDED_REASON = {
+ 
+ 
+ def expand_rules(root: pathlib.Path, desc: dict, ctx: dict[str, str],
+-                 at: str | None = None) -> list[dict]:
++                 at: str | None = None, files: list[str] | None = None) -> list[dict]:
+     """Every (rule index, source, destination template, role) the descriptor names, BEFORE precedence.
+ 
+     A `**` include enumerates the tracked files under `home`; everything else is literal. A rule that
+@@ -706,7 +706,7 @@ def expand_rules(root: pathlib.Path, desc: dict, ctx: dict[str, str],
+         # provides and measurably reaches further.
+         if derive_opted_out(rule, ctx):
+             continue      # neither its sources nor a source-less destination: the target declined
+-        pool = resolve_rule_pool(root, desc, rule, ctx, home, at=at)
++        pool = resolve_rule_pool(root, desc, rule, ctx, home, at=at, files=files)
+         for src in pool:
+             for dest, miss in resolve_dests(desc, rule, src, ctx, home):
+                 out.append({"rule": i, "src": src, "dest": dest, "role": role, "miss": miss})
+@@ -717,7 +717,7 @@ def expand_rules(root: pathlib.Path, desc: dict, ctx: dict[str, str],
+ 
+ 
+ def resolve_entry(root: pathlib.Path, desc: dict, ctx: dict[str, str],
+-                  at: str | None = None) -> dict:
++                  at: str | None = None, files: list[str] | None = None) -> dict:
+     """Apply precedence. TWO operations, TWO keys — the distinction the whole unit turns on.
+ 
+     A `project-owned` rule is a SOURCE-level carve-out: it removes its sources from every EARLIER
+@@ -734,9 +734,10 @@ def resolve_entry(root: pathlib.Path, desc: dict, ctx: dict[str, str],
+ 
+     Returns writes (resolved destination -> row), unlanded rows with their reasons, the carved source
+     set, and the census of destinations whose winner is not the first rule that matched them. With
+-    `at`, a `**` rule pools the files gov tracks at that commit (TOOL-dSafePassage-65 S2).
++    `at`, a `**` rule pools the files gov tracks at that commit (TOOL-dSafePassage-65 S2). `files` is
++    `tracked(root, at)` where the caller already holds it, so a walk over the entries asks git once.
+     """
+-    rows = expand_rules(root, desc, ctx, at=at)
++    rows = expand_rules(root, desc, ctx, at=at, files=files)
+ 
+     carve_at: dict[str, int] = {}
+     for r in rows:
+@@ -2275,6 +2276,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     #          else -- this repo's own specs and records discuss the header constantly -- and an
+     #          unbounded scan would grade them. The declaration is a header or it is not one.
+     FORK_HEADER_BYTES = 800
++    _files = tracked(root)
+     for eid, (d, _dpath) in descs.items():
+         _fctx = canonical_ctx(eid)
+         _fhome = (d.get('home') or '').rstrip('/')
+@@ -2283,7 +2285,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             # character, and the rule that would swallow an undeclared fork is exactly the `**` one --
+             # so an arm keyed on it grades only literal includes and cannot fail on the case it exists
+             # for. Observed: undeclaring `extract.py` left selfcheck GREEN.
+-            for src in resolve_rule_pool(root, d, rule, _fctx, _fhome):
++            for src in resolve_rule_pool(root, d, rule, _fctx, _fhome, files=_files):
+                 sp = root / src
+                 if not sp.is_file():
+                     continue
+@@ -2416,7 +2418,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # "what does this entry ship".
+         _src = f"{home}/{f}" if home else f
+         try:
+-            _w = resolve_entry(root, d, canonical_ctx(eid))["writes"]
++            _w = resolve_entry(root, d, canonical_ctx(eid), files=_files)["writes"]
+         except Exception:                      # a descriptor too broken to resolve is check 4's
+             _w = None
+         if _w is not None and not any(row.get("src") == _src for row in _w.values()):
+@@ -2593,7 +2595,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+                 sd = h["stands_down"] if isinstance(h["stands_down"], dict) else {}
+                 ws, wo = sd.get("when_selected", []), sd.get("when_owned", [])
+                 _home = (d.get("home") or "").rstrip("/")
+-                _eng = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++                _eng = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid), files=_files)["survivors"]
+                         if x["role"] == "engine" and x["src"]}
+                 stray = ([str(m) for m in ws if m not in descs] if isinstance(ws, list) else []) + (
+                     [str(m) for m in wo if f"{_home}/{m}" not in _eng] if isinstance(wo, list) else [])
+@@ -2606,10 +2608,10 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # ---- DEPL-aRepatriatedFork-13 S3. A `[[contract]]` names an engine source, and every clause
+         # ---- cites a TRACKED consumer: a clause nothing calls reports a false gap forever. A contract
+         # ---- with no clause would print `0/0 hold`, which reads as a pass and measured nothing.
+-        _eng_c = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++        _eng_c = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid), files=_files)["survivors"]
+                   if x["role"] == "engine" and x["src"]} if d.get("contract") else set()
+         _home_c = (d.get("home") or "").rstrip("/")
+-        _trk_c = set(tracked(root)) if d.get("contract") else set()
++        _trk_c = set(_files) if d.get("contract") else set()
+         for c in d.get("contract", []):
+             cid = c.get("id") or "<unnamed>"
+             cl = c.get("clause") if isinstance(c.get("clause"), list) else []
+@@ -2912,7 +2914,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     #           legs, and it does not compare a descriptor's guard with the manifest's
+     #           (TOOL-aPacedTurnstile-12 records that nothing does).
+     if legs_path.is_file():
+-        tracked_set = set(tracked(root))
++        tracked_set = set(_files)
+         graded = readers = 0
+         for leg in json.loads(legs_path.read_text(encoding="utf-8")):
+             guard = [g for g in (leg.get("guard") or []) if g]
+@@ -3007,7 +3009,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     later_wins = carves = carves_that_change = 0
+     for eid, (d, _dpath) in descs.items():
+         try:
+-            res = resolve_entry(root, d, canonical_ctx(eid))
++            res = resolve_entry(root, d, canonical_ctx(eid), files=_files)
+         except Refusal as e:
+             r.fail(f"entry '{eid}' does not resolve: {e}")
+             continue
+@@ -3027,7 +3029,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             bare = dict(d, files=[x for x in d.get("files", [])
+                                   if x.get("role") != "project-owned"])
+             try:
+-                alt = resolve_entry(root, bare, canonical_ctx(eid))
++                alt = resolve_entry(root, bare, canonical_ctx(eid), files=_files)
+             except Refusal:
+                 continue
+             a = {k: (v["src"], v["role"]) for k, v in res["writes"].items()}
+@@ -3314,8 +3316,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     _landed: set[str] = set()
+     if _mt and _arms_path.is_file():
+         for eid, (d, _dpath) in descs.items():
+-            _landed |= {w["src"] for w in resolve_entry(root, d, canonical_ctx(eid))["writes"].values()
+-                        if w.get("src")}
++            _landed |= {w["src"] for w in resolve_entry(root, d, canonical_ctx(eid),
++                                                        files=_all_tracked)["writes"].values() if w.get("src")}
+     _sp = importlib.util.spec_from_file_location("gov_check_arms", str(_arms_path)) if _mt else None
+     if f"{_mt}/check-arms.py" not in _landed:
+         r.note("shipped-gate arms: stood down — no entry ships check-arms.py"
+@@ -3550,7 +3552,6 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     #          that home would red on every tracked file under it — hundreds — rather than on the one
+     #          real exposure. A flat entry's home resolves sources; it is not an ownership boundary.
+     exempt_paths_pre = {x.get("path") for x in exempts if x.get("path")}
+-    files_all = tracked(root)
+     unclaimed_in_home = 0
+     for eid, (d, _dpath) in descs.items():
+         home = (d.get("home") or "").rstrip("/")
+@@ -3561,10 +3562,10 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             inc = rule.get("include")
+             srcs = inc if isinstance(inc, list) else ([inc] if inc else [])
+             if any(s == "**" for s in srcs):
+-                named.update(f for f in files_all if f.startswith(home + "/"))
++                named.update(f for f in _all_tracked if f.startswith(home + "/"))
+             else:
+                 named.update(rule_sources(d, rule))
+-        for f in files_all:
++        for f in _all_tracked:
+             if f.startswith(home + "/") and f not in named and f not in exempt_paths_pre:
+                 unclaimed_in_home += 1
+                 r.fail(f"entry '{eid}' has '{f}' under its home and no file rule claims it — a file "
+@@ -3634,7 +3635,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     _legs_graded = 0
+     for eid, (d, _p) in sorted(descs.items()):
+         _ctx = canonical_ctx(eid)
+-        _held = {p for x in resolve_entry(root, d, _ctx)["unlanded"] if x["role"] == "project-owned"
++        _held = {p for x in resolve_entry(root, d, _ctx, files=_all_tracked)["unlanded"] if x["role"] == "project-owned"
+                  for p in (x["dest"], x["src"]) if p}
+         for leg in d.get("gate_leg", []):
+             _legs_graded += 1
+@@ -4186,7 +4187,8 @@ def scan_produced_destinations(desc: dict, ctx: dict) -> set[str]:
+     return out
+ 
+ 
+-def scan_written_destinations(root: pathlib.Path, desc: dict, ctx: dict, home: str) -> set[str]:
++def scan_written_destinations(root: pathlib.Path, desc: dict, ctx: dict, home: str,
++                              files: list[str] | None = None) -> set[str]:
+     """Every destination a LANDABLE rule in this descriptor actually writes.
+ 
+     Exists because a role does not determine an outcome on its own. In 2 of this tree's 4
+@@ -4200,7 +4202,7 @@ def scan_written_destinations(root: pathlib.Path, desc: dict, ctx: dict, home: s
+             continue
+         if rule.get("scope") == "machine" or rule.get("link"):
+             continue
+-        for src in resolve_rule_pool(root, desc, rule, ctx, home):
++        for src in resolve_rule_pool(root, desc, rule, ctx, home, files=files):
+             out.update(d for d, _m in resolve_dests(desc, rule, src, ctx, home))
+     return out
+ 
+@@ -4319,6 +4321,7 @@ def planned_writes(root: pathlib.Path, target: pathlib.Path, deploy: dict,
+     """
+     commit = git(root, "rev-parse", "HEAD").strip()
+     source = test_source_target(root, target)
++    files = tracked(root)
+     out: list[dict] = []
+     for eid in selection:
+         d, _dpath = descs[eid]
+@@ -4327,7 +4330,7 @@ def planned_writes(root: pathlib.Path, target: pathlib.Path, deploy: dict,
+         # Computed ONCE per entry: which destinations a landable rule in this descriptor writes, so
+         # a `project-owned` row that shares a path with a sibling `seed` is not previewed as an
+         # ORDER for a file this same run creates.
+-        written = scan_written_destinations(root, d, ctx, home)
++        written = scan_written_destinations(root, d, ctx, home, files=files)
+         produced = scan_produced_destinations(d, ctx)
+         for rule in d.get("files", []):
+             role = rule.get("role", "engine")
+@@ -4348,7 +4351,7 @@ def planned_writes(root: pathlib.Path, target: pathlib.Path, deploy: dict,
+             # sources through `rule_sources()` and therefore skips every glob — so a `**` rule
+             # produced no rows at all and the operator approved a plan describing a fraction of the
+             # write. Measured on the lexicon kit before this changed: plan 3, apply 12.
+-            for src in resolve_rule_pool(root, d, rule, ctx, home):
++            for src in resolve_rule_pool(root, d, rule, ctx, home, files=files):
+                 for resolved, missing in resolve_dests(d, rule, src, ctx, home):
+                     if missing and source:
+                         # TOOL-dSafePassage-8 S3. In gov's own tree the row's bytes already sit
+@@ -7239,7 +7242,7 @@ def resolve_dests(desc: dict, rule: dict, src: str, ctx: dict, home: str) -> lis
+ 
+ 
+ def resolve_rule_pool(root: pathlib.Path, desc: dict, rule: dict, ctx: dict, home: str,
+-                      at: str | None = None) -> list[str]:
++                      at: str | None = None, files: list[str] | None = None) -> list[str]:
+     """The source paths a rule actually lands. ONE spelling for `plan` AND `apply`.
+ 
+     THIS SEAM EXISTS BECAUSE THE TWO DISAGREED. `plan` resolved sources through `rule_sources()`,
+@@ -7258,7 +7261,7 @@ def resolve_rule_pool(root: pathlib.Path, desc: dict, rule: dict, ctx: dict, hom
+     srcs = inc if isinstance(inc, list) else ([inc] if inc else [])
+     if any(s == "**" for s in srcs):
+         claimed = scan_claimed_paths(desc, rule, ctx, home)
+-        return [f for f in tracked(root, at)
++        return [f for f in (tracked(root, at) if files is None else files)
+                 if home and f.startswith(home + "/")
+                 and not ({d for d, _m in resolve_dests(desc, rule, f, ctx, home)} & claimed)]
+     return rule_sources(desc, rule)
+@@ -14705,7 +14708,7 @@ def derive_regenerate_argvs(root: pathlib.Path, eid: str, desc: dict) -> list[li
+ 
+ 
+ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
+-                       now: str | None = None) -> tuple[str, str, str, int]:
++                       now: str | None = None, files: list[str] | None = None) -> tuple[str, str, str, int]:
+     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
+ 
+     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
+@@ -14715,7 +14718,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     that mints call this one function, so they cannot disagree about which entry owes a bump.
+     """
+     rng = f"{base}..{head}"
+-    paths = sorted({row["src"] for row in resolve_entry(root, desc, canonical_ctx(eid))["survivors"]
++    paths = sorted({row["src"] for row in resolve_entry(root, desc, canonical_ctx(eid), files=files)["survivors"]
+                     if row.get("src") and row["role"] in EPOCH_ROLES})
+     vf = desc.get("version_from") or {}
+     if not paths:
+@@ -14813,8 +14816,9 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
+         print(f"epoch: FAILED · no base to compare against{why}")
+         return 1
+     failed = 0
++    files = tracked(root)
+     for eid in sorted(descs):
+-        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base)
++        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base, files=files)
+         if kind == "moved" and not boundary:
+             print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
+             continue
+-- 
+2.56.1.windows.1
+
+From 2cfc42ec749cb4a2e2a557906d4f7428877276e2 Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:04:06 +0200
+Subject: [PATCH] perf(govkit): selfcheck reads each file of the marker check
+ once
+
+Check 5c read every claimed file in its forward direction and again in the reverse one. The marker
+hits are now taken in one pass, and both directions grade them. An unreadable file is still
+passed over.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: some hundreds fewer file opens in `selfcheck` (4487 before), one for each claimed file of an entry with a version constant, and 9 fewer lines
+Claims: work, size
+---
+ tools/govkit/govkit.py | 30 +++++++++---------------------
+ 1 file changed, 9 insertions(+), 21 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..e2ff5bf16e 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -30,6 +30,7 @@ EVERY REFUSAL PRINTS ITS OWN MESSAGE AND IS COUNTED. Exit 0 clean, 1 findings, 2
+ from __future__ import annotations
+ 
+ import ast
++import contextlib
+ import functools
+ import hashlib
+ import importlib.util
+@@ -2507,10 +2508,11 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # The basis is `derive_marker_basis`, which `selfcheck --fix` writes through too
+     # (TOOL-aMendedFleet-64 S1): one population, so the fixer writes exactly what is graded.
+     _claimed = derive_marker_basis(root, descs)
+-    _owner: dict[str, str] = {}
+-    for eid, files in _claimed.items():
+-        for f in files:
+-            _owner.setdefault(f, eid)
++    # Each claimed file is read ONCE, here: both directions below grade these same hits.
++    _marks: dict[str, list[re.Match]] = {}
++    for f in sorted(set().union(*_claimed.values())):
++        with contextlib.suppress(OSError):
++            _marks[f] = list(_mk.finditer((root / f).read_text(encoding="utf-8", errors="replace")))
+     for eid, (d, _dp) in sorted(descs.items()):
+         vf = d.get("version_from") or {}
+         if "none" in vf or not vf.get("file"):
+@@ -2521,14 +2523,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             continue
+         want, seen = _m.group(1), 0
+         for f in sorted(_claimed[eid]):
+-            fp = root / f
+-            if not fp.is_file():
+-                continue
+-            try:
+-                txt = fp.read_text(encoding="utf-8", errors="replace")
+-            except OSError:
+-                continue
+-            for hit in _mk.finditer(txt):
++            for hit in _marks.get(f, ()):
+                 if hit.group(1) != eid:
+                     continue
+                 seen += 1
+@@ -2557,15 +2552,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # marker for an entry that neither claims it nor declares it a carrier is a marker nothing can
+     # keep true: whichever entry bumps, this file is not in its basis. Scoped to KNOWN entry ids, so
+     # a marker for something outside the registry is not read as a claim about the registry.
+-    for f in sorted(_owner):
+-        fp = root / f
+-        if not fp.is_file():
+-            continue
+-        try:
+-            txt = fp.read_text(encoding="utf-8", errors="replace")
+-        except OSError:
+-            continue
+-        for hit in _mk.finditer(txt):
++    for f, hits in _marks.items():
++        for hit in hits:
+             mid = hit.group(1)
+             if mid in descs and f not in _claimed.get(mid, set()):
+                 r.fail(f"'{f}' carries `gov:kit {mid}@{hit.group(2)}` but entry '{mid}' neither "
+-- 
+2.56.1.windows.1
+
+From 51004a74e7a11363952c037c225dc89fc26be422 Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:13 +0200
+Subject: [PATCH] perf(govkit): the re-render claim check takes each kit's
+ files from the listing selfcheck holds
+
+Check 7l asked `git ls-files -- <home>/` once for each kit that declares a [[regenerate]], over the
+index check 7h3 has already listed whole.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: 12 fewer git processes in `selfcheck`, one for each entry that declares a [[regenerate]]
+Claims: work, size
+---
+ tools/govkit/govkit.py | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..e499d98754 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -3797,8 +3797,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             continue
+         n_rr_kits += 1
+         _home = (d.get("home") or "").rstrip("/")
+-        _ls = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", f"{_home}/"],
+-                             capture_output=True, text=True, check=False).stdout.split("\0")
++        _ls = {f for f in _all_tracked if f.startswith(f"{_home}/")}
+         # `root / dpath`, not `pathlib.Path(dpath)`: the descriptor path is repo-relative and a bare
+         # `.resolve()` anchors it to the PROCESS CWD. `repo_root()` walks up from this file and
+         # inherits nothing, so `selfcheck` is meant to run from any directory — and from any
+@@ -3806,7 +3805,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # [[regenerate]], which is every kit that ships a rendered row. Found by the control fixture
+         # of DEPL-cMendedVintage-8, whose scratch tree is not the cwd.
+         _rel_d = (root / dpath).resolve().relative_to(pathlib.Path(root).resolve()).as_posix()
+-        for _f in sorted({x for x in _ls if x} | {_rel_d}):
++        for _f in sorted(_ls | {_rel_d}):
+             try:
+                 _text = (root / _f).read_text(encoding="utf-8")
+             except (OSError, UnicodeDecodeError):
+-- 
+2.56.1.windows.1
+
+From 40615d4312c6e41844082fa4433fe768d3a1ed4a Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:57 +0200
+Subject: [PATCH] perf(govkit): the shipped files' last two checks share one
+ resolve and one read
+
+Check 10 resolved every entry and read every shipped file, then check_source_rows did both again
+for the engine rows. The caller now hands it the resolved entries and the texts it holds.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: some hundreds fewer file opens in `selfcheck` (4487 before), one for each shipped engine file, and 17 fewer git processes (214 before)
+Claims: work
+---
+ tools/govkit/govkit.py | 30 ++++++++++++++----------------
+ 1 file changed, 14 insertions(+), 16 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..797eabe27f 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -1929,24 +1929,20 @@ def scan_uncontained_writes(src: str) -> list[tuple[int, str, str]]:
+     return sorted(out)
+ 
+ 
+-def check_source_rows(root: pathlib.Path, descs: dict, r: "Report") -> None:
++def check_source_rows(resolved: dict, texts: dict[str, str], r: "Report") -> None:
+     """PLAY-dOrderedCharter-70 S10: no SHIPPED ENGINE FILE holds a row citing gov's own records — a line whose
+     first tab cell starts `{memory_root}/builds/`, expanded through gov's ctx; a line with no tab is prose. Such a list is gov's alone and
+     reaches an adopter as rows naming files it does not have. DOES NOT CHECK: a record path outside the first
+-    tab cell, a gov path outside the record tree, or a role other than `engine`."""
++    tab cell, a gov path outside the record tree, or a role other than `engine`. `resolved` holds each
++    entry's `resolve_entry`, `texts` each shipped file's text; a file with no text was not readable."""
+     hits: dict[str, int] = {}
+-    for eid, (d, _p) in descs.items():
+-        ctx = canonical_ctx(eid)
+-        builds = resolve_tokens("{memory_root}/builds/", ctx)[0]
+-        for row in resolve_entry(root, d, ctx)["writes"].values():
++    for eid, res in resolved.items():
++        builds = resolve_tokens("{memory_root}/builds/", canonical_ctx(eid))[0]
++        for row in res["writes"].values():
+             src = row.get("src")
+-            if not src or row["role"] != "engine" or src in hits:
+-                continue
+-            try:
+-                text = (root / src).read_bytes().decode("utf-8", "replace")
+-            except OSError:
++            if src not in texts or row["role"] != "engine" or src in hits:
+                 continue
+-            n = sum(1 for ln in text.splitlines() if "\t" in ln and ln.split("\t", 1)[0].startswith(builds))
++            n = sum(1 for ln in texts[src].splitlines() if "\t" in ln and ln.split("\t", 1)[0].startswith(builds))
+             if n:
+                 hits[src] = n
+     for src, n in sorted(hits.items()):
+@@ -3932,15 +3928,17 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     if not _anames:
+         r.fail("adopters.toml declares no [[adopter]] names — the adopter-name ban would pass "
+                "over every shipped file while grading nothing")
+-    _shipped = sorted({row["src"] for eid, (d, _p) in descs.items()
+-                       for row in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++    _resolved = {eid: resolve_entry(root, d, canonical_ctx(eid)) for eid, (d, _p) in descs.items()}
++    _shipped = sorted({row["src"] for res in _resolved.values() for row in res["survivors"]
+                        if row.get("src") and row["role"] in EPOCH_ROLES})
+     _measured: dict[tuple, int] = {}
++    _texts: dict[str, str] = {}
+     for _src in _shipped:
+         try:
+-            _low = (root / _src).read_bytes().decode("utf-8", "replace").lower()
++            _texts[_src] = (root / _src).read_bytes().decode("utf-8", "replace")
+         except OSError:
+             continue
++        _low = _texts[_src].lower()
+         for _nm in _anames:
+             _c = _low.count(_nm.lower())
+             if _c:
+@@ -3951,7 +3949,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+                f"`{_akey[_nm]}` instead")
+     r.note(f"adopter names: {len(_anames)} from {len(_adopters)} adopters.toml row(s) over "
+            f"{len(_shipped)} shipped file(s) · {sum(_measured.values())} site(s)")
+-    check_source_rows(root, descs, r)
++    check_source_rows(_resolved, _texts, r)
+     check_generated_attributes(root, descs, r)
+ 
+     # ---- 11: TOOL-dSafePassage-6. EVERY FORWARDER IS ITS RENDER, AND NONE CLOSES BEFORE ITS WINDOW.
+-- 
+2.56.1.windows.1
+
+From 35e789494eae037af3182d5bf20637e119682336 Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:15:00 +0200
+Subject: [PATCH] perf(ratchet): key-shape opens each ledger home once
+
+It read a home's whole file for its state, then read it again for its rows, and used the state only
+to pass over an absent home. The one read now says that itself.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: 53 fewer file opens in `ratchet.py key-shape` (206 before), one for each home that exists
+Claims: work
+---
+ tools/memory-tree/ratchet.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/memory-tree/ratchet.py b/tools/memory-tree/ratchet.py
+index 6d6364e5a7..754181b02f 100644
+--- a/tools/memory-tree/ratchet.py
++++ b/tools/memory-tree/ratchet.py
+@@ -907,9 +907,10 @@ def run_key_shape(root):
+         return 0
+     red = 0
+     for reg in regs:
+-        if LL.read_home_state(pathlib.Path(root, reg.home)) == "absent":
++        try:
++            rows, bad = LL.read_ledger(root, reg)
++        except FileNotFoundError:  # an absent home, which holds no row to grade
+             continue
+-        rows, bad = LL.read_ledger(root, reg)
+         for entry in bad:
+             if entry[1] == "line-number":
+                 print_line(leg, reg.population, LL.render_malformed(entry))
+-- 
+2.56.1.windows.1
+
+From a5d86ffe1c1afb2051d138f5277dd6d9caeec5ba Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:17:26 +0200
+Subject: [PATCH] perf(lexicon): a check run no longer asks git for the path
+ only a usage block prints
+
+main resolved its own path through `git rev-parse` before it read the mode. The four modes that
+walk the corpus print no usage block, so they skip that process.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: one process fewer in each `lexicon.py` run, 3 to 2
+Claims: work
+---
+ tools/lexicon/lexicon.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tools/lexicon/lexicon.py b/tools/lexicon/lexicon.py
+index 5990d43ba4..00d32f8ae9 100644
+--- a/tools/lexicon/lexicon.py
++++ b/tools/lexicon/lexicon.py
+@@ -2807,8 +2807,9 @@ def resolve_self_path() -> str:
+ 
+ 
+ def main(argv: list[str]) -> int:
+-    me = resolve_self_path()
+     mode = argv[1] if len(argv) > 1 else "--check"
++    # Only a usage block prints this path, and these four modes print none: they do not spawn git for it.
++    me = "" if mode in ("--check", "--list", "--measure", "--offenders") else resolve_self_path()
+     if mode not in ("--check", "--list", "--measure", "--suggest", "--expand", "--offenders",
+                     "--merge-losses", "--tags", "--staged"):
+         # THE USAGE BLOCK LIVES HERE AND NOWHERE ELSE. It moved out of the module docstring, whose
+-- 
+2.56.1.windows.1
+
+From 7aaada0d7b0081724daa9250e3de9d486072d1d7 Mon Sep 17 00:00:00 2001
+From: 3-aimed <3-aimed@example.invalid>
+Date: Sun, 27 Dec 2026 14:18:37 +0200
+Subject: [PATCH] perf(lexicon): the coverage sniffer reads the text the corpus
+ walk has just read
+
+The walk read every armed file for its definitions, then scan_definition_carriers opened each
+again to sniff it. The walk now sniffs its own text, and the second reader opens only the files
+the walk took no definitions from.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: about 580 fewer file opens in each `lexicon.py` run (1267 before)
+Claims: work
+---
+ tools/lexicon/lexicon.py | 19 +++++++++++++------
+ 1 file changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/tools/lexicon/lexicon.py b/tools/lexicon/lexicon.py
+index 5990d43ba4..5f72c08e7b 100644
+--- a/tools/lexicon/lexicon.py
++++ b/tools/lexicon/lexicon.py
+@@ -498,7 +498,7 @@ def extract(path: Path, mode: str, pset: str, *, sets: dict | None = None):
+     return extract_text(path.read_text(encoding="utf-8", errors="replace"), mode, pset, sets=sets)
+ 
+ 
+-def scan_corpus(root: Path, declared: dict, sets: dict | None = None):
++def scan_corpus(root: Path, declared: dict, sets: dict | None = None, carriers: set | None = None):
+     """THE corpus walk. Yields `(rel, ext, defs, problem)` for every TRACKED file, in `git ls-files`
+     order. `defs` is `extract`'s `(functions, types, imports)` and is set only for an ARMED file;
+     `problem` is a refusal text; an unarmed file carries neither.
+@@ -517,8 +517,11 @@ def scan_corpus(root: Path, declared: dict, sets: dict | None = None):
+     `tracked_files` beside it, which is the second walk this function exists to delete.
+ 
+     ONE-SHOT, like any generator. A caller that reads the population more than once materialises it
+-    with `list(...)`; that is still one walk, and it is the only shape in which `tracked_files` and
+-    `extract` have exactly one call site each in this kit.
++    with `list(...)`; that is still one walk, and it is the only shape in which `tracked_files` has
++    exactly one call site in this kit.
++
++    `carriers`, a set the caller passes, receives every armed file `DEFINITION_SNIFF` hits, taken off
++    the text this walk has just read, so `scan_definition_carriers` opens only the files it did not.
+     """
+     # THE RESOLVED SETS, not the shipped constant — and the refusal below is why every caller has to
+     # pass them. A set an adopter declared through `PATTERNS:` was refused HERE, one line before the
+@@ -547,7 +550,10 @@ def scan_corpus(root: Path, declared: dict, sets: dict | None = None):
+                                        f"kit does not ship and no PATTERNS: row declares")
+             continue
+         try:
+-            defs = extract(root / rel, mode, pset, sets=sets)
++            src = (root / rel).read_text(encoding="utf-8", errors="replace")
++            if carriers is not None and ext not in SNIFF_SKIP and DEFINITION_SNIFF.search(src):
++                carriers.add(rel)
++            defs = extract_text(src, mode, pset, sets=sets)
+         except SyntaxError as exc:
+             yield rel, ext, None, f"{rel}: declared `{mode}` but does not parse: {exc}"
+             continue
+@@ -1089,7 +1095,8 @@ def measure_pass(root: Path, kit: Path, conf: dict, declared: dict, clusters=Non
+ 
+     # THE ONE WALK, materialised because the population is read four times below — for the declared
+     # surface, for the DEAD PROBE corpus test, for the coverage denominator and for the OK line.
+-    scanned = list(scan_corpus(root, declared, sets))
++    carriers: set[str] = set()
++    scanned = list(scan_corpus(root, declared, sets, carriers))
+     files = [rel for rel, _e, _d, _p in scanned]
+     scan_problems = [p for _r, _e, _d, p in scanned if p]
+ 
+@@ -1335,7 +1342,7 @@ def measure_pass(root: Path, kit: Path, conf: dict, declared: dict, clusters=Non
+     # reds an honest adopter whose dark extensions are all data files. Every file an ARMED extractor
+     # found a definition in must also sniff positive: two independent readings of one population, so
+     # a sniffer that has gone blind CONTRADICTS the extractors rather than merely reporting zero.
+-    carriers = scan_definition_carriers(root, files)
++    carriers |= scan_definition_carriers(root, [rel for rel, _e, defs, _p in scanned if defs is None])
+     blind = sorted(extractor_carriers - carriers)
+     if blind:
+         problems.append(f"DEAD SNIFFER (two readings of one file DISAGREE: an armed extractor "
+-- 
+2.56.1.windows.1
+

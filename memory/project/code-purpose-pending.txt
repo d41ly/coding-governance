@@ -149,6 +149,8 @@ memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.p
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.py::read_medians	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-landing-cost.py::read_run_dirs	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
 memory/builds/aDietedBar/build/2026-12-20-build-TOOL-aDietedBar-2-warn-walk.py::read_unit	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
+memory/builds/aHonedEdge/build/2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py::render_moved.render_place	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
+memory/builds/aHonedEdge/build/2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py::run_mapped.run_new_side.scan_mapped	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::ceiling_for	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::line_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/aHonedRuleset/build/2026-09-04-build-TOOL-aHonedRuleset-1-prose-census.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1860,6 +1862,8 @@ tools/hooks/scratch-guard.test.sh::write_card_store	none	1	2a8455a8a737cd33be660
 tools/hooks/scratch-guard.test.sh::write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_pointer	none	1	d00e7eaf1a0b1da74564f4d9f0c40bb89844153e	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/improve/prove.py::remove_tree.set_writable	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
+tools/improve/selftest.py::remove_tree.set_writable	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
 tools/lexicon/adopt-lexicon.sh::check_skill	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::read_conf_scalar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5535,6 +5539,7 @@ tools/unattended/unattended.sh::check_handoff_code	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.sh::check_hold_code	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_hold_condition_met	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_holder_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::check_improvement	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
 tools/unattended/unattended.sh::check_opening_writes	none	1	c35a097ffa79bc2272a4df9bb51812e3a3554717	seeded
 tools/unattended/unattended.sh::check_owner_disposition	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_owner_gates	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5813,6 +5818,8 @@ tools/unattended/unattended.test.sh::rreset	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ac15_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ag	none	1	109836db82ad6473210b4ce7def82ee4a13cc2bd	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
+tools/unattended/unattended.test.sh::run_ah12_stub.resolve_position_engine	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
 tools/unattended/unattended.test.sh::run_cf_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_cf_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_deadline_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

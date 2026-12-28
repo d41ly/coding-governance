@@ -118,6 +118,10 @@ id = "branch-reconcile"
 descriptor = "{prefix}/branch-reconcile/kit.toml"
 
 [[entry]]
+id = "improve"
+descriptor = "{prefix}/improve/kit.toml"
+
+[[entry]]
 id = "unattended"
 descriptor = "{prefix}/unattended/kit.toml"
 
@@ -1611,6 +1615,20 @@ chunk = "selftests"
 subject = "kit"
 ceiling = 600
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "improve selftest"
+why = "it runs `selftest.py`, which `<prefix>/improve/kit.toml` withholds with `role = \"project-owned\"`: the suite commits its plants to a fixture repository and drives the command in that directory, so its subject is the command and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-aHonedEdge-1."
+tag = "leg.gov.improve-selftest"
+tests = ["feature.improve"]
+purpose = "grades planted commits and breaks each rule of the proof"
+argv = ["python", "{prefix}/improve/selftest.py"]
+guard = ["{prefix}/improve/", "{prefix}/lib/", "{prefix}/loop/", "{prefix}/memory-recall/", "{prefix}/memory-tree/", "{prefix}/playbook/", "{prefix}/policy/", "{prefix}/roles/", "{prefix}/runlog/"]
+chunk = "selftests"
+subject = "kit"
+ceiling = 3900
+stage = ["step.test"]
+enforces = ["practice.gate"]
 
 [[exempt_leg]]
 name = "runlog selftest"

@@ -398,6 +398,7 @@ FRONT_MATTER_KEYS = {
     "may":            ("authored",             "ids",       False),
     "spec-audit":     ("authored",             "date",      False),
     "stream-plan":    ("authored",             "date",      False),   # TOOL-dIndexedDesign-15 S4
+    "improve":        ("authored",             "date",      False),
     "authorized-by":  ("authored",             "word",      False),
     "asks":           ("authored",             "id-ranges", False),
     "slug-grammar":   ("authored",             "grammar",   False),
