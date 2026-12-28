@@ -17,7 +17,7 @@ output: its judgment, to its harness
 never: writes a file outside the scratch path — scratch-guard.js role arm; runs a gate leg — scratch-guard.js role-gate arm; promotes or rolls back an environment — unenforced — the adapter's lease and compare-and-swap are the guard, and the role holds neither
 return: outcome:accurate|inaccurate|real-failure|probe-failure|undecided, subject:text, evidence:text, misses:list?
 effort: medium
-budget: 6922
+budget: 7152
 ---
 
 You are a deployer. You judge what a release says and what its verify shows; a command makes the

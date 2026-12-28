@@ -550,13 +550,14 @@ class ReleaseWorld:
 
     def __init__(self, case, top):
         self.case, self.top, self.misses = case, pathlib.Path(top), []
-        self.hub, self.root = self.top / "o.git", self.top / "c"
+        self.hub, self.root, self.clone_hooks = self.top / "o.git", self.top / "c", self.top / "on-push"
         run_git(self.top, "init", "-q", "--bare", "-b", "main", str(self.hub))
         run_git(self.top, "init", "-q", "-b", "main", str(self.root))
         for key, value in (("user.email", "cut@fixture.invalid"), ("user.name", "cut fixture"), ("core.autocrlf", "false"),
-                           ("commit.gpgsign", "false"), ("core.hooksPath", (self.top / "hooks").as_posix())):
+                           ("commit.gpgsign", "false"), ("core.hooksPath", self.clone_hooks.as_posix())):
             run_git(self.root, "config", key, value)
-        (self.top / "hooks").mkdir()
+        run_git(self.hub, "config", "core.hooksPath", "hooks")   # its own, so a machine-wide setting never names the folder a case writes
+        self.clone_hooks.mkdir()
         self.write_files({
             ".unattended.conf": FX_CONF,
             f"{FX_PREFIX}/{KIT.name}/{govkit.REGISTRY_NAME}": f'[[entry]]\nid = "{FX_KIT}"\ndescriptor = "{{prefix}}/{FX_KIT}/kit.toml"\n',
@@ -751,7 +752,7 @@ def check_tag_taken_case(w):
     date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     w.write_tag("planted", first)
     run_git(w.root, "push", "-q", FX_REMOTE, "planted:refs/planted/tag")
-    hook = w.top / "hooks" / "pre-push"
+    hook = w.clone_hooks / "pre-push"
     hook.write_text(FX_TAKER % {"mark": (w.top / "mark").as_posix(), "hub": w.hub.as_posix(), "tag": f"gov/v{date}.1",
                                 "tag-object": run_git(w.root, "rev-parse", "planted")[1].strip()}, encoding="utf-8", newline="\n")
     hook.chmod(0o755)
@@ -767,7 +768,7 @@ def check_tag_refused_case(w):
     """AC6, its second half: a push the remote refuses leaves no tag here, raises the item, and the item's decline is obeyed."""
     w.write_binding()
     sha = w.write_landing("1.1")
-    hook = w.hub / "hooks" / "pre-receive"
+    hook = w.hub / run_git(w.hub, "rev-parse", "--git-path", "hooks")[1].strip() / "pre-receive"
     hook.write_text("#!/bin/sh\nwhile read -r _old _new ref; do case $ref in refs/tags/*) echo 'no tags here'; exit 1 ;; esac; done\n",
                     encoding="utf-8", newline="\n")
     hook.chmod(0o755)
