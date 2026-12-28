@@ -4663,6 +4663,11 @@
       "file": "tools/runtime/resume-tick.test.sh"
     },
     {
+      "id": "build_hidden_kit",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "build_history",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -9776,6 +9781,11 @@
       "id": "check_fact_value",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_facts_door",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_failed_merge",
@@ -19191,6 +19201,11 @@
       "id": "derive_conf_rel",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "derive_confirmed_rows",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_conformance_rows",
@@ -30488,11 +30503,6 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
-      "id": "parse_appendix_findings",
-      "kind": "function",
-      "file": "tools/loop/deploy_items.py"
-    },
-    {
       "id": "parse_appendix_rows",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -32348,6 +32358,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "print_report_facts",
+      "kind": "function",
+      "file": "tools/workflows/review_replay.py"
+    },
+    {
       "id": "print_request_draw",
       "kind": "function",
       "file": "tools/loop/budget.py"
@@ -33751,6 +33766,11 @@
       "id": "read_api",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_appendix_table",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "read_args",
@@ -41771,6 +41791,11 @@
       "id": "read_report",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "read_report_facts",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_report_range",

@@ -301,11 +301,12 @@ def extract_stated_count(text):
     return int(m.group(1)) if m else None
 
 
-def parse_appendix_rows(text):
-    """The appendix's CONFIRMED rows as dicts keyed by header name, and an error or None.
+def read_appendix_table(text):
+    """EVERY row of the appendix as a dict keyed by header name, whatever its verdict, and an error or None.
 
-    Refused: no appendix, a missing column, a row whose cell count differs from the header's, or a
-    confirmed-row count differing from the stated one.
+    The one read of that table: `parse_appendix_rows` filters it, and `review_replay.py --facts` prints it.
+    The error opens on its kind, `no-appendix` or `malformed`: no heading or no table under it, or a
+    missing column and a row whose cell count differs from the header's. No count is asked for here.
     Cell encoding inverted: `\\|` is a literal bar, and a cell reading `-` is an absent value.
     Rows split on a newline ONLY: `splitlines` also breaks on U+2028, `\\x85` and others a cell may
     carry, and one cut row ends the table and drops every row after it.
@@ -330,7 +331,15 @@ def parse_appendix_rows(text):
         if len(cells) != len(header):
             row = dict(zip(header, cells)).get("id", "?")
             return None, f"malformed: row {row} holds {len(cells)} cells against {len(header)} columns"
-    rows = [{h: (None if c == "-" else c) for h, c in zip(header, cells)} for cells in table[2:]]
+    return [{h: (None if c == "-" else c) for h, c in zip(header, cells)} for cells in table[2:]], None
+
+
+def parse_appendix_rows(text):
+    """The CONFIRMED rows of `read_appendix_table`, and an error or None: its own, or a confirmed-row count that
+    is not stated or differs from the stated one."""
+    rows, err = read_appendix_table(text)
+    if err:
+        return None, err
     confirmed = [r for r in rows if r.get("verdict") == "confirmed"]
     stated = extract_stated_count(text)
     if stated is None:

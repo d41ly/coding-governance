@@ -2003,6 +2003,7 @@ tools/loop/composition.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	
 tools/loop/composition.py::run_composition_plant.check_owed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.read_tags	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/deploy_fixture.py::build_hidden_kit.resolve_other	none	1	72da01a728435edaffe7bf6964d961cbe5c92e66	seeded
 tools/loop/deploy_fixture.py::check_carried_close.read_leases	none	1	a599c532e4d3ac1de6e41121127cc78ec8127569	seeded
 tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded

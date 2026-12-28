@@ -714,7 +714,8 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 `run_review_disposal(sha, report, root)`, the verb
 `dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
 per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2,
-and so does a report whose opening is not this landing's by `test_report_names_landing`. It writes no byte into the report: a
+and so does a report whose opening is not this landing's by `test_report_names_landing`, and any report in an install that has no
+review harness kit to read it, printing `dispose — <sha8> · no workflows kit`. It writes no byte into the report: a
 range it stamped there would be its own word, which the close would then read back as the review's.
 
 Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
@@ -727,9 +728,10 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | `pending`, `unfired` | held, the word itself |
 | `disposed` and any other text, where a term does not hold | held, `forged · <term>`, the first that fails |
 | `disposed`, each other term holding, on a node that cannot tell the landing's range | held, `unpinned · <why>` |
+| `disposed`, `path` and `verdict` holding, in an install with no review harness kit | held, `no workflows kit` |
 | any other value, an empty or absent field, or a `not-placed` not borne out | held, `forged` |
 | a record that does not read | held, its state |
-| a placement or a default branch that does not read | refused, exit 2 |
+| a placement, a default branch or a report's findings that do not read | refused, exit 2 |
 
 `read_review_cause` reads the policy and the build's folder as the landed commit holds them, through `read_breakpoints` with that
 commit as its `at`, for the verb that writes `not-placed` and for the close alike, so nothing changed since turns an honest
@@ -756,12 +758,23 @@ holds the two equal: it reads that script's own compares and names `REPORT_VERDI
 resolve it prints `not graded · no memory-tree kit`. Two callers ask it: `--fixture --plant verdicts-one-set`, a case of `--selftest`,
 and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs.
 
-`derive_report_count(text)` (DEPL-dShippedRelease-85) is how many findings a report confirms, and `dispose-landing` writes its
-answer into the field that the term `count` then holds to it. It counts what `parse_appendix_findings(text)` lists, the one read
-of the table under `## Appendix — every finding`: the ids of the rows whose `verdict` cell reads `confirmed`, each cell found by
-the name of its column and a `\|` in it read as a bar. A report with no such table counts none. One that cannot be counted by
-raises, and says why: a head with no `id` or no `verdict`, a row that is not as long as the head, `confirmed` in another spelling,
-or a confirmed finding with no id of its own. `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
+`read_report_facts(text, root)` (DEPL-dShippedRelease-116) is how this kit reads a report's findings. The table under the report's
+appendix has one parser, the review harness kit's `read_appendix_table`, and since a kit imports no sibling it is asked as a process,
+`review_replay.py --facts -`, the report's bytes on its stdin and one line of JSON back: `table`, `rows` and `why`. That process is
+bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and none stands for another:
+
+| the reader | `read_report_facts` | the close | `dispose-landing` |
+|---|---|---|---|
+| answers `ok`, `no-appendix` or `malformed` | returns it | grades the report by it | files the rows, or refuses the report, exit 2 |
+| is not in this install | raises `LookupError` | held, `no workflows kit`, exit 3 | `no workflows kit`, exit 2 |
+| does not start, exits other than 0, runs past its bound, or prints no JSON or JSON without those facts | raises `ValueError`, `dead probe` and why | refused, exit 2 | refused, exit 2 |
+
+`derive_report_count(facts)` (DEPL-dShippedRelease-85) is how many findings a report confirms, and `dispose-landing` writes its
+answer into the field that the term `count` then holds to it. It counts what `derive_confirmed_rows(facts)` lists, the rows whose
+`verdict` cell reads `confirmed`, and those same rows are what `write_review_patches` files. A report with no such table counts none.
+One that cannot be counted by raises, and says why: a table that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column
+or a row that is not as long as the head, `confirmed` in another spelling, or a confirmed finding with no id of its own.
+`dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
 
 `test_report_names_landing(text, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. It
 reads the ranges ahead of the first `## Verdict:` line, by their two hex ends and whatever their label, and each of them has to be

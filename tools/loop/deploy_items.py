@@ -59,6 +59,7 @@ import argparse
 import calendar
 import contextlib
 import io
+import json
 import os
 import pathlib
 import re
@@ -242,9 +243,13 @@ CORE_ITEM, CORE_OPTIONS = "core-verdict", ("rerun", "leave-open")
 RECORD_PENDING, NOT_RECORDED = "record pending", "not recorded"
 #: The text of the one patch request a red files, Maintain's own, and what an exception that excuses the red names.
 RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
-#: The text of the patch request one finding of a landing review files, by the landed sha and the finding's id, and the heading
-#: of the table a report lists every finding under.
-FINDING_TEXT, APPENDIX_HEADING = "landing-review %s %s", "## Appendix — every finding"
+#: The text of the patch request one finding of a landing review files, by the landed sha and the finding's id.
+FINDING_TEXT = "landing-review %s %s"
+#: The one reader of a report's table of findings, the review harness kit's script asked by its `--facts`, and the states of
+#: that table it answers (DEPL-dShippedRelease-116).
+FACTS_SCRIPT, FACTS_TABLES = "review_replay.py", ("ok", "no-appendix", "malformed")
+#: What the disposal and the close say in an install without that kit.
+NO_REVIEW_KIT = "no workflows kit"
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
 #: one disposed, with its count and its report (DEPL-dShippedRelease-14).
 REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<count>\d+) finding\(s\) · (?P<report>\S.*)")
@@ -663,18 +668,19 @@ def run_runtime_verb(root, anchor, *argv, text=None):
 
 
 def run_kit_verb(root, home, anchor, *argv, text=None):
-    """`(exit, the lines said)` of the script `anchor` of the kit `home` run in `root`, `text` on its stdin or nothing; a
-    kit that does not resolve and a call past `WAIT_BOUND_S` each answer exit 2 with the reason."""
+    """`(exit, the lines said)` of the script `anchor` of the kit `home` run in `root`, `text` on its stdin or nothing, as UTF-8
+    bytes with each line end as it stands, which a text-mode pipe on Windows would rewrite; a kit that does not resolve, a script
+    that does not start and a call past `WAIT_BOUND_S` each answer exit 2 with the reason."""
     try:
         script = resolve_kit_dir(home, anchor, KIT) / anchor
-        given = {"stdin": subprocess.DEVNULL} if text is None else {"input": text}
-        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(root), **given,
-                           capture_output=True, encoding="utf-8", errors="replace", timeout=WAIT_BOUND_S)
-    except LookupError as e:
+        given = {"stdin": subprocess.DEVNULL} if text is None else {"input": text.encode("utf-8")}
+        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(root), **given, capture_output=True, timeout=WAIT_BOUND_S)
+    except (LookupError, OSError) as e:
         return 2, [str(e)]
     except subprocess.TimeoutExpired:
         return 2, ["%s did not answer within %d s" % (anchor, WAIT_BOUND_S)]
-    return p.returncode, (p.stdout.replace("\r", "").strip() or p.stderr.strip() or "exit %d" % p.returncode).splitlines()
+    out, err = (said.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n").strip() for said in (p.stdout, p.stderr))
+    return p.returncode, (out or err or "exit %d" % p.returncode).splitlines()
 
 
 def write_deploy_wait(kind, record, build, ref, hours, root):
@@ -2316,59 +2322,64 @@ def check_verdict_set(here=KIT):
         " / ".join(REPORT_VERDICTS), HYGIENE_SCRIPT, " / ".join(graded) or "none")
 
 
-def parse_appendix_findings(text):
-    """The id of each confirmed finding the review report `text` lists, by the rows of its `APPENDIX_HEADING` table, or None where
-    it has no such table: the one read of that table, which `derive_report_count` counts and `dispose-landing` files. A cell is
-    found by the name its column carries, and spells a bar `\\|`. ValueError on a table it cannot count by, and what is wrong with
-    it: a head with no `id` or no `verdict`, a row that is not as long as the head, a verdict that says `confirmed` in any other
-    spelling, and a confirmed finding with no id of its own.
+def read_report_facts(text, root):
+    """What the table of findings of the review report `text` says, read by the review harness kit's own parser in a process of
+    its own, since a kit imports no sibling (DEPL-dShippedRelease-116): `table`, one of `FACTS_TABLES`; `rows`, every row by the
+    names of its columns, whatever its verdict, a `-` cell None; and `why`, what is wrong with a table that is not `ok`.
+    LookupError where this install has no such kit. ValueError on a dead probe, which says nothing of the report: a script that
+    does not start, exits other than 0 or does not answer in time, or whose answer is not those facts."""
+    resolve_kit_dir("workflows", FACTS_SCRIPT, KIT)
+    rc, said = run_kit_verb(root, "workflows", FACTS_SCRIPT, "--facts", "-", text=text)
+    try:
+        facts = json.loads("\n".join(said)) if rc == 0 else None
+    except ValueError:
+        facts = None
+    rows = facts.get("rows") if isinstance(facts, dict) else None
+    if not isinstance(rows, list) or facts.get("table") not in FACTS_TABLES or not all(
+            isinstance(row, dict) and row.keys() >= {"id", "verdict"} for row in rows):
+        raise ValueError("dead probe · %s --facts read no findings, exit %d · %s" % (FACTS_SCRIPT, rc, said[-1][:200]))
+    return facts
+
+
+def derive_confirmed_rows(facts):
+    """The rows of `facts`, `read_report_facts`' answer, whose verdict is `confirmed`, none for a report with no table: the ones
+    `derive_report_count` counts and `dispose-landing` files. ValueError on a table nobody can count by, and what is wrong with
+    it: one that is malformed, a verdict that says `confirmed` in any other spelling, and a confirmed finding with no id of its own.
     WHAT IT DOES NOT CHECK: that a verdict which says anything else is `refuted` (DEPL-dShippedRelease-118), and that the line
     under the head is no finding (DEPL-dShippedRelease-143)."""
-    lines, table = [line.strip() for line in text.split("\n")], []
-    for line in lines[lines.index(APPENDIX_HEADING) + 1:] if APPENDIX_HEADING in lines else ():
-        if line.startswith("|"):
-            table.append([cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line)[1:-1]])
-        elif table:
-            break
-    if not table:
-        return None
-    unread, head = "its table under %s does not read: " % APPENDIX_HEADING, table[0]
-    lost = [name for name in ("id", "verdict") if name not in head]
-    if lost:
-        raise ValueError(unread + "it has no column " + " and no column ".join(lost))
-    for row in table[1:]:
-        if len(row) != len(head):
-            raise ValueError(unread + "a row holds %d cells under %d columns" % (len(row), len(head)))
-    rows = [dict(zip(head, row)) for row in table[2:]]
-    for word in (row["verdict"] for row in rows):
+    unread = "its table of findings does not read: "
+    if facts["table"] == "malformed":
+        raise ValueError(unread + str(facts.get("why")))
+    for word in (row["verdict"] or "" for row in facts["rows"]):
         if word != "confirmed" and "confirmed" in word.casefold():
             raise ValueError(unread + "a verdict reads %r, and only confirmed is counted" % word)
-    found = [row["id"] for row in rows if row["verdict"] == "confirmed"]
-    if not all(found) or len(set(found)) != len(found):
+    found = [row for row in facts["rows"] if row["verdict"] == "confirmed"]
+    if not all(row["id"] for row in found) or len({row["id"] for row in found}) != len(found):
         raise ValueError(unread + "a confirmed finding has no id of its own")
     return found
 
 
-def derive_report_count(text):
-    """How many findings the review report `text` confirms, 0 where it lists none: the count `dispose-landing` writes and the one
-    `check_review_field` holds that field to (DEPL-dShippedRelease-85). ValueError where `parse_appendix_findings` raises it."""
-    return len(parse_appendix_findings(text) or ())
+def derive_report_count(facts):
+    """How many findings a report confirms by its `facts`, 0 where it lists none: the count `dispose-landing` writes and the one
+    `check_review_field` holds that field to (DEPL-dShippedRelease-85). ValueError where `derive_confirmed_rows` raises it."""
+    return len(derive_confirmed_rows(facts))
 
 
-def parse_confirmed_findings(text):
-    """`parse_appendix_findings`' ids, for `dispose-landing` to file. ValueError where that raises, where `read_report_verdict`
-    finds no verdict, where a verdict other than CLEAN comes with no table, since nothing found and nothing listed are two answers,
-    and where `test_verdict_borne_out` denies the verdict: the close would call that review forged."""
+def parse_confirmed_findings(text, facts):
+    """The rows of `derive_confirmed_rows`, for `dispose-landing` to file, `facts` being those of the report `text`. ValueError where
+    that raises, where `read_report_verdict` finds no verdict, where a verdict other than CLEAN comes with no table, since nothing
+    found and nothing listed are two answers, and where `test_verdict_borne_out` denies the verdict: the close would call that
+    review forged."""
     verdict = read_report_verdict(text)
     if verdict is None:
         raise ValueError("it does not state one verdict: it needs one ## Verdict: line, and that line one of %s" % ", ".join(
             REPORT_VERDICTS))
-    found = parse_appendix_findings(text)
-    if found is None and verdict != "CLEAN":
-        raise ValueError("its verdict is %s and it holds no table under %s" % (verdict, APPENDIX_HEADING))
-    if not test_verdict_borne_out(verdict, derive_report_count(text)):
+    rows = derive_confirmed_rows(facts)
+    if facts["table"] == "no-appendix" and verdict != "CLEAN":
+        raise ValueError("its verdict is %s and it holds no table of findings: %s" % (verdict, facts.get("why")))
+    if not test_verdict_borne_out(verdict, len(rows)):
         raise ValueError("its verdict is %s and it confirms no finding" % verdict)
-    return found or []
+    return rows
 
 
 def read_report_range(text):
@@ -2415,11 +2426,11 @@ def test_report_names_landing(text, sha, root):
     return False
 
 
-def write_review_patches(slug, sha, findings, root):
-    """One patch request filed for each finding id of `findings`, of the review of the landing of `sha` by `slug`; one this
-    node filed already files nothing."""
-    for finding in findings:
-        write_patch_filing(slug, sha, FINDING_TEXT % (sha, finding), root)
+def write_review_patches(slug, sha, rows, root):
+    """One patch request filed for the finding of each row of `rows`, `derive_confirmed_rows`' answer, of the review of the landing
+    of `sha` by `slug`; one this node filed already files nothing."""
+    for row in rows:
+        write_patch_filing(slug, sha, FINDING_TEXT % (sha, row["id"]), root)
 
 
 def derive_reviews_folder(slug, root):
@@ -2443,7 +2454,8 @@ def run_review_disposal(sha, report, root):
     does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and on one whose opening
     does not state this landing's range, by `test_report_names_landing`, the field as it was. No byte is written into the report,
     so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line
-    ends as one newline, as git's own output is for the close."""
+    ends as one newline, as git's own output is for the close. The rows it files are the ones it counts, from one
+    `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2455,14 +2467,19 @@ def run_review_disposal(sha, report, root):
                          "between its parts" % (report, derive_reviews_folder(slug, root)))
     try:
         text = (root / report).read_text(encoding="utf-8")
-        findings = parse_confirmed_findings(text)
+        try:
+            facts = read_report_facts(text, root)
+        except LookupError:
+            print("dispose — %s · %s" % (full[:8], NO_REVIEW_KIT))
+            return EXIT_REFUSED
+        rows = parse_confirmed_findings(text, facts)
         if not test_report_names_landing(text, full, root):
             raise ValueError("its opening states %s, and it needs the one range of this landing, from the tip before it to %s" % (
                 " and ".join("%s...%s" % pair for pair in read_report_range(text)) or "no range", full[:8]))
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
-    write_review_patches(slug, full, findings, root)
-    value = "disposed · %d finding(s) · %s" % (derive_report_count(text), report)
+    write_review_patches(slug, full, rows, root)
+    value = "disposed · %d finding(s) · %s" % (derive_report_count(facts), report)
     if write_core_fields(full, {"review": value}, got, root):
         return EXIT_REFUSED
     print("dispose — %s · %s" % (full[:8], value))
@@ -2587,8 +2604,9 @@ def check_review_field(slug, sha, value, root, rev=None):
     `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
     is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85); `landing`, its
     opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where this node cannot tell
-    that range the answer is `unpinned` and why, which is neither a pass nor a forgery. Any other value is forged. ValueError where
-    the placement or the advertised tip does not read: no answer either.
+    that range the answer is `unpinned` and why, which is neither a pass nor a forgery, and `NO_REVIEW_KIT` where this install has no
+    reader of the count (DEPL-dShippedRelease-116). Any other value is forged. ValueError where the placement, the advertised tip
+    or that reader does not answer: no answer either.
     WHAT IT DOES NOT CHECK: that a report which lists no finding beside another verdict than CLEAN found none
     (DEPL-dShippedRelease-115)."""
     if value.partition(" · ")[0] != "disposed":
@@ -2601,7 +2619,11 @@ def check_review_field(slug, sha, value, root, rev=None):
     if not test_verdict_borne_out(read_report_verdict(text), count):
         return "forged · verdict"
     try:
-        listed = derive_report_count(text)
+        facts = read_report_facts(text, root)
+    except LookupError:   # what this install holds says nothing of who wrote the field
+        return NO_REVIEW_KIT
+    try:
+        listed = derive_report_count(facts)
     except ValueError:   # `dispose-landing` refuses that table, so it never wrote this field
         listed = None
     if listed != count:

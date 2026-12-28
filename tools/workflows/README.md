@@ -1046,7 +1046,8 @@ is in its first log line, before its first phase, and leads every return with th
 ## `review_replay.py` — a review scored for recall against a past round
 
 Stdlib Python, run under the repo's python launcher. It answers one question nothing else here can:
-does a lens set or a prompt change find MORE of what a previous review proved real? Three modes:
+does a lens set or a prompt change find MORE of what a previous review proved real? A fourth mode
+scores nothing and prints what a report's appendix says:
 
 - `python3 {kit}/review_replay.py --known <record> --candidate <report> [--window N]` — the score.
   The known set is a past diff-review or spec-audit record's confirmed findings; for a diff-review
@@ -1092,6 +1093,13 @@ does a lens set or a prompt change find MORE of what a previous review proved re
   the liveness check below and whose range resolves in this clone, with its round, range and scorable
   count. The summary line puts every scanned record in exactly one bucket. Ranges resolve through
   ONE `git cat-file --batch-check` for the whole corpus.
+- `python3 {kit}/review_replay.py --facts <path|->` — the appendix of one report as one line of JSON, for a
+  kit that imports no sibling (DEPL-dShippedRelease-116). `table` is `ok`, `no-appendix` or `malformed`,
+  `rows` holds every row by its column names whatever its verdict, a `-` cell `null`, and `why` says what is
+  wrong with a table that is not `ok`. `-` reads the report's bytes on stdin. It exits 0 on any report it could
+  read and 2 on one it could not, or beside another mode. It does not hold the rows to the count the report
+  states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the
+  loop kit's `read_report_facts` is its caller.
 - `python3 {kit}/review_replay.py --selftest` — named arms over inline fixtures, no file
   or git access, then the factory's runner below; red when an arm of either fails or either ran fewer
   arms than its own `ARMS_DECLARED` states. It is the held leg `review-replay selftest`.
