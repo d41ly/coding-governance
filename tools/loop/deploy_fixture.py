@@ -15,7 +15,8 @@ run again after the disposal (DEPL-dShippedRelease-60), its field forged
 (DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83), by one with no verdict of the closed set
 (DEPL-dShippedRelease-84), by a count that is not its report's (DEPL-dShippedRelease-85) and by another landing's report
 (DEPL-dShippedRelease-90), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
-time (DEPL-dShippedRelease-80), each over a scratch world of its own.
+time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of the notice (DEPL-dShippedRelease-108), each
+over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -258,6 +259,8 @@ FX_TRIGGERS = r'''load_driver_conf || exit 2
 slug=$2; shift 2
 for subject in "$@"; do ( main --trigger "$slug" --subject "$subject" --cause owed ) 2>&1; echo "exit $? · $subject"; done
 '''
+#: What the driver's `--trigger` prints of a review it fired, by the cause this fixture gives one.
+FX_FIRED = '"trigger": "owed"'
 #: What stands before the driver's own call in `TRIGGER_REVIEW_SH`, so that its `--trigger` fires nothing and exits 1, by the
 #: driver's own `fail`, since `main` exits on what that left and not on the verb's return.
 FX_NO_TRIGGER = 'run_trigger() { fail 37 "planted: no review of $2 for $3"; return 1; } && main --trigger'
@@ -283,11 +286,13 @@ RUN_CLAIMS=on; resolve_position_engine() { return 1; }; write_close_commit "$2" 
 FX_RECORDS = '( load_driver_conf && run_records_landing "$2" "$3" )'
 
 
-def write_run_commit(w):
-    """The run branch of the fixture build in the clone `a`, holding a run record that froze its units -> the commit."""
-    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % di.FX_BUILD, FIXTURE_REMOTE + "/main")
-    return di.write_fixture_commit(w.a, {FX_RUN: di.render_fixture_run(di.FX_BUILD, "LANDING") + "units-at-landing: %s\n" %
-                                         FX_UNITS}, "TOOL-%s-1: work" % di.FX_BUILD)
+def write_run_commit(w, base=None):
+    """The run branch of the fixture build in the clone `a`, holding a run record that froze its units, and that names the branch
+    and its `base` where one is given, as an authorization needs -> the commit."""
+    branch = "branch/%s-run" % di.FX_BUILD
+    run_fixture_git(w.a, "checkout", "-q", "-B", branch, FIXTURE_REMOTE + "/main")
+    return di.write_fixture_commit(w.a, {FX_RUN: di.render_fixture_run(di.FX_BUILD, "LANDING", base) + (
+        "branch-ref: refs/heads/%s\n" % branch if base else "") + "units-at-landing: %s\n" % FX_UNITS}, "TOOL-%s-1: work" % di.FX_BUILD)
 
 
 def write_landed_commit(w, cls="landed-gated"):
@@ -332,16 +337,22 @@ def read_documented_order():
 
 def check_landing_written(w):
     """AC1: a landing made by this tree's lander, recorded in one clone and read in the other. DEPL-dShippedRelease-58 AC2: it
-    is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry. Its
-    review is then walked for the first time (DEPL-dShippedRelease-80)."""
+    is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry. The
+    walk before it runs no landing review, and the one after it is the first to (DEPL-dShippedRelease-80 and
+    DEPL-dShippedRelease-108)."""
     steps = read_documented_order()
     w.check("DEPL-dShippedRelease-58 AC2: the documented order lands through the deploy item", steps == [
         "--prepare", "--deploy run <slug> --to-land", "--close <slug>", "--deploy land <slug>", "--landed <slug>",
         "--deploy run <slug>"], steps)
-    w.write_lander_clone(w.a, di.FX_BUILD)
-    prior = w.read_ref(di.FX_MAIN)
-    write_run_commit(w)
+    prior = write_engine_world(w, "in-place")
+    write_run_commit(w, prior)
     w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    write_green_tree(w, w.a)
+    rc, said = run_deploy(w, w.a, *(steps[1:2] or [""])[0].replace("<slug>", di.FX_BUILD).split()[1:])
+    ran = [ln.removeprefix("deploy — ") for ln in said.splitlines() if ln.startswith("deploy — ")]
+    w.check("DEPL-dShippedRelease-108 AC3: the walk up to the landing ends there and calls no review verb, with no landing to read", (rc,
+            ran) == (0, ["item.deploy.current", "item.deploy.mandate", "item.deploy.parents", "%s · walked to the landing" % di.FX_BUILD])
+            and "review" not in said, (rc, ran, said[-600:]))
     sha, tree = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
     step = (steps[3:4] or [""])[0].replace("<slug>", di.FX_BUILD).split()
     lander = step[:1] == ["LANDER"]
@@ -349,7 +360,6 @@ def check_landing_written(w):
     chain = [[row.get(key) for key in ("slug", "tree", "exit")] for row in read_queue_chain(w)]
     w.check("DEPL-dShippedRelease-58 AC2: the queue ref holds the build's entry, then its exit", w.read_ref(di.FX_MAIN) == sha and
             chain == [[di.FX_BUILD, tree, None], [di.FX_BUILD, tree, "yes"]], (landed, chain))
-    w.write_lease(di.FX_BUILD)
     rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
     w.check("the record is written, the tip before it named", (landed, rc) == (0, 0) and
             "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
@@ -1535,17 +1545,26 @@ def check_review_report(w, sha, landed, report, text, held):
 
 
 def check_review_first_walk(w, sha):
-    """DEPL-dShippedRelease-80 AC1 to AC4. The landing of `sha`, its record the one `--deploy record` wrote, is walked at the
-    default policy. Then one whose own tree owes it a review is asked with no record, over a dead remote, and with a record that
-    is refused or holds a word no item writes, none of which fires, and walked twice from the record the driver then writes. The
-    log is of each call of the driver's `--trigger`, which runs."""
-    rc, said = run_deploy(w, w.a, "review", di.FX_BUILD, sha)
-    printed = read_record(w, w.b, sha)[1]
-    w.check("DEPL-dShippedRelease-80 AC1: a first walk at the default places no review, says so on the record and fires none", (rc, said) ==
-            (0, "landing — %s · review set\nreview — %s · %s\n" % (sha[:8], sha[:8], FX_REVIEWED)) and "review\t" + FX_REVIEWED in
-            printed.splitlines(), (rc, said, printed))
+    """DEPL-dShippedRelease-108 AC1 and AC2, and DEPL-dShippedRelease-80 AC1 to AC4, whose two walks these are. The landing of `sha`,
+    its record the one `--deploy record` wrote, is walked at the default policy to its close, and nobody calls the review verb. Then
+    one whose own tree owes it a review is asked with no record, over a dead remote, and with a record that is refused or holds a
+    word no item writes, none of which fires, and is walked until its review holds the walk ahead of the notice, then asked again. The
+    driver's own `--trigger` runs, and a walk's review is counted by the line it prints. The log is of the calls made of it by the
+    verb asked alone, in this process."""
+    write_core_plant(w, sha, "GREEN")
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    printed, tip = read_record(w, w.b, sha)[1], w.read_ref(di.FX_MAIN)
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    w.check("DEPL-dShippedRelease-108 AC1 and DEPL-dShippedRelease-80 AC1: a first walk at the default places no review, says so on the "
+            "record and fires none", "deploy — landing review\nlanding — %s · review set\nreview — %s · %s\ndeploy — item.deploy.notify\n" % (
+                sha[:8], sha[:8], FX_REVIEWED) in said and FX_FIRED not in said and "review\t" + FX_REVIEWED in printed.splitlines(),
+            (rc, said[-3000:], printed))
+    w.check("DEPL-dShippedRelease-108 AC1: and its close says that none was placed, passes, and lands its transition", rc == 0 and
+            "landing review — %s · not placed · review.deploy=opt-in\n" % sha[:8] in said and "close — %s · closed · %s\n" % (
+                di.FX_BUILD, sha[:8]) in said and di.read_close_commit(di.FX_BUILD, sha, tip, w.a) is not None, (rc, said[-900:]))
     owed, log, real = write_core_landing(w, files=FX_OWED, record=False), [], di.run_queue_driver
     ref = "%s/%s" % (di.LANDING_NS, owed)
+    w.write_lease(di.FX_BUILD)   # the first walk ended it, and a mailbox that is closed would post no notice
 
     def run_logged(root, script, *args):
         log.extend([args] if script == di.TRIGGER_REVIEW_SH else [])
@@ -1572,14 +1591,19 @@ def check_review_first_walk(w, sha):
         w.check("DEPL-dShippedRelease-80 %s, and fires and writes nothing" % what, (rc, log) == (want, []) and why in said and
                 w.read_ref(ref) == stood != "", (rc, said, log))
     run_fixture_git(w.hub, "update-ref", "-d", ref)
-    rc = run_deploy(w, w.a, "record", di.FX_BUILD, owed)[0]
-    first, again = run_review(), run_review()
+    write_core_plant(w, owed, "GREEN")
+    rc, first = run_deploy(w, w.a, "run", di.FX_BUILD)
+    mail = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/mail/%s/" % di.FX_BUILD)
+    w.check("DEPL-dShippedRelease-108 AC2: under owed the walk fires one review and is held there, and the notice after it is not run",
+            rc == 3 and first.count(FX_FIRED) == 1 and "landing — %s · recorded · " % owed[:8] in first and first.endswith(
+                "\n%s — landing review · held · exit 3\n" % di.SAY_WALK) and "item.deploy.notify" not in first and not mail,
+            (rc, first[-1500:], mail))
+    again = run_review()
     held = dict(read_record(w, w.b, owed)[2]).get("review")
-    w.check("DEPL-dShippedRelease-80 AC2: under owed the first walk fires one review and holds, and the second holds and fires none",
-            (rc, first[0], again[0], held, log) == (0, 3, 3, "pending", [(di.FX_BUILD, owed, "owed")]) and
-            "review — %s · pending · owed\n" % owed[:8] in first[1] and
-            again[1].splitlines() == ["review — %s · pending · fired already" % owed[:8], first[1].splitlines()[-1]],
-            (rc, first, again, held, log))
+    w.check("DEPL-dShippedRelease-80 AC2: that first walk leaves the review pending, and the second holds and fires none",
+            (again[0], held, log) == (3, "pending", []) and "review — %s · pending · owed\n" % owed[:8] in first and
+            again[1].splitlines() == ["review — %s · pending · fired already" % owed[:8], first.splitlines()[-2]],
+            (first[-1500:], again, held, log))
 
 
 def check_review_pin(w, sha, bare):
@@ -2902,14 +2926,14 @@ CASES = {
                       check_engine_landed, {}),
     "engine-close": ("one red landing walked under its bar, its close held by each term, waited on, and recorded",
                      check_engine_close, {}),
+    "landing-written": ("a landing recorded in one clone, read in the other, and walked to its close, and one its review holds",
+                        check_landing_written, {}),
     "core-republish": ("a failed publication and a refused bar planted", check_core_republish, {}),
     "engine-records": ("one queued landing by the lander typed by hand, its notice, and its records held from landing",
                        check_engine_records, {}),
     "engine-two-runs-late-close": ("a spec run whose closer is killed, closed late beside the build run that took its lease",
                                    check_late_beside, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
-    "landing-written": ("a landing recorded in one clone, read in the other, and its review walked for the first time",
-                        check_landing_written, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
