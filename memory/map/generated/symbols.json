@@ -953,6 +953,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "ReleaseReadDead",
+      "kind": "class",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "RemoteUnanswered",
       "kind": "class",
       "file": "tools/loop/deploy_items.py"
@@ -12873,6 +12878,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_pick_dead_read",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_pick_floor",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
@@ -14516,6 +14526,11 @@
       "id": "check_rotation",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "check_route_dead_read",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_route_plant",
@@ -47723,6 +47738,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "remove_remote",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "remove_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -58041,6 +58061,11 @@
       "id": "run_driver_bounded",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "run_driver_read",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "run_driver_verb",

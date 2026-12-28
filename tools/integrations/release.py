@@ -32,8 +32,12 @@ WHAT IS READ is `release.environments`, each environment's `release.env.<environ
 THE RECORDS are refs, one commit each, written once: `refs/gov/release/<sha>/<environment>` says how one promotion ended, and
 `refs/gov/release-exit/<sha>` that the commit's release is over, on a `verified` at the last environment or on any other end.
 
-Exit 0 done, nothing to do or held elsewhere; 2 a refused read, a refused setting or a usage refusal; 3 a pass that waits.
-`read` exits 1 where there is no record.
+A DEAD READ of what a release rests on, the records first among them, is neither a stop nor an environment with none: the
+pick prints `nothing · dead probe` with why, promotes nothing and hands the lease over, and a rollback that cannot read
+which commit was verified last halts the environment. The next tick reads anew.
+
+Exit 0 done, nothing to do or held elsewhere; 2 a dead read, a refused read, a refused setting or a usage refusal; 3 a pass
+that waits. `read` exits 1 where there is no record, and 2 with `dead probe` where the remote did not say.
 
 WHAT IT DOES NOT CHECK: that an engine whose header says `native` or `built` compares anything; that a record's writer was the
 lease's holder, since any push grant can write the ref; and an environment's state between two passes.
@@ -122,6 +126,10 @@ for try in 1 2; do
 done
 echo "$GOVREF_WHY"; exit 2
 '''
+
+
+class ReleaseReadDead(ValueError):
+    """A read that a release rests on did not answer: neither a stop nor an environment that holds no release."""
 
 
 def print_step(environment, *parts):
@@ -241,6 +249,15 @@ def run_lease_release(environment, root):
 
 
 # ----------------------------------------------------------------------------------------------- the records
+def run_driver_read(root, script, *args):
+    """`(exit, its lines)` of the driver's `script`, one that reads the remote: a call cut off at its bound is no answer, as one
+    whose remote did not answer is, and never a refusal of what was read."""
+    try:
+        return di.run_queue_driver(root, script, *args)
+    except ValueError as e:
+        return di.EXIT_REFUSED, [str(e)]
+
+
 @functools.lru_cache(maxsize=None)   # a walk asks it of every commit of the line, and git answers once
 def derive_environment_segment(environment):
     """The last segment of a release record's ref: a name that is a legal ref segment as itself, and any other, an artifact's
@@ -262,7 +279,7 @@ def read_record(space, tail, head, keys, root, at=None):
     where the caller has just fetched it, `-` for none."""
     try:
         if at is None:
-            rc, said = di.run_queue_driver(root, di.READ_LANDING_SH, tail, space)
+            rc, said = run_driver_read(root, di.READ_LANDING_SH, tail, space)
             if rc != 0:
                 return di.DEAD, said[-1]
             at = said[-1].removeprefix("tip ")
@@ -426,17 +443,18 @@ def run_engine_move(row, verb, environment, sha, expect, held, root):
 def read_release_line(root):
     """`(commits, landings, releases, exits)`: the default branch's first-parent line as the remote advertises it now, newest
     first, then the commit of each landing record by its sha, of each release record by its ref under the namespace, and of
-    each exit record by its sha, all read in one fetch. ValueError where the remote does not answer, which is never an empty
-    line, and where the clone is shallow: a release under the cut would read as none."""
-    rc, said = di.run_queue_driver(root, READ_REFS_SH)
+    each exit record by its sha, all read in one fetch, so a node that never fetched them reads what every other does.
+    `ReleaseReadDead` where the remote or git does not answer, which is never an empty line, and ValueError where the clone is
+    shallow: a release under the cut would read as none."""
+    rc, said = run_driver_read(root, READ_REFS_SH)
     if rc != 0:
-        raise ValueError("the landings and the releases do not read: %s" % said[-1])
+        raise ReleaseReadDead("the landings and the releases do not read: %s" % said[-1])
     tip, why = di.read_advertised_tip(root)
     if not tip:
-        raise ValueError("the default branch does not read: %s" % why)
+        raise ReleaseReadDead("the default branch does not read: %s" % why)
     rc, line = read_git(root, "rev-list", "--first-parent", tip)
     if rc != 0:
-        raise ValueError("the line of %s does not read" % tip[:8])
+        raise ReleaseReadDead("the line of %s does not read" % tip[:8])
     rc, shallow = read_git(root, "rev-parse", "--is-shallow-repository")
     if rc != 0 or shallow.strip() != "false":
         raise ValueError("the line of %s is cut short, since this clone is shallow: run git fetch --unshallow" % tip[:8])
@@ -444,7 +462,7 @@ def read_release_line(root):
     rc, rows = read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
         "refs/gov/remote/%s/" % space for space in held))
     if rc != 0:
-        raise ValueError("the landings and the releases fetched here do not read: git exited %d" % rc)
+        raise ReleaseReadDead("the landings and the releases fetched here do not read: git exited %d" % rc)
     for row in rows.splitlines():
         name, at = row.split(" ")
         space, tail = name.split("/", 4)[3:]
@@ -454,23 +472,25 @@ def read_release_line(root):
 
 def read_line_release(sha, environment, releases, root):
     """The fields of the release record of `sha` in `environment` among `releases`, None where there is none. ValueError where
-    one stands and does not read: a commit nobody can say the end of is neither one the environment has nor one it lacks."""
+    one stands and is no record, `ReleaseReadDead` where it does not read: a commit nobody can say the end of is neither one the
+    environment has nor one it lacks."""
     at = releases.get(derive_release_ref(sha, environment).split("/", 3)[3])
     if not at:
         return None
     state, got = read_release(sha, environment, root, at)
     if state != di.RECORDED:
-        raise ValueError("the release of %s into %s is %s: %s" % (sha[:8], environment, state, got))
+        raise (ReleaseReadDead if state == di.DEAD else ValueError)("the release of %s into %s is %s: %s" % (
+            sha[:8], environment, state, got))
     return got
 
 
 def check_line_green(sha, at, root):
     """The landing record of `sha`, whose commit is `at`, where its full bar is green, else None, a record that no landing
-    bears out named. ValueError where the record or the verdict did not read, since neither no nor yes was said."""
+    bears out named. `ReleaseReadDead` where the record or the verdict did not read, since neither no nor yes was said."""
     for what, (state, got) in (("landing record", di.read_landing(sha, root, at)),
                                ("core verdict", di.read_core_verdict(sha, root))):
         if state == di.DEAD:
-            raise ValueError("the %s of %s does not read: %s" % (what, sha[:8], got))
+            raise ReleaseReadDead("the %s of %s does not read: %s" % (what, sha[:8], got))
         if state == di.REFUSED:
             print("%s — %s passed over · its %s is refused: %s" % (SAY, sha[:8], what, got))
         if state != di.RECORDED:
@@ -508,7 +528,8 @@ def read_pick_candidate(environment, before, root):
 
 def derive_pick_floor(environment, root):
     """The floor of `environment`: the newest commit of the first-parent line whose release there reads `verified`, else None.
-    No other outcome sets it. No pick goes to it or under it, and a rollback goes back to it."""
+    No other outcome sets it. No pick goes to it or under it, and a rollback goes back to it. `ReleaseReadDead` where the records
+    do not read, which is no answer that there is none."""
     line, _landings, releases, _exits = read_release_line(root)
     return next((sha for sha in line if (read_line_release(sha, environment, releases, root) or {}).get("outcome") ==
                  "verified"), None)
@@ -527,8 +548,9 @@ def run_release_pick(environment, root):
     lacks with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
     held elsewhere or the environment is halted; `nothing`, the lease handed over and the release that ended the walk named,
     where there is one. The pass this node had under way at the same epoch goes on instead. Every setting and both adapters
-    are read, and both probes run, before the lease is asked for. ValueError on a refusal, the lease handed over where it was
-    taken for nothing."""
+    are read, and both probes run, before the lease is asked for. ValueError on a refusal and `ReleaseReadDead` on a read that did
+    not answer, the lease handed over where it was taken for nothing. Where the remote does not take that either, a line says so
+    and the first reason stands."""
     names = read_environments(root)
     if environment not in names:
         raise ValueError("%s is no environment of release.environments" % environment)
@@ -559,7 +581,10 @@ def run_release_pick(environment, root):
         if rc != DONE:
             raise ValueError("the deployment %s holds now does not read, so nothing is picked" % environment)
     except (ValueError, LookupError):
-        run_lease_release(environment, root)
+        try:
+            run_lease_release(environment, root)
+        except ValueError as e:
+            print_step(environment, str(e))
         raise
     if at is None:
         run_lease_release(environment, root)
@@ -574,12 +599,17 @@ def run_release_pick(environment, root):
 
 def check_halt_over(environment, sha, fields, root):
     """Whether the owner answered `resume` to the halt of `environment` at `sha`. An item that is open, or answered to stay
-    halted, by the owner or by silence, keeps it."""
+    halted, by the owner or by silence, keeps it. `ReleaseReadDead` where the landing or the mailbox does not read, since an
+    answer nobody read is neither."""
     state, landing = di.read_landing(sha, root)
     if state != di.RECORDED:
-        raise ValueError("the landing of %s, where %s is halted, is %s: %s" % (sha[:8], environment, state, landing))
-    found = di.read_build_items("release-halted", landing["builds"].split()[0], root,
-                                derive_item_key({"sha": sha}, environment))
+        raise (ReleaseReadDead if state == di.DEAD else ValueError)("the landing of %s, where %s is halted, is %s: %s" % (
+            sha[:8], environment, state, landing))
+    try:
+        found = di.read_build_items("release-halted", landing["builds"].split()[0], root,
+                                    derive_item_key({"sha": sha}, environment))
+    except ValueError as e:
+        raise ReleaseReadDead("whether an owner resumed %s does not read: %s" % (environment, e)) from None
     return any(option == "resume" for _id, option in found)
 
 
@@ -740,10 +770,18 @@ def write_failure_ask(environment, sha, root):
 def run_release_rollback(environment, held, root):
     """`rollback-and-ask`: the environment put back on the last commit verified in it, over the deployment this pass made, or,
     where that does not run, over the one it holds now, and verified again -> `rolled-back`; `dropped` where the
-    compare-and-swap was refused, or the lease was gone before one; `halted` where there is no such commit, where the engine or
-    that verify did not answer green, a rollback written and not running among them, and where the operator alone runs the
-    engine."""
-    target = derive_pick_floor(environment, root)
+    compare-and-swap was refused, or the lease was gone before one; `halted` where there is no such commit, where the records do
+    not say which it is, where the engine or that verify did not answer green, a rollback written and not running among them, and
+    where the operator alone runs the engine. A read that did not answer is kept in the pass, so a halt whose owner item the same
+    remote did not take is a halt still at the next tick, and no rollback."""
+    if held.get("floor") == di.DEAD:
+        return "halted"
+    try:
+        target = derive_pick_floor(environment, root)
+    except ReleaseReadDead as e:
+        write_pass(environment, held, root, floor=di.DEAD)
+        print_step(environment, "rollback", di.DEAD, str(e))
+        return "halted"
     if target is None:
         print_step(environment, "no verified commit to roll back to")
         return "halted"
@@ -839,12 +877,15 @@ def run_release_items(environment, root, start="pick"):
 
 
 def run_over_environments(run, names):
-    """`run` over each environment of `names` in order, one that refuses named and the next one still run -> the first exit
-    that is not 0, a refusal before a wait."""
+    """`run` over each environment of `names` in order, one that refuses, or whose releases did not read, named and the next one
+    still run -> the first exit that is not 0, a refusal before a wait."""
     ends = []
     for name in names:
         try:
             ends.append(run(name))
+        except ReleaseReadDead as e:
+            print_step(name, "nothing", di.DEAD, str(e))
+            ends.append(di.EXIT_REFUSED)
         except (ValueError, LookupError) as e:
             print_step(name, "refused", str(e))
             ends.append(di.EXIT_REFUSED)
