@@ -139,7 +139,7 @@ def main(argv: list[str]) -> int:
 # ------------------------------------------------------------------------------------------------- the cases
 #: The two schema steps' rows, in the order a scratch gov declares them.
 SCHEMA_STEPS = ("govkit/receipt-schema-4", STEP_ID)
-CASE_DEPLOY = 'gov_source = "local"\nprefix = "tools"\nkits = [%s]\n'
+CASE_DEPLOY = f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = [%s]\n'
 CASE_KIT = 'id = "%s"\nhome = "%s"\n\n[[files]]\ninclude = "**"\nrole = "engine"\n\n[adopt]\nargv = []\nmutates_index = false\n'
 #: An entry no target receives, as gov's registry marks its own two.
 CASE_OWN_KIT = ('id = "%s"\nhome = "%s"\ninstallable = false\nwhy_not_installable = "gov\'s own"\n\n'
@@ -188,7 +188,7 @@ class CaseWorld:
             write(f"{steps.FIXTURE_PREFIX}/{k}/kit.toml", CASE_KIT % (k, k))
             write(f"{steps.FIXTURE_PREFIX}/{k}/one.txt", f"{k} v1\n")
         self.write_steps(rows)
-        return self.commit("A")
+        return self.write_commit("A")
 
     def write_steps(self, ids) -> None:
         """The scratch gov's steps file: the rows of `ids`, as this checkout spells them."""
@@ -196,7 +196,7 @@ class CaseWorld:
         blocks = {b.split('"', 2)[1]: "[[upgrade]]" + b.split("\n\n")[0] + "\n" for b in text.split("\n[[upgrade]]")[1:]}
         (self.kit / steps.STEPS_FILE).write_text("\n".join(blocks[i] for i in ids), encoding="utf-8", newline="\n")
 
-    def commit(self, name: str) -> str:
+    def write_commit(self, name: str) -> str:
         """The scratch gov's whole tree committed as `name`; its sha."""
         steps.run_fixture_git(self.gov, "add", "-A")
         steps.run_fixture_git(self.gov, "commit", "-qm", name)
@@ -220,7 +220,7 @@ class CaseWorld:
         self.err = p.stderr.decode("utf-8", "replace").strip().partition(f"{RECEIPT} · ")[2]
         return p.returncode
 
-    def commit_target(self, t: pathlib.Path) -> None:
+    def write_target_commit(self, t: pathlib.Path) -> None:
         """`t`'s whole tree committed, as an adopter commits what a run left."""
         steps.run_fixture_git(t, "add", "-A")
         steps.run_fixture_git(t, "commit", "-qm", "as the run left it")
@@ -240,7 +240,7 @@ def write_receipt(t: pathlib.Path, receipt: dict) -> bytes:
 
 def build_old_receipt(gov: pathlib.Path, commit: str, rows=(), **over) -> dict:
     """A schema-4 receipt in the key order `apply` wrote before this step was declared, installed by `gov` at `commit`."""
-    return {"schema": 4, "gov_source": str(gov), "gov_commit": commit, "prefix": "tools", "kits": ["demo"], "files": [],
+    return {"schema": 4, "gov_source": str(gov), "gov_commit": commit, "prefix": steps.FIXTURE_PREFIX, "kits": ["demo"], "files": [],
             "orders": [], "baseline": {}, "after": {}, "hook_block": {"state": "none"},
             "gate_runner": {"kind": "none", "file": None, "emitted": [], "legs_withheld": False}, "attestations": [],
             "steps": [{"id": i, "introduced": None, "state": "applied"} for i in rows], **over}
@@ -293,7 +293,7 @@ def run_update_fields(w: CaseWorld) -> None:
     w.check("the install at A is born at schema 5 with the seven fields", rc == 0 and test_shape(was), out[-600:] if rc else list(was))
     w.check("a first install moved from no commit and carried no kit",
             rc == 0 and (was["prior_commit"], was["superseded"], was["deprecations"]) == (None, [], []), was if rc else "")
-    w.commit_target(t)
+    w.write_target_commit(t)
     reg = w.kit / steps.REGISTRY_FILE
     reg.write_text(reg.read_text(encoding="utf-8").replace('default = ["demo", "old"]', 'default = ["demo"]').split(
         '\n[[entry]]\nid = "old"')[0] + '\n[[retired]]\nid = "old"\nsuccessor = "demo"\nsurfaces = []\n', encoding="utf-8", newline="\n")
@@ -303,7 +303,7 @@ def run_update_fields(w: CaseWorld) -> None:
         '[[shim]]\nid = "demo/old-to-new"\nkind = "command"\nfrom = "{prefix}/demo/old.sh"\nto = "{prefix}/demo/new.sh"\nclosed = false\n\n'
         '[[shim]]\nid = "demo/unlisted"\nkind = "command"\nfrom = "{prefix}/demo/gone.sh"\nto = "{prefix}/demo/new.sh"\nclosed = false\n',
         encoding="utf-8", newline="\n")
-    sha_b = w.commit("B")
+    sha_b = w.write_commit("B")
     rc, out = w.run("update", "--target", str(t), "--to", sha_b, "--write")
     got = read_receipt(t)
     w.check("update moves the receipt to B, still at schema 5", rc == 0 and got["gov_commit"] == sha_b and test_shape(got), out[-900:])
@@ -312,9 +312,9 @@ def run_update_fields(w: CaseWorld) -> None:
     old = next((f["path"] for f in got["files"] if str(f.get("source")).endswith("/old.sh")), None)
     w.check("deprecations names the open shim whose file this install lists, and no other",
             old and got["deprecations"] == [{"id": "demo/old-to-new", "from": old, "to": f"{steps.FIXTURE_PREFIX}/demo/new.sh"}], got["deprecations"])
-    w.commit_target(t)
+    w.write_target_commit(t)
     (w.tools / "demo" / "one.txt").write_text("demo v3\n", encoding="utf-8", newline="\n")
-    rc, out = w.run("update", "--target", str(t), "--to", w.commit("C"), "--write")
+    rc, out = w.run("update", "--target", str(t), "--to", w.write_commit("C"), "--write")
     got = read_receipt(t)
     w.check("the next update keeps the carry on record and moves prior_commit on",
             rc == 0 and got["superseded"] == [{"id": "old", "successor": "demo"}] and got["prior_commit"] == sha_b, out[-600:])
@@ -336,7 +336,7 @@ def run_install_from(w: CaseWorld) -> None:
     got = read_receipt(t) if rc == 0 else {}
     w.check("at the tag the release is recorded, under any-commit too", rc == 0 and (got["install_from"], got["release"]) == ("release-tag", tag), out[-600:])
     (w.tools / "demo" / "one.txt").write_text("demo v2\n", encoding="utf-8", newline="\n")
-    w.commit("past the tag")
+    w.write_commit("past the tag")
     for name, policy, what in (("t-past", release_tag, "past the tag"), ("t-unset", None, "past the tag with the key unset")):
         t = w.build_target(name, policy=policy)
         rc, out = w.run("apply", "--target", str(t))
@@ -346,7 +346,7 @@ def run_install_from(w: CaseWorld) -> None:
     rc, out = w.run("adopt", "--target", str(t), "--write")
     w.check("adopt --write refuses it too, writing no receipt", rc == 2 and tag in out and not (t / RECEIPT).exists(), (rc, out[-400:]))
     t = w.tmp / "t-none"
-    w.commit_target(t)
+    w.write_target_commit(t)
     rc, out = w.run("update", "--target", str(t), "--write")
     left = steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
     w.check("update --write refuses it too, writing nothing", rc == 2 and tag in out and not left, (rc, left, out[-400:]))
@@ -387,7 +387,7 @@ def run_gov_first(w: CaseWorld) -> None:
     w.build_gov(rows=SCHEMA_STEPS)
     steps.run_fixture_git(w.gov, "remote", "add", "origin", "https://example.invalid/gov.git")
     write_own_deploy(w)
-    write_receipt(w.gov, {"schema": 4, "mode": "source", "gov_source": ".", "prefix": "tools", "kits": ["demo"], "files": [],
+    write_receipt(w.gov, {"schema": 4, "mode": "source", "gov_source": ".", "prefix": steps.FIXTURE_PREFIX, "kits": ["demo"], "files": [],
                           "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
     rc, out = w.run("update", "--target", str(w.gov), "--write")
     got, was = read_receipt(w.gov), (w.gov / RECEIPT).read_bytes()
@@ -432,10 +432,10 @@ def run_walk_fields(w: CaseWorld) -> None:
     old = {"schema": 4, "gov_source": str(w.gov)}
     write_receipt(t, {**old, **{k: v for k, v in rec.items() if k not in (*FIELDS, "schema", "steps")},
                       "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
-    w.commit_target(t)
+    w.write_target_commit(t)
     w.write_steps(SCHEMA_STEPS)
     (w.tools / "demo" / "one.txt").write_text("demo v2\n", encoding="utf-8", newline="\n")
-    sha_b = w.commit("B")
+    sha_b = w.write_commit("B")
     for turn in ("the first", "the second"):  # up, down and up again: the second walk is the last run
         rc, out = w.run("update", "--target", str(t), "--to", sha_b, "--write")
         got = read_receipt(t)
@@ -443,13 +443,13 @@ def run_walk_fields(w: CaseWorld) -> None:
                 rc == 0 and f"step {STEP_ID} · applied" in out and test_shape(got) and got["prior_commit"] == sha_a, out[-900:])
         if turn == "the second":
             return
-        w.commit_target(t)
+        w.write_target_commit(t)
         rc, out = w.run("update", "--target", str(t), "--rollback", "--to", sha_a, "--write")
         got = read_receipt(t)
         w.check("the rollback leaves schema 4 with gov_source back in its place and none of the seven",
                 rc == 0 and list(got)[:3] == ["schema", "gov_source", "gov_commit"] and got["schema"] == 4
                 and got["gov_source"] == str(w.gov) and not [k for k in FIELDS if k in got] and list(got)[-1] == "steps", (out[-700:], list(got)))
-        w.commit_target(t)
+        w.write_target_commit(t)
 
 
 def run_killed_walk(w: CaseWorld) -> None:
@@ -461,7 +461,7 @@ def run_killed_walk(w: CaseWorld) -> None:
     steps.set_step_state(rec, STEP_ID, None, "failed", "interrupted: started 2026-01-02T00:00:00Z, no exit recorded")
     write_receipt(t, rec)
     rc_up = w.run_step("up", t)
-    w.commit_target(t)
+    w.write_target_commit(t)
     rc, out = w.run("update", "--target", str(t), "--write")
     got = read_receipt(t)
     own = next((r for r in got.get("steps") or [] if r["id"] == STEP_ID), {})
