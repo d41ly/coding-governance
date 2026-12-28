@@ -3993,6 +3993,32 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     added, said = run_merges_quiet(h, srow)
     check("fragment wiring: table-no-settings records the table's pack as not added", added == {}, str(added) + said)
 
+    # rollback-no-settings (DEPL-dShippedRelease-27 S8): a target that holds no settings file, its one harness Codex. A
+    # rollback takes the one pack out of the table and makes no settings file, nor a table where that is gone too.
+    h, one_harness = build_hook_target("frag-rollback-none"), gk.derive_settings_targets
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", ".codex/hooks.json", "--fragment", sg, "--fragment", sr],
+                   cwd=h, capture_output=True, text=True, encoding="utf-8")
+    live = read_pack_names(h) == {"stop-guard", "stall-recorder"} and (h / ".codex" / "hooks.json").is_file()
+    shutil.rmtree(h / ".codex", ignore_errors=True)
+    check("fragment wiring: rollback-no-settings LIVENESS the table holds both packs and no settings file is left",
+          live and not (h / ".codex").exists(), str(read_pack_names(h)))
+    runs = []
+    gk.derive_settings_targets = lambda _target: ([("codex", ".codex/hooks.json")], "")
+    try:
+        for _again in range(2):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                took = gk.remove_wired_fragments(h, lrows, [sg], "update")
+            runs.append((took, out.getvalue(), read_pack_names(h), sorted(p.name for p in h.iterdir()),
+                         (h / ".claude" / "hook-packs.json").exists()))
+            (h / ".claude" / "hook-packs.json").unlink(missing_ok=True)
+    finally:
+        gk.derive_settings_targets = one_harness
+    line, top = f"govkit update — hooks: {sg} unwired by the rollback\n", sorted([".claude", PFX.split("/")[0]])
+    check("fragment wiring: rollback-no-settings takes the pack out of the table and makes no settings file",
+          runs[0] == ([sg], line, {"stall-recorder"}, top, True) and not (h / ".claude" / "settings.json").exists(), str(runs[0]))
+    check("fragment wiring: rollback-no-settings makes no table where none stands", runs[1] == ([sg], line, set(), top, False),
+          str(runs[1]))
+
     # corrupt-table (AC26): a table no reader parses records nothing; and the installed settings-merge answering
     # the legacy probe with exit 2, as it answers over a corrupt file, while its merge succeeds, records the
     # fragment stale, never added.
