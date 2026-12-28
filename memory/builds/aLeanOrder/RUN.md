@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+gates-run: unattended-179848077195047322405-2825737 5203d888
 parked-surfaced: yes
 keepalive-reaped: yes
 units-at-landing: TOOL-aLeanOrder-1
@@ -23,7 +24,7 @@ held-from: VERIFYING
 refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 0325a714c1f60e65ced786c42c24eee7bb10128e
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/straight-to-task-efa03a
