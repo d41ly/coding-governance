@@ -36,6 +36,10 @@ A DEAD READ of what a release rests on, the records first among them, is neither
 pick prints `nothing · dead probe` with why, promotes nothing and hands the lease over, and a rollback that cannot read
 which commit was verified last halts the environment. The next tick reads anew.
 
+A RECORD OFF THE LINE is one on a commit that the default branch, as the remote has it now, does not hold on its first-parent
+line: the branch was rewritten, or a commit of another branch was released. It may be what the environment runs, so its reads end
+as a dead one, in that environment alone, until a person puts the commit back or deletes the record's ref; the line names it.
+
 Exit 0 done, nothing to do or held elsewhere; 2 a dead read, a refused read, a refused setting or a usage refusal; 3 a pass
 that waits. `read` exits 1 where there is no record, and 2 with `dead probe` where the remote did not say.
 
@@ -129,7 +133,8 @@ echo "$GOVREF_WHY"; exit 2
 
 
 class ReleaseReadDead(ValueError):
-    """A read that a release rests on did not answer: neither a stop nor an environment that holds no release."""
+    """A read that a release rests on did not answer, or named a release the line does not hold: neither a stop nor an
+    environment that holds no release."""
 
 
 def print_step(environment, *parts):
@@ -285,9 +290,9 @@ def read_record(space, tail, head, keys, root, at=None):
             at = said[-1].removeprefix("tip ")
         if at == "-":
             return di.ABSENT, None
-        rc, text = read_git(root, "log", "-1", "--format=%B", at, "--")
-        if rc != 0:
-            return di.DEAD, "the record's commit %s is not here" % at[:8]
+        text, why = di.read_record_message(root, at, 2)   # its commit was fetched by name, so one failure is asked again
+        if text is None:
+            return di.DEAD, "the record's commit %s does not read: %s" % (at[:8], why)
         fields = di.parse_record_body(head, keys, text)
     except LookupError as e:
         return di.DEAD, str(e)
@@ -440,12 +445,26 @@ def run_engine_move(row, verb, environment, sha, expect, held, root):
 
 
 # -------------------------------------------------------------------------------------------------- the walk
-def read_release_line(root):
+def check_releases_placed(environment, line, releases):
+    """`ReleaseReadDead` where a release record of `environment` among `releases` is on a commit that `line` does not hold, as a
+    default branch that was rewritten leaves it, or a release of a commit of another branch: whether it is newer than the commits
+    of the line is not known, so the environment has no stop and no floor. The records of other environments are not its own."""
+    segment, placed = derive_environment_segment(environment), set(line)
+    off = sorted(tail for tail in releases if tail.partition("/")[2] == segment and tail.partition("/")[0] not in placed)
+    if off:
+        raise ReleaseReadDead("%s off this clone's line, the default branch as the remote has it now%s: put the commit back on "
+                              "that branch, or delete refs/gov/%s/%s from the remote" % (off[0][:8], ", and %d more like it" % (
+                                  len(off) - 1) if off[1:] else "", RELEASE_NS, off[0]))
+
+
+def read_release_line(environment, root):
     """`(commits, landings, releases, exits)`: the default branch's first-parent line as the remote advertises it now, newest
     first, then the commit of each landing record by its sha, of each release record by its ref under the namespace, and of
-    each exit record by its sha, all read in one fetch, so a node that never fetched them reads what every other does.
-    `ReleaseReadDead` where the remote or git does not answer, which is never an empty line, and ValueError where the clone is
-    shallow: a release under the cut would read as none."""
+    each exit record by its sha, all read in one fetch, so a node that never fetched them reads what every other does. The line
+    is read after the records, so a commit that lands between the two is on it.
+    `ReleaseReadDead` where the remote or git does not answer, which is never an empty line, and where the line does not hold a
+    release of `environment`, as `check_releases_placed` says; ValueError where the clone is shallow: a release under the cut
+    would read as none."""
     rc, said = run_driver_read(root, READ_REFS_SH)
     if rc != 0:
         raise ReleaseReadDead("the landings and the releases do not read: %s" % said[-1])
@@ -467,6 +486,7 @@ def read_release_line(root):
         name, at = row.split(" ")
         space, tail = name.split("/", 4)[3:]
         held[space][tail] = at
+    check_releases_placed(environment, line.split(), held[RELEASE_NS])
     return line.split(), held["landing"], held[RELEASE_NS], held[EXIT_NS]
 
 
@@ -509,7 +529,7 @@ def read_pick_candidate(environment, before, root):
     outcome, so it never goes under `derive_pick_floor`: every commit under it was passed over by that release and is
     superseded here. One under a `rolled-forward` is older than what the environment runs. An environment with no record has
     no such end, and takes the newest green commit alone. A record that does not read raises, as `read_line_release` says."""
-    line, landings, releases, exits = read_release_line(root)
+    line, landings, releases, exits = read_release_line(environment, root)
     landing = None
     for sha in line:
         got = read_line_release(sha, environment, releases, root)
@@ -529,8 +549,8 @@ def read_pick_candidate(environment, before, root):
 def derive_pick_floor(environment, root):
     """The floor of `environment`: the newest commit of the first-parent line whose release there reads `verified`, else None.
     No other outcome sets it. No pick goes to it or under it, and a rollback goes back to it. `ReleaseReadDead` where the records
-    do not read, which is no answer that there is none."""
-    line, _landings, releases, _exits = read_release_line(root)
+    do not read, or one is on a commit off the line, which is no answer that there is none."""
+    line, _landings, releases, _exits = read_release_line(environment, root)
     return next((sha for sha in line if (read_line_release(sha, environment, releases, root) or {}).get("outcome") ==
                  "verified"), None)
 
