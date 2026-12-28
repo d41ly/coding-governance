@@ -389,3 +389,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T13:52:40Z dispatch · item e0d91ec2 DEPL-dShippedRelease-27 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/govkit/govkit.py tools/govkit/selftest.py
 
 2026-12-28T13:52:41Z brief · item DEPL-dShippedRelease-27 · reason 0287644a9b48 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief-2.md
+
+2026-12-28T14:25:57Z dispatch · item 5adfd5d8 DEPL-dShippedRelease-133 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md help/deploy.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md
+
+2026-12-28T14:25:59Z brief · item DEPL-dShippedRelease-133 · reason c4a03bf66584 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-133-build-brief.md
