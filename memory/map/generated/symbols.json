@@ -14353,6 +14353,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_elsewhere",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_ended",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -23464,6 +23469,11 @@
     },
     {
       "id": "derive_report_count",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_report_path",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },

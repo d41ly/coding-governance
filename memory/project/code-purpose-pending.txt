@@ -2054,6 +2054,7 @@ tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
+tools/loop/deploy_items.py::derive_report_path.render_plain	none	1	c469b58454b9e010d8f04cdbaa28c1667f964f2e	seeded
 tools/loop/deploy_items.py::read_table_sites.read_texts	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_items.py::read_table_sites.scan_sites	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_items.py::run_deploy_items.run_walk_item	none	1	561ee19902e10ac3a2c305af0abc8ae517351410	seeded
