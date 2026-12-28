@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-83 — `disposed` reads its report from this build's reviews folder alone
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-83-deviation-967.md](../build/2026-12-28-build-DEPL-dShippedRelease-83-deviation-967.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-83-deviation-968.md](../build/2026-12-28-build-DEPL-dShippedRelease-83-deviation-968.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-83-deviation-969.md](../build/2026-12-28-build-DEPL-dShippedRelease-83-deviation-969.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-83-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-83-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-83-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-83-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-83-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-83-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-83-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-83-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -34,12 +36,22 @@ path and owns the one read the other three terms join.
 
 ## 2. Scope (IN)
 
-- **S1** — The reader. `read_landing_report(slug, value, root)` in `tools/loop/deploy_items.py` parses
-  `disposed · <n> finding(s) · <report path>`, requires the path to sit directly under
-  `memory/builds/<slug>/reviews/`, with no `..` segment, and returns `n`, the path and the blob at the
-  advertised tip. Any failure is `forged · path`. Observed by AC1, AC2.
-- **S2** — The term. `check_review_field` calls S1 in place of unit 73 S2's `git cat-file -e`, then
-  the terms of units 84, 85 and 90, in the order of §4. Observed by AC1.
+- **S1** — The reader. `read_landing_report(slug, value, root, rev=None)` in `tools/loop/deploy_items.py`
+  parses `disposed · <n> finding(s) · <report path>`, requires the path to pass `test_report_path`, and
+  answers `n`, the path and the text of the blob there, or `None` where any of the three fails. A tip that
+  does not read is exit 2, and no answer.
+  - The blob is read in the commit `rev`. With no `rev` that is the advertised tip, which the close
+    reads. The records landing that brings the report passes its own `HEAD`, since no tip holds the
+    report before that push.
+  - `test_report_path` holds the path rule: the path sits directly under
+    `memory/builds/<slug>/reviews/`, with no `..` segment. `dispose-landing` asks the same rule, so a
+    report anywhere else files nothing, exit 2, and the refusal names that folder.
+
+  Observed by AC1, AC2, and the path rule by the planted spellings of `check_review_values`.
+- **S2** — The term. `check_review_field` calls S1 in place of unit 73 S2's own read, and names the term:
+  `forged · path` where S1 answers `None`, then `forged · verdict` where the report has no line that
+  `VERDICT_LINE` matches, then the terms of units 84, 85 and 90, in the order of §4. Observed by AC1, and
+  the `verdict` word by `check_review_report` in `tools/loop/deploy_fixture.py`.
 - **S3** — The plants. `review-forged-other-build` names a real report of another build, and
   `review-forged-traversal` a path climbing out of the folder. Observed by AC1, AC2.
 
@@ -67,7 +79,7 @@ path and owns the one read the other three terms join.
 
 - Unit 73 S2 reads the path from the field, and unit 1 S6 lets any session set `review`.
 - `git grep -l '^## Verdict' -- 'memory/builds/*/reviews/*.md'` prints 897 at `04fefcde5c`, of 935 tracked records; 676 of 714 at the audit (report id 29). Each PINNED at its commit.
-- Unit 14 S4 writes the value and S5 puts the report under `memory/builds/<slug>/reviews/`, so an honest value always passes the path test.
+- Unit 14 S4's `dispose-landing` writes the value only on a path which `test_report_path` admits, and S5 lands the report from `memory/builds/<slug>/reviews/`, so an honest value always passes the path test.
 
 ### The read, as units 83, 84, 85 and 90 leave it
 
@@ -76,16 +88,21 @@ printing `held · check_landing_review · forged · <term>`:
 
 | Term | Test | Unit |
 |---|---|---|
-| `path` | the path sits directly under `memory/builds/<slug>/reviews/` and its blob is on the advertised tip | 83 |
+| `path` | the path sits directly under `memory/builds/<slug>/reviews/` and its blob is in the commit read, the advertised tip or the records landing's own `HEAD` | 83 |
 | `verdict` | the blob holds exactly one `## Verdict:` line, a member of the closed set | 84 |
 | `count` | `<n>` equals `derive_report_count` over the blob | 85 |
 | `landing` | the blob's `**Reviewed range:**` line equals this landing's pin | 90 |
 
+This unit leaves the first two: `path` as the table has it, and `verdict` as unit 73's test for a
+`VERDICT_LINE` match, kept so that a report stating no verdict still holds the close until
+DEPL-dShippedRelease-84 lands its stricter test under the same word.
+
 ### Supersedes
 
-- Unit 73 S2 whole, and its AC2's "with the report on the tip and a `## Verdict` line it passes": DEPL-dShippedRelease-90's AC3 observes the honest pass over all four terms.
+- Unit 73 S2's path rule and its read of the report, by S1. Its test for a `## Verdict` line stays, as the term `verdict`, until DEPL-dShippedRelease-84 takes that term.
+- Unit 73 AC2's "with the report on the tip and a `## Verdict` line it passes": DEPL-dShippedRelease-90's AC3 observes the honest pass over all four terms.
 - Unit 73 §5's security and risks lines: §5 here.
-- Unit 73 S3's line gains its term, so `forged` stays the word unit 73's AC1 and AC2 read.
+- Unit 73 S3's line gains its term on a `disposed` value, so the checks of units 14 and 73 which read the bare word there read `forged · path`. Any other value keeps `forged` alone, the word unit 73's AC1 reads.
 
 ### Inventory
 
@@ -96,18 +113,20 @@ printing `held · check_landing_review · forged · <term>`:
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S2
-- `tools/loop/deploy_fixture.py`: S3's cases
+- `tools/loop/deploy_fixture.py`: S3's cases, the path spellings of `check_review_values`, and the longer word in the checks of units 14 and 73
+- `help/deploy.md`: when `close` prints `forged`, `forged · path` and `forged · verdict`, and the folder `dispose-landing` takes
+- `tools/loop/README.md`: the reader and its terms
 
 ## 5. Production-readiness checklist
 
-- security — the term reads the tip's tree and the landing's own pin, and a session still writes the field. Unit 73 §5's "outside the reviewed session's reach" is corrected to that: a session able to land a new report naming this landing passes, in the open on the default branch, and unit 73 §8 F1 keeps a signature out.
+- security — the term reads the tip's tree, or for the records landing that brings the report its own `HEAD`, and the landing's own pin, and a session still writes the field. Unit 73 §5's "outside the reviewed session's reach" is corrected to that: a session able to land a new report naming this landing passes, in the open on the default branch, and unit 73 §8 F1 keeps a signature out.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
 - risks — a report moved out of its build's folder reads `forged`; moving one is no operation of this kit.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md`, under its heading on the review of a landing, says when `close` prints `forged`, `forged · path` and `forged · verdict`, and which folder `dispose-landing` takes; `tools/loop/README.md` states the reader and its terms.
 
 ## 6. Acceptance criteria
 
@@ -117,13 +136,14 @@ printing `held · check_landing_review · forged · <term>`:
   Red when: any report on the default branch passes, the forgery unit 73 exists to stop.
 - **AC2** — When `--case review-forged-traversal` sets a path under this build's folder holding a
   `..` segment, `--deploy close` exits 3 printing `forged · path`.
-  Red when: the prefix test reads the spelling and not the path.
+  Red when: the path test reads the spelling and not the path. Git refuses such a path by itself, so
+  that failing case is seen at `check_review_values`, as §7 states.
 
 ## 7. Gates
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · the two plants, their failing case the prefix test cut out · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · the two plants, and the spellings of `check_review_values`, a `..` path among them; with the path test cut out AC1 and the spellings go red, and AC2 does not, since git finds no tree entry named `..` · none
 
 ## 8. Open questions
 
@@ -137,6 +157,7 @@ none
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-5 · 2026-12-26 · §1, §4, §10 · re-grounded on HEAD `04fefcde5c`: the count of reports that would pass is re-measured, the runlog reader is cited by symbol, and the retired reuse lookup gives way to the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S1 and S2, §4 Evidence, the table of the read, Supersedes and Files touched, §5 security and user docs, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `6ce3612840`: 2026-12-28-build-DEPL-dShippedRelease-83-deviation-965 (the reader takes the commit it reads the report in, and answers `None` where the caller names the term), 2026-12-28-build-DEPL-dShippedRelease-83-deviation-966 (the test for a verdict line stays, as the term `verdict`), 2026-12-28-build-DEPL-dShippedRelease-83-deviation-967 (`dispose-landing` asks the same path rule), 2026-12-28-build-DEPL-dShippedRelease-83-deviation-968 (the `..` rule is seen red at the path test, since git refuses such a path by itself), 2026-12-28-build-DEPL-dShippedRelease-83-deviation-969 (two pages and the older checks take the longer words). No status, label or number moved.
 
 ## 10. Reuse audit
 
