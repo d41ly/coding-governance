@@ -13,6 +13,6 @@
 sh-hygiene: quoting — 174 tracked shell source(s) scanned, 211 site(s) in 91 key(s)
 sh-hygiene: 1 quoting finding(s).
   tools/hooks/annotations-read.test.sh: 2 `heredoc-source` site(s) and no registry row declares them — write the source file with the edit tools, or keep it a tracked file the script copies: a heredoc mangles backslashes and carries the writer's line endings
-    tools/hooks/annotations-read.test.sh:291  cat > "$C_POLICY/policy-mirror.js" <<'JS'
-    tools/hooks/annotations-read.test.sh:374  cat > "$TMP/no-listing.js" <<'JS'
+    tools/hooks/annotations-read.test.sh@967adf63:291  cat > "$C_POLICY/policy-mirror.js" <<'JS'
+    tools/hooks/annotations-read.test.sh@967adf63:374  cat > "$TMP/no-listing.js" <<'JS'
 ```
