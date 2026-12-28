@@ -2039,6 +2039,9 @@ tools/loop/deploy_fixture.py::check_items_wired.build_rows	none	1	730d90a81d9e03
 tools/loop/deploy_fixture.py::check_items_wired.run_wired	none	1	730d90a81d9e0391c6287ec98a44ed3dcf36bd0c	seeded
 tools/loop/deploy_fixture.py::check_range_reads.read_facts	none	1	7ddab213217c4e8daaad5d68ba882002d1b39882	seeded
 tools/loop/deploy_fixture.py::check_range_reads.read_named	none	1	789eef60bc736aa8ebe2fddfde6566736012f48e	seeded
+tools/loop/deploy_fixture.py::check_reason_record.read_filed	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
+tools/loop/deploy_fixture.py::check_reason_record.read_state	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
+tools/loop/deploy_fixture.py::check_reason_record.run_reason	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_fixture.py::check_records_order.write_records	none	1	60f848fb89547774f9c5457fb6e35cc66b6efcd1	seeded
 tools/loop/deploy_fixture.py::check_review_disposed.read_filed	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_review_first_walk.run_logged	none	1	517f0ec4173785d445883dd27a87ca03ebb47b8f	seeded
@@ -2051,6 +2054,8 @@ tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
+tools/loop/deploy_items.py::read_table_sites.read_texts	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
+tools/loop/deploy_items.py::read_table_sites.scan_sites	none	1	bbb56963e6f26284275c730e2e81d26c51917cb3	seeded
 tools/loop/deploy_items.py::run_deploy_items.run_walk_item	none	1	561ee19902e10ac3a2c305af0abc8ae517351410	seeded
 tools/loop/deploy_items.py::write_queue_entry.derive_entry	none	1	ed1d2307ab192e5400f3edf9100edc776b750e50	seeded
 tools/loop/factories.py::KindGateRed.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

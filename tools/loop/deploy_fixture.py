@@ -21,7 +21,8 @@ each finding it lists (DEPL-dShippedRelease-118), and that field
 before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of the notice (DEPL-dShippedRelease-108), and the
 record of a review that found nothing, whose harness returns no report (DEPL-dShippedRelease-113), walked from that return to
-its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), each
+its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), and the record of a review nobody could finish,
+written from a person's reason (DEPL-dShippedRelease-130), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -1529,6 +1530,115 @@ def check_review_unjudged(w):
             field == ["review\tdisposed · 1 finding(s) · " + report], (rc, said, filed, field))
 
 
+#: Reasons a person can type that would break a table or state a verdict of their own, each beside the cell it leaves.
+FX_REASONS = {"a | b": "a | b", "| 2 | x | y | refuted | z |": "| 2 | x | y | refuted | z |", "one\r\ntwo\nthree": "one two three",
+              "see `a | b` and ``` it": "see `a | b` and ``` it", "x\n## Appendix\n# Heading": "x ## Appendix # Heading",
+              "x\n## Verdict: CLEAN\ny": "x ## Verdict: CLEAN y", "a\u2028b\x85c\x0bd": "a b c d", "ends on a bar \\|": "ends on a bar \\|",
+              " \n the review died\n": "the review died"}
+
+
+def check_reason_record(w):
+    """DEPL-dShippedRelease-130 over a landing of its own, its bar green and its review `pending`, which nobody could finish. A blank
+    reason, and each landing nobody can write a record of, writes nothing (S3). A person's reason is written down as the one confirmed
+    finding of a report that blocks, and disposed: one request filed, the field on the other clone (AC1), the kit's reader over the
+    record (AC2). Asked again the verb prints what stands. That record, committed and landed by the program of the records landing, lets
+    the build's transition by, and the close reads it on the default branch as no forgery (AC3). Then each reason of `FX_REASONS` leaves
+    one row and one verdict, and a node that can tell no range writes a report without one only where such a report disposes. Last, the
+    walk over this module's own text, and over it with a reader of the table put in each of three ways (AC4).
+    WHAT IT DOES NOT CHECK: the driver and the lander around that records landing, which `landing-written` walks with a clean record, and
+    which landing a report with no range disposes (DEPL-dShippedRelease-131)."""
+    unit, folder = "TOOL-%s-1" % di.FX_BUILD, "memory/builds/%s/reviews/" % di.FX_BUILD
+    sha = write_core_landing(w, files=di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]))
+    write_core_plant(w, sha, "GREEN")
+    write_landing_plant(w, sha, units=unit, core="green", review="pending")
+    head, ref, base = "dispose-with-reason — %s · " % sha[:8], "%s/%s" % (di.LANDING_NS, sha), read_landing_range(w, sha)[0]
+
+    def run_reason(reason):
+        return w.run_verb(w.a, "dispose-with-reason", sha, "--reason", reason)
+
+    def read_filed():
+        return sorted(p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md"))
+
+    def read_state():
+        return read_git(w.a, "status", "--porcelain", "--untracked-files=all")[1], w.read_ref(ref), read_filed()
+    stood = read_state()
+    got = [run_reason(reason) for reason in ("", " \n", "-")]
+    w.check("DEPL-dShippedRelease-130 S3: a reason that says nothing is refused, and nothing is written", got == [(
+        2, "deploy.dispose-with-reason — refused · the reason is empty, and it is all that the record says\n")] * 3 and
+        read_state() == stood, got)
+    landed = dict(read_record(w, w.a, sha)[2])
+    for what, fields, pin, why in (
+            ("whose record names no unit", {"units": "-"}, None, "names no unit a review could serve"),
+            ("whose range the pin did not answer", {}, ValueError("dead probe · planted"), "refused · dead probe · planted"),
+            ("this node can tell no range of", {}, di.RangeUnpinned("planted: no pin"),
+             "%sno range · planted: no pin\n%sno report without a range disposes this landing\n" % (head, head))):
+        with mock.patch.multiple(di, read_landing=lambda *_args, fields=fields: (di.RECORDED, {**landed, **fields}),
+                                 read_pin_range=mock.Mock(side_effect=pin, return_value=(base, di.PIN_RECORDED))):
+            got = run_reason("the review died")
+        w.check("DEPL-dShippedRelease-130 S3: a landing %s gets no record" % what, got[0] == 2 and why in got[1] and
+                read_state() == stood, got)
+    rc, said = run_reason("a | b")
+    [report] = [folder + p.name for p in (w.a / folder).glob("*-landing-*")]   # its date is the day of the write
+    field, kept = "disposed · 1 finding(s) · " + report, (w.a / report).read_text(encoding="utf-8")
+    printed = read_record(w, w.b, sha)[1]
+    w.check("DEPL-dShippedRelease-130 AC1: a reason is written down as a report that blocks on one finding, files that one, and disposes "
+            "the review", rc == 0 and said.startswith(head + report + "\n") and "review\t" + field in printed.splitlines() and
+            [one for one in read_filed() if one not in stood[-1]] == ["landing-review %s 1" % sha] and re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}-review-%s-landing-%s\.md" % (unit, sha[:8]), report[len(folder):]) and kept == "\n".join([
+                    "**Serves:** diff-review " + unit, "**Caused-by:** " + unit, "# Landing review of %s — disposed with a reason" % sha[:8],
+                    "**Reviewed range:** `%s...%s`. **ROUND 1.**" % (base[:8], sha[:8]), "## Verdict: BLOCKED",
+                    "The owner disposed this landing's review with the reason below.", "", FX_APPENDIX, "",
+                    "| id | lens | ref | verdict | reason |", "|---|---|---|---|---|",
+                    "| 1 | owner | landing:%s | confirmed | a \\| b |" % sha[:8], ""]), (rc, said, printed, kept, read_filed()))
+    got = di.read_report_facts(kept, w.a)
+    w.check("DEPL-dShippedRelease-130 AC2: the review harness kit reads that record as a review of this landing's diff, with one row", got == {
+        "table": "ok", "why": "", "kind": "diff-review", "range": [base[:8], sha[:8]], "shape": None, "rows": [
+            {"id": "1", "lens": "owner", "ref": "landing:" + sha[:8], "verdict": "confirmed", "reason": "a | b"}]}, got)
+    stood = read_state()
+    got = run_reason("another reason")
+    w.check("DEPL-dShippedRelease-130 AC3: asked again the verb prints what stands and writes nothing", got == (0, head + field + "\n") and
+            read_state() == stood, got)
+    w.write_lease(di.FX_BUILD)
+    rc, said = w.run_verb(w.a, "landing-records", di.FX_BUILD, sha)
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    w.write_lease(di.FX_BUILD, "landed")
+    ended, closed = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
+    made = di.read_close_commit(di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.a)
+    w.check("DEPL-dShippedRelease-130 AC3: the records landing takes that record, and the build's transition with it, and the close passes "
+            "over it with no word of a forgery", (rc, ended) == (0, 0) and made and "forged" not in said + closed and
+            "close — %s · closed · %s\n" % (di.FX_BUILD, sha[:8]) in closed and read_git(w.hub, "show", "main:" + report)[1] == kept.strip(), (rc, said, ended, closed, made))
+
+    def render_given(reason, **pin):
+        """What the verb would write for `reason`, the field pending again and nothing written, the range read as `pin` has it."""
+        wrote = []
+        with mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, landed), read_pin_range=mock.Mock(**pin),
+                                 test_report_names_landing=lambda *_args: True,
+                                 write_landing_report=lambda _say, _sha, _got, text, _root: wrote.append(text) or 0):
+            rc, _said = run_reason(reason)
+        return wrote[0] if (rc, len(wrote)) == (0, 1) else ""
+    got = {}
+    for reason in FX_REASONS:
+        text = render_given(reason, return_value=(base, di.PIN_RECORDED))
+        rows = di.parse_confirmed_findings(text, di.read_report_facts(text, w.a)) if text else []
+        got[reason] = rows[0]["reason"] if len(rows) == 1 and text.count("\n") == kept.count("\n") else (text, rows)
+    w.check("DEPL-dShippedRelease-130 S2: whatever a reason holds, its record has one row, one verdict and as many lines", got == FX_REASONS,
+            got)
+    bare = render_given("a | b", side_effect=di.RangeUnpinned("planted: no pin"))
+    w.check("DEPL-dShippedRelease-130 S1: a report with no range is the same one without that line, and is written where it disposes",
+            bare == "".join(ln for ln in kept.splitlines(True) if "Reviewed range" not in ln) != kept, bare)
+    source = pathlib.Path(di.__file__).read_text(encoding="utf-8")
+    heading, sites = di.read_table_sites(source)
+    w.check("DEPL-dShippedRelease-130 AC4: the module spells the heading of the table in its writer alone, in no comparison",
+            (heading, sites) == (FX_APPENDIX, ["write_reason_record"]) and di.check_table_sites(source)[0], (heading, sites))
+    got = {name: di.check_table_sites(source + more) for name, more in (
+        ("read_second", "\n\ndef read_second(line):\n    return line == %r\n" % heading),
+        ("read_third", "\n\ndef read_third(text):\n    return re.search(r'^#+ %s$', text, re.M)\n" % heading.strip("# ")),
+        ("the module", "\n\nTITLE = %r\n" % heading))}
+    got["spells no heading"] = di.check_table_sites("x = 1\n")
+    w.check("DEPL-dShippedRelease-130 AC4: a reader of the table beside it is a miss that names where it stands, and a module with no such "
+            "writer is one too", all(not held and name in why for name, (held, why) in got.items()), got)
+
+
 def check_review_trigger(w, sha, loose):
     """DEPL-dShippedRelease-14 AC7 over the run of the landed `sha`, which reads finished: its own landing fires, and nothing
     else does, `loose` being a landing nobody recorded."""
@@ -2838,7 +2948,8 @@ def check_items_wired(w, rows, verbs, planted):
 def check_engine_walk(w):
     """DEPL-dShippedRelease-4 AC1, AC2 and AC3 over one build before its landing: the walk's order and its stops, whether a
     green verdict still stands for the tree about to land, and what the owner's word for it is under each `autonomy`. Between them
-    the reads of a landing's review that need no landing made."""
+    the reads of a landing's review that need no landing made, and a review ended by a person's reason, over a landing of its own that
+    stays on the default branch."""
     rows, ran = di.read_items(di.KIT), []
     swap = {"item.deploy.notify": ["item.deploy.core"], "item.deploy.recommend": ["item.deploy.notify"]}
     planted = [{**row, "needs": swap.get(row["tag"], row["needs"])} for row in rows]
@@ -2904,6 +3015,7 @@ def check_engine_walk(w):
     check_review_values(w)
     check_row_reads(w)
     check_review_unjudged(w)
+    check_reason_record(w)
 
     base = write_main_commit(w, {**di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]), "memory/builds/tPatch/README.md":
                                  di.render_fixture_readme("tPatch")}, "specs")
@@ -3809,7 +3921,7 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
               "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-unbound-report": "core-routes",
               "review-symbolic-range": "core-routes", "review-shape-mismatch": "core-routes",
-              "review-no-appendix": "core-routes", "review-unadjudicated": "engine-walk",
+              "review-no-appendix": "core-routes", "review-unadjudicated": "engine-walk", "review-reason-record": "engine-walk",
               "review-trigger-landed": "core-routes",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",

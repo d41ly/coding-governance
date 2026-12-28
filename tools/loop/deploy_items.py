@@ -9,7 +9,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
 (DEPL-dShippedRelease-14). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
 disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred it writes nothing and holds
-(DEPL-dShippedRelease-114). `publish` records what a commit was published as, `landing-carries` derives what a landing moved, and
+(DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could finish, a person's reason its one
+finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was published as, `landing-carries` derives what a landing moved, and
 `check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
 
     python deploy_items.py parents --build <slug> [--root <path>]
@@ -30,6 +31,7 @@ disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred 
     python deploy_items.py review <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <path>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
+    python deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
     python deploy_items.py publish <sha> <url> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py carry-forward | handover-epoch | build-status --slug <slug> [--sha <sha>] [--root <path>]
@@ -49,7 +51,8 @@ landing record or left for the record's own write to copy, 3 while the bar runs,
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
 authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
 disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, 3 for a review
-that deferred, and 0 for one that is disposed already; `close` 0 for a transition the default branch is owed, 5 for one it
+that deferred, and 0 for one that is disposed already; `dispose-with-reason` as `dispose-landing`, and 0 for a review that is disposed
+already; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
@@ -63,6 +66,7 @@ writer refuses. Run an item through the driver, `--deploy <item>`: it names the 
 `close` owes. README.md, "The Deploy items", states the reads and what they do not check.
 """
 import argparse
+import ast
 import calendar
 import contextlib
 import io
@@ -315,6 +319,10 @@ CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: sai
 #: What a return says in `exit` where an agent of its review never came back: the review is to be run again, and what the return says
 #: so far is no result (DEPL-dShippedRelease-114).
 REVIEW_DEFERRED = "deferred-platform"
+#: What the review harness folds to one space in a cell of its table of findings: each character that some reader ends a line on.
+CELL_BREAKS = re.compile("[\r\n\x0b\x0c\x1c-\x1e\x85\u2028\u2029]+")
+#: The columns of the table that `write_reason_record` writes: the ones the reader of a report asks for, and the reason.
+REASON_COLUMNS = ("id", "lens", "ref", "verdict", "reason")
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
 REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
@@ -2873,64 +2881,177 @@ def derive_deferred_agents(harness_return):
     return ", ".join(" ".join(str(agent).split()) for agent in pending) if isinstance(pending, list) and pending else "-"
 
 
-def render_clean_record(units, base, sha, harness_return):
-    """The record of the review of `base` to `sha`, the landing of `units`, that `harness_return` tells of: the opening in the order
-    the review harness orders it of a report's writer, then the return's `note` on one line behind words of this record's own, so
-    that no note can state a second verdict, and its `appendix` where it holds one."""
+def render_landing_record(units, base, sha, round, verdict, title, body):
+    """The record of a review of the landing of `units`, `base` to `sha`, that no review harness wrote: the opening in the order that
+    harness orders it of a report's writer, the binding line, the cause line, the title, the range line with its `round` and the
+    heading that states `verdict`, then `body`. With `base` None it states no range (DEPL-dShippedRelease-130). The one place of this
+    file that writes a report's opening."""
     return "\n".join([
-        "**Serves:** diff-review " + " ".join(units), "**Caused-by:** " + units[0],
-        "# Landing review of %s — no report returned" % sha[:8],
-        "**Reviewed range:** `%s...%s`. **ROUND %d.**" % (base[:8], sha[:8], harness_return["round"]), "## Verdict: CLEAN",
-        "The harness returned no report: %s." % " ".join(harness_return["note"].split()),
-        *(["", harness_return["appendix"].strip("\n")] if harness_return["appendix"].strip() else [])]) + "\n"
+        "**Serves:** diff-review " + " ".join(units), "**Caused-by:** " + units[0], "# " + title,
+        *(["**Reviewed range:** `%s...%s`. **ROUND %d.**" % (base[:8], sha[:8], round)] if base else []),
+        "## Verdict: " + verdict, body]) + "\n"
 
 
-def write_clean_record(sha, harness_return, root):
-    """`record-clean` (DEPL-dShippedRelease-113): the report of a review of the landing of `sha` that found nothing, which the harness
-    returns and does not write, put in the reviews folder of the build that landed it, and then disposed as any report is ->
-    `run_review_disposal`'s exit. 2 with the key named and nothing written where `harness_return` is no `CLEAN_RETURN`, and 0 with
-    what stands printed and nothing written where the landing's review is disposed already. 3 with the agents that never came back
-    printed, nothing written and the field as it was, where the review deferred (DEPL-dShippedRelease-114). The record is written
-    once, through a temporary file and a rename: one of this landing that a run cut short left there is taken as it is, whatever its
-    date, and is never written over. ValueError, nothing written, where that one says something else than this return does, where the landing
-    record names no unit, where the review has no range on this node, and where the disposal raises, which takes a record
-    written here away again.
-    WHAT IT DOES NOT CHECK: that the return is of a review of this landing, or of a diff at all, and whether another of its keys
-    counts a finding. The range is `read_pin_range`'s and no word of the review's."""
-    from policy_edit import write_guarded
-    from position import UNIT_ID
-    full = resolve_full_sha(sha, root)
-    key, deferred = derive_unclean_key(harness_return), derive_deferred_agents(harness_return)
-    if key and deferred is None:
-        print("record-clean — %s · not a clean return · %s" % (full[:8], key))
-        return EXIT_REFUSED
-    state, got = read_landing(full, root)
+def render_clean_record(units, base, sha, harness_return):
+    """The record of the review of `base` to `sha`, the landing of `units`, that `harness_return` tells of, by
+    `render_landing_record`: the return's `note` on one line behind words of this record's own, so that no note can state a second
+    verdict, and its `appendix` where it holds one."""
+    return render_landing_record(
+        units, base, sha, harness_return["round"], "CLEAN", "Landing review of %s — no report returned" % sha[:8], "\n".join([
+            "The harness returned no report: %s." % " ".join(harness_return["note"].split()),
+            *(["", harness_return["appendix"].strip("\n")] if harness_return["appendix"].strip() else [])]))
+
+
+def read_undisposed_landing(say, sha, root):
+    """`(fields, None)` of the landing record of the full `sha` where its review is not disposed yet, else `(None, the exit)`, the one
+    line of it printed: what stands, under the verb `say`, exit 0, or the state of a record that did not read."""
+    state, got = read_landing(sha, root)
     if state != RECORDED:
-        print_landing_state(full, state, got)
-        return LANDING_EXITS[state]
+        print_landing_state(sha, state, got)
+        return None, LANDING_EXITS[state]
     passed = REVIEW_PASSES.fullmatch(got["review"])
     if passed and passed["report"]:
-        print("record-clean — %s · %s" % (full[:8], got["review"]))
-        return 0
-    if deferred is not None:
-        print("landing review — %s · %s · %s" % (full[:8], REVIEW_DEFERRED, deferred))
-        return EXITS["awaiting"]
+        print("%s — %s · %s" % (say, sha[:8], got["review"]))
+        return None, 0
+    return got, None
+
+
+def read_landing_units(sha, got):
+    """The unit ids of `got`, the landing record of the full `sha`, for the opening of a review's record. ValueError where it names
+    none, or anything else."""
+    from position import UNIT_ID
     units = got["units"].split()
     if not units or not all(UNIT_ID.fullmatch(unit) for unit in units):
-        raise ValueError("the landing record of %s names no unit a review could serve: its units read %r" % (full[:8], got["units"]))
-    text = render_clean_record(units, read_pin_range(full, root)[0], full, harness_return)
+        raise ValueError("the landing record of %s names no unit a review could serve: its units read %r" % (sha[:8], got["units"]))
+    return units
+
+
+def write_landing_report(say, sha, got, text, root):
+    """`text`, the record of a review of the landing of the full `sha` that `got` is the landing record of, put in the reviews folder
+    of the build that landed it, its path printed under the verb `say`, and then disposed as any report is -> `run_review_disposal`'s
+    exit. It is written once, through a temporary file and a rename: a record of this landing that a run cut short left there and
+    that says the same is the one disposed, whatever its date. ValueError, nothing written, where one there says something else, and
+    where the disposal raises, which takes a record written here away again."""
+    from policy_edit import write_guarded
     folder = derive_reviews_folder(got["builds"].split()[0], root)
-    stood = sorted((root / folder).glob("*-landing-%s.md" % full[:8]))
+    stood = sorted((root / folder).glob("*-landing-%s.md" % sha[:8]))
     for path in stood:
         if path.read_text(encoding="utf-8") != text:
             raise ValueError("%s%s is a record of this landing already and says something else, so it is not written over" % (
                 folder, path.name))
     report = folder + (stood[0].name if stood else "%s-review-%s-landing-%s.md" % (
-        time.strftime("%Y-%m-%d", time.gmtime()), units[0], full[:8]))
-    print("record-clean — %s · %s" % (full[:8], report))
+        time.strftime("%Y-%m-%d", time.gmtime()), read_landing_units(sha, got)[0], sha[:8]))
+    print("%s — %s · %s" % (say, sha[:8], report))
     if stood:
-        return run_review_disposal(full, report, root)
-    return write_guarded(root / report, text, lambda: run_review_disposal(full, report, root))
+        return run_review_disposal(sha, report, root)
+    return write_guarded(root / report, text, lambda: run_review_disposal(sha, report, root))
+
+
+def write_clean_record(sha, harness_return, root):
+    """`record-clean` (DEPL-dShippedRelease-113): the report of a review of the landing of `sha` that found nothing, which the harness
+    returns and does not write, written and disposed by `write_landing_report` -> its exit. 2 with the key named and nothing written
+    where `harness_return` is no `CLEAN_RETURN`, and 0 with what stands printed and nothing written where the landing's review is
+    disposed already. 3 with the agents that never came back printed, nothing written and the field as it was, where the review deferred
+    (DEPL-dShippedRelease-114). ValueError, nothing written, where the landing record names no unit, where the review has no range on
+    this node, and where `write_landing_report` raises it.
+    WHAT IT DOES NOT CHECK: that the return is of a review of this landing, or of a diff at all, and whether another of its keys
+    counts a finding. The range is `read_pin_range`'s and no word of the review's."""
+    say, full = "record-clean", resolve_full_sha(sha, root)
+    key, deferred = derive_unclean_key(harness_return), derive_deferred_agents(harness_return)
+    if key and deferred is None:
+        print("%s — %s · not a clean return · %s" % (say, full[:8], key))
+        return EXIT_REFUSED
+    got, ended = read_undisposed_landing(say, full, root)
+    if got is None:
+        return ended
+    if deferred is not None:
+        print("landing review — %s · %s · %s" % (full[:8], REVIEW_DEFERRED, deferred))
+        return EXITS["awaiting"]
+    units = read_landing_units(full, got)
+    return write_landing_report(say, full, got, render_clean_record(units, read_pin_range(full, root)[0], full, harness_return), root)
+
+
+def render_cell(text):
+    """`text` as one cell of a table, as the review harness folds one: each run of `CELL_BREAKS` a space, each bar escaped, so no text
+    makes a second row, a second cell or a line of its own."""
+    return CELL_BREAKS.sub(" ", text).replace("|", "\\|")
+
+
+def write_reason_record(sha, reason, ref, root, base):
+    """The report of a review of the landing of the full `sha` that nobody could finish, written and disposed by
+    `write_landing_report` -> its exit (DEPL-dShippedRelease-130): it blocks on one confirmed finding, which holds `reason` and is of
+    `ref`. `base` is where the range starts, None where the caller could tell none, and no pin is read here. That report states no
+    range, so `test_report_names_landing` is asked of it first: where it admits none without one, nothing is written, exit 2. 0 and
+    the state's exit as `read_undisposed_landing` answers them, which is read here since the record's units are.
+    WHAT IT DOES NOT CHECK: who gave the reason, or that it is true."""
+    say = "dispose-with-reason"
+    got, ended = read_undisposed_landing(say, sha, root)
+    if got is None:
+        return ended
+    text = render_landing_record(
+        read_landing_units(sha, got), base, sha, 1, "BLOCKED", "Landing review of %s — disposed with a reason" % sha[:8], "\n".join([
+            "The owner disposed this landing's review with the reason below.", "", "## Appendix — every finding", "",
+            "| %s |" % " | ".join(REASON_COLUMNS), "|%s" % ("---|" * len(REASON_COLUMNS)),
+            "| %s |" % " | ".join(render_cell(cell) for cell in ("1", "owner", ref, "confirmed", reason.strip()))]))
+    if base is None and not test_report_names_landing(read_report_facts(text, root), sha, root):
+        print("%s — %s · no report without a range disposes this landing" % (say, sha[:8]))
+        return EXIT_REFUSED
+    return write_landing_report(say, sha, got, text, root)
+
+
+def read_table_sites(source):
+    """`(heading, sites)` of the module `source`: the heading of a report's table of findings, as `write_reason_record` there spells it,
+    '' where it spells none, and each place that spells it, in order: the function or the class it is in, `the module` outside of
+    any, and `<name> compares it` where it stands in a comparison."""
+    tree = ast.parse(source)
+
+    def read_texts(node):
+        return [part for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str)]
+    said = [part.value for top in tree.body if getattr(top, "name", None) == write_reason_record.__name__ for part in read_texts(top)]
+    heading = next((line for text in said for line in text.splitlines() if line.startswith("## ")), "")
+    sites = []
+
+    def scan_sites(node, owner):
+        owner = getattr(node, "name", owner) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else owner
+        if isinstance(node, ast.Compare):
+            sites.extend("%s compares it" % owner for part in read_texts(node) if heading.strip("# ") in part.value)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and heading.strip("# ") in node.value:
+            sites.append(owner)
+        else:
+            for child in ast.iter_child_nodes(node):
+                scan_sites(child, owner)
+    if heading:
+        scan_sites(tree, "the module")
+    return heading, sites
+
+
+def check_table_sites(source):
+    """`(held, why)`: whether the module `source` spells the heading of a report's table of findings in `write_reason_record` alone, once
+    and in no comparison, by `read_table_sites`, so that nothing in it reads that table beside the review harness kit's parser
+    (DEPL-dShippedRelease-130 S4). A module whose writer spells no heading is a miss: nothing was looked for.
+    WHAT IT DOES NOT CHECK: any other module, a heading put together at run time, and a reader that goes by the table's columns."""
+    heading, sites = read_table_sites(source)
+    return sites == [write_reason_record.__name__], ("%s is spelled in %s" % (heading, ", ".join(sites)) if heading else
+                                                     "%s spells no heading" % write_reason_record.__name__)
+
+
+def run_reason_disposal(sha, reason, root):
+    """`dispose-with-reason` (DEPL-dShippedRelease-130): the review of the landing of `sha` ended by a person's `reason`, for one whose
+    agents never came back or that nobody can run -> `write_reason_record`'s exit. A review disposed already is printed and stays, exit
+    0, ahead of any read of its range. Where this node cannot tell that range, why is printed and the report states none. ValueError,
+    nothing written, on a reason that is blank or reads `-`, the harness's word for an empty cell, and where the pin does not answer."""
+    if reason.strip() in ("", "-"):
+        raise ValueError("the reason is empty, and it is all that the record says")
+    full = resolve_full_sha(sha, root)
+    got, ended = read_undisposed_landing("dispose-with-reason", full, root)
+    if got is None:
+        return ended
+    try:
+        base = read_pin_range(full, root)[0]
+    except RangeUnpinned as e:
+        base = None
+        print("dispose-with-reason — %s · no range · %s" % (full[:8], e))
+    return write_reason_record(full, reason, "landing:" + full[:8], root, base)
 
 
 # ------------------------------------------------------------------------------------------ the close
@@ -3308,6 +3429,8 @@ PLANTS = {
     "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values",
     "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each",
     "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by",
+    "table-one-writer": "no plant: where this module spells the heading of a report's table of findings",
+    "table-second-reader": "this module's text with one more function, which compares a line with that heading",
     "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
@@ -3334,6 +3457,9 @@ VERDICT_SETS = {
     "verdicts-one-set": ("REPORT_VERDICTS", REPORT_VERDICTS, "memory-tree", HYGIENE_SCRIPT,
                          lambda text: [("grades", GRADED_VERDICT.findall(text))]),
     "row-verdicts-one-set": ("REPORT_ROW_VERDICTS", REPORT_ROW_VERDICTS, "workflows", HARNESS_SCRIPT, read_harness_verdicts)}
+#: The cases that run `check_table_sites` over this module and build no repository, the second over its text with one function more, which
+#: `%r` is given the heading in the module's own words.
+TABLE_PLANTS = {"table-one-writer": "", "table-second-reader": "\n\ndef read_planted_table(line):\n    return line.strip() == %r\n"}
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -4428,8 +4554,8 @@ def run_landing_fixture(case):
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
-    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, and a row of
-    `VERDICT_SETS` `check_verdict_set`."""
+    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, a row of
+    `VERDICT_SETS` `check_verdict_set`, and one of `TABLE_PLANTS` `check_table_sites`."""
     from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
@@ -4440,6 +4566,11 @@ def run_fixture(case, value):
     if case in VERDICT_SETS:
         held, why = check_verdict_set(case)
         print("deploy: fixture · %s · %s" % (case, why))
+        return 0 if held else 1
+    if case in TABLE_PLANTS:
+        source, more = pathlib.Path(__file__).read_text(encoding="utf-8"), TABLE_PLANTS[case]
+        held, why = check_table_sites(source + (more % read_table_sites(source)[0] if more else ""))
+        print("deploy: fixture · %s · %s · %s" % (case, "held" if held else "MISSED", why))
         return 0 if held else 1
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
     try:
@@ -4510,6 +4641,10 @@ def run_selftest():
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "")
               for plant in (ONE_RULE, *LANDING_PLANTS)]
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · " % plant, "") for plant in VERDICT_SETS]
+    cases += [("table-one-writer", ["--fixture", "--plant", "table-one-writer"], 0, "deploy: fixture · table-one-writer · held · ",
+               " is spelled in %s" % write_reason_record.__name__),
+              ("table-second-reader", ["--fixture", "--plant", "table-second-reader"], 1,
+               "deploy: fixture · table-second-reader · MISSED · ", "read_planted_table compares it")]
     return run_selftest_cases(main, cases, "deploy: selftest")
 
 
@@ -4606,6 +4741,10 @@ def main(argv):
     pj.add_argument("sha")
     pj.add_argument("returned", metavar="return.json", help="what the review harness returned, as JSON, a path from the root")
     pj.add_argument("--root", default=".")
+    ph = sub.add_parser("dispose-with-reason", help="end a landing review nobody could finish, a reason its one finding")
+    ph.add_argument("sha")
+    ph.add_argument("--reason", required=True, help="why the review ends here, in a person's words")
+    ph.add_argument("--root", default=".")
     pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
     pt.add_argument("build")
     pt.add_argument("sha")
@@ -4701,6 +4840,8 @@ def main(argv):
             return run_review_disposal(args.sha, args.report, root)
         if args.verb == "record-clean":
             return write_clean_record(args.sha, read_harness_return(root / args.returned), root)
+        if args.verb == "dispose-with-reason":
+            return run_reason_disposal(args.sha, args.reason, root)
         if args.verb == "snapshot":
             return run_deploy_snapshot(args.build, root)
         if args.verb == "close":

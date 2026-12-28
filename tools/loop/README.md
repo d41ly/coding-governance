@@ -783,6 +783,36 @@ a second verdict. The range is `read_pin_range`'s, since such a return holds no 
 `landing` says only that the record is of this landing. What this does not check: that the return is of a review of this landing
 (DEPL-dShippedRelease-142), or of a diff, and that no other key of it counts a finding (DEPL-dShippedRelease-135).
 
+A review that nobody can finish has no report either: its agents died and are not run again, or a finding stays without a verdict.
+`run_reason_disposal(sha, reason, root)` (DEPL-dShippedRelease-130), the verb `dispose-with-reason <sha> --reason <text>`, ends it by a
+person's word. `write_reason_record(sha, reason, ref, root, base)` writes a report that reads `BLOCKED` over one confirmed finding, whose
+`reason` cell holds that text, whose `lens` is `owner` and whose `ref` is `landing:<sha8>`. So the reason is filed as one patch request,
+and the field reads `disposed · 1 finding(s) · <record>`:
+
+| the reason, or the landing | `dispose-with-reason` | exit |
+|---|---|---|
+| any text, on a landing whose range the pin answers | writes the record and disposes it | the disposal's |
+| blank, or `-`, which the harness writes for an empty cell | says so | 2 |
+| a landing disposed already | prints the field | 0 |
+| a range the pin refuses | prints `no range · <why>`, and writes a report that states none only where `test_report_names_landing` admits one | 2 |
+| a pin that is a dead probe, or a landing whose record names no unit | says so | 2 |
+| another record of this landing there already | as `record-clean` | as `record-clean` |
+
+It writes nothing in the rows that exit 2. `test_report_names_landing` admits no report without a range today, so on a node that cannot
+tell the range this verb is no way out yet: run it on the node that landed the commit. The one exception is DEPL-dShippedRelease-131's.
+`render_cell` folds the reason as the review harness folds a cell, each run of line ends to a space and each bar escaped, so no reason
+makes a second row, a heading or a verdict of its own.
+
+Both verbs write by one opening and one road. `render_landing_record(units, base, sha, round, verdict, title, body)` is the only place
+that spells a report's opening, `read_undisposed_landing` prints what stands on a landing disposed already, and `write_landing_report`
+puts the record there once and disposes it. What none of them checks: who gave the reason, and that it is true.
+
+The table of findings has one parser, the review harness kit's, and this kit writes it in one place. `check_table_sites(source)` holds
+`deploy_items.py` to that: it walks the module's syntax tree for the heading that `write_reason_record` spells, and a second place that
+spells it, or a comparison with it, is a miss that names the function. Two callers ask it, the cases `table-one-writer` and
+`table-second-reader` of `--selftest`, the second over a planted reader, and the case `engine-walk` of `deploy_fixture.py`. What it does
+not check: another module, a heading put together at run time, and a reader that goes by the columns alone.
+
 Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
 `check_review_field` finds it borne out by what no writer of the field controls (DEPL-dShippedRelease-73):
 
@@ -1001,6 +1031,7 @@ python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <path>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
+python <prefix>/loop/deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
 python <prefix>/loop/deploy_items.py publish <sha> <url> [--root <path>]
 python <prefix>/loop/deploy_items.py check-wired [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all

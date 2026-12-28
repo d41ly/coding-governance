@@ -13668,6 +13668,11 @@
       "file": ".githooks/pre-commit.test.sh"
     },
     {
+      "id": "check_reason_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_rebased_copy",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -16026,6 +16031,11 @@
       "id": "check_table_rule",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_table_sites",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_tag_entry",
@@ -39588,6 +39598,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "read_landing_units",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_lane_state",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -45178,6 +45193,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "read_table_sites",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_tables",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -46066,6 +46086,11 @@
       "id": "read_undeclared_paths",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_undisposed_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_unfenced_lines",
@@ -49355,6 +49380,11 @@
     {
       "id": "render_cell",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "render_cell",
+      "kind": "function",
       "file": "tools/memory-tree/library_views.py"
     },
     {
@@ -50114,6 +50144,11 @@
     },
     {
       "id": "render_landing_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "render_landing_record",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -62233,6 +62268,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_reason_disposal",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_rebuild",
       "kind": "function",
       "file": "tools/runtime/mirror.py"
@@ -73403,6 +73443,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_landing_report",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_landing_ticket",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -74496,6 +74541,11 @@
       "id": "write_ready_spec",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_reason_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_recall_card",

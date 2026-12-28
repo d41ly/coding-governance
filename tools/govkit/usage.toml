@@ -712,6 +712,13 @@ verb = "record-clean"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#dispose-with-reason"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "dispose-with-reason"
+flags = ["--reason=", "--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/deploy_items.py#publish"
 shape = "verb"
 entry = "{prefix}/loop/deploy_items.py"
