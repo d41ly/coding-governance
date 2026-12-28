@@ -38,3 +38,18 @@ The same holds for TOOL-aHonedEdge-14, which is specced while the regrading runs
 each refuses, 21, 28 and 31 of 42 and 9, 14 and 16 of the 24 kept, PINNED on 2026-12-28. It took the mildest. Its rule is
 stricter only, so a commit that the running grader drops stays dropped, and one it keeps counts as kept only if the code of
 TOOL-aHonedEdge-14 keeps it too.
+
+## A flaw met on the way, and the rule for it
+
+Written on 2026-12-28 at 08:50, PINNED, with 12 of the 24 commits settled, one kept for each look. The grading runs on the
+code of TOOL-aHonedEdge-14 since 05:47.
+
+`7f14b14071` of look 2-plain was dropped for one line of another gate: `record_kinds.py --check` prints places of
+`tools/memory-tree/gen_build_index.py` by their line number, and the commit moved one from 11717 to 11723. That is no change of
+behaviour. The flaw is TOOL-aHonedEdge-15. The grader is not changed for it here.
+
+- The shipped grader's verdicts are the result, so such a commit counts as dropped.
+- A second count stands beside it, in which each commit counts as kept whose only recorded difference is the line number of a
+  place in a file the commit touches. It is an upper bound, since the grading stops at the first difference.
+- Where the losing condition gives the same answer in both counts, that answer stands. Where it does not, those commits alone
+  are graded again by a copy of the grader that maps such numbers through the commit's own diff, and that count decides.

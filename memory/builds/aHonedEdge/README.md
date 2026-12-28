@@ -2,7 +2,7 @@
 slug: aHonedEdge
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-27
-ids: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14
+ids: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 TOOL-aHonedEdge-15
 authorized-by: prompt
 ---
 
@@ -61,7 +61,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 10 unit(s) · node a · opened 2026-12-27 · streams tooling
-ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14
+ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 TOOL-aHonedEdge-15
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -123,6 +123,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md`, `2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md` and 1 more under build/ |
 | research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`, `2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md` |
 | logs | `2026-12-28-build-TOOL-aHonedEdge-14-acceptance-ledger.md`, `2026-12-28-build-TOOL-aHonedEdge-13-acceptance-ledger.md` and 22 more under build/ |
-| open asks | `BACKLOG.md`, 4 open |
+| open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->
