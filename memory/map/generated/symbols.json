@@ -9153,6 +9153,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "check_daemon_down",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_date",
       "kind": "function",
       "file": "tools/runtime/harness.py"
@@ -9918,6 +9923,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_first_deploy",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_fix_carriers",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -10341,6 +10351,11 @@
       "id": "check_halves",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "check_hand_change",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_handed_over",
@@ -13188,6 +13203,11 @@
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
+      "id": "check_read_back_stopped",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_read_call",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -13756,6 +13776,11 @@
       "id": "check_resolves",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "check_restart_fails",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_retag_conservation",
@@ -15483,6 +15508,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "check_target_stopped",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_temp_source",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -15918,9 +15948,19 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_two_replicas",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_two_runs",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_two_services",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_two_writers",
@@ -19351,6 +19391,11 @@
       "id": "derive_destination_args",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "derive_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "derive_digest",
@@ -35313,12 +35358,12 @@
       "file": "tools/roles/check_roles.py"
     },
     {
-      "id": "read_compose_digest",
+      "id": "read_compose_label",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
-      "id": "read_compose_label",
+      "id": "read_compose_state",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
@@ -35478,6 +35523,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_container",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
       "id": "read_contract_registry",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -35561,6 +35611,16 @@
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "read_current_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "read_current_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "read_cutoff",
@@ -36381,6 +36441,11 @@
       "id": "read_file_date",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "read_file_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "read_file_line_rows",
@@ -38826,16 +38891,6 @@
       "id": "read_live_census",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
-    },
-    {
-      "id": "read_live_digest",
-      "kind": "function",
-      "file": "tools/integrations/engines/compose-systemd-host.sh"
-    },
-    {
-      "id": "read_live_digest",
-      "kind": "function",
-      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "read_live_readmes",
@@ -42403,6 +42458,16 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_running_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "read_running_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "read_runs",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
@@ -43668,7 +43733,7 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
-      "id": "read_systemd_digest",
+      "id": "read_systemd_state",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
@@ -44601,6 +44666,11 @@
       "id": "read_unit_orders",
       "kind": "function",
       "file": "tools/govkit/fixtures/stale_edges.py"
+    },
+    {
+      "id": "read_unit_property",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "read_unit_reference_rows",
@@ -48031,6 +48101,11 @@
       "id": "render_envelope_sh",
       "kind": "function",
       "file": "tools/lib/envelope.sh"
+    },
+    {
+      "id": "render_environment",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "render_escape_ratio",
@@ -57716,6 +57791,11 @@
       "id": "run_host_act",
       "kind": "function",
       "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "run_host_call",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "run_host_script",
@@ -70916,6 +70996,11 @@
       "id": "write_image_back",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "write_image_file",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "write_inherited_asks",

@@ -476,6 +476,22 @@ The command that checks an image's signature before it is promoted, {image} its 
 release.engine.compose-systemd.staging.verify-signature = "cosign verify --key /etc/gov/app.pub {image}"
 ```
 
+## `release.engine.compose-systemd.<environment>.service`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.service 2f443264 -->
+The compose service whose image is this environment's deployment; empty, the project has one service. A systemd host does not read it.
+
+```text
+release.engine.compose-systemd.staging.service = "web"
+```
+
+## `release.engine.compose-systemd.<environment>.project-dir`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.project-dir 36592d4e -->
+The directory on the host that holds the compose file, read only where the project has no container; empty, no first deployment starts there. A systemd host does not read it.
+
+```text
+release.engine.compose-systemd.staging.project-dir = "/srv/app"
+```
+
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
 

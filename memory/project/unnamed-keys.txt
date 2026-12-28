@@ -67,3 +67,5 @@ release.engine.compose-systemd.<environment>.state-dir	1	0b21c5cae1a0951973f9b0e
 release.engine.compose-systemd.<environment>.tag	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
 release.engine.compose-systemd.<environment>.transport	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
 release.engine.compose-systemd.<environment>.verify-signature	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.service	1	9c31ee2aa3c52aa5c1635b5c1ed6c50345496776	widened:2026-12-28-build-DEPL-dShippedRelease-77-widen-39
+release.engine.compose-systemd.<environment>.project-dir	1	9c31ee2aa3c52aa5c1635b5c1ed6c50345496776	widened:2026-12-28-build-DEPL-dShippedRelease-77-widen-39

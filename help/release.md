@@ -124,6 +124,8 @@ environment's `release.env.<environment>.engine`, then give it that environment'
 | `release.engine.compose-systemd.<environment>.tag` | The image's tag for a commit: `{sha}` is the full id, the default, and `{sha12}` its first twelve digits. |
 | `release.engine.compose-systemd.<environment>.transport` | The command that reaches the host, such as `ssh deploy@staging.example`. Empty means this machine. |
 | `release.engine.compose-systemd.<environment>.verify-signature` | The command that checks a signature. It must hold `{image}`, which becomes the image and its digest. With no command, nothing is promoted. |
+| `release.engine.compose-systemd.<environment>.service` | The compose service whose image is the deployment. Leave it empty where the project has one service. |
+| `release.engine.compose-systemd.<environment>.project-dir` | The directory on the host that holds the compose file, for a [first deployment](#the-first-deployment). |
 
 ```toml
 [release.engine.compose-systemd.staging]
@@ -144,22 +146,56 @@ digest:
 - Under `systemd`, in `/etc/systemd/system/<unit>.service.d/gov-image.conf`. It then reloads systemd
   and starts the service again.
 
-Start the project or the service once by hand, from an image of your registry, before its first
-release. Under `systemd`, `GOV_IMAGE` must already name an image by its digest. The node needs
-`docker` with its `buildx` plugin, which looks up a tag's digest.
+The node needs `docker` with its `buildx` plugin, which looks up a tag's digest.
 
-**What it reads.** A deployment's id is the digest of the image that runs, asked of docker or systemd
-each time. A container that restarts, a service that is not active, containers that run two images and
-a host that does not answer each stop the release by name. None is read as an empty environment.
+### The first deployment
+
+Start nothing by hand. An environment with no deployment has the id `none`, and the first release
+goes over that.
+
+- Under `compose`, put the compose file on the host and set `project-dir` to its directory. The engine
+  starts the project there, with that directory's `.env`. Later releases read the files from the
+  running project and do not use this value. Without it, the first release stops and names the key.
+- Under `systemd`, install the unit file on the host. A unit that systemd has not loaded stops the
+  release. A `GOV_IMAGE` in the unit's `Environment=` must name an image by its digest, or not be there.
+  One that comes from an `EnvironmentFile=` is not seen, and it wins over the engine's.
+
+**A project of two services or more** needs `service`. Without it the engine cannot tell which image is
+the deployment, and it stops and names the key. It learns the services from the containers, so where
+you left the value out, the first release starts the project and then stops. Set the value, and the
+next tick finds the commit there. A name that no container has stops it too.
+
+### What it reads
+
+A deployment's id is the digest of the image that runs, asked of docker or systemd each time. Where
+nothing runs, the engine still needs an id, to compare and to roll back over. It takes the first of
+these that is there:
+
+1. The digest that runs, where the service is active or every container of it runs, all on one image.
+2. The digest in the file the engine wrote on the host. This is the deployment that is down, or the
+   one that a failed release left on two images.
+3. The digest that the stopped containers or the unit still hold.
+4. `none`, where docker or systemd answers that there is nothing.
+
+A host that does not answer stops the release, and is never read as `none`. A commit counts as
+released only by the first line: one that is configured and down is not there yet, and the next
+promotion of it starts it again.
+
+**A restart that fails.** The release stops with `swap written · restart failed` and the last line
+docker or systemd printed. The engine's file stays and names the new image. The id is then the new
+image's where the deployment is down, and the old one's where the old deployment still runs. A
+rollback goes over either.
 
 **What `locked` means.** Another promotion holds `<state-dir>/<environment>.lock` on the host, a
 directory. The engine never breaks it. A promotion that was killed leaves it there, and every later
 one then stops with `locked`. Check on the host that no `docker compose` or `systemctl` command still
-runs for that environment, look at what it runs, then remove that empty directory. The next tick goes on.
+runs for that environment, then remove that empty directory. The kill may have come before or after
+the restart. The next tick reads which it was, and goes on from there.
 
 **What the comparison does not stop.** The lock binds this engine alone. If you change the host by
 hand between its comparison and its swap, nothing stops you, and the next comparison reads what you
-did.
+did. It reads it while your change runs on one image. A change of yours that is down, or that left the
+containers on two images, is not seen.
 
 ## When the check fails
 
