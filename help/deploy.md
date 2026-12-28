@@ -307,6 +307,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read |
 | `disposed · …` | `forged · landing` | the opening of the report, above its `## Verdict:` line, does not state the range of this landing, or it states another range too |
 | `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one |
+| `disposed · …` | `no workflows kit` | the review harness kit, `tools/workflows`, is not installed here, so nothing can read the report's table. It says nothing against the report: install the kit, or run `close` where it is installed |
 | anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
 To repair a `forged` one, set the field back with `--deploy field <sha> review unfired` and run the walk again. If a review
@@ -332,14 +333,18 @@ These reports are refused, exit 2, and `review` stays as it was:
   `BLOCKED`
 - one whose verdict is not `CLEAN` and that lists no findings
 - one that says `BLOCKED` and confirms no finding
-- one whose table under `## Appendix — every finding` does not read: it has no `id` or no `verdict` column, a row has more or
-  fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id
+- one whose table under `## Appendix — every finding` does not read: it has no `id`, `lens`, `ref` or `verdict` column, a row has
+  more or fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id
   of its own. The line says which
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
 - one whose opening, above the `## Verdict:` line, does not state the range of this landing as `<base>...<head>`, or states
   another range too. Both are commit ids of at least seven digits, the ones that `--deploy review` prints. The range is what
   ties the report to this landing, so it comes from the review: `dispose-landing` never writes it for you
 - one whose range this machine cannot check, because it did not land the commit. Run it on the machine that did
+- any report where the review harness kit is not installed: the line reads `dispose — <sha> · no workflows kit`. Install the
+  kit, or run it where the kit is installed
+- any report the kit's reader failed on: the line says `dead probe` and why. Nothing is wrong with the report. Repair what the
+  line names and run it again. `close` prints the same words, exit 2
 
 Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
 
@@ -357,7 +362,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
-| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path`, `verdict`, `count` or `landing`, names what is wrong with the report. `unpinned` means that this machine cannot tell the landing's range: run `close` on the machine that landed it. See [Review a landing](#review-a-landing) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path`, `verdict`, `count` or `landing`, names what is wrong with the report. `unpinned` means that this machine cannot tell the landing's range: run `close` on the machine that landed it. `no workflows kit` means that the kit which reads the report is not installed here. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
@@ -408,8 +413,8 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 
 - `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
   of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
-- `close` checks that the report of a finished review is there and states a verdict. It does not check that the report is of
-  this landing, or that its count of findings is right.
+- `close` checks that the report of a finished review is there, states a verdict and the range of this landing, and confirms as
+  many findings as `review` counts. It does not check that anyone read the change.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - `close` does not read whether a release worked: no step reads a release yet.
 - A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.

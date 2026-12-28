@@ -6,6 +6,7 @@ Stdlib only. Every population arrives as an argument; nothing here names a path 
     python3 review_replay.py --known <record> --candidate <report> [--window N]
     python3 review_replay.py --known-set <src> --candidate <src> [--matched <src>]
     python3 review_replay.py --corpus <dir> [<dir> ...] [--repo <clone>]
+    python3 review_replay.py --facts <path|->
     python3 review_replay.py --selftest
 
 THE KNOWN SET is a past diff-review record's confirmed findings, in one of TWO units, and the
@@ -60,33 +61,44 @@ defect in the range. A candidate-only finding may be a real defect the past revi
 listed and never counted as a false positive: there is no precision figure here. The tool decides
 nothing — a scored run exits 0 at any recall.
 
+THE FACTS (DEPL-dShippedRelease-116). `--facts` scores nothing: it prints what a report's appendix says as
+one line of JSON, for a kit that imports no sibling and so reads this process. `table` is `ok`,
+`no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
+beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`. The
+report is a path, or `-` for its bytes on stdin, read as UTF-8 either way, and the line is ASCII, so no
+console code page touches either end. It exits 0 on any report it could read, since each state is an answer.
+It holds no count against the one the report states: that is the replay's refusal, in `parse_appendix_rows`.
+
 THE SCORING CORE lives in `replay_scorer.py`, the replay scorer factory, as its `review-replay`
 instance; this file is that instance's adapter: the CLI, the printer, the corpus listing and the
 arms below, which run first under `--selftest`, then the factory's own runner. Both must reach their
 declared totals.
 
-Exit: 0 scored run or listed corpus · 1 red self-test · 2 any refusal or argument error.
+Exit: 0 scored run, listed corpus or printed facts · 1 red self-test · 2 any refusal or argument error.
 """
 
 import argparse
 import contextlib
 import io
+import json
 import pathlib
 import re
 import subprocess
 import sys
+import types
 
-import replay_scorer
-from replay_scorer import (  # the review-replay instance's scoring core, which lives in the factory
+sys.dont_write_bytecode = True   # `--facts` runs in a tree about to land, which a cache folder would leave unclean
+import replay_scorer  # noqa: E402
+from replay_scorer import (  # noqa: E402 -- the review-replay instance's scoring core, which lives in the factory
     SERVES_PREFIX, SPEC_SERVES_PREFIX, check_same_file, extract_line_ref, extract_range, extract_section_ref,
     extract_stated_count, extract_subject_pins, extract_tag_ref, measure_recall, measure_replay, parse_appendix_rows,
-    parse_candidates, parse_record_findings, read_record_kind)
+    parse_candidates, parse_record_findings, read_appendix_table, read_record_kind)
 
 ROUND_LINE = re.compile(r"\bRound:\W{0,4}(\d+)")
 ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
-ARMS_DECLARED = 25
+ARMS_DECLARED = 28
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review"):
@@ -201,6 +213,18 @@ def print_corpus(listed, refused, scanned):
     print(f"corpus: scanned {scanned} · listed {len(listed)}{tail}")
 
 
+def print_report_facts(src):
+    """`--facts`: the one line of JSON over the report at the path `src`, or `-` for stdin -> 0, or 2 where it does not read."""
+    try:
+        raw = sys.stdin.buffer.read() if src == "-" else pathlib.Path(src).read_bytes()
+        rows, err = read_appendix_table(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"replay: REFUSED — {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({"table": err.split(":", 1)[0] if err else "ok", "why": err or "", "rows": rows or []}))
+    return 0
+
+
 # ---- self-test fixtures: inline, no file or git access. No path here leaves a fixture namespace.
 LEGACY = ("**Serves:** diff-review X-1\n"  # census: kept cause-writer reader-prefix: a legacy fixture's binding, no record written
           """
@@ -305,6 +329,22 @@ def run_selftest():
                     ("x.md:status header", None)]
     lens_known = build_spec_record("| 1 | coherence | x.md:§2 S1 | confirmed |\n| 2 | coherence | x.md:AC1 | confirmed |\n"
                                    "| 3 | reuse | x.md:§4 | confirmed |", 3)
+
+    def run_facts(raw, *more):
+        """`--facts -` over the bytes `raw`: `(exit, the line parsed or None, the line)`, its stderr dropped."""
+        out, held = io.StringIO(), sys.stdin
+        sys.stdin = types.SimpleNamespace(buffer=io.BytesIO(raw))
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc = main(["--facts", "-", *more])
+        except SystemExit as exc:
+            rc = exc.code
+        finally:
+            sys.stdin = held
+        return rc, json.loads(out.getvalue()) if out.getvalue() else None, out.getvalue()
+
+    # Its stated count disagrees with its rows, which `--facts` leaves to the replay.
+    facts_text = APPENDIX.format(stated=9, rows=CANDIDATE_ROWS.replace("not reachable", "not reach" + chr(0xe9) + " \\| -"))
     arms = [
         ("known-legacy-parse", lambda: None if known3 and [i["id"] for i in known3["items"]] == ["F1", "M1"]
             and known3["items"][0]["path"] == "src/a.sh" else f"got {known3!r}"),
@@ -399,6 +439,18 @@ def run_selftest():
             and "per-lens known:" not in printed.getvalue()
             else f"got {spec[2]!r} / {raw!r} / {printed.getvalue()!r}")(
             render_replay(lens_known, spec_cand), render_score(parse_record_findings(twin)[0], []))),
+        ("facts-states", lambda: (lambda whole, bare, torn: None
+            if whole[0] == bare[0] == torn[0] == 0 and [f[1]["table"] for f in (whole, bare, torn)] == ["ok", "no-appendix", "malformed"]
+            and [r["verdict"] for r in whole[1]["rows"]] == ["confirmed", "refuted", "confirmed"] and whole[1]["why"] == ""
+            and bare[1]["rows"] == torn[1]["rows"] == [] and "`verdict`" in torn[1]["why"]
+            else f"got {whole!r} / {bare!r} / {torn!r}")(
+            *(run_facts(text.encode("utf-8")) for text in (facts_text, legacy3, facts_text.replace("| verdict |", "| grade |"))))),
+        ("facts-bytes", lambda: (lambda lf, crlf: None
+            if lf[2] == crlf[2] and lf[2].isascii() and lf[1]["rows"][1]["reason"] == "not reach" + chr(0xe9) + " | -"
+            and lf[1]["rows"] == read_appendix_table(facts_text)[0] else f"got {lf!r} / {crlf!r}")(
+            run_facts(facts_text.encode("utf-8")), run_facts(facts_text.replace("\n", "\r\n").encode("utf-8")))),
+        ("facts-refusals", lambda: (lambda undecoded, mixed: None if undecoded == mixed == (2, None, "")
+            else f"got {undecoded!r} / {mixed!r}")(run_facts(b"\xff"), run_facts(b"", "--known", "k.md"))),
     ]
     passed = ran = 0
     for name, arm in arms:
@@ -424,6 +476,7 @@ def main(argv):
     ap.add_argument("--known", metavar="RECORD")
     ap.add_argument("--candidate", metavar="REPORT")
     ap.add_argument("--corpus", nargs="+", metavar="DIR")
+    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state and every row of it as one JSON line; - reads stdin")
     ap.add_argument("--known-set", metavar="SRC")
     ap.add_argument("--matched", metavar="SRC")
     ap.add_argument("--window", type=int, default=10)
@@ -431,6 +484,10 @@ def main(argv):
     args = ap.parse_args(argv)
     if args.selftest:
         return run_selftest()
+    if args.facts is not None:
+        if args.known or args.candidate or args.corpus or args.known_set or args.matched:
+            ap.error("--facts reads one report and takes no other verb")
+        return print_report_facts(args.facts)
     if args.window < 0:
         ap.error("--window must be 0 or more")
     if args.corpus:
@@ -455,7 +512,7 @@ def main(argv):
     if args.matched:
         ap.error("--matched scores against a --known-set")
     if not (args.known and args.candidate):
-        ap.error("give --known and --candidate, --known-set and --candidate, or --corpus, or --selftest")
+        ap.error("give --known and --candidate, --known-set and --candidate, or --corpus, or --facts, or --selftest")
     try:
         known_text = pathlib.Path(args.known).read_text(encoding="utf-8")
         cand_text = pathlib.Path(args.candidate).read_text(encoding="utf-8")
