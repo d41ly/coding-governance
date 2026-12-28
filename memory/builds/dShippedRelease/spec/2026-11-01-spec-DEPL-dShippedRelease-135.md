@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-135 — `record-clean` admits only a return that says it reviewed this landing clean
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-135-deviation-1056.md](../build/2026-12-28-build-DEPL-dShippedRelease-135-deviation-1056.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-135-deviation-1057.md](../build/2026-12-28-build-DEPL-dShippedRelease-135-deviation-1057.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-135-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-135-1-spec-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-135-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-135-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-135-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-135-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -37,10 +39,14 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 
 - **S1** — The admission. `write_clean_record` admits a return only when, beside unit 113 S1's three keys,
   `confirmed` is `[]` or 0, `unverified` and `uncertain` are absent or 0, `note` is `clean: 0 findings` or
-  `all findings adjudicated and refuted`, and `shape` reads `kind=diff-review`. Observed by AC1, AC2, AC3.
+  `all findings adjudicated and refuted`, and `shape` reads `kind=diff-review`. The keys are read in the order of §4's
+  table, so `note` and `shape` come ahead of `round` and `appendix`, whose kind and range are tested as unit 113 S4 has
+  them. Unit 113's fold of the `note` to one line goes, since neither admitted note holds a second line, and the record
+  quotes the `note` as it stands. Observed by AC1, AC2, AC3.
 - **S2** — The refusal. Any other value refuses, exit 2, writing nothing, printing
-  `record-clean — <sha8> · not a clean return · <key>`, the first key that failed. Unit 114 S1's
-  `deferred-platform` reading runs first and stands. Observed by AC1, AC2.
+  `record-clean — <sha8> · not a clean return · <key>`, the first key that failed in the order of §4's table. A `note`
+  with a second line is refused so, by `note`. Unit 114 S1's `deferred-platform` reading runs first and stands.
+  Observed by AC1, AC2.
 - **S3** — The limit, stated. On this path the range line is the verb's own, written from `read_pin_range`, so the
   `landing` term proves nothing here and unit 110 S4's sentence reads for a report the review agent wrote. A stale
   `diff-review` return still passes, and §5 states it. NOT OBSERVED: the statement of a limit.
@@ -49,7 +55,9 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 
 - `blockers` and unit 114's new table row: review id 16, in the minors batch.
 - A re-run, and a failure between the write and the disposal: review id 70, in the minors batch.
-- Binding a return to the landing: §5 states the gap, and `tools/workflows/tier2-review.js` carries no such key.
+- Binding a return to the landing: the return's `key` opens with the kind, the round and both ends of the range it
+  reviewed, by `#deriveReviewKey` of `tools/workflows/tier2-review.js`. Nothing here reads it and §5 states the gap; the
+  read is `DEPL-dShippedRelease-142`'s.
 
 ### Edges
 
@@ -81,17 +89,22 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 | `note` | one of the two clean literals | a third value is a path this unit has not priced |
 | `shape` | holds `kind=diff-review` | a spec-audit return names another kind |
 | `round`, `appendix` | written | unit 113 S2's bytes |
-| `root`, `key`, `identity`, the rest | ignored | nothing in the record depends on them |
+| `root`, `key`, `identity`, the rest | ignored | nothing in the record depends on them; `key` names the range reviewed, and `DEPL-dShippedRelease-142` reads it |
 
 ### Supersedes
 
-- Unit 113 S1's "takes a return reading `report` null, `exit` `complete` and `pending` empty", and S4's list.
+- Unit 113 S1's "takes a return reading `report` null, `exit` `complete` and `pending` empty", and S4's list with its order.
+- Unit 113 §5's "S2 writes the `note` on one line, prefixed": the fold could act on nothing once S1 admits two notes.
 - Unit 110 S4's "the `landing` term reads bytes the review agent wrote", which reads for a report the agent wrote.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_items.py`: S1, S2, and the row `clean-words-one-set` of §7
+- `tools/loop/deploy_fixture.py`: the cases of §6 and the arms of §7
+- `tools/loop/README.md`: each key and what it has to say
+- `help/deploy.md`: what to do on each new refusal
+- `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: the refusals named
+- `memory/map/generated/symbols.json`: the generated symbol list, re-rendered
 
 ### Alternatives rejected
 
@@ -99,14 +112,14 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 
 ## 5. Production-readiness checklist
 
-- security — the verb stops certifying a return with confirmed findings or of another kind. A session supplying a stale `diff-review` return still passes: no key binds a return to a landing, and on this path the range line is the verb's own, so the `landing` term proves nothing.
+- security — the verb stops certifying a return with confirmed findings or of another kind. A session supplying a stale `diff-review` return still passes: its `key` names the range it reviewed and this unit leaves that unread, and on this path the range line is the verb's own, so the `landing` term proves nothing. The program, `tools/loop/README.md` and `help/deploy.md` state that the clean return of an earlier landing passes.
 - perf / scale — N/A — a read of a local JSON file.
 - error / empty / loading states — §4's table states each key, and S2 names the refusal.
 - observability — the refusal names the key that failed.
-- risks — a harness note respelled reds this verb at the first real run, the loud direction.
-- testing — the criteria of §6 and the arm of §7.
+- risks — a harness note, `exit`, kind or `shape` opening respelled is a miss of `clean-words-one-set` (§7), ahead of a real run. That row does not check the counts of a clean return, or a third clean return the harness puts together in another way; either reds this verb at the first real run, the loud direction.
+- testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — DEPL-dShippedRelease-113 writes `help/deploy.md`'s line.
+- user docs — `help/deploy.md` says what to do on each new refusal, `tools/loop/README.md` lists each key and what it has to say, and `tools/unattended/VERBS.template.md` names the refusals.
 
 ## 6. Acceptance criteria
 
@@ -123,9 +136,10 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a success-shaped return with `confirmed` 2, its failing case the three keys of unit 113 S1 alone · none
+New arm: tools/loop/deploy_fixture.py · covers none · the row `clean-words-one-set` of `VERDICT_SETS`, which `engine-walk` and the `--selftest` of `tools/loop/deploy_items.py` ask, and which holds the `exit`, the notes and the kind S1 admits to the ones `tools/workflows/tier2-review.js` writes, its failing case a scratch copy of that script with one of them respelled · none
 
 ## 8. Open questions
 
@@ -137,6 +151,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6 AC3, §10 · re-grounded on HEAD `04fefcde5c`: the harness's clean returns, their notes and their `shape` line still read as S1 reads them, the shape line's later `shape=` field is named, line citations become names, and the retired reuse lookup gives way to the scout's record; no scope moved and AC3 observes what it did, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S1 and S2, §3 third bullet, §4 key table, Supersedes and Files touched, §5 security, risks, testing and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `2bf5189f80`: 2026-12-28-build-DEPL-dShippedRelease-135-deviation-1053 (the keys are read in the order of §4's table, the `note` ahead of the `round`), 2026-12-28-build-DEPL-dShippedRelease-135-deviation-1054 (the record quotes the `note` as it stands, and one with a second line is refused), 2026-12-28-build-DEPL-dShippedRelease-135-deviation-1055 (the kit's README, the help page, both copies of the verbs guide and the generated symbol list; the last and the rendered guide trip the guards of `recall floor` and `recall floor arms`, so §7's leg line gains both), 2026-12-28-build-DEPL-dShippedRelease-135-deviation-1056 (the row `clean-words-one-set` holds the admitted words to the harness's script, so a respelled one shows ahead of a real run) and 2026-12-28-build-DEPL-dShippedRelease-135-deviation-1057 (the harness's `key` does name the range reviewed, and this unit leaves it unread). No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
