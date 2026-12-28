@@ -9,7 +9,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
 (DEPL-dShippedRelease-14), its report named by a path from the root or by the absolute one the harness returned
 (DEPL-dShippedRelease-133). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
-disposes it (DEPL-dShippedRelease-113), where each key of that return says so (DEPL-dShippedRelease-135); on the return of a review
+disposes it (DEPL-dShippedRelease-113), where each key of that return says so (DEPL-dShippedRelease-135) and its `key` names the
+range of this landing (DEPL-dShippedRelease-142); on the return of a review
 that deferred it writes nothing and holds (DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could
 finish, a person's reason its one finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was
 published as, `landing-carries` derives what a landing moved, and `check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
@@ -322,26 +323,36 @@ HARNESS_WRITES = re.compile(r"^const ledger = .*?^ +verdict: v && \[([^\]]*)\]\.
                             re.M | re.S)
 #: The words of a return that `record-clean` takes for a clean one: the harness's `exit` of a review that ran to its end, how the
 #: `shape` line of a review of a diff starts, and its `note` where no finding was raised and where every one was refuted
-#: (DEPL-dShippedRelease-135). Then where the harness's script states each: the `exit` and the `note` of a return with no report, in
-#: the arm that did not defer, and the start of the line with the `kind` a run has where its caller names none.
+#: (DEPL-dShippedRelease-135), and how the `key` of a review of a diff starts, ahead of its round (DEPL-dShippedRelease-142). Then where
+#: the harness's script states each: the `exit` and the `note` of a return with no report, in the arm that did not defer, the start of
+#: the line with the `kind` a run has where its caller names none, and the key, with the two ends that stand in it after the round.
 CLEAN_EXIT, CLEAN_SHAPE = "complete", "review-shape kind=diff-review"
 CLEAN_NOTES = ("clean: 0 findings", "all findings adjudicated and refuted")
-CLEAN_WORDS = (CLEAN_EXIT, CLEAN_SHAPE, *CLEAN_NOTES)
+CLEAN_KEY = "diff-review-r"
+CLEAN_WORDS = (CLEAN_EXIT, CLEAN_SHAPE, *CLEAN_NOTES, CLEAN_KEY)
 HARNESS_CLEAN_EXIT = re.compile(r"\(deferred \? renderDeferral\(.*\) : \{ exit: '([^']*)'")
 HARNESS_CLEAN_NOTE = re.compile(r"^ +(?:const note =|note:) deferred\n +\? .*\n +: '([^']*)',?$", re.M)
 HARNESS_SHAPE = re.compile(r"^function renderShapeLine\(fields\) \{\n +return `(\S+ kind=)\$\{fields\.kind\} ", re.M)
 HARNESS_KIND = re.compile(r"^const kind = a\.kind === undefined \? '([^']*)'", re.M)
+HARNESS_KEY = re.compile(r"^function deriveReviewKey\(b, h\) \{\n +return `\$\{kind\}([^$`]*)\$\{round\}-\$\{isSpec \? specSubject : "
+                         r"deriveSubjectPair\(b, h\)\}-\$\{", re.M)
+HARNESS_PAIR = re.compile(r"^function deriveSubjectPair\(b, h\) \{\n.*\n +\? String\(b\)\.slice\(0, 12\) \+ '-' \+ "
+                          r"String\(h\)\.slice\(0, 12\)$", re.M)
 #: What a return of the review harness says where its review found nothing and it wrote no report: each key that `record-clean` reads
 #: and what it has to say, in the order they are read (DEPL-dShippedRelease-135). A key that a return lacks is read as `NOT_RETURNED`,
 #: which is what none of them says but `unverified` and `uncertain`: the harness leaves both out where no finding was raised. A false
-#: is no zero. The record is written from `note`, `round` and `appendix` (DEPL-dShippedRelease-113).
+#: is no zero. The record is written from `note`, `round` and `appendix` (DEPL-dShippedRelease-113). The `key` is read last: its round,
+#: then the first twelve digits of each end of the range that the harness ran over, which `write_clean_record` compares with the
+#: landing's. A run over an end that was no full sha has `unresolved-` there and names no range (DEPL-dShippedRelease-142).
 NOT_RETURNED = object()
+REVIEW_KEY = re.compile(CLEAN_KEY + "([1-9][0-9]*)-([0-9a-f]{12})-([0-9a-f]{12})-")
 CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: said == CLEAN_EXIT), ("pending", lambda said: said == []),
                 ("confirmed", lambda said: said == [] or test_no_count(said)),
                 ("unverified", lambda said: said is NOT_RETURNED or test_no_count(said)),
                 ("uncertain", lambda said: said is NOT_RETURNED or test_no_count(said)), ("note", lambda said: said in CLEAN_NOTES),
                 ("shape", lambda said: isinstance(said, str) and (said + " ").startswith(CLEAN_SHAPE + " ")),
-                ("round", lambda said: type(said) is int and said > 0), ("appendix", lambda said: isinstance(said, str)))
+                ("round", lambda said: type(said) is int and said > 0), ("appendix", lambda said: isinstance(said, str)),
+                ("key", lambda said: isinstance(said, str) and REVIEW_KEY.match(said) is not None))
 #: What a return says in `exit` where an agent of its review never came back: the review is to be run again, and what the return says
 #: so far is no result (DEPL-dShippedRelease-114).
 REVIEW_DEFERRED = "deferred-platform"
@@ -469,6 +480,10 @@ class RemoteUnanswered(ValueError):
 
 class RangeUnpinned(ValueError):
     """This node cannot tell where the range of a landing starts, so it can hold no review report to it."""
+
+
+class PinRefused(RangeUnpinned):
+    """The review harness kit pins no range of a landing on this node, so there is no tip to compare a review's with."""
 
 
 class RangeUnreadable(ValueError):
@@ -2970,9 +2985,9 @@ def read_harness_verdicts(text):
 def read_clean_words(text):
     """`(what it does, the words)`, one pair: what the review harness's script `text` puts in a return of a finished review of a diff that
     wrote no report, in the order of `CLEAN_WORDS`, a word that two of its returns share once. One it does not state is left out."""
-    shape, kind = HARNESS_SHAPE.search(text), HARNESS_KIND.search(text)
+    shape, kind, key = HARNESS_SHAPE.search(text), HARNESS_KIND.search(text), HARNESS_KEY.search(text)
     return [("returns", [*dict.fromkeys(HARNESS_CLEAN_EXIT.findall(text)), *([shape[1] + kind[1]] if shape and kind else []),
-                         *HARNESS_CLEAN_NOTE.findall(text)])]
+                         *HARNESS_CLEAN_NOTE.findall(text), *([kind[1] + key[1]] if kind and key and HARNESS_PAIR.search(text) else [])])]
 
 
 def check_verdict_set(case, here=KIT):
@@ -3095,11 +3110,11 @@ def parse_confirmed_findings(text, facts):
 def read_pin_range(sha, root):
     """`(base, source)` of the range a review of the landing of the full `sha` is pinned to on this node, `source` either
     `PIN_RECORDED` or `PRIOR_DERIVED`: what the review harness kit's `PIN_SCRIPT` answers in a process of its own (DEPL-dShippedRelease-109).
-    RangeUnpinned with why where it refuses. ValueError on a dead probe: it does not start or answer in time, exits otherwise, or
+    PinRefused with why where it refuses. ValueError on a dead probe: it does not start or answer in time, exits otherwise, or
     prints no such pin."""
     rc, said = run_kit_verb(root, "workflows", PIN_SCRIPT, "--landing", sha)
     if rc == 2 and said[-1].startswith(PIN_REFUSED):
-        raise RangeUnpinned(said[-1][len(PIN_REFUSED):])
+        raise PinRefused(said[-1][len(PIN_REFUSED):])
     try:
         pin = json.loads(said[-1]) if rc == 0 else None
     except ValueError:
@@ -3116,24 +3131,15 @@ def test_report_bound(facts):
     return facts["kind"] == FACTS_KINDS[0]
 
 
-def test_report_names_landing(facts, sha, root):
-    """Whether the opening of a review report, by its `facts`, states the range of the landing of the full `sha` and no other
-    (DEPL-dShippedRelease-90): there is one, it ends on `sha`, and it starts at the tip before the landing, either end cut short
-    as the report likes. That tip is the one the review was pinned from, by `read_pin_range`, and two nodes may answer two of them.
+def test_range_names_landing(start, end, sha, root):
+    """Whether the range `start` to `end` that a review ran over is the one of the landing of the full `sha` and no other
+    (DEPL-dShippedRelease-90): it ends on `sha`, and it starts at the tip before the landing, either end cut short
+    as the review likes. That tip is the one the review was pinned from, by `read_pin_range`, and two nodes may answer two of them.
     Where the lander's record is here it is the recorded one, and the one `derive_landing_prior_tip` answers passes too: a node
-    with no record pins from it, and it is never the later of the two. Where no record is here, a report that starts between the
+    with no record pins from it, and it is never the later of the two. Where no record is here, a review that starts between the
     derived tip and `sha` may start at the recorded one, which this node cannot tell. RangeUnpinned then, and where no tip reads
-    here at all: no answer, so neither a pass nor another landing's range. A report that is no `test_report_bound` one names no
-    landing. RangeUnreadable where its range has an end that is a name: that is no answer on any node, and no other landing's
-    range either (DEPL-dShippedRelease-112). ValueError where the pin's own read is dead.
+    here at all: no answer, so neither a pass nor another landing's range. ValueError where the pin's own read is dead.
     WHAT IT DOES NOT CHECK: that whoever wrote the range read it."""
-    if not test_report_bound(facts):
-        return False
-    if facts["range"] == "symbolic":
-        raise RangeUnreadable("range unreadable")
-    if facts["range"] in FACTS_RANGES:
-        return False
-    start, end = facts["range"]
     if not sha.startswith(end):
         return False
     tip, source = read_pin_range(sha, root)
@@ -3151,6 +3157,18 @@ def test_report_names_landing(facts, sha, root):
         raise RangeUnpinned("this node holds no outcome record of %s, and its review starts at %s, past the tip %s that is derived "
                             "here" % (sha[:8], start[:8], tip[:8]))
     return False
+
+
+def test_report_names_landing(facts, sha, root):
+    """Whether the opening of a review report, by its `facts`, states the range of the landing of the full `sha` and no other: there is
+    one, and `test_range_names_landing` finds that it is this landing's, or raises what that raises. A report that is no
+    `test_report_bound` one names no landing. RangeUnreadable where its range has an end that is a name: that is no answer on any
+    node, and no other landing's range either (DEPL-dShippedRelease-112)."""
+    if not test_report_bound(facts):
+        return False
+    if facts["range"] == "symbolic":
+        raise RangeUnreadable("range unreadable")
+    return facts["range"] not in FACTS_RANGES and test_range_names_landing(*facts["range"], sha, root)
 
 
 def write_review_patches(slug, sha, rows, root):
@@ -3277,7 +3295,8 @@ def test_no_count(said):
 
 def derive_unclean_key(harness_return):
     """The first key of `CLEAN_RETURN` that `harness_return` lacks or that says something else there, None for a return which says
-    that a review of a diff ran to its end, left no finding confirmed or unjudged, and wrote no report."""
+    that a review of a diff ran to its end, left no finding confirmed or unjudged, and wrote no report. Whose range its `key` names is
+    not asked here: `write_clean_record` compares it with the landing's."""
     return next((key for key, test in CLEAN_RETURN if not test(harness_return.get(key, NOT_RETURNED))), None)
 
 
@@ -3361,10 +3380,14 @@ def write_clean_record(sha, harness_return, root):
     returns and does not write, written and disposed by `write_landing_report` -> its exit. 2 with the key named and nothing written
     where `harness_return` is no `CLEAN_RETURN`, and 0 with what stands printed and nothing written where the landing's review is
     disposed already. 3 with the agents that never came back printed, nothing written and the field as it was, where the review deferred
-    (DEPL-dShippedRelease-114). ValueError, nothing written, where the landing record names no unit, where the review has no range on
-    this node, and where `write_landing_report` raises it.
-    WHAT IT DOES NOT CHECK: that the return is of a review of this landing: the clean return of an earlier one passes. The range is
-    `read_pin_range`'s and no word of the review's, so on this path the close's term `landing` proves nothing of the review."""
+    (DEPL-dShippedRelease-114). 2 and nothing written, too, by the key `key`, where that one names another round than `round` or a
+    range that is not this landing's by `test_range_names_landing`, so the clean return of an earlier landing is refused
+    (DEPL-dShippedRelease-142), and where this node has no answer to that: `pin refused` where there is no tip here to compare
+    with, `unpinned` where the review may have run from the tip that only the node which landed it holds. The range in the record is
+    the one the `key` names, so the close's term `landing` reads what the review ran over. ValueError, nothing written, where the
+    landing record names no unit, where the pin's own read is dead, and where `write_landing_report` raises it.
+    WHAT IT DOES NOT CHECK: that the harness wrote the return, whose `key` is no signature, and which round of this landing's
+    review it is of: each ran over the same commits."""
     say, full = "record-clean", resolve_full_sha(sha, root)
     key, deferred = derive_unclean_key(harness_return), derive_deferred_agents(harness_return)
     if key and deferred is None:
@@ -3377,7 +3400,16 @@ def write_clean_record(sha, harness_return, root):
         print("landing review — %s · %s · %s" % (full[:8], REVIEW_DEFERRED, deferred))
         return EXITS["awaiting"]
     units = read_landing_units(full, got)
-    return write_landing_report(say, full, got, render_clean_record(units, read_pin_range(full, root)[0], full, harness_return), root)
+    round, start, end = REVIEW_KEY.match(harness_return["key"]).groups()
+    try:
+        why = None if round == str(harness_return["round"]) and test_range_names_landing(start, end, full, root) else (
+            "not a clean return · key")
+    except RangeUnpinned as e:
+        why = "%s · %s" % ("pin refused" if isinstance(e, PinRefused) else "unpinned", e)
+    if why:
+        print("%s — %s · %s" % (say, full[:8], why))
+        return EXIT_REFUSED
+    return write_landing_report(say, full, got, render_clean_record(units, start, full, harness_return), root)
 
 
 def render_cell(text):

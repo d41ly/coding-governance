@@ -618,6 +618,11 @@
       "file": "tools/loop/claim.py"
     },
     {
+      "id": "PinRefused",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "PlacementRefused",
       "kind": "class",
       "file": "tools/loop/placement.py"
@@ -14331,6 +14336,11 @@
       "id": "check_return_arm",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_return_bound",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_return_file",
@@ -51148,6 +51158,11 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "render_review_key",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "render_review_report",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -69716,6 +69731,11 @@
       "id": "test_queue_fence",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_range_names_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_ratchet_guard",
