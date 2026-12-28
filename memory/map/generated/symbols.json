@@ -9328,6 +9328,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_drops",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_edge_bounds",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -10943,6 +10948,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_legs",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_level_tags",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -12111,6 +12121,11 @@
       "id": "check_placement_scenarios",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_places",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_plain_guard",
@@ -13426,6 +13441,11 @@
       "id": "check_root_shape",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "check_roots",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_rotated_dates",
@@ -20100,6 +20120,11 @@
     {
       "id": "derive_landing",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "derive_landing",
+      "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
@@ -23381,6 +23406,11 @@
       "id": "derive_unarmed_list",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_unfit",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_unit_class",
@@ -61293,6 +61323,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "scan_dead",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_dead_anchors",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -61736,6 +61771,11 @@
       "id": "scan_legacy_records",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "scan_legs",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "scan_literal_inputs",
@@ -62476,6 +62516,11 @@
       "id": "scan_unit_ids",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "scan_unnamed",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "scan_unpurposed",

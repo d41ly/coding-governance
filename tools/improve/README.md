@@ -27,8 +27,7 @@ Each needs Python 3.12 or newer, for `sys.monitoring`, and git. Both use the sta
    second holds the commit's tree.
 4. The commands of each touched Python file are found at the parent: each leg of `<prefix>/gate-legs.json` with subject
    `repo` that runs the file and is not held, then the file's own `--check` where its source holds that word. For a gate
-   file come the two nearest legs that reach it and are seen to run a line of it, among the first twelve asked; the
-   others are counted in `owed`. A touched code file with none settles `unproven`.
+   file up to two of the legs that reach it join them (below). A touched code file with none settles `unproven`.
 5. Each command runs three times on the old copy. It qualifies when each run ends within `--limit`, exits 0, leaves the
    copy as it was and equals the first. Then files it read are altered, one at a time, until two of the altered trees
    changed its output and three are kept, and for a gate file until one is a planted red. The new copy runs over the same
@@ -53,9 +52,22 @@ the text of a gate file names, and each module it imports, joins, until nothing 
 self-test names nothing, or each file it tests would be a gate. `chains` holds the way back from each touched gate file.
 
 A commit that changes a **constant** of a gate file settles `does-not-apply` before a command runs, and the reason names the
-line. Outside any function that is each target, a loop's included, whose values differ and hold a literal or a collection.
-A fresh name is no change where the old text holds its literals already. Every other number of the file is counted. A 0 or a 1 that only
-comes, or only goes, passes.
+line. `scan_constant` compares each constant with its place, so a value or a name that only moved is seen:
+
+- **Outside any function** each target, a loop's included, has the list of the values bound to it, in source order. The
+  lists are compared where a value holds a literal or a collection, or is itself a name or an attribute. The source of an
+  import counts too. A fresh name is no change where the old text holds its literals already.
+- **In each function**, and in what stands in the module body and in each class body, the numbers and the uses of outer
+  names form one sequence in source order. An outer name is keyed by where it comes from, so `lim.CAP` and an imported
+  `CAP` are one. The function that is called is no use, and the object it is called on is one.
+- **Two differences pass**: uses, 0s and 1s that only go, and 0s and 1s that only come.
+
+A number or a use that moves to another function is refused, although nothing may be loosened by it. The head of `prove.py`
+lists what stays unseen.
+
+A **dead definition**, one of the module's own body that nothing named at the parent and that is gone (`scan_dead`), is
+left out of this comparison and of the search for a planted red. Where a run entered it all the same, because a base class
+calls it, the commit reads `unproven` and the reason names it.
 
 Each touched gate file owes a **planted red**: one altered tree on which its old code finds something, and on which the new
 code gives the same exit and output. An altered tree is one only where all of this holds, in this order:
@@ -64,11 +76,19 @@ code gives the same exit and output. An altered tree is one only where all of th
 |---|---|
 | the old gate exits 1 | `the old gate passes` for exit 0, else `it refuses` |
 | the file was altered in its content | `the file is gone or halved` |
-| each changed old code line of the gate file ran on that tree | `a changed line did not run` |
+| each changed old code line of the gate file ran on that tree, those of a dead definition apart | `a changed line did not run` |
 | the output, clocks apart, is not the one the gate gives with that file deleted | `it prints what it prints without the file` |
 
 The reason counts the trees by the first condition each one lacks. A commit that changes no old code line of the gate file
-has no line to tie a red to, and reads `the commit changes no old line of it`.
+has no line to tie a red to, and reads `the commit changes no old line of it`. A commit that changes both the branch where
+a gate passes and the one where it finds something cannot be proven, since no one tree runs both. It has to be split.
+
+The **legs that reach** a gate file are graded after its own commands, two at most. Each is run once, twelve at most, to see
+which lines of the file it runs. One that ran a line in the body of a changed function comes at once, and one that ran
+another line, as an import does, waits until all were asked. A leg is a second witness: a difference it shows settles
+`behaviour-changed`, and where fewer than two altered trees move its output it is listed in `passed_over`, takes no place
+and takes no proof away. Beside a command that meets the bar, two such legs end the search. `owed` counts each leg that is
+no command.
 
 ### A removed definition
 
@@ -110,12 +130,21 @@ stdout. Under `--json` stdout holds one object, or nothing and the refusal goes 
 | `chains` | per touched gate file: the paths from it to a file that is a gate by its name or by a leg |
 | `manifest` | the manifest's path, or null where the parent has none |
 | `commands` | per command: `path`, `argv`, `seconds`, `trees` (`tried`, `unfit`, `moved`, `used`), `red`, `work`; `red` is null for a file that is no gate file |
-| `passed_over` | per command that did not qualify, and per leg asked that runs no line of the gate file: `path`, `argv`, `reason` |
+| `passed_over` | per command and per leg asked that is no grading command: `path`, `argv`, `reason` (below) |
 | `reach` | `changed`, `reached` and `missed`, or null where the step was not reached |
 | `size` | `code_lines` and `other_lines`, removed less added in Python files, or null |
 | `speed` | `command`, `pairs`, `median`, `interval`, `reading`, or null where nothing was timed |
 | `owed`, `not_counted` | what was not run, and the least number of children the counts miss |
 | `node`, `python`, `params` | where and with what constants the run was made |
+
+The `reason` in `passed_over` is one of these. Where no command is left for a gate file, the verdict's reason ends with the
+first leg that did not qualify and why:
+
+| Reason | What it says |
+|---|---|
+| `exit code <n>`, `it ran past <n> s`, `it leaves the copy changed: <path>`, `it does not repeat itself: <difference>` | the command does not qualify |
+| `it runs no line of <path>` | the leg qualifies and does not use the gate file |
+| `<m> of <n> altered trees changed the old output, 2 are needed` | the leg was compared and showed too little; it is no command |
 
 ## How a range is measured
 
@@ -175,8 +204,10 @@ range prints the same bytes where the counts repeat and the budget is not reache
 
 Under `improve.gates` at `owner` the gate batch gets no unit: it becomes `<date>-build-<unit>-improvement-gate.patch` and
 one ask. The key is read twice, after the grading and once more by `--apply`. Where it reads `owner` only then, nothing is
-staged, the batch is turned into the same patch and ask, and its unit is retired. `settle --drop <why>` ends the step from
-any state: a unit with no readable spec leaves the record, and each batch that did not land says why.
+staged, the batch is turned into the same patch and ask, and its unit is retired. `settle --drop <why>` ends the step: a unit
+with no readable spec leaves the record, and each batch that did not land says why. It refuses while a batch whose unit is
+not CLOSED is staged, or stands on the branch by the newest commit with its patch id, and names the ways out: commit it or
+restore its files, set its spec to CLOSED or revert its commit.
 
 The record is `<date>-build-<unit>-improvement.md`, one per build. Its head has four lines, `State`, `Units`, `Range` and
 `Outcome`, and its parts are the pick, the commits, the batches, the session and what is owed. `read_record` reads it back,
