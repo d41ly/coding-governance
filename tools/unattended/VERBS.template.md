@@ -763,12 +763,14 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     the verb writes nothing into the report. A review that found nothing writes no report: the harness returns `report`
     null. Save that return as a JSON file and run `deploy_items.py record-clean <sha> <return.json>` in place of
     `dispose-landing` (DEPL-dShippedRelease-113). It writes the clean record into `reviews/` and disposes it,
-    `disposed · 0 finding(s) · <record>`. It writes nothing, exit 2 and the key named, where `report` is not null, `exit` is
-    not `complete` or `pending` is not empty, which is no clean review, or where the return holds no `round`, `note` or
-    `appendix` to write from. The report rides the records landing of `--deploy unlease`. The field is read first
-    (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0; `pending` is held on again, exit 3, and
-    prints `fired already` with the pin; `unfired`, its first value, goes on as above; any other is exit 2. So after the
-    disposal run `--deploy run` again.
+    `disposed · 0 finding(s) · <record>`. A return whose `exit` is `deferred-platform`, with `report` null, is no result: it writes
+    nothing, prints `landing review — <sha8> · deferred-platform · <pending>`, exit 3, and `review` stays `pending`
+    (DEPL-dShippedRelease-114). Run the harness again with identical args and give the verb the new return. It writes nothing
+    either, exit 2 and the key named, where `report` is not null, `exit` is neither word, `pending` is not empty beside `complete`,
+    or the return holds no `round`, `note` or `appendix` to write from. The report rides the records landing of
+    `--deploy unlease`. The field is read first (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0;
+    `pending` is held on again, exit 3, and prints `fired already` with the pin; `unfired`, its first value, goes on as above;
+    any other is exit 2. So after the disposal run `--deploy run` again.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.

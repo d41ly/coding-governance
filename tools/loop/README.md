@@ -731,6 +731,7 @@ that landed, and hands it to `run_review_disposal`:
 | the return, by `derive_unclean_key`, or the landing | `record-clean` | exit |
 |---|---|---|
 | `report` null, `exit` `complete`, `pending` empty, and a `round`, a `note` and an `appendix` to write from | writes the record and disposes it | the disposal's |
+| `report` null and `exit` `deferred-platform`, by `derive_deferred_agents` | prints `landing review — <sha8> · deferred-platform · <pending>` | 3 |
 | any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails | 2 |
 | a file that does not read or parse, or holds no object | says so | 2 |
 | a landing disposed already | prints the field | 0 |
@@ -738,8 +739,14 @@ that landed, and hands it to `run_review_disposal`:
 | a record of this landing there already that says what this one would, whatever its date | disposes that one | the disposal's |
 | one there that says something else | names it | 2 |
 
-It writes nothing in any row but the first. The write goes through `policy_edit.py`'s `write_guarded`, a temporary file and a rename,
-so a disposal that raises takes the record away again. The note stands on one line behind the record's own words, so no note states
+A deferred return is no result (DEPL-dShippedRelease-114): an agent of that review died, so the field stays as it was, the close is
+held on it, and the harness is run again. `<pending>` names the agents that never came back, `-` where the return names none. A
+landing disposed already is printed over such a return too. A `complete` return reaches a passed close with no owner item, so a clean
+review is never a matter for the owner.
+
+It writes nothing in any row but the first. A disposal that answers 2 and raises nothing, as where the field's write fails, leaves the
+record there and the field as it was, and a second run disposes that record. The write goes through `policy_edit.py`'s
+`write_guarded`, a temporary file and a rename, so a disposal that raises takes the record away again. The note stands on one line behind the record's own words, so no note states
 a second verdict. The range is `read_pin_range`'s, since such a return holds no report to read one from: on this path the term
 `landing` says only that the record is of this landing. What this does not check: that the return is of a review of this landing
 (DEPL-dShippedRelease-142), or of a diff, and that no other key of it counts a finding (DEPL-dShippedRelease-135).
