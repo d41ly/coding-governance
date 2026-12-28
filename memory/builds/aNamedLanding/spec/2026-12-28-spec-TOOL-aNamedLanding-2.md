@@ -9,6 +9,8 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-1 TOOL-aNamedLanding-3 |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-2-4-builder.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
