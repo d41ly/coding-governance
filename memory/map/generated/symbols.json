@@ -683,6 +683,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "RangeUnreadable",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "ReadRefused",
       "kind": "class",
       "file": "tools/roles/handoff.py"
@@ -67863,6 +67868,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_report_bound",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_report_names_landing",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -68366,6 +68376,11 @@
       "id": "test_symbol_extractors_fail_closed",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_symbolic_range",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "test_symbols_render_deterministic_and_fail_closed",

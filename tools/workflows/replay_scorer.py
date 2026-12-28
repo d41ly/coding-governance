@@ -110,7 +110,11 @@ SUBJECT_PIN = re.compile(r"([^\s`@,()]+)@([0-9a-fA-F]{7,40})\b")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
 BACKTICKED = re.compile(r"`([^`]+)`")
 LINE_REF = re.compile(r"([^\s:]*[./][^\s:]*):(\d+)")
-RANGE = re.compile(r"\b([0-9a-fA-F]{7,40})\.\.\.?([0-9a-fA-F]{7,40})\b")
+#: An end of a range that names a commit: a shorter run of hex names none, so it ends no range.
+HEX_END = r"[0-9a-fA-F]{7,40}"
+RANGE = re.compile(r"\b(%s)\.\.\.?(%s)\b" % (HEX_END, HEX_END))
+#: Two words joined by two or three dots, whole, each of the characters a ref's name holds: the ends of a range, whatever they say.
+JOINED = re.compile(r"(?<![\w/~^@.-])([\w@][\w/~^@-]*(?:\.[\w/~^@-]+)*)\.\.\.?([\w@][\w/~^@-]*(?:\.[\w/~^@-]+)*)")
 STATED = re.compile(r"\bconfirmed\W{0,6}(\d+)", re.IGNORECASE)
 #: The count as the harness states it: the `review-shape` line the synthesis copies above the appendix.
 SHAPE_STATED = re.compile(r"^\W*review-shape\b.*?\bconfirmed=(\d+)", re.IGNORECASE | re.MULTILINE)
@@ -295,16 +299,25 @@ def extract_range(text):
     return (m.group(1).lower(), m.group(2).lower()) if m else None
 
 
+def test_symbolic_range(line):
+    """Whether `line` states a range with one end that names a commit and one that is no hex at all, such as `HEAD` or a branch, on
+    either side of the dots. No reader can compare it, since such a name moves. A short run of hex is a cut end and no name."""
+    return any(re.fullmatch(HEX_END, end) and not re.fullmatch("[0-9a-fA-F]+", name)
+               for ends in JOINED.findall(line) for end, name in (ends, ends[::-1]))
+
+
 def read_report_range(text):
-    """The range a review report says it read, a lower-case `(base, head)`, or `none`, or `ambiguous` where it states two.
+    """The range a review report says it read, a lower-case `(base, head)`, or `none`, or `ambiguous` where it states two, or
+    `symbolic` where it states none and `test_symbolic_range` finds one that names an end, such as `HEAD` (DEPL-dShippedRelease-112).
 
     Read from the opening alone, the lines between the binding line and the first `## Verdict:`, so a range the body quotes
     is never the report's, and by the `RANGE` token whatever the label beside it (DEPL-dShippedRelease-109). One range
     written in two lengths is one, answered by its longest ends.
     """
-    pairs = {(base.lower(), head.lower()) for line in extract_opening_lines(text, "## Verdict:") for base, head in RANGE.findall(line)}
+    opening = extract_opening_lines(text, "## Verdict:")
+    pairs = {(base.lower(), head.lower()) for line in opening for base, head in RANGE.findall(line)}
     if not pairs:
-        return "none"
+        return "symbolic" if any(test_symbolic_range(line) for line in opening) else "none"
     whole = tuple(max(ends, key=len) for ends in zip(*pairs))
     return whole if all(end.startswith(cut) for pair in pairs for end, cut in zip(whole, pair)) else "ambiguous"
 

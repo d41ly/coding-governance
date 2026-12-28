@@ -14,7 +14,8 @@ recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no re
 run again after the disposal (DEPL-dShippedRelease-60), its field forged
 (DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83), by one with no verdict of the closed set
 (DEPL-dShippedRelease-84), by a count that is not its report's (DEPL-dShippedRelease-85) and by another landing's report
-(DEPL-dShippedRelease-90), its report read through the review harness kit's own parser or where no such kit is
+(DEPL-dShippedRelease-90) or one that is bound to nothing or states a range nobody can compare (DEPL-dShippedRelease-112), its
+report read through the review harness kit's own parser or where no such kit is
 (DEPL-dShippedRelease-116), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of the notice (DEPL-dShippedRelease-108), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
@@ -1194,22 +1195,24 @@ def check_range_reads(w, base, merge, close, onto, off):
     commits on `close` with no merge of their own, on the node whose lander recorded `close` as the tip before it, and on one
     that derives `base` from the merge `merge` under it. No honest report is another landing's on either: the wider range passes
     on both, and one that may start at the tip this node cannot tell is no answer there, which the term calls unpinned. `off` is
-    a commit of no such history. Each opening is read once, by the review harness kit's own process, and each node's pin is planted."""
+    a commit of no such history. An end that is a name is a range no node can compare, and a report whose first line binds it as no
+    review of a diff names no landing, whatever its range (DEPL-dShippedRelease-112). Each opening is read once, by the review
+    harness kit's own process, and each node's pin is planted."""
     record, graph = (close, di.PIN_RECORDED), (base, di.PRIOR_DERIVED)
 
-    def read_facts(stated):
-        return di.read_report_facts(render_report_fault(
-            render_review_report(close, onto, "CLEAN"), "%s...%s" % (close[:8], onto[:8]), stated), w.a)
+    def read_facts(stated, binding="**Serves:** diff-review "):
+        text = render_report_fault(render_review_report(close, onto, "CLEAN"), "**Serves:** diff-review ", binding)
+        return di.read_report_facts(render_report_fault(text, "%s...%s" % (close[:8], onto[:8]), stated), w.a)
 
     def read_named(facts, pin, sha=onto):
         with mock.patch.object(di, "read_pin_range", lambda *_args: pin):
             try:
                 return di.test_report_names_landing(facts, sha, w.a)
-            except di.RangeUnpinned as e:
+            except (di.RangeUnpinned, di.RangeUnreadable) as e:
                 return str(e)
     past = "this node holds no outcome record of %s, and its review starts at %%s, past the tip %s that is derived here" % (
         onto[:8], base[:8])
-    whole = "%s...%s" % (close, onto)
+    whole, unread = "%s...%s" % (close, onto), "range unreadable"
     got, want = {}, {
         "the recorded tip": (whole, True, past % close[:8]), "the derived tip": ("%s...%s" % (base, onto), True, True),
         "two dots and short ends": ("%s..%s" % (base[:7], onto[:9]), True, True), "capitals": (whole.upper(), True, past % close[:8]),
@@ -1218,12 +1221,19 @@ def check_range_reads(w, base, merge, close, onto, off):
         "a start off its history": ("%s...%s" % (off, onto), False, False), "another end": ("%s...%s" % (base, close), False, False),
         "two ranges": ("%s` and `%s...%s" % (whole, base, close), False, False), "two starts": (
             "%s` and `%s...%s" % (whole, base, onto), False, False),
-        "HEAD": (close + "...HEAD", False, False), "six digits": ("%s...%s" % (close[:6], onto), False, False), "none": ("", False, False)}
+        "HEAD": (close + "...HEAD", unread, unread), "a branch and two dots": ("main..%s" % onto, unread, unread),
+        "HEAD beside the range": ("%s...HEAD`, which is `%s" % (close, whole), True, past % close[:8]),
+        "six digits": ("%s...%s" % (close[:6], onto), False, False), "a last end of six": ("%s...%s" % (close, onto[:6]), False, False),
+        "none": ("", False, False)}
     for what, (stated, _recorded, _derived) in want.items():
         facts = read_facts(stated)
         got[what] = (stated, read_named(facts, record), read_named(facts, graph))
     w.check("DEPL-dShippedRelease-90 S2: a report names a landing by the one range its opening states, and an honest one is another "
             "landing's on no node", got == want, {what: said for what, said in got.items() if said != want[what]})
+    got = {binding: [read_named(read_facts(stated, binding), record) for stated in (whole, close + "...HEAD")] for binding in (
+        "**Serves:** spec-audit ", "**Serves:** ", "A review of ")}
+    w.check("DEPL-dShippedRelease-112 S1: a report that its first line binds as no review of a diff names no landing, by the range of "
+            "it or by none that reads", list(got.values()) == [[False, False]] * 3, got)
     got = read_named(read_facts("%s...%s" % (merge, close)), (base, di.PIN_RECORDED), close)
     w.check("DEPL-dShippedRelease-90 S2: the records of a close alone are no review of its landing", got is False, got)
 
@@ -1436,8 +1446,10 @@ def check_review_disposed(w, sha, earlier):
     verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by. A report whose
     opening does not state this landing's one range files nothing and what it states is printed, whatever its spelling, and neither it
     nor the one that does is written into (DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110). One of them is a real report of
-    `earlier`, the landing of this build before it (DEPL-dShippedRelease-111 AC2). The sound one files nothing where
-    no workflows kit is there to read it (DEPL-dShippedRelease-116 AC3) -> that report of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
+    `earlier`, the landing of this build before it (DEPL-dShippedRelease-111 AC2). One bound to nothing, an audit of a spec, whatever
+    else is wrong with it, and a range that ends on a name each file nothing, by a line of its own (DEPL-dShippedRelease-112). The
+    sound one files nothing where no workflows kit is there to read it (DEPL-dShippedRelease-116 AC3) -> that report of two and the
+    field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
     def read_filed():
         return {p.stem: p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md")}
     before, (base, head) = read_filed(), read_landing_range(w, sha)
@@ -1464,19 +1476,28 @@ def check_review_disposed(w, sha, earlier):
     found = "CLEAN WITH FIXES", [(1, "confirmed"), (2, "refuted"), (3, "confirmed")], FX_SHAPE
     honest, older = render_review_report(base, head, *found), read_landing_range(w, earlier)
     stated, other = ("%s...%s" % (start[:8], end[:8]) for start, end in ((base, head), older))
-    for ac, what, wrong, word in (
-            ("AC1", "an earlier landing's range, a report of that landing,", render_review_report(*older, *found), other),
-            ("AC2", "no range", render_report_fault(honest, stated, "%s...HEAD" % base[:8]), "none"),
-            ("AC2", "two ranges", render_report_fault(honest, stated, "%s` and `%s" % (stated, other)), "ambiguous")):
+    bound = "**Serves:** diff-review "
+    for ac, what, wrong, line in (
+            ("DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110 AC1 and DEPL-dShippedRelease-111 AC2",
+             "states an earlier landing's range, a report of that landing,", render_review_report(*older, *found), "report states " + other),
+            ("DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110 AC2 and DEPL-dShippedRelease-112 S4", "states no end of seven digits",
+             render_report_fault(honest, stated, "%s...%s" % (base[:6], head[:8])), "report states none"),
+            ("DEPL-dShippedRelease-90 AC2 and DEPL-dShippedRelease-110 AC2", "states two ranges", render_report_fault(
+                honest, stated, "%s` and `%s" % (stated, other)), "report states ambiguous"),
+            ("DEPL-dShippedRelease-112 AC1", "has no binding line", render_report_fault(honest, bound, "A review of "),
+             "report carries no diff-review binding"),
+            ("DEPL-dShippedRelease-112 AC1", "is a spec's audit and lists nothing", render_report_fault(
+                render_review_report(base, head, "BLOCKED"), bound, "**Serves:** spec-audit "), "report carries no diff-review binding"),
+            ("DEPL-dShippedRelease-112 AC2", "ends its range on HEAD", render_report_fault(honest, stated, "%s...HEAD" % base[:8]),
+             "range unreadable · symbolic end")):
         report = write_review_report(w, render_range_respelled(wrong))
         run_fixture_git(w.a, "add", "--", report)   # so that a write into the report is a change of its own in the status
         rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
         status = read_git(w.a, "status", "--porcelain", "--", report)[1]
         run_fixture_git(w.a, "reset", "-q", "--", report)
-        w.check("DEPL-dShippedRelease-90 AC2 and DEPL-dShippedRelease-110 %s%s: a report that states %s is refused by that word before "
-                "anything is filed, the field and the report as they were" % (
-                    ac, " and DEPL-dShippedRelease-111 AC2" if word == other else "", what), (rc, said, status) == (
-                    2, "dispose — %s · report states %s\n" % (sha[:8], word), "A  " + report) and read_filed() == before and
+        w.check("%s: a report that %s is refused by its own line before anything is filed, the field and the report as they were" % (
+                    ac, what), (rc, said, status) == (
+                    2, "dispose — %s · %s\n" % (sha[:8], line), "A  " + report) and read_filed() == before and
                 dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said, status))
     report = write_review_report(w, honest)
     blob = read_git(w.a, "hash-object", "--no-filters", "--", report)
@@ -1592,7 +1613,8 @@ def check_facts_door(w):
     w.check("DEPL-dShippedRelease-116 S3: the bytes of a report reach the kit's parser as they are, and every row comes back", got == {
         "table": "ok", "why": "", "rows": [dict(zip(FX_COLUMNS, row)) for row in (
             ("1", "é — ü", "a | b", "LOW", None, "confirmed", "a | b", None, None, None),
-            ("2", "fx", "own.txt:1", "LOW", None, "refuted", "a | b", None, None, None))], "range": ["2" * 8, "1" * 8]}, got)
+            ("2", "fx", "own.txt:1", "LOW", None, "refuted", "a | b", None, None, None))], "range": ["2" * 8, "1" * 8],
+        "kind": "diff-review"}, got)
     home, failed = w.top / "facts", {}
 
     def render_said(**facts):
@@ -1607,6 +1629,9 @@ def check_facts_door(w):
                              ("a word that is no answer", render_said(table="ok", rows=[], range="HEAD"), "read no range, exit 0 · {"),
                              ("an empty end", render_said(table="ok", rows=[], range=["", "1" * 40]), "read no range, exit 0 · {"),
                              ("one end", render_said(table="ok", rows=[], range=["1" * 40]), "read no range, exit 0 · {"),
+                             ("no binding", render_said(table="ok", rows=[], range="none"), "read no binding, exit 0 · {"),
+                             ("a binding that is no answer", render_said(table="ok", rows=[], range="none", kind="review"),
+                              "read no binding, exit 0 · {"),
                              ("no answer in time", "import time; time.sleep(60)", "did not answer within 2 s"),
                              ("no start", "", None)):
         write_fixture_files(home, {di.FACTS_SCRIPT: "import sys\n%s\n" % body})
@@ -1619,7 +1644,8 @@ def check_facts_door(w):
             except ValueError as e:
                 failed[what] = str(e).startswith("dead probe · ") and (said or "exit 2 · ") in str(e) or str(e)
     w.check("DEPL-dShippedRelease-116 S5: a reader that is there and fails is a dead probe, in each way it can fail, and an answer "
-            "with no range it can hold a landing to is one", all(held is True for held in failed.values()), failed)
+            "with no range it can hold a landing to, or that leaves out what the report is bound as, is one", all(
+                held is True for held in failed.values()), failed)
     check_pin_door(w)
 
 
@@ -1639,7 +1665,7 @@ def check_pin_door(w):
             ("prose", "print('no pin')", "exit 0 · no pin"),
             ("an empty base", pinned % ("", di.PIN_RECORDED), "exit 0 · {"), ("no such source", pinned % ("2" * 40, "x"), "exit 0 · {")):
         write_fixture_files(home, {di.PIN_SCRIPT: "import sys\n%s\n" % body})
-        facts = {"table": "no-appendix", "rows": [], "why": "", "range": ["2" * 8, sha[:8]]}
+        facts = {"table": "no-appendix", "rows": [], "why": "", "range": ["2" * 8, sha[:8]], "kind": "diff-review"}
         with build_hidden_kit(home, di.PIN_SCRIPT), mock.patch.multiple(di, read_report_facts=lambda *_args, facts=facts: facts,
                                                                         read_landing_report=lambda *_args: (0, "r.md", honest)):
             try:
@@ -1662,7 +1688,9 @@ def check_review_report(w, sha, landed, report, text, held):
     build, and wrote the field `held` by. On the default branch it holds the close by the term `count` beside a count of 0 (AC1),
     and lets `held` by for `landed` (AC2). That very field on the landing of `sha` holds the close by the term `landing`, every
     other term passing (DEPL-dShippedRelease-90 AC1), and so does the honest report of `sha`, set by hand on the later landing
-    `landed` once its bar is green (DEPL-dShippedRelease-111 AC2). With the workflows kit hidden, an honest report holds the close by that kit's
+    `landed` once its bar is green (DEPL-dShippedRelease-111 AC2). A report bound to nothing, and an audit of a spec, that state this
+    very landing's range hold it by that term too, and one that ends its range on `HEAD` holds it as unreadable and not as forged
+    (DEPL-dShippedRelease-112). With the workflows kit hidden, an honest report holds the close by that kit's
     absence (DEPL-dShippedRelease-116 AC3). A node with no outcome record and no prepared merge to read can tell no
     range, and calls the honest report unpinned and not forged. Last, that landing disposed by a report whose range line is spelled
     as another review wrote it, two dots between short ends, is held by no term of the close (DEPL-dShippedRelease-109 AC3)."""
@@ -1673,7 +1701,10 @@ def check_review_report(w, sha, landed, report, text, held):
     own = folder % di.FX_BUILD
     spelled = render_range_respelled(whole)
     stated = {"fine": render_report_fault(whole, clean, "## Verdict: fine"), "twice": render_report_fault(
-        whole, clean, clean + "\n\n" + clean), "blocked": render_review_report(*stands, "BLOCKED", [(1, "confirmed")])}
+        whole, clean, clean + "\n\n" + clean), "blocked": render_review_report(*stands, "BLOCKED", [(1, "confirmed")]), **{
+            what: render_report_fault(whole, "**Serves:** diff-review ", binding) for what, binding in (
+                ("unbound", "A review of "), ("audit", "**Serves:** spec-audit "))},
+              "symbolic": render_report_fault(whole, "...%s`" % sha[:8], "...HEAD`")}
     tip = write_main_commit(w, {
         other: whole, own + name % "real": whole, own + name % "mute": render_report_fault(whole, clean, "no verdict here"),
         own + "deep/r.md": whole, own + name % "spelled": spelled, **{own + name % what: said for what, said in stated.items()},
@@ -1702,6 +1733,14 @@ def check_review_report(w, sha, landed, report, text, held):
     rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
     w.check("DEPL-dShippedRelease-90 AC1 and DEPL-dShippedRelease-109 AC3: the report and the field of another landing of this build "
             "hold the close of this one", rc == 3 and "close — %s · held · check_landing_review · forged · landing\n" % di.FX_BUILD in said, (rc, said))
+    for ac, what, why in (("AC1", "unbound", "forged · landing"), ("AC2", "symbolic", "range unreadable")):
+        write_landing_plant(w, sha, core="green", review=value + own + name % what)
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+        w.check("DEPL-dShippedRelease-112 %s: a field that names a report which is %s holds the close as %s" % (ac, what, why), rc == 3 and
+                "close — %s · held · check_landing_review · %s\n" % (di.FX_BUILD, why) in said and ("forged" in said) == (ac == "AC1"),
+                (rc, said))
+    got = di.check_review_field(di.FX_BUILD, sha, value + own + name % "audit", w.a, tip)
+    w.check("DEPL-dShippedRelease-112 AC1: and so does one that names an audit of a spec", got == "forged · landing", got)
     got = [di.check_review_field(di.FX_BUILD, sha, value + own + name % "real", clone, tip) for clone in (w.a, w.b)]
     w.check("DEPL-dShippedRelease-90 S2: an honest report passes on the node that landed, and on one that can tell no range it is "
             "unpinned and never forged", got == ["", "unpinned · this node holds no outcome record of %s, and the tip before it is not "
@@ -3168,7 +3207,8 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-forged-verdict": "core-routes", "review-forged-blocked": "core-routes",
               "review-forged-count": "core-routes", "review-forged-old-report": "core-routes",
               "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
-              "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-trigger-landed": "core-routes",
+              "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-unbound-report": "core-routes",
+              "review-symbolic-range": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
