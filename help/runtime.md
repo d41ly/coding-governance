@@ -190,9 +190,33 @@ harnesses = ["claude-code"]
 
 An install reads it at your committed HEAD and puts each Skill at the one `skill` target those harnesses
 declare: `.claude/skills` for claude-code. A name with no adapter is refused, and so is a set where
-no harness, or more than one, declares a Skill target; codex declares no install target yet, so
-`["codex"]` alone refuses. A kit's adopter run by hand renders its Skill under `GOV_SKILL_HOME`, or
+no harness, or more than one, declares a Skill target. codex declares no Skill target yet, so under
+`["codex"]` alone a kit that has a Skill refuses. A kit's adopter run by hand renders its Skill under `GOV_SKILL_HOME`, or
 `.claude/skills` when that is unset.
+
+**Hooks go to each harness you name.** An install writes gov's hook entries to the settings file of each harness in
+`runtime.harnesses`:
+
+| Harness | Its settings file |
+|---|---|
+| `claude-code` | `.claude/settings.json`, or the file that `GOV_SETTINGS_JSON` names |
+| `codex` | `.codex/hooks.json` |
+
+With `["codex"]` alone, no `.claude/settings.json` is written. The list of the hooks themselves is one file for both,
+`.claude/hook-packs.json`, so that file is there either way. Entries you wrote yourself stay as they are. If you add a harness
+later, run `govkit.py apply` again: an `update` writes a settings file only when it brings a new hook. Nobody has measured yet
+whether Codex runs a hook by the command written there.
+
+**Codex asks you to trust each hook.** It skips a hook until you do, and again after the hook changed. So `govkit.py apply`
+prints one line for each hook that it wired for Codex, and `govkit.py update` one for each hook that it changed:
+
+```text
+codex — trust step · 1 hook(s) · codex · tools/runtime/dispatch.js
+```
+
+The words after the count are the command to run, `codex`, and the hook. Start `codex` in the repository: it says that hooks need a
+review. Read them and trust them there. An update also leaves an order under `.governance/outbox/` with the hooks it changed, and a
+`codex-retrust` row in the install receipt. Leave that file where it is, since `govkit.py check` looks for it.
 
 `python harness.py --check-targets` reads every kit descriptor and lists each one that spells a Skill
 path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
@@ -2770,7 +2794,9 @@ Three places write them, all through that one command:
   merge and its `mint:`, `steps:` and `regen:` commits; with no binding it prints
   `push-main: no binding to take Gov-* trailers from (<why>)` and writes none;
 - **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`, or `machine`): it appends what
-  is missing and never touches a message that already carries a `Gov-*` trailer, a merge or a squash.
+  is missing and never touches a message that already carries a `Gov-*` trailer, a merge or a squash. For a squash the same
+  hook writes the trailers of the squashed commits again, and none of these four: see
+  [Squashed commits](deploy.md#squashed-commits).
 
 `trace.identity` decides `Gov-Session` (never set by a preset):
 

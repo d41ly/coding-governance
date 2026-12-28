@@ -1940,6 +1940,8 @@ owner = "dWellOiledMachine"
 name = "commits.squash"
 allowed = ["re-emit-union", "refuse", "accept-loss"]
 default = "re-emit-union"
+summary = "What a squash commit does with the trailers of the commits it squashed: the commit hook writes them again and a landing records a squash that lost them, the lander refuses any squash, or every squash is recorded as a loss."
+usage = 'commits.squash = "refuse"'
 owner = "dShippedRelease"
 
 [[key]]

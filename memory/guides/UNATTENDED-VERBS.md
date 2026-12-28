@@ -901,6 +901,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   a write lost three times (exit 3). The one reader is the loop kit's `deploy_items.py read-landing
   <sha>`, which refuses a record whose SHA, fields or outcome do not hold and one whose commit the
   default branch lacks, since any push grant can write the ref.
+  `--deploy carries <sha>` (DEPL-dShippedRelease-27) sets `carries` to what the landing moved, by the loop kit's
+  `deploy_items.py landing-carries`: `<the tip before>..<sha> · <n> commit(s)`, merges left out and the lander's own
+  commits in, then ` · squash: lossy · <n> commit(s)` for squashes that lost their trailers under
+  `commits.squash`, ` · outside: <n> commit(s)` for commits of the default branch no landing names, and
+  ` · prior-derived` where the tip before came from the graph and not from the lander's record. A derived range never
+  replaces a recorded one. It ends on `carries: <value>`, its exits are those of `--deploy field`, and no range is
+  exit 2. No walk runs it yet: DEPL-dShippedRelease-78 S13 adds that. Dark behind `RUN_CLAIMS`, as `field` is.
   `--deploy distill <slug> <sha>` runs `item.deploy.distill` (DEPL-dShippedRelease-2), which confirms that
   the decision rows a build owes are in the log at the landed SHA. Nothing writes those rows yet, so it
   joins nothing: it sets the field `distill` to `unarmed · stand-in <owner> · <sha>`, the owner being the

@@ -1,10 +1,13 @@
 # harnesses/codex.toml — the codex harness adapter's install targets and capability rows.
 # Every row is `unmeasured` until a measurement fills it (TOOL-dWellOiledMachine-36): Codex's documented
-# hook events are a claim, never a row (TOOL-dWellOiledMachine-14 S2). It declares no install target;
-# its targets are dShippedRelease's. `[binary]` names the binary the conformance fixture discovers on PATH;
+# hook events are a claim, never a row (TOOL-dWellOiledMachine-14 S2). `[install]` names Codex's two files
+# (DEPL-dShippedRelease-27 S8): `settings`, where the deployer wires its hooks, and `config`, a kind of its own since a kind names
+# one path, which no kit lands anything at yet. It names no `skill`, so a kit with a Skill still refuses under codex alone. `[binary]` names the binary the conformance fixture discovers on PATH;
 # it declares no application-bundled copy and no `[detect]`, so `runtime.owner-harness` `auto` never answers it.
 
 [install]
+settings = ".codex/hooks.json"
+config = ".codex/config.toml"
 
 [binary]
 name = "codex"

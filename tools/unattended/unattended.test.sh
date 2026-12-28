@@ -5095,11 +5095,14 @@ for _dv in "run tRun $BASE" "recommend tRun $BASE" "review tRun $BASE" "notify t
   out=$(run --deploy $_dv); rc=$?
   same "DSR4 --deploy $_dv is dark, exit 0" "$rc · $out" "0 · deploy — dark: RUN_CLAIMS is off"
 done
-_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, review, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
-for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run"; do
+_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, review, notify, unlease, close, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
+for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run" "carries" "carries tRun $BASE"; do
   out=$(run --deploy $_df); rc=$?
   same "DSR4 --deploy $_df is no form, exit 2" "$rc · $out" "2 · $_dv"
 done
+# ---- DEPL-dShippedRelease-27: the range a landing carried is dark there too.
+out=$(run --deploy carries "$BASE"); rc=$?
+same "DSR27 --deploy carries is dark, exit 0" "$rc · $out" "0 · landing — not written: RUN_CLAIMS is off"
 out=$(run --deploy core a/b); rc=$?
 same "DSR4 --deploy over a slug that is no folder name exits 2" "$rc · $out" "2 · deploy — not run: the build is no build-folder name: a/b"
 out=$(run --deploy core tRun); rc=$?
@@ -22985,6 +22988,21 @@ landing — not written: record-epoch is not settable: --deploy record writes it
 exit 2
 writer · carries
 exit 0"
+# ---- DEPL-dShippedRelease-27 S1: each exit of `--deploy carries`, its message whole. The range itself, over a real landing, is
+# ---- `deploy_fixture.py --case carries-merges`.
+cl_out=$( RUN_CLAIMS=on; write_landing_carries nosuch ); cl_rc=$?
+same "DSR27 S1 --deploy carries over no commit exits 2" "$cl_rc · $cl_out" "2 · landing — not written: nosuch names no commit here and is no full sha"
+cl_out=$( RUN_CLAIMS=on; read_landing_ref() { LANDING_WHY="no answer"; return 2; }; write_landing_carries "$cl_no" ); cl_rc=$?
+same "DSR27 S1 a remote that does not answer sets nothing" "$cl_rc · $cl_out" "2 · landing — 01234567 · not written · no answer"
+cl_out=$( RUN_CLAIMS=on; read_landing_ref() { LANDING_TIP=""; }; run_loop_verb() { _bd_rc=1; _bd_out="landing — 01234567 · absent · $5"; }; write_landing_carries "$cl_no" ); cl_rc=$?
+same "DSR27 S1 a landing with no record is absent" "$cl_rc · $cl_out" "1 · landing — 01234567 · absent · -"
+cl_out=$( RUN_CLAIMS=on; read_landing_ref() { :; }; run_loop_verb() { _bd_rc=2; _bd_out=""; _bd_why="no loop kit"; return 1; }; write_landing_carries "$cl_no" ); cl_rc=$?
+same "DSR27 S1 with no loop kit no range reads" "$cl_rc · $cl_out" "2 · landing — 01234567 · not written · no loop kit"
+cl_out=$( RUN_CLAIMS=on; read_landing_ref() { :; }; run_loop_verb() { _bd_rc=0; _bd_out="a note"$'\n'"a..b · 1 commit(s)"; }; set_landing_field() { echo "writer · $2 · $3"; return 3; }; write_landing_carries "$cl_no" ); cl_rc=$?
+same "DSR27 S1 the writer's exit is passed on, the last line alone its value" "$cl_rc · $cl_out" "3 · writer · carries · a..b · 1 commit(s)"
+cl_out=$( RUN_CLAIMS=on; read_landing_ref() { :; }; run_loop_verb() { _bd_rc=0; _bd_out="a..b · 1 commit(s)"; }; set_landing_field() { echo "writer · $2"; }; run_deploy_verb carries "$cl_no" ); cl_rc=$?
+same "DSR27 S1 a range set is printed" "$cl_rc · $cl_out" "0 · writer · carries
+carries: a..b · 1 commit(s)"
 for cl_why in "unit tFix 1" "build tFix" "build tFix 1 --as landed"; do
   cl_out=$(run_lease_arm released $cl_why); cl_rc=$?
   same "DSR123 S4 --lease released $cl_why is no form, exit 2" "$cl_rc · $cl_out" "2 · lease not written — --lease released takes build <slug> <epoch> and nothing else"

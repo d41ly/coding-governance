@@ -619,6 +619,31 @@ reader refuses.
 What it does not check: `core` and `review` against what they stand for, so a reader that decides on one reads its
 source as well; and that the units named are what the commits hold.
 
+WHAT A LANDING CARRIED (DEPL-dShippedRelease-27). `derive_landing_carries(sha, root)`, the verb `landing-carries` behind
+`--deploy carries <sha>`, gives the field `carries` its value: the range from the tip before the landing to its commit, the count
+of its commits that are no merge, and a clause each for squashes that lost their trailers, for commits outside a landing and for a
+derived range. The tip is `read_landing_prior`'s: the lander's record, but `derive_landing_prior_tip`'s answer where that record
+names a tip that holds the commit already, as a landing run again leaves it. The list is never stored: `read_landing_carries(sha,
+root)` reads it off the range, and refuses a field whose range ends elsewhere or holds another count. A clone that derives its
+range leaves a recorded one as it is.
+
+`derive_outside_commits(prior, root)` counts the commits of the default branch before the landing that no landing names, back to the
+newest commit with a landing record and `OUTSIDE_BOUND` commits at most, which is where a squash made by a host's button shows. A
+landing nobody recorded leaves commits that count too, and with no landing record on the remote nothing is counted.
+
+A SQUASH. `derive_squash_commits(range, root)` finds the commits whose message holds the line git opens a squash's own message on,
+and whether each carries `Gov-Squash: union`. `check_squash_landing(prior, sha, root, mode)`, the verb `check-squash` that the lander
+calls ahead of both its pushes, prints `squash — <sha8> · none`, `· kept`, `· lossy` or `· refused` with the count, and exits 1 for
+`refused` alone, `commits.squash` reading `refuse`. `derive_squash_union(text)`, the verb `squash-union <file>` that
+`.githooks/prepare-commit-msg` calls, prints the trailers such a message owes: every key of the trailer table but the runtime kit's
+`GOV_KEYS`, each line once, `Pass: none` left out beside a unit, and the mark last. What none of them sees is a squash whose message
+somebody wrote anew.
+
+A PUBLICATION. `write_publication(sha, url, root)`, the verb `publish <sha> <url>`, writes one release record of the integrations kit
+for the commit in the environment `artifact:<url>`, once per pair. It refuses an address that is not `https`, one that names a user or
+a password and one with a parameter named as a credential is, and a commit the default branch does not contain, exit 2. The one part
+of an address it does not judge is the path.
+
 `item.deploy.distill` (DEPL-dShippedRelease-2) confirms that the decision rows `item.build.distill` writes are in the
 log at the landed commit. Nothing writes them yet, so the item runs unarmed: `run_deploy_distill(slug, sha, root)`, the
 verb `landing-distill`, prints `distill: unarmed · stand-in <owner> · <sha>` for `--deploy distill`, which sets the
@@ -976,9 +1001,11 @@ python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <path>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
+python <prefix>/loop/deploy_items.py publish <sha> <url> [--root <path>]
 python <prefix>/loop/deploy_items.py check-wired [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join
+python <prefix>/loop/deploy_fixture.py --case squash-refuse
 python <prefix>/loop/deploy_fixture.py --case engine-walk
 ```
 

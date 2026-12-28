@@ -56,7 +56,7 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `closes` | when the build closes, the policy key `build.closes` at the landing |
 | `distill` | what that deploy step said, `pending` until it runs |
 | `review` | `unfired` until a review is started or found not to be asked for, then `not-placed` and the policy value that asked for no review, `pending` while a review runs, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
-| `carries` | what the landing brought in, `-` until it is worked out |
+| `carries` | [what the landing brought in](#see-what-a-landing-carried), `-` until it is worked out |
 | `handover-epoch` | the epoch at which `unlease` [handed the build's lease over](#when-units-are-left-for-another-run), a number that rises each time another run takes the lease. `-` when it did not hand it over |
 | `record-epoch` | the epoch at which this landing held the build's lease, written with the record and never changed. `-` when the build had no lease |
 
@@ -67,6 +67,79 @@ Three answers are not a record:
   refused when it names another commit, when its fields are not exactly the ones above, or when the default branch does
   not contain the commit. These two exit 1.
 - `dead probe`: the remote did not answer, so nothing is known. This exits 2.
+
+## See what a landing carried
+
+`--deploy carries` writes down which commits a landing brought to the default branch. Run it after `--deploy record`:
+
+<!-- run: no — writes a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --deploy carries <sha>
+```
+
+```text
+landing — 1a2b3c4d · carries set
+carries: <the tip before>..<sha> · 12 commit(s)
+```
+
+The first part is a range of git: `git log --no-merges <the tip before>..<sha>` lists the commits. The number leaves merges out
+and counts the lander's own commits, such as `mint:`. These words may follow it:
+
+| Words | What they mean |
+|---|---|
+| `squash: lossy · <n> commit(s)` | that many commits of the landing are squashes that lost the trailers of the commits in them. See [Squashed commits](#squashed-commits) |
+| `outside: <n> commit(s)` | that many commits came to the default branch since the last recorded landing, and no landing names them. The squash button of a host such as GitHub leaves one. The command looks back 200 commits at most, and says nothing before your first recorded landing. A landing that nobody recorded can show up here too |
+| `prior-derived` | this machine did not land the commit, so it read the tip before it from the history. If the landing made no merge, the range can start too early |
+
+A second run changes nothing, and a machine that has to guess never replaces the range of the machine that landed. The exits are
+those of [`--deploy field`](#fill-in-a-field), and 2 also means that no range could be worked out.
+
+## Squashed commits
+
+`git merge --squash` puts the messages of the squashed commits into one message, as indented text. Their trailers, such as
+`Pass:` or `Decided:`, are then text too, and no tool reads them. The policy key `commits.squash` says what happens:
+
+| Value | When you commit the squash | When it lands |
+|---|---|---|
+| `re-emit-union`, the default | the commit hook writes the trailers again at the end of the message, each one once, and `Gov-Squash: union` last | a squash without that last line lands, and the landing record says `squash: lossy` |
+| `refuse` | nothing | the lander refuses any squash and pushes nothing, exit 1 |
+| `accept-loss` | nothing | every squash lands, and the landing record says `squash: lossy` |
+
+The hook is gov's own `.githooks/prepare-commit-msg`, and the installer does not copy it, since you may have a hook of that name. To
+have the same in your project, let your hook append the lines that the loop kit's `deploy_items.py squash-union <message file>` prints,
+when git calls it with the source `squash`. Without that, every squash of yours lands as `squash: lossy` under the default.
+
+The hook leaves out `Gov-Session:`, `Gov-Act:`, `Gov-Unit:` and `Gov-Item:`, because they say who made one commit. It leaves out
+`Pass: none` when another commit of the squash names a unit. It never stops a commit: if it cannot work, it prints one line that
+ends in `so the trailers of the squashed commits were not written again.`
+
+Let git write the message. Commit a squash with `git commit` or `git commit --no-edit`, not with `-m`. With `-m` the hook does
+not see a squash, and nothing can recognize one whose message you wrote yourself. The lander does not see a squash that you
+make with a button on your host, so `refuse` cannot stop that one. The next landing counts it as `outside`.
+
+Under `refuse` the lander also refuses when it cannot check, and its line says why. Under the other values it says so and goes on.
+
+## Say where a commit is published
+
+When you publish something that shows one landed commit, such as an atlas or a report on a page, write down which commit it was:
+
+<!-- run: no — writes a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+python tools/loop/deploy_items.py publish <sha> <url>
+```
+
+```text
+publish — recorded · 1a2b3c4d · https://example.invalid/atlas
+```
+
+You run it, after you publish. It publishes nothing itself. It writes one [release record](release.md) for the commit, in the
+environment `artifact:<url>`, which no release step ever promotes to. The second time it prints `publish — already recorded` and
+writes nothing. <!-- usage: script:tools/loop/deploy_items.py#publish 2797aa08 -->
+
+**The whole address goes into a record that everyone who can read the remote can read.** So the command refuses, exit 2, an
+address that is not `https`, one with a user or a password in it, and one with a parameter named like a credential, such as
+`token` or `sig`. It cannot tell a secret in the path, so do not use an address that has one. It also refuses a commit that
+the default branch does not contain, and it needs the integrations kit.
 
 ## Check the landed commit
 

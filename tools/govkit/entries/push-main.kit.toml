@@ -8,7 +8,7 @@ home = "."
 layer = "layer.flow"
 version_from = { file = "push-main.sh", pattern = "^PUSH_MAIN_VERSION=" }
 records = ["lander-marker"]
-policies = ["hooks.bypass", "memory.staged-render", "verdict", "verdict.blocks", "verdict.held", "verdict.tree"]
+policies = ["commits.squash", "hooks.bypass", "memory.staged-render", "verdict", "verdict.blocks", "verdict.held", "verdict.tree"]
 # The lander runs the bar's kit at the push boundary (TOOL-dWellOiledMachine-10 S14).
 requires = ["run-gates"]
 sentinel = "push-main.sh"

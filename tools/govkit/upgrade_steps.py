@@ -719,47 +719,53 @@ def demand_safe_token(key: str, value: str, where: str, prose: bool = False) -> 
 
 
 _HARNESS_NAMES: dict = {}
-_SKILL_HOMES: dict = {}
+_HARNESS_TARGETS: dict = {}
 
 
-def resolve_skill_home(target: pathlib.Path | None) -> str:
-    """`{skill_home}`: the one `skill` install target the harnesses of `runtime.harnesses` declare, as the
-    runtime kit's `harness.py install-target` answers it (TOOL-dWellOiledMachine-14 S6, S7).
+def read_harness_names(target: pathlib.Path) -> list[str]:
+    """`runtime.harnesses` as `target` committed it, `policy.py get runtime.harnesses --rev HEAD` run there, and `[]`, which
+    `harness.py` reads as the catalogue's default, for a target with no commit, since it holds no committed policy. No policy
+    kit in this install raises LookupError, and a refused read is a Refusal. Cached per target, so a run pays one read."""
+    key = str(pathlib.Path(target).absolute())
+    if key not in _HARNESS_NAMES:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        born = subprocess.run(["git", "-C", key, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
+                              env=env, stdin=subprocess.DEVNULL).returncode == 0
+        value = load_govkit().read_policy_value("runtime.harnesses", target, rev="HEAD")[0] if born else []
+        _HARNESS_NAMES[key] = [str(v) for v in (value if isinstance(value, list) else [value])]
+    return _HARNESS_NAMES[key]
 
-    The value is `policy.py get runtime.harnesses --rev HEAD` run in `target`. A target with no commit holds
-    no committed policy, and `None` is gov's own tree reasoned about with no target, so both read the
-    catalogue's default, which `harness.py` reads when no harness is named. No runtime kit in this install
-    raises LookupError. A refusal of either read, an unregistered harness, or a kind none or two of them
-    declare is a Refusal; the answer is graded by the strict path class and must stay inside the target.
-    Each answer is cached per target and per `GOV_HARNESS_TABLES`, so a run pays one policy read and one
-    harness read."""
-    names: list = []
-    if target is not None:
-        key = str(pathlib.Path(target).absolute())
-        if key not in _HARNESS_NAMES:
-            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-            born = subprocess.run(["git", "-C", key, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
-                                  env=env, stdin=subprocess.DEVNULL).returncode == 0
-            try:
-                value = load_govkit().read_policy_value("runtime.harnesses", target, rev="HEAD")[0] if born else []
-            except LookupError as exc:
-                raise Refusal(f"runtime.harnesses could not be read: {exc}") from None
-            _HARNESS_NAMES[key] = [str(v) for v in (value if isinstance(value, list) else [value])]
-        names = _HARNESS_NAMES[key]
-    key = (tuple(names), os.environ.get("GOV_HARNESS_TABLES"))
-    if key not in _SKILL_HOMES:
+
+def resolve_harness_target(kind: str, names: list[str]) -> str:
+    """The one path the harnesses `names` declare for the install kind `kind`, as the runtime kit's `harness.py install-target`
+    answers it. No runtime kit in this install raises LookupError. An unregistered harness, or a kind none or two of them declare,
+    is a Refusal; the answer is graded by the strict path class and must stay inside the target. Cached per `GOV_HARNESS_TABLES`."""
+    key = (kind, tuple(names), os.environ.get("GOV_HARNESS_TABLES"))
+    if key not in _HARNESS_TARGETS:
+        what = "{skill_home}" if kind == "skill" else f"the {kind} target"
         kit = resolve_kit_dir("runtime", "harness.py", HERE)
-        p = subprocess.run([sys.executable, str(kit / "harness.py"), "install-target", "skill", *names],
+        p = subprocess.run([sys.executable, str(kit / "harness.py"), "install-target", kind, *names],
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            stdin=subprocess.DEVNULL)
         home = p.stdout.strip()
         if p.returncode != 0 or not home:
-            raise Refusal(f"{{skill_home}} cannot be resolved: {home or p.stderr.strip() or 'harness.py exited ' + str(p.returncode)}")
-        demand_safe_token("skill_home", home, "the harness adapters' skill target")
+            raise Refusal(f"{what} cannot be resolved: {home or p.stderr.strip() or 'harness.py exited ' + str(p.returncode)}")
+        demand_safe_token("skill_home" if kind == "skill" else kind, home, f"the harness adapters' {kind} target")
         if derive_contained_rel(home) is None:
-            raise Refusal(f"{{skill_home}} {home!r} leaves the target repository")
-        _SKILL_HOMES[key] = home
-    return _SKILL_HOMES[key]
+            raise Refusal(f"{what} {home!r} leaves the target repository")
+        _HARNESS_TARGETS[key] = home
+    return _HARNESS_TARGETS[key]
+
+
+def resolve_skill_home(target: pathlib.Path | None) -> str:
+    """`{skill_home}`: the one `skill` install target the harnesses of `runtime.harnesses` declare (TOOL-dWellOiledMachine-14
+    S6, S7), by `read_harness_names` and `resolve_harness_target`. `None` is gov's own tree reasoned about with no target, so it
+    reads the catalogue's default. No policy kit is a Refusal here, since a rendered path may not be guessed."""
+    try:
+        names = [] if target is None else read_harness_names(target)
+    except LookupError as exc:
+        raise Refusal(f"runtime.harnesses could not be read: {exc}") from None
+    return resolve_harness_target("skill", names)
 
 
 def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> dict[str, str]:

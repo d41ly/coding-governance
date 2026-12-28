@@ -712,6 +712,13 @@ verb = "record-clean"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#publish"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "publish"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

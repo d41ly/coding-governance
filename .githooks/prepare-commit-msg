@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
-# prepare-commit-msg — the `Gov-*` trailer filler in the owner's session (TOOL-dWellOiledMachine-33 S4).
+# prepare-commit-msg — the `Gov-*` trailer filler in the owner's session (TOOL-dWellOiledMachine-33 S4), and the trailers of
+# a squash (DEPL-dShippedRelease-27).
 #
-# WHAT IT DOES. In a session whose session binding (I17, `<git-common-dir>/gov/session-bindings/<id>.md`,
+# TWO ARMS: the filler, which never runs for a merge or squash source, and the squash arm, for the source `squash` alone.
+#
+# WHAT THE SQUASH ARM DOES. git makes the message of `git merge --squash` out of the commits it squashed, their trailers indented
+# as text, which no reader of a commit reads. Where the policy key `commits.squash` reads `re-emit-union`, the default, this arm
+# writes them again at the end of the message, as the loop kit's `deploy_items.py squash-union` prints them: each line once, never a
+# key the filler writes, and `Gov-Squash: union` last. Under any other value, and for a message that is not git's own, it writes
+# nothing. git hands over the source `squash` only for a commit given no message: with `-m` this arm never runs, and the lander
+# records or refuses that commit. It never refuses a commit: what it cannot read is one line and exit 0.
+#
+# WHAT THE FILLER DOES. In a session whose session binding (I17, `<git-common-dir>/gov/session-bindings/<id>.md`,
 # the id `CLAUDE_CODE_SESSION_ID`) reads `owner: yes`, or `owner: machine` (TOOL-dWellOiledMachine-90 S31), it appends the `Gov-*` lines the runtime kit's
 # `commit_keys.py trailers` prints to the message file, through `git interpret-trailers --in-place
 # --if-exists doNothing`. Under the default `trace.identity` that is `Gov-Session: <session id>` and no
 # `Gov-Act:`: a commit carrying neither act mark is the owner's.
 #
 # WHAT IT NEVER DOES. It never edits a message that already carries a `Gov-*` trailer, so a commit the queue
-# or the lander trailered is left byte for byte; it never runs for a merge or a squash source; and an act's
+# or the lander trailered is left byte for byte; it never runs for a merge or a squash source, a sentence about the filler
+# and not about the squash arm; and an act's
 # session, whose binding names the act, is the commit queue's to trailer. With no binding, no kit or no python
 # it says so on one line and lets the commit through: this hook appends, it never refuses, with one exception:
 # WSL's bash over a Windows checkout stops the commit, exit 2, naming the shell to use. git runs it under
@@ -21,8 +32,40 @@
 # made where this hook is not wired.
 set -u
 msg=$1
-case "${2:-}" in merge|squash) exit 0 ;; esac
 [ -f "$msg" ] || exit 0
+print_union_skip() { echo "prepare-commit-msg: $1, so the trailers of the squashed commits were not written again." >&2; exit 0; }
+write_squash_union() { # -> exit 0 always; the union appended to the message, its mark last, or one line why not
+  local top base program="" resolver="" py lines line size=0 tool_root=tools kit_name=loop
+  local -a owed=()
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+  for base in "$top/$tool_root" "$top"; do
+    [ -n "$program" ] || [ ! -f "$base/$kit_name/deploy_items.py" ] || program="$base/$kit_name/deploy_items.py"
+    [ -n "$resolver" ] || [ ! -f "$base/lib/resolve-python.sh" ] || resolver="$base/lib/resolve-python.sh"
+  done
+  [ -n "$program" ] || print_union_skip "the loop kit is not installed under '$top'"
+  [ -n "$resolver" ] || print_union_skip "the python-launcher resolver is not beside this tree"
+  # shellcheck source=/dev/null
+  . "$resolver"
+  . "${resolver%/*}/refuse-wrong-shell.sh"
+  refuse_wrong_shell 2>/dev/null || print_union_skip "this bash is not the one that made this checkout"
+  py=$(resolve_python 2>/dev/null) || print_union_skip "no usable python launcher"
+  lines=$("$py" "$program" squash-union "$msg" --root "$top" 2>/dev/null) || print_union_skip "deploy_items.py squash-union did not answer"
+  # In batches, since a squash of many commits owes more than one command line holds on Windows.
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    [ -n "$line" ] || continue
+    owed+=(--trailer "$line"); size=$((size + ${#line}))
+    [ "$size" -lt 8000 ] && [ "$line" != "Gov-Squash: union" ] && continue
+    git interpret-trailers --in-place --if-exists addIfDifferent "${owed[@]}" "$msg" 2>/dev/null \
+      || print_union_skip "git interpret-trailers could not write into the message"
+    owed=(); size=0
+  done <<< "$lines"
+  exit 0
+}
+case "${2:-}" in
+  merge) exit 0 ;;
+  squash) write_squash_union ;;
+esac
 git interpret-trailers --parse "$msg" 2>/dev/null | grep -q '^Gov-' && exit 0
 print_skip() { echo "prepare-commit-msg: $1, so no Gov-* trailer was written." >&2; exit 0; }
 

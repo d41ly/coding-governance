@@ -6690,6 +6690,26 @@ def read_inert_kits(deploy: dict) -> set[str]:
     return {str(x) for x in (deploy.get("inert") or [])}
 
 
+def derive_settings_targets(target: pathlib.Path) -> tuple[list[tuple[str, str]], str]:
+    """`([(harness, its settings file)], why none)` for each harness of `runtime.harnesses` as `target` committed it, in that order
+    (DEPL-dShippedRelease-27 S8): the `settings` target its adapter table declares, asked one harness at a time, since two that each
+    declare one are no refusal here. `GOV_SETTINGS_JSON` names claude-code's file alone, as `check-wiring.sh` reads it. A deployer with
+    no policy or runtime kit beside it has read no other harness, and answers claude-code's file. An unread policy, an unregistered
+    harness and one that declares no settings file answer no target and why."""
+    own = os.environ.get("GOV_SETTINGS_JSON") or ""
+    names: list[str] = []
+    try:
+        names = upgrade_steps.read_harness_names(target)
+        return [(name, own or path if name == "claude-code" else path) for name, path in (
+            (name, upgrade_steps.resolve_harness_target("settings", [name])) for name in names or ["claude-code"])], ""
+    except LookupError as exc:
+        if names in ([], ["claude-code"]):
+            return [("claude-code", own or ".claude/settings.json")], ""
+        return [], f"runtime.harnesses names {', '.join(names)}, and {exc}"
+    except Refusal as exc:
+        return [], str(exc)
+
+
 def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str],
                         skip: set[str], verb: str) -> dict[str, list[str]]:
     """TOOL-aRepatriatedFork-11 S3: wire every hook fragment this run landed, BEFORE verify.
@@ -6700,9 +6720,10 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     grades its wiring used to land a new hook as a bare file, red its own check, and roll back.
 
     It runs the TARGET's installed `settings-merge.py`, found through the receipt row that kit
-    owns, with an argv built here from receipt rows and never from the target's `deploy.toml`. The
-    settings file resolves as `check-wiring.sh` resolves it: a declared GOV_SETTINGS_JSON, else
-    `.claude/settings.json`. One line per fragment. Returns {kit: [fragment]} for the entries this
+    owns, with an argv built here from receipt rows and never from the target's `deploy.toml`, once
+    for each settings file `derive_settings_targets` answers (DEPL-dShippedRelease-27 S8). The first
+    harness's run says what was added, the pack table being one for all; each later one prints one line.
+    One line per fragment. Returns {kit: [fragment]} for the entries this
     run ADDED — not the ones it found wired, and not a stale command it rewrote in place — which
     is exactly what a rollback of that kit may take back out (`remove_wired_fragments`).
     """
@@ -6713,12 +6734,13 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         return {}
     sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
                and str(f.get("path", "")).endswith("settings-merge.py")), None)
-    declared = os.environ.get("GOV_SETTINGS_JSON") or ""
-    settings = declared or ".claude/settings.json"
+    targets, unread = derive_settings_targets(target)
+    declared = (os.environ.get("GOV_SETTINGS_JSON") or "") if "claude-code" in dict(targets) else ""
+    settings = targets[0][1] if targets else ""
     why = ("the target's receipt names no settings-merge.py, so nothing here may write its settings "
            "file; select the settings-merge kit" if not sm or not (target / sm).is_file() else
            f"GOV_SETTINGS_JSON names {declared}, which is not a file" if declared
-           and not (target / declared).is_file() else "")
+           and not (target / declared).is_file() else unread)
     if why:
         for p, _k in frags:
             print(f"govkit {verb} — hooks: {p} landed UNWIRED — {why}")
@@ -6792,6 +6814,12 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
             print(f"govkit {verb} — hooks: {p} wired (a stale pack rewritten)")
         else:
             print(f"govkit {verb} — hooks: {p} already wired")
+    for harness, path in targets[1:]:
+        out = subprocess.run([sys.executable, sm, path] + [a for p, _k in live for a in ("--fragment", p)],
+                             cwd=str(target), capture_output=True, text=True, encoding="utf-8")
+        said = ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1]
+        print(f"govkit {verb} — hooks: {path} " + (f"wired for {harness}" if out.returncode == 0 else
+              f"REFUSED for {harness} by settings-merge (exit {out.returncode}): {said}"))
     return added
 
 
@@ -6803,16 +6831,23 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
     because a landed fragment is deleted by that restore and `--unwire` reads the fragment.
 
     TOOL-dSafePassage-9 S1: `cause="withdrawn"` is `update`'s withdrawn arm taking out the entry of
-    a fragment gov no longer ships, before any deletion. Returns the fragments it unwired."""
+    a fragment gov no longer ships, before any deletion. Each settings file `derive_settings_targets`
+    answers is rendered again (DEPL-dShippedRelease-27 S8), and a fragment counts as unwired where each
+    one was. Returns the fragments it unwired."""
     sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
                and str(f.get("path", "")).endswith("settings-merge.py")), None)
-    settings = os.environ.get("GOV_SETTINGS_JSON") or ".claude/settings.json"
+    targets, _unread = derive_settings_targets(target)
+    settings = " and ".join(path for _harness, path in targets) or "each harness's settings file"
+    # The merge writes a file that is not there, which taking an entry out must not: only the files that stand are
+    # rendered, and the first one where none does, since the pack table holds the row either way.
+    paths = [path for _harness, path in targets if (target / path).is_file()] or [path for _harness, path in targets[:1]]
     done = ("unwired, gov no longer ships it" if cause == "withdrawn" else "unwired by the rollback")
     unwired: list[str] = []
     for p in frags:
-        out = subprocess.run([sys.executable, str(sm), settings, "--unwire", "--fragment", p],
-                             cwd=str(target), capture_output=True, text=True, encoding="utf-8") if sm else None
-        if out is not None and out.returncode == 0:
+        outs = [subprocess.run([sys.executable, str(sm), path, "--unwire", "--fragment", p],
+                               cwd=str(target), capture_output=True, text=True, encoding="utf-8").returncode
+                for path in (paths if sm else [])]
+        if outs and not any(outs):
             unwired.append(p)
             print(f"govkit {verb} — hooks: {p} {done}")
         elif cause == "withdrawn":
@@ -6822,6 +6857,17 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
             print(f"govkit {verb} — hooks: {p} could NOT be unwired by the rollback; remove its "
                   f"entry from {settings} by hand")
     return unwired
+
+
+def load_codex_targets(target: pathlib.Path):
+    """The module that reads what `target` wires for Codex (DEPL-dShippedRelease-27 S9), `codex_targets.py` beside this file, or None
+    where `runtime.harnesses` does not name that harness, so a target without it never needs the file."""
+    if "codex" not in dict(derive_settings_targets(target)[0]):
+        return None
+    spec = importlib.util.spec_from_file_location("codex_targets", GOVKIT_DIR / "codex_targets.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def read_gate_verdicts(target: pathlib.Path, gr: dict, reuse: bool = False) -> dict[str, str]:
@@ -8890,6 +8936,9 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         run_fragment_merges(target, rows, {str(f.get("path")) for f in rows},
                             configure_skipped | {str(f.get("kit")) for f in rows
                                                  if f.get("kit") not in selection}, "apply")
+    # DEPL-dShippedRelease-27 S9: Codex runs no hook before its user trusts it, so each one it is wired to is named here.
+    if _codex := load_codex_targets(target):
+        _codex.print_trust_steps(_codex.derive_codex_hooks(target))
 
     # ---- OBSERVE. apply does NOT render — the adopters do, and a second renderer would race the
     # ---- real one. What it does is look at what they produced, so `update` and `check` have
@@ -11694,6 +11743,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     for _uo in _unit_orders:
         _uop = write_row_order(outbox, "unit", _uo["path"], _uo["body"])
         print(f"  {'ordered':<18} [{'unit':<13}] {_uo['path']} · order {_uop.relative_to(target).as_posix()}")
+    # DEPL-dShippedRelease-27 S9. What Codex is wired to and at which bytes, before any byte moves. A read, whatever the
+    # target-code switch below says.
+    _codex = load_codex_targets(target)
+    _codex_before = _codex.read_hook_hashes(target, receipt) if _codex else {}
     # The target-code switch, read once ABOVE the write loop (TOOL-dSafePassage-9 S1), so the
     # withdrawn arm's unwire and the re-render and wiring steps below read the one value.
     _rerender_on = os.environ.get("GOVKIT_RERENDER") != "0"
@@ -13810,6 +13863,14 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                   f"row claims the same path, so the retired row describes bytes the tree no longer holds")
         if _superseded:
             receipt["files"] = [f for f in receipt["files"] if f not in _superseded]
+
+    # DEPL-dShippedRelease-27 S9. The hooks whose bytes this run moved, a rolled-back kit's already back at its old row:
+    # Codex skips each until its user trusts it again, so the step is printed and stays in the receipt.
+    if _codex:
+        _moved_hooks = _codex.derive_retrust(_codex_before, _codex.read_hook_hashes(target, receipt))
+        _codex.print_trust_steps(_moved_hooks)
+        if _moved_hooks:
+            _codex.write_retrust_row(_moved_hooks, receipt, target, functools.partial(write_row_order, outbox))
 
     # The receipt is re-stamped ONLY on a clean run. Stamping it on a run that REFUSED rows is how a
     # schema-1 receipt whose role-distrust arm fired gets promoted to schema 2 — and the next run then

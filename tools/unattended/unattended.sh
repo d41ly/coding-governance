@@ -80,6 +80,7 @@
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the four terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
+#   unattended.sh --deploy carries <sha>                           # that record's `carries` line: the range the landing moved and its count of commits, read off the graph and never typed; 0 set, unchanged or off, 1 no record, 2 no range reads or not written, 3 a refused record or a write lost three times
 #   unattended.sh --deploy distill <slug> <sha>                    # deploy.distill: that record's `distill` line, `unarmed` and never green while nothing joins the decision rows; 0 set, unchanged or off, 1 no record or a field that claims a join, 2 another build's landing or not written, 3 a refused record or a write lost three times
 #   unattended.sh --deploy core <slug> <sha>                       # deploy.core: the full bar on a landed commit, started unless one shows, its verdict copied to that record, or by --deploy record where none exists yet, and a red filed as one patch request; 0 green or red, 2 no answer or not recorded, 3 still running, 4 an owner item raised
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
@@ -6308,10 +6309,13 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # (DEPL-dShippedRelease-53). `write_landing_distill`
 # (DEPL-dShippedRelease-2) sets the field `distill` to the line the loop kit derives and reads it back, a field
 # that claims a join nobody made a red. It has no green: while nothing joins the decision rows it says `unarmed`.
+# `write_landing_carries` (DEPL-dShippedRelease-27) sets `carries` to the line the loop kit derives from the landed range,
+# which is not empty once the landing is pushed, as a range from the default branch would be. A range the lander recorded
+# stands over one the graph alone answers.
 # `run_landing_core` (DEPL-dShippedRelease-13) runs `item.deploy.core` whole in the loop kit, which comes back
 # through `--deploy field` for its writes; the verdict it reads is `refs/gov/core-verdict/<sha>`, one ref per landed
 # sha the post-merge script writes, and `read_landing_ref` is that ref's fetch too.
-# DARK BY DEFAULT: while RUN_CLAIMS is not `on` all three print `landing — not written: RUN_CLAIMS is off`, exit 0;
+# DARK BY DEFAULT: while RUN_CLAIMS is not `on` all four print `landing — not written: RUN_CLAIMS is off`, exit 0;
 # `core` still starts and reads the bar, and its record writes print that line.
 # WHAT THIS DOES NOT CHECK: who writes the ref, which the record door scans and judges no writer of, so
 # `read_landing` treats the text as a claim; and a landing outside a build, which has no slug to record under.
@@ -6400,6 +6404,17 @@ write_landing_distill() { # slug · sha -> 0 its unarmed line set, unchanged or 
   [ "$_bd_rc" = 0 ] || { printf '%s\n' "${_bd_out:-landing — ${sha:0:8} · not read back · $_bd_why}"; return "$_bd_rc"; } # passes check-distill's exit through: 1 2
   printf '%s\n' "$said"
 }
+write_landing_carries() { # sha -> 0 its range set, unchanged or off; 1 no record; 2 no range reads or not written; 3 a refused record or a write lost three times
+  local sha said
+  [ "$RUN_CLAIMS" = on ] || { echo "landing — not written: RUN_CLAIMS is off"; return 0; }
+  sha=$(resolve_landing_sha "$1") || { echo "landing — not written: $1 names no commit here and is no full sha"; return 2; }
+  read_landing_ref "$sha" || { echo "landing — ${sha:0:8} · not written · $LANDING_WHY"; return 2; }
+  run_loop_verb deploy_items.py landing-carries "$sha" --at "${LANDING_TIP:--}" --root . </dev/null
+  said=${_bd_out##*$'\n'}
+  [ "$_bd_rc" = 0 ] || { printf '%s\n' "${said:-landing — ${sha:0:8} · not written · $_bd_why}"; return "$_bd_rc"; } # passes landing-carries's exit through: 1 2 3
+  set_landing_field "$sha" carries "$said" || return # passes set_landing_field's exit through: 1 2 3
+  printf 'carries: %s\n' "$said"
+}
 # `--deploy core`: the loop kit's `core` verb run whole, its lines printed and its exit passed on.
 run_landing_core() { # slug · sha -> 0 green or red, each on the record; 2 no answer, a refusal or a write not made; 3 running; 4 an owner item raised
   local sha
@@ -6467,12 +6482,12 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # answer either way, and `land` lands either way, no queue being kept then.
 DEPLOY_SLUG_VERBS="current mandate parents land snapshot"
 DEPLOY_SHA_VERBS="record distill core recommend review notify unlease close"
-DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
+DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
 run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
   resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
   "$PE_PY" "$PE_PATH" "$@" --root . </dev/null
 }
-run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 for no form of it
+run_deploy_verb() { # run|field|carries|<item> · its arguments -> the item's exit; 2 for no form of it
   local verb="${1:-}" slug="${2:-}" sha="" to="" out=""
   if [ "$verb:$#" = field:4 ]; then
     # THE DOOR (DEPL-dShippedRelease-123 S1): the two epochs `deploy.close` compares are no field of this verb. `run_unlease`
@@ -6483,6 +6498,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
     esac
     set_landing_field "$2" "$3" "$4"; return
   fi
+  if [ "$verb:$#" = carries:2 ]; then write_landing_carries "$2"; return; fi
   case " run $DEPLOY_SLUG_VERBS $DEPLOY_SHA_VERBS " in
     *" ${verb:-?} "*) [ $# -ge 2 ] && shift 2 || verb="" ;;
     *) verb="" ;;

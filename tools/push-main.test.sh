@@ -313,7 +313,7 @@ fail=0
 # 212 = 209 + DEPL-dShippedRelease-93's three rows, 101 to 103, counted off the block; no suite ran in the pass.
 # 215 = 212 + DEPL-dShippedRelease-13's three rows, pm10 to pm12, counted off the block; no suite ran in the pass.
 # 216 = 215 + DEPL-dShippedRelease-68's one row, 104, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=216
+FLOOR_ASSERTIONS=227
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3440,6 +3440,41 @@ if [ -n "$_rt_ck" ] && [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_rg_k" ] &
 else
   skipped=1; echo "  skip — 58 no runtime kit, govkit deployer, runlog kit, regen.py or python beside this lander, so the Gov-* trailer arms did not run"
 fi
+
+# 59 — DEPL-dShippedRelease-27 S4: the lander's `check_squash_landing` alone, cut out of the lander, over a stub in the place of
+#      python that answers `policy.py get commits.squash` with SQ_VALUE and `deploy_items.py check-squash` with SQ_LINE and SQ_RC,
+#      each message asserted whole. Only `refuse` refuses, and there an answer nobody read refuses too. A real squash through both
+#      landings is `deploy_fixture.py --case squash-refuse`. Red with the `refuse` test ahead of the last line taken out.
+sq_fn=$(awk '/^check_squash_landing\(\)/,/^}/' "$HERE/push-main.sh")
+printf '#!/usr/bin/env bash\ncase "$2" in\n  get) [ -n "$SQ_VALUE" ] && echo "$SQ_VALUE" ;;\n  check-squash) echo "$3 $4 $5 $6" > "$SQ_SEEN"; printf "%%b\\n" "$SQ_LINE"; exit "$SQ_RC" ;;\nesac\n' > "$tmp/sq-py"
+chmod +x "$tmp/sq-py"
+run_squash_check() { # the kits that resolve · commits.squash's answer · the loop kit's exit · its lines -> the exit, then every line
+  ( top=$tmp; export SQ_VALUE=$2 SQ_RC=$3 SQ_LINE=$4 SQ_SEEN="$tmp/sq-seen"
+    resolve_lander_kit() { case " $sq_kits " in *" $1 "*) printf '%s\t%s\n' "$tmp/sq-py" "$1" ;; *) echo "no $1 kit"; return 2 ;; esac; }
+    sq_kits=$1; eval "$sq_fn"
+    check_squash_landing aaa bbb 2>&1; echo "exit $?" )
+}
+sq_ref="push-main: REFUSING — commits.squash is refuse, and"
+while IFS='|' read -r sq_kits sq_val sq_rc sq_line sq_want; do
+  sq_got=$(run_squash_check "$sq_kits" "$sq_val" "$sq_rc" "$sq_line")
+  [ "$sq_got" = "$(printf '%b' "$sq_want")" ] && ok "59 commits.squash '$sq_val', kits '$sq_kits', check-squash exit $sq_rc: ${sq_got##*$'\n'}" \
+    || bad "59 commits.squash '$sq_val', kits '$sq_kits', check-squash exit $sq_rc: expected '$sq_want', got '$sq_got'"
+done <<SQ
+policy loop|re-emit-union|0|a note\nsquash — bbb · lossy · 1 commit(s) · ccc|push-main: squash — bbb · lossy · 1 commit(s) · ccc\nexit 0
+policy loop|refuse|1|squash — bbb · refused · 1 commit(s) · ccc|push-main: squash — bbb · refused · 1 commit(s) · ccc\n$sq_ref this landing holds a squash (named above). Land its commits as they were made, or set commits.squash to another value.\nexit 1
+policy loop|refuse|0|squash — bbb · none|push-main: squash — bbb · none\nexit 0
+policy loop|refuse|1|Traceback: planted|$sq_ref whether this landing holds a squash was not read: deploy_items.py check-squash exited 1: Traceback: planted.\nexit 1
+policy|refuse|0||$sq_ref whether this landing holds a squash was not read: no loop kit.\nexit 1
+policy loop|accept-loss|2|squash — refused · no range|push-main: the squash check did not run, and commits.squash accept-loss lands either way — deploy_items.py check-squash exited 2: squash — refused · no range.\nexit 0
+policy loop||0|squash — bbb · none|push-main: commits.squash reads its catalogue default, re-emit-union: the reader, policy.py get, answered 'nothing'\npush-main: squash — bbb · none\nexit 0
+loop|refuse|0|squash — bbb · none|push-main: commits.squash reads its catalogue default, re-emit-union: no policy kit\npush-main: squash — bbb · none\nexit 0
+|refuse|0||push-main: commits.squash reads its catalogue default, re-emit-union: no policy kit\npush-main: the squash check did not run, and commits.squash re-emit-union lands either way — no loop kit.\nexit 0
+SQ
+run_squash_check "policy loop" accept-loss 0 "squash — bbb · none" >/dev/null
+[ "$(<"$tmp/sq-seen")" = "aaa bbb --mode accept-loss" ] && ok "59 the loop kit is asked over the range about to be pushed, under the value the lander read" \
+  || bad "59 the loop kit was asked: $(<"$tmp/sq-seen")"
+[ "$(grep -cE '^ *(\[ -z "\$was" \] \|\| )?check_squash_landing "' "$HERE/push-main.sh")" = 2 ] && ok "59 both landings ask" \
+  || bad "59 a landing does not call check_squash_landing"
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

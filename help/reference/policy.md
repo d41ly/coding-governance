@@ -724,6 +724,14 @@ Documented on [help/adopt.md](../adopt.md).
 ## `retrofit.practice-pending`
 Documented on [help/adopt.md](../adopt.md).
 
+## `commits.squash`
+<!-- usage: policy:commits.squash 944d626f -->
+What a squash commit does with the trailers of the commits it squashed: the commit hook writes them again and a landing records a squash that lost them, the lander refuses any squash, or every squash is recorded as a loss.
+
+```text
+commits.squash = "refuse"
+```
+
 ## `trace.leg-output`
 <!-- usage: policy:trace.leg-output b5f47620 -->
 Where a failing leg's output tail lives: kept by its hash in the common dir and named in the verdict under either value, and under `tail-by-hash` also committed as a `leg-tail` record by the run-gates kit's `keep_tails.py`.
@@ -768,7 +776,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (185)
+## Not yet summarised (177)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -936,7 +944,6 @@ tests.fixture-templates = "per-case"
 - `retrofit.cadence`
 - `retrofit.slot-bytes`
 - `commits.edge-check`
-- `commits.squash`
 - `trace.identity`
 - `trace.cost`
 - `trace.rows`

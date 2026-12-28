@@ -160,6 +160,10 @@
 # no record. A second attempt at one sha replaces the first, and nothing prunes them. What it does NOT record:
 # a lander that was killed.
 #
+# A SQUASH (DEPL-dShippedRelease-27). Both landings read the commits about to be pushed for a squash, by the policy key
+# `commits.squash`: under `refuse` one is refused, exit 1 with nothing pushed; else what was found is printed and lands, and
+# the landing record's `carries` names a loss. `check_squash_landing` below states the rest.
+#
 # THE QUEUE EXIT (DEPL-dShippedRelease-93). After that record a landing of the class `landed-gated`, `landed-ungated` or
 # `nothing-pushed` takes its build out of the queue through `deploy_items.py queue-exit --why landed`. The landing
 # stands either way: a row that could not be written prints `queue exit not written · <why>` and moves no exit code.
@@ -2116,6 +2120,48 @@ check_carry_bindings() {  # R -> 1 when the act bindings check exits anything bu
   return 1
 }
 
+# A SQUASH IN THE LANDING (DEPL-dShippedRelease-27 S4). A squash of git's own message holds the trailers of its commits as text,
+# which no reader of a commit reads. `check_squash_landing PRIOR SHA` reads `commits.squash` as `read_verdict_tree` reads its
+# key, then asks the loop kit's `deploy_items.py check-squash` over the commits the push would publish, whose one line it
+# prints. Only `refuse` refuses: there a squash does not land, nor does a landing the check could not read. Under any other
+# value a lossy squash lands and its landing record says so, and a check that did not answer is one line. WHAT THIS DOES NOT
+# CHECK: a squash whose message was written by hand, and one that a host's button made, which never runs this lander.
+check_squash_landing() {  # the tip before · sha -> 0 lands; 1 refused under `refuse`, its line printed
+  local got rc py dir v=re-emit-union out why=""
+  if got=$(resolve_lander_kit policy policy.py); then
+    py=${got%%$'\t'*} dir=${got#*$'\t'}
+    v=$(cd "$top" && "$py" "$top/$dir/policy.py" get commits.squash 2>/dev/null) || v=""
+    v=${v%$'\r'}
+    case "$v" in
+      re-emit-union|refuse|accept-loss) ;;
+      *) echo "push-main: commits.squash reads its catalogue default, re-emit-union: the reader, policy.py get, answered '${v:-nothing}'" >&2
+         v=re-emit-union ;;
+    esac
+  else
+    echo "push-main: commits.squash reads its catalogue default, re-emit-union: $got" >&2
+  fi
+  if got=$(resolve_lander_kit loop deploy_items.py); then
+    out=$("${got%%$'\t'*}" "$top/${got#*$'\t'}/deploy_items.py" check-squash "$1" "$2" --mode "$v" --root "$top" 2>&1 </dev/null); rc=$?
+    out=${out//$'\r'/}
+    case "$rc:${out##*$'\n'}" in
+      "0:squash — "*) printf 'push-main: %s\n' "${out##*$'\n'}" >&2; return 0 ;;
+      "1:squash — "*" · refused · "*)
+        printf 'push-main: %s\n' "${out##*$'\n'}" >&2
+        echo "push-main: REFUSING — commits.squash is refuse, and this landing holds a squash (named above). Land its commits as they were made, or set commits.squash to another value." >&2
+        return 1 ;;
+      *) why="deploy_items.py check-squash exited $rc: ${out##*$'\n'}" ;;
+    esac
+  else
+    why=$got
+  fi
+  if [ "$v" = refuse ]; then
+    echo "push-main: REFUSING — commits.squash is refuse, and whether this landing holds a squash was not read: $why." >&2
+    return 1
+  fi
+  echo "push-main: the squash check did not run, and commits.squash $v lands either way — $why." >&2
+  return 0
+}
+
 # ---- MERGE LOSS, before --prepare moves the branch — TOOL-aMendedFleet-3 ------------------------
 # The two resolvers below are the pre-push hook's, inlined byte-identically from the canonical copies
 # their marker lines name and gated by the resolve-python self-test's parity table. TOOL-aMendedFleet-65
@@ -2982,6 +3028,7 @@ cmd_land() {
       exit 1
     fi
     check_carry_set "$R" || exit 1
+    check_squash_landing "$R" "$(git rev-parse --verify HEAD)" || exit 1
     # arm-signature: not-local · 1 red
     check_carry_bindings "$R" || exit 1
     check_landing_verdict "$(git rev-parse --verify HEAD)" || exit 1
@@ -3262,6 +3309,8 @@ while [ "$attempt" -le "$max" ]; do
     check_push_allow "$was" "$was"
     exit 0
   fi
+  # As in cmd_land. A remote with no such branch yet has no tip to read a range from (DEPL-dShippedRelease-27 S4).
+  [ -z "$was" ] || check_squash_landing "$was" "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   check_landing_verdict "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   # THE FENCE READ under `--slug`, once per attempt and before the clear (TOOL-dPlacedRequest-15 S3,
   # S6); with no slug it reads nothing and the push below is today's. A refusal pushes nothing. Then

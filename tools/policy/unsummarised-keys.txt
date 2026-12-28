@@ -20,7 +20,6 @@ card.follows
 card.snapshot
 card.store
 commits.edge-check
-commits.squash
 currency.max-behind
 currency.on-behind
 deploy.currency
