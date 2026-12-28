@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-28T21:34:40+02:00 @ f8ccc57be2829a89416267179777284cf78910c4
+last-audit: 2026-12-28T21:38:35+02:00 @ 48cfb81d28f47269d5aafd273c464ce6f32dc567
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 42399b9996085a7d6903e16f3f8e3c3351f04f0a
+last-body-change: 48cfb81d28f47269d5aafd273c464ce6f32dc567
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -200,6 +200,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A merge of main that git calls clean can still break a call: main moved one helper and gave another a second return
   value, and only running the callers told (seen 2026-12-28). After one, grade a live spec, run the cases over what both
   sides changed, and stamp this file AFTER the merge commit: a stamp inside it is older than what it watches.
+  Both sides may also have built one feature under two names (seen the same day, an upgrade step's kit key): the
+  landed name wins, and the other side's rule joins it.
 - Every worktree of a clone shares one tag index under one write lock. Two builds on different kit versions take
   turns re-reading the tree into it, so a render gives up and `pass-legs.sh` ends with `no leg started`: wait until
   `python tools/playbook/gov_tag.py show <tag>` answers in seconds, then run it again (seen 2026-12-27).
