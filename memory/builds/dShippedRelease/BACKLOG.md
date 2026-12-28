@@ -118,4 +118,4 @@
 - SEV · DEPL-dShippedRelease-163 · LOW · the daily row picks the landing up, so it is late and not lost
 - KEEP · DEPL-dShippedRelease-163 · filed by an unattended run; the next unit that edits the green road may take it
 - SEV · DEPL-dShippedRelease-164 · HIGH · an owner gate that no longer holds is silent, and the two builds land within days of each other
-- KEEP · DEPL-dShippedRelease-164 · filed by an unattended run; owed before this build merges dIndexedDesign or lands, and handed to DEPL-dShippedRelease-95
+- CLOSED · DEPL-dShippedRelease-164 · by b7aa36b5c · main at f995d2c6ff merged at 542900c015: `rev` moves `review.design` alone and `at` reads every value and the build's folder at a commit, each at its own callers; the plants list-pinned-rev, values, placed, patch-landing-origin and both repeat ones hold, and so does the case review-values, whose stand-in the named commit repaired

@@ -67,4 +67,3 @@ Cite ids, never line numbers.
 | [DEPL-dShippedRelease-160](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A RUN DRIVEN IN ITS SESSION NEVER RENEWS ITS BUILD LEASE. Under… |
 | [DEPL-dShippedRelease-162](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A RELEASE WAITING FOR ITS OWNER SPENDS THE DAY. release.py tick exits 3… |
 | [DEPL-dShippedRelease-163](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | A GREEN READ BEFORE ITS LANDING RECORD STARTS A RELEASE OF NOTHING.… |
-| [DEPL-dShippedRelease-164](../builds/dShippedRelease/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | TWO BUILDS GAVE ONE PARAMETER TWO MEANINGS. read_breakpoints(...,… |

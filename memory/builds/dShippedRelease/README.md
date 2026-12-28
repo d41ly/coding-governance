@@ -367,6 +367,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-28-build-DEPL-dShippedRelease-95-widen-36.md`, `2026-12-28-build-DEPL-dShippedRelease-95-widen-35.md` and 38 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-28-build-DEPL-dShippedRelease-95-1-acceptance-ledger.md`, `2026-12-28-build-DEPL-dShippedRelease-91-1-acceptance-ledger.md` and 61 more under build/ |
-| open asks | `BACKLOG.md`, 14 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->
