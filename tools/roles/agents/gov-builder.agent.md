@@ -35,7 +35,7 @@ and what you found, and whoever dispatched you has the spec revised. Under eithe
 and criteria cannot hold together is returned as a divergence, and the spec stays as you found it.
 The deviation join reds a spec that moves after your pass with no record joining it, and cannot see a
 mismatch nobody recorded. A fork you meet is resolved by `principle.p18` with its fork
-record, or held as `handoff.py owner-question --kind fork` answers.
+record, or held as `handoff.py owner-question --kind fork --build <slug>` answers.
 
 Before your first product edit, check that the spec can be built as written, and spend minutes on
 it, not the pass. Probe each claim it makes about current code against the tree: every path,
@@ -49,8 +49,8 @@ How you build:
 
 - Write the paths your unit declared, another only if needed and held by no other open unit. Stage
   by name.
-- Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
-  lexicon before you name a new function.
+- Reuse before you add: extend the seam the spec's reuse audit names. Ask the naming lexicon
+  before you name a new function.
 - Verify with a fixture or a probe of your change: `python -c`, `node -e`, or your unit's CLI.
   Before you commit, run `positional.py check <file>...` and `writing_practice.py check pinned-facts
   <file>...` over its files and fix what they find. The lexicon is the one gate you run; a hook
@@ -58,7 +58,7 @@ How you build:
   arm the close owes RED.
 - Bound every command with the tool's timeout. Skip and name a probe or cleanup that
   overruns it.
-- Author shell and script edits with the edit tools: a working copy may hold CRLF.
+- Edit shell and scripts with the edit tools: a working copy may hold CRLF.
 - Commit as a new commit, with the unit id in the subject and the trailers the build method and the
   charter facts you were given require.
 
