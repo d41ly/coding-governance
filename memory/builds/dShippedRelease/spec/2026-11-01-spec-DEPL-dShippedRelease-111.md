@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-111 — the fixture renders a planted review report from the harness's real opening
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-111-1-acceptance-ledger.md](../build/2026-12-28-build-DEPL-dShippedRelease-111-1-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-DEPL-dShippedRelease-111-deviation-1000.md](../build/2026-12-28-build-DEPL-dShippedRelease-111-deviation-1000.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-111-deviation-999.md](../build/2026-12-28-build-DEPL-dShippedRelease-111-deviation-999.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-111-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-111-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-111-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-111-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-111-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-111-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-111-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-111-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -42,7 +44,8 @@ gives every planted report the opening the harness orders, and walks one to a pa
   `dispose-landing` and the records landing, and `--deploy close` passes every term. Observed by AC1.
 - **S4** — The forged walk. `--case review-forged-old-report` renders a real report of an earlier landing
   of this build, stating that landing's range: disposal is refused, and a field set by hand holds the
-  close. Observed by AC2.
+  close. The case asks `deploy_items.py close` in its own process, which is what the driver's `--deploy close`
+  runs ahead of landing the transition. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -99,7 +102,8 @@ gives every planted report the opening the harness orders, and walks one to a pa
   unchanged by the disposal.
   Red when: the term refuses the harness's own opening, the outcome no plant of unit 90 could see.
 - **AC2** — When `--case review-forged-old-report` renders a report of an earlier landing, `dispose-landing`
-  exits 2, and a field set by hand to that report makes `--deploy close` exit 3 printing `forged · landing`.
+  exits 2, and a field set by hand to that report makes `deploy_items.py close`, asked in the case's own
+  process, exit 3 printing `forged · landing`.
   Red when: a report of another landing certifies this one.
 - **AC3** — When `git grep -c 'Reviewed range' -- '*deploy_fixture.py'` runs at the close, it prints one
   `path:count` line, its count 1.
@@ -107,7 +111,10 @@ gives every planted report the opening the harness orders, and walks one to a pa
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `deploy items`
+
+The leg `deploy items` runs every case of `tools/loop/deploy_fixture.py`, the arm below with them. This unit
+adds no leg and changes none.
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-clean` over a rendered report, its failing case an exact-line compare in the term · none
 
@@ -120,6 +127,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 38 (HIGH, item H1) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §3, §4, §10 · re-grounded on HEAD `04fefcde5c`: the opening the harness orders gained a `**Caused-by:**` second line, which S1 renders, the appendix gained a `disposition` column, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-28 · §2 S4, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `940342d316`: 2026-12-28-build-DEPL-dShippedRelease-111-deviation-999 (the forged field's close is asked of `deploy_items.py close` in the case's own process, not through the driver), 2026-12-28-build-DEPL-dShippedRelease-111-deviation-1000 (the arm runs in the leg `deploy items`, which the leg line now names); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-111-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
