@@ -739,6 +739,7 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 |---|---|
 | `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
 | `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
+| `count` | the count the field states is `derive_report_count` of the report |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
@@ -751,7 +752,16 @@ holds the two equal: it reads that script's own compares and names `REPORT_VERDI
 resolve it prints `not graded · no memory-tree kit`. Two callers ask it: `--fixture --plant verdicts-one-set`, a case of `--selftest`,
 and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs.
 
-What this does not check: that the report reviewed this landing, or whether its count is right; that the hygiene script reads
+`derive_report_count(text)` (DEPL-dShippedRelease-85) is how many findings a report confirms, and `dispose-landing` writes its
+answer into the field that the term `count` then holds to it. It counts what `parse_appendix_findings(text)` lists, the one read
+of the table under `## Appendix — every finding`: the ids of the rows whose `verdict` cell reads `confirmed`, each cell found by
+the name of its column and a `\|` in it read as a bar. A report with no such table counts none. One that cannot be counted by
+raises, and says why: a head with no `id` or no `verdict`, a row that is not as long as the head, `confirmed` in another spelling,
+or a confirmed finding with no id of its own. `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
+
+What this does not check: that the report reviewed this landing; that one with no such table, and a verdict other than `CLEAN`,
+found nothing (DEPL-dShippedRelease-115), which `dispose-landing` refuses and the term lets by beside a count of none; that a
+verdict which says anything but `confirmed` is `refuted` (DEPL-dShippedRelease-118); that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
 a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
 one landing.
