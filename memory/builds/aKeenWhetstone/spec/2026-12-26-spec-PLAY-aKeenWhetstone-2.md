@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 2
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 04dc1950 · streams playbook · records-only · order 2
 
 <!-- gen:spec-records -->
 
@@ -24,6 +24,7 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md) | research | — |
+| [2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md](../prompts/2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md) | research | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-3 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-3 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-3 |
 
@@ -98,6 +99,12 @@ because an improvement is made inside a still-open unit (A) or is a new unit wit
 unchanged without it. Names and behaviour of a chain unit are quoted from its spec, and each such cell
 says that the unit is DEFERRED at the base.
 
+For plans B and D, Proof runs at is the added unit's own pass, except Suites, which are read at
+`VERIFYING`, with the closing review's fixes, and any pass after them, on top. Both plans run the added
+unit before the closing review, and M8 repairs that review's findings in a later pass. The two cells of the
+committed plans record say `with no later pass of the build on top`. That record keeps its bytes, and
+deviation 9 is its correction.
+
 ### The history replay
 
 `2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py`, standard library only. It reads git objects at
@@ -139,10 +146,14 @@ holds no timings, so size stands for cost in C and E, and D's fired share is a l
 is priced as a review because no ledger measures a second look in a running agent. That is the cheaper
 of the two medians, so it errs in A's favour. The design states each of these choices and its direction.
 
+A touch that deletes its file leaves no version to read or improve. It is counted among the touches, is a
+look of no plan, and is left out of coverage on both sides. The JSON prints how many there are, as
+`deleting_touches`.
+
 **Measures, per plan:** agent turns; files and bytes read; input tokens at four bytes a token (an
 assumption, printed); agent seconds and output tokens from the ledgers' median by role; repeat share;
-coverage, the share of touches whose file is looked at, at that version or a later one, within
-one day; collision, gross and added; added agent time per build as a share of the build's own ledger
+coverage, the share of the touches that leave a file whose file is looked at, at that version or a
+later one, within one day; collision, gross and added; added agent time per build as a share of the build's own ledger
 time, median over the builds that have a ledger; median delay from touch to look; landings added; the
 share of touches with a held suite whose proof must wait behind a later code pass of the same flight;
 and the share of passes that had an agent turn to themselves.
@@ -176,7 +187,8 @@ L4 · a plan loses when more than half of all passes take an agent turn of their
   that change a file outside the four subjects, times the gross share at landing, because the whole-tree
   search can reach a file the build never touched.
 - **L2** is the held-suite measure. No suite runs before `VERIFYING`, so a change with later passes on
-  top is proven late.
+  top is proven late. The replay places the look of B and D at the landing and sees no pass on top of it,
+  so their zero held-suite share comes from the model and is no measurement.
 - **L4** is not a test of A. A spends a turn on every pass, so it loses unless arm T proves a change on
   each of the four files. The design says so in those words.
 
@@ -258,9 +270,15 @@ own directory, outside the copy. For each commit of base..HEAD:
 3. **Perturbations.** They are made from the tracked files the old command opened that are not code. From
    a fixed seed one is deleted, cut to half, given a doubled line, given two swapped lines or given one
    changed digit. The search stops at three trees of which two changed the old command's output, or at
-   twelve tries.
+   twelve tries. A tree on which the old command prints a traceback counts as a try and is not used for the
+   comparison, and the count of such trees is printed as unfit. A traceback prints line numbers and source
+   text, which the normaliser does not hold, so a commit that only moves a line would read as
+   `behaviour-changed`.
 4. **Reach.** A changed or removed old code line counts as proven only when an old run reached it, or
    when it belongs to a removed definition whose name stands nowhere else in the tracked tree.
+   A hunk that adds code and removes none counts as reached when a run of the new code executed one of its
+   added lines. A file that is not Python counts as reached when a run opened it, and a shell or JavaScript
+   file never does.
 5. **Work.** Three observed runs a side on the base tree give the two counts. A count is lower when the
    lowest old reading less the highest new one is above the old side's own spread and above zero. It is
    higher by the same rule turned round.
@@ -290,7 +308,7 @@ The first verdict that applies is given, and the three proven ones combine:
 | `proven-smaller` | size is positive |
 
 Per commit the JSON holds the sha, trailers, files, functions changed, commands, verdict, reason, reach,
-trees tried and changed, both counts of every run, each pair, the median, the interval and the size. The
+trees tried, unfit and changed, both counts of every run, each pair, the median, the interval and the size. The
 totals hold files shown, commits and proven commits, with the node's name. A graded commit is stored
 under `--work` by base, commit and script digest, so a stopped run goes on.
 
@@ -394,7 +412,9 @@ scratchpad, and a clone to a short folder under `%TEMP%`.
 - **AC9** — When `JUDGE --pick <replay.json> --list` runs over AC4's JSON, it prints at least four
   candidates in falling order of touches, each with a command, and starts none.
   Red when: the manifest join finds no command, or a file can be chosen by hand.
-- **AC10** — When `git show --stat --format=%s <pass commit>` runs, it lists the four files of §4 and no
+- **AC10** — When `git show --stat --format=%s <pass commit>` runs, it lists the four files of §4, the
+  unit's deviation records, and two files the pre-commit hook renders and stages: the build README and this
+  spec, each moved only inside its generated regions and the README's generated record count. It lists no
   other path.
   Red when: a result, a pick or product code is committed with the design.
 
@@ -445,6 +465,12 @@ The close runs these. The unit adds and moves no gate arm; both instruments carr
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-27 · §4 · AC10 · folds 2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-2 (AC10, the
+  pass commit), 2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-3 (a tree with a traceback is unfit),
+  2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4 (reach of a hunk that only adds code),
+  2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5 (a touch that deletes its file) and
+  2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-9 (when the suites of plans B and D are read). The
+  losing conditions and the pinned populations do not move.
 
 ## 10. Reuse audit
 

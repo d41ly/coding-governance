@@ -37,9 +37,10 @@
 # ONE QUESTION RUNS ON EVERY COMMIT, AHEAD OF THE MERGE-ONLY EXIT (TOOL-aWindowedPass-3): the
 # unattended kit's `--check-commit`, which refuses an open dispatched pass's commit that stages a path
 # its declaration does not cover and another open pass holds. It answers silently when no
-# run is bound to this worktree's branch. Its refusal, the commit keys' and the routed-commits check's are the
-# only things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
-# the pass at the close.
+# run is bound to this worktree's branch, less one question it asks first (TOOL-aProppedDoor-5): a commit that does
+# the work of a build opened on or after `RUN_RECORD_CUTOFF` is refused while that build has no live run. Its refusal,
+# the commit keys' and the routed-commits check's are the only things here that block an ordinary commit; an absent
+# kit or conf skips it, and check 23 still grades the pass at the close.
 set -u
 # SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
 # signalled hook exits 128 plus the signal's number with one line naming it, and writes no witness. git
@@ -130,13 +131,66 @@ un_ran=""
 un_ref=$(git symbolic-ref -q HEAD 2>/dev/null) || un_ref=""
 un_named=""
 [ -z "$un_ref" ] || un_named=$(git ls-files -- ':(glob)**/builds/*/RUN.md' 2>/dev/null | xargs -r grep -lF -- ": $un_ref" 2>/dev/null)
+# WORK WITHOUT A RUN (TOOL-aProppedDoor-5): the driver starts too where this commit touches or names a build whose
+# README was opened on or after RUN_RECORD_CUTOFF, or whose README is not here to say. The two keys are read out of
+# the conf with no process, the last assignment of each; a blank cutoff ends it there. The hook only narrows, on a
+# superset, and the driver alone decides. A merge is listed against its other side, which leaves the builds this
+# branch carries and none that the default branch gained. The README is read in the work tree, the driver's in the
+# commit. A value that is no date starts the driver, which refuses it by name.
+git_dir=$(git rev-parse --git-dir 2>/dev/null) || git_dir=""
+un_cut=""; un_mem=memory; un_work=""
+if [ -f "$top/.unattended.conf" ]; then
+  while IFS= read -r un_l || [ -n "$un_l" ]; do
+    case "$un_l" in *RUN_RECORD_CUTOFF=*|*MEMORY_ROOT=*) ;; *) continue ;; esac
+    un_l=${un_l%$'\r'}; un_l=${un_l#"${un_l%%[![:space:]]*}"}; un_l=${un_l#export }
+    un_v=${un_l#*=}
+    case "$un_v" in '"'*) un_v=${un_v#'"'}; un_v=${un_v%%'"'*} ;; "'"*) un_v=${un_v#"'"}; un_v=${un_v%%"'"*} ;; *) un_v=${un_v%%[[:space:]]*} ;; esac
+    case "$un_l" in RUN_RECORD_CUTOFF=*) un_cut=$un_v ;; MEMORY_ROOT=*) un_mem=$un_v ;; esac
+  done < "$top/.unattended.conf"
+fi
+case "$un_cut" in
+  "") ;;
+  [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])
+    un_side=""; [ ! -f "$git_dir/MERGE_HEAD" ] || un_side=MERGE_HEAD
+    un_slugs=" "
+    # The listing's own exit is the last entry, since a substitution hides it.
+    mapfile -d '' -t un_paths < <(git diff --cached --no-renames --name-only -z $un_side 2>/dev/null; printf '%s\0' "$?")
+    if [ "${un_paths[-1]}" != 0 ]; then
+      echo "commit-msg: git did not list the staged paths, so nothing asked whether this commit's build has a live run; the push asks it again."
+    else
+      unset 'un_paths[-1]'
+      for un_v in "${un_paths[@]}"; do
+        case "$un_v" in "$un_mem/builds/"*/*) un_v=${un_v#"$un_mem/builds/"}; un_v=${un_v%%/*} ;; *) continue ;; esac
+        case "$un_slugs" in *" $un_v "*) ;; *) un_slugs+="$un_v " ;; esac
+      done
+      while IFS= read -r un_l || [ -n "$un_l" ]; do
+        case "$un_l" in "#"*" >8 "*) break ;; "#"*) continue ;; *-*-[0-9]*) ;; *) continue ;; esac
+        for un_v in ${un_l//[!A-Za-z0-9-]/ }; do
+          [[ $un_v =~ ^[A-Z]+-([A-Za-z0-9-]+)-[0-9]+$ ]] || continue
+          un_v=${BASH_REMATCH[1]}
+          case "$un_slugs" in *" $un_v "*) ;; *) un_slugs+="$un_v " ;; esac
+        done
+      done < "$1"
+      for un_v in $un_slugs; do
+        un_o=""
+        if [ -f "$top/$un_mem/builds/$un_v/README.md" ]; then
+          un_n=0
+          while IFS= read -r un_l; do
+            case "$un_l" in "opened:"*) un_o=${un_l#opened:}; un_o=${un_o//[[:space:]]/}; break ;; "---"*) un_n=$((un_n + 1)); [ "$un_n" -lt 2 ] || break ;; esac
+          done < "$top/$un_mem/builds/$un_v/README.md"
+        fi
+        if [ -z "$un_o" ] || [[ ! $un_o < $un_cut ]]; then un_work=1; break; fi
+      done
+    fi ;;
+  *) un_work=1 ;;
+esac
 for base in "$top/$tool_root/$un_name" "$top/$un_name"; do
   if [ -f "$base/unattended.sh" ] && [ -f "$top/.unattended.conf" ]; then
     un_ran=1
-    [ -n "$un_named" ] || break
+    [ -n "$un_named$un_work" ] || break
     bash "$base/unattended.sh" --check-commit "$1"; rc=$?
     [ "$rc" = 1 ] && write_refusal_exit check-commit 1
-    [ "$rc" = 0 ] || echo "commit-msg: the unattended commit-time check could not run (exit $rc); check 23 still grades this commit at the close."
+    [ "$rc" = 0 ] || echo "commit-msg: the unattended commit-time check could not run (exit $rc); check 23 still grades this commit at the close${un_cut:+, and the push asks again whether its build has a live run}."
     break
   fi
 done
@@ -168,7 +222,7 @@ if [ -f "$policy_file" ] && grep -qE 'strict|edge-check' "$policy_file"; then
   fi
 fi
 
-git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
+[ -n "$git_dir" ] || finish_ok "$1"
 
 # THE ROUTED-COMMITS CHECK (TOOL-aLapsedWaiver-2), on every commit and every merge, ahead of the merge-only exit:
 # the memory-tree kit's `routed_commits.py --red-fix-message` asks the rules the push and the leg ask, of the

@@ -3966,4 +3966,56 @@ case "$SS_RC|$(grep -c "$rl_line" <<< "$SS_OUT")|$SS_OUT" in
   *) bad "TOOL-aSingleRefusal-2 AC5 expected a failed listing to be one line, got rc $SS_RC: $SS_OUT" ;;
 esac
 
+# ---- TOOL-aProppedDoor-5: A COMMIT MADE WITH NO LIVE RUN IS REFUSED AT THE PUSH, whatever its hook did, by the unattended
+# ---- kit's own `--check-pushed`, copied in. A spec with no run is refused as `work-unrecorded` and the branch is absent; the
+# ---- same spec under a live RUN.md is pushed, a later commit that ends the run beside it; with the key blank no
+# ---- driver starts; and a driver that exits 2, or an older one that refuses the verb with exit 1, is one line and the
+# ---- push lands. Red with the hook's block cut, and with an exit 1 that names no check 123 taken for a finding.
+# ---- WHAT IT DOES NOT CHECK: the rule itself, which the driver's own suite grades.
+wu_un=$(resolve_kit_dir "$_rkd_py" unattended unattended.sh "$SRC/$KIT_REL") || exit 2
+wu="$tmp/wu"; wu_b=memory/builds/tWork
+git init -q --template= --bare "$wu/remote.git"
+git init -q --template= "$wu/work"
+cd "$wu/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir -p .githooks "$KIT_REL/${wu_un##*/}" "$wu_b"
+cp "$SRC/$wu_un"/*.sh "$SRC/$wu_un"/*.py "$KIT_REL/${wu_un##*/}/"
+printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
+printf 'MEMORY_ROOT=memory\nRUN_RECORD_CUTOFF="2026-12-01"\n' > .unattended.conf
+printf -- '---\nslug: tWork\nopened: 2026-12-20\n---\n' > "$wu_b/README.md"
+git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+git remote add origin "$wu/remote.git"; git push -q --no-verify origin main
+wu_0=$(git rev-parse HEAD)
+mkdir "$wu_b/spec"; echo 1 > "$wu_b/spec/s.md"; git add -A; git commit -q -m "records(TOOL-tWork-1): the spec"; wu_bad=$(git rev-parse HEAD)
+git checkout -q --detach "$wu_0"; printf '## Run facts\nphase: RUNNING\nbase: aaaa\n' > "$wu_b/RUN.md"; git add -A; git commit -q -m "records(tWork): the run"
+mkdir -p "$wu_b/spec"; echo 1 > "$wu_b/spec/s.md"; git add -A; git commit -q -m "records(TOOL-tWork-1): the spec"
+printf '## Run facts\nphase: ABORTED\nbase: aaaa\n' > "$wu_b/RUN.md"; git add -A; git commit -q -m "records(tWork): the run ends"; wu_good=$(git rev-parse HEAD)
+run_ss_push "$wu_bad:refs/heads/bad"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/bad)|$SS_OUT" in
+  [1-9]*"|work-unrecorded||"*"UNATTENDED check 123 FAILED"*"${wu_bad:0:8}: tWork, none, $wu_b/spec/s.md: a new file under spec/"*"no run of it was live"*)
+    ok "TOOL-aProppedDoor-5 AC5 a spec committed with no run is refused as work-unrecorded, and the branch is absent" ;;
+  *) bad "TOOL-aProppedDoor-5 AC5 expected the push refused as work-unrecorded, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+run_ss_push "$wu_good:refs/heads/good"
+case "$SS_RC|$(git ls-remote origin refs/heads/good | cut -f1)|$SS_OUT" in
+  *"live run"*) bad "TOOL-aProppedDoor-5 AC5 the push of work done under a live run printed a line of the check: $SS_OUT" ;;
+  "0|$wu_good|"*) ok "TOOL-aProppedDoor-5 AC5 the same spec under a live run is pushed, the run ended since" ;;
+  *) bad "TOOL-aProppedDoor-5 AC5 expected work done under a live run to be pushed, got rc $SS_RC: $SS_OUT" ;;
+esac
+for wu_c in 2 1; do   # a driver that is misconfigured, then one that knows no such verb
+  printf 'echo "UNATTENDED check 14 FAILED"\nexit %s\n' "$wu_c" > "$KIT_REL/${wu_un##*/}/unattended.sh"
+  run_ss_push "$wu_bad:refs/heads/exit$wu_c"
+  case "$SS_RC|$(git ls-remote origin "refs/heads/exit$wu_c" | cut -f1)|$(grep -c "has a live run was NOT judged (exit $wu_c)" <<< "$SS_OUT")" in
+    "0|$wu_bad|1") ok "TOOL-aProppedDoor-5 a driver that exits $wu_c with no finding is one line, and the push lands" ;;
+    *) bad "TOOL-aProppedDoor-5 expected the push to land over a driver's exit $wu_c, got rc $SS_RC: $SS_OUT" ;;
+  esac
+  git push -q --no-verify origin ":refs/heads/exit$wu_c"
+done
+printf ': > "%s/started"\n' "$wu" > "$KIT_REL/${wu_un##*/}/unattended.sh"; echo 'RUN_RECORD_CUTOFF=""' >> .unattended.conf
+run_ss_push "$wu_bad:refs/heads/blank"
+case "$SS_RC|$(git ls-remote origin refs/heads/blank | cut -f1)|$([ -e "$wu/started" ] && echo started)" in
+  "0|$wu_bad|") ok "TOOL-aProppedDoor-5 with the key blank the push starts no driver" ;;
+  *) bad "TOOL-aProppedDoor-5 expected a blank key to start no driver, got rc $SS_RC: $SS_OUT" ;;
+esac
+
 [ "$fail" = 0 ] && { echo "pre-push.test: all cases ok"; exit 0; } || { echo "pre-push.test: FAILURES"; exit 1; }

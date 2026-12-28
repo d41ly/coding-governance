@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.41 -->
+<!-- gov:kit roles@1.42 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -1194,11 +1194,13 @@ the prompt that launched it, unless the `attendance` value in force adds `ask-li
 ## The `/build` Skill
 
 `bash adopt-roles.sh --scaffold | --check` renders `SKILL.template.md` into
-`.claude/skills/build/SKILL.md`, the router an ATTENDED session follows after kickoff's READY card
-and the owner's go (KICK-aOrientedCast-2). It walks this catalogue's workflows in the loop definition's order and
-points at the carriers `/unattended` already follows (the build method, the verbs guide, the two
-build harnesses' attended mode, the review harness) instead of restating them; every agent it orders
-is spawned from a `handoff.py render` and every harness call carries `handoff.py harness-args` and
+`.claude/skills/build/SKILL.md`, the router for a build the owner asked, in words he typed, to attend
+(KICK-aOrientedCast-2, TOOL-aProppedDoor-4). It opens the build's run held, with the unattended kit's
+`--open-build <slug> --attended`, and hands the build to `run.py` once his own record is there. Only for
+a build with no run, where none can open, does it ask for the owner's go and for his ask before a merge or a
+push. It walks this catalogue's workflows in the loop definition's order and points at the carriers
+`/unattended` already follows (the build method, the verbs guide, the two build harnesses, in their attended
+mode for a build with no run, the review harness) instead of restating them; every agent it orders is spawned from a `handoff.py render` and every harness call carries `handoff.py harness-args` and
 `handoff.py stage-efforts <workflow> --model <id>`. Its Stage 1 is the driver's one orientation step
 (TOOL-dBoundRoles-12 S4): an orientation scout's `placed` return is recorded with the loop kit's `placement.py
 place --request <content key> --return <file>`, then `placement.py check --request <content key>`. A `refused`
