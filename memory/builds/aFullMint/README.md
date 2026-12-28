@@ -1,9 +1,8 @@
 ---
 slug: aFullMint
 opened: 2026-12-29
-ids: KICK-aFullMint-2 TOOL-aFullMint-1
+ids: KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
 authorized-by: prompt
-status: OPEN
 ---
 
 # aFullMint — a landing's version step owes nothing when it ends
@@ -48,25 +47,32 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
-ids KICK-aFullMint-2 TOOL-aFullMint-1
+**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
+ids KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit](spec/2026-12-29-spec-KICK-aFullMint-2.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-29 |
+| [TOOL-aFullMint-1 — one `mint` run raises every kit its own writes moved](spec/2026-12-29-spec-TOOL-aFullMint-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 1 record folder(s).
+Records: 5 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: KICK-aFullMint-2 TOOL-aFullMint-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `KICK-aFullMint-2`, `TOOL-aFullMint-1` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -78,6 +84,9 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 3 more under prompts/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aFullMint/card` |
 <!-- /gen:build-routes -->
