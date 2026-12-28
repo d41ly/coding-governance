@@ -67,8 +67,8 @@ write its own mandate is about AUTHORIZATION — the mandate authorizes, the spe
 one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
-recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
-flip.
+recorded amendment, a revised plan a re-design inventory; a `design.reentry` diff sets its level. An id in the units
+region at the pinned BASE may never LEAVE it, so retiring is a status flip.
 
 **Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
 to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
@@ -79,7 +79,7 @@ contradict it.
 
 **Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
-spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
+spelled twice is spelled identically, a feature's from its feature design) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
@@ -148,8 +148,8 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 
 - item.design.inventory
   - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
-  - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
+  - return: record-kind.inventory@1
 - item.design.decompose
   - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
-  - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
+  - return: record-kind.feature-design@1
 [/.claude/agents/gov-architect.md]

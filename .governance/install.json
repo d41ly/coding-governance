@@ -503,6 +503,12 @@
       "source": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "path": "tools/memory-tree/plan_streams.py",
+      "kit": "memory-tree",
+      "role": "engine",
+      "source": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "path": "tools/memory-tree/ratchet.py",
       "kit": "memory-tree",
       "role": "engine",
@@ -1565,6 +1571,12 @@
       "source": "tools/workflows/drift-audit-state.template.js"
     },
     {
+      "path": "tools/review-harness/experiment.template.js",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/experiment.template.js"
+    },
+    {
       "path": "tools/review-harness/instructions.toml",
       "kit": "review-harness",
       "role": "engine",
@@ -1599,6 +1611,12 @@
       "kit": "review-harness",
       "role": "engine",
       "source": "tools/workflows/orient.agent.md"
+    },
+    {
+      "path": "tools/review-harness/plan-streams.template.js",
+      "kit": "review-harness",
+      "role": "engine",
+      "source": "tools/workflows/plan-streams.template.js"
     },
     {
       "path": "tools/review-harness/render_lenses.py",

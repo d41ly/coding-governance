@@ -625,7 +625,6 @@ def derive_legs_path(root):
 SEC = r"^## %s\.[^\n]*\n(.*?)(?=\n## |\Z)"
 # `TICK`, a backticked token, sits in the `acceptance_reader` block beside `extract_acceptance`.
 CITE = re.compile(r"`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-\d+)?`")
-CITE_TAIL = re.compile(r":\d+(-\d+)?$")
 # A shell source command, `.` or `source` at a command position — a line or code-span start, after a
 # separator or quote, or after a space — and its operand ending in `.sh`, stopped before a backtick.
 SOURCE_CMD = re.compile(r"(?:^|[;&|('\"`]|\s)(?:\.|source)\s+([^\s;&|'\"()`]+\.sh)\b")
@@ -976,7 +975,9 @@ def extract_section(text, num):
 # The acceptance section by its heading text and its backticked tokens: `fix_keeps.py` in the
 # unattended kit carries this block inline, and the parity table reds a copy that drifts.
 TICK = re.compile(r"`([^`\n]+)`")
-AC_HEAD = re.compile(r"^## [0-9]+[.] Acceptance criteria[ \t]*$", re.M)
+# `head` is empty where the match is a fenced block stepped over: a heading inside a fence is none.
+AC_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
+                     r"|^## (?P<head>[0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ \t]*\r?$", re.M | re.S)
 
 
 def extract_acceptance(text):
@@ -986,7 +987,7 @@ def extract_acceptance(text):
     which under the light profile is the Gates section. None when the spec carries no such heading,
     which the bullet loop reads as an empty population.
     """
-    m = AC_HEAD.search(text)
+    m = next((m for m in AC_HEAD.finditer(text) if m["head"]), None)
     if not m:
         return None
     rest = text[m.end():]
@@ -1025,7 +1026,7 @@ def extract_files_touched(text, files):
     for word in words:
         if len(load_design_lib().derive_dir_segments(word)) == 1:
             roots.append(word)
-        elif check_path_shaped(word, files) or load_design_lib().check_dir_shaped(word):
+        elif load_design_lib().check_meet_path(word, files):
             paths.append(word)
     return paths, roots
 
@@ -1270,6 +1271,46 @@ def scan_handoffs(root, specs, uids, cutoff):
     return hits, bullets, tokens, silent
 
 
+def scan_design_overlaps(root, files, specs):
+    """THE OVERLAP ARM (TOOL-dIndexedDesign-2 S3): `(hits, lines, None)`, or `(None, None, refusal)` where
+    `design.overlap` was not read. It joins the write sets of `specs` to every live design of another build by the
+    memory-tree kit's `derive_design_overlaps`. Under `warn` each spec with an unacknowledged pair is one
+    `spec-tokens: overlap ·` line; under `refuse` it is one hit and no line; under `index-only` nothing is joined. The
+    last of `lines` prints on every run. With no policy kit beside this checker the arm is off and says so, as the
+    size join's is. A spec whose status is terminal, named under --spec, joins nothing."""
+    dl = load_design_lib()
+    says = f"spec-tokens: the overlap arm · {len(specs)} live spec(s) · "
+    try:
+        resolve_kit_dir("policy", "policy.py", HERE)
+    except LookupError as exc:
+        return [], [f"{says}off, no policy kit beside this checker to read design.overlap through: {exc}"], None
+    try:
+        value = dl.read_design_policy("design.overlap", root)
+    except dl.DesignRefusal as exc:
+        return None, None, exc
+    if value == "index-only":
+        return [], [f"{says}design.overlap index-only, so it reads nothing at spec-write"], None
+    memory_root = SPEC_GLOB.split("/", 1)[0]
+    designs = dl.read_live_designs(root, set(files) | set(specs), memory_root)
+    rows = dl.derive_design_overlaps(root, (), set(specs), memory_root, designs)
+    found, graded, hits, lines = dl.derive_open_overlaps(rows, designs), set(specs), [], []
+    for d in designs:
+        if d.path not in graded or d.unit not in found:
+            continue
+        pairs, others, paths = found[d.unit]
+        what = (f"{d.unit} · {pairs} unacknowledged pair(s) with {dl.render_overlap_names(others)} · paths: "
+                f"{dl.render_overlap_names(paths)}")
+        if value == "refuse":
+            hits.append((d.path, "overlap", f"overlap <- {d.path}", f"{what}; acknowledge each with an `**overlaps**` "
+                         "bullet in the Edges block, naming the other unit or the path"))
+        else:
+            lines.append(f"spec-tokens: overlap · {what} · {d.path}")
+    lines.append(f"{says}design.overlap {value} · joined to {len(designs)} live design(s), "
+                 f"{sum(1 for d in designs if d.writes is None)} with no Files touched · {len(hits) or len(lines)} "
+                 "with an unacknowledged pair")
+    return hits, lines, None
+
+
 def load_kit_module(name):
     """The memory-tree kit's module `name`, loaded by path from `KIT_DIR` (TOOL-dTrueNorth-2, its second
     instance TOOL-dTrueNorth-16 S11).
@@ -1324,6 +1365,8 @@ SPEC_DATE = load_design_lib().SPEC_FILE_DATE if DESIGN_LIB else None
 # which its `derive_dir_segments` reads too (TOOL-dGroundRules-32 S9). Bound like SPEC_DATE, so a
 # checker copied without the kit binds none and `main` refuses before any join reads it.
 NOT_A_TOKEN = load_design_lib().NOT_A_TOKEN if DESIGN_LIB else None
+# A citation's trailing line, which the kit's `check_path_shaped` reads too (TOOL-dIndexedDesign-53 S10).
+CITE_TAIL = load_design_lib().CITE_TAIL if DESIGN_LIB else None
 # The Gates section by its heading text: the kit's one slice, which `read_spec_arm_lines` reads too
 # (TOOL-dWellOiledMachine-97 S15). Bound like NOT_A_TOKEN, so `main` refuses before any join reads it.
 extract_gates = load_design_lib().extract_gates if DESIGN_LIB else None
@@ -1398,8 +1441,8 @@ def scan_carries(design, specs, exit_mode=False):
     is the spec path for a per-spec arm and the build for a per-clause or exit arm, `ref` the clause id,
     the node or the spec path.
 
-      per spec    malformed, a binding line the parser refuses, after which the spec contributes no
-                  binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
+      per spec    malformed, a binding or edge line its parser refuses, after which the spec contributes
+                  no binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
                   stale · stopped, a clause the spec's tally counts an earlier revision carrying
                   that this text neither carries nor releases; an empty tally stops nothing
       per clause  ambiguous, two whole carriers or two pinned hashes · parts, not 1 to n · token, a
@@ -1410,7 +1453,9 @@ def scan_carries(design, specs, exit_mode=False):
     Two changes from the instrument, each named: the withdrawn ids are the design's, read at its
     baseline, and the clause population is the view's. It parses NO status (TOOL-dTrueNorth-16 S9):
     `read_carries_specs` is this join's WONTDO filter, so a superseded unit's binding lines never
-    reach this function to carry or collide with its successor's, and `specs` is measured whole.
+    reach this function to carry or collide with its successor's, and `specs` is measured whole. The
+    third, TOOL-dIndexedDesign-16 S4: a pinned `implements=` edge is a whole carrier beside the binding
+    lines, both read by `design_lib.read_clause_bindings`.
     Returns `{"findings", "carriers", "measured", "bindings"}`: `carriers` maps `("clause", id)` and
     `("node", key)` to `[(path, "whole" or "part k/n", hash)]`, `measured` is `{build: [path]}` over
     the specs the arms read, and `bindings` each one's parsed lines, None where it was malformed.
@@ -1424,7 +1469,7 @@ def scan_carries(design, specs, exit_mode=False):
             measured.setdefault(b, []).append(path)
             texts[path] = text
             try:
-                bindings[path] = dl.parse_binding_lines(text, path)
+                bindings[path] = dl.read_clause_bindings(text, path)
             except dl.DesignRefusal as e:
                 bindings[path] = None
                 findings.append((path, "malformed", path, str(e).replace("\n", " ")))
@@ -1519,13 +1564,17 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
     `scan_carries` once with `exit_mode=True`; it returns `{"state": "armed", "cutoff", "measured",
     "skipped", "withdrawn", "builds"}`, `builds` carrying an entry for EVERY chain build of the view, a
     build with no spec included: its clauses, owned nodes, specs with their statuses, the fields
-    `carries.py:293-312` computes, computed the same way, and its findings with their arm labels. A
+    `carries.py:293-312` computes, computed the same way, and its findings with their arm labels.
+    TOOL-dIndexedDesign-16 S2 adds `policy`, the values of `design.coverage` and
+    `design.coverage.semantic`, and to each build `by_spec`, `{spec path: [(arm, ref)]}` over its own
+    specs: each per-spec finding, and each per-clause one on every carrier of its clause; the exit-only
+    arms stay the build's. Under `design.coverage off` no join is read: `findings` and `by_spec` None. A
     cutoff `check_cutoff_value` refused, a blank or unreadable design key and an unreadable history
     each raise `DesignRefusal`; a measured count of zero is returned, and refusing it is the leg's.
 
     `building=True` (TOOL-aLightenedLoop-1 S4, check 29's staged read) returns early, after the
     statuses, when no chain spec is INPROGRESS: `{"state": "armed", "cutoff", "building": False,
-    "builds"}`, each build carrying its `specs` and a `findings` of None. WHAT IT DOES NOT CHECK: on
+    "policy", "builds"}`, each build carrying its `specs` and a `findings` and `by_spec` of None. WHAT IT DOES NOT CHECK: on
     that path a history read that would have failed is never reached.
     """
     root = pathlib.Path(root)
@@ -1540,21 +1589,31 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
     if dl.read_design_keys(root, conf) is None:
         raise dl.DesignRefusal(f"{CARRIES_KEY} {cutoff} is set and every DESIGN_* key ({', '.join(dl.DESIGN_KEYS)}) "
                                "is blank, so the carries join has no design to read", blank=dl.DESIGN_KEYS)
+    policy = {"design.coverage": dl.read_design_policy("design.coverage", root),
+              "design.coverage.semantic": dl.read_design_policy("design.coverage.semantic", root)}
     design = dl.read_design(root, conf)
+    off = policy["design.coverage"] == "off"
     pre = None
-    if building:
+    if building or off:
         pre = texts, statuses, skipped = read_carries_texts(root, design, cutoff, files, conf)
-        if "INPROGRESS" not in statuses.values():
+        if off or "INPROGRESS" not in statuses.values():
             # TOOL-aLightenedLoop-1 S4 — no chain spec is building, so check 29 grades nothing: no
             # history read and no join. `findings` is None, never [], so no reader takes this value
             # for a clean coverage.
-            return {"state": "armed", "cutoff": cutoff, "building": False,
+            return {"state": "armed", "cutoff": cutoff, "policy": policy, "measured": len(texts),
+                    **({} if off else {"building": False}),
                     "builds": {b: {"specs": [(p, statuses[p]) for p, (at, _t) in texts.items() if at == b],
-                                   "findings": None} for b in design["builds"]}}
+                                   "findings": None, "by_spec": None} for b in design["builds"]}}
     specs, statuses, skipped = read_carries_specs(root, design, cutoff, files, conf, pre=pre)
     scan = scan_carries(design, specs, exit_mode=True)
     carriers, bindings, measured = scan["carriers"], scan["bindings"], scan["measured"]
     home = {p: b for b, ps in measured.items() for p in ps}
+    by_spec = {}
+    for where, arm, ref, _why in scan["findings"]:
+        if arm in CARRIES_EXIT_ARMS:
+            continue
+        for p in [where] if where in home else [c[0] for c in carriers.get(("clause", ref), ())]:
+            by_spec.setdefault(p, {})[(arm, ref)] = None    # each pair once, in the join's order
     builds = {}
     for b, cl in design["builds"].items():
         own = [(p, x) for p in measured.get(b, []) for x in bindings[p] or []]
@@ -1572,29 +1631,10 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
             "unnamed": sorted(n for n in design["nodes"].get(b, ()) if ("node", n) not in carriers),
             "derived": [(p, x["decision"]) for p, x in own if x["kind"] == "derived"],
             "blind": [i for i in cl if not dl.extract_clause_tokens(cl[i][0])],
-            "findings": [f for f in scan["findings"] if home.get(f[0], f[0]) == b]}
-    return {"state": "armed", "cutoff": cutoff, "measured": len(home), "skipped": skipped,
+            "findings": [f for f in scan["findings"] if home.get(f[0], f[0]) == b],
+            "by_spec": {p: list(by_spec[p]) for p in measured.get(b, []) if p in by_spec}}
+    return {"state": "armed", "cutoff": cutoff, "policy": policy, "measured": len(home), "skipped": skipped,
             "withdrawn": sorted(design["retired"]), "builds": builds}
-
-
-def check_path_shaped(tok, files):
-    """A path this join can resolve. The pre-wiring run over the live corpus produced every one of
-    these exclusions as a near-miss, and each would otherwise red an innocent spec.
-
-    A GLOB is a population, not a path — `tools/*/kit.toml` names a set and `git ls-files` will never
-    hold it. A `path:line` token belongs to the citation join, which grades the line number too;
-    grading it here reports the whole token as an untracked path, which is both wrong and confusing.
-    A trailing `/` or `.` is prose about path normalisation, not a path.
-    """
-    if NOT_A_TOKEN.match(tok) or " " in tok:
-        return False
-    if "*" in tok or "?" in tok:
-        return False
-    if CITE_TAIL.search(tok):
-        return False
-    if tok.rstrip("/.") != tok:
-        return False
-    return ("/" in tok and "." in tok.rsplit("/", 1)[1]) or tok in files
 
 
 def check_bare_shaped(tok, exts):
@@ -1918,6 +1958,150 @@ def scan_arm_covers(f, text):
     return hits, len(arms), carriers, graded
 
 
+# THE FIELDS JOIN (TOOL-dIndexedDesign-7 S5, S6): the three sub-heads a structured spec carries, each with the
+# section holding it. The key is TOOL-dIndexedDesign-9's, so one date asks for the tags and the fields together.
+TAGS_KEY = "SPEC_TAGS_CUTOFF"
+FIELD_SECTIONS = {"Definitions": "section.design", "Interfaces": "section.design", "Invariants": "section.non-goals"}
+FIELD_HEAD = re.compile(r"^###[ \t]+(\S.*?)[ \t]*$", re.M)
+FIELD_BULLET = re.compile(r"([ \t]*)(?:[-*+]|[0-9]+[.)])[ \t]")
+FIELD_TERM = re.compile(r"- \*\*(.+?)\*\* — \S.*")
+FIELD_INVARIANT = re.compile(r"- \*\*(V[0-9]+)\*\* — \S.*?\s(?:Held by (AC[0-9]+[a-z]?(?:(?:, and |, | and )AC[0-9]+[a-z]?)*)\.?"
+                             r"|NOT OBSERVED\W*\w.*)")
+FIELD_TABLE = ["Interface", "Direction", "Spelling", "Counterpart"]
+FIELD_VERBS = {"takes": "consumes-from", "produces": "hands-off"}
+
+
+def read_field_entries(body):
+    """`(first, bullets, rows)` of one sub-head's body (TOOL-dIndexedDesign-7 S5): `first` its first non-blank
+    line, `bullets` each list item's lines, its indented lines with it, and `rows` every table line, a table running
+    from a line opening `|` to the next blank line, so a row that lost its opening bar is still a row. A bullet
+    indented two spaces or more under another is that item's own prose; one with none above it is an item."""
+    first, bullets, rows, table, item = "", [], [], False, None
+    for line in body.split("\n"):
+        first = first or line.strip()
+        bullet = FIELD_BULLET.match(line)
+        top = bool(bullet) and (len(bullet[1]) < 2 or not bullets)
+        table = bool(line.strip()) and not top and (table or line.lstrip().startswith("|"))
+        if table:
+            rows.append(line.strip())
+        elif top:
+            item = [line]
+            bullets.append(item)
+        elif item is not None and line[:1] in (" ", "\t"):
+            item.append(line)
+        elif line.strip():
+            item = None
+    return first, bullets, rows
+
+
+def check_field_definitions(items, text):
+    """`[(term, finding)]` over the `### Definitions` items: one off its grammar, a term defined twice, and a
+    term the spec spells nowhere but in its own items. A use is the term as a whole word, any case, across a wrap
+    and with a plural `s` or `es`; whether the use means what the definition says is not asked."""
+    out, own = [], {}
+    for n, lines in enumerate(items, 1):
+        joined = " ".join(x.strip() for x in lines)
+        m = FIELD_TERM.fullmatch(joined)
+        if not m:
+            out.append((f"item {n}", f"`{joined[:60]}` is not `- **<term>** — <definition>`"))
+            continue
+        own.setdefault(" ".join(m[1].replace("`", "").split()).lower(), []).append(joined)
+    whole = " ".join(text.split())
+    for term, defs in own.items():
+        said = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(term) + r"(?:e?s)?(?![A-Za-z0-9_])", re.I)
+        if len(defs) > 1:
+            out.append((term, f"`{term}` is defined {len(defs)} times"))
+        if len(said.findall(whole)) <= sum(len(said.findall(d)) for d in defs):
+            out.append((f"{term} unused", f"`{term}` is defined and used nowhere else in the spec"))
+    return out
+
+
+def check_field_invariants(items, labels):
+    """`[(label, finding)]` over the `### Invariants` items: one off its grammar, and one held by an `AC<n>` that
+    is no label of `labels`, the acceptance section's. Whether that criterion observes the invariant is not asked."""
+    out = []
+    for n, lines in enumerate(items, 1):
+        joined = " ".join(x.strip() for x in lines)
+        m = FIELD_INVARIANT.fullmatch(joined)
+        if not m:
+            out.append((f"item {n}", f"`{joined[:60]}` is not `- **V<n>** — <invariant>. Held by AC<n>.` or "
+                                     "`NOT OBSERVED` and the reason"))
+            continue
+        out += [(f"{m[1]} {ac}", f"{m[1]} is held by {ac}, which the Acceptance section does not define")
+                for ac in re.findall(r"AC[0-9]+[a-z]?", m[2] or "") if ac not in labels]
+    return out
+
+
+def check_field_interfaces(rows, text, build):
+    """`[(row, finding)]` over the `### Interfaces` table: a header or a row off its grammar, and a row
+    whose counterpart is a unit of `build` with no `### Edges` bullet of the matching verb naming that unit and
+    carrying the row's spelling. A counterpart of another build is not joined, and neither is `external`."""
+    cells = [[c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", r.removeprefix("|").removesuffix("|"))]
+             for r in rows]
+    if cells[0] != FIELD_TABLE or not all(re.fullmatch(r":?-+:?", c) for c in (cells[1:2] or [[""]])[0]):
+        return [("table", f"its table does not open `| {' | '.join(FIELD_TABLE)} |` and a rule line")]
+    out = []
+    for n, (raw, row) in enumerate(zip(rows[2:], cells[2:]), 1):
+        name, way, spelled, other = row if len(row) == 4 else ("", "", "", "")
+        other, tok = other.strip("`"), re.fullmatch(r"`([^`]+)`", spelled)
+        if not name or way not in FIELD_VERBS or not tok or not (other == "external" or UNIT_ID.match(other)):
+            out.append((f"row {n}", f"row `{raw[:80]}` is not an interface, `takes` or `produces`, one spelling in "
+                                    "backticks, and a unit id or `external`"))
+            continue
+        if other == "external" or not re.fullmatch(r"[^-]+-" + re.escape(build) + r"-[0-9]+", other):
+            continue
+        said = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(" ".join(tok[1].split())) + r"(?![A-Za-z0-9_])")
+        if not any(t == other and said.search(" ".join(b.split()))
+                   for t, b in load_design_lib().read_spec_edges(text, FIELD_VERBS[way])):
+            out.append((f"{tok[1]} {other}", f"the row that {way} `{tok[1]}` with {other} has no `### Edges` bullet "
+                                             f"**{FIELD_VERBS[way]}** naming that unit and carrying that spelling"))
+    return out if len(rows) > 2 else [("empty", "its table holds no row; write `none` for a unit that takes and "
+                                                "produces nothing")]
+
+
+def scan_spec_fields(f, text, cutoff):
+    """THE FIELDS JOIN over spec `f` (TOOL-dIndexedDesign-7 S5): `(hits, graded, entries read)`. A spec carrying
+    one of the three sub-heads anywhere is graded on all three, and so is a Tier-2 spec dated at or after a set
+    `cutoff`; any other is not graded. A field that is absent, outside its section, there twice or empty is a
+    finding, never a skip. Fenced blocks are blanked first. A sub-head spelled another way opts nothing in."""
+    dl, body = load_design_lib(), render_unfenced(text)
+    dated, head = SPEC_DATE.search("/" + f), STATUS_HEAD.search(body)
+    owed = bool(cutoff and dated and dated[1] >= cutoff and head and re.search(r"\bTier-2\b", head[0]))
+    if not owed and not any(h in FIELD_SECTIONS for h in FIELD_HEAD.findall(body)):
+        return [], False, 0
+    labels = set(AC_LABEL.findall(dl.read_spec_section(body, "section.acceptance") or ""))
+    found, entries = [], 0
+    for field, tag in FIELD_SECTIONS.items():
+        parts = FIELD_HEAD.split(dl.read_spec_section(body, tag) or "")
+        held = [b for h, b in zip(parts[1::2], parts[2::2]) if h == field]
+        if len(held) != 1:
+            why = f"`### {field}` stands {len(held)} times in" if held else f"no `### {field}` sub-head in"
+            found.append((field, field, f"{why} the [{tag}] section"))
+            continue
+        first, bullets, rows = read_field_entries(held[0])
+        own, stray = (rows, bullets) if field == "Interfaces" else (bullets, rows)
+        entries += max(len(rows) - 2, 0) if field == "Interfaces" else len(own)
+        if first == "none" and not own and not stray:
+            continue
+        if not own:
+            got = []
+        elif field == "Interfaces":
+            got = check_field_interfaces(rows, body, f.split("/")[2])
+        elif field == "Definitions":
+            got = check_field_definitions(bullets, text)
+        else:
+            got = check_field_invariants(bullets, labels)
+        if stray:
+            got.append(("form", f"{len(stray)} line(s) or item(s) are not in this field's form, "
+                                + ("a table" if field == "Interfaces" else "a bullet list")))
+        if first == "none":
+            got.append(("none", "`none` stands beside an entry"))
+        elif not own and not stray:
+            got.append(("empty", "it holds neither an entry nor the single word `none`"))
+        found += [(field, f"{field}:{key}", why) for key, why in got]
+    return [(f, "fields", f"fields <- {f} {key}", f"{field} · {why}") for field, key, why in found], True, entries
+
+
 # THE ARM-LABELS JOIN (TOOL-dFairHearing-48 S9): the bullet, read across its indented wrap, and a label in it.
 ARM_LABEL_BULLET = re.compile(r"^- The suite arm labels\b(.*(?:\n[ \t]+.*)*)", re.M)
 ARM_LABEL = re.compile(r"`([A-Z]+[0-9]+ (AC[0-9]+))`")
@@ -2146,7 +2330,7 @@ def derive_spec_context(ctx):
 SPEC_COUNTERS = ("skipped", "graded", "ungraded", "noheading", "bar_examined", "bar_specs",
                  "bar_carriers", "g_examined", "g_specs", "g_carriers", "g_nosubhead", "g_nogates",
                  "c_runs", "c_specs", "c_cleared", "cv_lines", "cv_specs", "cv_carriers", "cv_graded",
-                 "so_examined", "so_specs", "so_bare", "ao_graded", "ao_bad")
+                 "so_examined", "so_specs", "so_bare", "ao_graded", "ao_bad", "fl_graded", "fl_entries", "fl_bad")
 
 
 def read_spec_cache(cache, nxt, f, context, names):
@@ -2210,7 +2394,7 @@ def write_spec_cache(nxt, f, segment, got, context, names):
 
 def scan_live_spec(root, f, files, bare, ctx):
     """One live spec's grading, `main`'s per-spec loop body (TOOL-aPiecewiseGrade-1 S1): the leg,
-    legline, paths, bar, guards, cite, claims, covers, source and ac-order joins over spec `f`.
+    legline, paths, bar, guards, cite, claims, covers, source, ac-order and fields joins over spec `f`.
     Returns `(hits, near, counts)`, the spec's raw findings before any waiver or join and its
     counters, a dict keyed by the names `SPEC_COUNTERS` holds (TOOL-aPiecewiseGrade-5 S2). It reads the spec's bytes itself, each file a citation names, `files` and the
     root-install sets `bare` by membership only, and `ctx`, which holds every other value it reads."""
@@ -2277,7 +2461,7 @@ def scan_live_spec(root, f, files, bare, ctx):
             if why:
                 bar_toks.append((tok, why))
             for word in tok.split():
-                if check_path_shaped(word, files):
+                if load_design_lib().check_path_shaped(word, files):
                     counts["graded"] += 1
                     if word not in files:
                         hits.append((f, "path", word, "not tracked by git ls-files"))
@@ -2391,6 +2575,11 @@ def scan_live_spec(root, f, files, bare, ctx):
             hits.append((f, "ac-order", f"ac-order <- {bad[2]}",
                          f"section 6 lists {bad[2]} before a lower label; its criteria must ascend at/after "
                          f"{AC_ORDER_KEY} {ac_order_cut}"))
+    fl_hits, fl_graded, n = scan_spec_fields(f, text, ctx["tags_cut"])
+    hits += fl_hits
+    counts["fl_graded"] += 1 if fl_graded else 0
+    counts["fl_entries"] += n
+    counts["fl_bad"] += len(fl_hits)
     return hits, near, counts
 
 
@@ -2500,7 +2689,8 @@ def main(argv):
     guards_cut = read_cutoff_key(root, GUARDS_KEY)
     supersede_cut = read_cutoff_key(root, SUPERSEDE_KEY)
     ac_order_cut = read_cutoff_key(root, AC_ORDER_KEY)
-    if None in (legline_cut, direct_cut, handoff_cut, guards_cut, supersede_cut, ac_order_cut):
+    tags_cut = read_cutoff_key(root, TAGS_KEY)
+    if None in (legline_cut, direct_cut, handoff_cut, guards_cut, supersede_cut, ac_order_cut, tags_cut):
         return 1
     relation = check_cutoff_relation(root, DIRECT_KEY, direct_cut) if direct_cut else ""
     grelation = check_cutoff_relation(root, GUARDS_KEY, guards_cut) if guards_cut else ""
@@ -2523,7 +2713,7 @@ def main(argv):
         bare = ({pathlib.PurePosixPath(n).suffix for n in names} - {""}, names)
     ctx = {"legs": legs, "guarded": guarded, "broad": broad, "legs_path": LEGS, "flag_suites": flag_suites,
            "legline_cut": legline_cut, "direct_cut": direct_cut, "guards_cut": guards_cut,
-           "ac_order_cut": ac_order_cut}
+           "ac_order_cut": ac_order_cut, "tags_cut": tags_cut}
     # THE INCREMENTAL MODE (TOOL-aPiecewiseGrade-1 S2): off under --spec and --pass-spec, and it prints
     # nothing. It reads <cache> and writes the whole next generation only into <nxt>, the directory
     # the caller made and named (TOOL-aPiecewiseGrade-4 S1, S2), which it never creates or removes.
@@ -2588,6 +2778,13 @@ def main(argv):
     ho_hits, ho_bullets, ho_tokens, ho_silent = scan_handoffs(root, specs, ho_uids, handoff_cut)
     hits += ho_hits
 
+    # The overlap arm (TOOL-dIndexedDesign-2 S3), a join over the whole corpus, so outside `scan_live_spec`.
+    ov_hits, ov_lines, ov_refused = scan_design_overlaps(root, files, specs)
+    if ov_refused is not None:
+        print(f"spec-tokens: REFUSING — the overlap arm did not read its policy: {ov_refused}")
+        return 1
+    hits += ov_hits
+
     # The eighth join (TOOL-aMendedFleet-25): its hits take the waiver pass below like any other, and
     # its stale high-water rows join the stale list, so one exit decision covers both.
     sz_answer, highwater, sz_judge, sz_off = sizes
@@ -2602,7 +2799,9 @@ def main(argv):
     # The ninth join (TOOL-dTrueNorth-2), over a population of its own: the tracked chain-build specs
     # at/after its cutoff, every status but WONTDO, with their history. Its hits are folded into
     # `hits` before the waiver pass under a composite token; the two exit arms are counted and listed
-    # as NEAR, never graded, because they are a Design exit's. Armed over nothing, it refuses.
+    # as NEAR, never graded, because they are a Design exit's. Armed over nothing, it refuses. Under
+    # `design.coverage warn` every finding is NEAR and none is a hit; under `off` no join is read and its
+    # line says so (TOOL-dIndexedDesign-16 S3).
     # Under --spec neither the carries nor the packet join runs: both read the corpus and its history,
     # which an uncommitted spec does not have. The full run at the close grades both.
     try:
@@ -2615,14 +2814,17 @@ def main(argv):
             raise
         print(f"spec-tokens: REFUSING — the carries join cannot read the design: {exc}")
         return 1
-    ca_found = [f for e in cov.get("builds", {}).values() for f in e["findings"]]
-    if cov["state"] == "armed" and not cov["measured"]:
+    ca_policy = cov.get("policy", {}).get("design.coverage")
+    ca_found = [f for e in cov.get("builds", {}).values() for f in e["findings"] or ()]
+    if cov["state"] == "armed" and ca_policy != "off" and not cov["measured"]:
         print(f"spec-tokens: REFUSING — the carries join measured no chain spec at/after {CARRIES_KEY} "
               f"{cov['cutoff']}, so it read nothing and is never green")
         return 1
     for where, arm, ref, why in ca_found:
         if arm in CARRIES_EXIT_ARMS:
             near.append((where, "carries", f"carries <- {arm}:{ref}", f"at the Design exit only, not graded — {why}"))
+        elif ca_policy == "warn":
+            near.append((where, "carries", f"carries <- {arm}:{ref}", f"design.coverage warn, not graded — {why}"))
         else:
             hits.append((where, "carries", f"carries <- {arm}:{ref}", why))
 
@@ -2715,6 +2917,19 @@ def main(argv):
     print(f"spec-tokens: ac-order join · {ao_graded} of {len(specs)} live spec(s) · "
           + (f"graded at/after {AC_ORDER_KEY} {ac_order_cut} · {ao_bad} out of order" if ac_order_cut
              else f"{AC_ORDER_KEY} blank (arm off)"))
+    # The fields join's line, on every run, then one line for each finding (TOOL-dIndexedDesign-7 S5), whose hit
+    # line in the report below is the one `--dispatch` counts and a waiver row reaches.
+    fl_graded = totals["fl_graded"]
+    print(f"spec-tokens: fields · {fl_graded} of {len(specs)} live spec(s) · {len(specs) - fl_graded} not graded · "
+          f"{totals['fl_entries']} entr(ies) read · {totals['fl_bad']} finding(s) · "
+          + (f"asked of a Tier-2 spec at/after {TAGS_KEY} {tags_cut}" if tags_cut
+             else f"{TAGS_KEY} blank, so only a spec carrying a field sub-head is graded"))
+    if not fl_graded:
+        print("spec-tokens: fields · 0 live spec(s) · nothing graded, since none carries a field sub-head"
+              + (f" or is a Tier-2 spec at/after {TAGS_KEY} {tags_cut}" if tags_cut else ""))
+    for f, kind, _tok, why in live:
+        if kind == "fields":
+            print(f"spec-tokens: fields · {f} · {why}")
     # THE UNGRADED POPULATION, which the report used to leave out entirely. A leg join that reads N
     # specs and grades a leg name in far fewer of them looks identical to one that graded them all
     # and found nothing wrong. These two numbers are what separate the cases, and they are kept
@@ -2733,6 +2948,7 @@ def main(argv):
           f"{ho_tokens} payload token(s) · {ho_silent} silent (no live target in the build, or no "
           f"source uid) · {HANDOFF_KEY} "
           + (handoff_cut if handoff_cut else "blank (arm off)"))
+    print("\n".join(ov_lines))
     # The size join's line, on every run and carrying `live spec(s) ·` for the hands-off line's
     # reason: `--dispatch` filters its refusal diagnosis on that text.
     if sz_answer is None:
@@ -2747,13 +2963,17 @@ def main(argv):
     ca_builds = cov.get("builds", {}).values()
     if named_specs is not None:
         print("spec-tokens: carries join · skipped under --spec")
+    elif ca_policy == "off":
+        print(f"spec-tokens: carries join · design.coverage off, so no join was read · {cov['measured']} chain "
+              f"spec(s), not only live spec(s) · {CARRIES_KEY} {cov['cutoff']}")
     else:
         print(f"spec-tokens: carries join · {cov.get('measured', 0)} chain spec(s) measured in "
               f"{sum(1 for e in ca_builds if e['specs'])} build(s), every status but WONTDO, not only live spec(s) · "
               f"{sum(len(e['clauses']) for e in ca_builds)} clause(s) · {len(cov.get('withdrawn', []))} withdrawn · "
               f"{sum(len(e['nodes']) for e in ca_builds)} owned node(s) · {len(ca_found)} finding(s), "
               f"{sum(1 for f in ca_found if f[1] in CARRIES_EXIT_ARMS)} at the Design exit only · {CARRIES_KEY} "
-              + (cov["cutoff"] if cov["state"] == "armed" else "blank (arm off)"))
+              + (cov["cutoff"] if cov["state"] == "armed" else "blank (arm off)")
+              + (" · design.coverage warn, no finding is a hit" if ca_policy == "warn" else ""))
     # The packet join's line, on every run, so zero live runs reads as zero and not as clean.
     if named_specs is not None:
         print("spec-tokens: packet join · skipped under --spec")

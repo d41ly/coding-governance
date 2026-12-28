@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.166 -->
+<!-- gov:kit unattended@1.167 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -597,6 +597,7 @@ choose to pick, only that the verbs let it.
 adopt-unattended.sh --check      # the installed artifacts are in sync, the hook wired
 check-unattended.sh              # the kit gate, HELD off the bar: --checks or GATE_SELFTESTS=1
 check-playbook.sh                # playbook validity, including the fixture
+check-playbook.sh --sets         # reds a superseded, failed or orphaned set record
 check-pass-order.sh              # refuses a unit built before it was specced
 check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
                                  # both grade only the run's commits past the remote's tip, else all

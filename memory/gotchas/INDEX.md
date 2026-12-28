@@ -74,6 +74,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [containment-tested-one-way](containment-tested-one-way.md) | class | 8 |  | a guard asking only "is this path under the protected one" refuses the narrow declarations and admits the one that claims everything |
 | [content-key-omits-a-supplied-input](content-key-omits-a-supplied-input.md) | class | 7 |  | a write door's content key hashes only part of what the caller supplies, so a call differing in an input the key leaves out answers `exists` and its record is dropped with exit 0 |
 | [core-depends-on-an-optional-part](core-depends-on-an-optional-part.md) | class | 4 |  | a core item, leg, field or preset cannot run, or cannot be enforced, without an expansion or an optional component, and the dependency hides behind the guard or Absent clause that seems to degrade it |
+| [counts-compared-across-two-units](counts-compared-across-two-units.md) | class | 2 |  | a completeness test compares a count of one thing with a count of another, such as report items with raw findings, so a merge reads as a gap and a gap can read as whole |
 | [criterion-asserts-what-its-own-command-cannot-show](criterion-asserts-what-its-own-command-cannot-show.md) | class | 5 |  | an acceptance criterion names a command and then asserts a figure that command never prints, a field nothing the change moves, a state that holds when the scope item is skipped, an absence its own records break by quoting the pattern, an input respelled shorter to pass a join so it no longer probes what its scope item names, an error text its tool never emits, a base run compared with a built run when the two read different HEADs, or a phrase-absence grep that cannot see a phrase wrapped across a line |
 | [decision-re-derived-by-a-second-process](decision-re-derived-by-a-second-process.md) | class | 8 |  | a second process that re-derives a decision the first one already acted on, from its OWN inputs, answers a different question whenever those inputs differ, and the gap is exactly where an attacker stands |
 | [degradation-known-but-unreported](degradation-known-but-unreported.md) | class | 5 |  | a pipeline computes how badly its own run degraded and then fails to say so where it matters, so a degraded run produces a clean bill |
@@ -246,6 +247,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-230 record(s): 227 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+231 record(s): 228 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

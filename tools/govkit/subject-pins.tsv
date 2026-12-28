@@ -148,6 +148,7 @@ playbook parity selftest	kit	selftests
 playbook placeholder catalogue	repo	product
 playbook render selftest	kit	selftests
 playbook render wiring	repo	wiring
+playbook set check	repo	declarations
 playbook validity gate	repo	declarations
 policy check	repo	declarations
 policy fixtures	kit	selftests

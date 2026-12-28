@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.216 -->
+<!-- gov:kit memory-tree@2.217 -->
 [{{MEMORY_ROOT}}/TEMPLATE-SPEC.md · Level 3 · The spec format, read before writing a spec or adding a write path; yields to levels 0 to 2]
 # TEMPLATE-SPEC — the canonical spec / design-pass format (memory-tree kit)
 
@@ -30,6 +30,27 @@ grandfathered spec in the tree.
 There is no environment override. There was one until `TOOL-aDeclaredBound-2`, and it was the only
 one of the four cutoffs to have it: the read sat AFTER the conf was sourced, so a conf declaration
 already won and the env form bought nothing except a second channel that leaves no diff behind.
+
+## SPEC_TAGS_CUTOFF — sections named by tag
+
+A section's number means another section on another tier: Acceptance criteria is `## 6.` in a Tier-2 spec
+and `## 5.` in a Tier-1 one. So a section has a TAG as well, and a heading is one of two forms:
+
+```
+## <n>. <Title>               # any number; no reader looks at its value
+## [section.<seg>] <Title>    # the tag this title has, and no other
+```
+
+`python {{KIT_DIR}}/design_lib.py --section-table` prints each title with its tag, and
+`--section <tag> <spec>` prints that section's body. A tag that names another title's section, a tag the
+table lacks, a tag beside a number, an indented line and a line inside a fence are no section heading, so
+a mistyped tag reads as a missing section. The first heading of a tag binds.
+
+Every reader takes both forms, always. What the cutoff moves is the form a NEW spec must use: from
+`SPEC_TAGS_CUTOFF` in `.memory-tree.conf`, by FILENAME date, check 12 wants every canonical heading tagged,
+on both tiers and in the same order, and `gen_build_index.py --new-spec` writes them so. Before that date,
+or with the key BLANK, a spec keeps the numbered headings of the skeletons below. A spec that mixes the
+two forms is red on either side of the date. A spec that has landed is never retagged.
 
 ## STREAMS_CUTOFF — the discipline is a header field, not a directory
 
@@ -90,7 +111,8 @@ an absent region cannot be told from a spec nobody has recorded against.
   DERIVED from this field, which is why the order belongs on the spec and not in README prose.
 - Fleet inventory (merged state only — unpushed specs on other nodes are invisible):
   `git grep -lE '^\*\*Status:\*\* (SPECCED|INPROGRESS)' -- '<MEMORY_ROOT>/builds/*/spec/'` lists
-  every open spec; swap the token set to taste.
+  every open spec; swap the token set to taste. One build's specs on a pushed, unmerged branch are read by
+  `python {{KIT_DIR}}/design_lib.py --agreement <slug> --ref <sha>`, which an unattended preflight runs.
 
 ## Writing rules (LLM-optimized AND human-readable — both, always)
 
@@ -158,7 +180,9 @@ an absent region cannot be told from a spec nobody has recorded against.
   `### Files touched (estimate)` · `### Bug classes` · `### Alternatives rejected`. `### Bug classes` holds one
   bullet per class, `` - `<name>` — <why this unit can hit it> ``, `<name>` the `name` key of a `kind: class`
   record chosen from `{{MEMORY_ROOT}}/gotchas/INDEX.md`; the builder's work order carries exactly those, and a name
-  with no such record refuses its render. A unit that names none leaves the sub-head out.
+  with no such record refuses its render. A unit that names none leaves the sub-head out. `### Alternatives rejected` holds
+  one bullet per candidate, `- <candidate> — lost to <test> · <evidence>`, the evidence a tracked path, with or without a
+  `:<line>`, or a backticked command naming a tracked script; `design_lib.py --reuse` grades it from `SPEC10_PROBE_CUTOFF`, §10 below.
 - **A watched path brings its manifest.** Where the project keeps a kickoff manifest, a unit that
   edits a path the manifest's `watch:` line names lists the manifest under
   `### Files touched (estimate)` as well, with its `last-audit` re-stamp named beside it. The
@@ -232,9 +256,16 @@ edge or the single word `none` — an absent declaration and a declared absence 
 - **hands-off** `<unit-id>` — what this unit leaves for that unit to do
 - **consumes-from** external — the precondition this unit does not build
 - **hands-off** external — the work this unit defers outside this build
+- **overlaps** `<unit-id of another build>` — both write one path, and why that is sequenced or additive
+- **overlaps** `<path>` — every live design declaring this path, acknowledged at once
 ```
 
-Two verbs, one payload rule: a backticked unit id whose spec sits under the same
+The third verb, **overlaps**, takes one of two backticked payloads, a unit id of another build or a path. It is no
+edge: it acknowledges that a live spec of another build declares a path this one declares too, the id for that pair
+alone and the path for every pair sharing it. Either side's bullet is enough, so nothing demands a mirror. The policy
+key `design.overlap` says what an unacknowledged pair does, and the build index's `LIVE.md` lists them by build.
+
+For the other two verbs, one payload rule: a backticked unit id whose spec sits under the same
 `builds/<slug>/spec/` prefix, or the bare token `external` followed by prose. The marker bytes are
 ASCII on purpose — a multibyte dash crosses the writing tool, the shell and the gate's regex parser,
 and only the last of the three has an opinion about encoding.
@@ -253,6 +284,58 @@ population — a Tier-1 sibling, or a spec the cutoff grandfathered — is silen
 not disagreement. And reciprocity proves the other author WROTE the line, never that their scope
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
+
+## `**Edges:**` — a spec's typed edges
+
+A spec says what it implements and what it decides on lines a reader takes whole, one line per type, at
+column 0, under the `**Carries:**` and `**Derived:**` binding lines of its header:
+
+```markdown
+**Edges:** implements=<target>[,<target>]
+**Edges:** decides=<target>[,<target>]
+```
+
+- `implements=` takes three forms and no other: a unit id (`FAMILY-<slug>-<seq>`), a feature tag
+  (`feature.<seg>`), or a pinned clause id (`cl-d<Build>-NNNN@<hash8>`).
+- `decides=` takes any target the edge grammar reads: the node, record or section the decision is about.
+
+The line may also sit under a section's heading, where it speaks for that section alone, and a line inside
+a fence is no edge. `**Carries:**` stays the clause binding of a chain spec, and only it can carry a part of
+a clause. `implements=<clause>@<hash8>` names a WHOLE carrier of the clause, the same fact as a `whole`
+`**Carries:**` line: a spec writes either, and both at one hash are one carrier.
+
+`python {{KIT_DIR}}/design_lib.py --edges <spec>` prints each edge with its target's form and its section,
+or the lines it refuses. The parser is the playbook kit's `edge_grammar.py`, the only one, so without that
+kit the command refuses and names it. The `### Edges` bullets above are another grammar, for hand-offs
+between units, and neither replaces the other.
+
+## The structured fields — five parts a check reads
+
+A spec states five parts, each in one place a check reads. Three of them are sub-heads of their own:
+
+| Part | Where it lives | Grammar |
+|---|---|---|
+| definitions | `### Definitions`, in the Design section | `- **<term>** — <definition>`, one bullet per term |
+| design | the Design section's body | prose, tables and the recurring sub-heads |
+| boundaries | `### Files touched (estimate)` for what the unit may touch, `### Invariants` in the Non-goals section for what must hold, and the Non-goals body for what it must not change | `- **V<n>** — <invariant>. Held by AC<n>.`, or `NOT OBSERVED` and the reason in place of `Held by` |
+| interfaces | `### Interfaces`, in the Design section | the table `Interface`, `Direction`, `Spelling`, `Counterpart` |
+| acceptance | the Acceptance criteria section | a label, a backticked command and `Red when:` |
+
+In an Interfaces row the direction is `takes` or `produces`, the spelling is one name in backticks, and the
+counterpart is a unit id or `external`. A sub-head with nothing to hold carries the single word `none`.
+Prose explains a field and never stands in for it.
+
+The three sub-heads are opt-in: a spec that carries one owes all three, on either tier. From
+`SPEC_TAGS_CUTOFF`, by FILENAME date, every Tier-2 spec owes them, and while that key is BLANK none does.
+`gen_build_index.py --new-spec` writes them with fill slots under `--fields`, or once the date is reached.
+From the skeleton below, keep all three or delete all three.
+
+The `fields` join of {{SPEC_TOKEN_CHECKER}} grades each LIVE spec that carries or owes them. It refuses a
+sub-head that is absent, outside its section, there twice or empty; an entry off its grammar; a term defined
+twice, or used nowhere else in the spec; an invariant held by a criterion the spec does not define; and an
+Interfaces row whose counterpart is a unit of the same build with no `### Edges` bullet naming that unit and
+carrying the row's spelling, `takes` answered by **consumes-from** and `produces` by **hands-off**. It reads
+shape alone: it does not ask whether a definition is right, or whether the criterion observes its invariant.
 
 ## §7 Gates — the shape the leg join reads, and where a new arm lives
 
@@ -318,6 +401,19 @@ predicate necessarily contains the words that satisfy it.
   and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
+**From `SPEC10_PROBE_CUTOFF`** (`.memory-tree.conf`; blank turns it off) the probe result is ONE line at column 0, in place
+of a phrase, and `python {{KIT_DIR}}/design_lib.py --reuse <cutoff> <spec>`, which check 12 runs, joins it to its record:
+
+- `**Outcome:** seam <record path>` — the scout's `seams` record lists a match.
+- `**Outcome:** no existing seam fits <record path>` — that record lists no MUST; each SHOULD it lists is a rejected
+  candidate named by path under `### Alternatives rejected`. With no candidate at all, the one bullet admitted there is
+  `- none — lost to only one mechanism exists · <evidence>`.
+- `**Outcome:** reuse-first <record path>` — a tracked record that spells the waiver.
+
+The record serves this unit in this build, and every rejected candidate names its test and evidence that resolves. What the
+join cannot see: that the scout searched well, that the evidence shows what the bullet says, that a command still runs, which
+unit a match of a shared record belongs to, or whether the code the unit writes uses the seam.
+
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe
 half is scanned over the section TRUNCATED AT THE FIRST TERMS MARKER, so a probe token written after
 that marker is not seen. The ordinary one-line form — the finding, then the terms — satisfies both,
@@ -333,9 +429,9 @@ writes the terms VALUES first and the marker last puts those values in the probe
 line can satisfy both arms. Nothing in this corpus is written that way and no gate catches it.
 
 Before this arm existed the section was graded on presence and non-emptiness alone, which made
-`N/A — none` a passing reuse audit. What the check still cannot see is whether either fact is TRUE:
-a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
-probe actually ran, which is outside this file.
+`N/A — none` a passing reuse audit. Before `SPEC10_PROBE_CUTOFF` the check cannot see whether either fact is TRUE:
+a citation naming the wrong seam satisfies it. Whether the recall ran is unseen on either side: that
+liveness belongs to whatever observes that a probe actually ran, which is outside this file.
 
 ## REV_SCOPE_CUTOFF — a revision entry names what it MOVED
 
@@ -370,6 +466,11 @@ Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
 `FORK_MARK_CUTOFF` gives the specs it reaches, so no landed spec changes verdict.
 
+From `SPEC_FORK_RECORD_CUTOFF` (`.memory-tree.conf`; blank turns it off) a resolved F-item on either tier also owes a `fork`
+record, one file `<date>-build-<unit id>-fork-<n>.md` in the build's `build/` folder, bound `**Serves:** fork <unit id>`, with
+the fields `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`. `design_lib.py --decompose` joins the two: the
+`Resolver` is the mark's, and `Options` and `Pick` repeat the span's fork record where the span carries one.
+
 ```
 F-item open = "- **" [ "FACT-QUESTION · " ] "F" <digits> ( "**" | " " )  |  "### " [ "FACT-QUESTION · " ] "F" <digits>
 F-item span = its open line + every line after it, up to the next F-item open or the end of §8
@@ -401,6 +502,11 @@ Carried from the charter's v3.5 review section when v4.0 cut it to one `[risk]` 
   diff, and NO multi-agent review.
 - **Tier 2** — any of the above, or a cross-stream merge. It owes the adversarial find, verify and
   synthesize pattern of {{REVIEW_PROTOCOL}}, with the project's recurring bug-class checklist run as part of it.
+- Part of the rule is a predicate over a spec's Files touched, `derive_tier_classes` in
+  `{{KIT_DIR}}/design_lib.py`, and a Tier-1 spec in one of its three classes is a finding of check 12 from
+  `SPEC_AGREEMENT_CUTOFF` (`.memory-tree.conf`; blank = off). `cross-kit`: paths under two or more directories
+  that hold a `kit.toml`. `kit-contract`: a path that is a `kit.toml`. `declared`: a path in `TIER2_PATHS`. A
+  Tier-2 spec is never one, and a class the paths cannot show stays the review's to judge.
 - A Tier-2 review reads the diff at an immutable sha plus its immediate callers and callees, ONCE, at
   the integration boundary: the cumulative diff landing on the default branch. Per-increment reviews
   re-scan overlapping code and never see the seam between two increments.
@@ -473,6 +579,13 @@ RESOLUTION only: nothing asks whether the list is complete, which is the author'
 
 The explicit cut-line: what an eager builder might include but must not. Name follow-ups.
 
+### Invariants
+
+- **V1** — what must still hold after this unit. Held by AC1.
+
+Or the single word `none`. Opt-in with `### Definitions` and `### Interfaces`: the structured fields section
+above this skeleton.
+
 ### Edges
 
 - **consumes-from** `<unit-id>` — what this unit takes, and what breaks without it
@@ -487,6 +600,16 @@ Inventory · Migration · Rollout · Files touched (estimate) · Alternatives re
 The backticked paths under `### Files touched (estimate)` are machine-read: each is joined to the
 gate manifest's guards, and a guarded leg they trip is owed on the §7 leg line (the §7 section
 above this skeleton). Review corrections fold in here; bump the header rev and log it in §9.
+
+### Definitions
+
+- **<term>** — what the term means in this spec.
+
+### Interfaces
+
+| Interface | Direction | Spelling | Counterpart |
+|---|---|---|---|
+| what crosses | takes | `<name>` | `<unit-id>` |
 
 ## 5. Production-readiness checklist
 
@@ -587,6 +710,12 @@ a `principle.<seg>` tag is unresolved, and the hygiene gate also checks the tag 
 registry holds. One option is a legal ranking. An `(owner, …)` mark is never graded, since the owner's
 pick is the owner's. `widens:` and `relaxes:` fields may follow the tag and are not read. A record in
 backticks or double quotes records nothing, as a quoted mark resolves nothing.
+
+**The fork record file.** From `SPEC_FORK_RECORD_CUTOFF` each resolved F-item, by an `agent` mark or an `owner` one, also has a
+`fork` record in the build's `build/` folder, naming what the span cannot: its `Level`, `unit` or `feature`, its `Class`,
+`fact`, `preference` or `goal`, and its `Resolver`. The policy key `design.forks` decides which resolver's mark is admitted for
+a class: every class for the agent under its default, `fact` and `goal` alone under `preference-forks-park`, none under
+`owner-decides-all`. A mark it does not admit is the owner's to give, or the fork is parked and stays open.
 
 **Mark it in place**, naming resolver and authority, never `(owner, …)` for a decision the owner
 did not make. The mark must be the documented SHAPE — the word, then
