@@ -319,3 +319,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T04:01:01Z dispatch · item eac1bbeb DEPL-dShippedRelease-116 · reason tools/workflows/replay_scorer.py tools/workflows/review_replay.py tools/workflows/README.md tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/kit.toml tools/loop/README.md help/deploy.md
 
 2026-12-28T04:01:03Z brief · item DEPL-dShippedRelease-116 · reason 92fac68f25e1 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-116-build-brief.md
+
+2026-12-28T04:11:21Z dispatch · item 7ab1cd4d DEPL-dShippedRelease-91 · reason tools/integrations/release.py tools/integrations/release_fixture.py help/release.md tools/integrations/README.md
+
+2026-12-28T04:11:23Z brief · item DEPL-dShippedRelease-91 · reason d8aaebef7beb memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-91-build-brief.md
