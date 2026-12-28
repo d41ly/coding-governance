@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart
 
-**Status:** CLOSED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,8 @@
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-3-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-3-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-4-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-4-spec-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-77-5-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-5-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-77-6-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-6-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-fold.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-77-reground-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-reground-brief.md) | journal | — |
@@ -120,8 +122,9 @@ Read at HEAD, the engine having landed on the run's branch at `ff600bc211`.
   as an `--expect`. `tools/integrations/README.md` rules that `read-back` exits 2 where the environment does
   not run the commit, which is S5's exit for one that is down.
 - `systemctl show` answers for a unit that does not exist too, with `LoadState=not-found` and an empty
-  `Environment`, so an empty `Environment` alone is no positive answer. UNVERIFIED on this node, which has
-  no systemd.
+  `Environment`, so an empty `Environment` alone is no positive answer. PINNED 2026-12-28, systemd 249 in
+  this node's Linux, where it runs as the first process: it gave that reply, and the host script sent there
+  exits 4 for the missing unit and prints `none` for a loaded one with no `GOV_IMAGE`.
 - PINNED 2026-12-28, Docker Compose v5.8.1 on this node: `docker compose -p <p> --project-directory <dir>
   --env-file <file> config`, run from another directory, finds the compose file of `<dir>` and its override
   file; with `COMPOSE_FILE` set to the empty string it fails; `create` with `GOV_IMAGE` unset exits 1, "neither
@@ -187,6 +190,7 @@ started first still tells the swap its files.
 - `tools/policy/catalogue.toml`: the two rows
 - `tools/policy/presets.toml`: the two names on `never`
 - `memory/project/unnamed-keys.txt`: the two keys, widened by one record in this build's `build/` folder
+- `memory/project/shell-role.txt`: the host script's row at its new count of code lines, by a second widening record of this unit, since the ledger only shrinks without one
 - `help/reference/policy.md`: rendered from the catalogue by `render_playbook.py --reference`
 - `help/release.md`: the two values, the first deployment, and what is read of a deployment that is down; its paragraph on what the comparison does not stop stays
 - `tools/run-gates/selftest-budgets.txt`: the engine leg's row, priced again for its added cases
@@ -303,6 +307,7 @@ containers exit 4), `systemd-promote` (a failed unit and one with no `GOV_IMAGE`
 - rev-6 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-28 · §1 to §8, §10 · stated against the engine that landed at `ff600bc211`, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-reground-brief: the key moves under the engine's own prefix, S1 takes the corrected read of DEPL-dShippedRelease-106 S27, S28 and S58, S4 gains the compose half and its compare (F2), `read-back` gets its strict read (S5), a first deployment gets `project-dir` (S6, F1), what the two values owe is S7, AC1 to AC3 are widened and AC4 to AC7 are new, and the leg line gains `policy check`.
 - rev-8 · 2026-12-28 · §2 S1, S3, S4, §4, §5, §6 AC3, AC6, AC8, §7, §8 F2, F3 · by the ruling of the run's driver on rev-7, what runs is read before the engine's file, which answers only for a deployment that is down or runs two digests, so a change made by hand is still refused as stale (AC8), `read-current` after a failed `up -d` over running containers prints theirs, and the misspelled `service` is refused before the file is read.
+- rev-9 · 2026-12-28 · §4 Evidence and Files touched · the built unit's deviation records folded, each checked against the pass commit `86249de98a`: 2026-12-28-build-DEPL-dShippedRelease-77-deviation-979 (the host script's growth owes the shell-role ledger a row, by a second widening record) and 2026-12-28-build-DEPL-dShippedRelease-77-deviation-980 (systemd answers on this node, so its reply for a missing unit is observed and the mark goes); no status, label or number moved.
 
 ## 10. Reuse audit
 
