@@ -529,7 +529,7 @@ def derive_work(slug):
 def derive_state_file(top, slug):
     """The file that holds the state of a build's settling, one for every worktree and outside what the improver is handed."""
     common = prove.read_git(top, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    return pathlib.Path(common) / "gov" / "improve" / f"{slug}.json"
+    return pathlib.Path(common) / "gov" / prove.KIT.name / f"{slug}.json"
 
 
 def write_state(file, state):
