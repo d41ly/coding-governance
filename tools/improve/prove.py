@@ -29,24 +29,27 @@ What it does NOT see:
 - the figure of a clock itself, at a place where the old side's runs printed different ones;
 - a gate that runs its changed lines and then refuses with exit 1 and other words, or whose finding on that altered tree
   is another rule's: either counts as a planted red;
-- in a gate file's constants, which are compared with their place:
-  - a text, a truth value or a pattern inside a function or outside any assignment, the key of a table included; a changed
-    sign; a comparison turned round; a 0 or a 1 that alone comes or goes;
-  - a use of an outer name that alone goes;
-  - another function called in place of one;
-  - a local name or an attribute of an object exchanged for another, and so what a limit is compared with;
-  - a class value that a base class in another file binds;
+- in a gate file's constants. That check is a filter in front of the graded runs, which are the proof, and it lets through:
+  - a text, a truth value or a pattern in a function or outside any assignment, unless an expression compared whole holds it;
+  - an expression or a use that only goes, and a 0 or a 1 that alone comes or goes outside such an expression;
+  - another function called in place of one, a name of Python's own such as an exception in place of another, and an
+    operation that holds only calls and plain local names;
+  - a local name exchanged for another where no number, outer name or attribute stands in the same expression, and with it
+    the local name, the parameter or the place among a call's arguments that a number is given to;
+  - the statements around an expression: a branch turned round, a return that comes earlier;
+  - what a star import binds, and a limit that is read when the gate runs;
 - a gate file that is named in parts, by `python -m`, by `require` without its ending, or only by a data file, and one
   that a self-test alone runs: it is graded as ordinary code;
 - the legs that reach a gate file and that `owed` counts: they were not run, or showed too little and stand in `passed_over`;
-- that a dead definition written on one line ran: its line runs on import;
 - behind a removed definition that nothing names: a name composed in another language or by a lookup that is not in
   LOOKUPS, a lookup on a module that is itself found by a composed name, and a definition that a framework or a base class
   finds by itself.
 
-Two gate changes are refused although nothing may be loosened. A number or a use that moves to another function reads as a
-changed constant. A commit that changes both the branch where a gate passes and the one where it finds something has no
-planted red, since no one tree runs both: split it.
+Some changes of a gate file are refused although nothing may be loosened. These read as a changed constant: a number or a use
+that moves to another function, a comparison with a renamed or an inlined variable beside a limit, and a fresh name with a
+value of its own. Dead code taken out of a gate file reads `unproven`: a definition that goes is refused where the rest of the
+file does not name it. So does a commit that changes both the branch where a gate passes and the one where it finds something,
+since no one tree runs both: split it.
 
 Two cases read as changed, or as not repeating, although behaviour may be the same: a clock whose line first appears on
 an altered tree, or that printed one figure in all three old runs; and a command that commits, whose ids hold the time.
@@ -500,11 +503,13 @@ def scan_constant(old, new):
     """Return (old line, new line) of the first constant whose value or place differs in a gate file, or None.
 
     A line is None on a side that has nothing there. Outside any function each target has the values bound to it, in source
-    order. Each function, the module body and each class body has one sequence of the numbers in it and of the outer names it
-    uses. A use, a 0 or a 1 that only goes passes, and so does a 0 or a 1 that only comes.
+    order. Each function, the module body and each class body has one sequence: the numbers in it, the names it uses that
+    come from outside it, and in front of those each outermost expression of `whole` that holds one, whole. What only goes
+    passes, a number other than 0 and 1 apart, and so does a 0 or a 1 that only comes.
     """
-    simple, small = (0, 1, None, ""), (("number", "0"), ("number", "1"))
+    small = ("number", "0"), ("number", "1")
     functions, many = (ast.FunctionDef, ast.AsyncFunctionDef), (ast.List, ast.Tuple, ast.Set, ast.Dict)
+    whole = (ast.Compare, ast.BoolOp, ast.BinOp, ast.UnaryOp, ast.IfExp, ast.AugAssign, ast.Slice, ast.keyword)
 
     def read_sources(node):
         """Return {alias: where it comes from} for an import, and nothing for another node."""
@@ -533,48 +538,47 @@ def scan_constant(old, new):
                 found[node.rest] = None
             elif isinstance(node, (ast.Global, ast.Nonlocal)):
                 free.update(node.names)
-            sources.update(read_sources(node))
+            for alias, source in read_sources(node).items():
+                sources.setdefault(alias, []).append((node.lineno, source))
             queue += ast.iter_child_nodes(node)
-        return {name: source for name, source in {**found, **sources}.items() if name not in free}
+        for alias, rows in sources.items():  # several sources of one alias are one key, by their depth and then by their line
+            names = [source for _, source in rows]
+            found[alias] = names[0] if len(set(names)) == 1 else " or ".join([*names, *(source for _, source in sorted(rows))])
+        return {name: source for name, source in found.items() if name not in free}
 
     def check_compared(value):
         """Whether a value is compared with its target: it holds a literal or a collection, or is a name or an attribute."""
         return isinstance(value, (ast.Name, ast.Attribute)) or any(isinstance(part, (ast.Constant, *many)) for part in ast.walk(value))
 
-    def check_fixed(value):
-        """Whether the text alone fixes a value: no comprehension, and no call but of a collection or a pattern."""
-        return check_compared(value) and not any(
-            isinstance(part, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)) or isinstance(part, ast.Call)
-            and ast.unparse(part.func) not in ("set", "frozenset", "tuple", "list", "dict", "re.compile") for part in ast.walk(value))
-
     def read_side(text):
-        """Return the targets, the scopes, the constants, the names of class bodies and the literals of one text.
-
-        A target has rows of (value, line, node), and a scope rows of (entry, line, the name it opens with).
-        """
+        """Return the targets of one text with their rows of (value, line, node), and its scopes with rows of (entry, line)."""
         tree = ast.parse(text)
-        nodes, bound, scopes, fixed = list(ast.walk(tree)), {}, {}, {}
+        nodes, bound, scopes = list(ast.walk(tree)), {}, {}
         builtin = set(dir(builtins)) - read_names(tree).keys()
         modules = {".".join(parts[:n]) for node in nodes if isinstance(node, ast.Import) for alias in node.names
                    for parts in [alias.name.split(".")] for n in range(1, len(parts) + 1)}
+        nested = set()
+        for node in nodes:  # an outer expression comes first
+            if isinstance(node, whole) and id(node) not in nested:
+                nested.update(id(part) for part in ast.walk(node) if part is not node)
 
         def add_use(root, parts, line, scope, env, called):
-            """Take one name with its attributes; `env` gives a local name None and an imported one its source."""
-            source = env.get(root, root)
+            """Take one name with its attributes; `env` gives None for a local, `^name` for an outer function's, or its source."""
+            source = env.get(root, f"={root}")
             key = ".".join([source or root, *parts])
             if source is None:
                 if parts:
-                    scopes[scope].append((("class value", ".".join(parts)), line, parts[0]))
+                    scopes[scope].append((("class value", ".".join(parts)), line))
             elif root in env:
                 if not called or key not in modules and key.split(".")[0] not in sys.stdlib_module_names:
-                    scopes[scope].append((("use", key), line, None))
+                    scopes[scope].append((("use", key), line))
             elif root not in builtin:
-                scopes[scope].append((("use", key), line, root))
+                scopes[scope].append((("use", key), line))
 
         def add_node(node, scope, env, called=False):
             """Take one node; a scope with a `(` in its name lies in a function, and `called` marks what a call is made on."""
             rows, children = scopes.setdefault(scope, []), ast.iter_child_nodes(node)
-            loop = isinstance(node, (ast.For, ast.AsyncFor))
+            start, loop = len(rows), isinstance(node, (ast.For, ast.AsyncFor))
             value = node.iter if loop else getattr(node, "value", None)
             targets = node.targets if isinstance(node, ast.Assign) else [node.target] if value and isinstance(
                 node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)) else ()
@@ -584,13 +588,10 @@ def scan_constant(old, new):
                 sign = type(node.op).__name__ if isinstance(node, ast.AugAssign) else ""
                 for target in targets:
                     bound.setdefault((scope, ast.unparse(target)), []).append((sign + ast.dump(value), value.lineno, value))
-                    for part in ast.walk(target):
-                        if isinstance(part, ast.Name) and isinstance(part.ctx, ast.Store):
-                            fixed[scope, part.id] = fixed.get((scope, part.id), True) and check_fixed(value)
-                if targets and check_compared(value):
+                if targets and check_compared(value) and isinstance(node, ast.stmt):
                     children = [child for child in children if child is not value]
             if isinstance(node, ast.Constant) and type(node.value) in (int, float, complex):
-                rows.append((("number", repr(node.value)), node.lineno, None))
+                rows.append((("number", repr(node.value)), node.lineno))
             elif isinstance(node, ast.Attribute) or isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
                 root, parts = node, []
                 while isinstance(root, ast.Attribute):
@@ -606,8 +607,9 @@ def scan_constant(old, new):
                     add_node(node.func, scope, env)
                 children = [*node.args, *node.keywords]
             elif isinstance(node, (*functions, ast.Lambda)):  # a default and a decorator see the names around it
-                inside, lone = {**env, **read_names(node)}, isinstance(node, ast.Lambda)
-                body = [node.body] if lone else node.body
+                lone = isinstance(node, ast.Lambda)
+                outer = env if lone else {name: source or f"^{name}" for name, source in env.items()}
+                inside, body = {**outer, **read_names(node)}, [node.body] if lone else node.body
                 scope += "" if lone else f"{node.name}()."
                 scopes.setdefault(scope, [])
                 for child in children:
@@ -618,19 +620,18 @@ def scan_constant(old, new):
                 env = {**env, **{name: source for name, source in read_names(node).items() if source}}
             for child in children:
                 add_node(child, scope, env)
+            if isinstance(node, whole) and id(node) not in nested and len(rows) > start:
+                rows.insert(start, (("whole", ast.dump(node)), node.lineno))
         add_node(tree, "", {name: source for name, source in read_names(tree).items() if source})
-        return (bound, scopes, {key for key, holds in fixed.items() if holds},
-                {name for node in nodes if isinstance(node, ast.ClassDef) for name in read_names(node)},
-                {repr(node.value) for node in nodes if isinstance(node, ast.Constant)})
+        return bound, scopes
     try:
-        (was_bound, was_scopes, was_fixed, was_members, known), (now_bound, now_scopes, now_fixed, now_members, _) = map(
-            read_side, (old, new))
+        (was_bound, was_scopes), (now_bound, now_scopes) = map(read_side, (old, new))
     except (SyntaxError, ValueError):
         return None
 
     def scan_rows(was, now):
         """The lines of the first two rows that differ, or None."""
-        pairs = itertools.zip_longest(was, now, fillvalue=(None, None, None))
+        pairs = itertools.zip_longest(was, now, fillvalue=(None, None))
         return next(((a[1], b[1]) for a, b in pairs if a[0] != b[0]), None)
 
     def scan_rest(short, long):
@@ -646,23 +647,15 @@ def scan_constant(old, new):
         return rest + list(left)
     for key in dict.fromkeys([*was_bound, *now_bound]):
         was, now = was_bound.get(key, []), now_bound.get(key, [])
-        if not (was and now):  # an import that only comes or only goes is no change
+        # an import that only comes or only goes is no change, but a star that comes may bind any name
+        if not (was and now) and not (now and key[1] == "*"):
             was, now = ([row for row in side if row[2]] for side in (was, now))
         values = [value for *_, value in was + now]
-        if not (lines := scan_rows(was, now)) or all(values) and not any(map(check_compared, values)):
-            continue
-        # a fresh plain name is no changed constant, unless it brings a literal that the old text does not hold
-        if key[1].isidentifier() and not re.search(rf"\b{key[1]}\b", old) and all(
-                part.value in simple or repr(part.value) in known for value in values for part in ast.walk(value)
-                if isinstance(part, ast.Constant)):
-            continue
-        return lines
-    fixed, members, lone = was_fixed | now_fixed, was_members | now_members, {}
+        if (lines := scan_rows(was, now)) and (not all(values) or any(map(check_compared, values))):
+            return lines
+    lone = {}
     for scope in dict.fromkeys([*was_scopes, *now_scopes]):
-        # most names of a module or a class body are variables: there an imported name and a constant count alone
-        was, now = ([row for row in side.get(scope, ()) if row[0][0] == "number" or (
-            row[2] in members if row[0][0] == "class value" else
-            "(" in scope or row[2] is None or (scope, row[2]) in fixed or ("", row[2]) in fixed)] for side in (was_scopes, now_scopes))
+        was, now = (side.get(scope, []) for side in (was_scopes, now_scopes))
         if not (lines := scan_rows(was, now)):
             continue
         gone, come = scan_rest(now, was), scan_rest(was, now)
@@ -1049,12 +1042,11 @@ def run_altered(bench, side, argv, path, made):
     return run
 
 
-def derive_red_fault(tree, path, lines, statements, dead, read_deleted):
+def derive_red_fault(tree, path, lines, statements, read_deleted):
     """Return None where an altered tree made the old gate find something, or else the first condition it lacks.
 
-    `lines` are the changed old code lines of the gate file at `path`, `statements` those of its old text, `dead` the lines
-    of definitions that were dead, which no run can reach, and `read_deleted` gives the gate's reading with an altered file
-    deleted. Exit 1 alone is no finding: some gates refuse with it too.
+    `lines` are the changed old code lines of the gate file at `path`, `statements` those of its old text, and `read_deleted`
+    gives the gate's reading with an altered file deleted. Exit 1 alone is no finding: some gates refuse with it too.
     """
     run = tree["run"]
     if run["exit"] != 1:
@@ -1062,7 +1054,7 @@ def derive_red_fault(tree, path, lines, statements, dead, read_deleted):
     if tree["operation"] in OPERATIONS[:2]:
         return "the file is gone or halved"
     ran = run["lines"].get(path, ())
-    if not lines or not all(check_reached(line, statements, ran) for line in lines if line not in dead):
+    if not lines or not all(check_reached(line, statements, ran) for line in lines):
         return "a changed line did not run"
     found, gone = ([re.sub(DURATION, "<TIME>", side[name]) for name in ("stdout", "stderr")]
                    for side in (run, read_deleted(tree["path"])))
@@ -1072,17 +1064,16 @@ def derive_red_fault(tree, path, lines, statements, dead, read_deleted):
 def read_old_side(bench, argv, changed=None):
     """Return the old command's readings on the unaltered tree and on the altered ones.
 
-    `changed` is (path, changed old lines, statements, dead lines) for a gate file. The walk stops at two moved trees, three
-    in all and, for a gate file with a changed line, a planted red, which joins the three where it is not among them.
-    `walked` holds each run it read. The bench keeps each reading and never what a commit made of it, so a verdict does not
-    depend on the commits graded before.
+    `changed` is (path, changed old lines, statements) for a gate file. The walk stops at two moved trees, three in all and,
+    for a gate file with a changed line, a planted red, which joins the three where it is not among them. The bench keeps
+    each reading and never what a commit made of it, so a verdict does not depend on the commits graded before.
     """
     if tuple(argv) not in bench["kept"]:
         runs, reason = measure_command(bench, "old", argv)
         bench["kept"][tuple(argv)] = {"runs": runs, "clocks": derive_clocks(runs), "reason": reason, "tried": [], "deleted": {}}
     kept = bench["kept"][tuple(argv)]
     side = {**{key: kept[key] for key in ("runs", "clocks", "reason")}, "tried": 0, "unfit": 0, "moved": 0, "trees": [],
-            "red": False if changed else None, "lacked": collections.Counter(), "walked": list(kept["runs"])}
+            "red": False if changed else None, "lacked": collections.Counter()}
     if kept["reason"]:
         return side
 
@@ -1107,7 +1098,6 @@ def read_old_side(bench, argv, changed=None):
     for tree in scan_trees():
         side["tried"] += 1
         run = tree["run"]
-        side["walked"].append(run)
         if run["exit"] == "TIMEOUT" or "Traceback (most recent call last)" in run["stderr"]:
             side["unfit"] += 1  # a traceback prints line numbers, so an unchanged behaviour would read as changed
             side["lacked"]["it refuses"] += wanted
@@ -1238,7 +1228,7 @@ def check_composed_lookup(text):
 
 
 def check_unnamed(bench, path, names, old, standing):
-    """Whether a removed definition that no run reached may go: nothing names it and nothing can compose its name.
+    """Whether a removed definition that no run reached may go: nothing names it and nothing can compose its name, or could.
 
     `names` are the definitions around the line, `old` the parsed old module and `standing` the definitions of the new
     file. It is asked of the outermost definition, which has to be an undecorated one in the module's own body.
@@ -1246,45 +1236,34 @@ def check_unnamed(bench, path, names, old, standing):
     held = [node for node in old.body if names and getattr(node, "name", None) == names[0]]
     if not held or names[:1] in standing or any(node.decorator_list for node in held):
         return False
-    copy = bench["new"]
-    if run_git(copy, "grep", "-qwF", "-e", names[0], check=False)[0] != 1:
+    if run_git(bench["new"], "grep", "-qwF", "-e", names[0], check=False)[0] != 1:
         return False
-    listed = read_git_paths(copy, "ls-files", "-z")
-    tails = derive_tails({path, *(file for file in listed if re.search(PARAMS["code"], file))})
-    # git picks the files to parse, and exits 1 where it finds none
     words = [part for word in (*LOOKUPS, "getattr") for part in ("-e", word)]
-    status, out = run_git(copy, "grep", "-lzwF", *words, "--", "*.py", check=False)
-    if status > 1:
-        raise Refused(f"git grep failed in {copy}")
-    for file in filter(None, out.decode("utf-8", "replace").split("\0")):
-        text = read_side_text(copy, file)
-        if text is None or (file == path or path in scan_named(file, text, tails)) and check_composed_lookup(text):
-            return False
+    for copy in (bench["old"], bench["new"]):  # a commit can take the lookup out with what it found
+        listed = read_git_paths(copy, "ls-files", "-z")
+        tails = derive_tails({path, *(file for file in listed if re.search(PARAMS["code"], file))})
+        # git picks the files to parse, and exits 1 where it finds none
+        status, out = run_git(copy, "grep", "-lzwF", *words, "--", "*.py", check=False)
+        if status > 1:
+            raise Refused(f"git grep failed in {copy}")
+        for file in filter(None, out.decode("utf-8", "replace").split("\0")):
+            text = read_side_text(copy, file)
+            if text is None or (file == path or path in scan_named(file, text, tails)) and check_composed_lookup(text):
+                return False
     return True
 
 
-def scan_dead(bench, path):
-    """Return {name: its nodes} of the definitions in a module's own body that were dead at the parent and are gone.
-
-    check_unnamed excuses each, as it does in the reach step, and the old copy names it nowhere but inside itself.
-    """
+def scan_unnamed(old, new):
+    """Return the first definition of a module's own body that goes and that the rest of its old text does not name, or None."""
     try:
-        old = ast.parse(read_side_text(bench["old"], path) or "")
-        standing = {names for _, names in read_statements(read_side_text(bench["new"], path) or "").values()}
+        was, now = ({n: names[0] for n, (_, names) in read_statements(text).items() if names} for text in (old, new))
     except (SyntaxError, ValueError):
-        return {}
-    found = {}
-    for name in dict.fromkeys(node.name for node in old.body if isinstance(
-            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and (node.name,) not in standing):
-        if not check_unnamed(bench, path, (name,), old, standing):
-            continue
-        nodes = [node for node in old.body if getattr(node, "name", None) == name]
-        inside = {(path, str(line)) for node in nodes for line in range(node.lineno, node.end_lineno + 1)}
-        status, out = run_git(bench["old"], "grep", "-nzwF", "-e", name, check=False)
-        rows = [tuple(row.split("\0")[:2]) for row in out.decode("utf-8", "replace").split("\n") if row]
-        if status == 0 and rows and inside.issuperset(rows):
-            found[name] = nodes
-    return found
+        return None
+    for name in dict.fromkeys(was.values()):
+        rest = "\n".join(line for n, line in enumerate(old.split("\n"), 1) if was.get(n) != name)
+        if name not in now.values() and not re.search(rf"\b{name}\b", rest):
+            return name
+    return None
 
 
 def measure_reach(bench, hunks, old_runs, new_runs):
@@ -1440,15 +1419,15 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
         found["chains"] = {path: list(chains[path]) for path in gates}
         found["owed"] = derive_owed_suites(files, legs)
         candidates = read_commands(bench, files)
-        dead = {path: scan_dead(bench, path) for path in gates if path.endswith(".py")}
-        gone = {path: {line for nodes in held.values() for node in nodes for line in range(node.lineno, node.end_lineno + 1)}
-                for path, held in dead.items()}
-        for path in dead:
+        scripts = [path for path in gates if path.endswith(".py")]
+        for path in scripts:
             old, new = (read_side_text(bench[side], path) or "" for side in ("old", "new"))
-            alive = "\n".join("" if n in gone[path] else line for n, line in enumerate(old.split("\n"), 1))
-            if constant := scan_constant(alive, new):
+            if constant := scan_constant(old, new):
                 at = ", ".join(f"{side} line {line}" for side, line in zip(("old", "new"), constant) if line)
                 settled.setdefault("does-not-apply", f"it changes a constant of a gate file: {path} {at}")
+            if name := scan_unnamed(old, new):
+                settled.setdefault("unproven", f"no planted red for {path}: {name} goes, and the rest of "
+                                    "the file does not name it")
         if settled:
             return
         hunks, changed_lines, lacked = read_hunks(bench, files), {}, collections.defaultdict(collections.Counter)
@@ -1459,7 +1438,7 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
             except (SyntaxError, tokenize.TokenError):  # the reach step refuses the commit
                 code, statements = (), {}
             lines = [n for at, count, *_ in hunks[path] for n in range(at, at + count) if n in code]
-            changed_lines[path] = path, lines, statements, gone.get(path, ())
+            changed_lines[path] = path, lines, statements
         lost, walks, nearest = {}, {}, {}
 
         def add_passed(path, argv, reason, qualifies=False):
@@ -1467,10 +1446,10 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
             found["passed_over"].append({"path": path, "argv": argv, "reason": reason})
             if not qualifies and argv not in candidates[path]:
                 lost.setdefault(path, f" · {' '.join(argv)}: {reason}")
-        for path in dead:
+        for path in scripts:
             reaching[path] = derive_reaching_legs(names, legs, path)
             walks[path] = scan_legs(bench, path, [leg for leg in reaching[path] if leg["argv"][1:] not in candidates[path]],
-                                    [line for line in changed_lines[path][1] if line not in gone[path]], add_passed)
+                                    changed_lines[path][1], add_passed)
             if not candidates[path] and (argv := next(walks[path], None)):
                 nearest[path] = argv
         bare = [path for path in files if re.search(PARAMS["code"], path) and not candidates[path] and path not in nearest]
@@ -1478,13 +1457,12 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
             settled["unproven"] = f"no command exercises {', '.join(bare) or f'the change to {files[0]}'}" + next(
                 (lost[path] for path in bare if path in lost), "")
             return
-        old_runs, new_runs, walked = [], [], []
+        old_runs, new_runs = [], []
         for path in files:
             enough, taken, weak = False, 0, []
             legs_left = itertools.chain([nearest[path]] if path in nearest else (), walks.get(path, ()))
             for argv, near in itertools.chain(((argv, False) for argv in candidates[path]), ((argv, True) for argv in legs_left)):
                 old = read_old_side(bench, argv, changed_lines.get(path))
-                walked += old["walked"]
                 if old["reason"]:
                     add_passed(path, argv, old["reason"])
                     continue
@@ -1531,12 +1509,6 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
                 why = ", ".join(f"{count} {words}" for words, count in lacked[path].most_common())
                 settled.setdefault("unproven", f"no planted red for {path}: " + (
                     "the commit changes no old line of it" if not changed_lines[path][1] else why or "no tree could be altered"))
-            ran = set().union(*(run["lines"].get(path, ()) for run in walked))
-            for name, nodes in dead.get(path, {}).items():  # a class body and a `def` line run on import and say nothing
-                if any(line in ran for node in nodes for part in ast.walk(node) if isinstance(
-                        part, (ast.FunctionDef, ast.AsyncFunctionDef))
-                       for line in range(max(part.body[0].lineno, part.lineno + 1), part.end_lineno + 1)):
-                    settled.setdefault("unproven", f"no planted red for {path}: {name} is named nowhere else and still ran")
         found["size"] = measure_size([(read_side_text(bench["old"], path), read_side_text(bench["new"], path))
                                       for path in files if path.endswith(".py")])
         higher = any(cell["reading"] == "higher" for row in found["commands"] for cell in row["work"].values())

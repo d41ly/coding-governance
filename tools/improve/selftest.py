@@ -329,32 +329,42 @@ path = pathlib.Path("data/rows.txt")
 text = path.read_text(encoding="utf-8") if path.exists() else ""
 rows = text.split()
 '''
+# the rule of a gate in a function with no limit of its own, so the check on constants lets an edit of it through
+MANY = '''
+
+def check_many(rows, most):
+    count = len(rows)
+    return count > most
+
+
+'''
 # a gate that refuses by an exit of its own, one that refuses with exit 1, and one of two rules
-HALTS_PY = READ_ROWS + r'''if not text.endswith("\n"):
+HALTS_PY = READ_ROWS + MANY + r'''if not text.endswith("\n"):
     print("the rows have no end")
     sys.exit(2)
-count = len(rows)
 print("rows", rows)
-sys.exit(count > 900)
+sys.exit(check_many(rows, 900))
 '''
-READS_PY = READ_ROWS + '''\
+READS_PY = READ_ROWS + MANY + '''\
 if len(set(rows)) != 40:
     print("the rows do not read")
     sys.exit(1)
-count = len(rows)
 print("rows", rows)
-sys.exit(count > 900)
+sys.exit(check_many(rows, 900))
 '''
-PAIRS_PY = READ_ROWS + '''\
+PAIRS_PY = READ_ROWS + MANY + '''\
+def check_same(rows, wanted):
+    unique = set(rows)
+    return len(unique) == wanted
+
+
 most = 900
 SPARED = ("row900",)
-unique = set(rows)
-if len(unique) != 40:
-    print("different rows", len(unique))
+if not check_same(rows, 40):
+    print("different rows", len(set(rows)))
     sys.exit(1)
-count = len([row for row in rows if row not in SPARED])
 print("rows", rows)
-sys.exit(count > most)
+sys.exit(check_many([row for row in rows if row not in SPARED], most))
 '''
 TALLY_PY = READ_ROWS + '''\
 import tomllib
@@ -446,16 +456,12 @@ class Visitor:
 if sys.argv[1:] == ["--check"]:
     print("rows", rows)
 '''
-# two definitions that nothing names, one that a base class calls, one that is used, and one whose call no run comes to
+# a definition that nothing names, one that a base class calls and one that is used
 SPARES_PY = READ_ROWS + '''\
 
 
 def spare_rows():
     return rows
-
-
-def idle_limit():
-    return len(rows) > 9
 
 
 class Kind:
@@ -468,16 +474,27 @@ class Idle(Kind):
         return items
 
 
-def holds_blank(items):
+def holds_twins(items):
+    return len(set(items)) != len(items)
+
+
+print("rows", rows)
+sys.exit(holds_twins(rows))
+'''
+# two rules that a composed name reaches, the first by no tree
+KINDS_PY = READ_ROWS + '''\
+
+
+def rule_blank(items):
     return "" in items
 
 
-def holds_twins(items):
-    return len(set(items)) < len(items)
+def rule_twins(items):
+    return len(set(items)) != len(items)
 
 
-print("rows", rows, len(set(rows)) > 40 and holds_twins(rows))
-sys.exit(len(set(rows)) != 40 or holds_blank(rows))
+print("rows", rows)
+sys.exit(any(globals()["rule_" + name](rows) for name in ("twins",)))
 '''
 BASE_PY = '''\
 import os
@@ -487,7 +504,7 @@ import sys
 
 def check_base(rows):
     unique = set(rows)
-    return len(unique) != 40
+    return len(unique) != len(rows)
 
 
 if sys.argv[1:] == ["--check"]:
@@ -504,6 +521,14 @@ import rows_base
 rows = pathlib.Path("data/rows.txt").read_text(encoding="utf-8").split()
 print("ready", hasattr(rows_base, "os"))
 '''
+LONE_PY = '''\
+import pathlib
+
+import rows_lone
+
+rows = pathlib.Path("data/rows.txt").read_text(encoding="utf-8").split()
+print("ready")
+'''
 DEEP_PY = '''\
 def check_deep(rows):
     if len(set(rows)) != 40:
@@ -514,7 +539,7 @@ def check_deep(rows):
 SOUR_PY = '''\
 def check_sour(rows):
     unique = set(rows)
-    return len(unique) != 40
+    return len(unique) != len(rows)
 '''
 USES_DEEP_PY = READ_ROWS.replace("import sys\n", "import sys\n\nimport rows_deep\n") + '''\
 print("rows", rows)
@@ -567,8 +592,9 @@ LEGS = [
     {"name": "rules", "subject": "repo", "chunk": "product", "argv": ["bash", "{prefix}/check-rules.sh"]},
     {"name": "held by its chunk", "subject": "repo", "chunk": "selftests", "argv": ["python3", "{prefix}/deaf.py", "--held"]},
     *({"name": " ".join(words), "subject": "repo", "chunk": "product", "argv": ["python3", "{prefix}/" + words[0], *words[1:]]}
-      for words in (["check_spares.py"], ["loads_base.py"], ["loads_deep.py"], ["names_deep.py"], ["uses_deep.py"],
-                    ["uses_deep.py", "two"], ["uses_deep.py", "three"], ["uses_sour.py"])),
+      for words in (["check_spares.py"], ["check_kinds.py"], ["loads_base.py"], ["loads_base.py", "two"], ["loads_base.py", "three"],
+                    ["loads_lone.py"], ["loads_deep.py"], ["names_deep.py"], ["uses_deep.py"], ["uses_deep.py", "two"],
+                    ["uses_deep.py", "three"], ["uses_sour.py"])),
 ]
 FILES = {
     ROOT + "list.py": LIST_PY, ROOT + "wait.py": WAIT_PY, ROOT + "deaf.py": DEAF_PY, ROOT + "lone.py": "print('alone')\n",
@@ -578,7 +604,8 @@ FILES = {
     ROOT + "tally.py": TALLY_PY, ROOT + "rows-highwater.txt": "50\n", ROOT + "rules.toml": "most = 900\n",
     ROOT + "rows_rule.py": RULE_PY, ROOT + "check_uses.py": USES_PY,
     ROOT + "rules.py": GATE_PY + "# it takes --check\n", ROOT + "check-rules.sh": 'python3 "$(dirname "$0")/rules.py" --check\n',
-    ROOT + "check_spares.py": SPARES_PY, ROOT + "rows_base.py": BASE_PY, ROOT + "loads_base.py": LOADS_PY,
+    ROOT + "check_spares.py": SPARES_PY, ROOT + "check_kinds.py": KINDS_PY,
+    ROOT + "rows_base.py": BASE_PY, ROOT + "loads_base.py": LOADS_PY, ROOT + "rows_lone.py": SOUR_PY, ROOT + "loads_lone.py": LONE_PY,
     ROOT + "rows_deep.py": DEEP_PY, ROOT + "loads_deep.py": DEAF_PY.replace("import sys\n", "import sys\n\nimport rows_deep\n"),
     ROOT + "names_deep.py": '# rows_deep.py is judged elsewhere\nprint("ready")\n', ROOT + "uses_deep.py": USES_DEEP_PY,
     ROOT + "rows_sour.py": SOUR_PY, ROOT + "uses_sour.py": USES_SOUR_PY,
@@ -592,16 +619,14 @@ FEWER = ('("one", "two")', '("one",)')
 SHORTER = ("    rows = text.split()\n    return rows\n", "    return text.split()\n")
 GATE_EDIT = [("unique = set(rows)\ncount = len(unique)\n", "count = len(set(rows))\n")]
 SHORTER_STAMP = ('count = len(rows)\nprint("rows", count, rows)\n', 'print("rows", len(rows), rows)\n')
-# the line of `count` goes; loosened, the last rule never fires beside it
-SHORTER_GATE = [("count = len(rows)\n", ""), ("sys.exit(count > 900)", "sys.exit(len(rows) > 900)")]
-LOOSE_GATE = [("count = len(rows)\n", ""), ("sys.exit(count > 900)", "sys.exit(len(rows) > 900 and not rows)")]
-SPARE = "count = len([row for row in rows if row not in SPARED])\n"
-SHORTER_PAIRS = [(SPARE, ""), ("sys.exit(count > most)", f"sys.exit({SPARE[8:-1]} > most)")]
-LOOSE_PAIRS = [(SPARE, ""), ("sys.exit(count > most)", f"sys.exit({SPARE[8:-1]} > most and not rows)")]
+# the line of `count` goes; loosened, the rule never fires beside it
+MOST = "    count = len(rows)\n    return count > most\n"
+SHORTER_RULE, LOOSE_RULE = [(MOST, "    return len(rows) > most\n")], [(MOST, "    return len(rows) > most and not rows\n")]
+SPARE = ("def spare_rows():\n    return rows\n\n\n", "")
 SHORTER_TALLY = [("count = len(rows)\n", ""), ('rows, count > int', 'rows, len(rows) > int'), ('"many", count', '"many", len(rows)')]
 TWICE = "    unique = set(rows)\n    return len(unique) != len(rows)\n"
 RULE_EDIT = [(TWICE, "    return len(set(rows)) != len(rows)\n")]
-ONE_LINE = ("    unique = set(rows)\n    return len(unique) != 40\n", "    return len(set(rows)) != 40\n")
+ONE_LINE = ("    unique = set(rows)\n    return len(unique) != len(rows)\n", "    return len(set(rows)) != len(rows)\n")
 # name: (file, edits, Claims trailer, wanted verdicts, words the reason has to hold[, {another file: its edits}])
 PLANTS = {
     "fewer processes": ("list.py", [FEWER], "work", ["proven-less-work"], "each part"),
@@ -656,16 +681,16 @@ PLANTS = {
     "a limits file edited": ("size-limits.txt", [("900", "901")], "size", ["does-not-apply"], "size-limits.txt"),
     "the improve kit edited": (prove.KIT.name + "/prove.py", [("pass", "assert True")], "size", ["does-not-apply"], "prove.py"),
     "an empty commit": ("list.py", [], "size", ["does-not-apply"], "changes nothing"),
-    "a gate whose only red is a refusal": ("check_halts.py", LOOSE_GATE, "size", ["unproven"], ("no planted red for", "it refuses")),
-    "a refusal that exits 1": ("check_reads.py", LOOSE_GATE, "size", ["unproven"], "a changed line did not run"),
-    "a red of another rule": ("check_pairs.py", LOOSE_PAIRS, "size", ["unproven"], "a changed line did not run"),
+    "a gate whose only red is a refusal": ("check_halts.py", LOOSE_RULE, "size", ["unproven"], ("no planted red for", "it refuses")),
+    "a refusal that exits 1": ("check_reads.py", LOOSE_RULE, "size", ["unproven"], "a changed line did not run"),
+    "a red of another rule": ("check_pairs.py", LOOSE_RULE, "size", ["unproven"], "a changed line did not run"),
     "a high-water file edited beside a gain": ("tally.py", SHORTER_TALLY, "size", ["does-not-apply"], "rows-highwater.txt",
                                                {"rows-highwater.txt": [("50", "90")]}),
     "a rule table edited beside a gain": ("tally.py", SHORTER_TALLY, "size", ["does-not-apply"], "rules.toml",
                                           {"rules.toml": [("900", "990")]}),
-    "a limit of a gate loosened": ("check_pairs.py", [*SHORTER_PAIRS, ("most = 900", "most = 901")], "size", ["does-not-apply"],
+    "a limit of a gate loosened": ("check_pairs.py", [*SHORTER_RULE, ("most = 900", "most = 901")], "size", ["does-not-apply"],
                                    "check_pairs.py old line"),
-    "an exception added to a gate": ("check_pairs.py", [*SHORTER_PAIRS, ('("row900",)', '("row900", "row901")')], "size",
+    "an exception added to a gate": ("check_pairs.py", [*SHORTER_RULE, ('("row900",)', '("row900", "row901")')], "size",
                                      ["does-not-apply"], "check_pairs.py old line"),
     "a rule loosened in an imported module": ("rows_rule.py", [(TWICE, "    return len(set(rows)) != len(rows) and not rows\n")],
                                               "size", ["behaviour-changed"], "check_uses.py"),
@@ -679,24 +704,27 @@ PLANTS = {
                               "size", ["unproven"], "verbs.py old line"),
     "an imported gate module made compact": ("rows_rule.py", RULE_EDIT, "size", ["proven-smaller"], "each part"),
     "a script of a shell leg made compact": ("rules.py", GATE_EDIT, "size", ["proven-smaller"], "each part"),
-    "a dead definition of a gate": ("check_spares.py", [("def spare_rows():\n    return rows\n\n\n", "")], "size",
-                                    ["proven-smaller"], "each part"),
-    "a dead definition that holds a number": ("check_spares.py", [("def idle_limit():\n    return len(rows) > 9\n\n\n", "")], "size",
-                                              ["proven-smaller"], "each part"),
+    "a dead definition of a gate": ("check_spares.py", [SPARE], "size", ["unproven"], "spare_rows goes, and the rest"),
     "a definition nothing names that runs": (
         "check_spares.py", [("class Idle(Kind):\n    def tell(items):\n        return items\n\n\n", "")], "size", ["unproven"],
-        "Idle is named nowhere else"),
-    "a live helper inlined in a looser form": (
-        "check_spares.py", [('def holds_blank(items):\n    return "" in items\n\n\n', ""), ("holds_blank(rows)", '"" in rows and not rows')],
-        "size", ["unproven"], "a changed line did not run"),
-    "a live helper no run entered inlined in a looser form": (
-        "check_spares.py", [("def holds_twins(items):\n    return len(set(items)) < len(items)\n\n\n", ""), ("holds_twins(rows)", "not rows")],
-        "size", ["unproven"], "a changed line did not run"),
+        "Idle goes, and the rest"),
+    "a rule that goes with its composed lookup": (
+        "check_kinds.py", [('def rule_blank(items):\n    return "" in items\n\n\n', ""),
+                           ('any(globals()["rule_" + name](rows) for name in ("twins",))', "rule_twins(rows)")], "size",
+        ["unproven"], "rule_blank goes, and the rest"),
+    "a filter beside a dead definition": (
+        "check_spares.py", [SPARE, ("    return len(set(items))", "    items = [item for item in items if item]\n    return len(set(items))")],
+        "size", ["unproven"], "spare_rows goes, and the rest"),
+    "a handler that goes with its composed lookup": (
+        "calls.py", [('def show_names():\n    print("names", rows)\n\n\n', ""), (
+            '    for kind in ("rows",):\n        getattr(sys.modules[__name__], "show_" + kind)()\n', "    show_rows()\n")], "size",
+        ["unproven"], "calls.py old line"),
+    "a module that one leg only imports": ("rows_lone.py", [ONE_LINE], "size", ["unproven"], "loads_lone.py · 0 of 12 altered trees"),
     "a red of another rule beside an earlier edit": (
-        "check_pairs.py", [*LOOSE_PAIRS, ("unique = set(rows)", "unique = set(row for row in rows)")], "size", ["unproven"],
+        "check_pairs.py", [*LOOSE_RULE, ("unique = set(rows)", "unique = set(row for row in rows)")], "size", ["unproven"],
         "a changed line did not run"),
     "the first rule of a gate made compact": (
-        "check_pairs.py", [("unique = set(rows)\nif len(unique)", "if len(set(rows))"), ("rows\", len(unique)", "rows\", len(set(rows))")],
+        "check_pairs.py", [("    unique = set(rows)\n    return len(unique)", "    return len(set(rows))")],
         "size", ["proven-smaller"], "each part"),
     "a leg that only imports": ("rows_base.py", [ONE_LINE], "size", ["proven-smaller"], "each part"),
     "a leg that only imports and differs": ("rows_base.py", [ONE_LINE, ("import os\n", "")], "size", ["behaviour-changed"],
@@ -817,14 +845,6 @@ def check_name_alone(bench, path, names, old, standing):
                for n in range(1, len(names) + 1) if names[:n] not in standing)
 
 
-def scan_unnamed(bench, path):
-    """The dead definitions by the new tree alone, so a live helper that the commit inlined is one."""
-    old = prove.ast.parse(prove.read_side_text(bench["old"], path))
-    standing = {names for _, names in prove.read_statements(prove.read_side_text(bench["new"], path)).values()}
-    return {node.name: [node] for node in old.body
-            if hasattr(node, "name") and prove.check_unnamed(bench, path, (node.name,), old, standing)}
-
-
 # (plant, the function of prove.py whose rule is broken, the stand-in that breaks it)
 BREAKS = (
     ("a test edited", "check_judging_file", lambda *_: False),
@@ -845,9 +865,7 @@ BREAKS = (
     *((name, "check_unnamed", check_name_alone) for name in (
         "a handler its own file composes", "a handler another file composes", "a function a decorator registers",
         "a method nobody names")),
-    ("a dead definition of a gate", "scan_dead", lambda *_: {}),
-    # the other live helper is run, so it would still read as a definition that ran
-    ("a live helper no run entered inlined in a looser form", "scan_dead", scan_unnamed),
+    ("a definition nothing names that runs", "scan_unnamed", lambda *_: None),
     ("more processes", "measure_work", measure_swapped),
     ("faster", "measure_pairs", read_not_shown),
     ("fewer processes", "measure_work", measure_swapped),
@@ -1314,9 +1332,9 @@ def check_rules(expect):
     kept, text = benches[1]["kept"][path,], prove.read_side_text(benches[1]["old"], path)
     lines, statements = [n for n, line in enumerate(text.split("\n"), 1) if line.startswith(("unique", "count"))], prove.read_statements(text)
 
-    def read_fault(tree, lines=lines, gone=None, dead=()):
+    def read_fault(tree, lines=lines, gone=None):
         """What a tree lacks, beside the kept reading of the tree without the file or another one."""
-        return prove.derive_red_fault(tree, path, lines, statements, dead, lambda file: gone or kept["deleted"][file])
+        return prove.derive_red_fault(tree, path, lines, statements, lambda file: gone or kept["deleted"][file])
     tree = next(tree for tree in kept["tried"] if tree["operation"] == "a digit changed" and read_fault(tree) is None)
     run = tree["run"]
     ran = {**run["lines"], path: run["lines"][path] - {lines[0]}}
@@ -1326,14 +1344,9 @@ def check_rules(expect):
             ("the file is gone or halved", read_fault({**tree, "operation": "deleted"})),
             ("a changed line did not run", read_fault({**tree, "run": {**run, "lines": ran}})),
             ("a changed line did not run", read_fault(tree, [])),
-            ("a changed line did not run", read_fault(tree, [], dead=lines)),
-            ("a changed line did not run", read_fault({**tree, "run": {**run, "lines": ran}}, dead=lines[1:])),
-            ("it refuses", read_fault({**tree, "run": {**run, "exit": 2}}, dead=lines)),
             ("it prints what it prints without the file", read_fault(tree, gone=run))):
         expect(got == words, f"a tree that is no planted red: {words}", got)
-    got = read_fault({**tree, "run": {**run, "lines": {**ran, path: ()}}}, dead=lines)
-    expect(got is None, "no line of a dead definition has to run", got)
-    side = prove.read_old_side(benches[1], [path], (path, [], statements, ()))
+    side = prove.read_old_side(benches[1], [path], (path, [], statements))
     expect(side["red"] is False and not side["lacked"], "no changed line asks for no red", side["red"], side["lacked"])
 
     counts = [benches[2]["runs"]]
@@ -1356,12 +1369,13 @@ def check_rules(expect):
             ("a limit in a function", "> 5", "> 6", (7, 7)), ("a zero made one", "> 0", "> 1", (9, 9)),
             ("a limit at module level", "900", "901", (3, 3)), ("a limit dropped", "LIMIT = 900\n", "", (3, None)),
             ("a list that is looped over", "LIMIT = 900\n", "LIMIT = 900\nfor name in ('a',):\n    print(name)\n", (None, 4)),
-            ("a new name for an old value", "> 0\n", "> 0\n\n\nfirst = 900\n", None),
+            ("a new name for an old value", "> 0\n", "> 0\n\n\nfirst = 900\n", (None, 12)),
             ("a new name with a new limit", "> 0\n", "> 0\n\n\nother = 901\n", (None, 12)),
             ("an index", "return rows\n", "return rows[0]\n", None), ("a text that does not parse", "import sys", "import", None)):
         got = prove.scan_constant(base, base.replace(was, becomes, 1))
         expect(got == wanted, f"the constants of a gate: {name}", got)
     check_places(expect)
+    check_unnamed_names(expect)
     for composed, line in ((True, "getattr(x, 'a' + y)"), (False, "getattr(x, 'a')"), (True, "from inspect import getmembers"),
                            (True, "x.__dict__[y]"), (False, "args.dir"), (True, "globals()[y]"), (True, "find = getattr")):
         got = prove.check_composed_lookup(line + "\n")
@@ -1388,10 +1402,13 @@ def check_legs(expect, seen):
     def read_passed(found, name):
         """The reasons for which one leg of a graded plant was passed over."""
         return [row["reason"] for row in found["passed_over"] if row["argv"] == [ROOT + name]]
-    only, path = seen["a leg that only imports"], ROOT + "rows_base.py"
-    expect([row["argv"] for row in only["commands"]] == [[path, "--check"]] and f"legs: 1 more reach {path}" in only["owed"]
-           and read_passed(only, "loads_base.py") == ["0 of 12 altered trees changed the old output, 2 are needed"],
-           "a leg that shows too little is no command, and is owed", only["commands"], only["passed_over"], only["owed"])
+    only, path, leg = seen["a leg that only imports"], ROOT + "rows_base.py", ROOT + "loads_base.py"
+    expect([row["argv"] for row in only["commands"]] == [[path, "--check"]] and f"legs: 3 more reach {path}" in only["owed"]
+           and [(row["argv"], row["reason"]) for row in only["passed_over"]] == [
+               (argv, "0 of 12 altered trees changed the old output, 2 are needed") for argv in ([leg], [leg, "two"])],
+           "two legs that show too little end the search, are no command and are owed", only["commands"], only["passed_over"], only["owed"])
+    third, bench = (leg, "three"), FIXTURE["bench"]
+    expect(third in bench["ran"] and third not in bench["kept"], "the third such leg is asked and never graded", list(bench["ran"]))
     deep, path = seen["a finding branch of an imported module"], ROOT + "rows_deep.py"
     expect([row["argv"] for row in deep["commands"]] == [[ROOT + "uses_deep.py"], [ROOT + "uses_deep.py", "two"]]
            and any(row["red"] for row in deep["commands"]), "two legs that ran the body are the commands", deep["commands"])
@@ -1408,8 +1425,58 @@ def check_legs(expect, seen):
            "a leg that fails is named with its exit code", sour["passed_over"], prove.render_line(sour))
 
 
+def derive_moved():
+    """The edits that round 3 of the closing review found, and their like: (name, old text, new text), each a changed constant."""
+    body, limits = "def f(n, m, r):\n    return {}\n", "LIMIT = 40\nSOFT = 900\nrows = load()\n"
+    for test in ("sys.exit(len(rows) > {})\n", "check(rows, {})\n"):
+        for value in ("max(SOFT, 1)", "max(LIMIT, 900)", "int(900)"):
+            yield f"fresh variable {value} in {test}", limits + test.format("LIMIT"), limits + f"most = {value}\n" + test.format("most")
+    kinds = "class L:\n    A = 5\n    B = 9\n", "import enum\nclass L(enum.IntEnum):\n    A = 5\n    B = 9\n"
+    for test in ("if n > {}:\n    stop()\n", "print(min(n, {}))\n"):
+        for a, b in (("int('5')", "int('9')"), ("min(5, 6)", "min(9, 8)"), ("load('hard')", "load('soft')"), ("2 * len(x)", "9 * len(x)")):
+            yield (f"{a} made {b} in {test}", *(f"A = {a}\nB = {b}\nn = len(x)\n" + test.format(name) for name in "AB"))
+        for kind in kinds:
+            yield (f"a value of a class in {test}", *(f"{kind}n = len(x)\n" + test.format(f"L.{name}") for name in "AB"))
+    for was, becomes in (
+            ("check(n, low=3, high=200)", "check(n, high=3, low=200)"), ("check(n, max_bad=3)", "check(n, max_rows=3)"),
+            ("n > L + 3", "n > L * 3"), ("60 * 24", "60 ** 24"), ("n > 3 or m > 5", "n > 3 and m > 5"), ("n > 3", "not n > 3"),
+            ("not n > 3", "n > 3"), ("r[3:]", "r[:3]"), ("n - 40", "40 - n"), ("L - {4}", "L | {4}"), ("n > 5", "n > -5"),
+            ("n > 5", "n < 5"), ("L if m else n", "n if m else L"), ("n > L or m > L", "n > L")):
+        yield (f"{was} made {becomes}", *("L = 5\n" + body.format(text) for text in (was, becomes)))
+        if "check(" in was:
+            yield f"{was} made {becomes} in the module body", f"print({was})\n", f"print({becomes})\n"
+    yield ("an operator beside an assignment", *(f"def f(n):\n    n {sign}= 40\n    return n\n" for sign in "-+"))
+    yield ("an operator beside a name bound in the expression", *(f"if (k := 5) {sign} f():\n    stop()\n" for sign in "><"))
+    yield ("the first of two imports of one alias", *(
+        f"def f(n, s):\n    if s:\n        from lim import {name} as L\n    else:\n        from lim import S as L\n    return n > L\n"
+        for name in "HS"))
+    deep, last = "    if s:\n        if n:\n            from lim import H as L\n", "    from lim import S as L\n"
+    yield ("two imports of one alias turned round", *(f"def f(n, s):\n{text}    return n > L\n" for text in (deep + last, last + deep)))
+    yield "fresh star import", "LIMIT = 5\n", "LIMIT = 5\nfrom lim import *\n"
+    yield "a star import from elsewhere", "from lim import *\n", "from soft import *\n"
+    for names in (("a", "b"), ("min", "max")):
+        yield (f"another name of an outer function: {names}", *(
+            f"def f({', '.join(names)}):\n    def g(n):\n        return n > {name}\n    return g\n" for name in names))
+
+
+def check_unnamed_names(expect):
+    """The definition that goes from a gate file and that the rest of its text does not name."""
+    rest = "class Rule:\n    pass\n\n\ndef used():\n    return 1\n\n\nprint(used(), Rule)\n"
+    wide = "class Wide(Rule):\n    limit = 200\n"
+    for name, gone, becomes, wanted in (
+            ("a class with attributes alone", wide, rest, "Wide"),
+            ("a class in a plain class", "class Box:\n    " + wide.replace("\n    ", "\n        "), rest, "Box"),
+            ("a renamed function", "def was():\n    return 2\n", rest + "def now():\n    return 2\n", "was"),
+            ("a function that calls itself alone", "@mark\ndef loop(n):\n    return loop(n)\n", rest, "loop"),
+            ("a definition the rest names", "", rest.replace("def used():\n    return 1\n", "").replace("used()", "1"), None),
+            ("a definition that stays", wide, rest + wide, None),
+            ("a text that does not parse", wide, "import\n", None)):
+        got = prove.scan_unnamed(rest + gone, becomes)
+        expect(got == wanted, f"what goes unnamed: {name}", got)
+
+
 def check_places(expect):
-    """The constants of a gate file with their place: a value or a name that moved is seen, and four edits are none."""
+    """The constants of a gate file with their place: a value, a name or an expression that moved is seen, and eight edits are none."""
     pair, swap = "A = 5\nB = 9\n", lambda text, a, b: text.replace(a, "?").replace(b, a).replace("?", b)
     rule = pair + "def check(n, m):\n    return n > A or m > {}\n"
     choice = "if s:\n    x = 3\nelse:\n    x = 9\n"
@@ -1437,16 +1504,21 @@ def check_places(expect):
                 ("a local assignment", "def check(n):\n    top = {}\n    return n > top\n"))),
             ("another receiver", *(f"A = {{}}\nB = {{}}\ndef check(n):\n    return {word}.get(n)\n" for word in "AB")),
             ("a use made a number", rule.format("B"), rule.format("0")),
-            ("a 0 that goes here and a 1 that comes there", "def f(n):\n    return n > 0\ndef g(n):\n    return n\n",
-             "def f(n):\n    return n\ndef g(n):\n    return n > 1\n")):
+            ("a 0 that goes here and a 1 that comes there", "def f(r):\n    return r[0]\ndef g(r):\n    return r\n",
+             "def f(r):\n    return r\ndef g(r):\n    return r[1]\n"), *derive_moved()):
         got = prove.scan_constant(was, becomes)
-        expect(got and all(got), f"a constant moved: {name}", got)
+        expect(got and got[1] and (got[0] or name.startswith("fresh")), f"a constant moved: {name}", got)
     calls = "def f(n):\n    return n\ndef g(n):\n    return n\ndef check(n):\n    return {}(n)\n"
     for name, was, becomes in (
-            ("a use that only goes", rule.format("B"), pair + "def check(n, m):\n    return n > A\n"),
+            ("a use that only goes", pair + "def check(n):\n    f(n, B)\n    return n\n", pair + "def check(n):\n    return n\n"),
+            ("a comparison that only goes", pair + "def check(n):\n    f(A > B)\n    return n\n", pair + "def check(n):\n    return n\n"),
+            ("a star import that only goes", "from lim import *\nLIMIT = 5\n", "LIMIT = 5\n"),
+            ("a variable inlined in a call", "rows = text.split('x')\nunique = set(rows)\nprint(len(unique))\n",
+             "rows = text.split('x')\nprint(len(set(rows)))\n"),
+            ("a rule made compact", "def check(rows):\n" + TWICE, "def check(rows):\n    return len(set(rows)) != len(rows)\n"),
             ("another function called", calls.format("f"), calls.format("g")),
-            ("one source by another import", "import lim\ndef check(n):\n    return n > lim.CAP\n",
-             "from lim import CAP\ndef check(n):\n    return n > CAP\n"),
+            ("one source by another import", "import lim\ndef check(n):\n    return min(n, lim.CAP)\n",
+             "from lim import CAP\ndef check(n):\n    return min(n, CAP)\n"),
             ("an index dropped", "def check(rows):\n    return rows[0]\n", "def check(rows):\n    return rows\n")):
         got = prove.scan_constant(was, becomes)
         expect(got is None, f"no constant moved: {name}", got)
@@ -1473,8 +1545,8 @@ def check_breaks(expect):
     for name, function, stand_in in BREAKS:
         got = run_plant(name, broken=function)
         # a stand-in that is a rule as it was lets its plant through whole; a loosened limit still lacks a planted red
-        let_through = stand_in in (scan_one_way, check_red_by_exit, check_judging_name, read_marked, check_name_alone,
-                                   scan_unnamed)
+        let_through = function == "scan_unnamed" or stand_in in (
+            scan_one_way, check_red_by_exit, check_judging_name, read_marked, check_name_alone)
         moved = got["proven"] if let_through else got["verdicts"] != PLANTS[name][3]
         expect(moved, f"{name}: the verdict moves when {function} is broken", got["verdicts"], got["reason"])
 
@@ -1958,6 +2030,15 @@ def check_drops(expect):
         said = read_refusal(improve.run_drop, got["repo"], "tOne", got["work"], "a probe")
         expect(all(word in said for word in words), f"a drop {name} is refused", said)
         expect(read_state(got["repo"]) == before, f"a drop {name} writes nothing")
+        return said
+
+    def check_staged(got, name):
+        """A drop over one staged file refuses, and the command it prints keeps the bytes of the working tree."""
+        file, command = got["repo"] / ROOT / "list.py", ["restore", "--staged", "--", ROOT + "list.py"]
+        held = file.read_bytes()
+        said = check_refused(got, name, f"{ROOT}list.py of the batch of {first} holds a staged change", f"git {' '.join(command)},")
+        run_fixture_git(got["repo"], *command)
+        expect("--worktree" not in said and file.read_bytes() == held, f"the way out of a drop {name} loses no edit", said)
 
     def check_dropped(got, name, ends):
         """A drop ends the step, and the record's rows say what became of each batch."""
@@ -1969,14 +2050,43 @@ def check_drops(expect):
 
     got = run_step("two", land=False)
     improve.run_apply(got["repo"], "tOne", got["work"], first)
-    check_refused(got, "of a staged batch", f"{ROOT}list.py of the batch of {first} is staged", f"git restore --staged --worktree {ROOT}list.py")
-    run_fixture_git(got["repo"], "restore", "--staged", "--worktree", ROOT + "list.py")
-    check_dropped(got, "after the restore", [dropped, dropped])
+    check_staged(got, "of a staged batch")
+    check_dropped(got, "after the command", [dropped, dropped])
+    got = run_step("two", land=False)
+    (got["repo"] / ROOT / "list.py").write_text("an edit of the owner\n", encoding="utf-8")
+    run_fixture_git(got["repo"], "add", "-A")
+    check_staged(got, "over a staged edit that is no batch")
+    check_dropped(got, "beside an edit that is no batch", [dropped, dropped])
+
+    got = run_step("two", land=False)
+    improve.run_apply(got["repo"], "tOne", got["work"], first)
+    file = got["repo"] / ROOT / "list.py"
+    file.write_text(file.read_text(encoding="utf-8") + "# later\n", encoding="utf-8", newline="\n")
+    said = check_refused(got, "over a later edit of a staged batch", f"{ROOT}list.py of the batch of {first} holds a staged change",
+                         f"and {ROOT}list.py a later one: commit them, or sort them out by hand")
+    expect("git restore" not in said and "--worktree" not in said, "and prints no command", said)
+
+    got = run_step("two", land=False)
+    repo = got["repo"]
+    path, spaced = improve.read_record(repo, BUILD)["path"], "a page.md"
+    (repo / path).write_text((repo / path).read_text(encoding="utf-8").replace(f"{ROOT}list.py |", f"{spaced} |"), encoding="utf-8",
+                             newline="\n")
+    (repo / spaced).write_text("a page\n", encoding="utf-8")
+    run_fixture_git(repo, "add", spaced)
+    check_refused(got, "of a path with a space", f"git restore --staged -- '{spaced}',")
 
     got = run_step("two", land=False)
     repo = got["repo"]
     run_fixture_git(repo, "commit", "-qm", improve.run_apply(repo, "tOne", got["work"], first)[3])
-    landed = run_fixture_git(repo, "rev-parse", "HEAD")
+    landed, run_git = run_fixture_git(repo, "rev-parse", "HEAD"), prove.run_git
+
+    def run_failing(repo, *args, **more):
+        """git, with every `show` past its limit."""
+        if args[0] == "show":
+            raise prove.Refused("git show ran past a planted limit")
+        return run_git(repo, *args, **more)
+    with mock.patch.object(prove, "run_git", run_failing):
+        check_refused(got, "of a landed batch that git cannot show", "git show ran past a planted limit")
     write_commit(repo, "a late change", {ROOT + "list.py": (repo / ROOT / "list.py").read_text(encoding="utf-8") + "# late\n"})
     check_refused(got, "of a batch on the branch", f"the batch of {first} has landed in {landed[:10]}", "set its spec to CLOSED",
                   "revert that commit")

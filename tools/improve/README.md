@@ -52,22 +52,39 @@ the text of a gate file names, and each module it imports, joins, until nothing 
 self-test names nothing, or each file it tests would be a gate. `chains` holds the way back from each touched gate file.
 
 A commit that changes a **constant** of a gate file settles `does-not-apply` before a command runs, and the reason names the
-line. `scan_constant` compares each constant with its place, so a value or a name that only moved is seen:
+line. The check, `scan_constant`, is a filter in front of the graded runs, which are the proof. It reads the two texts of the
+file:
 
 - **Outside any function** each target, a loop's included, has the list of the values bound to it, in source order. The
-  lists are compared where a value holds a literal or a collection, or is itself a name or an attribute. The source of an
-  import counts too. A fresh name is no change where the old text holds its literals already.
-- **In each function**, and in what stands in the module body and in each class body, the numbers and the uses of outer
-  names form one sequence in source order. An outer name is keyed by where it comes from, so `lim.CAP` and an imported
-  `CAP` are one. The function that is called is no use, and the object it is called on is one.
-- **Two differences pass**: uses, 0s and 1s that only go, and 0s and 1s that only come.
+  lists are compared where a value holds a literal or a collection, or is itself a name or an attribute, so a fresh name
+  with such a value is a change. The source of an import counts too. An import that only comes or only goes does not, a star
+  import that comes apart.
+- **In each function**, and in what stands in the module body and in each class body, the numbers, the uses of names from
+  outside and the attributes of local names form one sequence in source order. In a module or class body every name counts.
+  An outer name is keyed by where it comes from, so `lim.CAP` and an imported `CAP` are one. The function that is called is no
+  use, and the object it is called on is one.
+- **An expression that holds such a number, use or attribute is compared whole**, in front of what it holds. That goes for a
+  comparison, an `and` or `or`, an operation, a `not` or a sign, a conditional expression, an augmented assignment, a slice
+  and a keyword with its value. Of two that stand in each other the outer one counts.
+- **Two differences pass**: what only goes, a number other than 0 and 1 apart, and 0s and 1s that only come.
 
-A number or a use that moves to another function is refused, although nothing may be loosened by it. The head of `prove.py`
-lists what stays unseen.
+What it does not see:
 
-A **dead definition**, one of the module's own body that nothing named at the parent and that is gone (`scan_dead`), is
-left out of this comparison and of the search for a planted red. Where a run entered it all the same, because a base class
-calls it, the commit reads `unproven` and the reason names it.
+- a text, a truth value or a pattern in a function or outside any assignment, unless an expression compared whole holds it;
+- an expression or a use that only goes, and a 0 or a 1 that alone comes or goes outside such an expression;
+- another function called in place of one, a name of Python's own such as an exception in place of another, and an operation
+  that holds only calls and plain local names;
+- a local name exchanged for another where no number, outer name or attribute stands in the same expression, and with it the
+  local name, the parameter or the place among a call's arguments that a number is given to;
+- the statements around an expression: a branch turned round, a return that comes earlier;
+- what a star import binds, and a limit that is read when the gate runs.
+
+What it refuses although nothing is loosened: a number or a use that moves to another function, a comparison with a renamed or
+an inlined variable beside a limit, and a fresh name with a value of its own.
+
+**Dead code taken out of a gate file** reads `unproven`, also before a command runs. `scan_unnamed` finds a definition of the
+module's own body that goes and that the rest of the old file does not name. That is no sign that nothing used it: a base
+class, a decorator or a composed name may reach it, and another file may name it. A person can review that commit.
 
 Each touched gate file owes a **planted red**: one altered tree on which its old code finds something, and on which the new
 code gives the same exit and output. An altered tree is one only where all of this holds, in this order:
@@ -76,7 +93,7 @@ code gives the same exit and output. An altered tree is one only where all of th
 |---|---|
 | the old gate exits 1 | `the old gate passes` for exit 0, else `it refuses` |
 | the file was altered in its content | `the file is gone or halved` |
-| each changed old code line of the gate file ran on that tree, those of a dead definition apart | `a changed line did not run` |
+| each changed old code line of the gate file ran on that tree | `a changed line did not run` |
 | the output, clocks apart, is not the one the gate gives with that file deleted | `it prints what it prints without the file` |
 
 The reason counts the trees by the first condition each one lacks. A commit that changes no old code line of the gate file
@@ -93,8 +110,8 @@ no command.
 ### A removed definition
 
 A removed line that no run reached is passed over only where its outermost definition is an undecorated function or class
-in the module's own body, its name stands nowhere in the new tree, and no Python file that is, names or imports the module
-looks a name up that it composes (`check_composed_lookup`).
+in the module's own body, its name stands nowhere in the new tree, and no Python file of the old or the new tree that is, names
+or imports the module looks a name up that it composes (`check_composed_lookup`). A gate file is held to more, as said above.
 
 ## What is compared
 
@@ -205,9 +222,10 @@ range prints the same bytes where the counts repeat and the budget is not reache
 Under `improve.gates` at `owner` the gate batch gets no unit: it becomes `<date>-build-<unit>-improvement-gate.patch` and
 one ask. The key is read twice, after the grading and once more by `--apply`. Where it reads `owner` only then, nothing is
 staged, the batch is turned into the same patch and ask, and its unit is retired. `settle --drop <why>` ends the step: a unit
-with no readable spec leaves the record, and each batch that did not land says why. It refuses while a batch whose unit is
-not CLOSED is staged, or stands on the branch by the newest commit with its patch id, and names the ways out: commit it or
-restore its files, set its spec to CLOSED or revert its commit.
+with no readable spec leaves the record, and each batch that did not land says why. While a unit is not CLOSED it refuses where
+a file of the batch holds a staged change, or where the batch stands on the branch by the newest commit with its patch id, or
+where git cannot tell. It names the ways out: commit the staged change or unstage it, set the spec to CLOSED or revert the
+commit. The command it prints leaves the working tree alone, and beside a later edit that is not staged it prints none.
 
 The record is `<date>-build-<unit>-improvement.md`, one per build. Its head has four lines, `State`, `Units`, `Range` and
 `Outcome`, and its parts are the pick, the commits, the batches, the session and what is owed. `read_record` reads it back,
