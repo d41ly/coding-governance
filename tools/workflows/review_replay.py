@@ -68,6 +68,8 @@ THE FACTS (DEPL-dShippedRelease-116). `--facts` scores nothing: it prints what a
 JSON, for a kit that imports no sibling and so reads this process. `table` is what its appendix is, `ok`,
 `no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
 beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`.
+So a row it cannot place is never left out: one of too few or too many cells, and one below a line that ended the
+table, each make the whole table `malformed` (DEPL-dShippedRelease-137).
 `range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
 lower case and as long as the report spells them, `none`, `ambiguous` where it states two, a short spelling of one
 range beside its whole one being no second (DEPL-dShippedRelease-132), or `symbolic` where it states none and
@@ -113,7 +115,8 @@ ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: per-arm verdict cannot see, so the runner compares what ran against this.
 #: Raised by one by TOOL-dIndexedDesign-9 S7: section-ordinals. JOINED at dShippedRelease's merge of main, 34 and 1.
 #: Raised by one by DEPL-dShippedRelease-132: facts-range-fold.
-ARMS_DECLARED = 36
+#: Raised by two by DEPL-dShippedRelease-137: facts-row-unplaced and replay-row-unplaced.
+ARMS_DECLARED = 38
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review", canon=()):
@@ -379,6 +382,21 @@ def run_selftest():
 
     # Its stated count disagrees with its rows, which `--facts` leaves to the replay.
     facts_text = APPENDIX.format(stated=9, rows=CANDIDATE_ROWS.replace("not reachable", "not reach" + chr(0xe9) + " \\| -"))
+    # Reports whose table holds a row nobody can place, beside why. Each states the one confirmed row above its damage, so a
+    # reader that drops the rest finds as many as the report says: no count refuses any of them.
+    row, other, last = CANDIDATE_ROWS.split("\n")
+    below, short = "malformed: line %d is a row below the end of the table", "malformed: row 3 holds 4 cells against 5 columns"
+    unplaced = {what: (APPENDIX.format(stated=1, rows=rows), why) for what, rows, why in (
+        ("a blank line between two rows", f"{row}\n\n{other}\n{last}", below % 9),
+        ("a line of prose between two rows", f"{row}\ncut here\n{last}", below % 9),
+        ("a second table under a heading", f"{row}\n\n## More\n\n{last}", below % 11),
+        ("a row with no bar ahead of it", f"{row}\n{last[2:]}", below % 8),
+        ("a blank line, then a row with no bar behind it", f"{row}\n\n{last[:-2]}", below % 9),
+        ("a row of too few cells", f"{row}\n{last.rpartition(' | ')[0]} |", short),
+        ("that row and a blank line", f"{row}\n{last.rpartition(' | ')[0]} |\n\n{other}", short))}
+    unplaced["a blank line under its head"] = (APPENDIX.format(stated=0, rows=row).replace("|\n|--", "|\n\n|--"), below % 7)
+    # Bars below a table that are no row: an escaped one, and one inside a sentence.
+    noted = facts_text + "\nIt reads `a | b`, and ends on \\|\n"
 
     def run_range(*opening, body=""):
         """The `range` that `--facts` prints for a report whose opening holds the lines `opening`, and its body `body`."""
@@ -532,6 +550,15 @@ def run_selftest():
             and bare[1]["rows"] == torn[1]["rows"] == [] and "`verdict`" in torn[1]["why"]
             else f"got {whole!r} / {bare!r} / {torn!r}")(
             *(run_facts(text.encode("utf-8")) for text in (facts_text, legacy3, facts_text.replace("| verdict |", "| grade |"))))),
+        # DEPL-dShippedRelease-137 AC1 and AC3: no such report is read as the rows above its damage, by the facts or by the score.
+        ("facts-row-unplaced", lambda: next((f"{what} read as {got!r}" for what, (text, why) in unplaced.items()
+            for got in (run_facts(text.encode("utf-8")),)
+            if got[0] or [got[1][key] for key in ("table", "why", "rows")] != ["malformed", why, []]), None)
+            or (lambda got: None if got[1]["table"] == "ok" and len(got[1]["rows"]) == 3 else f"a bar in prose read as {got!r}")(
+                run_facts(noted.encode("utf-8")))),
+        ("replay-row-unplaced", lambda: next((f"{what} replayed as {got!r}" for what, (text, why) in unplaced.items()
+            for got in ((render_replay(text, facts_text)[1], render_replay(legacy3, text)[1]),)
+            if got != (("known", why), ("candidate", why))), None)),
         ("facts-bytes", lambda: (lambda lf, crlf: None
             if lf[2] == crlf[2] and lf[2].isascii() and lf[1]["rows"][1]["reason"] == "not reach" + chr(0xe9) + " | -"
             and lf[1]["rows"] == read_appendix_table(facts_text)[0] else f"got {lf!r} / {crlf!r}")(

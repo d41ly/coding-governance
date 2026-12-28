@@ -1106,7 +1106,11 @@ scores nothing and prints what a report's appendix says:
 - `python3 {kit}/review_replay.py --facts <path|->` — what one report states as one line of JSON, for a kit
   that imports no sibling (DEPL-dShippedRelease-116). Of its appendix, `table` is `ok`, `no-appendix` or `malformed`,
   `rows` holds every row by its column names whatever its verdict, a `-` cell `null`, and `why` says what is
-  wrong with a table that is not `ok`. `-` reads the report's bytes on stdin. It exits 0 on any report it could
+  wrong with a table that is not `ok`. A row that it cannot place makes the whole table `malformed`, and is never
+  left out (DEPL-dShippedRelease-137): one with more or fewer cells than the head, and any line that opens or closes
+  on a bar after the table ended, up to the end of the report. The table ends at the first line under it that opens on no
+  bar, a blank one too, so write no second table below the appendix. A line that only holds a bar inside a sentence is no row.
+  The replay refuses the same table, exit 2. `-` reads the report's bytes on stdin. It exits 0 on any report it could
   read and 2 on one it could not, or beside another mode. It does not hold the rows to a count the report
   states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the
   loop kit's `read_report_facts` is its caller. `range` is the range the report says it read, by

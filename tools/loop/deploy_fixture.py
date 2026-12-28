@@ -1541,6 +1541,8 @@ def check_review_unjudged(w):
     `dispose-landing` over a report with one confirmed finding beside one that nobody judged, in each word for that, and beside two of
     a word that is no verdict: each files nothing and leaves the field. So does one whose table lost every row, under a verdict that says
     something was found and under a clean one, and one that says so over a refuted row alone (DEPL-dShippedRelease-136 AC1 and AC2).
+    So does one of two confirmed findings whose second row stands under a blank line, or lost a cell (DEPL-dShippedRelease-137 AC2).
+    It has no line of the harness's, so what is left of its table would be its count.
     The field set by hand to the first of them, and to the first that lost its rows, which the default
     branch holds, holds the close by the term `count`. Then a clean report over that one refuted row is disposed at no finding
     (DEPL-dShippedRelease-136 AC3). Last, the first report with its finding refuted files the one beside it and is
@@ -1573,6 +1575,19 @@ def check_review_unjudged(w):
         state = read_state()
         w.check("DEPL-dShippedRelease-136 %s: a report %s files nothing, and the review stays pending" % (ac, what), (rc, said) == (
             2, head + line + "\n") and state == ({}, ["review\tpending"]), (rc, said, state))
+    two = render_words("confirmed")
+    cut = render_report_fault(two, "\n| 2 |", "\n\n| 2 |")
+    for what, text, why in (
+            ("with a blank line between them", cut, "line %d is a row below the end of the table" % (
+                cut[:cut.index("\n| 2 |")].count("\n") + 2)),
+            ("and a cell of the second one gone", render_report_fault(two, "| 2 | fx |", "| 2 |"),
+             "row 2 holds %d cells against %d columns" % (len(FX_COLUMNS) - 1, len(FX_COLUMNS)))):
+        report = write_review_report(w, text)
+        rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
+        state = read_state()
+        w.check("DEPL-dShippedRelease-137 AC2: a report of two confirmed findings %s files nothing, and the review stays pending" % what,
+                (rc, said) == (2, "landing — refused · the report %s disposes nothing: %smalformed: %s\n" % (
+                    report, di.TABLE_UNREAD, why)) and state == ({}, ["review\tpending"]), (rc, said, state))
     planted, rowless = (folder + "2026-01-01-review-%s.md" % name for name in ("unjudged", "rowless"))
     write_main_commit(w, {planted: render_words("unverified"), rowless: lost}, "two reports")
     write_core_plant(w, sha, "GREEN")
@@ -2053,7 +2068,7 @@ def check_count_reads(w):
         "its verdict column moved": (2, [title, "", *(render_verdict_first(row) for row in (head, line, *rows))]),
         "a bar in a cell ahead of the verdict": (1, [title, "", head, line, render_report_fault(rows[0], "own.txt:1", bar)]),
         "the word in another column": (None, [title, "", head, line, render_report_fault(rows[1], bar, "confirmed")]),
-        "a line of prose, then a second table": (2, [title, "", head, line, *rows, "", more]),
+        "a row under a blank line": (None, [title, "", head, line, *rows, "", more]),
         "a capital": (None, [title, "", head, line, *rows, render_report_fault(more, "confirmed", "Confirmed")]),
         "a bold word": (None, [title, "", head, line, *rows, render_report_fault(more, "confirmed", "**confirmed**")]),
         "no verdict column": (None, [title, "", render_report_fault(head, "| verdict |", "| Verdict |"), line, *rows]),
@@ -2076,6 +2091,7 @@ def check_count_reads(w):
         ("no table", "a title and no table", "a table under another title"), "no appendix under CLEAN WITH FIXES"), **dict.fromkeys(
         ("a capital", "a bold word"), "1 finding(s) not adjudicated"), **dict.fromkeys(
         ("a head and no row", "a head and no row under its line"), "table holds no row"),
+        "a row under a blank line": "is a row below the end of the table",
         "the word in another column": "no confirmed row under CLEAN WITH FIXES"}
     got, terms, filed = {}, {}, {}
     for what, (want, lines) in tables.items():
@@ -4137,6 +4153,7 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-unbound-report": "core-routes",
               "review-symbolic-range": "core-routes", "review-shape-mismatch": "core-routes",
               "review-no-appendix": "core-routes", "review-unadjudicated": "engine-walk", "review-no-confirmed-row": "engine-walk",
+              "review-row-unplaced": "engine-walk",
               "review-reason-record": "engine-walk",
               "review-trigger-landed": "core-routes",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
