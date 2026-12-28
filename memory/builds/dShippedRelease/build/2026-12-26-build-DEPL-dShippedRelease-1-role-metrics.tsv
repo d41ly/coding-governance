@@ -917,3 +917,11 @@ gov-builder	-	-	a05a7c7ae4fb7dfec	state	5
 gov-builder	-	-	a05a7c7ae4fb7dfec	locate	0
 gov-builder	-	-	a05a7c7ae4fb7dfec	method	3
 gov-builder	-	-	a05a7c7ae4fb7dfec	content	17
+gov-prompt-writer	-	79770cb40bd3	a444dac5a21e60c76	state	3
+gov-prompt-writer	-	79770cb40bd3	a444dac5a21e60c76	locate	0
+gov-prompt-writer	-	79770cb40bd3	a444dac5a21e60c76	method	0
+gov-prompt-writer	-	79770cb40bd3	a444dac5a21e60c76	content	5
+gov-spec-writer	-	40eb8cdc0975	a422685478893ae73	state	5
+gov-spec-writer	-	40eb8cdc0975	a422685478893ae73	locate	0
+gov-spec-writer	-	40eb8cdc0975	a422685478893ae73	method	2
+gov-spec-writer	-	40eb8cdc0975	a422685478893ae73	content	15

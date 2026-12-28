@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -32,6 +32,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-27-widen-45.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-45.md) | widen | — |
 | [2026-12-28-build-DEPL-dShippedRelease-27-widen-46.md](../build/2026-12-28-build-DEPL-dShippedRelease-27-widen-46.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-28-prompt-DEPL-dShippedRelease-27-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-27-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-27-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fold.md) | research | — |
@@ -58,7 +60,7 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
 `record-kind.release` unit 15's: this unit extends both and owns neither.
 
 - **S1** — `carries`. `derive_landing_carries(sha, root)` in `tools/loop/deploy_items.py` reads
-  `read_landing_outcome(sha)`'s `landing_prior_tip`, then
+  the prior tip by `read_landing_prior(sha, root)`, then
   `read_commits(repo, ["--no-merges", "<prior>..<sha>"], ("Pass",))`, the memory-tree kit's
   `commit_trailers.py`, and returns the value
   `<prior>..<sha> · <n> commit(s)`. The commits the lander makes itself on the attended path, its `mint:`,
@@ -67,9 +69,11 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   stands in for `<current default>` (§8 F1, the deviation). `unattended.sh --deploy carries <sha>` writes it
   through `set_landing_field` after `--deploy record`. `read_landing_carries(sha, root)` is the one reader:
   it re-runs `git rev-list --no-merges` over the recorded range and returns the commits, so the list is
-  derived and never stored beside the count. On a second node `read_landing_outcome` derives the prior tip
-  as the SHA's first parent (DEPL-dShippedRelease-12 S8), which under an in-place close names too short a
-  range, so that value carries the clause `prior-derived`. `tools/push-main.sh#check_carry_set` is
+  derived and never stored beside the count. The prior tip is the `landing_prior_tip` the lander recorded,
+  unless that tip holds `<sha>` already, as a landing run again or from another clone records it. There, and
+  with no record, as on a second node, it is what `derive_landing_prior_tip` answers: the first parent of the
+  nearest merge that the lander prepared, so the range can be too wide and never too short, and the value
+  carries the clause `prior-derived`. `tools/push-main.sh#check_carry_set` is
   not this set, and neither reader calls it. Observed by AC1, AC2.
 - **S2** — The `landing` native-id class. One `[[native]]` row in `tools/playbook/namespaces.toml`:
   `class = "landing"`, `owner = "dShippedRelease"`, `pattern = "record_causes:LANDING_RE"` and
@@ -92,8 +96,9 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   runs it, and no instrument changes. Observed by AC4.
 - **S4** — The squash, read at the landing. `derive_squash_commits(rng)` finds each commit of the
   `--no-merges` range whose message holds git's `Squashed commit of the following:` line, and
-  `check_squash_landing(prior, sha)` acts by `commits.squash`, read by a literal
-  `policy.py get commits.squash`, per the table in §4. `tools/push-main.sh#cmd_land` calls it
+  `check_squash_landing(prior, sha)` acts by `commits.squash`, per the table in §4. The lander
+  reads the key itself, by a literal `policy.py get commits.squash`, and hands the value to that check, the
+  verb `check-squash`, so one landing reads it once. `tools/push-main.sh#cmd_land` calls it
   after `check_carry_set` and before `check_landing_verdict`, so ahead of the fence read, the marker and the push,
   the module found through `#resolve_lander_kit` there, and under `refuse` it exits 1 with nothing
   pushed. The attended path calls it immediately ahead of its own `check_landing_verdict`. A lossy result writes
@@ -102,7 +107,9 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   which replaces the `squash` half of the landed hook's opening `case … in merge|squash) exit 0`:
   under `re-emit-union`, `derive_squash_union(<SQUASH_MSG>)` reads every indented `    <Key>: <value>` line
   whose key the `[[trailer]]` table registers, bar the four of `tools/runtime/commit_keys.py#GOV_KEYS`, which name
-  who made one commit and are the filler's (S10), de-duplicates, and appends them with
+  who made one commit and are the filler's (S10). It joins a value that git folded onto a second line, leaves
+  out a `Pass: none` where another commit of the squash names a unit, since one `none` takes every unit off a
+  commit, de-duplicates, and appends them with
   `git interpret-trailers --in-place --if-exists addIfDifferent`, then `Gov-Squash: union`, a `[[trailer]]`
   row this unit adds to `tools/playbook/edges.toml` with no `type`, as that table's other value-carrying keys are. Under
   the other two values the arm does nothing. git hands the hook the source `squash` only for a commit given no
@@ -112,7 +119,8 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   (the head comment of `.githooks/pre-rebase` states that blindness). `derive_outside_commits(prior)` walks the first-parent
   line back from `<prior>` to the newest commit holding a landing record, at most 200 commits, and each
   single-parent commit on it that no landing record names is recorded `outside: <n> commit(s)` in the
-  `carries` value of the next landing, under every value of the key. It records and refuses nothing (§8 F3,
+  `carries` value of the next landing, under every value of the key. With no landing record on the remote it
+  counts nothing, since nothing then says where the last landing was. It records and refuses nothing (§8 F3,
   the deviation). Observed by AC8.
 - **S7** — The key. `commits.squash`'s row in `tools/policy/catalogue.toml` gains `summary` and `usage`,
   its name drained from `tools/policy/unsummarised-keys.txt` with `policy.py lists --write`, and gains no
@@ -135,10 +143,12 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
   hook files `.codex/hooks.json` wires, which are the dispatcher its entries name and the script of each row of the
   pack table that dispatcher reads, and `derive_retrust(before, after)`, those whose receipt `sha256`
   moved or which are new. `apply` (`tools/govkit/govkit.py#cmd_apply`) prints
-  `codex — trust step · <n> hook(s) · <command>` for every wired hook, since none is trusted yet. `update`
-  (`#cmd_update` there) prints the same line for the moved hooks and appends one `codex-retrust` row to
-  the receipt's `orders`, the attended step DEPL-dShippedRelease-17 walks and a `kits.offer` run carries as
-  its outbox order; no moved hook writes no row. `update` writes
+  `codex — trust step · <n> hook(s) · <command> · <hook>`, one line for each wired hook, since none is trusted
+  yet. `update` (`#cmd_update` there) prints that line for each moved hook, and `write_retrust_row`
+  adds one `codex-retrust` row to the receipt's `orders`, the attended step DEPL-dShippedRelease-17 walks and a `kits.offer` run carries as
+  its outbox order. The row's `path` is its order file, which `tools/govkit/govkit.py#write_row_order` writes
+  under the kind `attended-codex-retrust` that DEPL-dShippedRelease-75 names, since `govkit check` reads every
+  row's path, and a row for the same hooks gives way to the new one. No moved hook writes no row. `update` writes
   that field nowhere today, so this is its first writer, and `apply` writes the field afresh. The check reads bytes and runs nothing, so it is legal in
   the offer's mode. Observed by AC11, AC12.
 - **S10** — The `squash` arm's scope, beside the filler (§8 F6). `.githooks/prepare-commit-msg` holds two
@@ -213,11 +223,14 @@ leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWe
 Under `refuse` a commit carrying the union still refuses, because the value says a squash does not land. A
 lossy record names no key that was lost, since the hook did not run and nothing read them.
 
+Where the check gives no answer, `refuse` refuses, exit 1 with nothing pushed, because an unread range is no
+evidence that it holds no squash. Under the other two values the lander prints one line and the landing goes on.
+
 ### The `carries` value
 
 ```
 <prior sha>..<landed sha> · <n> commit(s)[ · squash: lossy · <m> commit(s)][ · outside: <k> commit(s)]
-<first parent>..<landed sha> · <n> commit(s) · prior-derived
+<derived tip>..<landed sha> · <n> commit(s) · prior-derived
 ```
 
 `S1`'s value holds no newline, as `render_landing_body` requires, and no commit list.
@@ -246,18 +259,24 @@ where `runtime.harnesses` names `codex`.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
+- `tools/loop/kit.toml`, `tools/govkit/entries/push-main.kit.toml`: each declares `commits.squash`, and the first
+  the optional edge into the integrations kit
 - `tools/unattended/unattended.sh`: `--deploy carries`
+- `memory/guides/UNATTENDED-VERBS.md`, `tools/unattended/VERBS.template.md`: `--deploy carries`
 - `tools/push-main.sh`: the `check_squash_landing` call at both landing paths
 - `.githooks/prepare-commit-msg`: the `squash` arm
 - `tools/playbook/namespaces.toml`: the `[[native]]` row
 - `tools/playbook/edges.toml`: the `Gov-Squash` `[[trailer]]` row
 - `tools/memory-tree/record_causes.py`: S2's class
 - `tools/runtime/harnesses/codex.toml`: `[install]`
-- `tools/govkit/govkit.py`, `tools/govkit/selftest.py`
+- `tools/runtime/harness.py`: names the kind `config`
+- `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/upgrade_steps.py`
 - `tools/govkit/codex_targets.py` (new)
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S7
 - `help/deploy.md`: `carries`, `publish` and `commits.squash`
+- `help/tags.md`: the trailer `Gov-Squash`
+- `help/runtime.md`: Codex's hooks and its trust step
 
 ### Alternatives rejected
 
@@ -280,13 +299,18 @@ where `runtime.harnesses` names `codex`.
 - observability: `carries` on the record, and each S4 result printed by the lander.
 - risks: a squash with a custom message evades S4, since it carries no marker. S6 then names it only if it
   sits outside a landing, and a squash on a branch with a rewritten message reads as an ordinary commit.
-- testing: planted ranges and a planted `SQUASH_MSG`, each key value on its own planted squash. A planted
-  `.governance/policy.toml` is one committed on the scratch remote's default branch, since `policy.py get` reads the
-  landed revision (`tools/policy/policy.py#derive_landed_revision`) and never the working tree.
+- testing: planted ranges and planted squashes. The lander runs under `refuse` and under the default, each planted in
+  a `.governance/policy.toml` committed on the scratch remote's default branch, since `policy.py get` reads the
+  landed revision (`tools/policy/policy.py#derive_landed_revision`) and never the working tree. The loss under
+  each value, and the commit outside a landing, are read over one planted landing with the value handed in,
+  since the lander does the same under the two values that never refuse.
 - migration: N/A — a new field value; old records keep `-`.
-- user docs: `help/deploy.md`.
+- user docs: `help/deploy.md`, `help/tags.md` and `help/runtime.md`.
 
 ## 6. Acceptance criteria
+
+The cases of `deploy_fixture.py` that AC1 to AC8 and AC13 name are other names of two: `landing-squash` holds
+`carries-carry-set` and each `squash-` name, and `landing-carries` holds the others.
 
 - **AC1** — When `python deploy_fixture.py --case carries-merges` lands a planted branch of 3 commits and
   one merge, `read_landing` prints `carries` as `<prior>..<sha> · 3 commit(s)` and `read_landing_carries`
@@ -312,16 +336,17 @@ where `runtime.harnesses` names `codex`.
   with no lossy clause.
   Red when: the union drops a key it owes, or the hook changes a message under another value.
 - **AC6** — When `--case squash-refuse` plants the same squash under `commits.squash = "refuse"`, `--land`
-  exits 1 before the push and the remote's tip does not move.
+  exits 1 before the push and the remote's tip does not move, and the attended landing does the same.
   Red when: the planted squash lands.
-- **AC7** — When `--case squash-accept` plants it under `commits.squash = "accept-loss"`, the landing passes
-  and `carries` holds `squash: lossy · 1 commit(s)`; `--case squash-unmarked` under `re-emit-union`, the
-  hook skipped, records the same clause.
+- **AC7** — When `--case squash-accept` reads one planted landing of a squash committed with the hook skipped,
+  `accept-loss` handed in as the value of `commits.squash`, the lander's verb `check-squash` exits 0 and
+  `derive_landing_carries` answers a value holding `squash: lossy · 1 commit(s)`; `--case squash-unmarked`
+  reads the same clause with `re-emit-union` handed in.
   Red when: a lost trailer lands with no record of it.
 - **AC8** — When `--case squash-hosted` plants one single-parent commit on the remote's default branch
-  between two landings, the second landing's `carries` holds `outside: 1 commit(s)` under each value of the
-  key.
-  Red when: the commit is unnamed, or the landing refuses on it.
+  between two landings, `derive_landing_carries` of the second answers a value holding `outside: 1 commit(s)`
+  with each value of the key handed in.
+  Red when: the commit is unnamed under any value.
 - **AC9** — When `python policy.py get commits.squash` runs with no file value it prints `re-emit-union`,
   and `grep -c commits.squash tools/policy/unsummarised-keys.txt` prints 0, with the reader-coverage arm
   counting the literal call in `tools/push-main.sh`.
@@ -350,7 +375,7 @@ where `runtime.harnesses` names `codex`.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `record door fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `record door fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each `--case` above, the failing case `squash-refuse` with the refusal removed · none
 New arm: tools/loop/deploy_fixture.py · covers AC13 · `--case squash-filler`, its failing case a `Gov-Session:` line written on the squash commit · none
@@ -410,6 +435,7 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
 - rev-5 · 2026-12-04 · §2, §4, §6, §7, §8 · F6's ask withdrawn, and S10, AC13, the `squash-filler` case and its arm added, so this unit states its `squash` arm's scope beside TOOL-dWellOiledMachine-33 S4's filler, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 15.
 - rev-6 · 2026-12-26 · §2 S1, S2, S4 to S10, §3, §4, §5, §6 AC3, AC5, AC10 and AC13, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the external parents read as landed, the `[[trailer]]` table is in `edges.toml`, the native-class readers load from the memory-tree kit alone, so S2's class moves there (F7), every hook runs behind one dispatcher whose pack table stays under `.claude/`, so AC10 names the settings file (F8) and the rollback half joins S8, the absent Codex file is already created by the merge, the squash arm sits at the landed hook's opening exit and leaves the filler's four keys out of the union, `commits.squash` drains its docs row, the leg line gains `record door fixtures` and `recall floor`, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-7 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-8 · 2026-12-28 · §2 S1, S4, S5, S6 and S9, §4, §5, §6 AC6, AC7 and AC8, §7 · the built unit's deviation records folded, each checked against the pass commits `ea98a910fc` and `bb83ee891c`: 2026-10-30-build-DEPL-dShippedRelease-27-deviation-271 and 2026-10-30-build-DEPL-dShippedRelease-27-deviation-272 (stated here already), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1028 (the prior tip), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1029 (the union), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1030 (no landing record), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1031 (an unanswered check), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1033 (the trust step), 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1035 (the files) and 2026-12-28-build-DEPL-dShippedRelease-27-deviation-1036 (the cases). The leg line gains the legs `tools/runtime/harness.py` trips.
 
 ## 10. Reuse audit
 
