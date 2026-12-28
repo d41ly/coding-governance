@@ -158,7 +158,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-84 — `disposed` reads one verdict from the closed set, and `BLOCKED` with no finding is forged](spec/2026-10-30-spec-DEPL-dShippedRelease-84.md) | 13 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-85 — `disposed` re-derives its finding count from the report it names](spec/2026-10-30-spec-DEPL-dShippedRelease-85.md) | 13 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-90 — `disposed` names this landing: `dispose-landing` and the close hold a report to the range its opening states](spec/2026-10-30-spec-DEPL-dShippedRelease-90.md) | 13 | 2 | CLOSED | rev-5 | 2026-12-28 |
-| [DEPL-dShippedRelease-108 — `run_deploy_items` runs `--deploy review` at one fixed step, so a default landing reaches `not-placed`](spec/2026-11-01-spec-DEPL-dShippedRelease-108.md) | 14 | 2 | INPROGRESS | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-108 — `run_deploy_items` runs `--deploy review` at one fixed step, so a default landing reaches `not-placed`](spec/2026-11-01-spec-DEPL-dShippedRelease-108.md) | 14 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-109 — the landing term reads the range the report's own opening states](spec/2026-11-01-spec-DEPL-dShippedRelease-109.md) | 14 | 2 | DEFERRED | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-110 — `dispose-landing` writes nothing into a report and refuses one stating another range](spec/2026-11-01-spec-DEPL-dShippedRelease-110.md) | 14 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-111 — the fixture renders a planted review report from the harness's real opening](spec/2026-11-01-spec-DEPL-dShippedRelease-111.md) | 14 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 619 bound to this build, across 4 record folder(s).
+Records: 620 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -357,7 +357,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 256 more under prompts/ |
+| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 257 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-28-build-DEPL-dShippedRelease-95-deviation-954.md`, `2026-12-28-build-DEPL-dShippedRelease-95-deviation-953.md` and 238 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
