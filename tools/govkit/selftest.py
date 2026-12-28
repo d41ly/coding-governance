@@ -10328,14 +10328,93 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
                   + (p.stdout + p.stderr)[-400:])
 
 
+def load_receipt_step():
+    """The step program `govkit/receipt-schema-5`, for its cases and for the scratch gov they run in."""
+    gk = govkit_module()  # the engine the program imports is the one this process holds
+    spec = importlib.util.spec_from_file_location("gk_receipt_schema_5", gk.GOVKIT_DIR / "steps" / "receipt_schema_5.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+#: The addresses a gov checkout's remote is planted at (DEPL-dShippedRelease-63): (the criterion a row serves, the
+#: address, what a receipt records of it, whether a real `apply` is run over it too: one stripped and one kept).
+#: `{pw}` is the planted secret and `{host}` the one host, filled in at the run: gov's own scanners read a whole
+#: userinfo here as a credential in the file.
+PUBLIC_REMOTE_PLANTS = (
+    # A credential: its whole userinfo goes, to the last `@` before the first `/`, and the host and the port stay.
+    ("dSR-63 AC1", "https://{pw}@{host}/g", "https://{host}/g", True),
+    ("dSR-63 AC1", "https://user:{pw}@{host}/g", "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user:{pw}@{pw}@{host}/g", "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user%40corp:%40{pw}@{host}/g", "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user:{pw}@{host}:8443/g", "https://{host}:8443/g", False),
+    ("dSR-25 AC5", "ssh://user:{pw}@{host}/g", "ssh://{host}/g", False),
+    # A second address inside the first: the strip is of the first one's userinfo, so the whole is not recorded.
+    ("dSR-63 S1", "https://{host}/g?x=https://{pw}@{host}/g", None, False),
+    # No credential: the address stands as it is, an `@` in its path with it.
+    ("dSR-63 AC2", "ssh://git@{host}/g", "ssh://git@{host}/g", True),
+    ("dSR-63 AC2", "git@{host}:g", "git@{host}:g", False),
+    ("dSR-25 AC5", "https://{host}/g", "https://{host}/g", False),
+    ("dSR-63 S1", "https://{host}:8443/g@v1", "https://{host}:8443/g@v1", False),
+    # No address a receipt may carry.
+    ("dSR-25 AC5", "http://{host}/g", None, False),
+    ("dSR-25 AC5", "../gov.git", None, False),
+    ("dSR-25 AC5", "{disk}/gov.git", None, False),
+    ("dSR-25 AC5", None, None, False),
+)
+
+
+def check_public_remote(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-63, and DEPL-dShippedRelease-25 AC5 — each row of `PUBLIC_REMOTE_PLANTS`, planted as a scratch
+    repository's one remote and read by `derive_public_remote` in this process; then the rows that say so planted at a
+    scratch gov, whose own `apply` writes the receipt the address is read back from. A row whose secret is in the value, in
+    what was printed or in any byte of the receipt fails, whatever address it recorded."""
+    gk = govkit_module()
+    rs5 = load_receipt_step()
+    pw = "s3cr" + "etpw"
+    fill = {"pw": pw, "host": "example.invalid", "disk": tmp.as_posix()}
+    rows = [(tag, plant, plant and plant.format(**fill), want and want.format(**fill), landed)
+            for tag, plant, want, landed in PUBLIC_REMOTE_PLANTS]
+
+    def set_origin(root: pathlib.Path, url: str | None) -> None:
+        """`url` as `root`'s one remote, or no remote at all."""
+        run_gov_git(root, "config", "remote.origin.url", url) if url else run_gov_git(root, "remote", "remove", "origin")
+
+    began = time.monotonic()
+    g = build_target(tmp, None, "rs-remote")
+    for tag, plant, url, want, _landed in rows:
+        set_origin(g, url)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), set_environ({"GOV_REMOTE": "the-targets-own"}):
+            got = gk.derive_public_remote(g)
+        said = [ln for ln in out.getvalue().splitlines() if ln.startswith("source_remote — not recorded · ")]
+        check(f"[{tag}] the remote {plant} is recorded as {want}, no secret in it or in what is printed",
+              got == want and pw not in f"{got}{out.getvalue()}" and len(said) == (want is None)
+              and any("has no remote" in ln for ln in said) == (url is None), f"{got} · {out.getvalue()}")
+    print(f"public remote: {len(rows)} address(es) read · {time.monotonic() - began:.1f}s")
+
+    began, landed = time.monotonic(), [r for r in rows if r[4]]
+    with gk.upgrade_steps.build_scratch_dir(prefix="gk-pr-") as td:
+        w = rs5.CaseWorld(pathlib.Path(td).resolve())
+        w.build_gov()
+        t = w.build_target("t")
+        for tag, plant, url, want, _landed in landed:
+            set_origin(w.gov, url)
+            (t / rs5.RECEIPT).unlink(missing_ok=True)
+            rc, out = w.run("apply", "--target", str(t))
+            raw = (t / rs5.RECEIPT).read_text(encoding="utf-8") if (t / rs5.RECEIPT).is_file() else "{}"
+            got = json.loads(raw).get("source_remote", "no such key")
+            check(f"[{tag}] `apply` from a gov whose remote is {plant} writes {want} into the receipt, no secret in the file or "
+                  "in what is printed", rc == 0 and got == want and pw not in raw + out, f"{rc} · {got} · {out[-600:]}")
+    print(f"public remote: {len(landed)} receipt(s) read back · {time.monotonic() - began:.1f}s")
+
+
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
-    (AC3, AC4, AC9 to AC13, AC15, AC16), each a scratch gov and target of its own; the address a receipt may carry
-    (AC5); `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
+    (AC3, AC4, AC9 to AC13, AC15, AC16), each a scratch gov and target of its own; `check`'s reading of a planted
+    receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
-    spec = importlib.util.spec_from_file_location("gk_receipt_schema_5", HERE / "steps" / "receipt_schema_5.py")
-    rs5 = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rs5)
+    rs5 = load_receipt_step()
     for name in rs5.CASES:
         began = time.monotonic()
         said = rs5.run_case(name)
@@ -10343,27 +10422,6 @@ def check_receipt_source(tmp: pathlib.Path) -> None:
             check(f"[dSR-25] {name}: {what}", ok, seen)
         check(f"[dSR-25] {name}: the case observed something", bool(said))
         print(f"receipt source: {name} · {len(said)} observation(s) · {time.monotonic() - began:.1f}s")
-
-    # AC5 — each address planted as a scratch repository's one remote.
-    g = build_target(tmp, None, "rs-remote")
-    # Built from parts: gov's own scanners read a whole userinfo here as a credential in the file.
-    user, secret, host = "user", "s3cr" + "etpw", "example.invalid"
-    for url, want in ((None, None), ((tmp / "gov.git").as_posix(), None), ("../gov.git", None), (f"http://{host}/g", None),
-                      (f"https://{host}/g", f"https://{host}/g"), (f"git@{host}:g.git", f"git@{host}:g.git"),
-                      (f"ssh://git@{host}/g", f"ssh://git@{host}/g"),
-                      (f"https://{user}:{secret}@{host}/g", f"https://{host}/g"),
-                      (f"https://{secret}@{host}/g", f"https://{host}/g"),
-                      (f"ssh://{user}:{secret}@{host}/g", f"ssh://{host}/g")):
-        run_gov_git(g, "remote", "remove", "origin") if "origin" in run_gov_git(g, "remote") else None
-        if url:
-            run_gov_git(g, "remote", "add", "origin", url)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), set_environ({"GOV_REMOTE": "the-targets-own"}):
-            got = gk.derive_public_remote(g)
-        shown = str(url).replace(secret, "<secret>")
-        check(f"[dSR-25 AC5] the remote {shown} is recorded as {want}, no secret in it or in what is printed",
-              got == want and secret not in f"{got}{out.getvalue()}"
-              and ("source_remote — not recorded · " in out.getvalue()) == (want is None), f"{got} · {out.getvalue()}")
 
     # S6 — `check` counts a receipt that contradicts itself, and grades nothing below schema 5.
     t = build_target(tmp / "rs-check", DEPLOY_FULL, template=TEMPLATES)
@@ -10780,6 +10838,7 @@ def main() -> int:
         check_routed_waivers_step(tmp / "drw")
         check_inherited_red_step(tmp / "dir")
         check_receipt_schema(tmp / "drs")
+        check_public_remote(tmp / "dpr")
         check_receipt_source(tmp / "drs5")
         check_kit_attestations(tmp / "dka")
         check_blob_batch(tmp / "dbb")

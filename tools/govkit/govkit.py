@@ -4822,8 +4822,11 @@ def derive_public_remote(root: pathlib.Path) -> str | None:
         got = subprocess.run(["git", "-C", str(root), "remote", "get-url", remote], capture_output=True, text=True,
                              encoding="utf-8", errors="replace")
         url = got.stdout.strip()
-        if upgrade_steps.test_credential_bearing("source_remote", url):
-            url = upgrade_steps.REDACT_USERINFO_RE.sub(r"\1://", url)
+        # The userinfo at the address's own start alone (DEPL-dShippedRelease-63 S1). A second address inside it keeps
+        # its own, so the re-read below refuses the whole.
+        head = upgrade_steps.REDACT_USERINFO_RE.match(url)
+        if head and upgrade_steps.test_credential_bearing("source_remote", url):
+            url = f"{head.group(1)}://{url[head.end():]}"
         try:
             if not load_receipt_fields().test_public_remote(url):
                 why = f"the remote {remote} is no https, ssh or scp address"

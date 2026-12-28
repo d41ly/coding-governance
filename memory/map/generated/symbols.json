@@ -13708,6 +13708,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "check_public_remote",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_publication",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -28826,6 +28831,11 @@
       "id": "load_receipt_fields",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "load_receipt_step",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "load_records_at",
