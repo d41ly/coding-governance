@@ -13,7 +13,8 @@ The repository is read and never written. The range's code runs as you, in copie
 removed at the end: measure only a range you would run.
 
 What it does NOT see:
-- a file with no command that can prove a change is listed and never picked, and only a Python file can have one;
+- a file with no command of its own is listed and never picked, and only a Python file can have one. A gate file among
+  them may still be provable, by a leg that reaches it;
 - a definition whose name stands anywhere else as a word, in a string or a comment too, counts as used;
 - a definition called only by a name composed at run time is listed as unused;
 - what prove.py's counts miss: a child that is not Python is counted and not followed;
@@ -69,12 +70,13 @@ def read_range(repo, base, head):
     return top, *ends
 
 
-def read_population(repo, base, head):
-    """Return ({path: net lines} of the changed code files, the paths the range added)."""
+def read_population(repo, base, head, memory):
+    """Return ({path: net lines} of the changed code files outside the memory root, the paths the range added)."""
     shape, nets = ("diff-tree", "-r", "-z", "--no-renames", "--ignore-submodules=all"), {}
     for row in prove.read_git_paths(repo, *shape, "--numstat", "--text", "--diff-filter=d", base, head):
         added, removed, path = row.split("\t", 2)
-        if re.search(prove.PARAMS["code"], path) and not prove.check_judging_file(path) and not path.startswith("memory/"):
+        if (re.search(prove.PARAMS["code"], path) and not prove.check_judging_file(path, memory)
+                and not path.startswith(f"{memory}/")):
             nets[path] = int(added) - int(removed)
     return nets, set(prove.read_git_paths(repo, *shape, "--name-only", "--diff-filter=A", base, head))
 
@@ -94,15 +96,15 @@ def read_sources(repo, sha, paths):
             for path in paths}
 
 
-def scan_unused(repo, head, texts):
-    """Return {path: the module-level names whose word stands once in the tracked text outside memory/}.
+def scan_unused(repo, head, texts, memory="memory"):
+    """Return {path: the module-level names whose word stands once in the tracked text outside the memory root}.
 
     A text that does not parse gives None. The options pin what the user's grep settings would add to a line.
     """
     if not texts:
         return {}
     status, out = prove.run_git(repo, "grep", "-h", "-o", "-I", "-E", "--no-line-number", "--no-column", "--no-color",
-                                "[A-Za-z_][A-Za-z0-9_]*", head, "--", ":(top,exclude)memory/", check=False)
+                                "[A-Za-z_][A-Za-z0-9_]*", head, "--", f":(top,exclude){memory}/", check=False)
     if status > 1:
         raise prove.Refused(f"git grep failed in {repo}")
     words, found = collections.Counter(io.BytesIO(out)), {}  # line by line, since a large tree gives millions of words
@@ -185,7 +187,8 @@ def measure_range(repo, base, head, order="aimed", work=None, budget=None):
     if budget < 0:
         raise prove.Refused("--budget has to be 0 or more")
     repo, base, head = read_range(repo, base, head)
-    nets, fresh = read_population(repo, base, head)
+    memory = prove.read_memory_root(lambda name: prove.read_texts(repo, [f"{head}:{name}"])[0])
+    nets, fresh = read_population(repo, base, head, memory)
     touches = read_touches(repo, head)
     place = pathlib.Path(work or tempfile.gettempdir()).resolve()
     prove.check_work(repo, place)  # before the directory is made, since that would write into the repository
@@ -199,8 +202,9 @@ def measure_range(repo, base, head, order="aimed", work=None, budget=None):
             (folder / path).parent.mkdir(parents=True, exist_ok=True)
             (folder / path).write_text(text, encoding="utf-8", newline="")
         legs, commands = prove.read_manifest({"old": folder}), prove.read_commands({"old": folder}, nets)
+        gates = prove.read_gates(repo, head, legs)[0] if nets else {}
         files = derive_order([{
-            "path": path, "gate": prove.check_gate_file(path, legs), "touches": touches[path], "over": [],
+            "path": path, "gate": path in gates, "touches": touches[path], "over": [],
             "net_lines": net if aimed else None, "launches": None, "unused": None,
             "commands": [{"argv": argv, **{count: {"old": None, "new": None, "reading": None} for count in RUN_COUNTS},
                           "repeated": None, "not_counted": None, "not_read": None if aimed else {"head": PLAIN, "base": PLAIN}}
@@ -210,7 +214,7 @@ def measure_range(repo, base, head, order="aimed", work=None, budget=None):
         if aimed:
             paths = [row["path"] for row in files]
             before = read_sources(repo, base, [path for path in paths if path not in fresh])
-            unused = scan_unused(repo, head, {path: texts[path] for path in paths})
+            unused = scan_unused(repo, head, {path: texts[path] for path in paths}, memory)
             for row in files:
                 old, new = (len(re.findall(LAUNCH, side.get(row["path"], ""))) for side in (before, texts))
                 row.update(launches=new - old, unused=unused[row["path"]])

@@ -21,21 +21,60 @@ Each needs Python 3.12 or newer, for `sys.monitoring`, and git. Both use the sta
 
 1. The commit's one parent, its files and its `Class` and `Claims` trailers are read from the caller's repository, with
    `git --no-optional-locks`, so nothing is written there.
-2. A commit that changes nothing, or edits a file that judges it, settles from the paths alone, before any copy is
-   made: every later key of the result is null or empty.
+2. A commit that changes nothing, or edits a **judging file**, settles from the paths alone, before any copy is made:
+   every later key of the result is null or empty.
 3. Two copies are made under a fresh work directory. Both have `HEAD`, `main` and `origin/main` at the parent, and the
    second holds the commit's tree.
 4. The commands of each touched Python file are found at the parent: each leg of `<prefix>/gate-legs.json` with subject
-   `repo` that runs the file and is not held, then the file's own `--check` where its source holds that word. A touched
-   code file with none settles `unproven`.
+   `repo` that runs the file and is not held, then the file's own `--check` where its source holds that word. For a gate
+   file come the two nearest legs that reach it and are seen to run a line of it, among the first twelve asked; the
+   others are counted in `owed`. A touched code file with none settles `unproven`.
 5. Each command runs three times on the old copy. It qualifies when each run ends within `--limit`, exits 0, leaves the
    copy as it was and equals the first. Then files it read are altered, one at a time, until two of the altered trees
-   changed its output and three are kept. The new copy runs over the same trees, up to the first difference.
+   changed its output and three are kept, and for a gate file until one is a planted red. The new copy runs over the same
+   trees, up to the first difference.
 6. Reach, planted reds, counts and size are read, and last the time.
 
-A **gate file** is a file whose name says so (`check-*`, a git hook, a file of the bar's runner, a CI workflow) or one
-that a leg of the parent's manifest names. So a script with a leg of its own is a gate file. Each touched gate file owes
-a **planted red**: one altered tree on which the old gate exits non-zero and the new gate gives the same exit and output.
+### What judges a change
+
+A code file judges where its name says so: a test, a fixture, the files of this kit. Any other file judges, unless a row of
+`JUDGE_NOTHING` in `prove.py` says that it judges nothing. `<memory>` is the folder that `MEMORY_ROOT` names, at the parent:
+
+| What judges nothing | Why |
+|---|---|
+| a file under `<memory>/map/generated/` | a gate compares it with a fresh render, so an edit of it loosens nothing |
+| a `.tsv`, `.txt`, `.json`, `.jsonl`, `.log`, `.out` or `.patch` file in the `build/` folder of a build | the measured evidence of a build, which holds no rule of a gate |
+
+### Gate files
+
+`read_gates` takes the gate files as a closure at the parent. It starts from each file whose name says so (`check-*`, a git
+hook, a file of the bar's runner, a CI workflow) and each file that a leg of the manifest names. Each tracked script that
+the text of a gate file names, and each module it imports, joins, until nothing is added. A name in a comment counts. A
+self-test names nothing, or each file it tests would be a gate. `chains` holds the way back from each touched gate file.
+
+A commit that changes a **constant** of a gate file settles `does-not-apply` before a command runs, and the reason names the
+line. Outside any function that is each target, a loop's included, whose values differ and hold a literal or a collection.
+A fresh name is no change where the old text holds its literals already. Every other number of the file is counted. A 0 or a 1 that only
+comes, or only goes, passes.
+
+Each touched gate file owes a **planted red**: one altered tree on which its old code finds something, and on which the new
+code gives the same exit and output. An altered tree is one only where all of this holds, in this order:
+
+| Condition | The reason, where no tree meets all four |
+|---|---|
+| the old gate exits 1 | `the old gate passes` for exit 0, else `it refuses` |
+| the file was altered in its content | `the file is gone or halved` |
+| each changed old code line of the gate file ran on that tree | `a changed line did not run` |
+| the output, clocks apart, is not the one the gate gives with that file deleted | `it prints what it prints without the file` |
+
+The reason counts the trees by the first condition each one lacks. A commit that changes no old code line of the gate file
+has no line to tie a red to, and reads `the commit changes no old line of it`.
+
+### A removed definition
+
+A removed line that no run reached is passed over only where its outermost definition is an undecorated function or class
+in the module's own body, its name stands nowhere in the new tree, and no Python file that is, names or imports the module
+looks a name up that it composes (`check_composed_lookup`).
 
 ## What is compared
 
@@ -55,8 +94,10 @@ Two readings are equal where the exit code, the output, the error output and wha
 ## The output
 
 ```
-prove: <commit10> · <verdicts>[ · gate] · <reason> · owed: <list, or none> · not counted: <n> child(ren) not Python
+prove: <commit10> · <verdicts>[ · gate: <chain>[; <chain>]] · <reason> · owed: <list, or none> · not counted: <n> child(ren) not Python
 ```
+
+A chain reads `<gate file> <- <the file that names it> <- ...` and ends at a file whose name or whose leg makes it a gate.
 
 Progress goes to stderr. Exit 0 is proven, 1 any other verdict, 2 nothing was graded, with `prove: REFUSING · <why>` on
 stdout. Under `--json` stdout holds one object, or nothing and the refusal goes to stderr:
@@ -66,9 +107,10 @@ stdout. Under `--json` stdout holds one object, or nothing and the refusal goes 
 | `commit`, `parent`, `class`, `claims` | the two shas and the two trailers, empty where absent |
 | `verdicts`, `proven`, `reason` | the list, whether it is a proven one, and the sentence behind it |
 | `files`, `gate` | the touched paths, and those of them that are gate files |
+| `chains` | per touched gate file: the paths from it to a file that is a gate by its name or by a leg |
 | `manifest` | the manifest's path, or null where the parent has none |
-| `commands` | per command: `path`, `argv`, `seconds`, `trees` (`tried`, `unfit`, `moved`, `used`), `red`, `work` |
-| `passed_over` | per command that did not qualify: `path`, `argv`, `reason` |
+| `commands` | per command: `path`, `argv`, `seconds`, `trees` (`tried`, `unfit`, `moved`, `used`), `red`, `work`; `red` is null for a file that is no gate file |
+| `passed_over` | per command that did not qualify, and per leg asked that runs no line of the gate file: `path`, `argv`, `reason` |
 | `reach` | `changed`, `reached` and `missed`, or null where the step was not reached |
 | `size` | `code_lines` and `other_lines`, removed less added in Python files, or null |
 | `speed` | `command`, `pairs`, `median`, `interval`, `reading`, or null where nothing was timed |
@@ -77,9 +119,11 @@ stdout. Under `--json` stdout holds one object, or nothing and the refusal goes 
 
 ## How a range is measured
 
-1. The changed files that exist at the head are read from git, less those that judge a change and those under `memory/`.
+1. The changed files that exist at the head are read from git, less those that judge a change and those under the memory
+   root, which the conf files at the head name.
    A touch is a commit that is no merge and changed the file, in the thirty days before the head's own commit time.
-2. The commands are found as `prove.py` finds them, at the head. A file with none is listed apart and never picked.
+2. Each file's own commands are found as `prove.py` finds them, at the head, and no leg that only reaches the file. A file
+   with none is listed apart and never picked. The gate files are those of `read_gates` at the head.
 3. Under `aimed`, net lines, launches added and unused definitions are read from git and the source.
 4. Under `aimed`, one bench runs each command three times at the head and three at the base, file by file in the order
    of touches, until the budget is spent. A file none of whose commands qualifies at the head joins the list of 2.
@@ -144,7 +188,9 @@ These names are the contract, in `prove.py` where no module is named; a rename l
 | `read_commands(bench, paths)` | `{path: [argv, ...]}`, the candidates, read at `old` |
 | `measure_command(bench, side, argv)` | `(readings, reason)`: three observed runs, and None or why it does not qualify |
 | `run_command(bench, side, argv)` | one reading: `exit`, `stdout`, `stderr`, `left`, `seconds`, `spawn`, `open`, `opens`, `lines`, `not_counted`; `left` holds sorted pairs of a name and its text |
-| `check_judging_file(path)` | whether the path judges the change |
+| `check_judging_file(path, memory)` | whether the path judges the change; `memory` is the memory root, `memory` by default |
+| `read_memory_root(read)` | the memory root; `read(name)` gives the text of a conf file, or None |
+| `read_gates(repo, revision, legs)` | `(chains, names)`: per gate file its way to a marked one, and per file read the code files it names |
 | `measure_work(old_runs, new_runs, counts)` | per count: the readings of each side, and `lower`, `higher` or `same` |
 | `measure_commit(repo, commit, work)` | the object `--json` prints |
 | `measure.measure_range(repo, base, head, order, work, budget)` | the object `measure.py --json` prints |
@@ -157,8 +203,8 @@ a bench.
 ## What it does not see
 
 The head of each module lists it. For `prove.py` that includes `.git/objects`, a file left outside the copy, a file's
-time or mode, an empty folder, and the figure of a clock itself. One more: a process that a finished run left behind is
-not ended.
+time or mode, an empty folder, the figure of a clock itself, and what the rules for gate files, constants and removed
+definitions let through. One more: a process that a finished run left behind is not ended.
 
 ## Its self-test
 

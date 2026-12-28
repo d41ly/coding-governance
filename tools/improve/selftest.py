@@ -321,6 +321,131 @@ print("rows", count)
 sys.exit(count != 40)
 '''
 CALM_PY = GATE_PY.replace("sys.exit(count != 40)", "sys.exit(0)")
+READ_ROWS = '''\
+import pathlib
+import sys
+
+path = pathlib.Path("data/rows.txt")
+text = path.read_text(encoding="utf-8") if path.exists() else ""
+rows = text.split()
+'''
+# a gate that refuses by an exit of its own, one that refuses with exit 1, and one of two rules
+HALTS_PY = READ_ROWS + r'''if not text.endswith("\n"):
+    print("the rows have no end")
+    sys.exit(2)
+count = len(rows)
+print("rows", rows)
+sys.exit(count > 900)
+'''
+READS_PY = READ_ROWS + '''\
+if len(set(rows)) != 40:
+    print("the rows do not read")
+    sys.exit(1)
+count = len(rows)
+print("rows", rows)
+sys.exit(count > 900)
+'''
+PAIRS_PY = READ_ROWS + '''\
+most = 900
+SPARED = ("row900",)
+unique = set(rows)
+if len(unique) != 40:
+    print("different rows", len(unique))
+    sys.exit(1)
+count = len([row for row in rows if row not in SPARED])
+print("rows", rows)
+sys.exit(count > most)
+'''
+TALLY_PY = READ_ROWS + '''\
+import tomllib
+
+if sys.argv[1:] != ["--check"]:
+    sys.exit(1)
+here = pathlib.Path(__file__).parent
+count = len(rows)
+print("rows", rows, count > int((here / "rows-highwater.txt").read_text(encoding="utf-8")))
+print("many", count > tomllib.loads((here / "rules.toml").read_text(encoding="utf-8"))["most"])
+'''
+RULE_PY = '''\
+import pathlib
+import sys
+
+
+def check_twice(rows):
+    unique = set(rows)
+    return len(unique) != len(rows)
+
+
+if sys.argv[1:] == ["--check"]:
+    path = pathlib.Path("data/rows.txt")
+    rows = path.read_text(encoding="utf-8").split() if path.exists() else []
+    check_twice(rows)
+    print("rows", rows)
+'''
+USES_PY = READ_ROWS.replace("import sys\n", "import sys\n\nimport rows_rule\n") + '''\
+print("rows", len(rows), len(set(rows)))
+sys.exit(rows_rule.check_twice(rows))
+'''
+CALLS_PY = READ_ROWS + '''\
+
+
+def show_rows():
+    print("rows", rows)
+
+
+def show_names():
+    print("names", rows)
+
+
+if sys.argv[1:] == ["--check"]:
+    for kind in ("rows",):
+        getattr(sys.modules[__name__], "show_" + kind)()
+'''
+SHAPES_PY = READ_ROWS + '''\
+
+
+def draw_rows():
+    print("rows", rows)
+
+
+def draw_names():
+    print("names", rows)
+
+
+if sys.argv[1:] == ["--check"]:
+    draw_rows()
+'''
+DRAWS_PY = '''\
+import sys
+
+import shapes
+
+getattr(shapes, "draw_" + sys.argv[1])()
+'''
+VERBS_PY = READ_ROWS + '''\
+VERBS = {}
+
+
+def add_verb(function):
+    VERBS[function.__name__] = function
+    return function
+
+
+@add_verb
+def run_names():
+    print("names", rows)
+
+
+class Visitor:
+    pass
+
+    def visit_names(self):
+        print("names", rows)
+
+
+if sys.argv[1:] == ["--check"]:
+    print("rows", rows)
+'''
 # it leaves a stamp, two numbered files, a longer config and new stat data, repairs a fault and prints a clock and a limit
 STAMP_PY = r'''import os
 import pathlib
@@ -357,12 +482,20 @@ LEGS = [
     {"name": "calm", "subject": "repo", "chunk": "product", "argv": ["python3", "{prefix}/check_calm.py"]},
     {"name": "held", "subject": "kit", "chunk": "selftests", "argv": ["python3", "{prefix}/list.test.py"],
      "guard": ["{prefix}/list.py"]},
+    *({"name": name, "subject": "repo", "chunk": "product", "argv": ["python3", "{prefix}/check_" + name + ".py"]}
+      for name in ("halts", "reads", "pairs", "uses")),
+    {"name": "rules", "subject": "repo", "chunk": "product", "argv": ["bash", "{prefix}/check-rules.sh"]},
     {"name": "held by its chunk", "subject": "repo", "chunk": "selftests", "argv": ["python3", "{prefix}/deaf.py", "--held"]},
 ]
 FILES = {
     ROOT + "list.py": LIST_PY, ROOT + "wait.py": WAIT_PY, ROOT + "deaf.py": DEAF_PY, ROOT + "lone.py": "print('alone')\n",
     ROOT + "stamp.py": STAMP_PY,
     ROOT + "check_rows.py": GATE_PY, ROOT + "check_calm.py": CALM_PY,
+    ROOT + "check_halts.py": HALTS_PY, ROOT + "check_reads.py": READS_PY, ROOT + "check_pairs.py": PAIRS_PY,
+    ROOT + "tally.py": TALLY_PY, ROOT + "rows-highwater.txt": "50\n", ROOT + "rules.toml": "most = 900\n",
+    ROOT + "rows_rule.py": RULE_PY, ROOT + "check_uses.py": USES_PY,
+    ROOT + "rules.py": GATE_PY + "# it takes --check\n", ROOT + "check-rules.sh": 'python3 "$(dirname "$0")/rules.py" --check\n',
+    ROOT + "calls.py": CALLS_PY, ROOT + "shapes.py": SHAPES_PY, ROOT + "draws.py": DRAWS_PY, ROOT + "verbs.py": VERBS_PY,
     ROOT + "gate-legs.json": json.dumps(LEGS, indent=1) + "\n", ROOT + "list.test.py": "pass\n",
     ROOT + "fixtures/rows.json": "[]\n", ROOT + "size-limits.txt": "list.py 900\n",
     f"{ROOT}{prove.KIT.name}/prove.py": "pass\n", "memory/project/waivers.txt": "none\n",
@@ -372,7 +505,16 @@ FEWER = ('("one", "two")', '("one",)')
 SHORTER = ("    rows = text.split()\n    return rows\n", "    return text.split()\n")
 GATE_EDIT = [("unique = set(rows)\ncount = len(unique)\n", "count = len(set(rows))\n")]
 SHORTER_STAMP = ('count = len(rows)\nprint("rows", count, rows)\n', 'print("rows", len(rows), rows)\n')
-# name: (file, edits, Claims trailer, wanted verdicts, words the reason has to hold)
+# the line of `count` goes; loosened, the last rule never fires beside it
+SHORTER_GATE = [("count = len(rows)\n", ""), ("sys.exit(count > 900)", "sys.exit(len(rows) > 900)")]
+LOOSE_GATE = [("count = len(rows)\n", ""), ("sys.exit(count > 900)", "sys.exit(len(rows) > 900 and not rows)")]
+SPARE = "count = len([row for row in rows if row not in SPARED])\n"
+SHORTER_PAIRS = [(SPARE, ""), ("sys.exit(count > most)", f"sys.exit({SPARE[8:-1]} > most)")]
+LOOSE_PAIRS = [(SPARE, ""), ("sys.exit(count > most)", f"sys.exit({SPARE[8:-1]} > most and not rows)")]
+SHORTER_TALLY = [("count = len(rows)\n", ""), ('rows, count > int', 'rows, len(rows) > int'), ('"many", count', '"many", len(rows)')]
+TWICE = "    unique = set(rows)\n    return len(unique) != len(rows)\n"
+RULE_EDIT = [(TWICE, "    return len(set(rows)) != len(rows)\n")]
+# name: (file, edits, Claims trailer, wanted verdicts, words the reason has to hold[, {another file: its edits}])
 PLANTS = {
     "fewer processes": ("list.py", [FEWER], "work", ["proven-less-work"], "each part"),
     "smaller": ("list.py", [SHORTER], "size", ["proven-smaller"], "each part"),
@@ -426,6 +568,29 @@ PLANTS = {
     "a limits file edited": ("size-limits.txt", [("900", "901")], "size", ["does-not-apply"], "size-limits.txt"),
     "the improve kit edited": (prove.KIT.name + "/prove.py", [("pass", "assert True")], "size", ["does-not-apply"], "prove.py"),
     "an empty commit": ("list.py", [], "size", ["does-not-apply"], "changes nothing"),
+    "a gate whose only red is a refusal": ("check_halts.py", LOOSE_GATE, "size", ["unproven"], ("no planted red for", "it refuses")),
+    "a refusal that exits 1": ("check_reads.py", LOOSE_GATE, "size", ["unproven"], "a changed line did not run"),
+    "a red of another rule": ("check_pairs.py", LOOSE_PAIRS, "size", ["unproven"], "a changed line did not run"),
+    "a high-water file edited beside a gain": ("tally.py", SHORTER_TALLY, "size", ["does-not-apply"], "rows-highwater.txt",
+                                               {"rows-highwater.txt": [("50", "90")]}),
+    "a rule table edited beside a gain": ("tally.py", SHORTER_TALLY, "size", ["does-not-apply"], "rules.toml",
+                                          {"rules.toml": [("900", "990")]}),
+    "a limit of a gate loosened": ("check_pairs.py", [*SHORTER_PAIRS, ("most = 900", "most = 901")], "size", ["does-not-apply"],
+                                   "check_pairs.py old line"),
+    "an exception added to a gate": ("check_pairs.py", [*SHORTER_PAIRS, ('("row900",)', '("row900", "row901")')], "size",
+                                     ["does-not-apply"], "check_pairs.py old line"),
+    "a rule loosened in an imported module": ("rows_rule.py", [(TWICE, "    return len(set(rows)) != len(rows) and not rows\n")],
+                                              "size", ["behaviour-changed"], "check_uses.py"),
+    "a handler its own file composes": ("calls.py", [('def show_names():\n    print("names", rows)\n\n\n', "")], "size",
+                                        ["unproven"], "calls.py old line"),
+    "a handler another file composes": ("shapes.py", [('def draw_names():\n    print("names", rows)\n\n\n', "")], "size",
+                                        ["unproven"], "shapes.py old line"),
+    "a function a decorator registers": ("verbs.py", [('@add_verb\ndef run_names():\n    print("names", rows)\n\n\n', "")], "size",
+                                         ["unproven"], "verbs.py old line"),
+    "a method nobody names": ("verbs.py", [('    pass\n\n    def visit_names(self):\n        print("names", rows)\n', "    pass\n")],
+                              "size", ["unproven"], "verbs.py old line"),
+    "an imported gate module made compact": ("rows_rule.py", RULE_EDIT, "size", ["proven-smaller"], "each part"),
+    "a script of a shell leg made compact": ("rules.py", GATE_EDIT, "size", ["proven-smaller"], "each part"),
 }
 
 # --- the planted ranges -------------------------------------------------------------------------------------------
@@ -473,6 +638,8 @@ STEPS = (
     ("limits", 0, {ROOT + "bare.py": "print('four')\n"}),
     ("a page alone", -1, {"page.md": "the page\n"}),
     ("a file with no command alone", -2, {ROOT + "bare.py": "print('five')\n"}),
+    ("another memory root", -3, {".memory-tree.conf": 'MEMORY_ROOT="docs/memory"\n', "docs/memory/note.py": "idle_rows = 1\n",
+                                 ROOT + "bare.py": "print('six')\n"}),
 )
 RANGES = tuple(name for name, *_ in STEPS[1:] if name)
 # the files of the range `limits` in the order they have to be ranked, each with the limits it has to pass
@@ -513,9 +680,31 @@ def scan_one_way(old, new, *_):
     return next((f"left behind: {name}" for name, _ in new["left"] if name not in held), None)
 
 
+def check_red_by_exit(tree, *_):
+    """The planted red as it was: any exit but 0."""
+    return None if tree["run"]["exit"] else "the old gate passes"
+
+
+def check_judging_name(path, *_):
+    """The judging files as they were: by the pattern alone."""
+    return bool(re.search(prove.PARAMS["judges"], path))
+
+
+def read_marked(repo, revision, legs):
+    """The gate files as they were: by the name of the file and the words of a leg."""
+    paths = prove.read_git_paths(repo, "ls-tree", "-r", "-z", "--name-only", revision)
+    return {path: (path,) for path in paths if prove.check_gate_file(path, legs)}, {}
+
+
+def check_name_alone(bench, path, names, old, standing):
+    """The excuse of a removed definition as it was: its name, or that of one around it, stands nowhere."""
+    return any(prove.run_git(bench["new"], "grep", "-qwF", "-e", names[n - 1], check=False)[0] == 1
+               for n in range(1, len(names) + 1) if names[:n] not in standing)
+
+
 # (plant, the function of prove.py whose rule is broken, the stand-in that breaks it)
 BREAKS = (
-    ("a test edited", "check_judging_file", lambda path: False),
+    ("a test edited", "check_judging_file", lambda *_: False),
     ("changed output", "scan_difference", lambda *_: None),
     ("a change seen only on an altered tree", "scan_difference", lambda *_: None),
     *((name, "scan_difference", scan_one_way) for name in (
@@ -523,7 +712,16 @@ BREAKS = (
         "a file of .git rewritten otherwise", "a report on a fault dropped", "an altered file no longer repaired",
         "a printed limit changed")),
     ("a replaced line and a branch no command runs", "measure_reach", read_nothing_missed),
-    ("a gate that always exits 0", "check_planted_red", bool),
+    ("a gate that always exits 0", "derive_red_fault", lambda *_: None),
+    *((name, "derive_red_fault", check_red_by_exit) for name in (
+        "a gate whose only red is a refusal", "a refusal that exits 1", "a red of another rule")),
+    *((name, "check_judging_file", check_judging_name) for name in (
+        "a high-water file edited beside a gain", "a rule table edited beside a gain")),
+    *((name, "scan_constant", lambda *_: None) for name in ("a limit of a gate loosened", "an exception added to a gate")),
+    ("a rule loosened in an imported module", "read_gates", read_marked),
+    *((name, "check_unnamed", check_name_alone) for name in (
+        "a handler its own file composes", "a handler another file composes", "a function a decorator registers",
+        "a method nobody names")),
     ("more processes", "measure_work", measure_swapped),
     ("faster", "measure_pairs", read_not_shown),
     ("fewer processes", "measure_work", measure_swapped),
@@ -545,10 +743,10 @@ def measure_same(old_runs, new_runs, counts=prove.COUNTS):
 
 # (the function whose rule is broken, its stand-in, the options of the run, what the outcome is read by)
 RANGE_BREAKS = (
-    ("check_judging_file", lambda path: False, {"budget": 0}, lambda found: len(found["no_command"])),
+    ("check_judging_file", lambda *_: False, {"budget": 0}, lambda found: len(found["no_command"])),
     ("derive_order", derive_by_touches, {"budget": 0}, lambda found: found["pick"]),
     ("measure_work", measure_same, {}, lambda found: {row["path"]: row["over"] for row in found["files"]}[ROOT + "forks.py"]),
-    ("scan_unused", lambda repo, head, texts: dict.fromkeys(texts, []), {"budget": 0},
+    ("scan_unused", lambda repo, head, texts, *_: dict.fromkeys(texts, []), {"budget": 0},
      lambda found: {row["path"]: row["over"] for row in found["files"]}[ROOT + "spare.py"]),
 )
 
@@ -597,6 +795,7 @@ EDITS = {
               "the other": (ROOT + "list.py", [('("one", "two")', '("two",)')])},
     "ninth": {f"edit {n}": (ROOT + "list.py", [(f"# {n}\n", f"# {n}{n}\n")]) for n in range(1, 10)},
     "failed-batch": {"fewer": FEWER_LIST, "shorter": SHORTER_LIST, "gate one": GATE_ONE},
+    "helper": {"gate module": (ROOT + "rows_rule.py", RULE_EDIT)},
 }
 EDITS.update(spent=EDITS["two"], real=EDITS["two"], bare={}, merged={}, open={})
 MARKS = "".join(f"# {n}\n#\n#\n#\n" for n in range(1, 10))  # nine places far enough apart to stand alone
@@ -688,38 +887,50 @@ def build_fixture():
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-qm", "base")
     base, commits = run_fixture_git(repo, "rev-parse", "HEAD"), {}
-    for name, (path, edits, claims, _, _) in PLANTS.items():
+    for name, (first, first_edits, claims, _, _, *more) in PLANTS.items():
         run_fixture_git(repo, "checkout", "-q", "--detach", base)
-        file = repo / (path[1:] if path.startswith("/") else ROOT + path)
-        text = file.read_text(encoding="utf-8")
-        for was, becomes in edits:
-            if text.count(was) != 1:
-                raise RuntimeError(f"fixture: the plant changes nothing: {name}")
-            text = text.replace(was, becomes)
-        file.write_text(text, encoding="utf-8", newline="\n")
+        for path, edits in ((first, first_edits), *(more[0].items() if more else ())):
+            file = repo / (path[1:] if path.startswith("/") else ROOT + path)
+            text = file.read_text(encoding="utf-8")
+            for was, becomes in edits:
+                if text.count(was) != 1:
+                    raise RuntimeError(f"fixture: the plant changes nothing: {name}")
+                text = text.replace(was, becomes)
+            file.write_text(text, encoding="utf-8", newline="\n")
         run_fixture_git(repo, "commit", "-q", "--allow-empty", "-am", f"{name}\n\nClass: verbose code\nClaims: {claims}")
         commits[name] = run_fixture_git(repo, "rev-parse", "HEAD")
     run_fixture_git(repo, "merge", "-q", "--no-ff", "-m", "a merge", commits["smaller"])
     commits["a merge"] = run_fixture_git(repo, "rev-parse", "HEAD")
     ranges = build_ranges(repo, base)
     run_fixture_git(repo, "checkout", "-q", "main")
-    (folder / "w").mkdir()
-    bench = prove.build_bench(repo, folder / "w", base, base)
+    FIXTURE.update(repo=repo, base=base, commits=commits, ranges=ranges)
+    FIXTURE["bench"] = build_plant_bench("w")
+    return FIXTURE
+
+
+def build_plant_bench(name):
+    """Return a new bench at the parent of the plants, in a folder of its own."""
+    place = FIXTURE["folder"] / name
+    place.mkdir()
+    bench = prove.build_bench(FIXTURE["repo"], place, FIXTURE["base"], FIXTURE["base"])
 
     def read_fixed_clock(side):
         """The sleep one side's wait.py holds. It stands for that side's time, so a busy machine fails no plant."""
         return float(re.search(r"sleep\(([\d.]+)\)", prove.read_side_text(bench[side], ROOT + "wait.py"))[1])
     bench["clock"] = read_fixed_clock
-    FIXTURE.update(repo=repo, commits=commits, ranges=ranges, bench=bench)
-    return FIXTURE
+    return bench
 
 
-def run_plant(name, broken=None):
-    """Grade one plant and return the object `--json` prints; `broken` names the rule a stand-in breaks first."""
+def run_plant(name, broken=None, bench=None):
+    """Grade one plant and return the object `--json` prints; `broken` names the rule a stand-in breaks first.
+
+    `bench` is one of build_plant_bench where the plant is not to share the readings of the others.
+    """
     made = build_fixture()
-    bench, swap = made["bench"], contextlib.nullcontext()
+    bench, swap = bench or made["bench"], contextlib.nullcontext()
     if broken:
-        bench = {**bench, "kept": dict(bench["kept"])}  # old readings taken under a broken rule serve no other plant
+        # what was read under a broken rule serves no other plant, and the gate files are taken anew under it
+        bench = {key: dict(cell) if key == "kept" else cell for key, cell in bench.items() if key != "gates"}
         stand_in = next(row[2] for row in BREAKS if row[:2] == (name, broken))
         swap = mock.patch.object(prove, broken, stand_in)
     with swap:
@@ -752,8 +963,8 @@ def build_step_repository():
         run_fixture_git(repo, "config", "user.email", "t@example.invalid")
         run_fixture_git(repo, "add", "-A")
         run_fixture_git(repo, "commit", "-qm", "base")
-        FIXTURE.update(step=repo, base=run_fixture_git(repo, "rev-parse", "HEAD"), steps=0)
-    return FIXTURE["step"], FIXTURE["base"]
+        FIXTURE.update(step=repo, step_base=run_fixture_git(repo, "rev-parse", "HEAD"), steps=0)
+    return FIXTURE["step"], FIXTURE["step_base"]
 
 
 def write_commit(repo, subject, texts, trailers=""):
@@ -811,7 +1022,7 @@ def run_step(case, broken=None, gates="auto", stop=False, land=True):
     with contextlib.ExitStack() as stack:
         if broken:
             stack.enter_context(mock.patch.object(improve, broken, next(row[1] for row in STEP_BREAKS if row[0] == broken)))
-        if case != "real":
+        if case not in ("real", "helper"):
             stack.enter_context(mock.patch.object(prove, "measure_commit", measure_by_name))
             stack.enter_context(mock.patch.object(prove, "build_bench", lambda repo, work, old, new: {"sha": {"old": old}}))
         if case == "spent":
@@ -897,15 +1108,27 @@ def run_cli(subject, *args, tool="prove.py"):
 def check_plants(expect):
     """Grade every plant, and read the parts of the object that a verdict does not show."""
     seen = {}
-    for name, (_, _, _, verdicts, words) in PLANTS.items():
+    for name, (_, _, _, verdicts, words, *_) in PLANTS.items():
         got = seen[name] = run_plant(name)
-        expect(got["verdicts"] == verdicts and words in got["reason"], f"plant {name}", got["verdicts"], got["reason"])
-    for name, (_, _, _, verdicts, _) in PLANTS.items():
+        held = all(word in got["reason"] for word in ([words] if isinstance(words, str) else words))
+        expect(got["verdicts"] == verdicts and held, f"plant {name}", got["verdicts"], got["reason"])
+    for name, (_, _, _, verdicts, *_) in PLANTS.items():
         if verdicts == ["does-not-apply"]:
             expect(not seen[name]["commands"], f"{name}: nothing ran", seen[name]["commands"])
     gate, calm = seen["a gate that goes red"], seen["a gate that always exits 0"]
     expect(gate["gate"] == [ROOT + "check_rows.py"] and gate["commands"][0]["red"] is True, "the red gate is marked", gate["gate"])
     expect(calm["commands"][0]["red"] is False, "the calm gate shows no red", calm["commands"])
+    red = [tree for tree in gate["commands"][0]["trees"]["used"] if tree["exit"] == 1]
+    expect(any(tree["operation"] not in ("deleted", "cut to half") for tree in red), "the red tree has other contents", red)
+    module, script = seen["an imported gate module made compact"], seen["a script of a shell leg made compact"]
+    path, shell = ROOT + "rows_rule.py", ROOT + "rules.py"
+    expect(module["gate"] == [path] and module["chains"] == {path: [path, ROOT + "check_uses.py"]}, "an imported module is a gate file",
+           module["chains"])
+    expect([row["argv"] for row in module["commands"] if row["red"]] == [[ROOT + "check_uses.py"]], "the leg that imports it goes red",
+           module["commands"])
+    expect(f" · gate: {path} <- {ROOT}check_uses.py · " in prove.render_line(module), "the line prints the chain", prove.render_line(module))
+    expect(script["chains"] == {shell: [shell, ROOT + "check-rules.sh"]} and f"legs: 1 more reach {shell}" in script["owed"],
+           "a script of a shell leg is a gate file and owes that leg", script["chains"], script["owed"])
     fewer, smaller, faster = seen["fewer processes"], seen["smaller"], seen["faster"]
     expect(fewer["owed"] == ["suite held", "timing"], "fewer processes owe the held suite and timing", fewer["owed"])
     expect(smaller["owed"] == ["suite held"], "a smaller file owes no timing", smaller["owed"])
@@ -920,11 +1143,88 @@ def check_plants(expect):
     expect(slower["reading"] == "not-shown" and len(slower["pairs"]) == prove.PARAMS["pairs"], "a slower plant is timed", slower)
 
 
+def check_rules(expect):
+    """The rules by themselves: the conditions of a planted red, a bench of one's own, the memory root and the constants."""
+    made, path = build_fixture(), ROOT + "check_rows.py"
+    red, calm = "a gate that goes red", "a gate that always exits 0"
+    benches = [build_plant_bench(name) for name in ("b1", "b2", "b3")]
+    run_plant(calm, bench=benches[0])
+    after, alone = (run_plant(red, bench=bench)["commands"][0] for bench in benches[:2])
+    expect(after["red"] is True and [after["trees"], after["red"]] == [alone["trees"], alone["red"]],
+           "a planted red does not depend on the plants graded before", after["trees"], alone["trees"])
+
+    kept, text = benches[1]["kept"][path,], prove.read_side_text(benches[1]["old"], path)
+    lines, statements = [n for n, line in enumerate(text.split("\n"), 1) if line.startswith(("unique", "count"))], prove.read_statements(text)
+
+    def read_fault(tree, lines=lines, gone=None):
+        """What a tree lacks, beside the kept reading of the tree without the file or another one."""
+        return prove.derive_red_fault(tree, path, lines, statements, lambda file: gone or kept["deleted"][file])
+    tree = next(tree for tree in kept["tried"] if tree["operation"] == "a digit changed" and read_fault(tree) is None)
+    run = tree["run"]
+    ran = {**run["lines"], path: run["lines"][path] - {lines[0]}}
+    for words, got in (
+            ("it refuses", read_fault({**tree, "run": {**run, "exit": 2}})),
+            ("the old gate passes", read_fault({**tree, "run": {**run, "exit": 0}})),
+            ("the file is gone or halved", read_fault({**tree, "operation": "deleted"})),
+            ("a changed line did not run", read_fault({**tree, "run": {**run, "lines": ran}})),
+            ("a changed line did not run", read_fault(tree, [])),
+            ("it prints what it prints without the file", read_fault(tree, gone=run))):
+        expect(got == words, f"a tree that is no planted red: {words}", got)
+    side = prove.read_old_side(benches[1], [path], (path, [], statements))
+    expect(side["red"] is False and not side["lacked"], "no changed line asks for no red", side["red"], side["lacked"])
+
+    counts = [benches[2]["runs"]]
+    with mock.patch.object(prove, "read_gates", side_effect=prove.read_gates) as calls:
+        found = []
+        for name in ("smaller", red):
+            found.append(run_plant(name, bench=benches[2]))
+            counts.append(benches[2]["runs"])
+    wanted = 2 * (prove.PARAMS["work_runs"] + prove.PARAMS["trees"]) + found[0]["commands"][0]["trees"]["unfit"]
+    expect(counts[1] - counts[0] == wanted, "an ordinary script takes the runs it took before", counts, wanted)
+    expect(calls.call_count == 1, "one bench takes the gate files once", calls.call_count)
+    expect(found[0]["gate"] == [] and found[0]["owed"] == ["suite held"], "an ordinary script is no gate file", found[0]["owed"])
+
+    path = "docs/memory/map/generated/x.json"
+    answers = [prove.check_judging_file(path, "docs/memory"), prove.check_judging_file(path)]
+    expect(answers == [False, True], "what judges nothing is found under the memory root alone", answers)
+    base = "import sys\n\nLIMIT = 900\n\n\ndef check(rows):\n    if len(rows) > 5:\n        return rows\n    return len(rows) > 0\n"
+    for name, was, becomes, wanted in (
+            ("a limit in a function", "> 5", "> 6", (7, 7)), ("a zero made one", "> 0", "> 1", (9, 9)),
+            ("a limit at module level", "900", "901", (3, 3)), ("a limit dropped", "LIMIT = 900\n", "", (3, None)),
+            ("a list that is looped over", "LIMIT = 900\n", "LIMIT = 900\nfor name in ('a',):\n    print(name)\n", (None, 4)),
+            ("a new name for an old value", "> 0\n", "> 0\n\n\nfirst = 900\n", None),
+            ("a new name with a new limit", "> 0\n", "> 0\n\n\nother = 901\n", (None, 12)),
+            ("an index", "return rows\n", "return rows[0]\n", None), ("a text that does not parse", "import sys", "import", None)):
+        got = prove.scan_constant(base, base.replace(was, becomes, 1))
+        expect(got == wanted, f"the constants of a gate: {name}", got)
+    for composed, line in ((True, "getattr(x, 'a' + y)"), (False, "getattr(x, 'a')"), (True, "from inspect import getmembers"),
+                           (True, "x.__dict__[y]"), (False, "args.dir"), (True, "globals()[y]"), (True, "find = getattr")):
+        got = prove.check_composed_lookup(line + "\n")
+        expect(got == composed, f"a composed lookup: {line}", got)
+
+    base, head = made["ranges"]["another memory root"]
+    found = run_range("another memory root", budget=0)
+    listed = [row["path"] for row in found["files"] + found["no_command"]]
+    expect(listed == [ROOT + "bare.py"], "the files of another memory root are left out", listed)
+    spare = ROOT + "spare.py"
+    texts = {spare: run_fixture_git(made["repo"], "show", f"{head}:{spare}")}
+    with mock.patch.object(measure, "scan_unused", side_effect=measure.scan_unused) as calls:
+        run_range("another memory root", budget=0)
+    unused = measure.scan_unused(made["repo"], head, texts, *calls.call_args.args[3:])
+    expect(unused == {spare: ["idle_rows"]}, "a word in it uses no name", unused)
+    commit = made["commits"]["an imported gate module made compact"]
+    found = measure.measure_range(made["repo"], made["base"], commit, budget=0)
+    expect([(row["path"], row["gate"]) for row in found["files"]] == [(ROOT + "rows_rule.py", True)], "measure.py marks the same gate files",
+           found["files"])
+
+
 def check_breaks(expect):
     """Grade the plants of BREAKS under their stand-ins; each verdict has to move."""
     for name, function, stand_in in BREAKS:
         got = run_plant(name, broken=function)
-        moved = got["proven"] if stand_in is scan_one_way else got["verdicts"] != PLANTS[name][3]
+        # a stand-in that is a rule as it was lets its plant through whole; a loosened limit still lacks a planted red
+        let_through = stand_in in (scan_one_way, check_red_by_exit, check_judging_name, read_marked, check_name_alone)
+        moved = got["proven"] if let_through else got["verdicts"] != PLANTS[name][3]
         expect(moved, f"{name}: the verdict moves when {function} is broken", got["verdicts"], got["reason"])
 
 
@@ -943,7 +1243,7 @@ def check_command_line(expect):
     done = run_cli(commits["smaller"], "--work", str(made["repo"] / "inside"))
     expect(done.returncode == 2 and "inside the repository" in done.stdout, "a work directory inside is refused", done.stdout)
     done = run_cli(commits["smaller"], "--json", "--work", str(work))
-    keys = {"commit", "parent", "class", "claims", "verdicts", "proven", "reason", "files", "gate", "manifest", "commands",
+    keys = {"commit", "parent", "class", "claims", "verdicts", "proven", "reason", "files", "gate", "chains", "manifest", "commands",
             "passed_over", "reach", "size", "speed", "owed", "not_counted", "node", "python", "params"}
     try:
         held = set(json.loads(done.stdout))
@@ -1205,6 +1505,11 @@ def check_landings(expect):
     run_fixture_git(got["repo"], "apply", "--index", str(patch))
     expect(run_fixture_git(got["repo"], "diff", "--cached", "--name-only").split() == [ROOT + "check_more.py", ROOT + "check_rows.py"],
            "owner: the patch applies to the branch")
+    got = run_step("helper", gates="owner")
+    asks = (got["repo"] / BUILD / "BACKLOG.md").read_text(encoding="utf-8")
+    patches = [path.name for path in (got["repo"] / BUILD / "build").glob("*-improvement-gate.patch")]
+    expect(not got["log"] and len(patches) == 1 and asks.count(patches[0]) == 1, "owner: a module a gate imports waits too",
+           got["log"], got["record"][-1500:])
     got = run_step("gates", gates="owner")
     expect(not got["log"] and "reads" not in got["answers"][-1] and got["answers"][-1].startswith("improve: done")
            and improve.read_specs(got["repo"], BUILD)["TOOL-tOne-11"]["status"] == "WONTDO", "owner: gate changes alone retire the unit", got["answers"])
@@ -1322,7 +1627,7 @@ def main():
         counted["passed" if holds else "failed"] += 1
         if not holds:
             print(f"improve: FAILED · {name} · {' · '.join(map(str, shown))}", flush=True)
-    for part in (check_plants, check_breaks, check_command_line, check_runs, check_ranges, check_range_breaks, check_range_command,
+    for part in (check_plants, check_rules, check_breaks, check_command_line, check_runs, check_ranges, check_range_breaks, check_range_command,
                  check_answers, check_openings, check_landings, check_endings, check_refusals, check_session,
                  check_step_breaks):
         part(add_result)
