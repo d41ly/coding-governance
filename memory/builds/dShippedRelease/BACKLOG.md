@@ -46,6 +46,7 @@
 - DEPL-dShippedRelease-168 · filed 2026-12-28 · TWO PLANTS OF THE BUDGET FIXTURE MISS ON MAIN. `python tools/loop/budget.py --fixture --plant driver-draws` and `--plant driver-exhausted` each end MISSED at `b917efc76f`: the driver's `--dispatch` refuses the fixture's unit because `design.coverage` could not be read, `SPEC_CARRIES_CUTOFF` being set in a tree whose build index lacks what the join reads. The draw is never reached, so the leg `loop budget fixtures` reds wherever it runs · accept both plants hold on a clone of main with the fixture's own tree, and each still misses with the draw taken out of the dispatch
 - DEPL-dShippedRelease-169 · filed 2026-12-29 · TWO ARMS OF THE DEPLOYER'S SUITE MISS ON MAIN, AND NO BAR RUNS THEM. `check_answers_parity` and `check_source_mode` of `tools/govkit/selftest.py`, called alone, each print one FAIL at `b917efc76f`: the kickoff manifest's `user_skills` has a default in one of its two readers and none in the other, and gov's own receipt lists step ids the declared rows no longer hold. The leg `govkit selftest` is held, so nothing said so · accept both arms hold on a clone of main with the repair in, each seen missing without it
 - DEPL-dShippedRelease-170 · filed 2026-12-29 · THREE RELEASE KEYS READ AS HAVING NO READER. The reader-coverage arm of the policy kit names three `release.env.<environment>.*` keys at `bb7da1b35c`: each is read through a name built at run time, which the arm's literal search cannot see · accept the arm counts the templated read of each key, and still names a templated key that nothing reads
+- DEPL-dShippedRelease-171 · filed 2026-12-29 · THE RUNTIME KIT'S OWN READER OF THE DRIVER STILL PUTS ITS NOTICES LAST. `owner_items.run_driver` answers the driver's stdout and then its stderr, and `read_last_line` takes the last line of both, so in a repository whose `.unattended.conf` leaves out a key the line printed as the reason is the conf's notice. The loop kit's readers were repaired at `35fb275fdf` by one stream in the order written · accept with `GATE_WALL` out of the conf, the reason `owner_items.py` prints for a refused act is the driver's own
 
 ## Dispositions
 
@@ -130,10 +131,12 @@
 - SEV · DEPL-dShippedRelease-166 · HIGH · no adopter could take an upgrade step from the landed build, and no pass leg reads the real rows
 - CLOSED · DEPL-dShippedRelease-166 · by bb7da1b35 · an entry marked `installable = false` claims no step id, `upgrade_steps.py list` prints every declared step at exit 0, and an arm reads gov's real registry
 - SEV · DEPL-dShippedRelease-167 · MED · a repository that has not filled its conf cannot read one landing, and the line sends it after the wrong thing
-- KEEP · DEPL-dShippedRelease-167 · filed by an unattended run; the next unit that writes the landing reader may take it
+- CLOSED · DEPL-dShippedRelease-167 · by 35fb275fd · `run_queue_driver` and the two other readers of the loop kit take the driver's output as one stream in the order written, so a notice stands ahead of the answer; the case `landing-forged` reads one landing with and without `GATE_WALL`
 - SEV · DEPL-dShippedRelease-168 · MED · it reds the closing bar of every build that touches the loop kit, and neither plant has shown a draw since
-- KEEP · DEPL-dShippedRelease-168 · filed by an unattended run; inherited from main, and to be built before the closing bar, whose leg it reds
+- CLOSED · DEPL-dShippedRelease-168 · by 35fb275fd · the budget fixture's world blanks the cutoff it copied, so `driver-draws` and `driver-exhausted` reach their dispatch and hold, and each misses with the draw or the refusal taken out
 - SEV · DEPL-dShippedRelease-169 · LOW · a held suite nobody runs reds the day somebody does, and the first of the two is a true disagreement between two readers of one answer
 - KEEP · DEPL-dShippedRelease-169 · filed by an unattended run; inherited from main, and no leg of the closing bar
 - SEV · DEPL-dShippedRelease-170 · MED · it can red the leg `policy fixtures` at the closing bar
 - KEEP · DEPL-dShippedRelease-170 · filed by an unattended run; to be built before the closing bar, whose leg it can red
+- SEV · DEPL-dShippedRelease-171 · LOW · a wrong reason on one printed line; no answer is taken from it where the builder read it
+- KEEP · DEPL-dShippedRelease-171 · filed by an unattended run; the next unit that writes that module may take it

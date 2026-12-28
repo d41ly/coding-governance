@@ -64,7 +64,6 @@ Cite ids, never line numbers.
 | [DEPL-dShippedRelease-160](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A RUN DRIVEN IN ITS SESSION NEVER RENEWS ITS BUILD LEASE. Under… |
 | [DEPL-dShippedRelease-162](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A RELEASE WAITING FOR ITS OWNER SPENDS THE DAY. release.py tick exits 3… |
 | [DEPL-dShippedRelease-163](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | A GREEN READ BEFORE ITS LANDING RECORD STARTS A RELEASE OF NOTHING.… |
-| [DEPL-dShippedRelease-167](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-28 | A NOTE THE DRIVER PRINTS IS READ AS A LANDING THAT IS NOT THERE.… |
-| [DEPL-dShippedRelease-168](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-28 | TWO PLANTS OF THE BUDGET FIXTURE MISS ON MAIN. python… |
 | [DEPL-dShippedRelease-169](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | TWO ARMS OF THE DEPLOYER'S SUITE MISS ON MAIN, AND NO BAR RUNS THEM.… |
 | [DEPL-dShippedRelease-170](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | THREE RELEASE KEYS READ AS HAVING NO READER. The reader-coverage arm of… |
+| [DEPL-dShippedRelease-171](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | THE RUNTIME KIT'S OWN READER OF THE DRIVER STILL PUTS ITS NOTICES LAST.… |
