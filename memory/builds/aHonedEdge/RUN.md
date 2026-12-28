@@ -10,7 +10,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 parked-surfaced: yes
-refreshed-at: 6f433e34291e05ba6d919bcbd317f58846d15891 · park · 22 touching
+refreshed-at: f995d2c6ff7ac86718d895d33b4ef5f94141e27a · park · 69 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: f5bbd91fa34f906b329ba0c36663ce58f571eaf6
 phase: VERIFYING
@@ -101,3 +101,5 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-28T09:43:14Z dispatch · item a0ad6805 TOOL-aHonedEdge-16 · reason tools/improve/improve.py tools/improve/measure.py tools/improve/selftest.py tools/improve/README.md help/improve.md tools/govkit/usage.toml memory/map/generated/symbols.json
 
 2026-12-28T09:43:17Z brief · item TOOL-aHonedEdge-16 · reason dae845e28114 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md
+
+2026-12-28T12:14:32Z decision · item the push of this build carries seven other builds of local main, aNumberedPlace among them · reason aNumberedPlace waits for the owner's word, and the lander refuses to publish another build's commits from this run · withheld permission
