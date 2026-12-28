@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+parked-surfaced: yes
+keepalive-reaped: yes
 units-at-landing: TOOL-aLeanOrder-1
 hold-run: 
 hold-streak: 1 · at 8cb1098f
