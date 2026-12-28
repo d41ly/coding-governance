@@ -503,8 +503,9 @@ def run_release_pick(environment, root):
     """`item.release.pick`: the environment's lease taken, a stale one taken over, and under it the newest landed commit it
     lacks with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
     held elsewhere or the environment is halted; `nothing`, the lease handed over and the release that ended the walk named,
-    where there is one. The pass this node had under way at the same epoch goes on instead. Every setting and both adapters are read, and both probes run, before the lease is asked for.
-    ValueError on a refusal, the lease handed over where it was taken for nothing."""
+    where there is one. The pass this node had under way at the same epoch goes on instead. Every setting and both adapters
+    are read, and both probes run, before the lease is asked for. ValueError on a refusal, the lease handed over where it was
+    taken for nothing."""
     names = read_environments(root)
     if environment not in names:
         raise ValueError("%s is no environment of release.environments" % environment)
