@@ -998,6 +998,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "RowsUnjudged",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "Rule",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
@@ -14338,6 +14343,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_unjudged",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_values",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -14513,6 +14523,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "check_row_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_row_recorded",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -14526,6 +14541,11 @@
       "id": "check_row_value",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "check_row_verdicts",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_rows",
@@ -38291,6 +38311,11 @@
       "id": "read_harness_scripts",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_harness_verdicts",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_head",

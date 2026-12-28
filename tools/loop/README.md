@@ -725,7 +725,8 @@ printing `dispose — <sha8> · report carries no diff-review binding`, and one 
 `dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112). One whose table confirms another number of
 findings than the harness's own `review-shape` line states prints `dispose — <sha8> · <rows> row(s) against confirmed=<n>`, exit 2
 (DEPL-dShippedRelease-117). One that holds no table where `check_report_table` asks for one prints
-`dispose — <sha8> · no appendix under <verdict>`, exit 2 (DEPL-dShippedRelease-115).
+`dispose — <sha8> · no appendix under <verdict>`, exit 2 (DEPL-dShippedRelease-115). One with a finding that `check_row_verdicts`
+flags prints `dispose — <sha8> · <k> finding(s) not adjudicated`, exit 2 (DEPL-dShippedRelease-118).
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
@@ -784,7 +785,7 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 |---|---|
 | `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
 | `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
-| `count` | the count the field states is `derive_report_count` of the report, which one that lost its table has none of |
+| `count` | the count the field states is `derive_report_count` of the report, which one that lost its table, or that lists a finding nobody judged, has none of |
 | `landing` | the report's first line binds it as a `diff-review`, by `test_report_bound`, and the one range its opening states is this landing's, by `test_report_names_landing` |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
@@ -793,10 +794,19 @@ remote advertises. The records landing that brings the report reads its own HEAD
 `read_report_verdict(text)` (DEPL-dShippedRelease-84) is the one read of a report's verdict: the text after the report's only
 `## Verdict:` line, or `None` where there is no such line, a second one, or a text outside `REPORT_VERDICTS`. `dispose-landing`
 asks it and `test_verdict_borne_out` before it files anything, so it writes no field that the close then calls forged. The set
-is the one the memory-tree kit's `check-memory-hygiene.sh` grades review records by in its check 22, and `check_verdict_set`
+is the one the memory-tree kit's `check-memory-hygiene.sh` grades review records by in its check 22, and `check_verdict_set(case)`
 holds the two equal: it reads that script's own compares and names `REPORT_VERDICTS` where they differ. Where that kit does not
-resolve it prints `not graded · no memory-tree kit`. Two callers ask it: `--fixture --plant verdicts-one-set`, a case of `--selftest`,
-and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs.
+resolve it prints `not graded · no memory-tree kit`.
+
+Each row of `VERDICT_SETS` is one such pair, asked by its name:
+
+| `case` | the constant | the script | what is read there |
+|---|---|---|---|
+| `verdicts-one-set` | `REPORT_VERDICTS` | the memory-tree kit's `check-memory-hygiene.sh` | the literals its check compares a verdict with |
+| `row-verdicts-one-set` | `REPORT_ROW_VERDICTS` | the workflows kit's `tier2-review.js` | what its ledger writes for a finding, and what its verify schema asks a skeptic for, each with the ledger's word for no verdict |
+
+Two callers ask each row: `--fixture --plant <case>`, a case of `--selftest`,
+and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs. A fifth word on either side is a miss there.
 
 `read_report_facts(text, root)` (DEPL-dShippedRelease-116) is how this kit reads a report's findings and its range. The table under
 the report's appendix has one parser, the review harness kit's `read_appendix_table`, and the range its opening states has one, that
@@ -816,8 +826,22 @@ bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and non
 answer into the field that the term `count` then holds to it. It counts what `derive_confirmed_rows(facts, verdict)` lists, the rows whose
 `verdict` cell reads `confirmed`, and those same rows are what `write_review_patches` files.
 A table that cannot be counted by raises, and says why: one that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column
-or a row that is not as long as the head, `confirmed` in another spelling, or a confirmed finding with no id of its own.
+or a row that is not as long as the head, or a confirmed finding with no id of its own.
 `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
+
+A finding that nobody confirmed or refuted is no finding to file and none to leave out: the review is not over. `derive_confirmed_rows`
+asks `check_row_verdicts(rows)` for those rows ahead of its count (DEPL-dShippedRelease-118), whatever the report's verdict:
+
+| the `verdict` cell | the row |
+|---|---|
+| `confirmed` | is counted and filed |
+| `refuted` | is passed over |
+| `uncertain`, a skeptic could not say, or `unverified`, none gave a usable answer | is flagged |
+| anything else, an empty cell and `Confirmed` among them | is flagged |
+
+One flagged row raises `RowsUnjudged`: `dispose-landing` prints how many there are, files nothing and exits 2, and the close reads
+`forged · count`. The field stays `pending`, so the close is held until the review is run again. Nothing raises that wait to the owner
+yet (DEPL-dShippedRelease-106).
 
 An agent copies the table into the report, so a copy that lost a row agrees with itself. `derive_confirmed_rows` therefore holds the
 rows to the one number the report states apart from them, `shape` (DEPL-dShippedRelease-117). Both callers ask that one function:
@@ -872,8 +896,8 @@ node is never called forged on another. `dispose-landing` refuses what reads `un
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
 that a `CLEAN` report which lost both its table and the harness's line had no finding; that a table with no row, or with none
 confirmed under `CLEAN WITH FIXES`, was copied whole (DEPL-dShippedRelease-136); that the
-harness's line and the table were not changed together, or that a line which lost its own spelling was meant as one; that a
-verdict which says anything but `confirmed` is `refuted` (DEPL-dShippedRelease-118); that the hygiene script reads
+harness's line and the table were not changed together, or that a line which lost its own spelling was meant as one; that a row nobody
+judged was not lost with its line's `unverified=` still counting it, since that number is not read; that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
 a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
 one landing.
