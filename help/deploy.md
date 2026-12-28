@@ -305,8 +305,8 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
 | `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
 | `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read |
-| `disposed · …` | `forged · landing` | the opening of the report, above its `## Verdict:` line, does not state the range of this landing, or it states another range too |
-| `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one |
+| `disposed · …` | `forged · landing` | the opening of the report, below its first line and above its `## Verdict:` line, does not state the range of this landing, or it states another range too |
+| `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one. A landing that changed no `RUN.md` of a build has no range on any machine: `--deploy review` starts no review of it, and no report disposes one |
 | `disposed · …` | `no workflows kit` | the review harness kit, `tools/workflows`, is not installed here, so nothing can read the report's table. It says nothing against the report: install the kit, or run `close` where it is installed |
 | anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
@@ -337,14 +337,15 @@ These reports are refused, exit 2, and `review` stays as it was:
   more or fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id
   of its own. The line says which
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
-- one whose opening, above the `## Verdict:` line, does not state the range of this landing as `<base>...<head>`, or states
-  another range too. Both are commit ids of at least seven digits, the ones that `--deploy review` prints. The range is what
+- one whose opening, below the first line and above the `## Verdict:` line, does not state the range of this landing as
+  `<base>...<head>`, or states another range too. Both are commit ids of at least seven digits, the ones that `--deploy review`
+  prints, and the words around them are yours to choose. The range is what
   ties the report to this landing, so it comes from the review: `dispose-landing` never writes it for you
 - one whose range this machine cannot check, because it did not land the commit. Run it on the machine that did
 - any report where the review harness kit is not installed: the line reads `dispose — <sha> · no workflows kit`. Install the
   kit, or run it where the kit is installed
-- any report the kit's reader failed on: the line says `dead probe` and why. Nothing is wrong with the report. Repair what the
-  line names and run it again. `close` prints the same words, exit 2
+- any report the kit's reader failed on, or whose landing the kit's `review_pin.py` failed on: the line says `dead probe` and
+  why. Nothing is wrong with the report. Repair what the line names and run it again. `close` prints the same words, exit 2
 
 Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
 

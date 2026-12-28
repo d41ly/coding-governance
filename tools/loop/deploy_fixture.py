@@ -1156,16 +1156,17 @@ def check_range_reads(w, base, merge, close, onto, off):
     commits on `close` with no merge of their own, on the node whose lander recorded `close` as the tip before it, and on one
     that derives `base` from the merge `merge` under it. No honest report is another landing's on either: the wider range passes
     on both, and one that may start at the tip this node cannot tell is no answer there, which the term calls unpinned. `off` is
-    a commit of no such history."""
-    record, graph = {"from": "record", "landing_prior_tip": close}, {
-        "from": "remote", "class": "landed-ungated", "landing_prior_tip": base, "prior-source": di.PRIOR_DERIVED}
+    a commit of no such history. Each opening is read once, by the review harness kit's own process, and each node's pin is planted."""
+    record, graph = (close, di.PIN_RECORDED), (base, di.PRIOR_DERIVED)
 
-    def read_named(stated, got, sha=onto):
-        with mock.patch.object(di, "read_landing_outcome", lambda *_args: got):
+    def read_facts(stated):
+        return di.read_report_facts(FX_REPORT % (stated, "## Verdict: CLEAN", "a body that quotes %s...%s" % (off, onto)), w.a)
+
+    def read_named(facts, pin, sha=onto):
+        with mock.patch.object(di, "read_pin_range", lambda *_args: pin):
             try:
-                return di.test_report_names_landing(FX_REPORT % (stated, "## Verdict: CLEAN", "a body that quotes %s...%s" % (off, sha)),
-                                                    sha, w.a)
-            except ValueError as e:
+                return di.test_report_names_landing(facts, sha, w.a)
+            except di.RangeUnpinned as e:
                 return str(e)
     past = "this node holds no outcome record of %s, and its review starts at %%s, past the tip %s that is derived here" % (
         onto[:8], base[:8])
@@ -1180,14 +1181,12 @@ def check_range_reads(w, base, merge, close, onto, off):
             "%s` and `%s...%s" % (whole, base, onto), False, False),
         "HEAD": (close + "...HEAD", False, False), "six digits": ("%s...%s" % (close[:6], onto), False, False), "none": ("", False, False)}
     for what, (stated, _recorded, _derived) in want.items():
-        got[what] = (stated, read_named(stated, record), read_named(stated, graph))
+        facts = read_facts(stated)
+        got[what] = (stated, read_named(facts, record), read_named(facts, graph))
     w.check("DEPL-dShippedRelease-90 S2: a report names a landing by the one range its opening states, and an honest one is another "
             "landing's on no node", got == want, {what: said for what, said in got.items() if said != want[what]})
-    got = [read_named("%s...%s" % (merge, close), {**record, "landing_prior_tip": base}, close), read_named(
-        whole, {**record, "landing_prior_tip": "4" * 40}), read_named(whole, {**record, "landing_prior_tip": "-"})]
-    w.check("DEPL-dShippedRelease-90 S2: the records of a close alone are no review of its landing, and a record whose tip is no commit "
-            "here is no answer", got == [False, *["the outcome record of %s names the tip before it as %s, which is no commit here" % (
-                onto[:8], tip) for tip in ("4" * 40, "-")]], got)
+    got = read_named(read_facts("%s...%s" % (merge, close)), (base, di.PIN_RECORDED), close)
+    w.check("DEPL-dShippedRelease-90 S2: the records of a close alone are no review of its landing", got is False, got)
 
 
 def check_review_owed(w, sha):
@@ -1371,13 +1370,13 @@ def check_review_trigger(w, sha, loose):
 
 
 @contextlib.contextmanager
-def build_hidden_kit(home=None):
-    """The reader of a report's findings gone from this install for the `with` block, or found in the directory `home`, every other
-    kit as it is."""
+def build_hidden_kit(home=None, script=di.FACTS_SCRIPT):
+    """The kit of `script`, the reader of a report by default, gone from this install for the `with` block, or found in the directory
+    `home`, every other kit as it is."""
     real = di.resolve_kit_dir
 
     def resolve_other(kit, anchor, here):
-        if anchor != di.FACTS_SCRIPT:
+        if anchor != script:
             return real(kit, anchor, here)
         if home is None:
             raise LookupError("planted: no %s kit" % kit)
@@ -1416,7 +1415,7 @@ def check_review_disposed(w, sha):
     tip = stated.partition("...")[0]
     other = "%s...%s" % (read_git(w.a, "rev-parse", tip + "^")[1][:8], tip)   # the landing before this one
     for what, wrong, why in (("another landing's range", other, other), ("no range", "%s...HEAD" % tip, "no range"),
-                             ("two ranges", "%s` and `%s" % (stated, other), "%s and %s" % tuple(sorted((stated, other))))):
+                             ("two ranges", "%s` and `%s" % (stated, other), "more than one range")):
         rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, wrong, *found))
         w.check("DEPL-dShippedRelease-90 AC2: a report that states %s is refused before anything is filed, the field as it was" % what,
                 rc == 2 and "disposes nothing: its opening states %s, and it needs the one range of this landing" % why in said and
@@ -1525,14 +1524,22 @@ def check_facts_door(w):
     names = ("id", "lens", "ref", "verdict", "reason")
     w.check("DEPL-dShippedRelease-116 S3: the bytes of a report reach the kit's parser as they are, and every row comes back", got == {
         "table": "ok", "why": "", "rows": [dict(zip(names, row)) for row in (
-            ("1", "é — ü", "a | b", "confirmed", None), ("2", "l", "r", "refuted", "x"))]}, got)
+            ("1", "é — ü", "a | b", "confirmed", None), ("2", "l", "r", "refuted", "x"))], "range": "none"}, got)
     home, failed = w.top / "facts", {}
+
+    def render_said(**facts):
+        return "print(%r)" % json.dumps(facts)
     honest = FX_REPORT % ("", "## Verdict: CLEAN", "")
     for what, body, said in (("another exit", "sys.exit(3)", "exit 3"), ("a trace", "raise OSError('x')", "exit 1 · "),
                              ("prose", "print('no facts')", "exit 0 · no facts"), ("no word", "", "exit 0 · exit 0"),
-                             ("no rows", "print('{\"table\": \"no-appendix\"}')", "exit 0 · {"),
-                             ("no such state", "print('{\"table\": \"x\", \"rows\": []}')", "exit 0 · {"),
-                             ("a row with no verdict", "print('{\"table\": \"ok\", \"rows\": [{\"id\": \"1\"}]}')", "exit 0 · {"),
+                             ("no rows", render_said(table="no-appendix", range="none"), "read no findings, exit 0 · {"),
+                             ("no such state", render_said(table="x", rows=[], range="none"), "read no findings, exit 0 · {"),
+                             ("a row with no verdict", render_said(table="ok", rows=[{"id": "1"}], range="none"),
+                              "read no findings, exit 0 · {"),
+                             ("no range", render_said(table="ok", rows=[]), "read no range, exit 0 · {"),
+                             ("a word that is no answer", render_said(table="ok", rows=[], range="HEAD"), "read no range, exit 0 · {"),
+                             ("an empty end", render_said(table="ok", rows=[], range=["", "1" * 40]), "read no range, exit 0 · {"),
+                             ("one end", render_said(table="ok", rows=[], range=["1" * 40]), "read no range, exit 0 · {"),
                              ("no answer in time", "import time; time.sleep(60)", "did not answer within 2 s"),
                              ("no start", "", None)):
         write_fixture_files(home, {di.FACTS_SCRIPT: "import sys\n%s\n" % body})
@@ -1544,8 +1551,36 @@ def check_facts_door(w):
                 failed[what] = di.check_review_field(di.FX_BUILD, "1" * 40, "disposed · 0 finding(s) · r.md", w.a)
             except ValueError as e:
                 failed[what] = str(e).startswith("dead probe · ") and (said or "exit 2 · ") in str(e) or str(e)
-    w.check("DEPL-dShippedRelease-116 S5: a reader that is there and fails is a dead probe, in each way it can fail", all(
-        held is True for held in failed.values()), failed)
+    w.check("DEPL-dShippedRelease-116 S5: a reader that is there and fails is a dead probe, in each way it can fail, and an answer "
+            "with no range it can hold a landing to is one", all(held is True for held in failed.values()), failed)
+    check_pin_door(w)
+
+
+def check_pin_door(w):
+    """DEPL-dShippedRelease-109 S3 with no landing: what the close makes of each answer of the review harness kit's pin, a stand-in for
+    that script in its place. The base it prints decides, its refusal is this node's `unpinned` in its own words, and every other
+    answer is a dead probe, which is neither."""
+    home, sha, got, want = w.top / "pin", "1" * 40, {}, {}
+    dead = "dead probe · %s --landing read no pin, " % di.PIN_SCRIPT
+    pinned = "print('{\"base\": \"%s\", \"base-source\": \"%s\"}')"
+    for what, body, said in (
+            ("the base stated", pinned % ("2" * 40, di.PIN_RECORDED), ""),
+            ("a refusal", "sys.exit('%sno tip')" % di.PIN_REFUSED, "exit 1 · "),
+            ("a refusal at its own exit", "sys.stderr.write('%sno tip\\n'); sys.exit(2)" % di.PIN_REFUSED, "unpinned · no tip"),
+            ("another exit", "sys.exit(3)", "exit 3 · "), ("a usage error", "sys.exit(2)", "exit 2 · "),
+            ("prose", "print('no pin')", "exit 0 · no pin"),
+            ("an empty base", pinned % ("", di.PIN_RECORDED), "exit 0 · {"), ("no such source", pinned % ("2" * 40, "x"), "exit 0 · {")):
+        write_fixture_files(home, {di.PIN_SCRIPT: "import sys\n%s\n" % body})
+        facts = {"table": "no-appendix", "rows": [], "why": "", "range": ["2" * 8, sha[:8]]}
+        with build_hidden_kit(home, di.PIN_SCRIPT), mock.patch.multiple(di, read_report_facts=lambda *_args, facts=facts: facts,
+                                                                        read_landing_report=lambda *_args: (0, "r.md", "## Verdict: CLEAN")):
+            try:
+                got[what] = di.check_review_field(di.FX_BUILD, sha, "disposed · 0 finding(s) · r.md", w.a)
+            except ValueError as e:
+                got[what] = said if said and str(e).startswith(dead + said) else str(e)
+        want[what] = said
+    w.check("DEPL-dShippedRelease-109 S3: the close holds a report to the base the pin prints, a refusal is unpinned, and a pin that "
+            "fails is a dead probe", got == want, (got, want))
 
 
 def check_review_report(w, sha, landed, report, text, held):
@@ -1560,15 +1595,18 @@ def check_review_report(w, sha, landed, report, text, held):
     and lets `held` by for `landed` (AC2). That very field on the landing of `sha` holds the close by the term `landing`, every
     other term passing (DEPL-dShippedRelease-90 AC1). With the workflows kit hidden, an honest report holds the close by that kit's
     absence (DEPL-dShippedRelease-116 AC3). A node with no outcome record and no prepared merge to read can tell no
-    range, and calls the honest report unpinned and not forged."""
+    range, and calls the honest report unpinned and not forged. Last, that landing disposed by a report whose range line is spelled
+    as another review wrote it, two dots between short ends, is held by no term of the close (DEPL-dShippedRelease-109 AC3)."""
     folder, name = "memory/builds/%s/reviews/", "2026-01-01-review-%s.md"
     other = folder % di.FX_TWO + name % "real"
     stands = render_landing_range(w, sha)
     whole, none = (FX_REPORT % (stands, verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
     own = folder % di.FX_BUILD
+    spelled = whole.replace("**Reviewed range:** `%s`." % stands, "Range reviewed: %s ·" % stands.replace("...", ".."))
     stated = {"fine": "## Verdict: fine", "twice": "## Verdict: CLEAN\n\n## Verdict: CLEAN", "blocked": "## Verdict: BLOCKED"}
     listed = "\n%s\n\n%s\n| 1 | l | r | confirmed | x |\n" % (FX_APPENDIX, FX_COLUMNS)
-    tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole, **{
+    tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole,
+                                own + name % "spelled": spelled, **{
         own + name % what: FX_REPORT % (stands, line, listed if what == "blocked" else "") for what, line in stated.items()}, report: text})
     value = "disposed · 0 finding(s) · "
     for ac, path in (("AC1", other), ("AC2", own + "../../%s/reviews/%s" % (di.FX_TWO, name % "real"))):
@@ -1592,8 +1630,8 @@ def check_review_report(w, sha, landed, report, text, held):
             "close — %s · held · check_landing_review · forged · count\n" % di.FX_BUILD in said, (rc, said))
     write_landing_plant(w, sha, core="green", review=held)
     rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
-    w.check("DEPL-dShippedRelease-90 AC1: the report and the field of another landing of this build hold the close of this one", rc == 3 and
-            "close — %s · held · check_landing_review · forged · landing\n" % di.FX_BUILD in said, (rc, said))
+    w.check("DEPL-dShippedRelease-90 AC1 and DEPL-dShippedRelease-109 AC3: the report and the field of another landing of this build "
+            "hold the close of this one", rc == 3 and "close — %s · held · check_landing_review · forged · landing\n" % di.FX_BUILD in said, (rc, said))
     got = [di.check_review_field(di.FX_BUILD, sha, value + own + name % "real", clone, tip) for clone in (w.a, w.b)]
     w.check("DEPL-dShippedRelease-90 S2: an honest report passes on the node that landed, and on one that can tell no range it is "
             "unpinned and never forged", got == ["", "unpinned · this node holds no outcome record of %s, and the tip before it is not "
@@ -1612,6 +1650,10 @@ def check_review_report(w, sha, landed, report, text, held):
     read = di.read_landing_report(di.FX_BUILD, "disposed · 2 finding(s) · " + own + name % "real", w.a, tip)
     w.check("DEPL-dShippedRelease-83 S1: the read gives the count stated, the path and the file's text", read == (
         2, own + name % "real", whole.strip()), read)
+    write_landing_plant(w, sha, core="green", review=value + own + name % "spelled")
+    rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-109 AC3: a report that states this landing's range in short ends, under another label, holds the "
+            "close by no term", spelled != whole and (rc, said) == (0, "late-records — %s · terminal\n" % di.FX_BUILD), (rc, said))
 
 
 def check_review_first_walk(w, sha):
@@ -2038,7 +2080,9 @@ def check_core_routes(w):
     """DEPL-dShippedRelease-13 AC4, AC7, AC8 and AC11: a green, a red and a running bar planted and routed, the red's one
     patch request filed and ratified, and what settles neither."""
     write_item_holder(w)
-    green, red = write_core_landing(w, files=FX_OWED), write_core_landing(w, "red")
+    # Its red writes a run record, so its review pins; the one nobody records leaves that as it was, and so is none's.
+    written = {FX_RUN: di.render_fixture_run(di.FX_BUILD, "LANDING") + "units-at-landing: %s\n" % FX_UNITS}
+    green, red = write_core_landing(w, files=FX_OWED), write_core_landing(w, "red", files=written)
     write_core_plant(w, green, "GREEN")
     rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, green)
     w.check("AC4: a green sets core green", rc == 0 and read_core_fields(w, green) == ("green", "-"), (rc, said))
@@ -2063,7 +2107,7 @@ def check_core_routes(w):
     got = run_file(di.FX_BUILD, red, di.RED_TEXT % red)
     w.check("AC11: a second filing for one build and sha is refused", got[0] == 2 and "already filed as %s" % key in got[1][-1],
             got)
-    loose = write_core_landing(w, record=False)
+    loose = write_core_landing(w, record=False, files=written)
     for what, slug, sha, why in (("a landing nobody recorded", di.FX_BUILD, loose, "no landing record names"),
                                  ("a build that did not land it", di.FX_TWO, red, "is the build %s's" % di.FX_BUILD)):
         got = run_file(slug, sha, "a patch for %s" % what)
@@ -2072,7 +2116,7 @@ def check_core_routes(w):
                            capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
         w.check("AC11: %s does not ratify, and why" % what, p.returncode == 1 and why in p.stderr and
                 p.stdout.strip() == "intake — %s · does not ratify · landing" % other, (p.stdout, p.stderr))
-    check_review_pin(w, green, red)
+    check_review_pin(w, green, loose)
     disposed = check_review_disposed(w, red)
     check_review_trigger(w, red, loose)
     run_fixture_git(w.hub, "update-ref", "-d", "%s/%s" % (di.LANDING_NS, loose))
@@ -3048,7 +3092,8 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-forged-other-build": "core-routes", "review-forged-traversal": "core-routes",
               "review-forged-verdict": "core-routes", "review-forged-blocked": "core-routes",
               "review-forged-count": "core-routes", "review-forged-old-report": "core-routes",
-              "review-no-workflows-kit": "core-routes", "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
+              "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
+              "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}

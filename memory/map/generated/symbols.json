@@ -678,6 +678,11 @@
       "file": "tools/workflows/unattended-build.template.js"
     },
     {
+      "id": "RangeUnpinned",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "ReadRefused",
       "kind": "class",
       "file": "tools/roles/handoff.py"
@@ -12556,6 +12561,11 @@
       "id": "check_pid_alive",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "check_pin_door",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_pin_source",
@@ -25361,6 +25371,11 @@
       "id": "extract_open_questions",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "extract_opening_lines",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "extract_outside_records",
@@ -40418,6 +40433,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_pin_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_pin_rows",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
@@ -41820,7 +41840,7 @@
     {
       "id": "read_report_range",
       "kind": "function",
-      "file": "tools/loop/deploy_items.py"
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "read_report_verdict",
