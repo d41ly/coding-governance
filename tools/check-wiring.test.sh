@@ -2830,15 +2830,15 @@ fi
 # The remote's main tracks no hook and declares `land`, which alone tracks one. Red with the remote's HEAD
 # read by itself, which reports that main tracks no file. A file naming two lines copies nothing and says so.
 newrepo
-git remote add incms ../incms.git; git symbolic-ref refs/remotes/incms/HEAD refs/remotes/incms/main
-git update-ref refs/remotes/incms/land HEAD; write_landing_ref incms 'land\n'; rm -rf .git/gov/hooks
+git remote add proj ../proj.git; git symbolic-ref refs/remotes/proj/HEAD refs/remotes/proj/main
+git update-ref refs/remotes/proj/land HEAD; write_landing_ref proj 'land\n'; rm -rf .git/gov/hooks
 out=$(env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$SCRIPT" --fix 2>/dev/null)
 ck "NL1 AC6 --fix copies the hook of the declared landing branch" \
-   "$(cmp -s .git/gov/hooks/pre-commit .githooks/pre-commit && grep -q 'the hooks of refs/remotes/incms/land' <<<"$out" && echo 1 || echo 0)"
-write_landing_ref incms 'land\nmain\n'; rm -rf .git/gov/hooks
+   "$(cmp -s .git/gov/hooks/pre-commit .githooks/pre-commit && grep -q 'the hooks of refs/remotes/proj/land' <<<"$out" && echo 1 || echo 0)"
+write_landing_ref proj 'land\nmain\n'; rm -rf .git/gov/hooks
 out=$(env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$SCRIPT" --fix 2>/dev/null)
 ck "NL1 AC6 a two-line declaration copies nothing, and the note names the file" \
-   "$([ ! -e .git/gov/hooks/pre-commit ] && grep -qF 'NOT refreshed: .governance/landing-branch at refs/remotes/incms/main does not hold one line' <<<"$out" && echo 1 || echo 0)"
+   "$([ ! -e .git/gov/hooks/pre-commit ] && grep -qF 'NOT refreshed: .governance/landing-branch at refs/remotes/proj/main does not hold one line' <<<"$out" && echo 1 || echo 0)"
 cleanup
 
 # TOOL-dWellOiledMachine-12 AC2 — every SessionStart source reaches a pack: the runtime kit's shipped

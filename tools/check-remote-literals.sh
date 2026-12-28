@@ -142,16 +142,17 @@ TP=${TROOT:+$TROOT/}
 # second tracking ref; a prose file; and one listed line swapped for a new read in the same file.
 LANDING_ROWS=(
   ".githooks/straggler-guard.sh|1|the undeclared spelling, kept for its printed bytes"
-  "${TP}branch-reconcile/branch_reconcile.py|1|reads the pointer's own target, which the cleanup keeps"
-  "${TP}policy/policy.py|1|a message, the pointer unset"
-  "${TP}policy/policy-shim.sh|1|the same message"
-  "${TP}runtime/workspace.py|1|a message, the pointer unset"
-  "${TP}unattended/unattended.sh|5|two live reads, two messages, one alias skip"
-  "${TP}unattended/lib-unattended.sh|1|a live read"
-  "${TP}unattended/check-unattended.sh|1|a live read"
-  "${TP}govkit/govkit.py|1|gov's own clone"
-  "${TP}improve/prove.py|1|lists the remotes whose pointer is set, then asks the ladder of each"
+  "<prefix>/branch-reconcile/branch_reconcile.py|1|reads the pointer's own target, which the cleanup keeps"
+  "<prefix>/policy/policy.py|1|a message, the pointer unset"
+  "<prefix>/policy/policy-shim.sh|1|the same message"
+  "<prefix>/runtime/workspace.py|1|a message, the pointer unset"
+  "<prefix>/unattended/unattended.sh|5|two live reads, two messages, one alias skip"
+  "<prefix>/unattended/lib-unattended.sh|1|a live read"
+  "<prefix>/unattended/check-unattended.sh|1|a live read"
+  "<prefix>/govkit/govkit.py|1|gov's own clone"
+  "<prefix>/improve/prove.py|1|lists the remotes whose pointer is set, then asks the ladder of each"
 )
+LANDING_ROWS=("${LANDING_ROWS[@]/#<prefix>\//$TP}")
 SYM="--sym""ref"; REFS="refs/remotes/"   # assembled, so this file does not spell the shape
 LANDING="${REFS}[^[:space:]]+/HEAD$END|ls-remote.*$SYM|$SYM.*ls-remote"
 toml=$(git ls-files -- "$TOML" "${EXCLUDE[@]}")
