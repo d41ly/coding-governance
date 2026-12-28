@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-25 — the receipt's schema 5: `release`, `source_remote` and the step that raises it
 
-**Status:** INPROGRESS · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 18 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 18 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0435@e8f82801 whole
 **Carries:** node:record-kind.receipt
