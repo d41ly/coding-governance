@@ -726,6 +726,13 @@ verb = "publish"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#hold-close"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "hold-close"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

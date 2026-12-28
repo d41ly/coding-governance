@@ -2427,7 +2427,8 @@ planning and a `repeat` into designing, while a `patch` moves through `item.plan
 `slug-taken` comes back to the claim for a fresh slug, drawing `route-back` on the request's pre-claim
 budget; `awaiting` comes back to the claim while another party holds the build, drawing nothing, until
 `flow.wait-ceiling` passes and it answers `refused`; and `refused` goes to `backlog.py`, the `ask:`
-line or owner item the driver prints.
+line or owner item the driver prints. A claim that prints `patch — already filed · <slug>` exits 0 and is none of these: it claimed
+nothing, another run builds [that patch](deploy.md#one-red-one-patch), and the request ends there.
 
 `item.entry.mailbox-answer` is a question to a build. It answers `answered` once an `answer` names the
 question, `awaiting` while the question is still open, and `defaulted` once the question has expired

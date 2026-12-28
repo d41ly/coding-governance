@@ -1061,6 +1061,7 @@ first line that fits is what it does:
 | the hold's chain ends on `verified` or `close-unreleased` | nothing more: the close may go on |
 | the newest end of a release that contains the commit reads `verified` | writes `verified`, with that record's id |
 | no environment in `release.environments`, or no integrations kit | what `policy-file.on-missing-expansion` says: exit 2, or a reported pass |
+| the chain ends on `parked`, or on the `KEEP_WAITING_LIMIT`th `keep-waiting` | `check_keep_waiting_limit` (DEPL-dShippedRelease-30): writes `parked` where it is not there yet, closes both waits, and prints `released — <sha8> · parked at the third keep-waiting answer`. No later ceiling asks |
 | the owner's item is answered | writes the answer once, and reads again |
 | the item is open, a release ended otherwise and no answer names that end yet, or the deadline passed | the item raised, or found, and the wait `release-hold` on the answer |
 | anything else | the wait `deploy.released`, with the seconds `derive_release_clock` leaves |
@@ -1070,6 +1071,11 @@ The chain is `refs/gov/release-hold/<build>/<sha>`, one commit per answer, `writ
 one more than that count is in the item's key, so an answer counted twice writes nothing the second time, and each ceiling asks one
 question. An answer is mail to the project, posted under the project's name and not the build's, so the wait on it looks at
 `refs/gov/mail/project/`.
+
+A parked hold ends by a release that verifies, or by the owner's `hold-close <slug> <sha>`, which writes `close-unreleased` and runs what a
+wake runs. It is admitted where `policy_edit.py`'s `check_terminal_proof` finds an interactive terminal, and refused before any read
+elsewhere, exit 2, so an agent's shell ends none. A pty wrapper that gives an agent a terminal passes, as it does for that kit's other
+owner verbs.
 
 `derive_release_clock` counts `build.release-ceiling` from this node's first sighting of the landing record, or of the last
 `keep-waiting`, by the change feed. A node that never saw it counts nothing as elapsed.
@@ -1127,7 +1133,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
-python <prefix>/loop/deploy_items.py released | released-wake | release-hold | measure-keep-waiting <slug> <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py released | released-wake | release-hold | measure-keep-waiting | hold-close <slug> <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]

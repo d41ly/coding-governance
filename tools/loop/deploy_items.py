@@ -15,7 +15,9 @@ that deferred it writes nothing and holds (DEPL-dShippedRelease-114). `dispose-w
 finish, a person's reason its one finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was
 published as, `landing-carries` derives what a landing moved, and `check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
 `released` runs `item.deploy.released`: a build that closes once its release verifies waits here, and `released-wake` and
-`release-hold` are what the runtime kit's sweep runs on that wait (DEPL-dShippedRelease-5).
+`release-hold` are what the runtime kit's sweep runs on that wait (DEPL-dShippedRelease-5). The third time its owner answers
+`keep-waiting` the hold is parked, and `hold-close` is that owner's word at a terminal that ends it. `run_root_draw` is one draw on
+the budget a build shares with every patch after it, for the kit's `budget.py` (DEPL-dShippedRelease-30).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -33,7 +35,7 @@ published as, `landing-carries` derives what a landing moved, and `check-squash`
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py review <slug> <sha> [--root <path>]
-    python deploy_items.py released | released-wake | release-hold <slug> <sha> [--root <path>]
+    python deploy_items.py released | released-wake | release-hold | hold-close <slug> <sha> [--root <path>]
     python deploy_items.py measure-keep-waiting <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
@@ -60,7 +62,8 @@ disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for 
 that deferred, and 0 for one that is disposed already; `dispose-with-reason` as `dispose-landing`, and 0 for a review that is disposed
 already; `released` 0 where the build waits for no release, or its release ended, or `build.release-hold` holds the close alone, 3
 where it holds the whole build; `released-wake` and `release-hold` 0 for a step taken, else the exit that kept it from being
-taken; `measure-keep-waiting` 0 with the count; `close` 0 for a transition the default branch is owed, 5 for one it
+taken; `hold-close` as `released-wake`, and 2 where standard error is no interactive terminal or the hold is not parked;
+`measure-keep-waiting` 0 with the count; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
@@ -396,7 +399,7 @@ rm -rf "$GN_DIR"
 #: The walk (DEPL-dShippedRelease-4): the step whose items it runs, the tag of its landing, and the items it judges here.
 DEPLOY_STEP, MANDATE_ITEM, CLOSE_ITEM = "step.deploy", "item.deploy.mandate", "item.deploy.close"
 SNAPSHOT_ITEM = "item.deploy.snapshot"
-SAY_WALK, SAY_CLOSE, SAY_WIRED, SAY_DRAW = "deploy", "close", "wired", "draw"
+SAY_WALK, SAY_CLOSE, SAY_WIRED = "deploy", "close", "wired"
 #: The driver's verb of the landing review, which is a breakpoint of the walk and no item of it.
 REVIEW_VERB = "review"
 #: The runtime kit's point whose adapter rows run a command item for the supervisor (DEPL-dShippedRelease-58).
@@ -419,10 +422,12 @@ CLOSES_AT_LANDING, CORE_WAIT, MAIL_COPIES = ("at-landing", "at-landing-maintain-
 AFTER_RELEASE, WHOLE_CLOSE = "after-release-verifies", "whole-close"
 #: The chain of answers on one release hold (DEPL-dShippedRelease-5): its namespace under `refs/gov/`, one ref per build and
 #: landed commit, its first line, its fields in the order written, and the answers it takes. `VERIFIED` and `CLOSE_ANYWAY` end
-#: the hold, `KEEP_WAITING` starts its clock again, and `parked` is DEPL-dShippedRelease-30's to write.
+#: the hold, `KEEP_WAITING` starts its clock again, and `PARKED` stops it, which the `KEEP_WAITING_LIMIT`th `KEEP_WAITING` does
+#: (DEPL-dShippedRelease-30 S8).
 HOLD_NS, HOLD_HEAD, HOLD_FIELDS = "release-hold", "gov-release-hold %s/%s", ("answer", "by", "exit-id", "environment", "outcome")
-KEEP_WAITING, CLOSE_ANYWAY, VERIFIED = "keep-waiting", "close-unreleased", "verified"
-HOLD_ENDS, HOLD_ANSWERS = (VERIFIED, CLOSE_ANYWAY), (KEEP_WAITING, CLOSE_ANYWAY, VERIFIED, "parked")
+KEEP_WAITING, CLOSE_ANYWAY, VERIFIED, PARKED = "keep-waiting", "close-unreleased", "verified", "parked"
+HOLD_ENDS, HOLD_ANSWERS, KEEP_WAITING_LIMIT = (VERIFIED, CLOSE_ANYWAY), (KEEP_WAITING, CLOSE_ANYWAY, VERIFIED, PARKED), 3
+PARKED_WORDS = "parked at the third keep-waiting answer"
 #: The two waits of a hold and the kind of its owner item, with the item's options, the second recommended. An answer is mail to
 #: the project, posted under the project's name and not the build's, so that is where the second wait looks.
 RELEASE_WAIT, HOLD_WAIT, HOLD_ITEM = "deploy.released", "release-hold", "release-hold"
@@ -2720,7 +2725,8 @@ def write_hold_answer(build, sha, answer, answers, by, root, ended=None):
     """`answer` appended to the release hold of `build` over `sha`, the one writer of that chain: `answers` as the caller read
     them, `by` who or what decided and `ended` the exit record in view. The write is a compare-and-swap on the last commit of
     `answers`; a lost one reads the chain again and applies the answer again, three attempts at most. Another node that
-    counted the same answer first, or ended the hold, leaves nothing to write. ValueError where the write did not complete."""
+    counted the same answer first, parked the hold first, or ended it, leaves nothing to write. ValueError where the write did not
+    complete."""
     turn, body = measure_keep_waiting(build, sha, root, answers), render_record_body(HOLD_HEAD % (build, sha), HOLD_FIELDS, {
         "answer": answer, "by": by, "exit-id": ended["id"] if ended else "-", "environment": ended["environment"] if ended else "-",
         "outcome": ended["outcome"] if ended else "-"})
@@ -2732,9 +2738,45 @@ def write_hold_answer(build, sha, answer, answers, by, root, ended=None):
         if rc != 1:
             break
         answers = read_hold_answers(build, sha, root)
-        if answers and answers[-1]["answer"] in HOLD_ENDS or measure_keep_waiting(build, sha, root, answers) != turn:
+        last = answers[-1]["answer"] if answers else ""
+        if last in HOLD_ENDS or last == answer == PARKED or measure_keep_waiting(build, sha, root, answers) != turn:
             return
     raise ValueError("the answer %s of %s is not written: %s" % (answer, build, said[-1]))
+
+
+def check_keep_waiting_limit(build, sha, root, answers=None):
+    """Whether the release hold of `build` over the landed `sha` is parked, parked here and now where its last of `answers`, read
+    anew without them, is the `KEEP_WAITING_LIMIT`th `KEEP_WAITING` (DEPL-dShippedRelease-30 S8). A parked hold has no wait open, so no
+    ceiling asks its owner again; a release that verifies still ends it, and so does the owner by `hold-close`. An answer the
+    silence rule gave counts as the owner's own. ValueError where the chain does not read or the write did not complete."""
+    answers = read_hold_answers(build, sha, root) if answers is None else answers
+    last = answers[-1]["answer"] if answers else ""
+    if last != PARKED:
+        if last != KEEP_WAITING or measure_keep_waiting(build, sha, root, answers) < KEEP_WAITING_LIMIT:
+            return False
+        write_hold_answer(build, sha, PARKED, answers, "the limit of %d" % KEEP_WAITING_LIMIT, root)
+    set_waits_closed(build, sha, root, RELEASE_WAIT, HOLD_WAIT)
+    print("released — %s · %s" % (sha[:8], PARKED_WORDS))
+    return True
+
+
+def run_hold_close(build, sha, root):
+    """The verb `hold-close`: the owner's `CLOSE_ANYWAY` on a parked release hold, given at an interactive terminal and nowhere else,
+    then what a wake of that hold runs, its close among it -> that exit. A hold that has ended already is passed on the same way.
+    ValueError with no terminal, ahead of any read, and on a hold that is not parked, whose owner item is the place to answer."""
+    from policy_edit import check_terminal_proof
+    proof = check_terminal_proof()
+    if proof is None:
+        raise ValueError("standard error is no interactive terminal, and only the owner, at one, ends a parked hold")
+    full = resolve_full_sha(sha, root)
+    answers = read_hold_answers(build, full, root)
+    last = answers[-1]["answer"] if answers else "-"
+    if last == PARKED:
+        write_hold_answer(build, full, CLOSE_ANYWAY, answers, "owner at a terminal, %s" % proof, root)
+    elif last not in HOLD_ENDS:
+        raise ValueError("the release hold of %s over %s is not parked, its last answer being %s: answer its %s owner item" % (
+            build, full[:8], last, HOLD_ITEM))
+    return run_released_wake(build, full, root)
 
 
 def read_release_exit_for(sha, root, fetched=False):
@@ -2832,7 +2874,8 @@ def run_release_hold(build, sha, turn, item, root):
 def run_release_step(build, sha, root, due=False, asks=True):
     """The release hold of `build` over the landed `sha` moved as far as the records on the remote let it go -> why its close
     may go on, '' while it waits. In this order: a hold that ended is over; a verified release ends it; no release that can
-    come ends it as `derive_release_gap` says; an answer of the owner is written down, once; and then either the owner is asked,
+    come ends it as `derive_release_gap` says; one that is parked, or was just answered `KEEP_WAITING` for the last time, stays so
+    and asks nobody; an answer of the owner is written down, once; and then either the owner is asked,
     because a release ended otherwise, the ceiling passed or the question is open already, or the wait on a release is declared
     with the seconds left. Each step is safe to take again, so it runs from the item, from a wake and from the ceiling alike.
     `due` says that the caller is the ceiling: that stands only while the wait still reads `raised`, since an answer counted
@@ -2850,6 +2893,8 @@ def run_release_step(build, sha, root, due=False, asks=True):
         gap = derive_release_gap(root)
         if gap:
             return gap
+        if check_keep_waiting_limit(build, sha, root, answers):
+            return ""
         turn = measure_keep_waiting(build, sha, root, answers) + 1
         item, option = read_hold_item(build, sha, turn, root)
         if option:
@@ -3626,7 +3671,7 @@ def check_released(slug, sha, root):
         gap = derive_release_gap(root)
     except ValueError as e:
         return False, str(e)
-    return bool(gap), gap or closes
+    return bool(gap), gap or (PARKED_WORDS if answers and answers[-1]["answer"] == PARKED else closes)
 
 
 def check_core_settled(slug, sha, root):
@@ -3829,7 +3874,7 @@ def run_deploy_close(slug, sha, root):
     full = resolve_full_sha(sha, root)
     held, why = check_unleased(slug, full, root)
     term = check_close_due(slug, full, root) if held else ("check_unleased", why)
-    if term == ("check_released", AFTER_RELEASE) and run_release_step(slug, full, root):
+    if term and term[0] == "check_released" and term[1] in (AFTER_RELEASE, PARKED_WORDS) and run_release_step(slug, full, root):
         term = check_close_due(slug, full, root)
     if term is None:
         tip, why = read_advertised_tip(root)
@@ -3940,22 +3985,26 @@ def run_held_draw(slug, cause, item, root):
     `(None, why)` where another took the hold meanwhile or the push did not complete, and nothing was drawn. The budget is counted
     over the hold's own commit and the row is written on that commit alone, so no draw made between the two is ever missed. That
     write is the release too; on every other way out of here, an error among them, the hold is given back first. ValueError where
-    the budget does not read, the remote did not answer or the driver refused the write."""
-    at, drawn = resolve_commit(root, LEASE_CACHE % slug), False
+    the budget does not read, the remote did not answer, the driver refused the write or the hold could not be given back."""
+    at, row = resolve_commit(root, LEASE_CACHE % slug), None
     try:
         held = read_root_budget(slug, root, at)
-        if held["spent"] >= held["total"]:
-            return EXHAUSTED, "%s · %d/%d" % (slug, held["spent"], held["total"])
-        row = "draw · %s · %s · %d/%d" % (cause, item, held["spent"] + 1, held["total"])
-        rc, said = run_root_lease(root, "draw", slug, "--row", row, "--after", at)
-        drawn = rc == 0
-    finally:
-        left = "" if drawn else run_draw_release(slug, root)
-        if left:
-            print("%s: the hold of a draw on %s is not given back, and stops every other draw on it until it reads stale · %s" % (
-                SAY_DRAW, slug, left), file=sys.stderr)
-    if drawn or test_draw_landed(slug, at, row, root):
+        if held["spent"] < held["total"]:
+            row = "draw · %s · %s · %d/%d" % (cause, item, held["spent"] + 1, held["total"])
+            rc, said = run_root_lease(root, "draw", slug, "--row", row, "--after", at)
+            if rc == 0:
+                return DRAWN, row
+    except BaseException:   # an interrupt too: no way out leaves the root held
+        run_draw_release(slug, root)
+        raise
+    left = run_draw_release(slug, root)
+    if row and test_draw_landed(slug, at, row, root):
         return DRAWN, row
+    if left:
+        raise ValueError("the hold of a draw on %s is not given back, and stops every other session's draw on it until it reads "
+                         "stale: %s" % (slug, left))
+    if not row:
+        return EXHAUSTED, "%s · %d/%d" % (slug, held["spent"], held["total"])
     if rc == 1 and not said.startswith(LEASE_UNREAD) or PUSH_DEAD.match(said):
         return None, said
     raise ValueError("no draw is made on %s: %s" % (slug, said))
@@ -5342,6 +5391,7 @@ def main(argv):
                        ("released-wake", "read where the release of a landing stands and move its build on, for the wait sweep"),
                        ("release-hold", "the same once the wait passed build.release-ceiling: the owner is asked, for the wait sweep"),
                        ("measure-keep-waiting", "print how many times a release hold was answered keep-waiting"),
+                       ("hold-close", "end a parked release hold without a release, for the owner at a terminal, and move its build on"),
                        ("close", "grade the close's terms and say whether its transition is owed, for the driver"),
                        ("landing-records", "commit what a records landing carries and say whether any is owed, for the driver")):
         pi = sub.add_parser(name, help=text)
@@ -5461,6 +5511,8 @@ def main(argv):
             return run_deploy_released(args.build, args.sha, root)
         if args.verb in ("released-wake", "release-hold"):
             return run_released_wake(args.build, args.sha, root, due=args.verb == "release-hold")
+        if args.verb == "hold-close":
+            return run_hold_close(args.build, args.sha, root)
         if args.verb == "measure-keep-waiting":
             print(measure_keep_waiting(args.build, resolve_full_sha(args.sha, root), root))
             return 0

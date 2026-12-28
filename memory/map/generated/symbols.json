@@ -11448,6 +11448,11 @@
       "file": "tools/memory-tree/decision_rubric.py"
     },
     {
+      "id": "check_keep_waiting_limit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_keepalive_id",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -17274,6 +17279,11 @@
     },
     {
       "id": "check_waited",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_waiting_limit",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
     },
@@ -60966,6 +60976,11 @@
       "id": "run_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_hold_close",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_hold_sweep",

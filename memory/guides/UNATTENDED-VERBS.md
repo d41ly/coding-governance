@@ -881,7 +881,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     says what waits: under `close-only`, `released — waiting · close held` exit 0, so the walk ends the leases and `close` is
     held on `check_released`; under `whole-close`, `released — waiting · whole-close held` exit 3, leases, mail and card as they
     were, and the holder runs the walk again. Past the deadline, or once a release ended otherwise, the owner gets one item,
-    `release-hold`, answered `keep-waiting` or `close-unreleased`. The node tick's sweep wakes a build whose lease is over and
+    `release-hold`, answered `keep-waiting` or `close-unreleased`. The third `keep-waiting` parks the hold, `released — <sha8> ·
+    parked at the third keep-waiting answer`: no wait is declared and nobody is asked again, and it ends by a release that
+    verifies or by the owner's `deploy_items.py hold-close <slug> <sha>` at a terminal (DEPL-dShippedRelease-30). The node tick's sweep wakes a build whose lease is over and
     closes it, so nothing of this is run by hand. The answers are the commits of `refs/gov/release-hold/<slug>/<sha>`.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
   - `--deploy unlease <slug> [<sha>]`, under `GOV_DOOR_VERB=deploy.unlease`: the build's mail is copied into its

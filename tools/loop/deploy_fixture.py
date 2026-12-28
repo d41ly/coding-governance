@@ -25,7 +25,9 @@ record of a review that found nothing, whose harness returns no report (DEPL-dSh
 its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), nor from one that counts a finding or
 reviewed no diff (DEPL-dShippedRelease-135), and the return of a review that ran in another tree and names its report by its absolute
 path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish, written from a person's reason (DEPL-dShippedRelease-130), and a landing whose
-build closes once its release ended, its wait, its ceiling, its owner's answers and its close (DEPL-dShippedRelease-5), each
+build closes once its release ended, its wait, its ceiling, its owner's answers and its close (DEPL-dShippedRelease-5), and the
+one budget a build shares with every patch after it, drawn on at once from two clones, by a chain of patches and by a release's
+retry, the one patch of a red however many file it, and the third answer to keep waiting (DEPL-dShippedRelease-30), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -50,8 +52,8 @@ which the memory-tree kit's own fixture drives; the default branch's bar, the cl
 landed commit one script of the case's; a real remote CI, whose backend the `core-ci` case stubs; that the review harness still
 returns the keys `render_clean_return` plants, which only a run of it shows, but for the words `engine-walk` reads out of its
 script; and that the opening `render_review_report` writes is still the one the harness's prompt orders, which is prose an agent
-reads: a prompt that moves it turns no case red, and no other leg compares the two; and a release that ran, whose end the cases of
-DEPL-dShippedRelease-5 plant.
+reads: a prompt that moves it turns no case red, and no other leg compares the two; a release that ran, whose end the cases of
+DEPL-dShippedRelease-5 plant; and an owner's terminal, which `keep-waiting-third` stands in for past the refusal of none.
 """
 import argparse
 import concurrent.futures
@@ -4724,6 +4726,59 @@ def check_release_answers(w):
     w.check("S4: a chain that holds what no answer renders ends nothing", rc == 2 and "is no answer" in said, (rc, said))
 
 
+def check_waiting_limit(w):
+    """DEPL-dShippedRelease-30 AC4 over one landing whose record is planted, whose build is over and whose ceiling has always passed:
+    its owner answers `keep-waiting` three times. Twice the wait is declared again; the third time the hold is parked, no later
+    ceiling asks a fourth time, and only the owner at a terminal, or a release that verifies, ends it."""
+    write_item_holder(w)
+    sha = write_landed_commit(w)
+    chain, walked = "refs/gov/%s/%s/%s" % (di.HOLD_NS, di.FX_BUILD, sha), []
+    write_landing_plant(w, sha, closes=di.AFTER_RELEASE)
+    set_release_policy(w, "build.release-ceiling = 0", "run.owner-deadline = 48")
+    w.write_lease(di.FX_BUILD, "landed")
+    w.run_verb(w.a, "released-wake", di.FX_BUILD, sha)
+    parked = "released — %s · parked at the third keep-waiting answer\n" % sha[:8]
+    for turn in (1, 2, 3):
+        run_hold_sweep(w, walked)
+        items = di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)
+        write_owner_answer(w, items[-1][0], di.KEEP_WAITING)
+        rc, said = run_hold_sweep(w, walked)
+        words = [a["answer"] for a in di.read_hold_answers(di.FX_BUILD, sha, w.a)]
+        got = (len(items), words, read_hold_word(w, sha), parked in said)
+        w.check("AC4: answer %d %s" % (turn, "parks the hold, no wait left open" if turn == 3 else "declares the wait again"), got == (
+            turn, [di.KEEP_WAITING] * turn + ([di.PARKED] if turn == 3 else []), ("closed" if turn == 3 else "open", "closed"), turn == 3),
+            (rc, got, said))
+    at = w.read_ref(chain)
+    run_hold_sweep(w, walked)
+    rc, said = w.run_verb(w.a, "release-hold", di.FX_BUILD, sha)
+    w.check("AC4: past the ceiling, and asked by hand, it stays parked and opens no fourth item", rc == 0 and said == parked and w.read_ref(
+        chain) == at and len(di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)) == 3 and read_hold_word(w, sha) == ("closed", "closed"), (rc, said))
+    w.check("and the close says what holds it", di.check_released(di.FX_BUILD, sha, w.a) == (False, "parked at the third keep-waiting answer"),
+            di.check_released(di.FX_BUILD, sha, w.a))
+    rc, said = run_loop_kit(w.a, "deploy_items.py", "hold-close", di.FX_BUILD, sha)
+    w.check("AC4: hold-close with no terminal is refused, nothing written", rc == 2 and "no interactive terminal" in said and
+            w.read_ref(chain) == at and not walked, (rc, said))
+    import policy_edit
+    with mock.patch.object(policy_edit, "check_terminal_proof", lambda: "tty-cli"), mock.patch.object(
+            di, "run_deploy_items", lambda *_args, **ends_at: walked.append(ends_at) or 0):
+        rc, said = w.run_verb(w.a, "hold-close", di.FX_BUILD, sha)
+        last = di.read_hold_answers(di.FX_BUILD, sha, w.a)[-1]
+        w.check("S8: the owner's at one ends it, his proof on the record, and walks the build on to its close", (rc, last["answer"], last["by"],
+                walked) == (0, di.CLOSE_ANYWAY, "owner at a terminal, tty-cli", [{"after": di.SNAPSHOT_ITEM}]), (rc, last, walked, said))
+        run_fixture_git(w.hub, "update-ref", chain, at + "~1")
+        rc, said = w.run_verb(w.a, "hold-close", di.FX_BUILD, sha)
+        w.check("S8: a hold that is not parked is its owner item's to answer, though its third answer was cut off before the park", rc == 2 and
+                "is not parked, its last answer being keep-waiting" in said and w.read_ref(chain) != at, (rc, said))
+        rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+        w.check("S8: and the next one to look parks it", rc == 0 and parked in said and di.read_hold_answers(di.FX_BUILD, sha, w.a)[-1][
+            "answer"] == di.PARKED, (rc, said))
+    write_exit_plant(w, sha, di.VERIFIED)
+    with mock.patch.object(di, "check_unleased", lambda *_args: (True, "planted")):
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+    w.check("a release that verifies after all still ends a parked hold, at the close, which goes on to its next term", rc == 3 and
+            "released — %s · answer: verified" % sha[:8] in said and "held · check_released" not in said, (rc, said))
+
+
 def check_landed_park(w):
     """DEPL-dShippedRelease-5 AC11: the item of a build whose run is over, past the owner's deadline, is acked and stays the
     owner's to answer, under both values that would park it, where a live run's is parked and its lease released."""
@@ -4837,6 +4892,7 @@ CASES = {
                      check_release_hold, {}),
     "release-answers": ("one landing whose release ended unverified, its owner's answers, and the ends of two others",
                         check_release_answers, {}),
+    "keep-waiting-third": ("one landing whose owner answers keep-waiting three times over a ceiling that has passed", check_waiting_limit, {}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),
