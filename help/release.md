@@ -3,7 +3,8 @@
 **What it is.** A build closes when its commit lands. If your project also runs somewhere, a release
 takes that commit from the default branch to each of your environments, one after the other, and
 checks it in each. A release is off until you list an environment. It needs the `integrations` kit,
-and it does not hold up a landing or a build's close.
+and it does not hold up a landing. It holds up a build's close only where you ask for that: see
+[Wait for a release before the close](deploy.md#wait-for-a-release-before-the-close).
 
 <!-- usage: entry:integrations -->
 

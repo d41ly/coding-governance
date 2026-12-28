@@ -5091,11 +5091,11 @@ hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
 hit "$(run_hostile_verb deploy 'yes\nphase: LANDED')" "landing — not written: RUN_CLAIMS is off"
 # ---- DEPL-dShippedRelease-4: the walk after a landing, and each item that writes, is dark there too, exit 0; a form
 # ---- no item takes, a slug that is no folder name and an item with no landed commit to read are each exit 2.
-for _dv in "run tRun $BASE" "recommend tRun $BASE" "review tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
+for _dv in "run tRun $BASE" "recommend tRun $BASE" "review tRun $BASE" "notify tRun $BASE" "released tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
   out=$(run --deploy $_dv); rc=$?
   same "DSR4 --deploy $_dv is dark, exit 0" "$rc · $out" "0 · deploy — dark: RUN_CLAIMS is off"
 done
-_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, review, notify, unlease, close, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
+_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, review, notify, released, unlease, close, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
 for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run" "carries" "carries tRun $BASE"; do
   out=$(run --deploy $_df); rc=$?
   same "DSR4 --deploy $_df is no form, exit 2" "$rc · $out" "2 · $_dv"
@@ -7544,6 +7544,15 @@ same "AC5 neither line screen wrote a pick" "$(sum)" "$before"
 run --phase tRun LANDING --witness "$(git rev-parse HEAD)" >/dev/null 2>&1 || true
 sed -i 's/^phase: .*/phase: ABORTED/' memory/builds/tRun/RUN.md
 hit "$(run --park tRun --item q --reason r --withheld safety)" "ABORTED via --park"
+# ---- DEPL-dShippedRelease-5 S11: with no tail and with a malformed one a finished run answers that it is finished, check 26
+# ---- whole and alone, since `owner_items.py decide` parks an item with neither and reads that answer.
+_dsr5_b=$(sum)
+for _dsr5_f in "" "--pick x --withheld safety"; do
+  # shellcheck disable=SC2086
+  out=$(run --park tRun --item q --reason r $_dsr5_f); rc=$?
+  same "DSR5 S11 --park on a finished run, tails '$_dsr5_f'" "$rc · $out" "1 · UNATTENDED check 26 FAILED — the run is already finished and a finished record is not something to move, re-open or re-pin; every later run is measured against the counter this record left, and the verb that would rewrite it names itself here: ABORTED via --park"
+done
+same "DSR5 S11 neither wrote a row" "$(sum)" "$_dsr5_b"
 
 reset_tree
 

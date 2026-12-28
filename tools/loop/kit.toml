@@ -22,13 +22,14 @@ optional = [
 version_from = { file = "loop_lib.py", pattern = "^KIT_LOOP_VERSION = " }
 records = ["acceptance", "transition", "probe-trigger", "probe", "mailbox-message", "request-records"]
 policies = [
-  "attendance", "autonomy", "build.closes", "commits.squash", "decisions.major", "deps.coordination", "deps.early-build",
+  "attendance", "autonomy", "build.closes", "build.release-ceiling",
+  "build.release-hold", "commits.squash", "decisions.major", "deps.coordination", "deps.early-build",
   "deps.landing", "deps.on-parent-withdrawn", "flow.adapt", "flow.on-exhausted", "flow.rework-budget", "flow.route-backs",
   "flow.scenario-conflict", "flow.scenario-default", "flow.wait-ceiling", "hooks.bypass",
   "instructions.exclude", "landing.order", "leases.expiry-hours", "leases.offline", "mailbox.reads",
   "notify.owner", "patch.ratify",
   "placement.check", "policy-file.guard", "policy-file.on-invalid", "policy-file.on-missing-expansion",
-  "policy-file.proof", "probe.experiment.authority", "probe.observations", "probe.points", "probe.raise",
+  "policy-file.proof", "probe.experiment.authority", "probe.observations", "probe.points", "probe.raise", "release.environments",
   "review.blocks", "review.breakpoints", "review.design-audit.runs", "review.design-audit.seed",
   "review.design.round-count", "review.design.rounds", "review.findings", "review.follow-up",
   "review.left-shift", "review.max-rounds", "review.opt-in", "review.twin", "review.unclassed",

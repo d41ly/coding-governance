@@ -1254,18 +1254,24 @@ owner = "dShippedRelease"
 name = "build.closes"
 allowed = ["at-landing", "after-release-verifies", "at-landing-maintain-owns"]
 default = "at-landing"
+summary = "When a build closes: once its commit has landed; or once a release that carries that commit was verified, read off the release's exit record; or at the landing, with what breaks afterwards left to Maintain. The value is read when the landing is recorded, so a later change does not move a build that has landed."
+usage = 'build.closes = "after-release-verifies"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "build.release-hold"
 allowed = ["close-only", "whole-close"]
 default = "close-only"
+summary = "What waits while a build that closes after its release has no verified one: its close alone, its leases ended and its mail closed at once, so any node may close it later; or the whole build, whose holder keeps its leases until the release answers."
+usage = 'build.release-hold = "whole-close"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "build.release-ceiling"
 allowed = { type = "hours", min = 0 }
 default = 72
+summary = "How many hours a build that closes after its release waits before its owner is asked, once, whether to close it without a release or to keep waiting. Counted from the landing record, and again from each answer to keep waiting. Raising it loosens."
+usage = "build.release-ceiling = 24"
 owner = "dShippedRelease"
 direction = "raise-loosens"
 

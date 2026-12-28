@@ -1876,7 +1876,9 @@ You count as away when no session bound with `owner: yes` has written its transc
 A decision is posted as the item's answer: `decided <option> · witness deadline <utc> · run.on-owner-silence
 <value>`. A park records `--park <build> --item <id> --reason parked at deadline <utc>`, releases the build's
 lease and acknowledges the item, so it reads `acked` and is never decided twice. Your later answer is still
-taken. The reminder is `owner item — reminder · <id> · parked at deadline`, sent under every
+taken. An item of a build whose run is already over, such as one that waits for its release, has nothing to park. It is
+acknowledged alone, its lease left as it is, and the line reads `owner item — held · <id> · park refused: run terminal ·
+deadline <utc>`. The reminder is `owner item — reminder · <id> · parked at deadline`, sent under every
 `notify.owner-items` value but `turn-end-only`. The node tick runs `python owner_items.py decide` each period.
 
 **Owner-only kinds.** A `ratification` and an `owner-write` are never decided by silence, whatever
@@ -1966,6 +1968,9 @@ It reads every wait from the remote, then:
   declared again can wake again: its second wake runs under `run/wake/<wait id>-2`, and so on.
 - An `open` wait past its deadline is written `raised` once, and only the sweep that wins the write runs its
   outcome. It prints `wait — raised · <kind> · <record id> · <build> · <outcome>`.
+- A wake that did not get done, for example because the remote stopped answering, ends its line on `not done, so the next
+  sweep runs it again`. The outcome `release-hold` is run again too, for as long as its wait still reads `raised`, and the
+  sweep prints `wait — again · …` for it. So a node that dies in the middle leaves nothing undone.
 
 The deadline is counted on each node's own clock from when that node first saw the declaration, so a wait no
 node has seen is never raised. A wait already `woken`, `raised` or `closed` is never raised again. `resume-tick.sh
@@ -1976,7 +1981,7 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** Six kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+**Kinds.** Eight kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
 on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
 offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). `limit-hold`
 is the supervisor's session-limit hold, and its outcome is the holder-only `hand-over` (see The supervisor's waits
@@ -1988,10 +1993,14 @@ landing the landing queue or another landing's ticket holds, waiting on the tick
 offering `keep-waiting`, `leave-queue` and `default`, with `default` recommended, and it has no wake (see
 [help/loop.md](loop.md), When several builds are ready to land). `core-settled` is a landed build whose full bar was
 red, waiting on every ref under `refs/gov/core-verdict/`; its outcome is `owner-item`, and its wake runs
-`--deploy close` again (see [help/deploy.md](deploy.md#when-the-close-waits)). Each later kind joins with the unit that needs it.
+`--deploy close` again (see [help/deploy.md](deploy.md#when-the-close-waits)). `deploy.released` is a landed build that closes after
+its release, waiting on every ref under `refs/gov/release-exit/`, and `release-hold` is that build once you were asked,
+waiting on your answer. Their outcome is `release-hold`. Each later kind joins with the unit that needs it.
 
-**The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
-`build.release-ceiling` and its keep-waiting count are dShippedRelease's.
+**The release ceiling.** `build.release-ceiling` is the deadline of `deploy.released`, counted from the landing record. Past it
+the outcome `release-hold` raises one owner item of the kind `release-hold`, offering `close-unreleased` and `keep-waiting`,
+with `keep-waiting` recommended. An answer to keep waiting starts the hours again, and one item is open at a time. See
+[Wait for a release before the close](deploy.md#wait-for-a-release-before-the-close).
 
 ## The supervisor's waits: `runtime.hold-ceiling`, `runtime.act-ceiling`, `runtime.restarts` and `invalid-input`
 

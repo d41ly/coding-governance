@@ -272,6 +272,7 @@ prints it for you as its last line, with the commit filled in.
 | `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
 | `review` | asks whether your policy wants this landing reviewed, and [starts that review](#review-a-landing) | a review is wanted and not finished. Exit 3 |
 | `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
+| `released` | checks that the release your build waits for has verified, where `build.closes` asks for one. By default it asks for none and passes: see [Wait for a release before the close](#wait-for-a-release-before-the-close) | the release has not ended and `build.release-hold` reads `whole-close`. Exit 3 |
 | `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |
 | `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases, or [hands them over](#when-units-are-left-for-another-run) | the copy could not land. Exit 3, and nothing was deleted |
 | `close` | records that the build is over, and lands that record | one of its four conditions does not hold. Exit 3 |
@@ -526,6 +527,54 @@ After `dispose-landing`, `record-clean` or `dispose-with-reason`, run the walk a
 and goes on to `close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts
 it twice.
 
+### Wait for a release before the close
+
+By default a build closes once its commit has landed. If your project also runs somewhere, a build can wait until
+[a release](release.md) has put its commit there and checked it:
+
+```toml
+[build]
+closes = "after-release-verifies"
+```
+
+Three keys decide what the wait does. Each build keeps the value of `build.closes` that stood when its landing was recorded, so a later
+change moves only the landings after it.
+
+| Key | Default | What it does |
+|---|---|---|
+| `build.closes` | `at-landing` | when the build closes. `after-release-verifies` waits for a release |
+| `build.release-hold` | `close-only` | what waits meanwhile. `close-only` ends the build's leases and mail at once, and keeps back only the record that it is over. `whole-close` keeps the leases too, so the walk stops at `released`, exit 3, until the release has ended |
+| `build.release-ceiling` | 72 | how many hours pass before you are asked, counted from the landing record |
+
+You do nothing while it waits. The node tick looks at each period, on any machine. It closes the build when a release of the landed
+commit, or of a later commit that contains it, has verified. Under `whole-close` the session that holds the build runs the walk again
+instead.
+
+**When you are asked.** You get one owner item of the kind `release-hold`, either once the hours are over, or as soon as a release of
+that commit ended without a verified check. It has two answers:
+
+| Answer | What happens |
+|---|---|
+| `keep-waiting`, recommended | the hours start again from your answer. You are asked again when they are over, or when another release ends badly |
+| `close-unreleased` | the build closes at the next tick without a release. Its last record says `release-outcome=close-unreleased` |
+
+Give it as you answer any
+[owner item](runtime.md#owner-items-a-deadline-on-every-question-left-to-you-and-the-push-while-you-are-away). If you do not answer,
+`keep-waiting` is taken for you after `run.owner-deadline` hours, unless `run.on-owner-silence` says otherwise.
+
+| `--deploy released` prints | Exit | What it means |
+|---|---|---|
+| `released — <sha> · pass · at-landing` | 0 | the build waits for no release |
+| `released — <sha> · pass · verified` or `· pass · close-unreleased` | 0 | the wait is over, and the build can close |
+| `released — waiting · close held · <sha>` | 0 | the walk goes on and the close waits |
+| `released — waiting · whole-close held · <sha>` | 3 | the walk stops here and the build keeps its leases |
+| `released — <sha> · pass · policy-file.on-missing-expansion: fallback-reported · …` | 0 | no release can come, because no environment is listed or the `integrations` kit is not installed. The build closes without one, and the line says which |
+| `deploy.released — refused · policy-file.on-missing-expansion: refuse · …` | 2 | the same, and your policy does not let that pass. List an environment, or change one of the two keys |
+| `deploy.released — refused · <why>` | 2 | the remote or a record did not read. Run it again |
+
+Every answer is a commit on the ref `refs/gov/release-hold/<slug>/<sha>`, so it outlives the build's mail.
+`git log refs/gov/remote/release-hold/<slug>/<sha>` shows them after a read.
+
 ### When the close waits
 
 `close` prints `close — <slug> · held · <condition> · <why>` and names the first condition that does not hold:
@@ -533,7 +582,7 @@ it twice.
 | Condition | What it needs |
 |---|---|
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
-| `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
+| `check_released` | the release your build waits for has verified, or you answered `close-unreleased`. `after-release-verifies` means that it still waits: see [Wait for a release before the close](#wait-for-a-release-before-the-close) |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
 | `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path`, `verdict`, `count` or `landing`, names what is wrong with the report. `unpinned` means that this machine cannot tell the landing's range: run `close` on the machine that landed it. `range unreadable` means that the report states a range with a name in it, such as `HEAD`, which no machine can compare. `no workflows kit` means that the kit which reads the report is not installed here. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
@@ -590,7 +639,8 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
   many findings as `review` counts, and as its own `review-shape` line says where it has one. It does not check that anyone read
   the change.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
-- `close` does not read whether a release worked: no step reads a release yet.
+- `close` takes the record that a release ended as it stands. Anyone who may push can write that record, and an answer on a wait for a
+  release too.
 - A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.
 - `close` checks `handover-epoch` against the history of the build's lease. Anyone who may push can write that history too.
 - A landing you push without a build name leaves no record.

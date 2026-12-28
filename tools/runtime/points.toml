@@ -347,7 +347,6 @@ point = "point.command-adapters"
 name = "deploy-released"
 commands = ["deploy.released"]
 class = "idempotent"
-owed = "DEPL-dShippedRelease-5"
 kit = "unattended"
 anchor = "unattended.sh"
 run = ["bash", "{tool}", "--deploy", "released", "{slug}"]

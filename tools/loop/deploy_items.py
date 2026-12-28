@@ -13,6 +13,8 @@ disposes it (DEPL-dShippedRelease-113), where each key of that return says so (D
 that deferred it writes nothing and holds (DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could
 finish, a person's reason its one finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was
 published as, `landing-carries` derives what a landing moved, and `check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
+`released` runs `item.deploy.released`: a build that closes once its release verifies waits here, and `released-wake` and
+`release-hold` are what the runtime kit's sweep runs on that wait (DEPL-dShippedRelease-5).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -30,6 +32,8 @@ published as, `landing-carries` derives what a landing moved, and `check-squash`
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py review <slug> <sha> [--root <path>]
+    python deploy_items.py released | released-wake | release-hold <slug> <sha> [--root <path>]
+    python deploy_items.py measure-keep-waiting <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
     python deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
@@ -53,7 +57,9 @@ for a walk to its end, else the exit of the item that stopped it; `current` 1 fo
 authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
 disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, 3 for a review
 that deferred, and 0 for one that is disposed already; `dispose-with-reason` as `dispose-landing`, and 0 for a review that is disposed
-already; `close` 0 for a transition the default branch is owed, 5 for one it
+already; `released` 0 where the build waits for no release, or its release ended, or `build.release-hold` holds the close alone, 3
+where it holds the whole build; `released-wake` and `release-hold` 0 for a step taken, else the exit that kept it from being
+taken; `measure-keep-waiting` 0 with the count; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
@@ -361,6 +367,7 @@ rm -rf "$GN_DIR"
 '''
 #: The walk (DEPL-dShippedRelease-4): the step whose items it runs, the tag of its landing, and the items it judges here.
 DEPLOY_STEP, MANDATE_ITEM, CLOSE_ITEM = "step.deploy", "item.deploy.mandate", "item.deploy.close"
+SNAPSHOT_ITEM = "item.deploy.snapshot"
 SAY_WALK, SAY_CLOSE, SAY_WIRED = "deploy", "close", "wired"
 #: The driver's verb of the landing review, which is a breakpoint of the walk and no item of it.
 REVIEW_VERB = "review"
@@ -380,6 +387,24 @@ COMPARISON_FIELDS = ("sha", "tree", "verdict-tree", "tip", "mode", "result")
 #: The values of `build.closes` under which a landing closes its build, the wait a filed red holds it on, and the file
 #: names of the mailbox copies in a build folder.
 CLOSES_AT_LANDING, CORE_WAIT, MAIL_COPIES = ("at-landing", "at-landing-maintain-owns"), "core-settled", "*-mailbox-message-*.md"
+#: The third value of `build.closes`, which waits for a release, and that of `build.release-hold` under which the walk stops too.
+AFTER_RELEASE, WHOLE_CLOSE = "after-release-verifies", "whole-close"
+#: The chain of answers on one release hold (DEPL-dShippedRelease-5): its namespace under `refs/gov/`, one ref per build and
+#: landed commit, its first line, its fields in the order written, and the answers it takes. `VERIFIED` and `CLOSE_ANYWAY` end
+#: the hold, `KEEP_WAITING` starts its clock again, and `parked` is DEPL-dShippedRelease-30's to write.
+HOLD_NS, HOLD_HEAD, HOLD_FIELDS = "release-hold", "gov-release-hold %s/%s", ("answer", "by", "exit-id", "environment", "outcome")
+KEEP_WAITING, CLOSE_ANYWAY, VERIFIED = "keep-waiting", "close-unreleased", "verified"
+HOLD_ENDS, HOLD_ANSWERS = (VERIFIED, CLOSE_ANYWAY), (KEEP_WAITING, CLOSE_ANYWAY, VERIFIED, "parked")
+#: The two waits of a hold and the kind of its owner item, with the item's options, the second recommended. An answer is mail to
+#: the project, posted under the project's name and not the build's, so that is where the second wait looks.
+RELEASE_WAIT, HOLD_WAIT, HOLD_ITEM = "deploy.released", "release-hold", "release-hold"
+HOLD_OPTIONS, ANSWER_MAIL = (CLOSE_ANYWAY, KEEP_WAITING), "refs/gov/mail/project/"
+#: The seconds after which a close that its release lets by, and another term or another landing holds, is asked again.
+CLOSE_AGAIN_S = 3600
+#: The record that a landed commit's release is over, as the integrations kit's release program writes it: its namespace, its
+#: first line and its fields, that program's own. And the kit's anchor.
+EXIT_NS, EXIT_HEAD, RELEASE_EXIT_FIELDS = "release-exit", "gov-release-exit %(sha)s", ("sha", "outcome", "environment", "release-id")
+RELEASE_SCRIPT = "release.py"
 #: What a records landing commits by itself, each a glob from the build folder: the mailbox copies and the review records.
 LANDING_RECORDS = ("build/" + MAIL_COPIES, "reviews/*.md")
 #: The driver's calls of the walk: the items it runs, a comparison written on the tip read, the held owner gates of a
@@ -403,6 +428,27 @@ READ_CLAIMS_SH = r'''load_driver_conf || exit 2
 [ "$RUN_CLAIMS" = on ] || exit 0
 read_gov_namespace quiet refs/gov/claims || { echo "$GN_WHY"; exit 2; }
 rm -rf "$GN_DIR"
+'''
+#: The calls of the release hold: its chain fetched, an answer written on the tip read, every exit record fetched, and the
+#: first sighting this node has of each commit of a ref, `$2` the ref and the commits after it.
+READ_HOLD_SH = r'''load_driver_conf || exit 2
+read_landing_ref "$3" "release-hold/$2" || { echo "$LANDING_WHY"; exit 2; }
+echo "tip ${LANDING_TIP:--}"
+'''
+WRITE_HOLD_SH = r'''load_driver_conf || exit 2
+[ "$RUN_CLAIMS" = on ] || { echo "RUN_CLAIMS is off, so no answer is written"; exit 2; }
+resolve_claim_remote >/dev/null 2>&1 || { echo "the clone does not declare exactly one remote"; exit 2; }
+write_landing_ref "$3" "$4" "$5" "release-hold/$2" && exit 0 || rc=$?
+echo "$GOVREF_WHY"; exit "$rc"
+'''
+READ_EXITS_SH = r'''load_driver_conf || exit 2
+read_gov_namespace quiet refs/gov/release-exit || { echo "$GN_WHY"; exit 2; }
+rm -rf "$GN_DIR"
+'''
+READ_SIGHTED_SH = r'''load_driver_conf || exit 2
+add_feed_sightings refs/gov/remote/
+ref=$2; shift 2
+for at in "$@"; do printf '%s\t%s\n' "$ref" "$at"; done | read_first_seen | while read -r seen; do echo "seen $seen"; done
 '''
 POST_NOTICE_SH = r'''load_driver_conf || exit 2
 out=$( ( main --mail landing "$2" "$3" ) ); out=${out//$'\r'/}; echo "$out"
@@ -806,9 +852,14 @@ def run_kit_verb(root, home, anchor, *argv, text=None):
 def write_deploy_wait(kind, record, build, ref, hours, root):
     """The wait `kind` of `build` on `record` declared by the runtime kit's `waits.py`, `on` the ref or prefix `ref`,
     its deadline `hours` from now -> the line it said."""
-    rc, said = run_runtime_verb(root, "waits.py", "declare", kind, record, build, "--on", ref, "--seconds",
-                                str(int(float(hours) * 3600)))
-    return said[-1] if rc == 0 else "no wait declared: %s" % said[-1]
+    rc, said = run_wait_declare(kind, record, build, ref, int(float(hours) * 3600), root)
+    return said if rc == 0 else "no wait declared: %s" % said
+
+
+def run_wait_declare(kind, record, build, ref, seconds, root):
+    """`(exit, the last line)` of `waits.py declare` of that wait, `seconds` its deadline from now."""
+    rc, said = run_runtime_verb(root, "waits.py", "declare", kind, record, build, "--on", ref, "--seconds", str(seconds))
+    return rc, said[-1]
 
 
 def write_parent_wait(build, parent, root):
@@ -1090,11 +1141,11 @@ def read_mail_table(who, root, *flags):
     return [dict(zip(MAIL_COLUMNS, ln.split("\t"))) for ln in said if ln.count("\t") >= len(MAIL_COLUMNS) - 1]
 
 
-def read_build_items(kind, build, root, key=None):
+def read_build_items(kind, build, root, key=None, *flags):
     """`(id, option)` of each owner item of `kind` that `build` raised, under the key `key` alone where one is given, the
-    option None while none is disposed. The disposition is the first word pair of the answer, `owner <option>` from the owner
+    option None while none is disposed. `flags` are `--mail read`'s, `--local` for a caller that has just fetched it. The disposition is the first word pair of the answer, `owner <option>` from the owner
     or `decided <option>` from the silence rule."""
-    items = [r for r in read_mail_table("project", root) if r["kind"] == "question" and r["from-build"] == build
+    items = [r for r in read_mail_table("project", root, *flags) if r["kind"] == "question" and r["from-build"] == build
              and r["subject"].split()[:4] == ["owner", "item", kind, build]
              and (key is None or r["subject"].split()[4:] == key.split())]
     replies = {r["id"]: r["commit"] for r in (read_mail_table(build, root, "--local") if any(
@@ -2566,6 +2617,274 @@ def run_deploy_snapshot(slug, root):
     return EXIT_REFUSED if not said or any(ln.startswith(failed) for ln in said) else 0
 
 
+# ------------------------------------------------------------------------------- the wait for a release
+def derive_release_gap(root):
+    """Why no release can end here, '' where one can: `release.environments` lists none, or no integrations kit is installed,
+    which holds the program that writes the end of a release. `policy-file.on-missing-expansion` says what that does to a build
+    that waits for one: ValueError naming the key under `refuse`, and the words of a reported pass under
+    `fallback-reported`."""
+    missing = [] if read_policy_value("release.environments", root) else ["release.environments lists none"]
+    try:
+        resolve_kit_dir("integrations", RELEASE_SCRIPT, KIT)
+    except LookupError:
+        missing.append("no integrations kit is installed")
+    if not missing:
+        return ""
+    value = read_policy_value("policy-file.on-missing-expansion", root)
+    said = "policy-file.on-missing-expansion: %s · build.closes waits for a release, and %s" % (value, " and ".join(missing))
+    if value == "refuse":
+        raise ValueError(said)
+    return said
+
+
+def read_hold_answers(build, sha, root):
+    """The answers on the release hold of `build` over the landed `sha`, oldest first, the one reader of
+    `refs/gov/release-hold/`: a dict of `HOLD_FIELDS` each, and `commit`. ValueError where the chain does not read or holds
+    what no answer renders: any push grant can write it, and what it says closes a build."""
+    rc, said = run_queue_driver(root, READ_HOLD_SH, build, sha)
+    if rc != 0:
+        raise ValueError("the release hold of %s does not read: %s" % (build, said[-1]))
+    tip, answers = next((ln.removeprefix("tip ") for ln in said if ln.startswith("tip ")), ""), []
+    if tip == "-":
+        return answers
+    rc, out = read_git(root, "log", "--first-parent", "--reverse", "--format=%H%x00%B%x1e", tip, "--")
+    if rc != 0:
+        raise ValueError("the release hold of %s does not read at %s" % (build, tip[:8]))
+    for row in filter(str.strip, out.split("\x1e")):
+        at, _nul, text = row.strip().partition("\0")
+        try:
+            fields = parse_record_body(HOLD_HEAD % (build, sha), HOLD_FIELDS, text)
+        except ValueError as e:
+            raise ValueError("the release hold of %s holds a record that is no answer, %s: %s" % (build, at[:8], e)) from None
+        if fields["answer"] not in HOLD_ANSWERS:
+            raise ValueError("the release hold of %s holds the answer %s, which is none" % (build, fields["answer"][:40]))
+        answers.append({**fields, "commit": at})
+    return answers
+
+
+def measure_keep_waiting(build, sha, root, answers=None):
+    """How many times the release hold of `build` over `sha` was answered `KEEP_WAITING`, by its owner or by the silence rule,
+    off `answers` where the caller read them (shared interface I14)."""
+    return sum(a["answer"] == KEEP_WAITING for a in (read_hold_answers(build, sha, root) if answers is None else answers))
+
+
+def write_hold_answer(build, sha, answer, answers, by, root, ended=None):
+    """`answer` appended to the release hold of `build` over `sha`, the one writer of that chain: `answers` as the caller read
+    them, `by` who or what decided and `ended` the exit record in view. The write is a compare-and-swap on the last commit of
+    `answers`; a lost one reads the chain again and applies the answer again, three attempts at most. Another node that
+    counted the same answer first, or ended the hold, leaves nothing to write. ValueError where the write did not complete."""
+    turn, body = measure_keep_waiting(build, sha, root, answers), render_record_body(HOLD_HEAD % (build, sha), HOLD_FIELDS, {
+        "answer": answer, "by": by, "exit-id": ended["id"] if ended else "-", "environment": ended["environment"] if ended else "-",
+        "outcome": ended["outcome"] if ended else "-"})
+    for _try in range(3):
+        rc, said = run_queue_driver(root, WRITE_HOLD_SH, build, sha, answers[-1]["commit"] if answers else "", body)
+        if rc == 0:
+            print("released — %s · answer: %s · by %s" % (sha[:8], answer, by))
+            return
+        if rc != 1:
+            break
+        answers = read_hold_answers(build, sha, root)
+        if answers and answers[-1]["answer"] in HOLD_ENDS or measure_keep_waiting(build, sha, root, answers) != turn:
+            return
+    raise ValueError("the answer %s of %s is not written: %s" % (answer, build, said[-1]))
+
+
+def read_release_exit_for(sha, root, fetched=False):
+    """The newest exit record of a release that carried the landed `sha`, its fields and `id`, its commit, else None: a commit
+    that contains `sha` carried it, so a later landing's release answers for this one. The records are fetched unless the
+    caller has just had them fetched. One that does not parse, or names another commit than its ref, is said and passed over.
+    ValueError where the remote does not answer. It does not check who wrote a record, which any push grant can."""
+    if not fetched:
+        rc, said = run_queue_driver(root, READ_EXITS_SH)
+        if rc != 0:
+            raise ValueError("the ends of the releases do not read: %s" % said[-1])
+    for record in read_git(root, "for-each-ref", "--sort=-committerdate", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
+                           "refs/gov/remote/%s" % EXIT_NS)[1].split("\0"):
+        head, _sep, text = record.strip().partition("\n")
+        if not head or read_git(root, "merge-base", "--is-ancestor", sha, head.split()[0])[0] != 0:
+            continue
+        landed, at = head.split()
+        try:
+            fields = parse_record_body(EXIT_HEAD, RELEASE_EXIT_FIELDS, text)
+            if fields["sha"] != landed:
+                raise ValueError("its sha field names %s" % fields["sha"][:40])
+        except ValueError as e:
+            print("released — %s · the end of the release of %s is refused · %s" % (sha[:8], landed[:8], e))
+            continue
+        return {**fields, "id": at}
+    return None
+
+
+def derive_release_clock(build, sha, root, answers=None):
+    """The whole seconds left of `build.release-ceiling` for the release hold of `build` over `sha`, at least 0. They are
+    counted from the last `KEEP_WAITING` answer, else from the landing record, on this node's own clock: from the first time
+    its change feed saw that record or one written after it. A record no feed has seen counts nothing as elapsed, so a wait may
+    end late and never early. ValueError where no landing record is here or the feed does not read."""
+    answers = read_hold_answers(build, sha, root) if answers is None else answers
+    since = max((n for n, a in enumerate(answers) if a["answer"] == KEEP_WAITING), default=None)
+    if since is None:
+        ref = "%s/%s" % (LANDING_NS, sha)
+        commits = read_git(root, "rev-list", "--first-parent", "%s/%s" % (LANDING_CACHE, sha), "--")[1].split()
+    else:
+        ref, commits = "refs/gov/%s/%s/%s" % (HOLD_NS, build, sha), [a["commit"] for a in answers[since:]]
+    if not commits:
+        raise ValueError("the landing record of %s is not here, so its wait has no start" % sha[:8])
+    rc, said = run_queue_driver(root, READ_SIGHTED_SH, ref, *commits)
+    if rc != 0:
+        raise ValueError("this node's feed does not read: %s" % said[-1])
+    seen = min((ln.removeprefix("seen ") for ln in said if re.fullmatch(r"seen \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", ln)), default=None)
+    ceiling = float(read_policy_value("build.release-ceiling", root)) * 3600
+    gone = max(0, time.time() - calendar.timegm(time.strptime(seen, "%Y-%m-%dT%H:%M:%SZ"))) if seen else 0
+    return int(max(0, ceiling - gone))
+
+
+def write_release_wait(kind, build, sha, ref, seconds, root):
+    """The wait `kind` of the release hold declared and its line printed. ValueError where it is not, since a hold nothing
+    wakes is a build that never closes."""
+    rc, said = run_wait_declare(kind, sha, build, ref, seconds, root)
+    if rc != 0:
+        raise ValueError("no wait %s of %s is declared: %s" % (kind, build, said))
+    print(said)
+
+
+def set_waits_closed(build, sha, root, *kinds):
+    """Each wait of `kinds` the hold of `build` over `sha` has, closed unless it is, its line printed. One that does not close
+    is said and nothing more: it wakes or raises later, and what runs then closes it."""
+    _rc, said = run_runtime_verb(root, "waits.py", "show", build)
+    for kind in kinds:
+        line = next((ln for ln in said if ln.startswith("wait — %s · %s · " % (kind, sha))), " · closed")
+        if not line.endswith(" · closed"):
+            print(run_runtime_verb(root, "waits.py", "close", kind, sha, build)[1][-1])
+
+
+def read_hold_item(build, sha, turn, root, *flags):
+    """`(id, option)` of the owner item the release hold asks for the `turn`th time, the option None while nobody answered, and
+    `(None, None)` where there is none. The turn is in its key, so an answer moves the key and the next ceiling asks anew."""
+    found = read_build_items(HOLD_ITEM, build, root, "%s-%d" % (sha[:12], turn), *flags)
+    return next((item for item in found if item[1] in HOLD_OPTIONS), found[0] if found else (None, None))
+
+
+def run_release_hold(build, sha, turn, item, root):
+    """The owner asked: the one item of this `turn` raised, unless `item` is it already, then the wait on an answer declared,
+    and only then the wait on the release closed (S6). That last wait reads `raised` until then, and the sweep runs a raised
+    one again, so a node that dies anywhere in between leaves a wait that brings the next one here, to the same item. ValueError
+    where the item or the wait is not there."""
+    if item:
+        print("owner item — already open · %s" % item)
+    else:
+        rc, said = run_runtime_verb(root, "owner_items.py", "raise", HOLD_ITEM, build, "--option", *HOLD_OPTIONS,
+                                    "--recommend", KEEP_WAITING, "--key", "%s-%d" % (sha[:12], turn))
+        print("\n".join(said))
+        if rc != 0:
+            raise ValueError("the owner item of the release hold of %s is not raised: %s" % (build, said[-1]))
+    write_release_wait(HOLD_WAIT, build, sha, ANSWER_MAIL, int(float(read_policy_value("run.owner-deadline", root)) * 3600), root)
+    set_waits_closed(build, sha, root, RELEASE_WAIT)
+
+
+def run_release_step(build, sha, root, due=False, asks=True):
+    """The release hold of `build` over the landed `sha` moved as far as the records on the remote let it go -> why its close
+    may go on, '' while it waits. In this order: a hold that ended is over; a verified release ends it; no release that can
+    come ends it as `derive_release_gap` says; an answer of the owner is written down, once; and then either the owner is asked,
+    because a release ended otherwise, the ceiling passed or the question is open already, or the wait on a release is declared
+    with the seconds left. Each step is safe to take again, so it runs from the item, from a wake and from the ceiling alike.
+    `due` says that the caller is the ceiling: that stands only while the wait still reads `raised`, since an answer counted
+    meanwhile has closed it. Without `asks` no item is raised, for a caller whose build's mail is about to be pruned.
+    A record that arrives between a read and the wait declared after it wakes nothing, so each is read once more from what that
+    declaration fetched. ValueError where a read or a write did not complete, which ends nothing."""
+    while True:
+        answers = read_hold_answers(build, sha, root)
+        if answers and answers[-1]["answer"] in HOLD_ENDS:
+            return answers[-1]["answer"]
+        ended = read_release_exit_for(sha, root)
+        if ended and ended["outcome"] == VERIFIED:
+            write_hold_answer(build, sha, VERIFIED, answers, os.environ.get("CLAUDE_CODE_SESSION_ID") or "absent", root, ended)
+            continue
+        gap = derive_release_gap(root)
+        if gap:
+            return gap
+        turn = measure_keep_waiting(build, sha, root, answers) + 1
+        item, option = read_hold_item(build, sha, turn, root)
+        if option:
+            if option == KEEP_WAITING:
+                set_waits_closed(build, sha, root, RELEASE_WAIT, HOLD_WAIT)
+            write_hold_answer(build, sha, option, answers, "item %s" % item, root, ended)
+            continue
+        news = ended and ended["id"] not in [a["exit-id"] for a in answers]
+        if due and not item:
+            _rc, said = run_runtime_verb(root, "waits.py", "show", build)
+            due = any(ln.startswith("wait — %s · %s · " % (RELEASE_WAIT, sha)) and ln.endswith(" · raised") for ln in said)
+        if asks and (item or due or news):
+            run_release_hold(build, sha, turn, item, root)
+            if not read_hold_item(build, sha, turn, root, "--local")[1]:
+                return ""
+        else:
+            write_release_wait(RELEASE_WAIT, build, sha, "refs/gov/%s/" % EXIT_NS, derive_release_clock(build, sha, root, answers), root)
+            if read_release_exit_for(sha, root, fetched=True) == ended:
+                return ""
+
+
+def test_release_held(root):
+    """Whether `build.release-hold` holds the whole build while its landing waits for a release, its leases and its mail left as
+    they are, and not its close alone (S7)."""
+    return read_policy_value("build.release-hold", root) == WHOLE_CLOSE
+
+
+def run_deploy_released(slug, sha, root):
+    """`item.deploy.released`: whether the landing of `sha` by `slug` has the release that `build.closes`, as the landing record
+    holds it, asks for -> 0 where it asks for none, or the release ended or no longer matters; where it still waits, 3 under
+    `build.release-hold` `whole-close`, which stops the walk here, and 0 under `close-only`, which holds the close alone. The
+    walk then ends the build's leases, and with them its mail, so an item raised here would go with it: `close` asks the owner
+    after that. ValueError on another build's landing, a value no policy sets, and a refused read (DEPL-dShippedRelease-5)."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return LANDING_EXITS[state]
+    if slug not in got["builds"].split():
+        raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], got["builds"], slug))
+    closes = got["closes"]
+    if closes not in (*CLOSES_AT_LANDING, AFTER_RELEASE):
+        raise ValueError("the landing record of %s holds closes %s, which no policy sets" % (full[:8], closes[:40]))
+    whole = closes == AFTER_RELEASE and test_release_held(root)
+    passed = closes if closes != AFTER_RELEASE else run_release_step(slug, full, root, asks=whole)
+    if passed:
+        print("released — %s · pass · %s" % (full[:8], passed))
+        if closes == AFTER_RELEASE:
+            set_waits_closed(slug, full, root, RELEASE_WAIT, HOLD_WAIT)
+        return EXITS["land"]
+    print("released — waiting · %s held · %s" % (WHOLE_CLOSE if whole else "close", full[:8]))
+    return EXITS["awaiting" if whole else "land"]
+
+
+def run_released_wake(build, sha, root, due=False):
+    """What the runtime kit's sweep runs on the wait of a release: `run_release_step`, `due` where the wait passed its ceiling
+    -> 0 for a step taken. A hold that ended, on a build whose lease is over or was handed over by this landing, goes on to its
+    close, the walk from the item after the snapshot: those before it write in the tree they run in, and this tree is whatever one the
+    sweep runs in. A close that another term or another landing holds, exit 3, is asked again by the same wait an hour on. A
+    lease still held is its holder's, whose next `--deploy released` finds the hold ended."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return LANDING_EXITS[state]
+    passed = got["closes"] if got["closes"] != AFTER_RELEASE else run_release_step(build, full, root, due)
+    if not passed:
+        return 0
+    print("released — %s · pass · %s" % (full[:8], passed))
+    word, rc = read_build_leases(root).get(build, LEASE_NONE), 0
+    if test_lease_ended(word, build, full, root):
+        rc = run_deploy_items(build, full, root, after=SNAPSHOT_ITEM)
+        if rc == EXITS["awaiting"]:
+            set_waits_closed(build, full, root, HOLD_WAIT)
+            write_release_wait(RELEASE_WAIT, build, full, "refs/gov/%s/" % EXIT_NS, CLOSE_AGAIN_S, root)
+            return 0
+    else:
+        print("released — %s · its build lease reads %s, so its holder's --deploy released takes this on" % (build, word))
+    if rc == 0:
+        set_waits_closed(build, full, root, RELEASE_WAIT, HOLD_WAIT)
+    return rc
+
+
 # ------------------------------------------------------------------------------------------ the landing review
 def read_review_cause(slug, sha, root):
     """The cause of the breakpoint that places a review of the landing of the full `sha` by `slug`, None where none does: the
@@ -3225,12 +3544,24 @@ def check_unleased(slug, sha, root):
 
 
 def check_released(slug, sha, root):
-    """`(held, why)`: whether the `closes` value the landing recorded lets the build close now. A value that waits for a
-    release holds it: nothing here reads a release yet (DEPL-dShippedRelease-5)."""
+    """`(held, why)`: whether the `closes` value the landing recorded lets the build close now. One that waits for a release
+    lets it by once the hold's chain ends on a verified release or on the owner's word to close without one, or where
+    `derive_release_gap` says that no release can come and the policy lets that pass. It reads the chain and raises nothing:
+    `run_release_step` is what moves a hold on (DEPL-dShippedRelease-5 S7)."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         return False, render_landing_unread(state, got)
-    return got["closes"] in CLOSES_AT_LANDING, got["closes"]
+    closes = got["closes"]
+    if closes != AFTER_RELEASE:
+        return closes in CLOSES_AT_LANDING, closes
+    answers = read_hold_answers(slug, sha, root)
+    if answers and answers[-1]["answer"] in HOLD_ENDS:
+        return True, answers[-1]["answer"]
+    try:
+        gap = derive_release_gap(root)
+    except ValueError as e:
+        return False, str(e)
+    return bool(gap), gap or closes
 
 
 def check_core_settled(slug, sha, root):
@@ -3400,7 +3731,7 @@ def write_close_transition(slug, sha, root, release=None):
     """The build's transition into its landed state, row T3 of the loop table, recorded by `loop_transition.py record` in
     this tree unless it stands already -> 0 it is here and owes its landing, `NOTHING_OWED` the default branch holds it, 3
     the writer refused the move, open mail among its reasons, 2 it did not write. `release` is the release's outcome, a
-    field of the record."""
+    field of the record, and where none is given it is the answer the build's release hold ended on, if it was held."""
     tip, why = read_advertised_tip(root)
     if not tip:
         raise ValueError("the advertised tip is unread: %s" % why)
@@ -3410,6 +3741,8 @@ def write_close_transition(slug, sha, root, release=None):
     why = check_records_tree(slug, sha, root)
     if why:
         raise ValueError(why)
+    if release is None:
+        release = next((a["answer"] for a in read_hold_answers(slug, sha, root)[-1:] if a["answer"] in HOLD_ENDS), None)
     rc, said = run_kit_verb(root, "loop", "loop_transition.py", "record", "--build", slug, "--from", "deploying", "--item",
                             CLOSE_ITEM, "--outcome", "closed", "--witness", sha,
                             *(["--field", "release-outcome=%s" % release] if release else []))
@@ -3424,12 +3757,15 @@ def write_close_transition(slug, sha, root, release=None):
 def run_deploy_close(slug, sha, root):
     """`item.deploy.close`: the build closes where its leases are over, its release lets it, its landed commit's bar is
     settled and its landing review is disposed or was not placed -> 0 its transition is owed, `NOTHING_OWED` the default branch holds it; 3 naming the first term that does not
-    hold, and on a filed red the wait that asks again. It writes nothing in `root`: no lease is left to land by from here, so
+    hold, and on a filed red the wait that asks again. On a release that has not ended it moves the hold on first, since from
+    here nothing prunes the item that asks the owner (DEPL-dShippedRelease-5). It writes nothing in `root`: no lease is left to land by from here, so
     the driver records and lands the transition in a tree of its own (DEPL-dShippedRelease-68 S3), which is owed only where
     the lander would let it by, `test_late_records_lease` (DEPL-dShippedRelease-94 S4)."""
     full = resolve_full_sha(sha, root)
     held, why = check_unleased(slug, full, root)
     term = check_close_due(slug, full, root) if held else ("check_unleased", why)
+    if term == ("check_released", AFTER_RELEASE) and run_release_step(slug, full, root):
+        term = check_close_due(slug, full, root)
     if term is None:
         tip, why = read_advertised_tip(root)
         if not tip:
@@ -4823,6 +5159,10 @@ def main(argv):
         pi.add_argument("--root", default=".")
     for name, text in (("notify", "find each dependent's notice of a landing and post what is missing"),
                        ("review", "place the review of a landing the policy asks for, or record that it asks for none"),
+                       ("released", "say whether a landing has the release its build waits for, and wait for it where it has none"),
+                       ("released-wake", "read where the release of a landing stands and move its build on, for the wait sweep"),
+                       ("release-hold", "the same once the wait passed build.release-ceiling: the owner is asked, for the wait sweep"),
+                       ("measure-keep-waiting", "print how many times a release hold was answered keep-waiting"),
                        ("close", "grade the close's terms and say whether its transition is owed, for the driver"),
                        ("landing-records", "commit what a records landing carries and say whether any is owed, for the driver")):
         pi = sub.add_parser(name, help=text)
@@ -4938,6 +5278,13 @@ def main(argv):
             return run_deploy_notify(args.build, args.sha, root)
         if args.verb == "review":
             return run_deploy_review(args.build, args.sha, root)
+        if args.verb == "released":
+            return run_deploy_released(args.build, args.sha, root)
+        if args.verb in ("released-wake", "release-hold"):
+            return run_released_wake(args.build, args.sha, root, due=args.verb == "release-hold")
+        if args.verb == "measure-keep-waiting":
+            print(measure_keep_waiting(args.build, resolve_full_sha(args.sha, root), root))
+            return 0
         if args.verb == "dispose-landing":
             rc, top = read_git(".", "rev-parse", "--show-toplevel")
             if rc != 0:

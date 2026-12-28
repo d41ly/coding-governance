@@ -31,7 +31,11 @@ among them, which releases that node's leases of the build (TOOL-dWellOiledMachi
 build `--claims` lists with no lease or one `released`, `landed` or `withdrawn`, runs that wake once under the
 cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's. A wait declared
 again wakes again: its nth wake runs under `run/wake/<wait id>-<n>`, `<n>` the `woken` commits on its chain, since a
-landed lease admits no second run (DEPL-dShippedRelease-4 S18).
+landed lease admits no second run (DEPL-dShippedRelease-4 S18). A wake that answers False did not get done, a remote that
+stopped answering among its causes: its lease is released with no `--as`, so the next sweep runs it again.
+An outcome WAIT_OUTCOMES marks `again` is owed for as long as its wait reads `raised`: a later sweep that finds one runs it
+again and prints `wait — again`, so a node that died between the raise and the end of the outcome leaves nothing undone. That
+outcome ends its own wait, by closing it or declaring it anew (DEPL-dShippedRelease-5).
 `--dry-run` prints each line it would act on with ` (dry-run)` and writes nothing. The sweep ends by asking, in the
 same call, whether each `open` wait it neither woke nor raised is past half its deadline; where one is, it runs
 `wait_graph.run_wait_graph` once (TOOL-dWellOiledMachine-50 S1), and where none is, no graph is built.
@@ -99,6 +103,34 @@ def run_core_settled_wake(wait):
     return rc
 
 
+def run_release_program(wait, verb):
+    """The loop kit's `deploy_items.py <verb> <build> <sha>` of a build that waits on the release of its landed commit, run in
+    the sweep's repository and printed one line each -> its exit; a kit that does not resolve is a line and exit 2. The bound
+    is the close's, since a release that ended may land the build's last record."""
+    try:
+        rc, out, err = owner_items.run_kit_verb("loop", "deploy_items.py", [verb, wait["build"], wait["record"]], os.getcwd(),
+                                                timeout=CLOSE_TIMEOUT_S)
+    except owner_items.Refused as exc:
+        rc, out, err = 2, f"unarmed · {exc}", ""
+    for ln in (out + err).splitlines() or [f"no output, exit {rc}"]:
+        print(f"{wait['kind']} — {wait['build']} · {ln}")
+    return rc
+
+
+def run_release_wake(wait):
+    """`deploy.released`'s and `release-hold`'s wake (DEPL-dShippedRelease-5 S5): the loop kit's `released-wake`, which reads
+    where the release stands and closes the build, asks the owner or declares the wait again -> False where it did not get
+    done, exit 3 being a close another term holds."""
+    return run_release_program(wait, "released-wake") in (0, 3)
+
+
+def run_release_hold_outcome(wait):
+    """The `release-hold` outcome (DEPL-dShippedRelease-5 S6): past the ceiling of the release the loop kit's `release-hold`,
+    which raises the owner's one item. A `release-hold` wait past its own deadline raises none, since its item is there: the
+    release is read again, as its wake reads it."""
+    return run_release_program(wait, "release-hold" if wait["kind"] == "deploy.released" else "released-wake")
+
+
 def run_hand_over(wait):
     """The `hand-over` outcome (TOOL-dWellOiledMachine-47 S2): `supervise.hand_over` of the build and the act the
     limit-hold wait names, imported here because supervise.py imports this module."""
@@ -120,12 +152,14 @@ SAY = "wait"
 #: The bound on a close run by a wake, which may land its record through the merge bar: the driver's own bar ceiling.
 CLOSE_TIMEOUT_S = 21600
 #: One row per outcome: whether only the node whose fleet tag the wait names may raise it, and what runs once the
-#: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
+#: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken. `again` marks
+#: one that ends its wait itself, so it is run again for as long as that wait reads `raised` (DEPL-dShippedRelease-5).
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
                  "turn-ceiling": {"holder-only": False, "run": run_turn_ceiling},
                  "hand-over": {"holder-only": True, "run": run_hand_over},
                  "parent-route": {"holder-only": True, "run": run_parent_route},
+                 "release-hold": {"holder-only": False, "run": run_release_hold_outcome, "again": True},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
 #: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
@@ -133,13 +167,18 @@ WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
 #: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9),
 #: whose deadline asks the owner whether its build leaves the queue (DEPL-dShippedRelease-71 S4);
 #: `core-settled` a build whose landed commit's bar was red, `on` every core verdict, since its patch lands at a commit
-#: nobody can name yet (DEPL-dShippedRelease-4 S13).
+#: nobody can name yet (DEPL-dShippedRelease-4 S13);
+#: `deploy.released` a landed build whose release has not ended, `on` every release exit, since a later commit's release can
+#: carry this one, and `release-hold` that build once its owner was asked, `on` the mail to the project, where an answer is
+#: posted (DEPL-dShippedRelease-5 S2).
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
               "pause": {"outcome": "pause-ceiling", "wake": None},
               "limit-hold": {"outcome": "hand-over", "wake": None},
               "parent-landing": {"outcome": "parent-route", "wake": None},
               "landing-turn": {"outcome": "turn-ceiling", "wake": None},
-              "core-settled": {"outcome": "owner-item", "wake": run_core_settled_wake}}
+              "core-settled": {"outcome": "owner-item", "wake": run_core_settled_wake},
+              "deploy.released": {"outcome": "release-hold", "wake": run_release_wake},
+              "release-hold": {"outcome": "release-hold", "wake": run_release_wake}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",
@@ -424,9 +463,10 @@ def check_wake_due(wait, claims, name):
             and claims.get(wait["build"], "absent") in UNHELD and claims.get(f"run/wake/{name}") != "landed")
 
 
-def write_wake_lease(repo, name, act):
-    """`--lease acquire|release run wake <name>`, the release `--as landed` -> (exit, its last line)."""
-    argv = ["--lease", act, "run", "wake", name] + (["--as", "landed"] if act == "release" else [])
+def write_wake_lease(repo, name, act, landed=True):
+    """`--lease acquire|release run wake <name>`, the release `--as landed` unless the wake is owed again -> (exit, its last
+    line)."""
+    argv = ["--lease", act, "run", "wake", name] + (["--as", "landed"] if act == "release" and landed else [])
     rc, out = owner_items.run_driver(repo, *argv)
     return rc, owner_items.read_last_line(out)
 
@@ -453,11 +493,20 @@ def run_wait_wakes(repo, waits, dry_run):
             print(f"{SAY} — wake skipped · {name} · {said}")
             continue
         with contextlib.chdir(repo):
-            WAIT_KINDS[w["kind"]]["wake"](w)
-        print(line)
-        rc, said = write_wake_lease(repo, name, "release")
+            done = WAIT_KINDS[w["kind"]]["wake"](w) is not False
+        print(line + ("" if done else " · not done, so the next sweep runs it again"))
+        rc, said = write_wake_lease(repo, name, "release", done)
         if rc != 0:
             print(f"{SAY} — wake lease not released · {name} · {said}")
+
+
+def run_wait_outcome(repo, wait):
+    """The outcome of `wait` run in `repo`; a refusal of the owner item is one line."""
+    try:
+        with contextlib.chdir(repo):
+            WAIT_OUTCOMES[wait["outcome"]]["run"](wait)
+    except owner_items.Refused as exc:
+        print(f"{owner_items.SAY} — refused · {exc}")
 
 
 def sweep_waits(repo, dry_run=False):
@@ -501,11 +550,12 @@ def sweep_waits(repo, dry_run=False):
         acted.add(w["id"])
         print(f"{SAY} — raised · {w['kind']} · {w['record']} · {w['build']} · {w['outcome']}{say}")
         if outcome["run"] and not dry_run:
-            try:
-                with contextlib.chdir(repo):
-                    outcome["run"](w)
-            except owner_items.Refused as exc:
-                print(f"{owner_items.SAY} — refused · {exc}")
+            run_wait_outcome(repo, w)
+    for w in waits:   # raised by an earlier sweep and not ended since: that sweep's outcome did not get to its end
+        if w["state"] == "raised" and (WAIT_OUTCOMES.get(w["outcome"]) or {}).get("again"):
+            print(f"{SAY} — again · {w['kind']} · {w['record']} · {w['build']} · {w['outcome']}{say}")
+            if not dry_run:
+                run_wait_outcome(repo, w)
     run_wait_wakes(repo, waits, dry_run)
     print(f"waits — {len([w for w in waits if w['state'] == 'open'])} open · woken {woken} · raised {raised}{say}")
     still = [w for w in live if w["state"] == "open" and w["id"] not in acted]

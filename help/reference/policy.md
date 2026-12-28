@@ -441,6 +441,30 @@ What a failed verify does: roll back and ask, halt and alert, or roll forward.
 deploy.on-verify-fail = "roll-forward"
 ```
 
+## `build.closes`
+<!-- usage: policy:build.closes 9f971a9a -->
+When a build closes: once its commit has landed; or once a release that carries that commit was verified, read off the release's exit record; or at the landing, with what breaks afterwards left to Maintain. The value is read when the landing is recorded, so a later change does not move a build that has landed.
+
+```text
+build.closes = "after-release-verifies"
+```
+
+## `build.release-hold`
+<!-- usage: policy:build.release-hold 52a88cbb -->
+What waits while a build that closes after its release has no verified one: its close alone, its leases ended and its mail closed at once, so any node may close it later; or the whole build, whose holder keeps its leases until the release answers.
+
+```text
+build.release-hold = "whole-close"
+```
+
+## `build.release-ceiling`
+<!-- usage: policy:build.release-ceiling d2cc261e -->
+How many hours a build that closes after its release waits before its owner is asked, once, whether to close it without a release or to keep waiting. Counted from the landing record, and again from each answer to keep waiting. Raising it loosens.
+
+```text
+build.release-ceiling = 24
+```
+
 ## `build.divergence`
 Documented on [help/roles.md](../roles.md).
 
@@ -776,7 +800,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (177)
+## Not yet summarised (174)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -886,9 +910,6 @@ tests.fixture-templates = "per-case"
 - `currency.on-behind`
 - `install.from`
 - `install.guards`
-- `build.closes`
-- `build.release-hold`
-- `build.release-ceiling`
 - `kits.cadence`
 - `kits.host`
 - `kits.watch-cadence`

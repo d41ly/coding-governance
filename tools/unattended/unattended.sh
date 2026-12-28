@@ -76,6 +76,7 @@
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
 #   unattended.sh --deploy review <slug> [<sha>]                   # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
+#   unattended.sh --deploy released <slug> [<sha>]                 # deploy.released: whether the landing has the release build.closes waits for, a wait declared where it has none; 0 none awaited, ended, or its close alone held, or off, 1 no record, 2 not read, no release can come, or another build's landing, 3 the whole build held
 #   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over, the epoch of it on the landing record; 0 closed, handed over or off, 2 refused or not done, 3 held
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the four terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
@@ -6477,11 +6478,13 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # so a landing takes its place in the queue, which a bare lander does not give it (DEPL-dShippedRelease-58 S1).
 # `--deploy review` is no item: it is the `landing review` breakpoint, which the walk runs ahead of `notify`
 # (DEPL-dShippedRelease-14), and the loop kit's `review` verb whole, which comes back through `--trigger` and `--deploy field`.
-# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card, a transition, a review's word or a
+# `--deploy released` is the loop kit's `released` whole (DEPL-dShippedRelease-5): a build that `build.closes` lets close at its
+# landing passes at once, and one that waits for a release declares that wait, whose wake or ceiling the node tick's sweep runs.
+# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a wait, a message, a card, a transition, a review's word or a
 # recommendation prints `deploy — dark: RUN_CLAIMS is off`, exit 0. `current`, `mandate` and `parents` read, so they
 # answer either way, and `land` lands either way, no queue being kept then.
 DEPLOY_SLUG_VERBS="current mandate parents land snapshot"
-DEPLOY_SHA_VERBS="record distill core recommend review notify unlease close"
+DEPLOY_SHA_VERBS="record distill core recommend review notify released unlease close"
 DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
 run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
   resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
@@ -6514,7 +6517,7 @@ run_deploy_verb() { # run|field|carries|<item> · its arguments -> the item's ex
   check_slug_shape "$slug" || { echo "deploy — not run: the build is no build-folder name: $slug"; return 2; }
   if [ "$RUN_CLAIMS" != on ]; then
     case "$verb$to" in
-      snapshot|recommend|review|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
+      snapshot|recommend|review|notify|released|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
       run--to-land) echo "deploy — dark: RUN_CLAIMS is off, so the items before the landing answer and write nothing" ;;
     esac
   fi
@@ -6543,7 +6546,7 @@ run_deploy_verb() { # run|field|carries|<item> · its arguments -> the item's ex
         *) return 2 ;;
       esac
       echo "close — $slug · closed · ${sha:0:8}" ;;
-    review|notify) run_deploy_program "$verb" "$slug" "$sha" ;;
+    review|notify|released) run_deploy_program "$verb" "$slug" "$sha" ;;
     run) run_deploy_program run "$slug" ${sha:+"$sha"} ${to:+"$to"} ;;
     parents|land) run_deploy_program "$verb" --build "$slug" ;;
     *) run_deploy_program "$verb" "$slug" ;;
@@ -20936,6 +20939,9 @@ verb_park() { # slug · item · reason · the tails given · the pick · the cla
   if [ -n "$BYPASS_BAN" ] && printf '%s\n' "$item" "$reason" "$pick" | grep -qF -- "$BYPASS_BAN"; then
     fail 43 "the item or the reason spells the declared bypass flag, and the gate greps this file whole for it, so recording this would red the bar on a record no verb can rewrite; say it without the literal flag: $BYPASS_BAN"; return 1
   fi
+  # A FINISHED RUN AHEAD OF THE TAILS (DEPL-dShippedRelease-5 S11): a caller that cannot know the pick, the runtime kit's
+  # `owner_items.py decide` over a landed build's item, has to read that the run is over, and not that a tail is missing.
+  refuse_if_terminal "$rel" --park || return 1
   # The item is read back as the token between ' · item ' and ' · reason ', so an item spelling the
   # separator makes its own record unparseable - by the very check that grades it. A tail is read as the
   # last of its two tokens, so no field may spell one: each is padded, as a field's edge completes a token.
@@ -20968,7 +20974,6 @@ verb_park() { # slug · item · reason · the tails given · the pick · the cla
     fail 43 "the parked row is malformed, so nothing is recorded; --park takes --pick <the resolution this run takes> or --withheld <class>, the class one of ${WITHHELD_CLASSES// /, }: $_tw"; return 1
   fi
   if [ -n "$held" ]; then reason="$reason · withheld $held"; else reason="$reason · pick $pick"; fi
-  refuse_if_terminal "$rel" --park || return 1
   # IDEMPOTENT, and deliberately NOT by --waive's rule: that one compares handle SETS and refuses a
   # differing one; this compares ONE pair and no-ops on a match. Same purpose - the protocol's
   # post-compaction recovery re-runs the run's own steps, and a re-derived refusal must not

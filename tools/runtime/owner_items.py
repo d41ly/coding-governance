@@ -31,7 +31,9 @@ ordinary or loosening item `decided <the row's default> · witness deadline <utc
 and parks an owner-only kind (`OWNER_ONLY_KINDS`) after one reminder; `remind-then-park` reminds and parks every
 item; `wait` parks with no reminder. A park is `--park <build> --item <id> --reason parked at deadline <utc>`, the
 build lease released by `--lease release build <build>`, and `--mail ack project <id>`, so the item reads `acked`
-and is never decided twice; a later owner answer is still taken. The deadline is judged by the mailbox's own
+and is never decided twice; a later owner answer is still taken. A run that is over cannot be parked: where the driver
+answers its check 26 the item is acked alone, no lease released, and the line is `owner item — held · <id> · park refused:
+run terminal · deadline <utc>` (DEPL-dShippedRelease-5 S11). The deadline is judged by the mailbox's own
 reader alone: an `open` row, an unsighted one among them, is left open.
 
 THE PUSH, `push_owner_item`: `secret_scan.py payload adapter` over the text first, a refusal pushing nothing and
@@ -97,10 +99,13 @@ SAY = "owner item"
 #: bar on a landed commit that was refused twice, gave no verdict in its time or could not be published, which the loop
 #: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7); and the four of a commit's promotion into an environment, which
 #: the integrations kit's release program raises (DEPL-dShippedRelease-15): its approval, an engine or a verify that gave no
-#: answer, a promotion the operator runs by hand, and an environment halted after a failed verify.
+#: answer, a promotion the operator runs by hand, and an environment halted after a failed verify; and the release a landed
+#: build waits for, past `build.release-ceiling` or ended without a verified commit, which the loop kit's `deploy_items.py`
+#: raises (DEPL-dShippedRelease-5 S6).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
-                    "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted")
+                    "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
+                    "release-hold")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written
@@ -115,6 +120,8 @@ STOP_TAIL_BYTES = 1024 * 1024
 OWNER_PRESENT_SECONDS = 600
 NOTIFY_POINT = "point.notification-adapters"
 POINTS_FILE = HERE / "points.toml"
+#: How the driver refuses to park against a run that is over: its check 26, whose words the verb prints whole.
+PARK_REFUSED = "check 26 FAILED"
 #: The bound on one driver verb, each holding one bounded fetch of the remote.
 DRIVER_TIMEOUT_S = 300
 #: The bound on one policy read, one scan or one channel run.
@@ -484,10 +491,15 @@ def decide_owner_items(repo, build=None):
             continue
         if silence != "wait" and read_push_rule(repo) != "turn-end-only":
             push_owner_item(f"{SAY} — reminder · {item} · parked at deadline", repo)
-        for argv in (("--park", owner_build, "--item", item, "--reason", f"parked at deadline {utc}"),
-                     ("--lease", "release", "build", owner_build), ("--mail", "ack", "project", item)):
+        rc, out = run_driver(repo, "--park", owner_build, "--item", item, "--reason", f"parked at deadline {utc}")
+        print(read_last_line(out, f"--park exited {rc}"))
+        over = PARK_REFUSED in out   # nothing to park, and the lease of a run that is over is not this item's to end
+        for argv in (*(() if over else (("--lease", "release", "build", owner_build),)), ("--mail", "ack", "project", item)):
             rc, out = run_driver(repo, *argv)
             print(read_last_line(out, f"{argv[0]} exited {rc}"))
+        if over:
+            print(f"{SAY} — held · {item} · park refused: run terminal · deadline {utc}")
+            continue
         parked += 1
         print(f"{SAY} — parked · {item} · parked at deadline {utc}")
         if check_push_due(repo, park=True):

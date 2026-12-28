@@ -24,7 +24,8 @@ time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of
 record of a review that found nothing, whose harness returns no report (DEPL-dShippedRelease-113), walked from that return to
 its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), nor from one that counts a finding or
 reviewed no diff (DEPL-dShippedRelease-135), and the return of a review that ran in another tree and names its report by its absolute
-path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish, written from a person's reason (DEPL-dShippedRelease-130), each
+path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish, written from a person's reason (DEPL-dShippedRelease-130), and a landing whose
+build closes once its release ended, its wait, its ceiling, its owner's answers and its close (DEPL-dShippedRelease-5), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -49,7 +50,8 @@ which the memory-tree kit's own fixture drives; the default branch's bar, the cl
 landed commit one script of the case's; a real remote CI, whose backend the `core-ci` case stubs; that the review harness still
 returns the keys `render_clean_return` plants, which only a run of it shows, but for the words `engine-walk` reads out of its
 script; and that the opening `render_review_report` writes is still the one the harness's prompt orders, which is prose an agent
-reads: a prompt that moves it turns no case red, and no other leg compares the two.
+reads: a prompt that moves it turns no case red, and no other leg compares the two; and a release that ran, whose end the cases of
+DEPL-dShippedRelease-5 plant.
 """
 import argparse
 import concurrent.futures
@@ -3179,7 +3181,7 @@ def check_engine_walk(w):
     verbs = di.read_deploy_verbs(w.a)
     want = {"current", "mandate", "parents", "land", "snapshot", "record", "distill", "core", "recommend", "review", "notify",
             "unlease", "close"}
-    w.check("AC1: the driver names the items it runs, and which take the landed commit", want <= set(verbs) and verbs["close"]
+    w.check("AC1: the driver names the items it runs, and which take the landed commit", want | {"released"} <= set(verbs) and verbs["close"]
             and not verbs["mandate"], verbs)
 
     def run_walk(rc_of, before=None, after=di.LAND_ITEM, items=planted, want=want):
@@ -3202,7 +3204,7 @@ def check_engine_walk(w):
     w.check("AC1: run again from the top it reaches the end, each item given the commit it takes", rc == 0 and
             [name for name, _sha in ran] == ["core", "review", "notify", "record", "recommend", "snapshot", "unlease", "close"] and
             {name for name, sha in ran if sha} == {"core", "review", "notify", "record", "recommend", "unlease", "close"}, (said, ran))
-    w.check("AC1: a stand-in and an item with no verb are said and passed", "item.deploy.distill · stand-in dPlanted" in said and
+    w.check("AC1: a stand-in and an item whose verb is planted away are said and passed", "item.deploy.distill · stand-in dPlanted" in said and
             [ln for ln in said if "unarmed" in ln] == [
                 "item.deploy.released · unarmed · no --deploy released · dShippedRelease"], said)
     for code, last, reached in (({"core": 3}, "core · held · exit 3", ["core", "record"]),
@@ -4082,6 +4084,294 @@ def check_squash_loss(w, landed):
             hosted[:8])
 
 
+# ------------------------------------------------------------------------------- the wait for a release
+def set_release_policy(w, *lines, closes=di.AFTER_RELEASE, environments=("staging",)):
+    """The policy file landed on main: `build.closes`, the listed `environments`, then `lines`."""
+    write_main_commit(w, {".governance/policy.toml": "\n".join(["build.closes = %s" % json.dumps(closes), "release.environments = %s" % (
+        json.dumps(list(environments))), *lines]) + "\n"})
+
+
+def write_exit_plant(w, sha, outcome, environment="staging"):
+    """The end of the release of `sha` on the hub, as the integrations kit's release program renders one -> its commit."""
+    return w.write_hub_commit("refs/gov/%s/%s" % (di.EXIT_NS, sha), di.render_record_body(di.EXIT_HEAD, di.RELEASE_EXIT_FIELDS, {
+        "sha": sha, "outcome": outcome, "environment": environment, "release-id": "0" * 40}))
+
+
+def read_hold_waits(w, sha):
+    """`{kind: keys}` of the waits the hold of the landed `sha` has on the hub."""
+    waits = {}
+    for body in run_fixture_git(w.hub, "for-each-ref", "--format=%(contents:body)%00", "refs/gov/waits/%s/" % di.FX_BUILD).split("\0"):
+        keys = dict(ln.split(": ", 1) for ln in body.splitlines() if ": " in ln)
+        if keys.get("record") == sha:
+            waits[keys["kind"]] = keys
+    return waits
+
+
+def read_hold_word(w, sha):
+    """`(the state of the wait on the release, that of the wait on an answer)`, '' for one never declared."""
+    waits = read_hold_waits(w, sha)
+    return tuple(waits.get(kind, {}).get("state", "") for kind in (di.RELEASE_WAIT, di.HOLD_WAIT))
+
+
+def set_feed_age(clone, ref, minutes):
+    """Every sighting the change feed of `clone` holds of `ref` moved to `minutes` ago, or dropped where that is None."""
+    feed, kept = clone / ".git/gov-feed.log", []
+    stamp = minutes is not None and time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60 * minutes))
+    for ln in feed.read_text(encoding="utf-8").splitlines(keepends=True):
+        if "\t%s\t" % ref in ln:
+            if not stamp:
+                continue
+            ln = re.sub(r"\d{4}-\d\d-\d\dT[\d:]+Z", stamp, ln)
+        kept.append(ln)
+    feed.write_text("".join(kept), encoding="utf-8", newline="\n")
+
+
+def run_hold_sweep(w, walked, ends=0, **planted):
+    """`(exit, output)` of the runtime kit's sweep over the clone `a`, in this process: the loop kit's program it runs is this
+    module, `planted` over it, the walk of a hold that ended noted in `walked` and answering `ends`."""
+    di.read_command_adapters()   # which puts the runtime kit on the path
+    import owner_items
+    import waits
+    said, here = io.StringIO(), os.getcwd()
+
+    def run_loop_verb(home, anchor, argv, repo, stdin_text=None, timeout=60):
+        if (home, anchor) != ("loop", "deploy_items.py"):
+            return held(home, anchor, argv, repo, stdin_text, timeout)
+        got = io.StringIO()
+        with contextlib.redirect_stdout(got), mock.patch.multiple(di, **{"run_deploy_items": lambda *_args, **ends_at: walked.append(
+                ends_at) or ends, **planted}):
+            return di.main([*argv, "--root", str(repo)]), got.getvalue(), ""
+    held = owner_items.run_kit_verb
+    try:
+        os.chdir(w.a)
+        with mock.patch.object(owner_items, "run_kit_verb", run_loop_verb), contextlib.redirect_stdout(said):
+            rc = waits.sweep_waits(str(w.a))
+    finally:
+        os.chdir(here)
+    print(said.getvalue(), end="", flush=True)
+    return rc, said.getvalue()
+
+
+def write_owner_answer(w, item, option):
+    """The owner's `option` on `item`, as the runtime kit's `answer` posts it: under the project's name."""
+    body = w.top / "answer.txt"
+    body.write_text("owner %s\n" % option, encoding="utf-8", newline="\n")
+    return w.run_script(w.a, DRIVER, "--mail", "answer", "project", item, body.as_posix())
+
+
+class NodeDied(BaseException):
+    """What a planted death of the node raises, past every handler of a refusal."""
+
+
+def run_node_death(*_args, **_named):
+    raise NodeDied
+
+
+def check_release_hold(w):
+    """DEPL-dShippedRelease-5 AC1, AC2, AC3, AC5 and AC11 over one landing whose record is planted: what `build.closes` asks for,
+    the clock, the ceiling and the one item it raises whatever node dies on the way, and a landed build's item past its deadline.
+    An answer and the end of a release are `check_release_answers`', and the walk to the close `check_release_walk`'s."""
+    write_item_holder(w)
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    for closes in ("at-landing-maintain-owns", "at-landing", di.AFTER_RELEASE):
+        set_release_policy(w, "build.release-ceiling = 1", closes=closes)
+        rc, said = w.run_verb(w.a, "landing-body", di.FX_BUILD, sha)
+        write_landing_plant(w, sha, closes=di.parse_landing_body(said.partition("\n")[2])["closes"])
+        rc, said = (run_deploy(w, w.a, "released", di.FX_BUILD, sha) if closes == di.AFTER_RELEASE else
+                    w.run_verb(w.a, "released", di.FX_BUILD, sha))
+        waited = read_hold_word(w, sha)
+        if closes != di.AFTER_RELEASE:
+            w.check("AC1: under %s it passes on the record's own value and declares no wait" % closes, (rc, said, waited) == (
+                0, "released — %s · pass · %s\n" % (sha[:8], closes), ("", "")), (rc, said, waited))
+    w.check("AC1: under the third value it declares the wait, and the close alone is held", rc == 0 and waited == ("open", "") and
+            "wait — deploy.released · %s" % sha in said and "released — waiting · close held · %s" % sha[:8] in said, (rc, said, waited))
+    for environments, missing, want in (((), "refuse", 2), ((), "fallback-reported", 0)):
+        set_release_policy(w, 'policy-file.on-missing-expansion = "%s"' % missing, environments=environments)
+        rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+        held, why = di.check_released(di.FX_BUILD, sha, w.a)
+        w.check("AC2: with no environment listed %s says so and the close reads it alike" % missing, rc == want and
+                "policy-file.on-missing-expansion: %s" % missing in said and "release.environments lists none" in said and
+                ("pass" in said) == held == (want == 0) and missing in why, (rc, said, held, why))
+    got = (di.resolve_kit_dir("integrations", di.RELEASE_SCRIPT, KIT) / di.RELEASE_SCRIPT).read_text(encoding="utf-8")
+    w.check("S5: the end of a release is read by the fields its writer writes", "RELEASE_EXIT_FIELDS = %s" % json.dumps(
+        di.RELEASE_EXIT_FIELDS).replace("[", "(").replace("]", ")") in got and '"%s"' % di.EXIT_HEAD in got, di.RELEASE_EXIT_FIELDS)
+
+    set_release_policy(w, "build.release-ceiling = 1", "run.owner-deadline = 48")
+    set_feed_age(w.a, ref, 40)
+    left = [di.derive_release_clock(di.FX_BUILD, sha, w.a)]
+    set_feed_age(w.a, ref, None)
+    left.append(di.derive_release_clock(di.FX_BUILD, sha, w.a))
+    set_feed_age(w.a, ref, 40)
+    di.set_waits_closed(di.FX_BUILD, sha, w.a, di.RELEASE_WAIT)
+    w.run_verb(w.a, "released", di.FX_BUILD, sha)
+    declared = int(read_hold_waits(w, sha)[di.RELEASE_WAIT]["deadline-seconds"])
+    w.check("AC5: 40 minutes after the landing was first seen a wait is declared for the 20 left of the hour, and one nobody saw "
+            "counts nothing", all(1140 <= n <= 1200 for n in (left[0], declared)) and 3540 <= left[1] <= 3600, (left, declared))
+
+    # The ceiling, with a node that dies at each step on from it: before the item, after it, and before the wait it leaves behind.
+    w.write_lease(di.FX_BUILD, "landed")
+    set_release_policy(w, "build.release-ceiling = 0")
+    di.set_waits_closed(di.FX_BUILD, sha, w.a, di.RELEASE_WAIT)
+    rc, said = w.run_verb(w.a, "released-wake", di.FX_BUILD, sha)
+    w.check("S5: a wake that finds nothing new declares the wait again", rc == 0 and read_hold_word(w, sha) == ("open", ""), said)
+    walked, seen = [], []
+    for dies in ("run_release_hold", "write_release_wait", "set_waits_closed", None):
+        try:
+            run_hold_sweep(w, walked, **({dies: run_node_death} if dies else {}))
+        except NodeDied:
+            pass
+        seen.append((read_hold_word(w, sha), di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)))
+    items = [found for _word, found in seen]
+    w.check("AC3: the sweep that raises the wait dies before the item and leaves the wait raised", seen[0] == (("raised", ""), []), seen)
+    w.check("AC3: the next one raises the item and dies before its wait, and each one after it meets that same item", len(items[1]) == 1
+            and items[1] == items[2] == items[3], items)
+    w.check("AC3: the last leaves the wait on the answer open and the ceiling's own closed", [word for word, _found in seen[1:]] == [
+        ("raised", ""), ("raised", "open"), ("closed", "open")], seen)
+    rc, said = w.run_verb(w.a, "release-hold", di.FX_BUILD, sha)
+    rows = [r for r in di.read_mail_table("project", w.a, "--open") if " %s " % di.HOLD_ITEM in r["subject"]]
+    w.check("AC3: a second pass of the ceiling while it is open says so and adds none", rc == 0 and "owner item — already open" in said
+            and len(rows) == 1 and rows[0]["subject"].split()[-1] == "%s-1" % sha[:12], (rc, said, rows))
+    rc, said = di.run_runtime_verb(w.a, "owner_items.py", "raise", di.HOLD_ITEM, di.FX_BUILD, "--option", *di.HOLD_OPTIONS,
+                                   "--recommend", di.KEEP_WAITING, "--key", "%s-1" % sha[:12])
+    w.check("S6: the mailbox knows that key for its duplicate, for two nodes that raise at once", rc == 0 and
+            said[-1].startswith("owner item — already open"), said)
+
+    write_owner_answer(w, items[3][0][0], di.CLOSE_ANYWAY)
+    rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+    w.check("S5: the owner's word to close without a release ends the hold, and the close reads it", (rc, di.check_released(
+        di.FX_BUILD, sha, w.a), read_hold_word(w, sha)) == (0, (True, di.CLOSE_ANYWAY), ("closed", "closed")) and
+        "released — %s · pass · %s" % (sha[:8], di.CLOSE_ANYWAY) in said, (rc, said))
+    check_landed_park(w)
+
+
+def check_release_answers(w):
+    """DEPL-dShippedRelease-5 AC6 and AC7 over one landing whose record is planted and whose build is over: a release that ended
+    unverified asks the owner, whose answer is counted once and starts the clock again, and the end of a release is the answer
+    only where that release carried the landed commit."""
+    write_item_holder(w)
+    old, sha = w.read_ref(di.FX_MAIN), write_landed_commit(w)
+    chain, walked = "refs/gov/%s/%s/%s" % (di.HOLD_NS, di.FX_BUILD, sha), []
+    write_landing_plant(w, sha, closes=di.AFTER_RELEASE)
+    set_release_policy(w, "build.release-ceiling = 1")
+    w.write_lease(di.FX_BUILD, "landed")
+    ended = write_exit_plant(w, sha, "held")
+    rc, said = w.run_verb(w.a, "released-wake", di.FX_BUILD, sha)
+    items = di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)
+    w.check("AC7: a release of this commit that ended held asks the owner, and no wait on a release stands beside that", rc == 0 and
+            len(items) == 1 and "owner item — release-hold · %s" % di.FX_BUILD in said and read_hold_word(w, sha) == ("", "open"),
+            (rc, said, items))
+    write_owner_answer(w, items[0][0], di.KEEP_WAITING)
+    rc, said = run_hold_sweep(w, walked)
+    answers, waits = di.read_hold_answers(di.FX_BUILD, sha, w.a), read_hold_waits(w, sha)
+    w.check("AC6: the owner's answer, mail to the project, wakes the build and is written down with the end it was given over", [
+        (a["answer"], a["by"], a["exit-id"]) for a in answers] == [(di.KEEP_WAITING, "item %s" % items[0][0], ended)] and
+        "wait — woken · %s" % di.HOLD_WAIT in said, (answers, said))
+    w.check("S3 and S5: it starts the clock again, and nobody is asked twice about the one end", (waits[di.RELEASE_WAIT]["state"],
+            waits[di.HOLD_WAIT]["state"]) == ("open", "closed") and 3540 <= int(waits[di.RELEASE_WAIT]["deadline-seconds"]) <= 3600 and
+            len(di.read_build_items(di.HOLD_ITEM, di.FX_BUILD, w.a)) == 1, (waits, said))
+    di.write_hold_answer(di.FX_BUILD, sha, di.KEEP_WAITING, [], "a node that lost", w.a)
+    di.write_hold_answer(di.FX_BUILD, sha, di.KEEP_WAITING, answers, "planted", w.a)
+    write_exit_plant(w, old, di.VERIFIED)
+    rc, said = run_hold_sweep(w, walked)
+    waits = read_hold_waits(w, sha)[di.RELEASE_WAIT]
+    w.check("AC7: the end of another commit's release wakes the build, ends nothing and is waited past", "wait — woken" in said and
+            waits["state"] == "open" and not walked and 3500 <= int(waits["deadline-seconds"]) <= 3600, (said, waits, walked))
+    for mail in run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/mail/").split():
+        run_fixture_git(w.hub, "update-ref", "-d", mail)
+    rc, count = w.run_verb(w.a, "measure-keep-waiting", di.FX_BUILD, sha)
+    w.check("AC6: two answers read 2, one a slower node wrote again left out, past a wait declared again and with every mail ref gone",
+            (rc, count) == (0, "2\n"), (rc, count))
+    later = write_main_commit(w, {"later.txt": "a landing on top\n"}, "later")
+    at = write_exit_plant(w, later, di.VERIFIED)
+    held = di.check_released(di.FX_BUILD, sha, w.a)
+    rc, said = run_hold_sweep(w, walked, ends=3)
+    last = di.read_hold_answers(di.FX_BUILD, sha, w.a)[-1]
+    w.check("AC7: a verified release of a later commit that holds this one wakes it a second time, is the answer, and walks the build "
+            "from past its snapshot", (held, last["answer"], last["exit-id"], last["environment"]) == ((False, di.AFTER_RELEASE),
+            di.VERIFIED, at, "staging") and walked == [{"after": di.SNAPSHOT_ITEM}], (held, last, walked, said))
+    waits = read_hold_waits(w, sha)[di.RELEASE_WAIT]
+    w.check("S5: a close another term holds is asked again an hour on", (waits["state"], waits["deadline-seconds"]) == (
+        "open", str(di.CLOSE_AGAIN_S)) and di.check_released(di.FX_BUILD, sha, w.a) == (True, di.VERIFIED), waits)
+    write_exit_plant(w, later, "rolled-back")
+    rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+    w.check("S5: a hold that ended stays ended, whatever is released after it, and its waits close", (rc, said.partition("\n")[0],
+            read_hold_word(w, sha)) == (0, "released — %s · pass · verified" % sha[:8], ("closed", "closed")), (rc, said))
+    w.write_hub_commit(chain, "gov-release-hold %s/%s\n\nanswer: verified\n" % (di.FX_BUILD, sha))
+    rc, said = w.run_verb(w.a, "released", di.FX_BUILD, sha)
+    w.check("S4: a chain that holds what no answer renders ends nothing", rc == 2 and "is no answer" in said, (rc, said))
+
+
+def check_landed_park(w):
+    """DEPL-dShippedRelease-5 AC11: the item of a build whose run is over, past the owner's deadline, is acked and stays the
+    owner's to answer, under both values that would park it, where a live run's is parked and its lease released."""
+    w.write_lease(di.FX_BUILD)
+    w.write_lease(di.FX_TWO)
+    di.write_fixture_commit(w.a, {"memory/builds/%s/RUN.md" % di.FX_TWO: di.render_fixture_run(di.FX_TWO, "BUILDING")}, "a live run")
+    runs = [w.a / "memory/builds" / slug / "RUN.md" for slug in (di.FX_BUILD, di.FX_TWO)]
+    before, lease = runs[0].read_text(encoding="utf-8"), w.read_ref("refs/gov/leases/%s/build" % di.FX_BUILD)
+    for n, silence in enumerate(("wait", "remind-then-park")):
+        set_release_policy(w, "run.owner-deadline = 0", 'run.on-owner-silence = "%s"' % silence)
+        for slug in (di.FX_BUILD, di.FX_TWO)[:2 - n]:
+            di.run_runtime_verb(w.a, "owner_items.py", "raise", di.HOLD_ITEM, slug, "--option", *di.HOLD_OPTIONS, "--recommend",
+                                di.KEEP_WAITING, "--key", "park-%d" % n)
+        said = "\n".join(di.run_runtime_verb(w.a, "owner_items.py", "decide")[1])
+        print(said)
+        states = {r["from-build"]: r["state"] for r in di.read_mail_table("project", w.a) if r["subject"].endswith(" park-%d" % n)}
+        w.check("AC11: under %s a landed build's item is held, acked and never parked" % silence, said.count(
+            "park refused: run terminal · deadline ") == 1 and states[di.FX_BUILD] == "acked" and w.read_ref(
+                "refs/gov/leases/%s/build" % di.FX_BUILD) == lease, (said, states))
+        if not n:
+            w.check("AC11: and a live run's is parked as before, its lease released", "owner item — parked · " in said and
+                    states[di.FX_TWO] == "acked" and di.read_build_leases(w.a).get(di.FX_TWO) == di.LEASE_HANDED, (said, states))
+    after = [p.read_text(encoding="utf-8") for p in runs]
+    w.check("AC11: the parked row is on the live run's record alone", [" decision · item " in text for text in after] == [False, True]
+            and after[0] == before, after)
+
+
+def check_release_walk(w):
+    """DEPL-dShippedRelease-5 AC7, AC8 and AC9 over one landing, `in-place`: the walk held whole by `whole-close`, its holder gone,
+    the build taken over on the other clone and walked under `close-only` to its tombstone, its close held, and then closed by
+    the sweep alone once a release verified."""
+    whole = {".governance/policy.toml": 'build.closes = "after-release-verifies"\nbuild.release-hold = "whole-close"\n'
+                                        'release.environments = ["staging"]\n'}
+    write_engine_world(w, "in-place", policy=whole)
+    lease = "refs/gov/leases/%s/build" % di.FX_BUILD
+    w.write_hub_commit(lease, (di.FX_LEASE % (di.FX_BUILD, di.FX_BUILD, "live")).replace("renews: -", "renews: yes"))   # it ages
+    sha = write_closed_run(w)
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    write_core_plant(w, sha, "GREEN")
+    stood = w.read_ref(lease)
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    w.check("AC8: whole-close stops the walk at the release, the lease live and no snapshot made", rc == 3 and said.endswith(
+        "deploy — item.deploy.released · held · exit 3\n") and "released — waiting · whole-close held · %s" % sha[:8] in said and
+        w.read_ref(lease) == stood and "item.deploy.snapshot" not in said and dict(read_record(w, w.b, sha)[2]).get("closes") ==
+        di.AFTER_RELEASE, (rc, said[-900:]))
+    write_main_commit(w, {".governance/policy.toml": whole[".governance/policy.toml"].replace("whole-close", "close-only")})
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    w.write_lander_clone(w.b, di.FX_BUILD)
+    di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    taker = {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
+    word = read_lease_word(w, w.b)
+    set_lease_aged(w.b, di.FX_BUILD)
+    taken = w.run_script(w.b, DRIVER, "--lease", "take-over", "build", di.FX_BUILD, **taker)[0]
+    rc, said = w.run_script(w.b, DRIVER, "--deploy", "run", di.FX_BUILD, sha, **taker)
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", di.LANDING_NS).split()
+    w.check("AC9: the lease reads live until a second node takes it over, which walks the build to its tombstone", (word, taken,
+            read_lease_word(w, w.b), refs) == (di.LEASE_LIVE, 0, di.LEASE_OVER, ["%s/%s" % (di.LANDING_NS, sha)]), (word, taken, refs))
+    w.check("AC8: close-only lets it by the release and holds the close alone", rc == 3 and "released — waiting · close held" in said and
+            "close — %s · held · check_released · %s" % (di.FX_BUILD, di.AFTER_RELEASE) in said and di.read_close_commit(
+                di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.b) is None, (rc, said[-1200:]))
+    write_exit_plant(w, sha, di.VERIFIED)
+    rc, said = di.run_runtime_verb(w.b, "waits.py", "sweep")
+    print("\n".join(said))
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    at = di.read_close_commit(di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.b)
+    w.check("AC7 and AC9: a verified release wakes it, and the sweep records and lands the close, the release its outcome", rc == 0 and at
+            and "release-outcome=verified" in read_git(w.b, "log", "-1", "--format=%B", at)[1] and read_hold_word(w, sha) == (
+                "closed", ""), (rc, at, said[-12:]))
+
+
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
@@ -4099,6 +4389,8 @@ CASES = {
                        check_engine_records, {}),
     "engine-two-runs-late-close": ("a spec run whose closer is killed, closed late beside the build run that took its lease",
                                    check_late_beside, {}),
+    "release-walk": ("one landing held whole for its release, taken over, tombstoned, and closed by the sweep once it verified",
+                     check_release_walk, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "landing-squash": ("a squash refused by both landings, landed by one, and one with its trailers lost", check_landing_squash, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
@@ -4113,6 +4405,10 @@ CASES = {
     "engine-queue-exit-fails": ("a landing whose exit row cannot be written", check_exit_fails, {}),
     "engine-spec-run-reentry": ("a spec run queued ahead of its flip and again after it", check_spec_run_reentry,
                                 {"parent": di.FX_PARENT}),
+    "release-hold": ("one landing that waits for its release: its clock, its ceiling under a node that dies, and its item left late",
+                     check_release_hold, {}),
+    "release-answers": ("one landing whose release ended unverified, its owner's answers, and the ends of two others",
+                        check_release_answers, {}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),
@@ -4160,7 +4456,10 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "record-clean": "core-routes", "record-clean-refused": "core-routes", "record-clean-again": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
-              "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
+              "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk",
+              "released-pass": "release-hold", "released-no-expansion": "release-hold", "release-ceiling-twice": "release-hold",
+              "release-clock": "release-hold", "keep-waiting-count": "release-answers", "released-exit": "release-answers",
+              "release-hold-landed-park": "release-hold", "release-hold-values": "release-walk", "killed-supervisor": "release-walk"}
 
 
 def run_case(case):
