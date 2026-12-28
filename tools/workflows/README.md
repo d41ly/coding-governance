@@ -1109,7 +1109,9 @@ scores nothing and prints what a report's appendix says:
   wrong with a table that is not `ok`. A row that it cannot place makes the whole table `malformed`, and is never
   left out (DEPL-dShippedRelease-137): one with more or fewer cells than the head, and any line that opens or closes
   on a bar after the table ended, up to the end of the report. The table ends at the first line under it that opens on no
-  bar, a blank one too, so write no second table below the appendix. A line that only holds a bar inside a sentence is no row.
+  bar, a blank one too, so write no second table below the appendix. A line that only holds a bar inside a sentence is no row,
+  and a last row that lost both its edge bars reads as such a line. The line under the head has to be a separator, every cell
+  dashes with or without a colon at an end, else the table is `malformed` too (DEPL-dShippedRelease-143).
   The replay refuses the same table, exit 2. `-` reads the report's bytes on stdin. It exits 0 on any report it could
   read and 2 on one it could not, or beside another mode. It does not hold the rows to a count the report
   states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the

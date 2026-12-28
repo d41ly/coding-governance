@@ -424,7 +424,9 @@ These reports are refused, exit 2, and `review` stays as it was:
 - one whose table under `## Appendix — every finding` does not read: it has no `id`, `lens`, `ref` or `verdict` column, a row has
   more or fewer cells than the head, or a confirmed finding has no id of its own. Or a row stands below the end of the table: a
   blank line or a line of text cuts the table in two, or something else with bars follows it. The line says which, and the number of
-  the line where a row is out of place. Take out what cuts the table, or bring the table back from the review's own findings
+  the line where a row is out of place. Take out what cuts the table, or bring the table back from the review's own findings.
+  Where the line says `the appendix has no separator line`, the line of dashes under the head is gone. Put it back only if no finding
+  went with it: compare the table with the review's own findings first
 - one whose table lists a finding whose `verdict` cell reads anything but `confirmed` or `refuted`. The line reads
   `dispose — <sha> · <n> finding(s) not adjudicated`, and `<n>` is how many there are. `uncertain` says that the reviewer could not
   tell, and `unverified` that nobody judged the finding, so the review is not finished: review the landing again. Do not write a

@@ -938,8 +938,8 @@ bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and non
 answer into the field that the term `count` then holds to it. It counts what `derive_confirmed_rows(facts, verdict)` lists, the rows whose
 `verdict` cell reads `confirmed`, and those same rows are what `write_review_patches` files.
 A table that cannot be counted by raises, and says why: one that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column,
-a row that is not as long as the head or a row below the end of the table (DEPL-dShippedRelease-137), or a confirmed finding with no
-id of its own.
+no separator line under its head (DEPL-dShippedRelease-143), a row that is not as long as the head or a row below the end of the
+table (DEPL-dShippedRelease-137), or a confirmed finding with no id of its own.
 `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
 
 A finding that nobody confirmed or refuted is no finding to file and none to leave out: the review is not over. `derive_confirmed_rows`

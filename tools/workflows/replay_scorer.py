@@ -120,6 +120,8 @@ CANON_ORDINALS = {n: tag for n, (_title, tag) in enumerate(SPEC_TITLES, 1)}
 SPEC_ORDINAL = re.compile(r"## (\d+)[.] (.*?)[ \t]*\r?$")
 SUBJECT_PIN = re.compile(r"([^\s`@,()]+)@([0-9a-fA-F]{7,40})\b")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
+#: A cell of the line under a table's head, whole: a dash or more, with a colon at either end where the column is aligned.
+SEPARATOR_CELL = re.compile(r":?-+:?")
 BACKTICKED = re.compile(r"`([^`]+)`")
 LINE_REF = re.compile(r"([^\s:]*[./][^\s:]*):(\d+)")
 #: An end of a range that names a commit: a shorter run of hex names none, so it ends no range.
@@ -418,13 +420,16 @@ def read_appendix_table(text):
 
     The one read of that table: `parse_appendix_rows` filters it, and `review_replay.py --facts` prints it.
     The error opens on its kind, `no-appendix` or `malformed`: no heading or no table under it, or a
-    missing column, a row whose cell count differs from the header's and a row below the end of the table
-    (DEPL-dShippedRelease-137). The table ends at its first line that opens on no bar, and from there to the
-    end of the report a line that opens or closes on a bar is a row that has no place. No count is asked for here.
+    missing column, no separator line under the header (DEPL-dShippedRelease-143), a row whose cell count differs
+    from the header's and a row below the end of the table (DEPL-dShippedRelease-137). The line under the header
+    is no row and is left out, so it has to be that separator: a finding there would be left out in its place.
+    The table ends at its first line that opens on no bar, and from there to the end of the report a line that
+    opens or closes on a bar is a row that has no place. No count is asked for here.
     Cell encoding inverted: `\\|` is a literal bar, and a cell reading `-` is an absent value.
     Rows split on a newline ONLY: `splitlines` also breaks on U+2028, `\\x85` and others a cell may
     carry, and one cut row ends the table.
-    WHAT IT DOES NOT CHECK: that the line under the header is a separator, and a row that left nothing behind.
+    WHAT IT DOES NOT CHECK: that the separator is as wide as the header, which loses no row. A last row that lost BOTH its
+    edge bars, which reads as a sentence that holds bars and is left out. A row that left nothing behind.
     """
     lines = text.replace("\r\n", "\n").split("\n")
     starts = [i for i, line in enumerate(lines) if line.strip() == APPENDIX_HEADING]
@@ -445,6 +450,9 @@ def read_appendix_table(text):
     for col in ("id", "lens", "ref", "verdict"):
         if col not in header:
             return None, f"malformed: the appendix has no `{col}` column"
+    # A header alone, cut off from its rows, has no such line to test: its first row below is the error.
+    if len(table) > 1 and not (table[1] and all(SEPARATOR_CELL.fullmatch(cell) for cell in table[1])):
+        return None, "malformed: the appendix has no separator line"
     for cells in table[2:]:
         if len(cells) != len(header):
             row = dict(zip(header, cells)).get("id", "?")
