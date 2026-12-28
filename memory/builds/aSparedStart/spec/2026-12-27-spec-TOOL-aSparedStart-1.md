@@ -17,6 +17,7 @@
 | [2026-12-28-build-TOOL-aSparedStart-1-leg-tail-2.md](../build/2026-12-28-build-TOOL-aSparedStart-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md](../build/2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv](../build/2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
+| [2026-12-28-build-TOOL-aSparedStart-1-runlog-7efd9280.md](../build/2026-12-28-build-TOOL-aSparedStart-1-runlog-7efd9280.md) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fix.md) | research | — |

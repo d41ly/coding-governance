@@ -12,6 +12,7 @@
 | [2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md](../build/2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv](../build/2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
+| [2026-12-28-build-TOOL-aSparedStart-1-runlog-7efd9280.md](../build/2026-12-28-build-TOOL-aSparedStart-1-runlog-7efd9280.md) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fold.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md) | diff-review | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
