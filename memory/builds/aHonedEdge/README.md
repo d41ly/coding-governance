@@ -80,7 +80,7 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL
 | [TOOL-aHonedEdge-16 — the improvement step picks by the plain order](spec/2026-12-28-spec-TOOL-aHonedEdge-16.md) | 11 | 1 | CLOSED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 141 bound to this build, across 4 record folder(s).
+Records: 142 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -125,7 +125,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-28-build-TOOL-aHonedEdge-12-red-fix-2.md`, `2026-12-28-build-TOOL-aHonedEdge-1-red-fix-5.md` and 3 more under build/ |
 | widen | `2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md`, `2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md` and 1 more under build/ |
 | research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`, `2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md` |
-| logs | `2026-12-28-build-TOOL-aHonedEdge-4-9-regrade-verdicts.json`, `2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py` and 28 more under build/ |
+| logs | `2026-12-28-build-TOOL-aHonedEdge-4-9-regrade-verdicts.json`, `2026-12-28-build-TOOL-aHonedEdge-4-8-moved-lines.py` and 29 more under build/ |
 | open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->

@@ -9,11 +9,21 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-aHonedEdge-5=OPEN TOOL-aHonedEdge-6=OPEN TOOL-aHonedEdge-8=OPEN TOOL-aHonedEdge-9=OPEN TOOL-aHonedEdge-15=OPEN
+units-at-landing: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13 TOOL-aHonedEdge-14 TOOL-aHonedEdge-16
+hold-run: 
+hold-streak: 1 · at 6591973d
+resume-owed: none · owner
+held-at: 2026-12-28T12:17:19Z
+hold-reason: the build is finished, reviewed and green on the full bar at b3dddf40a1, and its branch carries seven other builds from local main that are not on the remote, aNumberedPlace among them, whose push waits for the owner; it lands once they are on the remote's main
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
 parked-surfaced: yes
-refreshed-at: f995d2c6ff7ac86718d895d33b4ef5f94141e27a · park · 69 touching
+refreshed-at: f995d2c6ff7ac86718d895d33b4ef5f94141e27a · handoff · 69 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: f5bbd91fa34f906b329ba0c36663ce58f571eaf6
-phase: VERIFYING
+witness: 6591973dfc6bbb565ce543629114b480f2500a21
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aHonedEdge
@@ -103,3 +113,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-28T09:43:17Z brief · item TOOL-aHonedEdge-16 · reason dae845e28114 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-16-spec-brief.md
 
 2026-12-28T12:14:32Z decision · item the push of this build carries seven other builds of local main, aNumberedPlace among them · reason aNumberedPlace waits for the owner's word, and the lander refuses to publish another build's commits from this run · withheld permission
+
+2026-12-28T12:17:33Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aHonedEdge && bash tools/push-main.sh --land --slug aHonedEdge && bash tools/unattended/unattended.sh --settle aHonedEdge
+
+2026-12-28T12:17:33Z hold · item owner-decision · reason until owner · reaped b75aa8d7 · resume none(owner)
