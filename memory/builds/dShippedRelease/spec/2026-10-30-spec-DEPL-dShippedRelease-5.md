@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-5 — the `deploy.released` wait: `build.release-ceiling` as its deadline and the release hold's one owner item
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-36
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-36
 
 **Carries:** cl-dClosedLoop-0508@68f388b5 whole
 **Carries:** node:item.deploy.released
@@ -27,6 +27,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-5-widen-47.md](../build/2026-12-28-build-DEPL-dShippedRelease-5-widen-47.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
+| [2026-12-28-prompt-DEPL-dShippedRelease-5-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-5-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-5-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-5-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-5-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-5-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-5-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-5-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -57,22 +59,26 @@ it.
   `released — <sha8> · pass · <value>` and exits 0, the landing record its witness. Under
   `after-release-verifies`, with no `release.environments` listed or the integrations kit absent, the key
   `policy-file.on-missing-expansion` decides: `refuse` exits 2 naming the key and what is missing,
-  `fallback-reported` passes with one report line. Otherwise S2 to S5 run. The landed `item.deploy.released` row of
+  `fallback-reported` passes with one report line. `derive_release_gap` reads that, for this item and for the
+  close alike (S7). Otherwise S2 to S5 run. The landed `item.deploy.released` row of
   `tools/loop/loop.toml` stands as it is, its outcomes `verified`, `unverified` and `timed-out` read by §8
   F8, and no `[[stand-in]]` row names it. The verb's landing takes the `owed` field off the
   `deploy.released` `[[adapter]]` row of `tools/runtime/points.toml` (DEPL-dShippedRelease-58 S2, F1).
   Observed by AC1, AC2.
 - **S2** — The rows. `WAIT_KINDS` in `tools/runtime/waits.py` gains two kinds with one `wake`:
   `deploy.released`, default outcome `release-hold`, on the prefix `refs/gov/release-exit/`, and
-  `release-hold`, default outcome `release-hold`, on the prefix `refs/gov/mail/<build>/`, which an owner's
-  answer moves. `WAIT_OUTCOMES` gains `release-hold`, not `holder-only`, since by then the build may have no
+  `release-hold`, default outcome `release-hold`, on the prefix `refs/gov/mail/project/`: an owner's answer, or
+  a decision by silence, is posted there by `--mail answer project`, and moves no ref of the build. `WAIT_OUTCOMES` gains `release-hold`, not `holder-only`, since by then the build may have no
   holder. `OWNER_ITEM_KINDS` gains `release-hold`, with options `close-unreleased` and `keep-waiting`,
-  recommended `keep-waiting`. No sweep, tick or clock is added: `sweep_waits` raises this wait as it raises
-  any. A `wake` and an outcome's `run` are functions of that kit taking the wait, so this unit adds two,
+  recommended `keep-waiting`. No second sweep, tick or clock is added: `sweep_waits` raises this wait as it raises
+  any, and gains two steps that these two kinds alone use. An outcome marked `again` is run by each later sweep
+  for as long as its wait reads `raised`, and a wake that answers False has its lease released with no tombstone,
+  so the next sweep runs it. A `wake` and an outcome's `run` are functions of that kit taking the wait, so this unit adds two,
   `run_release_wake(wait)` and `run_release_hold_outcome(wait)`, which run `python <loop kit>/deploy_items.py
   released-wake <build> <sha>` and `release-hold <build> <sha>` through
   `tools/runtime/owner_items.py#run_kit_verb`, under a bound of their own, since a wake runs the walk and its
-  landing, and which print a loop kit that does not resolve rather than raise. Observed by AC3, AC4.
+  landing, and which print a loop kit that does not resolve rather than raise. Observed by AC3, AC4; the sweep's
+  two steps are NOT OBSERVED by a criterion, and the case `release-wait` of `waits_fixture.py` drives them.
 - **S3** — The clock (§8 F1). `derive_release_clock(build, sha, root)` returns the seconds left of
   `read_policy_value("build.release-ceiling", root)` hours, counted from the owner's last `keep-waiting`
   answer where S4's chain holds one, else from the landing record. Each anchor's elapsed time is the
@@ -88,29 +94,40 @@ it.
   A ref per (build, SHA) survives the mailbox's close, and a create-only decision ref could hold one answer
   only. Observed by AC6.
 - **S5** — The wake, `run_released_wake(build, sha, root)`, state-driven and re-runnable, so a spurious wake
-  costs one read. (1) `read_release_exit_for(sha, root)` lists `refs/gov/release-exit/*` and takes the
+  costs one read. It moves the hold by `run_release_step`, which the item, the ceiling (S6) and `deploy.close`
+  (S7) call too. (1) `read_release_exit_for(sha, root)` lists `refs/gov/release-exit/*` and takes the
   newest exit record whose SHA contains `<sha>`, `git merge-base --is-ancestor` deciding; an exit for an
   unrelated SHA is ignored. A `verified` one writes `answer: verified`, with `exit-id`, `environment` and
-  `outcome`, and runs the walk, `--deploy run <slug> <sha>`, which re-runs the idempotent items through to
-  `deploy.close`. Any other outcome goes to (3). (2) An answered item writes its answer: `close-unreleased`
-  runs the walk, the outcome on the transition; `keep-waiting` re-declares the wait by S3. (3)
-  `run_release_hold(build, sha)` raises the item, then declares the `release-hold` wait. (4) Otherwise it
+  `outcome`, and ends the hold. Any other outcome goes to (3), unless an answer was given over that exit
+  already: one end of a release asks once. (2) An answered item writes its answer: `close-unreleased`
+  ends the hold, the outcome on the transition; `keep-waiting` re-declares the wait by S3. (3)
+  `run_release_hold` raises the item where none stands (S6), then declares the `release-hold` wait. (4) Otherwise it
   re-declares `deploy.released` with the seconds S3 gives, so the clock survives a wake that ended the wait.
+  A hold that ended goes on by the walk, `run_deploy_items`, from after `item.deploy.snapshot`, so
+  `deploy.unlease` and `deploy.close`, and only where `test_lease_ended` says that the build lease is over or was
+  handed over: the items before it commit in the tree they run in, here whatever one the tick runs in. A close that answers 3 is asked again by the same wait an hour on, `CLOSE_AGAIN_S`.
   Observed by AC3, AC6, AC7.
-- **S6** — One item. `run_release_hold`, reached as `python deploy_items.py release-hold <build> <sha>`, calls
+- **S6** — One item. Its key is `<sha12>-<n>`, `<n>` being `measure_keep_waiting` plus one. The step looks it up by
+  that key: one that stands is printed `owner item — already open`, and only where there is none does
+  `run_release_hold` call
   `raise_owner_item("release-hold", build, ["close-unreleased", "keep-waiting"], "keep-waiting", key=<sha12>-<n>)`
-  through its landed verb `owner_items.py raise`, since a kit imports no sibling, `<n>` being `measure_keep_waiting` plus one. The mailbox's duplicate rule then makes a second raise print
-  `owner item — already open`, while an answer moves `<n>` so a later ceiling opens a new item. It runs from
-  the outcome at the ceiling and from S5, one function for both routes. Observed by AC3.
-- **S7** — `build.release-hold`. `test_release_held(sha, root)` reads
+  through its landed verb `owner_items.py raise`, since a kit imports no sibling. The mailbox's duplicate rule
+  answers two nodes that raise at once, and an answer moves `<n>`, so a later ceiling opens a new item. The
+  outcome at the ceiling reaches the step as `python deploy_items.py release-hold <build> <sha>`, one function
+  for both routes. Observed by AC3.
+- **S7** — `build.release-hold`. `test_release_held(root)` reads
   `read_policy_value("build.release-hold", root)` and sets `--deploy released`'s exit while it waits. Under
   `close-only` it exits 0 printing `released — waiting · close held`, so the walk `run_deploy_items`
-  (DEPL-dShippedRelease-4 S1) goes on to `deploy.snapshot` and `deploy.unlease`. Under `whole-close` it
+  (DEPL-dShippedRelease-4 S1) goes on to `deploy.snapshot` and `deploy.unlease`. There the item declares its wait
+  and raises nothing, since the unlease prunes the build's mail and an owner item with it: `deploy.close`, held on
+  `check_released`, moves the hold on by S5's step once the lease is over. Under `whole-close` it
   exits 3, which the walk reads as held, so the snapshot, the leases and the mailbox stay as they are, since
   `item.deploy.released` precedes both in the needs order. The sweep runs no wake while a lease holds the
   build, so under `whole-close` the holder's next `--deploy released` makes S5's read itself. `check_released`, the term of `deploy.close` that
-  unit leaves for this one, gains the `after-release-verifies` arm: it holds only once `read_hold_answers`
-  ends in `verified` or `close-unreleased`. Observed by AC8.
+  unit leaves for this one, gains the `after-release-verifies` arm: it holds once `read_hold_answers`
+  ends in `verified` or `close-unreleased`, or where `derive_release_gap` lets the item pass under
+  `fallback-reported` (S1), with the same line; under `refuse` the close is held on that line. Observed by AC8,
+  and the arm of the gap by the case AC2 names.
 - **S8** — The killed supervisor. No new code beyond S1 to S7: pin C4 keeps the build lease live through the
   landing, and `run_deploy_released` is idempotent, so a second node that takes the lease over re-runs the
   items by `--deploy run` and reaches `deploy.unlease` and the close. Observed by AC9.
@@ -121,7 +138,8 @@ it.
   leave `memory/project/docs-undocumented.txt`, which `tools/govkit/docs_leg.py` reds while they stay. Their literal readers are `read_policy_value("build.closes", root)` in unit
   1's `--deploy record` and the two named in S3 and S7. Observed by AC10.
 - **S10** — The docs: `help/deploy.md` gains the hold, the ceiling and the two answers; `help/runtime.md`'s
-  waits section gains the two kinds; `tools/unattended/VERBS.template.md`, rendered to
+  waits section gains the two kinds; `help/release.md` says that a release holds up a close where `build.closes`
+  asks for it; `tools/loop/README.md` gains the hold's table; `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, gains `--deploy released`. NOT OBSERVED by a criterion: prose, read
   by the memory hygiene leg at the close.
 - **S11** — A refused park of a landed build's item (§8 F3), extending TOOL-dWellOiledMachine-48 S4's landed
@@ -152,7 +170,8 @@ it.
   `check_released`.
 - No new notification channel: `raise_owner_item` pushes through the point TOOL-dWellOiledMachine-48 S7
   owns.
-- No change to `waits.py`'s sweep, its deadline or its bounds, which DEPL-dShippedRelease-4 S18 moves, and no `after-release-verifies` under
+- No second sweep, and no change to the deadline or the bounds of `waits.py`, which DEPL-dShippedRelease-4 S18
+  moves: its sweep gains S2's two steps and nothing else. No `after-release-verifies` under
   an absent kit: the key `policy-file.on-missing-expansion` decides.
 
 ### Edges
@@ -182,6 +201,8 @@ it.
   under refs/gov/<namespace>/<name>` and `refs/gov/mail/fx/` with None at `04fefcde5c`, and
   `#check_wake_due` there is false once `run/wake/<wait id>` reads `landed`, the wait id a digest of kind,
   record and build that a second declaration shares.
+- At `04fefcde5c` `tools/runtime/waits.py#sweep_waits` writes `raised` before it runs the outcome and lands the
+  wake's lease whatever the wake said, so a node that died in between leaves a build that never closes: S2's two steps.
 - The landed `item.deploy.released` row holds `verified` routed to `item.deploy.close`, and `unverified` and
   `timed-out`, each routed to the record door. `tools/loop/loop_table.py#check_transition_tables` admits a
   `[[stand-in]]` row only for an item a transition names, so this item has none.
@@ -220,17 +241,20 @@ door judges a writer by (`DOOR_NAMESPACES`, `tools/memory-tree/gov_record.py`), 
 |---|---|
 | `closes` is not `after-release-verifies` | pass |
 | exit record `verified`, containing the SHA | `answer: verified`, the walk |
-| exit record of any other outcome, containing the SHA | the item |
+| no release can end here | what `policy-file.on-missing-expansion` decides (S1) |
+| exit record of any other outcome, containing the SHA, that no answer was given over | the item |
 | no exit record, past the seconds S3 gave | the item, through the `release-hold` outcome |
 | item answered `close-unreleased` | the walk, the outcome on the transition |
 | item answered `keep-waiting` | the wait re-declared, the clock from this answer |
 | a wake with none of these | the wait re-declared with the seconds left |
 
+The walk is S5's. Under `close-only` `--deploy released` takes no route to the item (S7).
+
 ### Inventory
 
 | Minted | Cell or kind |
 |---|---|
-| `run_deploy_released`, `run_released_wake`, `derive_release_clock`, `write_hold_answer`, `read_hold_answers`, `measure_keep_waiting`, `run_release_hold`, `read_release_exit_for`, `test_release_held` | `py.function`, `deploy_items.py`, each OK from `lexicon.py --suggest` at `04fefcde5c` |
+| `run_deploy_released`, `run_released_wake`, `derive_release_clock`, `write_hold_answer`, `read_hold_answers`, `measure_keep_waiting`, `run_release_hold`, `read_release_exit_for`, `test_release_held`, `run_release_step`, `derive_release_gap` | `py.function`, `deploy_items.py`, each OK from `lexicon.py --suggest` at `04fefcde5c`, the last two at `daaee85577` |
 | `run_release_wake`, `run_release_hold_outcome` | `py.function`, `waits.py`, OK the same way |
 | `deploy.released`, `release-hold` | `WAIT_KINDS` rows |
 | `release-hold` | a `WAIT_OUTCOMES` row and an `OWNER_ITEM_KINDS` member |
@@ -247,6 +271,7 @@ Live at landing and inert by default: `build.closes` defaults to `at-landing`, s
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
+- `tools/loop/kit.toml`: `build.release-ceiling`, `build.release-hold` and `release.environments` join its `policies`; `tools/loop/README.md`: S10
 - `tools/runtime/waits.py`, `tools/runtime/waits_fixture.py`: S2, S12's case
 - `tools/runtime/owner_items.py`: S2, S11
 - `tools/runtime/points.toml`: the adapter row's `owed` field
@@ -254,7 +279,7 @@ Live at landing and inert by default: `build.closes` defaults to `at-landing`, s
 - `tools/unattended/VERBS.template.md`, and its render `memory/guides/UNATTENDED-VERBS.md`
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S9
-- `help/deploy.md`, `help/runtime.md`
+- `help/deploy.md`, `help/runtime.md`, `help/release.md`
 
 ### Alternatives rejected
 
@@ -274,7 +299,7 @@ Live at landing and inert by default: `build.closes` defaults to `at-landing`, s
   pair checked by `owner_items.py`.
 - perf / scale: one `git for-each-ref` over exit records per wake, one ancestor test per exit.
 - error / empty / loading states: no exit, no answer and an unsighted anchor each read as still waiting, and
-  a failed fetch is no answer.
+  a failed fetch is no answer. A wake or outcome not done is run again (S2).
 - observability: `released —` lines, the wait's own `wait —` lines and the chain.
 - risks: a wake may close late, since a wake runs only at a tick. A landed build's item under a non-default
   `run.on-owner-silence` reads `acked` at its deadline rather than parking (S11). A post after the mailbox closed recreates a mail
@@ -345,9 +370,9 @@ the landed revision.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `unattended kit gate` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `runtime owner fixtures` · `docs` · `integrations release`
+`policy fixtures` · `policy check` · `unattended kit gate` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `runtime owner fixtures` · `docs` · `integrations release` · `govkit selftest`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 AC8 AC9 AC11 · each `--case` above, the failing case `release-ceiling-twice` with the duplicate rule bypassed · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 AC8 AC9 AC11 · each `--case` above, the failing case `release-ceiling-twice` with the turn taken out of the item's key and a time put in · none
 New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration on `refs/gov/release-exit/` and one naming `no-such`, its failing case the `release-hold` outcome row cut · none
 
 ## 8. Open questions
@@ -408,12 +433,14 @@ New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration on `refs/
 - rev-4 · 2026-12-04 · §2 S11 · §3 Edges · §4 Evidence · §5 · §6 AC11 · §7 · §8 F3 · the ask for a refused park of a landed build's item is withdrawn and S11 builds it in `decide_owner_items`, observed by AC11; §8 F4's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 4.
 - rev-5 · 2026-12-26 · §2 preconditions, S1, S2, S3, S5, S6, S7, S9, S11 and new S12, §3, §4, §5, §6 AC4, AC7, AC10 and AC11, §7, §8 F6, F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the item row keeps its landed outcomes and holds no stand-in, so the adapter row's `owed` field is what leaves (F8), a wake and an outcome are functions of `waits.py`, whose namespace refusal and one wake per wait id S12 moves (F6), the park's finished-run refusal moves ahead of its tail tests and the ack carries no body (F7), the documented keys leave the docs ledger, one name follows the lexicon, the leg line gains the legs `tools/runtime/waits.py` trips, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S12, §3, §4, §6 AC4, §7, §8 F6, §10: the two bounds of `waits.py` move to DEPL-dShippedRelease-4 S18, which builds first, and S12 keeps the use of them on `refs/gov/release-exit/`.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S1, S2, S5, S6, S7 and S10, §3, §4 Evidence, The routes, Inventory and Files touched, §5 error, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `27920bb01d`: 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1067 (the wait on an answer looks at the project's mail), 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1068 (the sweep runs an outcome marked `again`, and a wake that did not get done, once more), 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1069 (a hold that ended walks from after the snapshot, on a build whose lease is over), 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1070 (the close passes where no release can come and the policy lets that pass), 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1071 (under `close-only` the close asks the owner), 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1072 (the item is looked up before it is raised, and one end of a release asks once) and 2026-12-28-build-DEPL-dShippedRelease-5-deviation-1073 (the loop kit's descriptor and README, and the release page). The leg line gains `govkit selftest`, whose guard `tools/loop/kit.toml` trips now that Files touched names it. No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
 The seam is `WAIT_KINDS` and `WAIT_OUTCOMES` in `tools/runtime/waits.py` (TOOL-dWellOiledMachine-18 S6, S7) with
 `OWNER_ITEM_KINDS` in `tools/runtime/owner_items.py` (TOOL-dWellOiledMachine-48), landed at `04fefcde5c` and
-extended by rows, over the two bounds DEPL-dShippedRelease-4 S18 moves, never by a sweep. The scout's record,
+extended by rows and by S2's two steps of the one sweep, over the two bounds DEPL-dShippedRelease-4 S18 moves,
+never by a second sweep. The scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names it and no keep-waiting count; no
 existing seam fits that count, and none stands at HEAD. Scout A's row stands with two corrections read from source: `measure_keep_waiting` replaces
 the proposed name, and the misfits of its disagreement 9 are met as §4 says. The recall hit
