@@ -62,7 +62,7 @@ This synthesis ran no gate, no self-test and no grading. It read the cited code 
 
 - **H1, H2 and H3 meet in three functions**, `check_unnamed`, `scan_dead` and `derive_red_fault`. Fold them together.
 - **H3's fix changes what an existing plant proves.** The plant `a definition nothing names that runs` removes `class Idle(Kind)`, which has a base class. It would no longer be called dead, so it could not reach the message `Idle is named nowhere else and still ran`. That branch then needs another plant or has to go.
-- **H4 to H7 and M1 all change `scan_constant` and its table `check_places`.** A stricter comparison refuses more sound rewrites. The spec measured the present rule over the trial's 42 commits: it refuses 13, and 5 of these are kept ones. Measure the same way after the fold.
+- **H4 to H7 and M1 all change `scan_constant` and its table `check_places`.** A stricter comparison refuses more sound rewrites. The spec measured the present rule over the trial's 42 commits (PINNED on 2026-12-27): it refuses 13, and 5 of these are kept ones. Measure the same way after the fold.
 - **Every part of these items that is not coded has to be named as a limit** on the three pages: the head of `prove.py`, `tools/improve/README.md` and `help/improve.md`.
 - **Any of these fixes changes what the prover answers**, and the trial's kept commits are being graded again by the head as it stands.
 - **The left-shift home is the existing leg `improve selftest`.** It is held and waits for the owner's typed opt-in, so an arm there protects nothing on the ordinary bar.

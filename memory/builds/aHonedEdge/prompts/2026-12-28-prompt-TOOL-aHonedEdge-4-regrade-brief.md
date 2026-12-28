@@ -33,3 +33,8 @@ The regrading that counts started at `8c39628888`, on 2026-12-28 at 04:00, PINNE
 result: the rule for constants in TOOL-aHonedEdge-13 was not chosen blind. Its spec, F1, weighed two readings and gives
 the number of trial commits each would refuse, 13 and 26 of 42, PINNED on 2026-12-28. It took the first, for the reason
 it states.
+
+The same holds for TOOL-aHonedEdge-14, which is specced while the regrading runs. Its F1 weighed three readings and gives what
+each refuses, 21, 28 and 31 of 42 and 9, 14 and 16 of the 24 kept, PINNED on 2026-12-28. It took the mildest. Its rule is
+stricter only, so a commit that the running grader drops stays dropped, and one it keeps counts as kept only if the code of
+TOOL-aHonedEdge-14 keeps it too.

@@ -32,7 +32,7 @@ rounds are 17, 3 and 11, PINNED, so patching case by case does not converge. The
 ## Acceptance to spec
 
 Each edit that round 3 lists is refused. The controls that make an ordinary script and a gate module compact are still
-proven. The rule is run over the 42 commits of the trial, and the spec states how many it refuses, for each look apart.
+proven. The rule is run over the 42 commits of the trial, PINNED on 2026-12-27, and the spec states how many it refuses, for each look apart.
 
 ## After it
 
