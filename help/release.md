@@ -80,7 +80,9 @@ It prints one line per step, `release — <environment> · <what>`:
 | Line | Meaning |
 |---|---|
 | `no environments` | The list is empty, so nothing ran. |
-| `nothing` | No commit this environment may take is newer than the last one released here, however that release ended. |
+| `nothing` | No commit was ever released here, and none is ready yet: none is green, or the environment before this one has verified none. |
+| `nothing · stopped at <sha> · <outcome>` | No commit this environment may take is newer than `<sha>`, whose release here ended as `<outcome>`. [What moves an environment on](#what-moves-an-environment-on) says what each one waits for. |
+| `skip · halted at <sha>, and no owner answered resume` | A failed check halted the environment. See [below](#what-moves-an-environment-on). |
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
 | `skip · another run of this node works on it` | A tick of this node is still at work there. |
 | `picked · <sha> · over <id>` | The commit it will promote, and the deployment it will replace. |
@@ -200,6 +202,29 @@ the restart. The next tick reads which it was, and goes on from there.
 hand between its comparison and its swap, nothing stops you, and the next comparison reads what you
 did. It reads it while your change runs on one image. A change of yours that is down, or that left the
 containers on two images, is not seen.
+
+## What moves an environment on
+
+The last commit released in an environment holds it, whatever the outcome. The next tick takes a later
+landing alone: one whose full bar is green and, in the second environment and later ones, that is
+verified in the one before. It never offers the same commit again, and never an older one. Where a later
+environment does not move, read the line of the one before it first.
+
+The line `nothing · stopped at <sha> · <outcome>` names that last commit. What to do depends on the
+outcome:
+
+| Outcome | What it says | What moves the environment on |
+|---|---|---|
+| `verified` | The commit runs there and passed its check. Nothing is wrong. | The next landing. |
+| `held` | You refused its `release-approval` item, or nobody answered in time. The environment runs what it ran before. | The next landing, which raises a `release-approval` item of its own. Answer that one `approve`. The refused commit's item is closed. |
+| `rolled-forward` | Its check failed, and the commit was left there. | Land the fix. The release filed an ask for it. |
+| `rolled-back` | Its check failed, and the last verified commit was put back. | Land the fix. The release filed an ask for it. |
+| `unverified` | Nobody confirmed it: its promotion failed, its check gave no answer, or the operator did not deploy it. It may be running there. | The next landing. To see how far this one came, [read its record](#reading-what-happened): a `deployment-id` of `-` means that no promotion was confirmed. |
+| `halted` | Its check failed, the environment was halted, and you have since answered `resume`. | Land the fix. |
+
+Until you answer the `release-halted` item with `resume`, the line is `skip · halted at <sha>, and no
+owner answered resume`, and a later landing alone does not help. How to answer an item is under
+"Answering" in [owner items](runtime.md#owner-items-a-deadline-on-every-question-left-to-you-and-the-push-while-you-are-away).
 
 ## When the check fails
 

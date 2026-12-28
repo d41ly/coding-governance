@@ -502,8 +502,8 @@ def check_approval_owed(environment, root):
 def run_release_pick(environment, root):
     """`item.release.pick`: the environment's lease taken, a stale one taken over, and under it the newest landed commit it
     lacks with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
-    held elsewhere or the environment is halted; `nothing`, the lease handed over. The pass this node had under way at the
-    same epoch goes on instead. Every setting and both adapters are read, and both probes run, before the lease is asked for.
+    held elsewhere or the environment is halted; `nothing`, the lease handed over and the release that ended the walk named,
+    where there is one. The pass this node had under way at the same epoch goes on instead. Every setting and both adapters are read, and both probes run, before the lease is asked for.
     ValueError on a refusal, the lease handed over where it was taken for nothing."""
     names = read_environments(root)
     if environment not in names:
@@ -540,7 +540,7 @@ def run_release_pick(environment, root):
     if at is None:
         run_lease_release(environment, root)
         print_step(environment, *(("skip", "halted at %s, and no owner answered resume" % newest[0][:8]) if halted else (
-            "nothing",)))
+            "nothing", *(("stopped at %s" % newest[0][:8], newest[1]["outcome"]) if newest else ()))))
         return "skip" if halted else "nothing"
     write_pass(environment, {}, root, sha=landing["sha"], id=at, epoch=took[1], build=landing["builds"].split()[0],
                engine=engine["name"])

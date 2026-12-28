@@ -11918,6 +11918,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "check_new_environment_held",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_no_cas",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
@@ -12524,6 +12529,11 @@
     },
     {
       "id": "check_pick_stop",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_pickable",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
     },
@@ -14978,6 +14988,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_stopped",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_store_fence",
       "kind": "function",
       "file": "tools/runtime/lease_store.py"
@@ -16096,6 +16111,11 @@
       "id": "check_untouched_r3",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "check_unverified_floor",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_update_safety",
@@ -49801,6 +49821,11 @@
       "id": "render_step_line",
       "kind": "function",
       "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "render_stop",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "render_summary",
