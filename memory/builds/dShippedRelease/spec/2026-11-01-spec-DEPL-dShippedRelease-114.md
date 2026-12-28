@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-114 — a deferred review writes no record, and the walk is driven from a harness return
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-114-deviation-1007.md](../build/2026-12-28-build-DEPL-dShippedRelease-114-deviation-1007.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-114-deviation-1008.md](../build/2026-12-28-build-DEPL-dShippedRelease-114-deviation-1008.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-114-deviation-1009.md](../build/2026-12-28-build-DEPL-dShippedRelease-114-deviation-1009.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-114-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-114-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-114-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-114-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-114-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-114-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-114-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-114-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -32,12 +34,18 @@ and is no result at all. This unit tells the two apart and proves both from a re
 
 ## 2. Scope (IN)
 
-- **S1** — The deferred return. `record-clean` on a return reading `exit` `deferred-platform` writes no
-  record, prints `landing review — <sha8> · deferred-platform · <pending>`, exits 3, and `review` stays
-  `pending`. Observed by AC2.
+- **S1** — The deferred return. `record-clean` on a return reading `report` null and `exit`
+  `deferred-platform` writes no record, prints `landing review — <sha8> · deferred-platform · <pending>`,
+  exits 3, and `review` stays `pending`, whatever the return's other keys say. `<pending>` reads `-` where
+  the return names no agent. A return with that `exit` that holds a `report`, or has no `report` key, is
+  refused by that key, exit 2. The return is told apart after the landing's record is read, so over a landing
+  disposed already the verb prints what stands, exit 0. Observed by AC2, and the refusal and the disposed
+  landing by the arm of §7.
 - **S2** — The end-to-end case. `--case review-harness-return` fires the review under `owed`, takes a
   return shaped as the two `report: null` returns of `tools/workflows/tier2-review.js` shape it, and drives it through
-  `record-clean`, the records landing and `--deploy close`. Observed by AC1, AC2.
+  `record-clean`: the deferred one to a close that is held, the `complete` one, by the walk run again, through
+  the records landing that carries the record and the build's transition, to a close step that prints `closed`.
+  The name runs the case `landing-written`. Observed by AC1, AC2.
 - **S3** — Which route stands. A `complete` return reaches a passed close with no owner item, so
   `dispose-with-reason` (unit 106 S49) stays the route of a review that died and of a pin that refuses,
   and never of a clean review. Observed by AC1.
@@ -51,7 +59,7 @@ and is no result at all. This unit tells the two apart and proves both from a re
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-113` — `record-clean`, which this unit's case drives
-- **consumes-from** `DEPL-dShippedRelease-14` — AC6, whose plant this unit restates
+- **consumes-from** `DEPL-dShippedRelease-14` — AC6, whose planted report stays, beside the return this unit's case drives
 - **consumes-from** `DEPL-dShippedRelease-85` — the clean path this unit's walk reaches
 - **hands-off** `DEPL-dShippedRelease-106` — S49's route, which reads as S3 scopes it
 - **hands-off** `DEPL-dShippedRelease-133` — §4's row 1 and the `review-harness-return` case, which that unit restates (round-4 id 23)
@@ -76,33 +84,43 @@ and is no result at all. This unit tells the two apart and proves both from a re
 | `complete` | null | empty | `record-clean` | 0 | `disposed · 0 …` |
 | `complete` | null | non-empty | `record-clean` refuses | 2 | `pending` |
 | `deferred-platform` | null | any | `record-clean` holds | 3 | `pending` |
+| `deferred-platform` | a path, or no key | any | `record-clean` refuses by `report` | 2 | `pending` |
+
+The table is of a landing whose review is not disposed. Over one that is, `record-clean` on a return of row 2
+or row 4 prints the field as it stands, exit 0, and writes nothing.
 
 ### Supersedes
 
-- Unit 14 AC6's plant: the report comes from `record-clean` over a return.
+- Nothing of unit 14 AC6: `check_review_owed` keeps the report it plants, which unit 111 AC1 reads for the
+  harness's own opening, and `check_review_returned` drives the return to a passed close in the case
+  `landing-written`, under the name `review-harness-return`. Each road to a disposal is read once.
 - Unit 106 S49's reach: it is not the route of a clean review.
 
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1
-- `tools/loop/deploy_fixture.py`: S2
+- `tools/loop/deploy_fixture.py`: S2, and in the case `core-routes` the record that stays where the disposal answers 2
+- `help/deploy.md`: the held return, and when a record stays after exit 2
+- `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: exit 3 and its line
+- `tools/loop/README.md`: exit 3 and its line
 
 ## 5. Production-readiness checklist
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — §4's table states each return, and §6 plants the two that reach the close.
-- observability — S1's line names the dead lenses.
+- observability — S1's line names the agents that the return says never came back.
 - risks — the case's return is typed from the harness's two literals, so a renamed key reds nothing here; `record-clean`'s parse refuses at the first real run, the loud direction.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — DEPL-dShippedRelease-113 writes `help/deploy.md`'s line.
+- user docs — `help/deploy.md`, the page DEPL-dShippedRelease-113 wrote, gains the row of the held return and what to do next. It no longer says that exit 2 leaves no record: where the disposal itself answers 2, as when the write of the field fails, the record stays and a second run disposes it.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_fixture.py --case review-harness-return` drives a `complete` return with
-  `report` null under `review.deploy = "owed"`, the record lands, `--deploy close` records its transition,
-  and no owner item is raised.
+  `report` null under `review.deploy = "owed"`, `record-clean` disposes the review, the walk run again lands
+  the record and the build's transition in one landing, at its `unlease` step, its close step prints
+  `closed`, and no owner item is raised.
   Red when: a clean review holds the close at `pending`, or reads as blocked.
 - **AC2** — When the case drives a `deferred-platform` return, `record-clean` exits 3 printing
   `deferred-platform`, no record is written, `read-landing` prints `review<TAB>pending`, and `--deploy close`
@@ -111,7 +129,7 @@ and is no result at all. This unit tells the two apart and proves both from a re
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `review-harness-return`, its failing case the close held at `pending` on a `complete` return · none
 
@@ -126,6 +144,7 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: the harness defers on every partial fan and on a dead synthesis, which row 4 of the table already holds, and line citations become names; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §2 S1 and S2, §3 Edges, §4 the table, Supersedes and Files touched, §5 observability and user docs, §6 AC1, §7 · the built unit's deviation records folded, each checked against the pass commit `c99bafee88`: 2026-12-28-build-DEPL-dShippedRelease-114-deviation-1006 (a deferred return is held on a null `report` alone, and a finished review outranks it), 2026-12-28-build-DEPL-dShippedRelease-114-deviation-1007 (the build's transition rides the records landing that brings the clean record), 2026-12-28-build-DEPL-dShippedRelease-114-deviation-1008 (the help page, the verbs guide and the loop kit's README state the held return, and the page's sentence on exit 2 is corrected), 2026-12-28-build-DEPL-dShippedRelease-114-deviation-1009 (the plant of unit 14 AC6 stays). The leg line gains the legs whose guards the folded `memory/guides/UNATTENDED-VERBS.md` trips, as the spec-token checker named them; by the brief 2026-12-28-prompt-DEPL-dShippedRelease-114-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
