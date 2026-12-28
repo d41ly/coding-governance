@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-135 — `record-clean` admits only a return that says it reviewed this landing clean
 
-**Status:** INPROGRESS · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-135-deviation-1057.md](../build/2026-12-28-build-DEPL-dShippedRelease-135-deviation-1057.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-135-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-135-1-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-135-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-135-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-135-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->
