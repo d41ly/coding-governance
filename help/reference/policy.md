@@ -468,6 +468,14 @@ build.release-ceiling = 24
 ## `build.divergence`
 Documented on [help/roles.md](../roles.md).
 
+## `kits.cadence`
+<!-- usage: policy:kits.cadence 8dc90aed -->
+When the kits' release tag is cut: once a day or week that saw a landing, once per landing, or when its owner says so.
+
+```text
+kits.cadence = "daily"
+```
+
 ## `release.environments`
 <!-- usage: policy:release.environments 4256f44a -->
 The environments a landed SHA is promoted through, in order; empty runs no release.
@@ -800,7 +808,13 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (174)
+## `improve.close`
+Documented on [help/improve.md](../improve.md).
+
+## `improve.gates`
+Documented on [help/improve.md](../improve.md).
+
+## Not yet summarised (173)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -910,7 +924,6 @@ tests.fixture-templates = "per-case"
 - `currency.on-behind`
 - `install.from`
 - `install.guards`
-- `kits.cadence`
 - `kits.host`
 - `kits.watch-cadence`
 - `integrations.tracker`

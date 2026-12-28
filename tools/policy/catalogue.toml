@@ -1287,6 +1287,8 @@ owner = "dFreeFlow"
 name = "kits.cadence"
 allowed = ["every-landing", "daily", "weekly", "owner-cut"]
 default = "weekly"
+summary = "When the kits' release tag is cut: once a day or week that saw a landing, once per landing, or when its owner says so."
+usage = 'kits.cadence = "daily"'
 owner = "dShippedRelease"
 
 [[key]]

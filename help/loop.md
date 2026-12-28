@@ -2461,7 +2461,8 @@ your deadline, `defaulted`, a ratification and a reconstruction each end there. 
 `item.adopt.` row, on an `item.release.` row, and on an `item.kits.` row at step `none`, and the check refuses it on
 any other row, naming the row. The seven `item.release.` rows are the `release` program, a landed commit's way through
 your environments, which outlives its build and holds no step: see [the release page](release.md). An `item.kits.` row is the distribution's: at step `none` it sits in the `kits` program, and at a gov step in
-that step, as `item.kits.version`, the lander's version mint, sits in `step.test`. A census and a
+that step, as `item.kits.version`, the lander's version mint, sits in `step.test`. The `kits` program is
+`item.kits.cut`, which cuts [a release of the kits](releases.md), and `item.kits.notes-review`, the role `gov-deployer` reading its notes. A census and a
 practice ruling route to the ledger seed's tool, `legacy_ledger.py`, which imports or translates each
 practice its ruling names. `item.adopt.practices` waits on you through its `pending` outcome, and
 `item.adopt.decisions` comes back to itself on `below-floor`, drawing `re-dispatch` on the build's

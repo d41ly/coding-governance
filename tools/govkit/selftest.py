@@ -24843,6 +24843,18 @@ user_skills = "/tmp/gk-fake-skills"
             check(_label, _p.returncode == _rc and _line in _last and (_rc == 1) == ("MISS" in _p.stdout),
                   f"exit {_p.returncode}, expected {_rc}: {_p.stdout[-1200:]}{_p.stderr[-400:]}")
 
+    # ---- DEPL-dShippedRelease-3 AC1-AC10, AC12. THE RELEASE CUT, through its own fixture, one case at a time: each
+    # ---- is a bare remote and a clone, and its closing line says how long it took. A case that checked nothing would
+    # ---- print no `ok ·` line, so one of each is asked for beside the exit and the count of misses.
+    import kit_release as _krm  # noqa: E402
+    for _case in _krm.CASES:
+        _p = subprocess.run([sys.executable, str(HERE / "kit_release.py"), "--fixture", "--case", _case], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace")
+        _last = (_p.stdout.strip().splitlines() or [""])[-1]
+        check(f"[DEPL-dShippedRelease-3] kit_release.py --case {_case}: {_last[-60:]}", _p.returncode == 0
+              and _last.startswith(f"kit-release: case {_case} · 0 missed · ") and "  ok · " in _p.stdout,
+              f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
+
     # ---- TOOL-dSafePassage-9 AC1-AC6, AC8, AC9, AC12. WITHDRAWN FRAGMENTS, RETIRED EDITS AND EDITED
     # ---- RENDERS, through the unit's own fixture: every plant matches its case (exit 0, no MISS), and
     # ---- each stub stages the red its criterion names (exit 1). Four at a time, as above.

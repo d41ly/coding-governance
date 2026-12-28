@@ -17,7 +17,6 @@ tools/govkit/govkit.py	entry_members	entry_id	1	7ccc1b50be28cb8b726022dc5a8409d8
 tools/govkit/govkit.py	entry_members	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/govkit.py	run_hole_probes	eid	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/selftest.py	fork_target	g	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
-tools/govkit/shims.py	read_releases	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/upgrade_steps.py	check_refused	origin	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/govkit/upgrade_steps.py	check_refused	via	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/lexicon/lexicon.py	scan_file_stems	declared	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded

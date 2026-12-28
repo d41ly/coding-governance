@@ -310,8 +310,8 @@ also checks that the deploy answer `toolchain_notes` names node and its floor.
 ## Host adapters and cadence witnesses
 
 A host is where the supervisor and its sessions run. Each one is an adapter registered in `points.toml`
-at `point.host-adapters`, today `os-scheduler` and `requesting-node`. Both are the node tick, the task
-you register as `gov-resume-tick`:
+at `point.host-adapters`, today `os-scheduler`, `requesting-node` and `session-start`. The first two are the
+node tick, the task you register as `gov-resume-tick`; the third is [a session's start](#the-tick-of-a-sessions-start):
 
 ```toml
 [[adapter]]
@@ -336,7 +336,7 @@ directory:
   Windows, the crontab listing elsewhere. It prints `host — <name> · ready` (exit 0),
   `host — <name> · not registered` (exit 1), or `host — <name> · could not ask · <why>` (exit 2) when
   the command it asks with is not there. "Could not ask" never means either answer. A name with no row
-  exits 2.
+  exits 2. `session-start` has no scheduled task, so it reads `ready` only inside the tick a session's start runs.
 
 A cadence item runs once per period across every node that shares the remote. Its period key is the
 ISO week, `2026-W44`, or the ISO date, `2026-10-26`, of a UTC instant:
@@ -365,8 +365,10 @@ period once.
 ### Cadence items: `point.cadence-items`, the tick and the period's budget
 
 A program that runs on a cadence, such as Maintain or the Loop Review, registers as an `[[adapter]]` row
-of `points.toml` at `point.cadence-items`. The owning build adds the row. One ships: the daily
-[release](release.md) tick, whose row runs nothing where the `integrations` kit is not installed.
+of `points.toml` at `point.cadence-items`. The owning build adds the row. Two ship: the daily
+[release](release.md) tick, whose row runs nothing where the `integrations` kit is not installed, and `kits-cut`, which cuts
+[a release of the kits](releases.md) on the host `kits.host` names and says `kits.cut — not installed: no deployer here`
+everywhere but in gov.
 
 ```toml
 [[adapter]]
@@ -377,7 +379,7 @@ period = "weekly"             # daily, weekly or every-session; or period-key, b
 run = ["{python}", "{tool}"]  # filled as a command adapter's: {tool} from kit and anchor, {prefix} the tool root
 kit = "observability"
 anchor = "loop_review.py"
-events = []
+events = []                   # landed, and the tags of record kinds, record.<kind>
 tenancy = "local"
 retention = "none"
 region = "local"
@@ -390,8 +392,8 @@ the two.
 
 `python cadence.py --check`, from the runtime kit's folder, checks every row. It refuses a `host-key` or a
 `period-key` the policy catalogue has no row for, a row with both `period` and `period-key` or with neither,
-a `period` other than `daily`, `weekly` or `every-session`, a `run` that is not a non-empty argv list, and a
-`name` the lease grammar refuses. It prints one `· refused ·` line per refused
+a `period` other than `daily`, `weekly` or `every-session`, a `run` that is not a non-empty argv list, an
+event that is neither `landed` nor `record.<kind>`, and a `name` the lease grammar refuses. It prints one `· refused ·` line per refused
 row and exits 1. Otherwise it prints `cadence — <n> item(s) registered` and exits 0. An empty point prints
 `cadence — 0 item(s) registered · unarmed` and exits 2, so it never reads as a pass.
 
@@ -411,6 +413,12 @@ prints `cadence — <name> · period every-session refused · <why>`, naming `GO
 node tick holds no session, so host such a row where a session runs it. The tick goes on to the next row.
 `resume-tick.sh --dry-run` passes `--dry-run` on: each row prints its decision with ` (dry-run)` and no
 lease is taken. `--now <UTC instant>` keys the periods at that instant instead of now.
+
+**The `landed` event.** A row whose `events` names `landed` is also woken by a landing. After the host reads ready, the tick
+asks the remote for the default branch's tip and whether a [landing record](deploy.md) is kept for it. If one is, the program runs
+once for that commit, under the lease `run/<name>/<first 12 digits of the commit>`, even where the row's own period was already
+witnessed. Only the tip is asked about. A remote that does not answer prints `cadence — <name> · landed · <why>` and wakes nothing.
+An event `record.<kind>` wakes nothing yet: it says which records the program writes or waits for.
 
 **The period's budget.** Each period has its own rework budget. The total is the base of
 `flow.rework-budget`: 4 under the default `4+2`, since a period has no units. The spend is the number of
@@ -432,6 +440,23 @@ chain. A wake that finds the lease held, or the remote silent, writes no record 
 
 A program that fails every time spends a daily period in five wakes, about fifty minutes on the
 ten-minute tick, and runs again the next period.
+
+### The tick of a session's start
+
+`session-start` is the host for a machine with no scheduled task, and the default of `kits.host`. Its hook, <!-- usage: hook:session-tick a223510c -->
+the `session-tick` pack, runs `session-tick.sh` when a session starts or resumes. The hook starts the tick in the background and
+returns at once, so a session never waits for it, and a tick that fails never fails the session. What it did is in
+`<git-common-dir>/gov/session-tick.log`, which starts over once it is past 256 KB.
+
+The tick runs `cadence.py tick` with the session's id set as `GOV_SESSION_ID` and `CLAUDE_CODE_SESSION_ID`, so an
+`every-session` row is keyed and a lease can be taken. It then runs `python kits_cut.py session`, which cuts what a daily row could not:
+under `kits.cadence = "every-landing"`, and under `owner-cut` with `kits.watch-cadence = "every-session"`. With no session id in
+what the harness sent, it runs neither and says so in the log.
+
+Wire the pack as any other, from the target's root:
+`python <prefix>/settings-merge.py --fragment <prefix>/runtime/session-tick.fragment.json`. The deployer does it for you at the
+next `update`. Under `kits.host = "os-scheduler"` the node tick holds no session, so it can take no lease: a cadence row there
+prints `· not taken ·` and runs nothing.
 
 ## The transport points: lease stores, doorbells and offer sources
 
@@ -460,7 +485,7 @@ auth-class = "ambient"      # the remote's credential: ambient, token or oauth
 ```
 
 `custom-refs` and `auth-class` are required, and `fallback` is required when `custom-refs` is `false`;
-`python hosts.py --check` refuses a row missing one, naming the field. Both shipped hosts declare
+`python hosts.py --check` refuses a row missing one, naming the field. Each shipped host declares
 `custom-refs = true` and `auth-class = "ambient"`, which is how they behaved before the fields existed.
 
 The fallback applies to the host your `run.host` policy key names. With `fallback = "branch"`, every lease
@@ -1937,6 +1962,10 @@ notify — terminal · push-when-away: no push channel registered at point.notif
 
 A raise or a decision prints the same line once when a push had nowhere to go. Every push is secret-scanned
 first. A text holding a token shape is pushed nowhere and prints `scan — refused · adapter · <class>`.
+
+**Reading an answer from a program.** `python owner_items.py read <kind> <build>` prints each item of that kind the build
+raised, oldest first, as `<id>`, its key, when it was raised and the option it was answered, separated by tabs. An item still
+open reads `-`. A mailbox that does not read exits 2 and prints no row.
 
 **Notices to dependents.** `python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]` is
 the lifecycle's `life.notify` step. It posts one `withdrawn` or `superseded` mail to each build whose README names

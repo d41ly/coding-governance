@@ -943,7 +943,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-92 kinds · 28 purposes pending
+93 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1039,6 +1039,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `diff` | `record.diff` | `memory/builds/*/build/*-diff-[0-9]*.md` | `design_lib.py --reentry --write` | — | `gov-architect`, `gov-planner`, `item.design.reentry` | `memory hygiene` | a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive |
 | `inventory` | `record.inventory` | `memory/builds/*/build/*-inventory-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.inventory` | `memory hygiene` | a revised plan's verdict on each built unit, pinned to the input that revised it |
 | `coverage-lens` | `record.coverage-lens` | `memory/builds/*/reviews/*.md` | `tier2-review.js coverage=only` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | a coverage-only review's reading of each spec's clauses against the design view, pinned by revision |
+| `kit-release` | `record.kit-release` | `refs/tags/gov/v*` | `govkit.py cut` | — | `item.kits.cut` | `govkit selftest` | one kit release: the annotated tag and the notes generated since the tag before it |
 
 <!-- /gen:record-kinds -->
 

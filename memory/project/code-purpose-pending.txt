@@ -1309,6 +1309,16 @@ tools/govkit/govkit.py::selfcheck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3351
 tools/govkit/govkit.py::selfcheck._check_exists_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows._read_quoted_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/kit_release.py::ReleaseWorld.__init__	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::ReleaseWorld.check	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::ReleaseWorld.run_caught	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::ReleaseWorld.run_tick	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::ReleaseWorld.write_files	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::ReleaseWorld.write_tag	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::build_parser	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::check_owner_case.run_day	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::derive_cut_due.render_none	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/govkit/kit_release.py::main	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/govkit/matrix.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::check_outcome_probes.derive_probe_paths	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4747,6 +4757,7 @@ tools/runtime/journal.py::_build_journal	none	1	2a8455a8a737cd33be6609fe7768b7b4
 tools/runtime/journal.py::_check_key	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/journal.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/journal.py::render_line.measure_bytes	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/kits_cut.py::main	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/runtime/launch.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/launch.py::run_launch_fixture.check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/launch.py::run_launch_fixture.run_launch	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -4879,6 +4890,7 @@ tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/runtime/owner_fixture.py::set_plant.run_uncut_verb	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/runtime/owner_items.py::build_parser	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/owner_items.py::print_item_rows.read_commit	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/runtime/owner_items.py::print_no_channel	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::read_last_line	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::write_body_file	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5053,10 +5065,13 @@ tools/runtime/selftest.py::test_queue_fence.run_git	none	1	2a8455a8a737cd33be660
 tools/runtime/selftest.py::test_queue_fence.run_queue_push	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_ratify.run_ratify	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_session_node.run_node	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/selftest.py::test_session_tick.read_log	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
+tools/runtime/selftest.py::test_session_tick.run_hook	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/runtime/selftest.py::test_spend.run_spend	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_table_parity	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_tick_prune	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/session-binding.sh::refuse_wrong_shell	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/session-tick.sh::run_session_tick	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/runtime/session_binding.py::build_card_clone	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/session_binding.py::check_field	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/session_binding.py::check_one_line	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

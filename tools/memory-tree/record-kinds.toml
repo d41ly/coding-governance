@@ -1378,3 +1378,17 @@ readers-none = "no work-order read key hands a lens reading; --design-exit's cov
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a coverage-only review's reading of each spec's clauses against the design view, pinned by revision", source = "owner" }
+
+[[record-kind]]
+name = "kit-release"
+tag = "record.kit-release"
+layer = "layer.distribution"
+home = "refs/tags/gov/v*"
+id-rule = "gov/v<date>.<n>"
+schema = { form = "generated" }
+writer = "govkit.py cut"
+readers = []
+readers-none = "read by kit_release.py read_release_tags, never filled into a work order"
+lifecycle = "append-only"
+check = "govkit selftest"
+purpose = { text = "one kit release: the annotated tag and the notes generated since the tag before it", source = "owner" }

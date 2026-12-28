@@ -33,23 +33,31 @@ Run inside the clone whose remote holds the leases, with RUN_CLAIMS on and a ses
 THE CADENCE ITEMS (TOOL-dWellOiledMachine-59). A program registers as an `[[adapter]]` row of `points.toml`
 at `point.cadence-items`: its `name` is its cadence segment, `host-key` the catalogue key naming the host it
 runs on, `period` one of PERIOD_KINDS or `period-key` the catalogue key whose value names one, `run` its argv
-and `events` the record events it names. `check_cadence_row(row, catalogue)` answers why S2 refuses a row: a
+and `events` the events it names: `landed`, which wakes the row, or the tag of a record kind, `record.<kind>`, which wakes
+nothing yet and says what the program writes or waits for. `check_cadence_row(row, catalogue)` answers why S2 refuses a row: a
 `host-key` or a `period-key` the policy catalogue holds no row for, both of `period` and `period-key` or
-neither, a `period` outside PERIOD_KINDS, a `run` that is no non-empty argv list, or a `name` the unattended
-driver's `check_cadence_segment` refuses, asked through bash. `run_cadence_tick(now)` runs each row in file
+neither, a `period` outside PERIOD_KINDS, a `run` that is no non-empty argv list, an event of neither shape, or a
+`name` the unattended driver's `check_cadence_segment` refuses, asked through bash. `run_cadence_tick(now)` runs each row in file
 order: its `run` argv, the tokens filled as a command adapter's are, where a row whose `kit` is not installed
 prints `not installed` and takes nothing (DEPL-dShippedRelease-15), the host key's value through the policy kit's
-`policy.py get`, `hosts.ready` of it, the period's kind from the row or its `period-key`'s value, the period key,
+`policy.py get`, `hosts.ready` of it, the wake below, the period's kind from the row or its `period-key`'s value, the period key,
 the lease read, which fetches the lease cache, then the period's budget through the loop kit's
 `budget.py state --key run/<cadence>/<period>`; while it is `open`, `run_cadence_period`. An `exhausted` period takes the ending `budget.py ending --key` derives from
 `flow.on-exhausted`: `close-incomplete` takes the lease and releases it `--as aborted`, a terminal record no
 later wake runs past; `park-for-owner` writes nothing and prints the park at every wake until the next
 period's key, or the owner's terminal release, ends it.
 
+THE LANDED WAKE (DEPL-dShippedRelease-3 S13). A ready row whose `events` names `landed` first asks the remote, in one bounded
+`ls-remote`, for the default branch's tip and its landing records. Where the tip has one, the row runs under the period
+`<tip sha12>`, by the same lease read, budget and `run_cadence_period` as its own period, so one landing wakes it once
+across every node, its own period witnessed or not. A tip with no landing record wakes nothing and prints nothing; a read
+that did not answer prints `cadence — <name> · landed · <why>` and wakes nothing. The row's own period follows either way.
+
     python cadence.py --check                          every row through check_cadence_row: `cadence — <n>
                                                        item(s) registered` exit 0; one `· refused ·` line per
                                                        refused row, exit 1; an empty point `· unarmed`, exit 2
-    python cadence.py tick [--now <UTC>] [--dry-run]   one `cadence —` line per row; `--dry-run` prints each
+    python cadence.py tick [--now <UTC>] [--dry-run]   one `cadence —` line per row, and one more of a
+                                                       row a landing wakes; `--dry-run` prints each
                                                        row's decision and takes no lease; exit 0, 2 unreadable
     python cadence.py --fixture --plant <case>         a bare remote and a clone under the host temp dir, the
                                                        `fx-loop` row planted through GOV_CADENCE_POINTS; prints
@@ -58,8 +66,9 @@ period's key, or the owner's terminal release, ends it.
 WHAT IT DOES NOT CHECK: the node's clock against the remote's, so two nodes skewed across a period boundary
 may key one wake to two periods, each still run once (TOOL-dWellOiledMachine-15 narrows it); how long `argv`
 runs, which its caller bounds; a templated catalogue row, so a `host-key` or a `period-key` names an exact
-key; whether every value a `period-key` admits is a period kind, since the tick refuses the value it reads; the
-`events` a row names; and a program that failed for contention its exit code does not name, which spends one draw.
+key; whether every value a `period-key` admits is a period kind, since the tick refuses the value it reads; that an
+event `record.<kind>` names a kind the memory-tree kit registers; a landing under another that landed before any tick ran,
+since the tip alone is asked about; and a program that failed for contention its exit code does not name, which spends one draw.
 """
 from __future__ import annotations
 
@@ -79,11 +88,18 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
+import facts  # noqa: E402  the remote ladder, under the remote_ladder_py parity row
 import hosts  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
 
 PERIOD_KINDS = ("weekly", "daily", "every-session")
+#: The events that wake a row, and the shape of the one other event a row may name, a record kind's tag.
+CADENCE_EVENTS = ("landed",)
+RECORD_EVENT_RE = re.compile(r"record(?:\.[a-z][a-z0-9-]*)+")
+#: The landing records' namespace, one ref per landed sha (DEPL-dShippedRelease-1 S1).
+LANDING_REFS = "refs/gov/landing/"
+READ_BOUND = 60  # seconds the one read of the remote's tip and landing records may take
 VERB_BOUND = 300  # seconds one unattended verb may take, a remote read and push included
 LEASE_CACHE_RE = re.compile(r'^LEASE_CACHE="([^"]+)"', re.M)
 POINT = "point.cadence-items"
@@ -270,6 +286,12 @@ def check_cadence_row(row, catalogue) -> list[str]:
     run = row.get("run")
     if not (isinstance(run, list) and run and all(isinstance(a, str) and a for a in run)):
         why.append(f"run {run!r} is not a non-empty argv list")
+    events = row.get("events", [])
+    if not isinstance(events, list):
+        why.append(f"events {events!r} is not a list")
+    else:
+        why += [f"event {e!r} is neither {' nor '.join(CADENCE_EVENTS)} nor a record kind's tag, record.<kind>" for e in events
+                if e not in CADENCE_EVENTS and not (isinstance(e, str) and RECORD_EVENT_RE.fullmatch(e))]
     return why
 
 
@@ -315,9 +337,29 @@ def read_key_value(key) -> str:
     return value if rc == 0 else ""
 
 
+def read_landed_tip() -> str | None:
+    """The default branch's tip as the remote advertises it now where a landing record is kept for it, else None. ValueError
+    naming why where the remote does not say: that is no answer, and never a wake."""
+    remote, branch, _observed, refusal = facts.resolve_remote(".")
+    if refusal or not remote:
+        raise ValueError(refusal or "this clone has no remote")
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        p = subprocess.run(["git", "ls-remote", "--", remote, f"refs/heads/{branch}" if branch else "HEAD", LANDING_REFS + "*"],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=READ_BOUND, env=env)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"the remote did not answer within {READ_BOUND} s") from None
+    held = {ref: sha for sha, _tab, ref in (ln.partition("\t") for ln in p.stdout.replace("\r", "").splitlines())}
+    tip = held.get(f"refs/heads/{branch}" if branch else "HEAD")
+    if p.returncode != 0 or not tip:
+        raise ValueError(f"the default branch's tip is unread, git ls-remote exited {p.returncode}")
+    return tip if LANDING_REFS + tip in held else None
+
+
 def run_cadence_row(row, catalogue, now, dry_run) -> None:
     """One row's decision at one tick, printed as one `cadence —` line (S3, S5), or the line
-    `run_cadence_period` prints where the period runs."""
+    `run_cadence_period` prints where the period runs; a landing that wakes the row is a line of its own before it."""
     name, dry = row.get("name"), " (dry-run)" if dry_run else ""
     why = check_cadence_row(row, catalogue)
     if why:
@@ -339,6 +381,14 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
     if ready != 0:
         print(f"cadence — {name} · host {host} not ready{dry}")
         return
+    if "landed" in row.get("events", ()):
+        try:
+            tip = read_landed_tip()
+        except (ValueError, OSError) as exc:
+            print(f"cadence — {name} · landed · {exc}{dry}")
+        else:
+            if tip:
+                run_row_period(name, tip[:12], argv, dry_run)
     kind = row["period"] if "period" in row else read_key_value(row["period-key"])
     if not kind:
         print(f"cadence — {name} · {row['period-key']} refused{dry}")
@@ -351,7 +401,14 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
     except ValueError as exc:  # no session id: this row alone stops, never the tick
         print(f"cadence — {name} · period {kind} refused · {exc}{dry}")
         return
-    say = f"cadence — {name} {period}"
+    run_row_period(name, period, argv, dry_run)
+
+
+def run_row_period(name, period, argv, dry_run) -> None:
+    """The row `name` under the one key `period`, its own period's or a landed tip's: the lease read, then the budget, then the
+    run or the budget's ending, one line printed. A landing that wakes a program which keeps failing is so ended by the same
+    budget as a day is."""
+    say, dry = f"cadence — {name} {period}", " (dry-run)" if dry_run else ""
     try:  # the lease read: it fetches the cache the budget is read from
         status, tag = read_cadence_witness(name, period)
     except (ValueError, LookupError, OSError, subprocess.TimeoutExpired) as exc:
@@ -439,16 +496,17 @@ PLANTS = {"check": "malformed rows, the fx-loop row alone, two period rows, and 
           "host-not-ready": "hosts.ready answering 1",
           "unreachable": "three ticks with the remote at a missing path, then one with it restored",
           "dry-run": "resume-tick.sh --dry-run over the plant",
-          "period-key": "four rows on a period-key, four ticks over two dates and two sessions, the last with none"}
+          "period-key": "four rows on a period-key, four ticks over two dates and two sessions, the last with none",
+          "landed-wake": "a row on `landed`, three ticks before a landing record, two after it, one with the remote gone"}
 
 
-def render_cadence_row(name, run, host_key="run.host", period="daily", period_key=None) -> str:
+def render_cadence_row(name, run, host_key="run.host", period="daily", period_key=None, events=()) -> str:
     """One `[[adapter]]` row at point.cadence-items; TOML's basic strings take JSON's escapes. A `period` or a
     `period_key` of None writes no such line."""
     keyed = "".join(f"{k} = {json.dumps(v)}\n" for k, v in (("period", period), ("period-key", period_key))
                     if v is not None)
     return (f'\n[[adapter]]\npoint = "{POINT}"\nname = {json.dumps(name)}\nhost-key = {json.dumps(host_key)}\n'
-            f'{keyed}run = {json.dumps(run)}\nevents = []\ntenancy = "local"\n'
+            f'{keyed}run = {json.dumps(run)}\nevents = {json.dumps(list(events))}\ntenancy = "local"\n'
             'retention = "none"\nregion = "local"\ngrant = { service = "local", scopes = [], secret = "anonymous" }\n')
 
 
@@ -518,7 +576,7 @@ def run_cadence_plant(case) -> int:
                            errors="replace", timeout=120)
         check_case(p.returncode == 0, f"the session binding did not take: {p.stdout.strip()} {p.stderr.strip()}")
         (top / "fx_loop.py").write_text(FX_PROGRAM, encoding="utf-8", newline="\n")
-        code = "0" if case == "converges" else "1"
+        code = "0" if case in ("converges", "landed-wake") else "1"
         row = render_cadence_row(FX_NAME, [sys.executable, str(top / "fx_loop.py"), str(marker), code])
         reg.write_text(FX_POINT + row, encoding="utf-8", newline="\n")
         day = FX_NOW[:10]
@@ -598,6 +656,29 @@ def run_cadence_plant(case) -> int:
             said = [ln for ln in out.splitlines() if ln.startswith(f"cadence — {FX_NAME}")]
             check_case(said and all(ln.endswith("(dry-run)") for ln in said) and measure_runs() == 0
                        and not read_chain(day), "AC5 the dry run named no fx-loop decision, or wrote")
+        elif case == "landed-wake":
+            fx_run = [sys.executable, str(top / "fx_loop.py"), str(marker), code]
+            reg.write_text(FX_POINT + render_cadence_row(FX_NAME, fx_run, events=["pushed"]), encoding="utf-8", newline="\n")
+            rc, out = run_check()
+            check_case(rc == 1 and f"cadence — {FX_NAME} · refused · event 'pushed'" in out, "AC14 the event pushed registered")
+            reg.write_text(FX_POINT + render_cadence_row(FX_NAME, fx_run, events=["landed", "record.release"]),
+                           encoding="utf-8", newline="\n")
+            rc, out = run_check()
+            check_case(rc == 0, "AC14 a row on landed and on a record kind's tag did not register")
+            early = [run_tick() for _ in range(3)]
+            check_case(measure_runs() == 1 and "witnessed by" in early[1] and not any("landed · " in o for o in early[1:]),
+                       f"AC14 a tip with no landing record woke the row, or was not quiet: {measure_runs()} run(s)")
+            run_git("commit", "-q", "--allow-empty", "--no-verify", "-m", "landed", cwd=clone)
+            tip = run_git("rev-parse", "HEAD", cwd=clone).stdout.strip()
+            run_git("push", "-q", FX_REMOTE, "main", f"HEAD:{LANDING_REFS}{tip}", cwd=clone)
+            late = [run_tick() for _ in range(2)]
+            check_case(measure_runs() == 2 and f"cadence — {FX_NAME} {tip[:12]} · ran · exit 0 · landed" in late[0]
+                       and f"cadence — {FX_NAME} {tip[:12]} · witnessed by" in late[1],
+                       f"AC14 one landed tip did not wake the row once: {measure_runs()} run(s)")
+            run_git("remote", "set-url", FX_REMOTE, str(top / "missing.git"), cwd=clone)
+            out = run_tick()
+            check_case(measure_runs() == 2 and f"cadence — {FX_NAME} · landed · the default branch's tip is unread" in out,
+                       "AC14 a remote that did not answer woke the row, or gave no cause")
         elif case == "period-key":
             reg.write_text(FX_POINT + "".join(
                 render_cadence_row(n, [sys.executable, str(top / "fx_loop.py"), str(top / n), "0"], period=None,
