@@ -723,6 +723,27 @@ printing `dispose — <sha8> · report carries no diff-review binding`, and one 
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
+A review that found nothing has no report to dispose: `tier2-review.js` returns `report: null` where no finding was raised and
+where every one was refuted. `write_clean_record(sha, harness_return, root)` (DEPL-dShippedRelease-113), the verb
+`record-clean <sha> <return.json>`, writes that one down, as `reviews/<date>-review-<first unit>-landing-<sha8>.md` of the build
+that landed, and hands it to `run_review_disposal`:
+
+| the return, by `derive_unclean_key`, or the landing | `record-clean` | exit |
+|---|---|---|
+| `report` null, `exit` `complete`, `pending` empty, and a `round`, a `note` and an `appendix` to write from | writes the record and disposes it | the disposal's |
+| any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails | 2 |
+| a file that does not read or parse, or holds no object | says so | 2 |
+| a landing disposed already | prints the field | 0 |
+| a landing whose record names no unit, or whose range the pin refuses | says so | 2 |
+| a record of this landing there already that says what this one would, whatever its date | disposes that one | the disposal's |
+| one there that says something else | names it | 2 |
+
+It writes nothing in any row but the first. The write goes through `policy_edit.py`'s `write_guarded`, a temporary file and a rename,
+so a disposal that raises takes the record away again. The note stands on one line behind the record's own words, so no note states
+a second verdict. The range is `read_pin_range`'s, since such a return holds no report to read one from: on this path the term
+`landing` says only that the record is of this landing. What this does not check: that the return is of a review of this landing
+(DEPL-dShippedRelease-142), or of a diff, and that no other key of it counts a finding (DEPL-dShippedRelease-135).
+
 Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
 `check_review_field` finds it borne out by what no writer of the field controls (DEPL-dShippedRelease-73):
 
@@ -889,6 +910,7 @@ python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <path>]
+python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
 python <prefix>/loop/deploy_items.py check-wired [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join

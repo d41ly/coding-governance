@@ -7,7 +7,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 `current`, `mandate`, `notify`, `snapshot` and `close` are the items around the landing (DEPL-dShippedRelease-4).
 `check-wired` joins every item to its verb of the driver and its adapter row (DEPL-dShippedRelease-58). `review` places the
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
-(DEPL-dShippedRelease-14).
+(DEPL-dShippedRelease-14). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
+disposes it (DEPL-dShippedRelease-113).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -26,6 +27,7 @@ landing review the policy asks for, before `item.deploy.notify`, and `dispose-la
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py review <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <path>]
+    python deploy_items.py record-clean <sha> <return.json> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py carry-forward | handover-epoch | build-status --slug <slug> [--sha <sha>] [--root <path>]
     python deploy_items.py handover-landing --slug <slug> --epoch <n> [--root <path>]
@@ -43,7 +45,8 @@ landing record or left for the record's own write to copy, 3 while the bar runs,
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
 authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
-disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `close` 0 for a transition the default branch is owed, 5 for one it
+disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, and 0 for a review that is
+disposed already; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
@@ -265,6 +268,12 @@ REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<coun
 VERDICT_LINE = re.compile(r"^## Verdict:(.*)$", re.M)
 REPORT_VERDICTS = ("CLEAN", "CLEAN WITH FIXES", "BLOCKED")
 HYGIENE_SCRIPT, GRADED_VERDICT = "check-memory-hygiene.sh", re.compile(r'\bv != "([^"]*)"')
+#: What a return of the review harness says where its review found nothing and it wrote no report, each key `record-clean` reads
+#: in the order it reads them: the first three tell such a return from every other, and the rest are what its record is written
+#: from (DEPL-dShippedRelease-113).
+CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: said == "complete"),
+                ("pending", lambda said: said == []), ("round", lambda said: type(said) is int and said > 0),
+                ("note", lambda said: isinstance(said, str) and bool(said.strip())), ("appendix", lambda said: isinstance(said, str)))
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
 REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
@@ -2531,6 +2540,80 @@ def run_review_disposal(sha, report, root):
     return 0
 
 
+def read_harness_return(path):
+    """The return of one run of the review harness, off the JSON file at `path`, a byte order mark let by. ValueError where the file
+    does not read or parse, or holds anything but one object."""
+    try:
+        got = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as e:
+        raise ValueError("the return %s does not read: %s" % (path, e)) from None
+    if not isinstance(got, dict):
+        raise ValueError("the return %s holds no object" % path)
+    return got
+
+
+def derive_unclean_key(harness_return):
+    """The first key of `CLEAN_RETURN` that `harness_return` lacks or that says something else there, None for a return which says
+    that the review ran to its end, found nothing and wrote no report."""
+    return next((key for key, test in CLEAN_RETURN if key not in harness_return or not test(harness_return[key])), None)
+
+
+def render_clean_record(units, base, sha, harness_return):
+    """The record of the review of `base` to `sha`, the landing of `units`, that `harness_return` tells of: the opening in the order
+    the review harness orders it of a report's writer, then the return's `note` on one line behind words of this record's own, so
+    that no note can state a second verdict, and its `appendix` where it holds one."""
+    return "\n".join([
+        "**Serves:** diff-review " + " ".join(units), "**Caused-by:** " + units[0],
+        "# Landing review of %s — no report returned" % sha[:8],
+        "**Reviewed range:** `%s...%s`. **ROUND %d.**" % (base[:8], sha[:8], harness_return["round"]), "## Verdict: CLEAN",
+        "The harness returned no report: %s." % " ".join(harness_return["note"].split()),
+        *(["", harness_return["appendix"].strip("\n")] if harness_return["appendix"].strip() else [])]) + "\n"
+
+
+def write_clean_record(sha, harness_return, root):
+    """`record-clean` (DEPL-dShippedRelease-113): the report of a review of the landing of `sha` that found nothing, which the harness
+    returns and does not write, put in the reviews folder of the build that landed it, and then disposed as any report is ->
+    `run_review_disposal`'s exit. 2 with the key named and nothing written where `harness_return` is no `CLEAN_RETURN`, and 0 with
+    what stands printed and nothing written where the landing's review is disposed already. The record is written once, through a
+    temporary file and a rename: one of this landing that a run cut short left there is taken as it is, whatever its date, and is
+    never written over. ValueError, nothing written, where that one says something else than this return does, where the landing
+    record names no unit, where the review has no range on this node, and where the disposal raises, which takes a record
+    written here away again.
+    WHAT IT DOES NOT CHECK: that the return is of a review of this landing, or of a diff at all, and whether another of its keys
+    counts a finding. The range is `read_pin_range`'s and no word of the review's."""
+    from policy_edit import write_guarded
+    from position import UNIT_ID
+    full = resolve_full_sha(sha, root)
+    key = derive_unclean_key(harness_return)
+    if key:
+        print("record-clean — %s · not a clean return · %s" % (full[:8], key))
+        return EXIT_REFUSED
+    state, got = read_landing(full, root)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return LANDING_EXITS[state]
+    passed = REVIEW_PASSES.fullmatch(got["review"])
+    if passed and passed["report"]:
+        print("record-clean — %s · %s" % (full[:8], got["review"]))
+        return 0
+    units = got["units"].split()
+    if not units or not all(UNIT_ID.fullmatch(unit) for unit in units):
+        raise ValueError("the landing record of %s names no unit a review could serve: its units read %r" % (full[:8], got["units"]))
+    text = render_clean_record(units, read_pin_range(full, root)[0], full, harness_return)
+    folder = derive_reviews_folder(got["builds"].split()[0], root)
+    stood = sorted((root / folder).glob("*-landing-%s.md" % full[:8]))
+    for path in stood:
+        if path.read_text(encoding="utf-8") != text:
+            raise ValueError("%s%s is a record of this landing already and says something else, so it is not written over" % (
+                folder, path.name))
+    report = folder + (stood[0].name if stood else "%s-review-%s-landing-%s.md" % (
+        time.strftime("%Y-%m-%d", time.gmtime()), units[0], full[:8]))
+    print("record-clean — %s · %s" % (full[:8], report))
+    if stood:
+        return run_review_disposal(full, report, root)
+    return write_guarded(root / report, text, lambda: run_review_disposal(full, report, root))
+
+
 # ------------------------------------------------------------------------------------------ the close
 def read_lease_epoch(slug, root):
     """The epoch of the build lease of `slug` as the remote holds it now, whoever holds it, None where the remote holds none: the
@@ -4192,6 +4275,10 @@ def main(argv):
     pz.add_argument("sha")
     pz.add_argument("report", help="the review record, a path from the root")
     pz.add_argument("--root", default=".")
+    pj = sub.add_parser("record-clean", help="write the report of a landing review that found nothing, then record it disposed")
+    pj.add_argument("sha")
+    pj.add_argument("returned", metavar="return.json", help="what the review harness returned, as JSON, a path from the root")
+    pj.add_argument("--root", default=".")
     pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
     pt.add_argument("build")
     pt.add_argument("sha")
@@ -4268,6 +4355,8 @@ def main(argv):
             return run_deploy_review(args.build, args.sha, root)
         if args.verb == "dispose-landing":
             return run_review_disposal(args.sha, args.report, root)
+        if args.verb == "record-clean":
+            return write_clean_record(args.sha, read_harness_return(root / args.returned), root)
         if args.verb == "snapshot":
             return run_deploy_snapshot(args.build, root)
         if args.verb == "close":

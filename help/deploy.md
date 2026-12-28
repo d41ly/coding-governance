@@ -357,10 +357,35 @@ These reports are refused, exit 2, and `review` stays as it was:
 
 Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
 
-You do not commit the report. `unlease` commits it and lands it with the other records of the build.
+**When the review found nothing, there is no report.** The review harness writes a report only where a finding stands. Where
+nobody raised one, or each one was refuted, it returns `report: null`. Save what it returned as a JSON file, anywhere outside the
+repository, and run this in place of `dispose-landing`:
 
-After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review and goes on to
-`close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts it twice.
+<!-- run: no — writes a record in this tree and a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+python tools/loop/deploy_items.py record-clean <sha> <return.json>
+```
+
+It writes the record for you, `memory/builds/<slug>/reviews/<date>-review-<unit>-landing-<sha>.md`, with the verdict `CLEAN` and the
+table of the refuted findings where there were any. Then it files that record as `dispose-landing` does, and `review` reads
+`disposed · 0 finding(s) · <record>`. <!-- usage: script:tools/loop/deploy_items.py#record-clean 499d4545 -->
+
+| It prints | Exit | What it means |
+|---|---|---|
+| `record-clean — <sha> · <record>`, then `dispose — <sha> · disposed · 0 finding(s) · <record>` | 0 | the clean review is on record |
+| `record-clean — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
+| `record-clean — <sha> · not a clean return · report` | 2 | the review wrote a report. File it with `dispose-landing` |
+| `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not finish, so it says nothing about the landing. Run the review again |
+| `record-clean — <sha> · not a clean return · round`, `· note` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return |
+| `deploy.record-clean — refused · <why>` | 2 | the file does not read, this machine cannot tell the range of the landing, or another record of this landing is there already. The line says which |
+
+On exit 2 no record is written. If a run stops halfway, run it again: it takes the record that it left, and writes no second one.
+
+You do not commit the report, or the record. `unlease` commits it and lands it with the other records of the build.
+
+After `dispose-landing` or `record-clean`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review
+and goes on to `close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts
+it twice.
 
 ### When the close waits
 
