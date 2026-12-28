@@ -11,8 +11,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 refreshed-at: 6f433e34291e05ba6d919bcbd317f58846d15891 · park · 22 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 8f3fbd1e3690323aba9c30ff0f607fcdd3d92ea3
-phase: BUILDING
+witness: f5bbd91fa34f906b329ba0c36663ce58f571eaf6
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aHonedEdge
