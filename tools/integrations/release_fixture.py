@@ -126,15 +126,33 @@ def set_policy_text(w, text):
     run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
 
 
-def write_landing(w, verdict="GREEN"):
-    """One commit landed on main with its landing record, and its core verdict unless None -> its sha."""
+def write_landing(w, verdict="GREEN", seen=True):
+    """One commit landed on main with its landing record, and its core verdict unless None -> its sha. The clone `b` fetches it
+    unless `seen` is false."""
     n = w.landed = getattr(w, "landed", 0) + 1
     sha = di.write_fixture_commit(w.a, {"work-%d.txt" % n: "%d\n" % n}, "TOOL-%s-1: work %d" % (di.FX_BUILD, n))
     run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
-    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    if seen:
+        run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
     df.write_landing_plant(w, sha)
     if verdict:
         df.write_core_plant(w, sha, verdict)
+    return sha
+
+
+def set_main(w, sha):
+    """The default branch rewritten to end at `sha`, on the remote and in the clone `a`."""
+    run_fixture_git(w.a, "reset", "-q", "--hard", sha)
+    run_fixture_git(w.a, "push", "-q", "--force", FIXTURE_REMOTE, "HEAD:main")
+
+
+def write_red_promotion(w):
+    """One more landing promoted into `staging` whose verify is red, its route owed -> its sha."""
+    sha = write_landing(w)
+    write_verify_exit(w, sha, 1)
+    for name in ("pick", "approve-auto", "promote", "verify"):
+        run_release(w, "item", name, "staging")
+    w.check("the promotion is red and its route owed", rel.read_pass("staging", w.a).get("verdict") == "red", sha[:8])
     return sha
 
 
@@ -196,7 +214,7 @@ def remove_remote(w, call="", back=False):
 
 def check_pickable(w, shas):
     """Whether each of `shas` is green and has no release record in `staging`, so a walk that reached one would pick it."""
-    _line, landings, releases, _exits = rel.read_release_line(w.a)
+    _line, landings, releases, _exits = rel.read_release_line("staging", w.a)
     return bool(shas) and all(rel.check_line_green(sha, landings[sha], w.a) and not rel.read_line_release(
         sha, "staging", releases, w.a) for sha in shas)
 
@@ -574,7 +592,7 @@ def check_pick_dead_read(w):
     check_dead("a remote gone between the records and the verdict of the commit to pick", di.READ_LANDING_SH, True,
                dead + "core verdict of %s" % later[:8], "released")
     with mock.patch.object(di, "run_queue_driver", side_effect=ValueError("the driver did not answer in time")):
-        for read in (lambda: rel.read_release_line(w.a), lambda: rel.read_release(line[0], "staging", w.a)):
+        for read in (lambda: rel.read_release_line("staging", w.a), lambda: rel.read_release(line[0], "staging", w.a)):
             try:
                 got = read()
             except rel.ReleaseReadDead as e:
@@ -597,22 +615,13 @@ def check_route_dead_read(w):
     set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
     write_release_plant(w, write_landing(w), "staging")
 
-    def write_red():
-        """One more landing promoted whose verify is red, its route owed -> its sha."""
-        sha = write_landing(w)
-        write_verify_exit(w, sha, 1)
-        for name in ("pick", "approve-auto", "promote", "verify"):
-            run_release(w, "item", name, "staging")
-        w.check("the promotion is red and its route owed", rel.read_pass("staging", w.a).get("verdict") == "red", sha[:8])
-        return sha
-
     def check_halted(what, sha, said, items):
         """The release of `sha` halted with `items` owner items in all, and the engine never asked to roll back."""
         w.check("AC4: %s ends halted with one owner item, and rolls nothing back" % what,
                 "staging · route · rollback-and-ask · halted" in said and len(read_items(w, "release-halted")) == items and
                 not read_calls(w, "rollback") and read_state(w)[1] == sha, said.strip())
     dead = "staging · rollback · dead probe · the landings and the releases"
-    first = write_red()
+    first = write_red_promotion(w)
     with remove_remote(w, rel.READ_REFS_SH, back=True) as met:
         rc, said = run_release(w, "item", "route", "staging")
     w.check("AC4: the read that did not answer is named", rc == 0 and met and dead in said, said.strip())
@@ -626,7 +635,7 @@ def check_route_dead_read(w):
             rc, said = run_release(w, "tick")
         w.check("a resume that cannot be read is no halt and no way on: %s" % what, rc == 2 and "skip" not in said and
                 "staging · nothing · dead probe · " + what in said and read_lease_state(w)[0] == "released", said.strip())
-    second = write_red()
+    second = write_red_promotion(w)
     with remove_remote(w):
         rc, said = run_release(w, "tick")
         w.check("with the remote gone a tick does not get as far", rc == 2 and "the lease of staging is not taken" in said,
@@ -638,6 +647,84 @@ def check_route_dead_read(w):
     check_halted("a remote back at the next tick", second, said, 2)
     w.check("AC4: which records it, and hands the lease over", rc == 0 and read_outcome(w, second) == "halted" and
             read_lease_state(w)[0] == "released", (rc, read_lease_state(w)))
+
+
+#: What the line of a release off the default branch's line says, `(why, its ref)`.
+OFF_LINE = re.compile(r"dead probe · ([0-9a-f]{8}) off this clone's line, .*: put the commit back on that branch, or delete "
+                      r"(refs/gov/release/\1[0-9a-f]{32}/\S+) from the remote$", re.M)
+
+
+def check_pick_stale_clone(w):
+    """DEPL-dShippedRelease-134 AC1 and AC2. A clone that is only behind reads the line of the remote and stops where every other
+    does. Then the default branch is rewritten under three environments: `edge`, whose releases are all on it, goes on;
+    `staging`, with an older release on it and two that are not, and `production`, whose only release is not, promote nothing and
+    name the commit. Each act the line names moves the environment on."""
+    names = ("edge", "staging", "production")
+    set_policy(w, environments=names)
+    line = [write_landing(w), write_landing(w), write_landing(w, seen=False)]
+    for sha, name, outcome in ((line[1], "edge", "verified"), (line[0], "staging", "verified"),
+                               (line[2], "staging", "rolled-forward")):
+        write_release_plant(w, sha, name, outcome)
+    unseen = read_git(w.b, "cat-file", "-e", line[2])[0]
+    rc, said = run_release(w, "item", "pick", "staging", clone=w.b)
+    w.check("AC1: a clone that lacks the newest released commit reads the remote's line and stops there", unseen != 0 and (
+        rc, said.splitlines()[-1]) == (0, render_stop(line[2], "rolled-forward")), (unseen, said.strip()))
+    line.append(write_landing(w, seen=False))
+    write_release_plant(w, line[3], "staging")
+    write_release_plant(w, line[3], "production")
+    set_main(w, line[1])
+    line.append(write_landing(w))
+    unseen = read_git(w.b, "cat-file", "-e", line[3])[0]
+    rc, said = run_release(w, "tick", clone=w.b)
+    last = {name: [ln for ln in said.splitlines() if ln.startswith("release — %s · " % name)][-1] for name in names}
+    w.check("the environment with no release off the line is released into as before", read_outcome(w, line[4], "edge") ==
+            "verified" and "edge · recorded" in said, last["edge"])
+    off = {name: OFF_LINE.search(last[name]) for name in names[1:]}
+    w.check("AC1: with an older release on the line the tick names one that is not and says how many more, and promotes nothing",
+            rc == 2 and unseen != 0 and off["staging"] and last["staging"].startswith("release — staging · nothing · dead probe · ")
+            and off["staging"][1] == min(line[2:4])[:8] and ", and 1 more like it: " in last["staging"], (rc, last["staging"]))
+    w.check("AC2: an environment whose only release is off the line is no new one", off["production"] and last[
+        "production"].startswith("release — production · nothing · dead probe · ") and off["production"][1] == line[3][:8] and
+        " more like it" not in last["production"], last["production"])
+    w.check("AC1 AC2: neither is promoted into, no pass is kept, and each lease is handed over", [
+        ln.split()[1] for ln in read_calls(w, "promote")] == ["edge"] and all(rel.read_pass(name, w.b) == {} and read_lease_state(
+            w, name)[0] == "released" for name in names[1:]), (read_calls(w, "promote"), read_lease_state(w)))
+    kept = read_git(w.a, "rev-parse", "HEAD")[1].strip()
+    set_main(w, line[3])
+    ends = [run_release(w, "item", "pick", name, clone=w.b) for name in names[1:]]
+    w.check("the commit put back on the branch is the stop again", [(rc, said.splitlines()[-1]) for rc, said in ends] == [
+        (0, render_stop(line[3], "verified", name)) for name in names[1:]], ends)
+    set_main(w, kept)
+    for name, left in (("production", 2), ("staging", 1), ("staging", 0)):   # each ref as the line names it, one at a time
+        found = OFF_LINE.search(run_release(w, "item", "pick", name, clone=w.b)[1])
+        run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "--delete", found[2])
+        held = read_git(w.hub, "for-each-ref", "--format=%(refname)", *("refs/gov/release/%s/" % sha for sha in line[2:4]))
+        w.check("the ref the line of %s names is a record of its own, and git deletes it" % name, found[2].endswith("/" + name) and
+                held[0] == 0 and len(held[1].splitlines()) == left, found[2])
+    rc, said = run_release(w, "tick", clone=w.b)
+    w.check("with the records deleted the next tick releases the newest landing into both", rc == 0 and [read_outcome(
+        w, line[4], name) for name in names] == ["verified"] * 3, (rc, said.splitlines()[-1]))
+
+
+def check_route_stale_clone(w):
+    """DEPL-dShippedRelease-134 AC3: the default branch is rewritten between a promotion and its rollback, so that the newest
+    verified commit is off the line and an older one is on it: the release halts, once, and rolls nothing back."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    older, newer = write_landing(w), write_landing(w)
+    write_release_plant(w, older, "staging")
+    write_release_plant(w, newer, "staging")
+    red = write_red_promotion(w)
+    w.check("before the branch is rewritten the floor is the newer one", rel.derive_pick_floor("staging", w.a) == newer, newer[:8])
+    set_main(w, older)
+    rc, said = run_release(w, "item", "route", "staging")
+    found = OFF_LINE.search(said)
+    w.check("AC3: the verified commit off the line is named, and the release ends halted with one owner item", rc == 0 and found and
+            found[1] == newer[:8] and "staging · rollback · dead probe · " in said and
+            "staging · route · rollback-and-ask · halted" in said and len(read_items(w, "release-halted")) == 1, said.strip())
+    w.check("AC3: and nothing is rolled back", not read_calls(w, "rollback") and read_state(w)[1] == red, read_calls(w, "rollback"))
+    rc, said = run_release(w, "tick")
+    w.check("which is recorded, and raises no second item", rc == 0 and read_outcome(w, red) == "halted" and
+            len(read_items(w, "release-halted")) == 1 and read_lease_state(w)[0] == "released", (rc, said.strip()))
 
 
 def check_approvals(w):
@@ -934,6 +1021,30 @@ def check_restart_fails_first(w):
     check_halted("an engine that cannot say what is there now", blind, said, 0)
 
 
+def check_record_read(w, sha):
+    """The release of `sha` in `staging` read off the commit its own fetch named, by a `git log` that fails once and then answers,
+    and by one that fails twice: the first is the record, the second a dead probe that says what git said."""
+    run, asked = subprocess.run, []
+
+    def run_planted(argv, *args, **options):
+        """`subprocess.run`, but for the read of a record's text, which fails `failures` times ahead of its first answer."""
+        if list(argv[3:6]) != ["log", "-1", "--format=%B"]:
+            return run(argv, *args, **options)
+        asked.append(argv[6])
+        if len(asked) > failures:
+            return run(argv, *args, **options)
+        return subprocess.CompletedProcess(argv, 128, "", "warning: planted\nfatal: planted %d\n" % len(asked))
+    at = w.read_ref(rel.derive_release_ref(sha, "staging"))
+    for failures, want in ((1, (0, "outcome\tverified\n")), (2, (
+            2, "dead probe · the record's commit %s does not read: git log exited 128, fatal: planted 2\n" % at[:8]))):
+        asked.clear()
+        with mock.patch.object(subprocess, "run", run_planted):
+            rc, said = run_release(w, "read", sha, "staging")
+        w.check("a record whose read failed %d time(s) is %s" % (failures, "read by the next try" if failures == 1 else
+                                                                 "a dead probe that says what git said"),
+                rc == want[0] and want[1] in said and asked == [at] * 2, (rc, said.strip()[-100:], asked))
+
+
 def check_record(w):
     """AC11: one record an environment, one exit, the lease handed over, and a second writer that writes nothing."""
     set_policy(w, environments=("staging", "production"))
@@ -961,6 +1072,7 @@ def check_record(w):
             and read_hub_record(w, ref).get("environment") == artifact, ref)
     rc, said = run_release(w, "read", sha, "staging", clone=w.b, session=FX_OTHER)
     w.check("another node reads the record back by its commit", rc == 0 and "outcome\tverified" in said, rc)
+    check_record_read(w, sha)
     run_fixture_git(w.hub, "update-ref", "-d", exit_ref)
     run_release(w, "tick")
     w.check("an exit a killed pass left unwritten is written by the next", read_hub_record(w, exit_ref) == got,
@@ -1021,6 +1133,9 @@ CASES = {
     "pick-unverified-floor": ("an unverified release over an unrecorded landing and a verified one", check_unverified_floor),
     "pick-dead-read": ("a clone that fetched no release, and a remote gone at each read of a pick", check_pick_dead_read),
     "route-dead-read": ("a remote gone at the read of a rollback and of the owner's answer to it", check_route_dead_read),
+    "pick-stale-clone": ("a clone that is behind, then releases that a rewritten default branch no longer holds",
+                         check_pick_stale_clone),
+    "route-stale-clone": ("a default branch rewritten between a promotion and its rollback", check_route_stale_clone),
     "approvals": ("the three values of deploy.promotion", check_approvals),
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),

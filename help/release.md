@@ -83,7 +83,8 @@ It prints one line per step, `release — <environment> · <what>`:
 | `no environments` | The list is empty, so nothing ran. |
 | `nothing` | No commit was ever released here, and none is ready yet: none is green, or the environment before this one has verified none. |
 | `nothing · stopped at <sha> · <outcome>` | No commit this environment may take is newer than `<sha>`, whose release here ended as `<outcome>`. [What moves an environment on](#what-moves-an-environment-on) says what each one waits for. |
-| `nothing · dead probe · <why>` | The remote stopped answering while the release read what was released here. Nothing was promoted. See [below](#when-the-remote-does-not-answer). |
+| `nothing · dead probe · <sha> off this clone's line, ...` | A commit released here is not on the default branch now. Nothing was promoted, and nothing will be until you act. See [below](#when-a-released-commit-is-not-on-the-default-branch). |
+| `nothing · dead probe · <why>`, with any other reason | The remote stopped answering while the release read what was released here. Nothing was promoted. See [below](#when-the-remote-does-not-answer). |
 | `skip · halted at <sha>, and no owner answered resume` | A failed check halted the environment. See [below](#what-moves-an-environment-on). |
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
 | `skip · another run of this node works on it` | A tick of this node is still at work there. |
@@ -93,7 +94,7 @@ It prints one line per step, `release — <environment> · <what>`:
 | `stale · compare-and-swap refused` | Another node changed the environment first. Nothing was promoted and nothing was recorded. |
 | `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
 
-The command exits 0 when it is done or has nothing to do, 2 when it refused or a read did not answer,
+The command exits 0 when it is done or has nothing to do, 2 when it refused or ended on a `dead probe`,
 and 3 when it waits.
 
 A release needs the whole history of the default branch, and refuses a shallow clone. A CI job often
@@ -115,6 +116,44 @@ The line depends on when the remote went away:
   commit was verified last, so it rolls nothing back and halts the environment. The failed commit stays
   there. Look at the environment, then answer the `release-halted` item. If the remote does not take that
   item either, the tick prints `refused`, and the next one raises it.
+
+### When a released commit is not on the default branch
+
+A clone that is only behind is no trouble. Every tick reads the default branch as your remote has it now,
+so you never need to pull before a release.
+
+The line `<sha> off this clone's line` means something else: a commit released into this environment is not
+one of the default branch's own commits any more. The branch was rewritten, for instance by a force push,
+or somebody recorded a release of a commit from another branch. A commit that reached the branch only
+inside a merge counts as not on it too.
+
+The environment may still run that commit, and nothing says whether it is newer than the commits on the
+branch. So nothing is promoted there, and a rollback halts the environment, whatever else was released in
+it. Your other environments go on. The next tick does not clear this by itself. Look at what the
+environment runs, then do one of these:
+
+- **Put the commit back on the default branch**, where the rewrite was a mistake. The next tick goes on from
+  that commit.
+- **Delete the record of that release**, where the commit is gone for good. The line names the ref:
+
+<!-- run: no — it deletes a ref on a remote, and carries placeholders the shell reads as redirects -->
+```bash
+git push origin --delete refs/gov/release/<sha>/<environment>
+```
+
+After that, the release knows nothing of that commit in that environment. The next tick takes the newest
+landing that is ready and promotes it over whatever runs there. That holds after a release that ended
+`halted` too, even if you never answered its item.
+
+Where the line says `and 2 more like it`, there are more such records, and each tick names one. This lists
+every release of the environment, those on the branch among them:
+
+<!-- run: no — it asks a remote, and the scratch repository has none -->
+```bash
+git ls-remote origin "refs/gov/release/*/staging"
+```
+
+With many of them, you can instead list the environment under a new name, which starts with no records.
 
 ## The settings
 
@@ -263,8 +302,9 @@ and it does not run, the line `red · <sha> · written and not running`. No chec
   says so.
 - `rollback-and-ask` puts back the last commit that was verified in that environment, checks it, and
   files the ask. With no such commit, as at a first deployment, the environment is halted. So it is where
-  that commit does not run either, where that check is not green, and where the
-  [remote does not answer](#when-the-remote-does-not-answer).
+  that commit does not run either, where that check is not green, where the
+  [remote does not answer](#when-the-remote-does-not-answer), and where a released commit is
+  [not on the default branch](#when-a-released-commit-is-not-on-the-default-branch).
 - `halt-and-alert` changes nothing, files the ask and halts the environment.
 
 An environment that a failed restart halted may be down. Look at the host first.

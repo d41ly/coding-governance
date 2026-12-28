@@ -84,6 +84,11 @@ printed. Any other exit is a dead probe.
 - The records are read from the remote at every tick and before every rollback, never from what the clone fetched before. A read
   that does not answer promotes nothing, `nothing · dead probe · <why>`, exit 2, and halts the environment where a rollback needed
   it. `release.py read` keeps `absent`, exit 1, apart from `dead probe`, exit 2.
+- The default branch is read from the remote with them, so a clone that is behind decides as any other does. A release of an
+  environment on a commit that the branch's first-parent line does not hold ends that environment's reads as a dead one,
+  `nothing · dead probe · <sha> off this clone's line, ...`, exit 2, and no other environment's. It is never dropped, since the
+  environment may run that commit. A person puts the commit back, or deletes the ref that the line names; no tick does either.
+- `release.py record` takes any commit, one that is not on the default branch too, and that one then holds the environment so.
 - A refused compare-and-swap records nothing and releases nothing.
 - A promotion that was made and does not run is a red: nobody is asked to retry it, and `deploy.on-verify-fail` decides. A
   rollback that does not run halts the environment. The id read again before a rollback counts only while the lease stands.

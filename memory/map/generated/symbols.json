@@ -12903,6 +12903,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_pick_stale_clone",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_pick_stop",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
@@ -13803,6 +13808,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_record_read",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_record_reads",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -14081,6 +14091,11 @@
       "id": "check_released",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_releases_placed",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "check_remedy_call",
@@ -14586,6 +14601,11 @@
       "id": "check_route_refusal_bare",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "check_route_stale_clone",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_routed",
@@ -67203,6 +67223,11 @@
       "file": "tools/runtime/stop-guard.test.sh"
     },
     {
+      "id": "set_main",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "set_other_side",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -74856,6 +74881,11 @@
       "id": "write_red_fix_rows",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_red_promotion",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_red_ref",
