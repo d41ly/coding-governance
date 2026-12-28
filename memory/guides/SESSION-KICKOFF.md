@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-28T11:41:30+02:00 @ 7d5bce28581e91a1232fba3ccdbf8c7777c0601e
+last-audit: 2026-12-28T11:43:01+02:00 @ 42399b9996085a7d6903e16f3f8e3c3351f04f0a
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 1ff5eb2d7871604725cb227ea8087913e1fbd033
+last-body-change: 42399b9996085a7d6903e16f3f8e3c3351f04f0a
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -192,11 +192,14 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   `TOOL-aPacedTurnstile-2`.
 - Landings take turns: `push-main.sh` asks the landing queue first and exits 5 where another build is ahead
   (`help/landing.md`), then holds one ticket on the remote (`--release --slug <slug>` drops yours).
+  Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
+  ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
 - From the date `RUN_RECORD_CUTOFF` holds in `.unattended.conf`, a commit that does a build's work is refused while
   that build has no live run, and the push asks again: open the build with `unattended.sh --open-build` first
   (`help/open-build.md`). `TOOL-aProppedDoor-5`.
-  Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
-  ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
+- A merge of main that git calls clean can still break a call: main moved one helper and gave another a second return
+  value, and only running the callers told (seen 2026-12-28). After one, grade a live spec, run the cases over what both
+  sides changed, and stamp this file AFTER the merge commit: a stamp inside it is older than what it watches.
 - Every worktree of a clone shares one tag index under one write lock. Two builds on different kit versions take
   turns re-reading the tree into it, so a render gives up and `pass-legs.sh` ends with `no leg started`: wait until
   `python tools/playbook/gov_tag.py show <tag>` answers in seconds, then run it again (seen 2026-12-27).
