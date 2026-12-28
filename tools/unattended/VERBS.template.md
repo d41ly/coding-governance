@@ -756,9 +756,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `review_pin.py --landing <sha>` pins, exit 3: the review never holds the push, and holds the close. A refused trigger is
     its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Run the review into the build's
     `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report>`: it files each confirmed finding as a patch
-    request, by the text `landing-review <sha> <finding id>`, and sets `disposed · <n> finding(s) · <report>`; a report with
-    no `## Verdict` line is exit 2, and so is one whose opening does not state this landing's one range, as
-    `<base>...<head>`: the verb writes nothing into the report. The report rides the records landing of `--deploy unlease`. The field is read first
+    request, by the text `landing-review <sha> <finding id>`, and sets `disposed · <n> finding(s) · <report>`. A report is
+    exit 2 unless exactly one line of it opens `## Verdict:` and says `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED` and nothing
+    more. `BLOCKED` with no confirmed finding is exit 2 too, and so is any verdict but `CLEAN` with no table of findings
+    (DEPL-dShippedRelease-84). So is a report whose opening does not state this landing's one range, as `<base>...<head>`:
+    the verb writes nothing into the report. A review that found nothing writes no report: the harness returns `report`
+    null. Save that return as a JSON file and run `deploy_items.py record-clean <sha> <return.json>` in place of
+    `dispose-landing` (DEPL-dShippedRelease-113). It writes the clean record into `reviews/` and disposes it,
+    `disposed · 0 finding(s) · <record>`. It writes nothing, exit 2 and the key named, where `report` is not null, `exit` is
+    not `complete` or `pending` is not empty, which is no clean review, or where the return holds no `round`, `note` or
+    `appendix` to write from. The report rides the records landing of `--deploy unlease`. The field is read first
     (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0; `pending` is held on again, exit 3, and
     prints `fired already` with the pin; `unfired`, its first value, goes on as above; any other is exit 2. So after the
     disposal run `--deploy run` again.

@@ -8813,6 +8813,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_clean_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_close_due",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -24243,6 +24248,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "derive_unclean_key",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_unit_class",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -37338,6 +37348,11 @@
       "file": "tools/runtime/discover.py"
     },
     {
+      "id": "read_harness_return",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_harness_rows",
       "kind": "function",
       "file": "tools/runtime/shape.py"
@@ -47938,6 +47953,16 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "render_clean_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "render_clean_return",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "render_code_map",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
@@ -48276,6 +48301,11 @@
       "id": "render_finding",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "render_findings_table",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "render_fixture",
@@ -69701,6 +69731,11 @@
       "id": "write_claude_stub",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "write_clean_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_close_commit",
