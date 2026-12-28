@@ -1,7 +1,7 @@
 ---
 slug: aSparedStart
 opened: 2026-12-27
-ids: TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
+ids: TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3 TOOL-aSparedStart-4
 ---
 
 # aSparedStart — three hook packs stop costing time they give nothing for
@@ -39,7 +39,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-27 · streams tooling
-ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
+ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3 TOOL-aSparedStart-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -49,7 +49,7 @@ ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 | [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 4 record folder(s).
+Records: 33 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,11 +80,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-TOOL-aSparedStart-1-2-spec-writer.md`, `2026-12-28-prompt-TOOL-aSparedStart-1-1-prompt-writer.md` and 6 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aSparedStart-1-4-reuse-scout.md`, `2026-12-28-prompt-TOOL-aSparedStart-1-3-prompt-writer.md` and 8 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-aSparedStart-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md`, `2026-12-27-build-TOOL-aSparedStart-2-deviation-7.md` and 5 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aSparedStart-2-red-fix-2.md`, `2026-12-27-build-TOOL-aSparedStart-2-red-fix-1.md` |
 | widen | `2026-12-27-build-TOOL-aSparedStart-3-widen-4.md`, `2026-12-27-build-TOOL-aSparedStart-2-widen-8.md` and 6 more under build/ |
+| research | `2026-12-28-build-TOOL-aSparedStart-1-reuse-scout.md` |
 | logs | `2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv`, `2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md` and 1 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->

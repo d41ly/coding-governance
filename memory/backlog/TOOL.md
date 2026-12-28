@@ -349,6 +349,7 @@ Cite ids, never line numbers.
 | [TOOL-aSparedSpawn-29](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | the template size gate selftest leg gets a kit owner or a guard in… |
 | [TOOL-aSparedSpawn-30](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | run the six-bar width A/B with… |
 | [TOOL-aSparedSpawn-31](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | owner action: set up a WSL2 mirror with bash… |
+| [TOOL-aSparedStart-4](../builds/aSparedStart/BACKLOG.md) | OPEN | LOW | — | 2026-12-28 | two hooks repeat a helper that format-guard.js already holds: the loose… |
 | [TOOL-aStagedLane-5](../builds/aStagedLane/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE INDEX-VERSUS-COMMIT SHAPE SURVIVES ONE FILE OVER.… |
 | [TOOL-aStandingWrit-2](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | SECURITY in landed code: the pinned BASE anchors on a remote-tracking… |
 | [TOOL-aStandingWrit-5](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | .githooks/pre-commit's branch guard fails CLOSED on a bogus… |
