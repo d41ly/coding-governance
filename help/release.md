@@ -82,6 +82,7 @@ It prints one line per step, `release — <environment> · <what>`:
 | `no environments` | The list is empty, so nothing ran. |
 | `nothing` | No commit was ever released here, and none is ready yet: none is green, or the environment before this one has verified none. |
 | `nothing · stopped at <sha> · <outcome>` | No commit this environment may take is newer than `<sha>`, whose release here ended as `<outcome>`. [What moves an environment on](#what-moves-an-environment-on) says what each one waits for. |
+| `nothing · dead probe · <why>` | The remote stopped answering while the release read what was released here. Nothing was promoted. See [below](#when-the-remote-does-not-answer). |
 | `skip · halted at <sha>, and no owner answered resume` | A failed check halted the environment. See [below](#what-moves-an-environment-on). |
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
 | `skip · another run of this node works on it` | A tick of this node is still at work there. |
@@ -91,10 +92,28 @@ It prints one line per step, `release — <environment> · <what>`:
 | `stale · compare-and-swap refused` | Another node changed the environment first. Nothing was promoted and nothing was recorded. |
 | `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
 
-The command exits 0 when it is done or has nothing to do, 2 when it refused, and 3 when it waits.
+The command exits 0 when it is done or has nothing to do, 2 when it refused or a read did not answer,
+and 3 when it waits.
 
 A release needs the whole history of the default branch, and refuses a shallow clone. A CI job often
 checks out a few commits alone. Give that job a full checkout, or run `git fetch --unshallow` in it first.
+
+### When the remote does not answer
+
+A release reads every record from your remote, at every tick. A remote that is down is never read as
+"nothing was released here", since that would promote a commit again that had failed. So nothing is
+promoted while it is down. There is nothing to repair in the release: the next tick reads again.
+
+The line depends on when the remote went away:
+
+- `refused · the lease of <environment> is not taken: ...`: it was down before the tick began.
+- `nothing · dead probe · <why>`: it went down after that. A line before it, `the lease of <environment>
+  is not released: ... queued ...`, says that the lease is not handed over yet. This node sends that with
+  its next write to the remote. Until then, a tick of any other session prints `skip · held elsewhere`.
+- `rollback · dead probe · <why>`: it went down before a rollback. The release then does not know which
+  commit was verified last, so it rolls nothing back and halts the environment. The failed commit stays
+  there. Look at the environment, then answer the `release-halted` item. If the remote does not take that
+  item either, the tick prints `refused`, and the next one raises it.
 
 ## The settings
 
@@ -242,8 +261,9 @@ and it does not run, the line `red · <sha> · written and not running`. No chec
   the environment as the failed restart left it, and maybe down, until a later landing. No owner item
   says so.
 - `rollback-and-ask` puts back the last commit that was verified in that environment, checks it, and
-  files the ask. With no such commit, as at a first deployment, where that commit does not run either,
-  or where that check is not green, the environment is halted.
+  files the ask. With no such commit, as at a first deployment, the environment is halted. So it is where
+  that commit does not run either, where that check is not green, and where the
+  [remote does not answer](#when-the-remote-does-not-answer).
 - `halt-and-alert` changes nothing, files the ask and halts the environment.
 
 An environment that a failed restart halted may be down. Look at the host first.
@@ -276,7 +296,8 @@ python tools/integrations/release.py read <sha> staging
 
 It prints the record of that commit in that environment: how it ended, the deployment it made, the
 one it replaced, and the setting that let it through. A release ends as `verified`, `held`,
-`rolled-forward`, `rolled-back`, `halted` or `unverified`. It exits 1 when there is no record.
+`rolled-forward`, `rolled-back`, `halted` or `unverified`. It exits 1 and prints `absent` when there is
+no record. It exits 2 and prints `dead probe` when the remote did not answer: there may be a record.
 
 The records are refs on your remote, so every node reads the same ones. Once a commit's release is
 over, `refs/gov/release-exit/<sha>` says so.

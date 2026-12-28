@@ -167,6 +167,33 @@ def render_stop(sha, outcome, environment="staging"):
     return "release — %s · nothing · stopped at %s · %s" % (environment, sha[:8], outcome)
 
 
+@contextlib.contextmanager
+def remove_remote(w, call="", back=False):
+    """The bare remote gone at the driver call whose script holds `call`, before the block where none is named -> a list that
+    holds the script once it was met. It is back after that call alone with `back`, else after the block."""
+    met, gone, run_real = [], w.top / "hub.gone", di.run_queue_driver
+
+    def run_hidden(root, script, *args):
+        """The driver's own call, the remote taken away ahead of the first one that `call` names."""
+        here = call and call in script and not met
+        if here:
+            met.append(script)
+            w.hub.rename(gone)
+        try:
+            return run_real(root, script, *args)
+        finally:
+            if here and back:
+                gone.rename(w.hub)
+    if not call:
+        w.hub.rename(gone)
+    try:
+        with mock.patch.object(di, "run_queue_driver", run_hidden):
+            yield met
+    finally:
+        if gone.is_dir():
+            gone.rename(w.hub)
+
+
 def check_pickable(w, shas):
     """Whether each of `shas` is green and has no release record in `staging`, so a walk that reached one would pick it."""
     _line, landings, releases, _exits = rel.read_release_line(w.a)
@@ -510,6 +537,107 @@ def check_unverified_floor(w):
     write_release_plant(w, line[2], "staging", "unverified")
     w.check("the verified release is the floor", rel.derive_pick_floor("staging", w.a) == line[0], line[0][:8])
     check_stopped(w, line[2], "unverified", line[1:2])
+
+
+def check_pick_dead_read(w):
+    """DEPL-dShippedRelease-124 AC1 to AC3: over four green landings, the first verified and the last rolled forward, a clone that
+    never fetched a release stops where every other does; a remote that goes away before the tick, at the read of the records or
+    after it promotes nothing; and `read` tells a record that is not there from one nobody could read."""
+    set_policy(w)
+    line = [write_landing(w) for _n in range(4)]
+    write_release_plant(w, line[0], "staging")
+    write_release_plant(w, line[3], "staging", "rolled-forward")
+    here = read_git(w.b, "for-each-ref", "refs/gov/remote/release/", "refs/gov/release/")
+    rc, said = run_release(w, "tick", clone=w.b)
+    w.check("AC2: a clone that holds no release of its own stops at the remote's", here == (0, "") and (
+        rc, said.splitlines()[-1]) == (0, render_stop(line[3], "rolled-forward")) and not read_calls(w, "promote"), said.strip())
+    w.check("the two landings under it are green and unrecorded, so a read of none would pick one", check_pickable(
+        w, line[1:3]), [sha[:8] for sha in line[1:3]])
+
+    def check_dead(what, call, back, want, lease):
+        """One tick with the remote gone at `call`: `want` in its last line, nothing promoted, no pass kept, and the hub's lease
+        `lease`."""
+        with remove_remote(w, call, back) as met:
+            rc, said = run_release(w, "tick")
+        w.check("AC1: %s promotes nothing, by name" % what, rc == 2 and len(met) == bool(call) and
+                want in said.splitlines()[-1] and not read_calls(w, "promote") and rel.read_pass("staging", w.a) == {} and
+                read_lease_state(w)[0] == lease, (rc, read_lease_state(w), said.strip()))
+        return said
+    dead = "release — staging · nothing · dead probe · the "
+    check_dead("a remote gone before the tick", "", False, "staging · refused · the lease of staging is not taken", "released")
+    unread = dead + "landings and the releases"
+    check_dead("a remote gone for the read of the records", rel.READ_REFS_SH, True, unread, "released")
+    said = check_dead("a remote gone from that read on", rel.READ_REFS_SH, False, unread, "live")
+    w.check("AC1: and says that the lease is not handed over yet", " · queued · " in said.splitlines()[-2],
+            said.splitlines()[-2:])
+    later = write_landing(w)
+    check_dead("a remote gone between the records and the verdict of the commit to pick", di.READ_LANDING_SH, True,
+               dead + "core verdict of %s" % later[:8], "released")
+    with mock.patch.object(di, "run_queue_driver", side_effect=ValueError("the driver did not answer in time")):
+        for read in (lambda: rel.read_release_line(w.a), lambda: rel.read_release(line[0], "staging", w.a)):
+            try:
+                got = read()
+            except rel.ReleaseReadDead as e:
+                got = di.DEAD, str(e)
+            w.check("AC3: a read past its bound is dead, and no refusal", got[0] == di.DEAD and "in time" in got[1], got)
+    ends = [run_release(w, "read", sha, "staging") for sha in (line[0], line[1])]
+    with remove_remote(w):
+        ends += [run_release(w, "read", sha, "staging") for sha in (line[0], line[1])]
+    w.check("AC3: read exits 0 with the record, 1 with absent, and 2 with dead probe whatever was fetched before", [
+        rc for rc, _said in ends] == [0, 1, 2, 2] and "outcome\tverified" in ends[0][1] and ends[1][1].endswith(
+        " · absent\n") and all(" · dead probe · " in said and "absent" not in said for _rc, said in ends[2:]), ends[1:])
+    rc, _said = run_release(w, "tick")
+    w.check("with the remote back the next tick picks the later landing", rc == 0 and read_outcome(w, later) == "verified" and
+            [ln.split()[2] for ln in read_calls(w, "promote")] == [later], read_calls(w, "promote"))
+
+
+def check_route_dead_read(w):
+    """DEPL-dShippedRelease-124 AC4: a rollback that cannot read the verified commit halts, once, with one owner item, whether
+    the remote is back for that item or at a later tick; and an answer to it that does not read moves nothing."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    write_release_plant(w, write_landing(w), "staging")
+
+    def write_red():
+        """One more landing promoted whose verify is red, its route owed -> its sha."""
+        sha = write_landing(w)
+        write_verify_exit(w, sha, 1)
+        for name in ("pick", "approve-auto", "promote", "verify"):
+            run_release(w, "item", name, "staging")
+        w.check("the promotion is red and its route owed", rel.read_pass("staging", w.a).get("verdict") == "red", sha[:8])
+        return sha
+
+    def check_halted(what, sha, said, items):
+        """The release of `sha` halted with `items` owner items in all, and the engine never asked to roll back."""
+        w.check("AC4: %s ends halted with one owner item, and rolls nothing back" % what,
+                "staging · route · rollback-and-ask · halted" in said and len(read_items(w, "release-halted")) == items and
+                not read_calls(w, "rollback") and read_state(w)[1] == sha, said.strip())
+    dead = "staging · rollback · dead probe · the landings and the releases"
+    first = write_red()
+    with remove_remote(w, rel.READ_REFS_SH, back=True) as met:
+        rc, said = run_release(w, "item", "route", "staging")
+    w.check("AC4: the read that did not answer is named", rc == 0 and met and dead in said, said.strip())
+    check_halted("a remote gone for the one read", first, said, 1)
+    run_release(w, "item", "record", "staging")
+    w.check("AC4: and is recorded so", read_outcome(w, first) == "halted", read_outcome(w, first))
+    write_answer(w, "release-halted", "resume")
+    for unread, what in ((remove_remote(w, di.READ_LANDING_SH, back=True), "the landing of %s, where" % first[:8]), (
+            mock.patch.object(di, "read_mail_table", side_effect=ValueError("cut off")), "whether an owner resumed staging")):
+        with unread:
+            rc, said = run_release(w, "tick")
+        w.check("a resume that cannot be read is no halt and no way on: %s" % what, rc == 2 and "skip" not in said and
+                "staging · nothing · dead probe · " + what in said and read_lease_state(w)[0] == "released", said.strip())
+    second = write_red()
+    with remove_remote(w):
+        rc, said = run_release(w, "tick")
+        w.check("with the remote gone a tick does not get as far", rc == 2 and "the lease of staging is not taken" in said,
+                said.strip())
+        rc, said = run_release(w, "item", "route", "staging")
+    w.check("and the route alone cannot raise its item, so nothing is recorded", rc == 2 and dead in said and
+            read_outcome(w, second) is None and not read_calls(w, "rollback"), said.strip())
+    rc, said = run_release(w, "tick")
+    check_halted("a remote back at the next tick", second, said, 2)
+    w.check("AC4: which records it, and hands the lease over", rc == 0 and read_outcome(w, second) == "halted" and
+            read_lease_state(w)[0] == "released", (rc, read_lease_state(w)))
 
 
 def check_approvals(w):
@@ -891,6 +1019,8 @@ CASES = {
     "pick-stop": ("each outcome over two unrecorded landings, with a verified one below and with none", check_pick_stop),
     "pick-new-environment-held": ("a new environment whose owner refuses the newest landing", check_new_environment_held),
     "pick-unverified-floor": ("an unverified release over an unrecorded landing and a verified one", check_unverified_floor),
+    "pick-dead-read": ("a clone that fetched no release, and a remote gone at each read of a pick", check_pick_dead_read),
+    "route-dead-read": ("a remote gone at the read of a rollback and of the owner's answer to it", check_route_dead_read),
     "approvals": ("the three values of deploy.promotion", check_approvals),
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
@@ -906,7 +1036,7 @@ CASES = {
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
 CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
-              "rollback-floor": "on-fail"}
+              "pick-never-fetched": "pick-dead-read", "rollback-floor": "on-fail"}
 
 
 def run_case(case, blind):

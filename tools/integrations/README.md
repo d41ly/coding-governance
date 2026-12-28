@@ -81,6 +81,9 @@ printed. Any other exit is a dead probe.
   too, since a release under the cut would read as none.
 - A pick stops at the newest commit with a record in the environment, whatever its outcome, and never goes under it. Where that
   leaves nothing to pick, the tick names the commit and the outcome: `nothing · stopped at <sha> · <outcome>`.
+- The records are read from the remote at every tick and before every rollback, never from what the clone fetched before. A read
+  that does not answer promotes nothing, `nothing · dead probe · <why>`, exit 2, and halts the environment where a rollback needed
+  it. `release.py read` keeps `absent`, exit 1, apart from `dead probe`, exit 2.
 - A refused compare-and-swap records nothing and releases nothing.
 - A promotion that was made and does not run is a red: nobody is asked to retry it, and `deploy.on-verify-fail` decides. A
   rollback that does not run halts the environment. The id read again before a rollback counts only while the lease stands.
