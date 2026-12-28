@@ -304,6 +304,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
 | `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
 | `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
+| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read |
 | anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
 To repair it, set the field back with `--deploy field <sha> review unfired` and run the walk again. If a review is placed, that
@@ -329,6 +330,9 @@ These reports are refused, exit 2, and `review` stays as it was:
   `BLOCKED`
 - one whose verdict is not `CLEAN` and that lists no findings
 - one that says `BLOCKED` and confirms no finding
+- one whose table under `## Appendix — every finding` does not read: it has no `id` or no `verdict` column, a row has more or
+  fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id
+  of its own. The line says which
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
 
 Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
@@ -347,7 +351,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
-| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path` or `verdict`, names what is wrong with the report. See [Review a landing](#review-a-landing) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out, and a word after it, `path`, `verdict` or `count`, names what is wrong with the report. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,

@@ -9088,6 +9088,11 @@
       "file": "tools/runtime/profile.py"
     },
     {
+      "id": "check_count_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_count_sources",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -22648,6 +22653,11 @@
       "file": "tools/run-gates/regen.py"
     },
     {
+      "id": "derive_report_count",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_repository_slot",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -30421,6 +30431,11 @@
       "id": "parse_affordance",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
+    },
+    {
+      "id": "parse_appendix_findings",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "parse_appendix_rows",

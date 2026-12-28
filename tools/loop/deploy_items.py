@@ -2312,32 +2312,59 @@ def check_verdict_set(here=KIT):
         " / ".join(REPORT_VERDICTS), HYGIENE_SCRIPT, " / ".join(graded) or "none")
 
 
+def parse_appendix_findings(text):
+    """The id of each confirmed finding the review report `text` lists, by the rows of its `APPENDIX_HEADING` table, or None where
+    it has no such table: the one read of that table, which `derive_report_count` counts and `dispose-landing` files. A cell is
+    found by the name its column carries, and spells a bar `\\|`. ValueError on a table it cannot count by, and what is wrong with
+    it: a head with no `id` or no `verdict`, a row that is not as long as the head, a verdict that says `confirmed` in any other
+    spelling, and a confirmed finding with no id of its own.
+    WHAT IT DOES NOT CHECK: that a verdict which says anything else is `refuted` (DEPL-dShippedRelease-118), and that the line
+    under the head is no finding (DEPL-dShippedRelease-143)."""
+    lines, table = [line.strip() for line in text.split("\n")], []
+    for line in lines[lines.index(APPENDIX_HEADING) + 1:] if APPENDIX_HEADING in lines else ():
+        if line.startswith("|"):
+            table.append([cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line)[1:-1]])
+        elif table:
+            break
+    if not table:
+        return None
+    unread, head = "its table under %s does not read: " % APPENDIX_HEADING, table[0]
+    lost = [name for name in ("id", "verdict") if name not in head]
+    if lost:
+        raise ValueError(unread + "it has no column " + " and no column ".join(lost))
+    for row in table[1:]:
+        if len(row) != len(head):
+            raise ValueError(unread + "a row holds %d cells under %d columns" % (len(row), len(head)))
+    rows = [dict(zip(head, row)) for row in table[2:]]
+    for word in (row["verdict"] for row in rows):
+        if word != "confirmed" and "confirmed" in word.casefold():
+            raise ValueError(unread + "a verdict reads %r, and only confirmed is counted" % word)
+    found = [row["id"] for row in rows if row["verdict"] == "confirmed"]
+    if not all(found) or len(set(found)) != len(found):
+        raise ValueError(unread + "a confirmed finding has no id of its own")
+    return found
+
+
+def derive_report_count(text):
+    """How many findings the review report `text` confirms, 0 where it lists none: the count `dispose-landing` writes and the one
+    `check_review_field` holds that field to (DEPL-dShippedRelease-85). ValueError where `parse_appendix_findings` raises it."""
+    return len(parse_appendix_findings(text) or ())
+
+
 def parse_confirmed_findings(text):
-    """The id of each confirmed finding of the review report `text`, by the rows of its `APPENDIX_HEADING` table, whose cells
-    spell a bar `\\|`. ValueError where `read_report_verdict` finds no verdict, where a verdict other than CLEAN comes with no such
-    table, since nothing found and nothing listed are two answers, on a table whose rows do not name each finding once, and where
-    `test_verdict_borne_out` denies the verdict: the close would call that review forged."""
+    """`parse_appendix_findings`' ids, for `dispose-landing` to file. ValueError where that raises, where `read_report_verdict`
+    finds no verdict, where a verdict other than CLEAN comes with no table, since nothing found and nothing listed are two answers,
+    and where `test_verdict_borne_out` denies the verdict: the close would call that review forged."""
     verdict = read_report_verdict(text)
     if verdict is None:
         raise ValueError("it does not state one verdict: it needs one ## Verdict: line, and that line one of %s" % ", ".join(
             REPORT_VERDICTS))
-    table = []
-    for line in (ln.strip() for ln in text.partition("\n%s\n" % APPENDIX_HEADING)[2].split("\n")):
-        if line.startswith("|"):
-            table.append([cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]])
-        elif table:
-            break
-    if not table and verdict == "CLEAN":
-        return []
-    if len(table) < 2 or not {"id", "verdict"} <= set(table[0]) or any(len(row) != len(table[0]) for row in table):
-        raise ValueError("its verdict is %s and it holds no readable table under %s" % (verdict, APPENDIX_HEADING))
-    rows = [dict(zip(table[0], row)) for row in table[2:]]
-    found = [row["id"] for row in rows if row["verdict"] == "confirmed"]
-    if not all(found) or len(set(found)) != len(found):
-        raise ValueError("a confirmed finding of its table has no id of its own")
-    if not test_verdict_borne_out(verdict, len(found)):
+    found = parse_appendix_findings(text)
+    if found is None and verdict != "CLEAN":
+        raise ValueError("its verdict is %s and it holds no table under %s" % (verdict, APPENDIX_HEADING))
+    if not test_verdict_borne_out(verdict, derive_report_count(text)):
         raise ValueError("its verdict is %s and it confirms no finding" % verdict)
-    return found
+    return found or []
 
 
 def write_review_patches(slug, sha, findings, root):
@@ -2363,9 +2390,10 @@ def test_report_path(report, slug, root):
 
 def run_review_disposal(sha, report, root):
     """`dispose-landing`: each confirmed finding of the review record `report`, a path from `root`, filed as a patch request of
-    the build that landed `sha`, and only then the landing record's `review` set to `disposed`, its count and that path -> 0; 2
-    where the field was not written. A second run files nothing and writes nothing. ValueError on a report that does not read
-    or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was.
+    the build that landed `sha`, and only then the landing record's `review` set to `disposed`, `derive_report_count` of it and
+    that path -> 0; 2 where the field was not written. A second run files nothing and writes nothing. ValueError on a report that
+    does not read or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was. The
+    report is read with each of its line ends as one newline, as git's own output is for the close.
     WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90)."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
@@ -2377,11 +2405,12 @@ def run_review_disposal(sha, report, root):
         raise ValueError("the report %s disposes nothing: name a .md file directly under %s by its path from the root, with / "
                          "between its parts" % (report, derive_reviews_folder(slug, root)))
     try:
-        findings = parse_confirmed_findings((root / report).read_bytes().decode("utf-8").replace("\r\n", "\n"))
+        text = (root / report).read_text(encoding="utf-8")
+        findings = parse_confirmed_findings(text)
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
     write_review_patches(slug, full, findings, root)
-    value = "disposed · %d finding(s) · %s" % (len(findings), report)
+    value = "disposed · %d finding(s) · %s" % (derive_report_count(text), report)
     if write_core_fields(full, {"review": value}, got, root):
         return EXIT_REFUSED
     print("dispose — %s · %s" % (full[:8], value))
@@ -2503,10 +2532,11 @@ def check_review_field(slug, sha, value, root, rev=None):
     controls, else `forged`, and for a `disposed` one `forged · <term>`, the first term that fails (DEPL-dShippedRelease-73).
     `not-placed` stands where `read_review_cause` places no review of that landing. `disposed` stands where each term does, in this
     order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, the one
-    `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84). Any other value
+    `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
+    is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85). Any other value
     is forged. ValueError where the placement or the advertised tip does not read: no answer, so neither a pass nor a forgery.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing, and its count (DEPL-dShippedRelease-85,
-    DEPL-dShippedRelease-90)."""
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90), and that one which lists no finding
+    beside another verdict than CLEAN found none (DEPL-dShippedRelease-115)."""
     if value.partition(" · ")[0] != "disposed":
         passed = REVIEW_PASSES.fullmatch(value)
         return "" if passed and read_review_cause(slug, sha, root) is None else "forged"
@@ -2514,7 +2544,13 @@ def check_review_field(slug, sha, value, root, rev=None):
     if report is None:
         return "forged · path"
     count, _path, text = report
-    return "" if test_verdict_borne_out(read_report_verdict(text), count) else "forged · verdict"
+    if not test_verdict_borne_out(read_report_verdict(text), count):
+        return "forged · verdict"
+    try:
+        listed = derive_report_count(text)
+    except ValueError:   # `dispose-landing` refuses that table, so it never wrote this field
+        listed = None
+    return "" if listed == count else "forged · count"
 
 
 def check_landing_review(slug, sha, root, rev=None):
