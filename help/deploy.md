@@ -471,12 +471,18 @@ table of the refuted findings where there were any. Then it files that record as
 | `landing review — <sha> · deferred-platform · <names>` | 3 | a part of the review never came back, and `<names>` says which, or `-` where the return does not. That is no result: no record is written, and `review` stays as it was |
 | `record-clean — <sha> · not a clean return · report` | 2 | the review wrote a report. File it with `dispose-landing <sha> <report> --root <root>` |
 | `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not say that it finished, or it names a part that did not. Run the review again |
-| `record-clean — <sha> · not a clean return · round`, `· note` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return |
+| `record-clean — <sha> · not a clean return · confirmed` | 2 | the review found something and wrote no report, or the return does not say how much it found. Run the review again, so that the findings are written down |
+| `record-clean — <sha> · not a clean return · unverified`, or `· uncertain` | 2 | nobody judged some of the findings. Run the review again |
+| `record-clean — <sha> · not a clean return · shape` | 2 | the return is not of a review of code, for example it is of the audit of a spec. Save the return of the review of this landing |
+| `record-clean — <sha> · not a clean return · note`, `· round` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return. If you did, the review did not end in a way this command knows: run it again |
 | `deploy.record-clean — refused · <why>` | 2 | the file does not read, this machine cannot tell the range of the landing, or another record of this landing is there already. The line says which |
 
 **A review that deferred is not a clean one.** The harness returns `exit: "deferred-platform"` where one of its agents died or hit a
 usage limit, with `report: null` as a clean review has. `close` keeps waiting on it. Run the review again with the same arguments,
 save the new return, and run `record-clean` on that one.
+
+The command goes by what the return says. It does not check that the return is of the review of this landing, so the clean return of an
+earlier landing passes too. Give it the file of this review, and no older one.
 
 A return that is refused leaves no record. One can stay where the command got as far as `record-clean — <sha> · <record>` and the last
 step did not finish: the write of the `review` field failed, or the run was stopped. Then `review` is still `pending`. Run the same

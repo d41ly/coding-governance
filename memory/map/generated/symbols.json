@@ -36323,6 +36323,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "read_clean_words",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_cli_help",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -69296,6 +69301,11 @@
       "id": "test_no_conf_query",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_no_count",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_no_cpu_row_is_unknown",

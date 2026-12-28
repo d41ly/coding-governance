@@ -9,10 +9,10 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
 (DEPL-dShippedRelease-14), its report named by a path from the root or by the absolute one the harness returned
 (DEPL-dShippedRelease-133). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
-disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred it writes nothing and holds
-(DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could finish, a person's reason its one
-finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was published as, `landing-carries` derives what a landing moved, and
-`check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
+disposes it (DEPL-dShippedRelease-113), where each key of that return says so (DEPL-dShippedRelease-135); on the return of a review
+that deferred it writes nothing and holds (DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could
+finish, a person's reason its one finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was
+published as, `landing-carries` derives what a landing moved, and `check-squash` and `squash-union` read a squash for the lander and the commit hook (DEPL-dShippedRelease-27).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -314,12 +314,28 @@ HARNESS_SCRIPT, HARNESS_WORD = "tier2-review.js", re.compile(r"'([^']*)'")
 HARNESS_ASKS = re.compile(r"^const VERDICT_SCHEMA = .*?^ +verdict: \{ type: 'string', enum: \[([^\]]*)\]", re.M | re.S)
 HARNESS_WRITES = re.compile(r"^const ledger = .*?^ +verdict: v && \[([^\]]*)\]\.indexOf\(v\.verdict\) !== -1 \? v\.verdict : ('[^']*')",
                             re.M | re.S)
-#: What a return of the review harness says where its review found nothing and it wrote no report, each key `record-clean` reads
-#: in the order it reads them: the first three tell such a return from every other, and the rest are what its record is written
-#: from (DEPL-dShippedRelease-113).
-CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: said == "complete"),
-                ("pending", lambda said: said == []), ("round", lambda said: type(said) is int and said > 0),
-                ("note", lambda said: isinstance(said, str) and bool(said.strip())), ("appendix", lambda said: isinstance(said, str)))
+#: The words of a return that `record-clean` takes for a clean one: the harness's `exit` of a review that ran to its end, how the
+#: `shape` line of a review of a diff starts, and its `note` where no finding was raised and where every one was refuted
+#: (DEPL-dShippedRelease-135). Then where the harness's script states each: the `exit` and the `note` of a return with no report, in
+#: the arm that did not defer, and the start of the line with the `kind` a run has where its caller names none.
+CLEAN_EXIT, CLEAN_SHAPE = "complete", "review-shape kind=diff-review"
+CLEAN_NOTES = ("clean: 0 findings", "all findings adjudicated and refuted")
+CLEAN_WORDS = (CLEAN_EXIT, CLEAN_SHAPE, *CLEAN_NOTES)
+HARNESS_CLEAN_EXIT = re.compile(r"\(deferred \? renderDeferral\(.*\) : \{ exit: '([^']*)'")
+HARNESS_CLEAN_NOTE = re.compile(r"^ +(?:const note =|note:) deferred\n +\? .*\n +: '([^']*)',?$", re.M)
+HARNESS_SHAPE = re.compile(r"^function renderShapeLine\(fields\) \{\n +return `(\S+ kind=)\$\{fields\.kind\} ", re.M)
+HARNESS_KIND = re.compile(r"^const kind = a\.kind === undefined \? '([^']*)'", re.M)
+#: What a return of the review harness says where its review found nothing and it wrote no report: each key that `record-clean` reads
+#: and what it has to say, in the order they are read (DEPL-dShippedRelease-135). A key that a return lacks is read as `NOT_RETURNED`,
+#: which is what none of them says but `unverified` and `uncertain`: the harness leaves both out where no finding was raised. A false
+#: is no zero. The record is written from `note`, `round` and `appendix` (DEPL-dShippedRelease-113).
+NOT_RETURNED = object()
+CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: said == CLEAN_EXIT), ("pending", lambda said: said == []),
+                ("confirmed", lambda said: said == [] or test_no_count(said)),
+                ("unverified", lambda said: said is NOT_RETURNED or test_no_count(said)),
+                ("uncertain", lambda said: said is NOT_RETURNED or test_no_count(said)), ("note", lambda said: said in CLEAN_NOTES),
+                ("shape", lambda said: isinstance(said, str) and (said + " ").startswith(CLEAN_SHAPE + " ")),
+                ("round", lambda said: type(said) is int and said > 0), ("appendix", lambda said: isinstance(said, str)))
 #: What a return says in `exit` where an agent of its review never came back: the review is to be run again, and what the return says
 #: so far is no result (DEPL-dShippedRelease-114).
 REVIEW_DEFERRED = "deferred-platform"
@@ -2613,12 +2629,21 @@ def read_harness_verdicts(text):
             ("asks for", HARNESS_WORD.findall(asks[1]) + unjudged if asks else [])]
 
 
+def read_clean_words(text):
+    """`(what it does, the words)`, one pair: what the review harness's script `text` puts in a return of a finished review of a diff that
+    wrote no report, in the order of `CLEAN_WORDS`, a word that two of its returns share once. One it does not state is left out."""
+    shape, kind = HARNESS_SHAPE.search(text), HARNESS_KIND.search(text)
+    return [("returns", [*dict.fromkeys(HARNESS_CLEAN_EXIT.findall(text)), *([shape[1] + kind[1]] if shape and kind else []),
+                         *HARNESS_CLEAN_NOTE.findall(text)])]
+
+
 def check_verdict_set(case, here=KIT):
     """`(held, why)`: whether the closed set of the row `case` of `VERDICT_SETS` is the one that the script of its other kit states,
     each time it does, the kit being that of the install `here` is a kit of. A tree with no such kit is not graded, and a script that
     does not state the set where it is looked for holds another one.
-    WHAT IT DOES NOT CHECK: that the hygiene script finds and trims the line as `read_report_verdict` does, and that whoever copies
-    the harness's table into a report copies its words."""
+    WHAT IT DOES NOT CHECK: that the hygiene script finds and trims the line as `read_report_verdict` does, that whoever copies
+    the harness's table into a report copies its words, and that a clean return of the harness holds its counts as `CLEAN_RETURN`
+    reads them, or that it has no third one, put together in another way."""
     name, held, kit, script, read_stated = VERDICT_SETS[case]
     try:
         text = (resolve_kit_dir(kit, script, here) / script).read_text(encoding="utf-8")
@@ -2902,10 +2927,15 @@ def read_harness_return(path):
     return got
 
 
+def test_no_count(said):
+    """Whether `said`, a value of a return, is the number 0: a false is none, nor is a 0.0, which the harness never writes."""
+    return type(said) is int and said == 0
+
+
 def derive_unclean_key(harness_return):
     """The first key of `CLEAN_RETURN` that `harness_return` lacks or that says something else there, None for a return which says
-    that the review ran to its end, found nothing and wrote no report."""
-    return next((key for key, test in CLEAN_RETURN if key not in harness_return or not test(harness_return[key])), None)
+    that a review of a diff ran to its end, left no finding confirmed or unjudged, and wrote no report."""
+    return next((key for key, test in CLEAN_RETURN if not test(harness_return.get(key, NOT_RETURNED))), None)
 
 
 def derive_deferred_agents(harness_return):
@@ -2931,11 +2961,10 @@ def render_landing_record(units, base, sha, round, verdict, title, body):
 
 def render_clean_record(units, base, sha, harness_return):
     """The record of the review of `base` to `sha`, the landing of `units`, that `harness_return` tells of, by
-    `render_landing_record`: the return's `note` on one line behind words of this record's own, so that no note can state a second
-    verdict, and its `appendix` where it holds one."""
+    `render_landing_record`: the return's `note`, one of `CLEAN_NOTES`, and its `appendix` where it holds one."""
     return render_landing_record(
         units, base, sha, harness_return["round"], "CLEAN", "Landing review of %s — no report returned" % sha[:8], "\n".join([
-            "The harness returned no report: %s." % " ".join(harness_return["note"].split()),
+            "The harness returned no report: %s." % harness_return["note"],
             *(["", harness_return["appendix"].strip("\n")] if harness_return["appendix"].strip() else [])]))
 
 
@@ -2991,8 +3020,8 @@ def write_clean_record(sha, harness_return, root):
     disposed already. 3 with the agents that never came back printed, nothing written and the field as it was, where the review deferred
     (DEPL-dShippedRelease-114). ValueError, nothing written, where the landing record names no unit, where the review has no range on
     this node, and where `write_landing_report` raises it.
-    WHAT IT DOES NOT CHECK: that the return is of a review of this landing, or of a diff at all, and whether another of its keys
-    counts a finding. The range is `read_pin_range`'s and no word of the review's."""
+    WHAT IT DOES NOT CHECK: that the return is of a review of this landing: the clean return of an earlier one passes. The range is
+    `read_pin_range`'s and no word of the review's, so on this path the close's term `landing` proves nothing of the review."""
     say, full = "record-clean", resolve_full_sha(sha, root)
     key, deferred = derive_unclean_key(harness_return), derive_deferred_agents(harness_return)
     if key and deferred is None:
@@ -3468,7 +3497,8 @@ PLANTS = {
     "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by",
     "table-one-writer": "no plant: where this module spells the heading of a report's table of findings",
     "table-second-reader": "this module's text with one more function, which compares a line with that heading",
-    "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding"}
+    "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding",
+    "clean-words-one-set": "no plant: CLEAN_WORDS beside the words this tree's review harness returns where it writes no report"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
 RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
@@ -3489,11 +3519,12 @@ RULE_ROWS = (("parent-landed", None, 0), ("parent-superseded", None, 0), ("paren
              ("parent-withdrawn", None, 4), ("spec-run-landing", None, 0), ("spec-run-one-closed", None, 3),
              ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2))
 #: The cases that run `check_verdict_set` over this tree and build no repository. Each: the constant and its members, the kit and the
-#: script that state the same set, and how to read that script for `(what it does, the members)`.
+#: script that state the same words, and how to read that script for `(what it does, the members)`.
 VERDICT_SETS = {
     "verdicts-one-set": ("REPORT_VERDICTS", REPORT_VERDICTS, "memory-tree", HYGIENE_SCRIPT,
                          lambda text: [("grades", GRADED_VERDICT.findall(text))]),
-    "row-verdicts-one-set": ("REPORT_ROW_VERDICTS", REPORT_ROW_VERDICTS, "workflows", HARNESS_SCRIPT, read_harness_verdicts)}
+    "row-verdicts-one-set": ("REPORT_ROW_VERDICTS", REPORT_ROW_VERDICTS, "workflows", HARNESS_SCRIPT, read_harness_verdicts),
+    "clean-words-one-set": ("CLEAN_WORDS", CLEAN_WORDS, "workflows", HARNESS_SCRIPT, read_clean_words)}
 #: The cases that run `check_table_sites` over this module and build no repository, the second over its text with one function more, which
 #: `%r` is given the heading in the module's own words.
 TABLE_PLANTS = {"table-one-writer": "", "table-second-reader": "\n\ndef read_planted_table(line):\n    return line.strip() == %r\n"}

@@ -781,7 +781,7 @@ that landed, and hands it to `run_review_disposal`:
 
 | the return, by `derive_unclean_key`, or the landing | `record-clean` | exit |
 |---|---|---|
-| `report` null, `exit` `complete`, `pending` empty, and a `round`, a `note` and an `appendix` to write from | writes the record and disposes it | the disposal's |
+| a clean one: each key of the table below says what it has to | writes the record and disposes it | the disposal's |
 | `report` null and `exit` `deferred-platform`, by `derive_deferred_agents` | prints `landing review — <sha8> · deferred-platform · <pending>` | 3 |
 | any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails: `report` where the review wrote one, which `dispose-landing <sha> <report> --root <the return's root>` files | 2 |
 | a file that does not read or parse, or holds no object | says so | 2 |
@@ -790,6 +790,23 @@ that landed, and hands it to `run_review_disposal`:
 | a record of this landing there already that says what this one would, whatever its date | disposes that one | the disposal's |
 | one there that says something else | names it | 2 |
 
+`CLEAN_RETURN` is what a clean return says, key by key, in the order the keys are read (DEPL-dShippedRelease-135). It lists what has to
+hold, so a key the return lacks, one of another type and a word nobody declared are each refused by name:
+
+| key | what a clean return says | what else it could be |
+|---|---|---|
+| `report` | null | a path, which `dispose-landing` files |
+| `exit` | `complete` | `deferred-platform`, the row above, or a review that did not end |
+| `pending` | an empty list | the agents that never came back |
+| `confirmed` | an empty list, or 0 | a count of findings: a review that found something and whose report names no path |
+| `unverified`, `uncertain` | 0, or the key is not there | findings nobody judged. The harness leaves both keys out where no finding was raised |
+| `note` | one of `CLEAN_NOTES` | a path of the harness this verb does not know |
+| `shape` | opens on `review-shape kind=diff-review`. The line's later field `shape=` is never taken for the kind | the audit of a spec |
+| `round`, `appendix` | a number from 1, and a text | a file that is not the whole return: the record is written from both |
+
+A `false` is no zero. The words among these are the harness's own, `CLEAN_WORDS`, and the row `clean-words-one-set` below holds them to
+its script. Every other key is ignored: nothing in the record depends on it.
+
 A deferred return is no result (DEPL-dShippedRelease-114): an agent of that review died, so the field stays as it was, the close is
 held on it, and the harness is run again. `<pending>` names the agents that never came back, `-` where the return names none. A
 landing disposed already is printed over such a return too. A `complete` return reaches a passed close with no owner item, so a clean
@@ -797,10 +814,10 @@ review is never a matter for the owner.
 
 It writes nothing in any row but the first. A disposal that answers 2 and raises nothing, as where the field's write fails, leaves the
 record there and the field as it was, and a second run disposes that record. The write goes through `policy_edit.py`'s
-`write_guarded`, a temporary file and a rename, so a disposal that raises takes the record away again. The note stands on one line behind the record's own words, so no note states
-a second verdict. The range is `read_pin_range`'s, since such a return holds no report to read one from: on this path the term
-`landing` says only that the record is of this landing. What this does not check: that the return is of a review of this landing
-(DEPL-dShippedRelease-142), or of a diff, and that no other key of it counts a finding (DEPL-dShippedRelease-135).
+`write_guarded`, a temporary file and a rename, so a disposal that raises takes the record away again. The note is one of two, so none
+states a second verdict. The range is `read_pin_range`'s, since such a return holds no report to read one from: on this path the term
+`landing` says only that the record is of this landing, and proves nothing of the review. What this does not check: that the return is
+of a review of this landing. The clean return of an earlier one passes (DEPL-dShippedRelease-142).
 
 A review that nobody can finish has no report either: its agents died and are not run again, or a finding stays without a verdict.
 `run_reason_disposal(sha, reason, root)` (DEPL-dShippedRelease-130), the verb `dispose-with-reason <sha> --reason <text>`, ends it by a
@@ -872,15 +889,18 @@ is the one the memory-tree kit's `check-memory-hygiene.sh` grades review records
 holds the two equal: it reads that script's own compares and names `REPORT_VERDICTS` where they differ. Where that kit does not
 resolve it prints `not graded · no memory-tree kit`.
 
-Each row of `VERDICT_SETS` is one such pair, asked by its name:
+Each row of `VERDICT_SETS` is one such pair, of verdicts or of other words two kits have to share, asked by its name:
 
 | `case` | the constant | the script | what is read there |
 |---|---|---|---|
 | `verdicts-one-set` | `REPORT_VERDICTS` | the memory-tree kit's `check-memory-hygiene.sh` | the literals its check compares a verdict with |
 | `row-verdicts-one-set` | `REPORT_ROW_VERDICTS` | the workflows kit's `tier2-review.js` | what its ledger writes for a finding, and what its verify schema asks a skeptic for, each with the ledger's word for no verdict |
+| `clean-words-one-set` | `CLEAN_WORDS` | the same script | the `exit` and the `note` of each return with no report, in the arm that did not defer, and the opening of its `shape` line with the kind a run has where its caller names none |
 
 Two callers ask each row: `--fixture --plant <case>`, a case of `--selftest`,
-and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs. A fifth word on either side is a miss there.
+and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs. A word more on either side, or one respelled, is a
+miss there. What the last row does not check: the counts of a clean return, and a third clean return that the harness puts together in
+another way than those two.
 
 `read_report_facts(text, root)` (DEPL-dShippedRelease-116) is how this kit reads a report's findings and its range. The table under
 the report's appendix has one parser, the review harness kit's `read_appendix_table`, and the range its opening states has one, that

@@ -21,9 +21,9 @@ each finding it lists (DEPL-dShippedRelease-118), and that field
 before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of the notice (DEPL-dShippedRelease-108), and the
 record of a review that found nothing, whose harness returns no report (DEPL-dShippedRelease-113), walked from that return to
-its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), and the return of a review that ran in
-another tree and names its report by its absolute path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish,
-written from a person's reason (DEPL-dShippedRelease-130), each
+its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), nor from one that counts a finding or
+reviewed no diff (DEPL-dShippedRelease-135), and the return of a review that ran in another tree and names its report by its absolute
+path there (DEPL-dShippedRelease-133), and the record of a review nobody could finish, written from a person's reason (DEPL-dShippedRelease-130), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -46,9 +46,9 @@ case's own process.
 WHAT IT DOES NOT CHECK: a remote other than a local bare repository, so no slow or refusing host; the record door's scan,
 which the memory-tree kit's own fixture drives; the default branch's bar, the clones' hook being a stub and the bar on a
 landed commit one script of the case's; a real remote CI, whose backend the `core-ci` case stubs; that the review harness still
-returns the keys `render_clean_return` plants, which only a run of it shows; and that the opening
-`render_review_report` writes is still the one the harness's prompt orders, which is prose an agent reads: a prompt that moves it
-turns no case red, and no other leg compares the two.
+returns the keys `render_clean_return` plants, which only a run of it shows, but for the words `engine-walk` reads out of its
+script; and that the opening `render_review_report` writes is still the one the harness's prompt orders, which is prose an agent
+reads: a prompt that moves it turns no case red, and no other leg compares the two.
 """
 import argparse
 import concurrent.futures
@@ -1085,7 +1085,11 @@ def render_findings_table(rows):
 def render_clean_return(rows=(), **changed):
     """What the review harness returns with no report written: on its path of no finding raised, or, where `rows` lists some, on the
     one of every finding refuted, with each key that path returns; `changed` set in it."""
-    got = {"identity": "fx", "shape": "review-shape kind=diff-review round=1", "exit": "complete", "key": "diff-review-r1-fx",
+    counts = (0, len(rows), 0, 0, 0, 0, 0, 0) if rows else ("-",) * 8
+    got = {"identity": "fx", "shape": "review-shape kind=diff-review round=1 intensity=full coverage=skip at=%s raw=%d confirmed=%s "
+           "refuted=%s merged=%s unverified=%s blocker=%s high=%s medium=%s low=%s agents=3 out-tokens=9 trigger=owed shape=- efforts=- "
+           "role-sha=-" % ("verify" if rows else "find", len(rows), *counts),
+           "exit": "complete", "key": "diff-review-r1-fx",
            "pending": [], "durable": True, "confirmed": [], "report": None, "root": "fx", "blockers": None, "highs": None,
            "lensesRun": 3, "lensesDead": 0, "lensesReused": 0, "note": "clean: 0 findings", "round": 1, "roundCount": 0,
            "roundState": None, "priorFindings": 0, "intensity": "full", "optIn": {}, "skippedLenses": [], "twin": None, "ledger": [],
@@ -1448,7 +1452,8 @@ def check_verdict_reads(w):
     """DEPL-dShippedRelease-84 S1 and S3 with no landing: what `read_report_verdict` makes of each spelling of the line, then AC3,
     the closed set held equal to the one the hygiene script grades, over this tree, over a scratch copy of that script changed in
     each way the two could drift, and with no such kit. DEPL-dShippedRelease-118 S4 asks the same of the row verdicts, over the
-    review harness's own script, which a fifth word can enter in three places."""
+    review harness's own script, which a fifth word can enter in three places, and DEPL-dShippedRelease-135 S1 of the words of a
+    clean return, over that script too."""
     whole = render_review_report("1" * 40, "2" * 40, "CLEAN")
     clean, spelled = "## Verdict: CLEAN", {
         "## Verdict: CLEAN": "CLEAN", "## Verdict: CLEAN WITH FIXES \t": "CLEAN WITH FIXES", "## Verdict:BLOCKED\r": "BLOCKED",
@@ -1468,7 +1473,15 @@ def check_verdict_reads(w):
                 ("a fifth word written", writes, writes.replace("]", ", 'stale']")),
                 ("the word for none respelled", "v.verdict : 'unverified',", "v.verdict : 'unjudged',"),
                 ("no list asked for", "const VERDICT_SCHEMA = {", "const ANSWER_SCHEMA = {"),
-                ("no list written", writes, "verdict: renderVerdict(")))):
+                ("no list written", writes, "verdict: renderVerdict("))),
+            ("clean-words-one-set", "DEPL-dShippedRelease-135 S1: the words of a clean return are the ones this tree's review harness "
+             "returns", (
+                 ("the note of no finding respelled", ": 'clean: 0 findings'", ": 'clean: no findings'"),
+                 ("the note of every finding refuted respelled", ": 'all findings adjudicated and refuted',", ": 'all refuted',"),
+                 ("the exit respelled", ": { exit: 'complete', key: reviewKey, pending: pendingLabels", ": { exit: 'done', pending: []"),
+                 ("the kind respelled", "a.kind === undefined ? 'diff-review'", "a.kind === undefined ? 'diff'"),
+                 ("the line respelled", "return `review-shape kind=", "return `shape kind="),
+                 ("no line", "function renderShapeLine(fields) {", "function renderShape(fields) {")))):
         name, _held, kit, script, _read = di.VERDICT_SETS[case]
         shipped, got = di.resolve_kit_dir(kit, script, KIT), {}
         text = (shipped / script).read_text(encoding="utf-8")
@@ -1839,7 +1852,8 @@ def check_clean_record(w, sha):
     record that a run cut short left on an earlier day is the one disposed, the only one there. A return that says something else
     writes nothing over it. Then a review whose one finding was refuted, its table kept and no finding counted (AC2). Before any of
     them each return that is no clean one, and each landing nobody can write a record of, leaves the tree and the field as they
-    were (AC3, S4)."""
+    were (AC3, S4). So does each return that counts a finding or is no review of a diff, with the first key that says so on the line
+    (DEPL-dShippedRelease-135)."""
     unit = "TOOL-%s-1" % di.FX_BUILD
     folder, tail = "memory/builds/%s/reviews/" % di.FX_BUILD, "-review-%s-landing-%s.md" % (unit, sha[:8])
     base, given = read_landing_range(w, sha)[0], w.top / "return.json"
@@ -1861,15 +1875,33 @@ def check_clean_record(w, sha):
     w.check("DEPL-dShippedRelease-113 AC3: a return with a report, one with an agent that did not come back and one that did not run to "
             "its end are refused by the key that says so, and write nothing", got == {
                 what: (2, "%snot a clean return · %s\n" % (head, what)) for what in got} and read_state() == stood, got)
+    whole = render_clean_return([(1, "refuted")])
+    audit = whole["shape"].replace("kind=diff-review", "kind=spec-audit")
+    found = {**whole, "note": "complete", "roundState": "CONVERGING"}   # as the harness returns a review whose report names no path
+    got = {what: run_record(text) for what, text in (
+        ("confirmed", {**found, "confirmed": 2, "blockers": 0, "highs": 1}), ("unverified", {**found, "unverified": 1}),
+        ("shape", {**whole, "shape": audit}), ("note", {**whole, "note": "partial"}))}
+    w.check("DEPL-dShippedRelease-135 AC1 and AC2: a return that counts a finding and names no report, one of the audit of a spec and one "
+            "whose note is no clean one are refused by the key that says so, and write nothing", got == {
+                what: (2, "%snot a clean return · %s\n" % (head, what)) for what in got} and read_state() == stood, got)
     got = [run_record(text) for text in ("{not json", "[]", "")]
     w.check("DEPL-dShippedRelease-113 AC3: and so is a file that does not parse or holds no return", [rc for rc, _said in got] == [2] * 3
             and all("deploy.record-clean — refused · the return " in said for _rc, said in got) and read_state() == stood, got)
-    whole = render_clean_return([(1, "refuted")])
-    moved = {key: (di.derive_unclean_key({k: v for k, v in whole.items() if k != key}), di.derive_unclean_key({**whole, key: odd}))
-             for key, odd in (("report", ""), ("exit", None), ("pending", None), ("round", True), ("note", " \n"), ("appendix", None))}
-    w.check("DEPL-dShippedRelease-113 S4: each key the record is written by is named where the return lacks it or says no such thing "
-            "there", [di.derive_unclean_key(got) for got in (whole, render_clean_return())] == [None, None] and
-            moved == {key: (key, key) for key in moved}, moved)
+    may, none = ("unverified", "uncertain"), render_clean_return()
+    clean = [di.derive_unclean_key(got) for got in (whole, none, {**whole, "confirmed": 0}, {**none, "unverified": 0})]
+    lacks = {key: di.derive_unclean_key({k: v for k, v in whole.items() if k != key}) for key, _test in di.CLEAN_RETURN}
+    w.check("DEPL-dShippedRelease-113 S4 and DEPL-dShippedRelease-135 S1: a clean return of either kind is one, and a key it lacks is "
+            "named, but for the two counts the harness leaves out", clean == [None] * 4 and lacks == {
+                key: None if key in may else key for key in lacks} and set(may) < set(lacks), (clean, lacks))
+    odd = {"report": ("",), "exit": (None, "completed"), "pending": (None, 0, ["lens-a"]), "round": (True, 0, "1"), "appendix": (None,),
+           "note": (None, "", "complete", "Clean: 0 findings", whole["note"] + "\n## Verdict: BLOCKED"),
+           "shape": (None, "", "kind=diff-review", audit, audit.replace(" shape=-", " shape=kind=diff-review"),
+                     whole["shape"].replace("kind=diff-review", "kind=diff-reviews")),
+           "confirmed": (None, False, "", "0", {}, [{}], 0.0, 1, -1), **{key: (None, False, [], "0", 0.0, 1) for key in may}}
+    moved = {key: [di.derive_unclean_key({**whole, key: said}) for said in values] for key, values in odd.items()}
+    w.check("DEPL-dShippedRelease-113 S4 and DEPL-dShippedRelease-135 S1: each key is named where it says anything but what a clean "
+            "return says there: a word nobody declared, a false for a zero, and a kind that only the line's later field `shape` names", (
+                moved == {key: [key] * len(values) for key, values in odd.items()} and set(moved) == set(lacks)), moved)
     landed = dict(read_record(w, w.a, sha)[2])
     for what, units, pin, why in (
             ("whose record names no unit", "-", None, "names no unit a review could serve"),
@@ -1893,9 +1925,9 @@ def check_clean_record(w, sha):
         "**Serves:** diff-review " + unit, "**Caused-by:** " + unit, "# Landing review of %s — no report returned" % sha[:8],
         "**Reviewed range:** `%s...%s`. **ROUND 1.**" % (base[:8], sha[:8]), "## Verdict: CLEAN",
         "The harness returned no report: clean: 0 findings.", ""])
-    w.check("DEPL-dShippedRelease-113 AC1: a review that found nothing is written down as a clean record of this landing, and disposed", (
-        rc, wrote) == (0, {name: record}) and re.fullmatch(r"\d{4}-\d{2}-\d{2}" + re.escape(tail), name) and
-        head + folder + name + "\n" in said and "review\t" + field in printed.splitlines(), (rc, said, printed, wrote))
+    w.check("DEPL-dShippedRelease-113 AC1 and DEPL-dShippedRelease-135 AC3: a review that found nothing is written down as a clean "
+            "record of this landing, and disposed", (rc, wrote) == (0, {name: record}) and
+        re.fullmatch(r"\d{4}-\d{2}-\d{2}" + re.escape(tail), name) and head + folder + name + "\n" in said and "review\t" + field in printed.splitlines(), (rc, said, printed, wrote))
     stood = read_state()
     got = run_record(whole)
     w.check("DEPL-dShippedRelease-113 S1: a landing disposed already is printed as it stands, whatever the return, and nothing is written",
@@ -1913,10 +1945,11 @@ def check_clean_record(w, sha):
         "disposed · 0 finding(s) · " + folder + early, (rc, said, read_records()))
     (w.a / folder / early).unlink()
     write_landing_plant(w, sha, units=unit, core="green", review="pending")
-    rc, said = run_record({**whole, "note": whole["note"] + "\n## Verdict: BLOCKED"})
+    rc, said = run_record(whole)
     [(name, kept)] = read_records().items()
-    w.check("DEPL-dShippedRelease-113 AC2: a review whose one finding was refuted keeps its table and counts none, and no note states a "
-            "second verdict", rc == 0 and kept.endswith("## Verdict: BLOCKED.\n\n" + whole["appendix"] + "\n") and
+    w.check("DEPL-dShippedRelease-113 AC2 and DEPL-dShippedRelease-135 AC3: a review whose one finding was refuted keeps its table and "
+            "counts none", rc == 0 and kept.endswith("## Verdict: CLEAN\nThe harness returned no report: all findings adjudicated and "
+                                                     "refuted.\n\n" + whole["appendix"] + "\n") and
             di.read_report_verdict(kept) == "CLEAN" and di.read_report_facts(kept, w.a)["rows"][0]["verdict"] == "refuted" and
             dict(read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + name, (rc, said, kept))
     (w.a / folder / name).unlink()

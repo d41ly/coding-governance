@@ -848,8 +848,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `disposed · 0 finding(s) · <record>`. A return whose `exit` is `deferred-platform`, with `report` null, is no result: it writes
     nothing, prints `landing review — <sha8> · deferred-platform · <pending>`, exit 3, and `review` stays `pending`
     (DEPL-dShippedRelease-114). Run the harness again with identical args and give the verb the new return. It writes nothing
-    either, exit 2 and the key named, where `report` is not null, `exit` is neither word, `pending` is not empty beside `complete`,
-    or the return holds no `round`, `note` or `appendix` to write from. The report rides the records landing of
+    either, exit 2 and the first such key named, where `report` is not null, `exit` is neither word, or any other key it reads says
+    what no clean review of a diff returns: an agent still in `pending` beside `complete`, a finding counted in `confirmed`,
+    `unverified` or `uncertain`, another `note`, a `shape` of another kind of review, or no `round` or `appendix` to write from
+    (DEPL-dShippedRelease-135). It does not check that the return is of this landing's review. The report rides the records landing of
     `--deploy unlease`. The field is read first (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0;
     `pending` is held on again, exit 3, and prints `fired already` with the pin; `unfired`, its first value, goes on as above;
     any other is exit 2. So after the disposal run `--deploy run` again.
