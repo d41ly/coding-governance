@@ -1715,8 +1715,7 @@ build_ticket_commit() { # until · since · base or empty -> the commit on stdou
   local c
   printf -v c 'holder: %s\nuntil: %s\nsince: %s' "$TICKET_ME" "$1" "$2"
   [ -z "$3" ] || c=$c$'\n'"base: $3"
-  c=$(write_hold_commit "$c") && [ -n "$c" ] || return 1
-  printf '%s\n' "$c"
+  c=$(write_hold_commit "$c") && [ -n "$c" ] && printf '%s\n' "$c"
 }
 
 # Whether the ticket the failed push leased is still the one on the remote (DEPL-dShippedRelease-12 S5). Asked
