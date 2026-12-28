@@ -941,3 +941,11 @@ gov-spec-writer	-	fe4f8df1d97a	a7a59e1b599b0d4d7	state	3
 gov-spec-writer	-	fe4f8df1d97a	a7a59e1b599b0d4d7	locate	0
 gov-spec-writer	-	fe4f8df1d97a	a7a59e1b599b0d4d7	method	0
 gov-spec-writer	-	fe4f8df1d97a	a7a59e1b599b0d4d7	content	10
+gov-prompt-writer	-	cafad1ceef4f	a3182cb3f6f1766df	state	4
+gov-prompt-writer	-	cafad1ceef4f	a3182cb3f6f1766df	locate	0
+gov-prompt-writer	-	cafad1ceef4f	a3182cb3f6f1766df	method	0
+gov-prompt-writer	-	cafad1ceef4f	a3182cb3f6f1766df	content	5
+gov-spec-writer	-	a05bb319b807	a0a7e6c2520924e89	state	2
+gov-spec-writer	-	a05bb319b807	a0a7e6c2520924e89	locate	0
+gov-spec-writer	-	a05bb319b807	a0a7e6c2520924e89	method	0
+gov-spec-writer	-	a05bb319b807	a0a7e6c2520924e89	content	13
