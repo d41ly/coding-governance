@@ -184,7 +184,7 @@ This needs no clone and no state file, so a drop still works without them.
 
 **What is wrong:** In the self-test every gate module has at most one reaching Python leg, and that leg runs it. So the cap test, the passed-over entry and the case of a leg that fails or changes the copy are never exercised.
 
-**Consequence:** The caps are all that keeps the grading of a gate file from running every leg that reaches it. The skeptic counted 279 gradable Python gate files here, 266 of them with more than twelve reaching legs and at most 85. If the count or the test were lost, one grading would run up to 85 legs, with every arm green. The code is correct today.
+**Consequence:** The caps are all that keeps the grading of a gate file from running every leg that reaches it. The skeptic counted 279 gradable Python gate files here, 266 of them with more than twelve reaching legs and at most 85. If the count or the test were lost, one grading would run up to 85 legs, PINNED at `71c21a7de2`, with every arm green. The code is correct today.
 
 **Fix** (the finder's, judged SOUND): Add a gate module to the fixture that at least four repo legs import, one of which runs no line of it. Assert that exactly two become commands, that the third stands in `passed_over` as `it runs no line of`, and that `owed` reads `legs: N more reach`. Set `PARAMS["legs_asked"]` to 1 for one grading and assert that only one leg was asked. The leg that runs no line has to sort before the second one taken.
 

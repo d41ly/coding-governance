@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 8 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** INPROGRESS · 9 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13
 
 <!-- gen:build-units -->
@@ -73,15 +73,16 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL
 | [TOOL-aHonedEdge-10 — the proof sees each file a command leaves, and each figure it prints](spec/2026-12-28-spec-TOOL-aHonedEdge-10.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-28 |
 | [TOOL-aHonedEdge-11 — what judges a change is found by a rule and not by a list of names](spec/2026-12-28-spec-TOOL-aHonedEdge-11.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-28 |
 | [TOOL-aHonedEdge-12 — what lands is what was graded, under the policy that stands when it lands](spec/2026-12-28-spec-TOOL-aHonedEdge-12.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-28 |
+| [TOOL-aHonedEdge-13 — the proof is neither fooled by a moved value nor stopped by a weak witness](spec/2026-12-28-spec-TOOL-aHonedEdge-13.md) | 9 | 2 | INPROGRESS | rev-1 | 2026-12-28 |
 <!-- /gen:build-units -->
 
 Records: 108 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12.
+Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 TOOL-aHonedEdge-13.
 
-Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 9 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -96,6 +97,7 @@ Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry
 | 6 | `TOOL-aHonedEdge-10` | no |
 | 7 | `TOOL-aHonedEdge-11` | no |
 | 8 | `TOOL-aHonedEdge-12` | no |
+| 9 | `TOOL-aHonedEdge-13` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
