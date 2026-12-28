@@ -1156,7 +1156,7 @@ id = "script:{prefix}/improve/improve.py#open"
 shape = "verb"
 entry = "{prefix}/improve/improve.py"
 verb = "open"
-flags = ["--base=", "--work=", "--budget=", "--repo="]
+flags = ["--base=", "--work=", "--repo="]
 
 [[usage]]
 id = "script:{prefix}/improve/improve.py#settle"

@@ -9,9 +9,9 @@ improvement starts at the right ones. `improve.py` runs both for one step of a b
 
 ```bash
 python <this kit>/prove.py <commit> [--repo <dir>] [--work <dir>] [--limit <seconds>] [--time] [--json]
-python <this kit>/measure.py <base>..<head> [--order aimed|plain] [--repo <dir>] [--work <dir>] [--budget <seconds>] [--json]
+python <this kit>/measure.py <base>..<head> [--order plain|aimed] [--repo <dir>] [--work <dir>] [--budget <seconds>] [--json]
 python <this kit>/improve.py owed <slug> [--base <sha>] [--anchor <kind>] [--repo <dir>]
-python <this kit>/improve.py open <slug> [--base <sha>] [--work <dir>] [--budget <seconds>] [--repo <dir>]
+python <this kit>/improve.py open <slug> [--base <sha>] [--work <dir>] [--repo <dir>]
 python <this kit>/improve.py settle <slug> [--work <dir>] [--apply <unit> | --drop <why>] [--repo <dir>]
 ```
 
@@ -165,6 +165,11 @@ first leg that did not qualify and why:
 
 ## How a range is measured
 
+The default order, `plain`, ranks by how often a file changed in thirty days and starts no command. `--order aimed` asks for
+the readings and the limits: it alone runs the range's code, and it alone draws on `--budget`. One trial compared the two
+orders, with two looks at each of three builds, and the measurements did not pay for themselves there, but the result turned
+on how two commits were counted, so it is thin evidence.
+
 1. The changed files that exist at the head are read from git, less those that judge a change and those under the memory
    root, which the conf files at the head name.
    A touch is a commit that is no merge and changed the file, in the thirty days before the head's own commit time.
@@ -173,8 +178,11 @@ first leg that did not qualify and why:
 3. Under `aimed`, net lines, launches added and unused definitions are read from git and the source.
 4. Under `aimed`, one bench runs each command three times at the head and three at the base, file by file in the order
    of touches, until the budget is spent. A file none of whose commands qualifies at the head joins the list of 2.
-5. The files over a limit of `LIMITS` come first, by limits passed, then touches, then path. `plain` ranks by touches
-   alone and takes no reading. The first four are the pick.
+5. `plain` ranks by touches, then path. Under `aimed` the files over a limit of `LIMITS` come first, by limits passed, then
+   touches, then path. The first four are the pick.
+
+Since `plain` runs nothing, it can pick a file whose command fails or does not repeat itself. No commit to such a file is
+proven by that command.
 
 ```
 measure: <base10>..<head10> · <order> · <n> code files, <m> with a command · pick: <paths, or none: why>
@@ -205,9 +213,9 @@ range prints the same bytes where the counts repeat and the budget is not reache
    record. A README the run could have written counts only where a prompt record at that base quotes the owner asking. The
    unattended driver asks it before it fires a closing review and before it records a round of one, and refuses both on
    exit 1 alone.
-2. **`open`** measures the build's own commits, from the fork off the default branch or from `--base`. With a pick it makes
-   `<work>/clone`, with no remote, starts an empty state of the settling, and writes the record, the unit's micro-spec and
-   the improver's task. An empty pick settles the record at once.
+2. **`open`** picks from the build's own commits, from the fork off the default branch or from `--base`, by the `plain`
+   order. With a pick it makes `<work>/clone`, with no remote, starts an empty state of the settling, and writes the record,
+   the unit's micro-spec and the improver's task. An empty pick settles the record at once.
 3. The main loop starts one `gov-builder` on the task and stops it at the limit.
 4. **`settle`** plants each commit of the clone on the start by `git merge-tree`, grades it with `measure_commit` over one
    bench, and keeps each verdict in `gov/improve/<slug>.json` under the repository's common git folder, which the improver
@@ -249,7 +257,7 @@ These names are the contract, in `prove.py` where no module is named; a rename l
 | `read_gates(repo, revision, legs)` | `(chains, names)`: per gate file its way to a marked one, and per file read the code files it names |
 | `measure_work(old_runs, new_runs, counts)` | per count: the readings of each side, and `lower`, `higher` or `same` |
 | `measure_commit(repo, commit, work)` | the object `--json` prints |
-| `measure.measure_range(repo, base, head, order, work, budget)` | the object `measure.py --json` prints |
+| `measure.measure_range(repo, base, head, order, work, budget)` | the object `measure.py --json` prints; `order` is `plain` by default, and `aimed` alone reads `budget` |
 | `improve.render_task(clone, result)` | an improver's task for such an object, with its measurements where the order is `aimed` |
 
 `side` is `old` or `new`. `opens` counts the opens of each path of the tree, so a file read more than once shows. The

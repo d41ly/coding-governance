@@ -825,8 +825,8 @@ by path and works in copies outside the repository. The third alone writes into 
    file in `<prefix>/gate-legs.json` and in the file's own `--check`; with no manifest, in the second
    alone. A changed file with neither reads `unproven`.
 3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
-   the four to look at first. It finds the commands in the same way, at the head, and `--budget 0` starts
-   none of them.
+   the four to look at first. It finds the commands in the same way, at the head, and starts one only under
+   `--order aimed`.
 4. **The improvement step of a build, optional.** Beside the unattended kit, a build whose README carries `improve: <date>`
    owes one step before its closing review, and the driver finds `improve.py` by itself. The policy keys `improve.close`
    and `improve.gates` say when it is owed and whether a proven gate change waits for you. With no policy kit their
