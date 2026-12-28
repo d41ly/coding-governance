@@ -462,15 +462,18 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   an absent one reading the default.
   THE IMPROVEMENT STEP (TOOL-aHonedEdge-3) comes before a round on the BUILD SLUG alone. Where the improve kit is
   installed, the verb asks `improve.py owed` with its derived BASE, and refuses the round while the answer is `owed`,
-  naming the next command: nothing is recorded and no budget is drawn. The step is owed under `improve.close: every`, or
-  under `opt-in`, the default, where the README at BASE carries `improve: <date>` and the owner asked, by the rule of
-  `spec-audit:`. Run the command it names and go on from the steps that one prints; `improve.py settle <slug> --drop
+  naming the next command: nothing is recorded, no budget is drawn, and the review has to run again over the head that
+  holds the step's commits. `--trigger` on the slug asks first, so that no review is paid for before it. The step is
+  owed under `improve.close: every`, or under `opt-in`, the default, where the README at BASE carries `improve: <date>`
+  and the owner asked, by the rule of `spec-audit:`. Run the command it names and go on from the steps that one prints; `improve.py settle <slug> --drop
   "<why>"` ends the step at any time. Any answer but `owed` lets the round go on, and all but the bare `not owed` print
   one `unattended: improve: …` line.
 - `--trigger` — `--trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...`
   fires ONE review (TOOL-dDeclaredLoop-20) and prints what its call takes, so no caller types a pin value. It
   refuses a cause outside `TRIGGER_CAUSES` and a subject whose review loop already ended, by `--review`'s own
-  terminal predicate, and relays a review policy or pin that does not read. It reads the four `review.dispose`
+  terminal predicate, and relays a review policy or pin that does not read. On the build slug it first asks for the
+  improvement step, as `--review` does, and fires nothing while the step is owed; the step's line, if any, goes to
+  stderr, so stdout holds the JSON lines alone (TOOL-aHonedEdge-12). It reads the four `review.dispose`
   keys through `review_bounds.py show` and the five pin values through `review_bounds.py pin`, refusing a
   non-empty `review.opt-in`. With a `--pin`, it runs the workflows kit's `review_pin.py` with one `--subject` per
   path and prints each line that prints with `"trigger"` and `"reviewPolicy"` added; with none, a diff

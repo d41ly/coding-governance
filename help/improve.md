@@ -80,8 +80,9 @@ you: "opt in to the improvement step for this build". Any other key is ignored, 
 | `every` | each build owes it |
 | `off` | none does, whatever a README says |
 
-The unattended driver then refuses the closing review round until the step is done, and names the next command. That is
-the only thing it blocks. A step that finds nothing, runs out of time or is dropped ends with a record, and the build
+The unattended driver then fires no closing review until the step is done, records no round of one, and names the next
+command. A review that ran before the step has to run again, since the step changes the code it read. That is the only
+thing it blocks. A step that finds nothing, runs out of time or is dropped ends with a record, and the build
 closes as it would have.
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
@@ -99,10 +100,12 @@ python tools/improve/improve.py settle myBuild --drop "the release cannot wait"
 - `open` picks the files, makes the clone and writes the new unit's spec, the agent's task and the record. `--budget` is <!-- usage: script:tools/improve/improve.py#open 817a90d7 -->
   that of `measure.py`. A second call prints the same steps and writes nothing.
 - `settle` grades the commits and writes the record. It can take hours, so run it in the background. A stopped run goes on <!-- usage: script:tools/improve/improve.py#settle 2cd5feae -->
-  where it was. `--apply <unit>` stages one proven batch for you to commit, and refuses where a file of it changed since.
-  `--drop <why>` ends the step at any time, with or without a clone or a record.
-- `--work <dir>` is where the clone and the grades are kept, `improve-<slug>` in the system temp directory by default, and
-  `--repo` is that of `prove.py`. `open` and `settle` exit 2 where they refuse.
+  where it was. `--apply <unit>` stages one proven batch for you to commit. It refuses where a file of the batch changed
+  since, where the batch it was graded on is not on the branch, and where its unit is closed or dropped.
+  `--drop <why>` ends the step at any time, with or without a clone, a record or the unit's spec.
+- `--work <dir>` is where the clone is kept, `improve-<slug>` in the system temp directory by default, and
+  `--repo` is that of `prove.py`. The grades are kept in your repository's own git folder, `.git/gov/improve/<slug>.json`,
+  away from the clone the agent works in. `open` and `settle` exit 2 where they refuse.
 
 Each command prints the steps that follow. The record, `<date>-build-<unit>-improvement.md` in the build's `build/` folder,
 names each commit with its verdict and reason, kept or dropped.
@@ -111,7 +114,8 @@ names each commit with its verdict and reason, kept or dropped.
 
 A proven change to a gate file lands with no approval, in a commit of its own, so you can revert it alone. To decide each
 one yourself, set `improve.gates` to `owner`. The change then stays off the branch as a patch file in the build's folder,
-and one ask names it. <!-- usage: policy:improve.gates 8bcde6c4 -->
+and one ask names it. The key counts at the moment the change would land: land `owner` after the grading, and
+`--apply` keeps the change off the branch in the same way. <!-- usage: policy:improve.gates 8bcde6c4 -->
 
 ## The verdicts
 

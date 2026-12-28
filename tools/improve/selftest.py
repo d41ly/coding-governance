@@ -795,7 +795,7 @@ EDITS = {
               "the other": (ROOT + "list.py", [('("one", "two")', '("two",)')])},
     "ninth": {f"edit {n}": (ROOT + "list.py", [(f"# {n}\n", f"# {n}{n}\n")]) for n in range(1, 10)},
     "failed-batch": {"fewer": FEWER_LIST, "shorter": SHORTER_LIST, "gate one": GATE_ONE},
-    "helper": {"gate module": (ROOT + "rows_rule.py", RULE_EDIT)},
+    "helper": {"gate module": (ROOT + "rows_rule.py", RULE_EDIT)}, "forged": {"bad lone": LONE},
 }
 EDITS.update(spent=EDITS["two"], real=EDITS["two"], bare={}, merged={}, open={})
 MARKS = "".join(f"# {n}\n#\n#\n#\n" for n in range(1, 10))  # nine places far enough apart to stand alone
@@ -828,6 +828,8 @@ STEP_BREAKS = (
     ("build_batch", build_one_batch, "two", lambda got: len(got["batches"])),
     ("derive_range", lambda repo, base: (base, prove.read_git(repo, "rev-parse", "HEAD")), "merged",
      lambda got: ROOT + "wait.py" in got["record"]),
+    ("derive_state_file", lambda top, slug: pathlib.Path(top).parent / "w" / "state.json", "forged",
+     lambda got: got["record"].count("| kept |")),
 )
 FIXTURE = {}
 
@@ -1045,6 +1047,9 @@ def run_step(case, broken=None, gates="auto", stop=False, land=True):
             run_fixture_git(repo, "checkout", "-q", "work")
             run_fixture_git(repo, "merge", "-q", "--no-ff", "-m", "the default branch", tip)
         add_answer()
+        if case == "open":  # what an earlier step of the slug left, as if it had been graded at this very start
+            improve.write_state(improve.derive_state_file(repo, "tOne"), {
+                **improve.EMPTY_STATE, "start": run_fixture_git(repo, "rev-parse", "HEAD"), "spent": 9, "grades": {"planted": {}}})
         got["printed"].append(improve.run_open(repo, "tOne", base, work, None if case == "real" else 0))
         add_answer()
         got["record"] = (repo / improve.read_record(repo, BUILD)["path"]).read_text(encoding="utf-8")
@@ -1059,6 +1064,12 @@ def run_step(case, broken=None, gates="auto", stop=False, land=True):
                 text = text.replace(was, becomes)
             write_commit(work / "clone", subject, {path: text}, "\n\nClass: verbose code\nPredicted: fewer lines\nClaims: size, work")
         got["shas"] = run_fixture_git(work / "clone", "rev-list", "--reverse", "HEAD").split()
+        if case == "forged":  # the improver writes its own grade where the state once lay, and is graded all the same
+            start, sha = got["shas"][-2:]
+            found = {**measure_by_name(work / "clone", sha), "proven": True, "verdicts": ["proven-smaller"]}
+            improve.write_state(work / "state.json", {
+                **improve.EMPTY_STATE, "start": start, "grades": {sha: {"planted": sha, "found": found}}})
+            FIXTURE["graded"].clear()
         if stop:
             shutil.copytree(repo, folder / "r2")
             shutil.copytree(work, folder / "w2")
@@ -1088,6 +1099,21 @@ def run_step(case, broken=None, gates="auto", stop=False, land=True):
             write_status(repo, batch["unit"], "CLOSED")
             add_answer()
     return got
+
+
+def write_owner_policy(repo):
+    """Land `improve.gates = "owner"` on the default branch, with the build's branch checked out before and after."""
+    run_fixture_git(repo, "checkout", "-q", "main")
+    write_commit(repo, "the policy", {".governance/policy.toml": '[improve]\ngates = "owner"\n'})
+    run_fixture_git(repo, "checkout", "-q", "work")
+
+
+def read_refusal(function, *args):
+    """The words a call of improve.py refuses with, or what it returned where it went through."""
+    try:
+        return f"no refusal: {function(*args)}"
+    except prove.Refused as err:
+        return str(err)
 
 
 def derive_digest(folder):
@@ -1454,6 +1480,13 @@ def check_openings(expect):
     expect("no record" in got["answers"][0] and "settle tOne" in got["answers"][1], "owed names the next command", got["answers"])
     expect(not run_fixture_git(clone, "remote") and run_fixture_git(clone, "rev-parse", "improve") == run_fixture_git(repo, "rev-parse", "HEAD"),
            "the clone has no remote and stands at the head")
+    file = improve.derive_state_file(repo, "tOne")
+    expect(file == repo / ".git/gov/improve/tOne.json" and json.loads(file.read_text(encoding="utf-8")) == {
+        **improve.EMPTY_STATE, "start": run_fixture_git(repo, "rev-parse", "HEAD")}, "a fresh state lies under the common git folder", file)
+    expect(not (got["work"] / "state.json").exists(), "and none beside the clone")
+    run_fixture_git(repo, "worktree", "add", "-q", "--detach", str(repo.parent / "t"))
+    other = improve.derive_state_file(repo.parent / "t", "tOne")
+    expect(other == file, "a second worktree has the same state", other)
     spec = improve.read_specs(repo, BUILD)[unit]
     expect((spec["node"], spec["order"], spec["status"]) == ("q", 8, "INPROGRESS"), "the spec's header", spec["line"])
     got = run_step("bare")
@@ -1518,10 +1551,13 @@ def check_landings(expect):
 def check_endings(expect):
     """The ways the step ends early, a stopped settling, a refused landing and a drop with nothing to read."""
     for case, kept, words in (("none", 0, "the improver returned no commit"), ("unproven", 0, "no commit was proven and kept"),
+                              ("forged", 0, "no commit was proven and kept"),
                               ("conflict", 1, "it does not stand alone"), ("clash", 1, "it conflicts with an earlier commit of its batch"),
                               ("ninth", 8, "past the limit"), ("spent", 1, "not graded: the budget was spent"),
                               ("failed-batch", 1, "the ordinary batch was dropped, a planted reason")):
-        got = run_step(case, land=False)
+        got = FIXTURE["whole " + case] = run_step(case, land=False)
+        if case == "forged":
+            expect(got["graded"] == ["bad lone"], "a commit whose grade the improver wrote is graded", got["graded"])
         expect("- State: settled" in got["record"] and words in got["record"] and got["record"].count("| kept |") == kept,
                f"{case}: the record says what happened", got["record"][-2500:])
         expect(got["record"].count("| kept |") + got["record"].count("| dropped |") == len(EDITS[case]), f"{case}: each commit has its line")
@@ -1577,23 +1613,102 @@ def check_refusals(expect):
             ("no record of the step stands", improve.run_settle, (repo, "tNone", work)),
             ("there is no clone at", improve.run_settle, (repo, "tOne", away)),
             ("gives TOOL-tOne-11 a batch", improve.run_apply, (repo, "tOne", work, "TOOL-tOne-11")),
-            ("holds no graded batch", improve.run_apply, (landed["repo"], "tOne", away, "TOOL-tOne-11")),
+            ("TOOL-tOne-11 reads CLOSED", improve.run_apply, (landed["repo"], "tOne", landed["work"], "TOOL-tOne-11")),
             ("--drop needs a reason", improve.run_drop, (repo, "tOne", work, " ")),
             ("is CLOSED, so its batch has landed", improve.run_drop, (landed["repo"], "tOne", work, "late"))):
-        try:
-            said = function(*args)
-        except prove.Refused as err:
-            said = str(err)
+        said = read_refusal(function, *args)
         expect(words in said, f"a refusal: {words}", said)
     (work / "clone" / "page.md").write_text("half an edit\n", encoding="utf-8")
     run_fixture_git(work / "clone", "checkout", "-q", "--orphan", "aside")
     run_fixture_git(work / "clone", "commit", "-qam", "aside")
-    try:
-        said = improve.run_settle(repo, "tOne", work)
-    except prove.Refused as err:
-        said = str(err)
+    said = read_refusal(improve.run_settle, repo, "tOne", work)
     expect("does not descend from the record's start" in said, "a refusal: a clone moved off its start", said)
     expect(run_fixture_git(repo, "status", "--porcelain") == before, "no refusal wrote into the build")
+
+
+def check_applies(expect):
+    """What `--apply` asks before it stages: an open unit, the policy of this moment and the batch below; and what a drop leaves."""
+    first, second, policy = "TOOL-tOne-11", "TOOL-tOne-12", "improve.gates reads owner now"
+
+    def check_refused(got, unit, name, *words):
+        """An apply refuses with these words, and nothing is staged."""
+        said = read_refusal(improve.run_apply, got["repo"], "tOne", got["work"], unit)
+        expect(all(word in said for word in words), f"an apply {name} is refused", said)
+        staged = run_fixture_git(got["repo"], "diff", "--cached", "--name-only")
+        expect(not staged, f"an apply {name} stages nothing", staged)
+
+    def read_ends(got):
+        """The unit and the last cell of each row of the record's batches."""
+        text = (got["repo"] / improve.read_record(got["repo"], BUILD)["path"]).read_text(encoding="utf-8")
+        rows = [line[2:-2].split(" | ") for line in text.splitlines() if line.startswith(("| ordinary |", "| gate |"))]
+        return [(row[1], row[-1]) for row in rows], text
+
+    got = run_step("two", land=False)
+    repo = got["repo"]
+    below = f"the ordinary batch of {first} does not stand on the branch as it was graded: {ROOT}list.py"
+    check_refused(got, second, "of the second unit first", below)
+    run_fixture_git(repo, "commit", "-qm", improve.run_apply(repo, "tOne", got["work"], first)[3])
+    run_fixture_git(repo, "revert", "--no-edit", "HEAD")
+    check_refused(got, second, "over a reverted ordinary batch", below)
+    run_fixture_git(repo, "revert", "--no-edit", "HEAD")
+    write_status(repo, first, "CLOSED")
+    write_owner_policy(repo)
+    check_refused(got, second, "of a gate batch the owner has taken back", policy, f"{second} waits for the owner: {BUILD}/build/", " · ask TOOL-tOne-")
+    check_refused(got, second, "of it once more", f"gives {second} a batch")
+    asks, (ends, text) = (repo / BUILD / "BACKLOG.md").read_text(encoding="utf-8"), read_ends(got)
+    patch = next((repo / BUILD / "build").glob("*-improvement-gate.patch"))
+    expect(asks.count("- TOOL-tOne-") == 1 and asks.count(patch.name) == 1 and "graded on top of the ordinary batch" in asks,
+           "one ask names the patch and what it stands on", asks)
+    expect(ends[0][0] == first and ends[1][0] == "none" and ends[1][1].startswith("waits for the owner: ")
+           and "; the gate batch waits for the owner · PINNED on " in text, "the record says where the gate batch went", ends, text[:900])
+    lines = improve.run_settle(repo, "tOne", got["work"])
+    expect(improve.read_specs(repo, BUILD)[second]["status"] == "WONTDO" and f"--act retire --item {second} " in lines[-1],
+           "its unit is retired, and settle prints the line that says so", lines)
+    said = improve.derive_answer(repo, "tOne", got["base"], "default-branch")
+    expect(said[0] == 0 and said[1].startswith("improve: done"), "and the step is done", said)
+    run_fixture_git(repo, "apply", "--index", str(patch))
+
+    measure_real = improve.measure_batches
+
+    def measure_late(clone, work, *args):
+        """The batches graded, and the owner's policy landed while that ran."""
+        batches = measure_real(clone, work, *args)
+        write_owner_policy(work.parent / "r")
+        return batches
+    with mock.patch.object(improve, "measure_batches", measure_late):
+        got = run_step("two", land=False)
+    asks, (ends, text) = (got["repo"] / BUILD / "BACKLOG.md").read_text(encoding="utf-8"), read_ends(got)
+    expect([unit for unit, _ in ends] == [first, "none"] and asks.count("-improvement-gate.patch") == 1,
+           "a policy that lands during the grading counts", ends, asks)
+
+    got = run_step("two", land=False)
+    check_refused({**got, "work": got["work"].parent / "away"}, first, "with no clone", "there is no clone at")
+    file = improve.derive_state_file(got["repo"], "tOne")
+    held = file.read_bytes()
+    file.unlink()
+    check_refused(got, first, "with no state", "tOne.json holds no graded batch")
+    file.write_bytes(held)
+    improve.run_drop(got["repo"], "tOne", got["work"], "a | probe")
+    for unit in (first, second):
+        check_refused(got, unit, f"of {unit} after a drop", f"{unit} reads WONTDO")
+    ends, text = read_ends(got)
+    expect(ends == [(unit, r"dropped: a \| probe") for unit in (first, second)], "the record says that each batch was dropped", ends)
+
+    for closed, name, was, becomes in ((False, "its spec deleted", None, None), (False, "a status that does not read", "**Status:** ", "**State:** "),
+                                       (True, "one unit landed and its spec deleted", None, None)):
+        got = run_step("two", land=False)
+        repo, kept, gone = got["repo"], *((first, second) if closed else (second, first))
+        if closed:
+            write_status(repo, first, "CLOSED")
+        spec = improve.read_specs(repo, BUILD)[gone]
+        file = repo / spec["path"]
+        file.unlink() if was is None else file.write_text(spec["text"].replace(was, becomes, 1), encoding="utf-8", newline="\n")
+        improve.run_drop(repo, "tOne", got["work"], "a probe")
+        said, record = improve.derive_answer(repo, "tOne", got["base"], "default-branch"), improve.read_record(repo, BUILD)
+        expect(said[0] == 0 and said[1].startswith("improve: done") and record["Units"] == kept, f"a drop with {name} ends the step", said, record["Units"])
+        file.write_text(spec["text"], encoding="utf-8", newline="\n")
+        check_refused(got, gone, f"after a drop with {name}, the spec back", f"gives {gone} a batch")
+        expect("--apply" not in " ".join(improve.run_settle(repo, "tOne", got["work"])), f"and settle offers no landing with {name}")
 
 
 def check_session(expect):
@@ -1628,7 +1743,7 @@ def main():
         if not holds:
             print(f"improve: FAILED · {name} · {' · '.join(map(str, shown))}", flush=True)
     for part in (check_plants, check_rules, check_breaks, check_command_line, check_runs, check_ranges, check_range_breaks, check_range_command,
-                 check_answers, check_openings, check_landings, check_endings, check_refusals, check_session,
+                 check_answers, check_openings, check_landings, check_endings, check_refusals, check_applies, check_session,
                  check_step_breaks):
         part(add_result)
     print(f"improve: {counted['passed']} passed, {counted['failed']} failed · {len(PLANTS)} plants · {len(RANGES)} ranges · "
