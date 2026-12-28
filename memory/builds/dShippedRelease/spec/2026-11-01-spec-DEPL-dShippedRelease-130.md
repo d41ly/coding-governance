@@ -18,6 +18,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-130-deviation-1040.md](../build/2026-12-28-build-DEPL-dShippedRelease-130-deviation-1040.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-130-deviation-1041.md](../build/2026-12-28-build-DEPL-dShippedRelease-130-deviation-1041.md) | deviation | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-130-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->

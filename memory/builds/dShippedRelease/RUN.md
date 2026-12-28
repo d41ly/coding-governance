@@ -384,3 +384,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T13:31:47Z dispatch · item be017a1c DEPL-dShippedRelease-124 · reason tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/README.md help/release.md
 
 2026-12-28T13:31:50Z brief · item DEPL-dShippedRelease-124 · reason 3da4b3696b00 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-124-build-brief.md
+2026-12-28T13:52:40Z draw · fix-pass · DEPL-dShippedRelease-27 · 15/256 · 20261228T135240Z-f3b4b0
+
+2026-12-28T13:52:40Z dispatch · item e0d91ec2 DEPL-dShippedRelease-27 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/govkit/govkit.py tools/govkit/selftest.py
+
+2026-12-28T13:52:41Z brief · item DEPL-dShippedRelease-27 · reason 0287644a9b48 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief-2.md
