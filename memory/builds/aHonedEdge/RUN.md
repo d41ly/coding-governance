@@ -71,3 +71,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T23:23:27Z dispatch · item e9c023d8 TOOL-aHonedEdge-11 · reason tools/improve/prove.py tools/improve/measure.py tools/improve/improve.py tools/improve/selftest.py tools/improve/README.md help/improve.md memory/map/generated/symbols.json
 
 2026-12-27T23:23:30Z brief · item TOOL-aHonedEdge-11 · reason 823adddc9ce0 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-11-spec-brief.md
+
+2026-12-28T00:13:07Z dispatch · item 99e72287 TOOL-aHonedEdge-12 · reason tools/improve/improve.py tools/improve/selftest.py tools/improve/README.md help/improve.md help/loop.md memory/map/generated/symbols.json tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md memory/project/shell-role.txt
+
+2026-12-28T00:13:10Z brief · item TOOL-aHonedEdge-12 · reason 7383ab16c041 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md
