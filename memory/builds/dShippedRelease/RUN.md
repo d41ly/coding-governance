@@ -303,3 +303,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T02:30:50Z dispatch · item eeb6b3f8 DEPL-dShippedRelease-90 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py help/deploy.md tools/loop/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md
 
 2026-12-28T02:30:52Z brief · item DEPL-dShippedRelease-90 · reason 0cd0b805f99a memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-90-build-brief.md
+
+2026-12-28T02:32:58Z dispatch · item cc8d7de4 DEPL-dShippedRelease-77 · reason tools/integrations/engines/compose_systemd.py tools/integrations/engines/compose-systemd-host.sh tools/integrations/kit.toml tools/integrations/README.md tools/policy/catalogue.toml tools/policy/presets.toml memory/project/unnamed-keys.txt help/reference/policy.md help/release.md tools/run-gates/selftest-budgets.txt
+
+2026-12-28T02:33:00Z brief · item DEPL-dShippedRelease-77 · reason bfe8152f0e63 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-77-build-brief.md
