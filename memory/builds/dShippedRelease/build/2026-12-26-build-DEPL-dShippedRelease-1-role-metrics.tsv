@@ -693,3 +693,7 @@ gov-spec-writer	-	da91b300f690	a0e1ce4f4ff039c33	state	3
 gov-spec-writer	-	da91b300f690	a0e1ce4f4ff039c33	locate	0
 gov-spec-writer	-	da91b300f690	a0e1ce4f4ff039c33	method	1
 gov-spec-writer	-	da91b300f690	a0e1ce4f4ff039c33	content	9
+gov-builder	-	-	af0eb8031ab5790c8	state	3
+gov-builder	-	-	af0eb8031ab5790c8	locate	0
+gov-builder	-	-	af0eb8031ab5790c8	method	3
+gov-builder	-	-	af0eb8031ab5790c8	content	7

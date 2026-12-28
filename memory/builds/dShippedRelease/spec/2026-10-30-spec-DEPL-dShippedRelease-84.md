@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-84 — `disposed` reads one verdict from the closed set, and `BLOCKED` with no finding is forged
 
-**Status:** INPROGRESS · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
