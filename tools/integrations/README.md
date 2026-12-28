@@ -53,8 +53,10 @@ A **deploy engine** takes four verbs and has four exits: 0 done, 2 refused, 3 co
 its lease. The engine is the only place that can tell them apart, so `promote` and `rollback` must change nothing and exit 3
 where the current deployment is not the expected one. Do the comparison where the change is made, in one step. An engine that
 cannot says `cas = "none"`, and then it runs only where `deploy.runs` is `operator`: `--check` and the program both refuse it
-elsewhere. Where the host offers no such step, build one around it, as `compose-systemd` does: a lock on the host, the id read
-from what runs and not from a file, the comparison and the change, all inside the lock.
+elsewhere. Where the host offers no such step, build one around it, as `compose-systemd` does: a lock on the host, the id, the
+comparison and the change, all inside the lock. Read the id from what runs and not from a file, so a change made by hand is
+seen. A deployment that is down needs an id too, for the rollback over it, and there `compose-systemd` reads the file its last
+swap wrote. `read-back` never does: a commit that is configured and down is not there.
 
 A **verify** takes `<environment> <sha>` and exits 0 for green, 1 for red, and 3 where a person or a role must judge what it
 printed. Any other exit is a dead probe.

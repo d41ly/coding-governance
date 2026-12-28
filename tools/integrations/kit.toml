@@ -13,7 +13,8 @@ requires = ["loop", "runtime", "unattended"]
 records = ["release", "release-exit", "release-passes"]
 policies = [
   "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "release.engine.compose-systemd.<environment>.host-kind",
-  "release.engine.compose-systemd.<environment>.image", "release.engine.compose-systemd.<environment>.state-dir",
+  "release.engine.compose-systemd.<environment>.image", "release.engine.compose-systemd.<environment>.project-dir",
+  "release.engine.compose-systemd.<environment>.service", "release.engine.compose-systemd.<environment>.state-dir",
   "release.engine.compose-systemd.<environment>.tag", "release.engine.compose-systemd.<environment>.transport",
   "release.engine.compose-systemd.<environment>.unit", "release.engine.compose-systemd.<environment>.verify-signature",
   "release.env.<environment>.engine",

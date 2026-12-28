@@ -1371,6 +1371,22 @@ usage = 'release.engine.compose-systemd.staging.verify-signature = "cosign verif
 owner = "dShippedRelease"
 
 [[key]]
+name = "release.engine.compose-systemd.<environment>.service"
+allowed = { type = "name", item = "[A-Za-z0-9][A-Za-z0-9_.-]*", or = [""] }
+default = ""
+summary = "The compose service whose image is this environment's deployment; empty, the project has one service. A systemd host does not read it."
+usage = 'release.engine.compose-systemd.staging.service = "web"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.project-dir"
+allowed = { type = "pattern", regex = '(?:/[A-Za-z0-9_.-]+)+', or = [""] }
+default = ""
+summary = "The directory on the host that holds the compose file, read only where the project has no container; empty, no first deployment starts there. A systemd host does not read it."
+usage = 'release.engine.compose-systemd.staging.project-dir = "/srv/app"'
+owner = "dShippedRelease"
+
+[[key]]
 name = "integrations.tracker"
 allowed = ["none", "mirror-out"]
 default = "none"

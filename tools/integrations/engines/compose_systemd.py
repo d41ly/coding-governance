@@ -9,10 +9,16 @@
     each with [--root <path>]
     python compose_systemd.py --fixture (--case <name> | --all)
 
-A DEPLOYMENT ID is the digest of the image that runs, `sha256:<hex>`, read from the host's daemon at every call and never from
-a file this engine wrote. `read-current` prints it. `read-back` prints it where that commit's image is the one that runs, and
-exits 2 where it is another. `promote` and `rollback` are one compare-and-swap: they change nothing where `--expect` is not the
-id the host reads inside its lock, and a promote of the image that runs already is done, whatever `--expect` says.
+A DEPLOYMENT ID is an image's digest, `sha256:<hex>`, or `none` for an environment with no deployment. `read-current` prints
+the digest that runs, asked of the host's daemon at every call. Where the deployment is down, or its containers run two digests,
+it prints the one in the file this engine wrote on the host, else the one the daemon still holds. `none` is the daemon's own
+answer that it holds nothing: a read that failed exits 4. `read-back` is stricter and never reads the file. It prints the digest
+where that commit's image runs, and exits 2 where another does or the deployment is down.
+
+`promote` and `rollback` are one compare-and-swap: they change nothing where `--expect` is not what `read-current` prints inside
+the host's lock. A target that runs already, which the file does not contradict, is done, whatever `--expect` says. One that is
+configured and down is swapped in again. A swap whose restart fails exits 2 with `swap written · restart failed`, and its file
+stays, so the next `read-current` has an id for the rollback.
 
 THE HOST HALF is `compose-systemd-host.sh` beside this file, sent to `sh` on the host through the environment's `transport`,
 its values as arguments. An exit counts only with the script's own answer line behind it, so a transport that swallowed the
@@ -30,7 +36,9 @@ daemons on a scratch PATH and never asks a real one: exit 0 where every check he
 
 WHAT IT DOES NOT CHECK: that `verify-signature` checks a signature; what a person changes on the host between the comparison and
 the swap, who takes no lock; whether an active unit was started again after its override was reloaded; and that the project's
-compose file or unit takes its image from `GOV_IMAGE` before a swap has shown that it does not.
+compose file or unit takes its image from `GOV_IMAGE` before a swap has shown that it does not. A change a person made by hand
+is seen while it runs one digest, and not where it is down or left the containers running two. A `GOV_IMAGE` that a unit takes
+from an `EnvironmentFile` is not seen at all.
 """
 import argparse
 import contextlib
@@ -65,6 +73,8 @@ READ_BOUND_S, SIGNATURE_BOUND_S, SWAP_BOUND_S = 50, 300, 1200
 #: Where systemd reads a unit's overrides from.
 UNIT_DIR = "/etc/systemd/system"
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+#: The id of an environment with no deployment, as the release program spells it.
+EMPTY = "none"
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
 
@@ -77,12 +87,17 @@ class EngineStop(Exception):
 
 
 # ------------------------------------------------------------------------------------------------ the values
+def render_environment(environment):
+    """`environment` as a policy key spells it."""
+    return di.read_policy_kit()[0].render_dotted((environment,))
+
+
 def read_engine_values(environment, root, needs=()):
-    """The seven values of `environment` by their field, as the landed policy file holds them. `EngineStop` naming the key
+    """The nine values of `environment` by their field, as the landed policy file holds them. `EngineStop` naming the key
     where one of `needs` is empty; ValueError where `environment` is not listed or a value is refused."""
     if environment not in di.read_policy_value("release.environments", root):
         raise ValueError("%r is no environment of release.environments" % environment)
-    at = di.read_policy_kit()[0].render_dotted((environment,))
+    at = render_environment(environment)
     values = {
         "host-kind": di.read_policy_value(f"release.engine.compose-systemd.{at}.host-kind", root),
         "image": di.read_policy_value(f"release.engine.compose-systemd.{at}.image", root),
@@ -90,7 +105,9 @@ def read_engine_values(environment, root, needs=()):
         "state-dir": di.read_policy_value(f"release.engine.compose-systemd.{at}.state-dir", root),
         "tag": di.read_policy_value(f"release.engine.compose-systemd.{at}.tag", root),
         "transport": di.read_policy_value(f"release.engine.compose-systemd.{at}.transport", root),
-        "verify-signature": di.read_policy_value(f"release.engine.compose-systemd.{at}.verify-signature", root)}
+        "verify-signature": di.read_policy_value(f"release.engine.compose-systemd.{at}.verify-signature", root),
+        "service": di.read_policy_value(f"release.engine.compose-systemd.{at}.service", root),
+        "project-dir": di.read_policy_value(f"release.engine.compose-systemd.{at}.project-dir", root)}
     for field in needs:
         if not values[field]:
             raise EngineStop(REFUSED, "release.engine.%s.%s.%s is not set" % (ENGINE, at, field))
@@ -132,9 +149,27 @@ def run_host_script(transport, *words, bound=READ_BOUND_S):
     return answer, text
 
 
-def read_live_digest(values):
-    """The digest that runs on the host now."""
-    live = run_host_script(values["transport"], "read", values["host-kind"], values["unit"].removesuffix(".service"))[1]
+def run_host_call(environment, values, verb, *words, bound=READ_BOUND_S):
+    """`run_host_script` of `verb` for one environment, its kind and its unit first. The host has no word of the policy file, so
+    a key it names gets the environment's name here."""
+    try:
+        return run_host_script(values["transport"], verb, values["host-kind"], values["unit"].removesuffix(".service"), *words,
+                               bound=bound)
+    except EngineStop as e:
+        raise EngineStop(e.code, str(e).replace("<environment>", render_environment(environment))) from None
+
+
+def read_current_digest(environment, values):
+    """The environment's deployment id: the digest that runs, else the one that is configured, else `none`."""
+    live = run_host_call(environment, values, "read-current", values["service"], environment, values["state-dir"], UNIT_DIR)[1]
+    if live != EMPTY and not DIGEST.fullmatch(live):
+        raise EngineStop(UNREACHABLE, "unreachable · the host answered no deployment id")
+    return live
+
+
+def read_running_digest(environment, values):
+    """The digest that runs in the environment now. `EngineStop` as refused where the deployment is down."""
+    live = run_host_call(environment, values, "read-running", values["service"])[1]
     if not DIGEST.fullmatch(live):
         raise EngineStop(UNREACHABLE, "unreachable · the host answered no digest")
     return live
@@ -167,13 +202,13 @@ def check_signature(values, ref, root):
 # ------------------------------------------------------------------------------------------------- the verbs
 def cmd_read_current(environment, root):
     """`read-current`: the environment's deployment id."""
-    return read_live_digest(read_engine_values(environment, root, ("unit",)))
+    return read_current_digest(environment, read_engine_values(environment, root, ("unit",)))
 
 
 def cmd_read_back(environment, sha, root):
-    """`read-back`: the deployment id where it is the image of `sha`."""
+    """`read-back`: the deployment id where the image of `sha` runs."""
     values = read_engine_values(environment, root, ("unit", "image"))
-    digest, live = derive_image_digest(values, sha), read_live_digest(values)
+    digest, live = derive_image_digest(values, sha), read_running_digest(environment, values)
     if live != digest:
         raise EngineStop(REFUSED, "refused · %s runs %s, and %s is %s" % (environment, live, sha[:12], digest))
     return live
@@ -182,12 +217,12 @@ def cmd_read_back(environment, sha, root):
 def cmd_promote(environment, sha, expect, root, said="promoted"):
     """`promote`: the signed image of `sha` swapped in over the deployment `expect` -> what was done."""
     values = read_engine_values(environment, root, ("unit", "image", "verify-signature"))
-    if not (expect == "none" or DIGEST.fullmatch(expect)):
+    if not (expect == EMPTY or DIGEST.fullmatch(expect)):
         raise ValueError("--expect %r is no deployment id" % expect)
     ref = "%s@%s" % (values["image"], derive_image_digest(values, sha))
     check_signature(values, ref, root)
-    answer, live = run_host_script(values["transport"], "swap", values["host-kind"], values["unit"].removesuffix(".service"),
-                                   environment, values["state-dir"], UNIT_DIR, ref, expect, bound=SWAP_BOUND_S)
+    answer, live = run_host_call(environment, values, "swap", environment, values["state-dir"], UNIT_DIR, ref, expect,
+                                 values["service"], values["project-dir"], bound=SWAP_BOUND_S)
     return "already there" if answer == "already" else "%s %s" % (said, live)
 
 
@@ -202,8 +237,9 @@ FX_KEY = "release.engine.%s.%s." % (ENGINE, FX_ENV)
 #: Three commits, and the digest the stub registry holds for each one's image.
 FX_A, FX_B, FX_C = ("%x" % n * 40 for n in (10, 11, 12))
 FX_DIGESTS = {sha: "sha256:" + sha[0] * 64 for sha in (FX_A, FX_B, FX_C)}
-#: The stub `docker`: a registry in `tags`, a container a line of `containers`, each call a line of `calls`. `up` fails where
-#: `fail-up` is there, and makes what the last --env-file names run otherwise, unless `deaf` says the project does not read it.
+#: The stub `docker`: a registry in `tags`, a container a line of `containers`, each call a line of `calls`. `up` makes one
+#: container of what the last --env-file names, in the state `up-state` holds, unless `deaf` says the project does not read it.
+#: With `fail-up` it fails, and changes a container only where `up-state` is there.
 FX_DOCKER = r'''#!/bin/sh
 cd "$GOV_STUB" || exit 9
 printf 'docker %s\n' "$*" >>calls
@@ -214,33 +250,45 @@ case "$1 $2" in
 "buildx imagetools")
   while read -r ref digest; do [ "$ref" != "$last" ] || { echo "$digest"; exit 0; }; done <tags
   echo "ERROR: $last: not found" >&2; exit 1 ;;
-"ps --all") while read -r id rest; do echo "$id"; done <containers ;;
+"ps --all") while read -r id service rest; do echo "$id=$service"; done <containers ;;
 "image inspect") cat repo-digests ;;
 "inspect --type")
   case $5 in
   *working_dir*) echo /srv/app ;;
   *config_files*) echo /srv/app/compose.yaml,/srv/app/live.yaml ;;
   *environment_file*) echo /srv/app/live.env ;;
-  *) while read -r id state image ref; do [ "$id" != "$last" ] || echo "$state $image $ref"; done <containers ;;
+  *) while read -r id service state image ref; do [ "$id" != "$last" ] || echo "$state $image $ref"; done <containers ;;
   esac ;;
 "compose -p")
-  printf 'up with %s and %s\n' "$GOV_IMAGE" "$COMPOSE_FILE" >>calls
-  [ ! -f fail-up ] || { echo "Error response from daemon: pull failed" >&2; exit 1; }
+  printf 'up with %s and %s\n' "$GOV_IMAGE" "${COMPOSE_FILE-no compose file named}" >>calls
+  printf '%s' "$5" >project-directory
   while [ "$#" -gt 0 ]; do [ "$1" != --env-file ] || file=$2; shift; done
-  [ -f deaf ] || { . "$file"; echo "c1 running sha256:0 $GOV_IMAGE" >containers; } ;;
+  if [ -f up-state ] || [ ! -f fail-up ] && [ ! -f deaf ]; then
+    . "$file"
+    echo "c1 web $(cat up-state 2>/dev/null || echo running) sha256:0 $GOV_IMAGE" >containers
+  fi
+  [ ! -f fail-up ] || { echo "Error response from daemon: pull failed" >&2; exit 1; } ;;
 *) exit 9 ;;
 esac
 '''
-#: The stub `systemctl`: the unit's state in `unit-state`, the environment it started with in `unit-env`.
+#: The stub `systemctl`: whether the unit is loaded in `load-state`, its state in `unit-state`, and its environment in
+#: `unit-env`, which a reload takes from the override. `fail-reload` fails that. A restart takes `up-state` and `fail-up` as
+#: `up` does.
 FX_SYSTEMCTL = r'''#!/bin/sh
 cd "$GOV_STUB" || exit 9
 printf 'systemctl %s\n' "$*" >>calls
 [ ! -f down ] || { echo "Failed to connect to bus" >&2; exit 1; }
 case "$1 ${4-}" in
+"show LoadState") echo "LoadState=$(cat load-state)" ;;
 "show ActiveState") echo "ActiveState=$(cat unit-state)" ;;
 "show Environment") echo "Environment=LANG=C $(cat unit-env) TZ=UTC" ;;
-"daemon-reload ") ;;
-"restart ") sed -n 's/^Environment=//p' "units/$2.d/gov-image.conf" >unit-env ;;
+"daemon-reload ")
+  [ ! -f fail-reload ] || { echo "Failed to reload daemon" >&2; exit 1; }
+  sed -n 's/^Environment=//p' units/*.d/gov-image.conf >unit-env ;;
+"restart ")
+  state=$(cat up-state 2>/dev/null || echo active)
+  echo "$state" >unit-state
+  [ ! -f fail-up ] || { echo "Job for $2 failed" >&2; exit 1; } ;;
 *) exit 9 ;;
 esac
 '''
@@ -265,6 +313,7 @@ class StubHost:
 
     def __init__(self, top, **values):
         self.top, self.stub, self.repo, self.missed = top, top / "stub", top / "repo", 0
+        self.read_value, self.values_read = di.read_policy_value, {}
         self.values = {"image": FX_IMAGE, "unit": "app", "state-dir": derive_posix_path(self.stub / "state"),
                        "verify-signature": "sh %s {image}" % (top / "bin/signature").as_posix(), **values}
         write_fixture_files(top, {"bin/docker": FX_DOCKER, "bin/systemctl": FX_SYSTEMCTL, "bin/signature": FX_SIGNATURE,
@@ -272,7 +321,8 @@ class StubHost:
         for path in (top / "bin").iterdir():
             path.chmod(0o755)
         write_fixture_files(self.stub, {
-            "calls": "", "unit-state": "active", "unit-env": "GOV_IMAGE=%s\n" % self.render_ref(FX_A), "repo-digests": "",
+            "calls": "", "load-state": "loaded", "unit-state": "active", "repo-digests": "",
+            "unit-env": "GOV_IMAGE=%s\n" % self.render_ref(FX_A),
             "tags": "".join("%s:%s %s\n" % (FX_IMAGE, sha, digest) for sha, digest in FX_DIGESTS.items())})
         self.set_containers("running")
         self.repo.mkdir()
@@ -285,6 +335,7 @@ class StubHost:
 
     def set_policy(self, *more, **values):
         """The landed policy: this host's values, `values` over them, and the lines `more`."""
+        self.values_read.clear()
         self.values.update(values)
         lines = ['release.environments = ["%s"]' % FX_ENV, 'release.env.%s.engine = "%s"' % (FX_ENV, ENGINE), *more, *(
             "%s%s = %s" % (FX_KEY, field, adapters.render_toml_value(value)) for field, value in self.values.items())]
@@ -293,13 +344,40 @@ class StubHost:
         run_fixture_git(self.repo, "commit", "-q", "--allow-empty", "-m", "policy")
 
     def set_containers(self, *states, ref=None):
-        """The project's containers, one a state, each running `ref`, the image of the first commit by default."""
+        """The project's containers, one a state, each of the service `web` with the image `ref`, by default the first commit's.
+        A state may be `(service, state, ref)` instead."""
+        rows = [state if isinstance(state, tuple) else ("web", state, ref or self.render_ref(FX_A)) for state in states]
         write_fixture_files(self.stub, {"containers": "".join(
-            "c%d %s sha256:0 %s\n" % (n, state, ref or self.render_ref(FX_A)) for n, state in enumerate(states, 1))})
+            "c%d %s %s sha256:0 %s\n" % (n, *row) for n, row in enumerate(rows, 1))})
 
-    def add_flag(self, name):
-        """The file `name` by which a stub misbehaves from now on."""
-        write_fixture_files(self.stub, {name: ""})
+    def add_flag(self, name, text=""):
+        """The file `name` by which a stub misbehaves from now on, holding `text`."""
+        write_fixture_files(self.stub, {name: text})
+
+    def remove_flags(self, *names):
+        """The stubs behave again."""
+        for name in names:
+            (self.stub / name).unlink(missing_ok=True)
+
+    def derive_image_file(self):
+        """The file a swap writes on this kind of host."""
+        return self.stub / ("units/app.service.d/gov-image.conf" if self.values.get("host-kind") == "systemd" else
+                            "state/%s.env" % FX_ENV)
+
+    def read_image_file(self):
+        """The image that file names, None where there is no file."""
+        path = self.derive_image_file()
+        return path.read_text(encoding="utf-8").strip().rpartition("GOV_IMAGE=")[2] if path.exists() else None
+
+    def set_deployment(self, sha, runs):
+        """The host as a swap to `sha` leaves it, its file written, and up where `runs`."""
+        kind, ref = self.values.get("host-kind"), self.render_ref(sha)
+        path = self.derive_image_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("[Service]\nEnvironment=GOV_IMAGE=%s\n" % ref if kind == "systemd" else "GOV_IMAGE=%s\n" % ref,
+                        encoding="utf-8", newline="\n")
+        self.set_containers("running", "running" if runs else "exited", ref=ref)
+        write_fixture_files(self.stub, {"unit-state": "active" if runs else "failed", "unit-env": "GOV_IMAGE=%s\n" % ref})
 
     def read_calls(self, *heads):
         """The stub calls that open with one of `heads`, in order."""
@@ -309,10 +387,18 @@ class StubHost:
         """Every call that changes what runs."""
         return self.read_calls("up with ", "systemctl restart", "systemctl daemon-reload")
 
+    def read_value_once(self, key, root):
+        """The policy value of `key`, read once from each landed file, since a read is several git calls."""
+        if key not in self.values_read:
+            self.values_read[key] = self.read_value(key, root)
+        return self.values_read[key]
+
     def run(self, *argv):
         """`(exit, stdout, stderr)` of the engine's own command line in the repository."""
+        from unittest import mock
         out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.object(
+                di, "read_policy_value", self.read_value_once):
             try:
                 rc = main([*argv, "--root", str(self.repo)])
             except SystemExit as e:   # argparse, on a word that opens with a dash
@@ -336,6 +422,10 @@ class StubHost:
         """One line: the engine's exit, and `says` in what it printed."""
         got, out, err = self.run(*argv)
         self.check(what, (got, says if says in out + err else out + err), (rc, says))
+
+    def check_stop(self, what, argv, rc, says):
+        """One line: the engine's exit, nothing on stdout and `says` as the whole of what it printed on stderr."""
+        self.check(what, self.run(*argv), (rc, "", "%s — %s" % (ENGINE, says)))
 
 
 def check_promote(w):
@@ -410,21 +500,27 @@ def check_compose_promote(w):
 
 def check_systemd_promote(w):
     """AC5: the systemd host's swap."""
-    from unittest import mock
-    with mock.patch.dict(globals(), UNIT_DIR=derive_posix_path(w.stub / "units")):
-        w.check("promoted", w.run("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_A])[0], DONE)
-        w.check("a reload, then a restart", w.read_swaps(), ["systemctl daemon-reload", "systemctl restart app.service"])
-        w.check("the override names the image", (w.stub / "units/app.service.d/gov-image.conf").read_text(encoding="utf-8"),
-                "[Service]\nEnvironment=GOV_IMAGE=%s\n" % w.render_ref(FX_B))
-        w.check("read back from the unit", w.run("read-back", FX_ENV, FX_B)[:2], (DONE, FX_DIGESTS[FX_B]))
-        w.check("and docker was asked for no container", w.read_calls("docker ps", "docker compose"), [])
+    w.check("promoted", w.run("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_A])[0], DONE)
+    w.check("a reload, then a restart", w.read_swaps(), ["systemctl daemon-reload", "systemctl restart app.service"])
+    w.check("the override names the image", w.derive_image_file().read_text(encoding="utf-8"),
+            "[Service]\nEnvironment=GOV_IMAGE=%s\n" % w.render_ref(FX_B))
+    w.check("read back from the unit", w.run("read-back", FX_ENV, FX_B)[:2], (DONE, FX_DIGESTS[FX_B]))
+    w.check("and docker was asked for no container", w.read_calls("docker ps", "docker compose"), [])
+    w.derive_image_file().unlink()
     for state in ("failed", "activating"):
         write_fixture_files(w.stub, {"unit-state": state})
-        w.check_run("a unit that is %s is unreachable" % state, ("read-current", FX_ENV), UNREACHABLE, "is " + state)
+        w.check("a unit that is %s has the id of its environment" % state, w.run("read-current", FX_ENV),
+                (DONE, FX_DIGESTS[FX_B], ""))
+        w.check_stop("and does not run it", ("read-back", FX_ENV, FX_B), REFUSED, "refused · the unit app is " + state)
     write_fixture_files(w.stub, {"unit-state": "active", "unit-env": ""})
-    w.check_run("a unit with no GOV_IMAGE is no empty deployment", ("read-current", FX_ENV), UNREACHABLE, "no GOV_IMAGE")
+    w.check("a unit with no GOV_IMAGE is an empty deployment", w.run("read-current", FX_ENV), (DONE, "none", ""))
+    w.check_stop("which runs no commit", ("read-back", FX_ENV, FX_B), REFUSED, "refused · the unit app has no GOV_IMAGE")
     write_fixture_files(w.stub, {"unit-env": "GOV_IMAGE=%s:v1" % FX_IMAGE})
-    w.check_run("one that runs a tag is refused", ("read-current", FX_ENV), REFUSED, "names no digest")
+    w.check_stop("one that runs a tag is refused", ("read-current", FX_ENV), REFUSED,
+                 "refused · the unit app has the image %s:v1, which names no digest" % FX_IMAGE)
+    write_fixture_files(w.stub, {"unit-env": "GOV_IMAGE=%s GOV_IMAGE=%s" % (w.render_ref(FX_A), w.render_ref(FX_B))})
+    w.check_stop("one that has two images is refused", ("read-current", FX_ENV), REFUSED,
+                 "refused · the unit app names GOV_IMAGE twice")
 
 
 def check_unsigned(w):
@@ -452,9 +548,9 @@ def check_planted_policy(w):
     """AC7: the values are the landed file's, and a file with a metacharacter is refused."""
     planted = {"host-kind": "systemd", "image": "localhost:5000/team/app", "unit": "app@live", "state-dir": "/srv/gov",
                "tag": "release-{sha12}", "transport": "ssh -p 2222 deploy@host.example",
-               "verify-signature": "cosign verify --key /etc/app.pub {image}"}
+               "verify-signature": "cosign verify --key /etc/app.pub {image}", "service": "web", "project-dir": "/srv/app"}
     w.set_policy(**planted)
-    w.check("the seven values", read_engine_values(FX_ENV, w.repo), planted)
+    w.check("the nine values", read_engine_values(FX_ENV, w.repo), planted)
     policy = di.read_policy_kit()[0]
     other = StubHost(w.top / "other", transport="ssh host;reboot")   # its one policy revision is the refused one
     rc, said = other.run_kit(policy.__file__, "check")
@@ -471,19 +567,24 @@ def check_unset_image(w):
 
 
 def check_unreadable(w):
-    """What is no deployment id: each is unreachable or refused by name, and none is an empty deployment."""
-    for states, rc, says in (((), UNREACHABLE, "has no container"), (("restarting",), UNREACHABLE, "is restarting"),
-                             (("running", "exited"), UNREACHABLE, "is exited")):
+    """Containers that do not run have an id and no commit reads back from them. What has no id is unreachable or refused by
+    name, and none of it is an empty deployment."""
+    for states, at, why in (((), "none", "the project app has no container"), (("restarting",), FX_DIGESTS[FX_A],
+                            "the container c1 of app is restarting"), (("running", "exited"), FX_DIGESTS[FX_A],
+                                                                       "the container c2 of app is exited")):
         w.set_containers(*states)
-        w.check_run("containers %s" % (states or "none",), ("read-current", FX_ENV), rc, says)
-    write_fixture_files(w.stub, {"containers": "c1 running sha256:0 %s\nc2 running sha256:1 %s\n" % (
-        w.render_ref(FX_A), w.render_ref(FX_B))})
-    w.check_run("two containers with two digests", ("read-current", FX_ENV), REFUSED, "run %s and %s" % (
-        FX_DIGESTS[FX_A], FX_DIGESTS[FX_B]))
+        w.check("containers %s" % (states or "none",), w.run("read-current", FX_ENV), (DONE, at, ""))
+        w.check_stop("run no commit", ("read-back", FX_ENV, FX_A), REFUSED, "refused · " + why)
     w.set_containers("running", ref=FX_IMAGE + ":v1")
     w.check_run("an image built here has no digest", ("read-current", FX_ENV), REFUSED, "no digest of a registry")
     write_fixture_files(w.stub, {"repo-digests": w.render_ref(FX_C) + "\n"})
     w.check("one started by its tag has the daemon's", w.run("read-current", FX_ENV)[:2], (DONE, FX_DIGESTS[FX_C]))
+    write_fixture_files(w.stub, {"repo-digests": "%s\n%s\n" % (w.render_ref(FX_C), w.render_ref(FX_B))})
+    w.check_stop("one the daemon holds two for is refused", ("read-current", FX_ENV), REFUSED,
+                 "refused · the container c1 runs %s:v1, which has more than one digest" % FX_IMAGE)
+    w.remove_flags("repo-digests")
+    w.check_run("an image the daemon does not describe is unreachable", ("read-current", FX_ENV), UNREACHABLE,
+                "unreachable · the daemon did not describe the image of the container c1")
     for transport, says in (("true", "gave no answer, exit 0"), ("false", "gave no answer, exit 1"), (
             "no-such-transport", "did not start")):
         w.set_policy(transport=transport)
@@ -491,6 +592,159 @@ def check_unreadable(w):
     w.add_flag("down")
     w.set_policy(transport="")
     w.check_run("a daemon that does not answer", ("read-current", FX_ENV), UNREACHABLE, "Cannot connect")
+
+
+def check_first_deploy(w):
+    """DEPL-dShippedRelease-77 AC1: an environment with no deployment, on each kind of host."""
+    b, argv = FX_DIGESTS[FX_B], ("promote", FX_ENV, FX_B, "--expect", "none")
+    w.set_containers()
+    w.check("a project with no container is an empty deployment", w.run("read-current", FX_ENV), (DONE, "none", ""))
+    w.check_stop("with nowhere to start it is refused by the key", argv, REFUSED, "refused · the project app has no container "
+                 "to name its compose file, and %sproject-dir is not set" % FX_KEY)
+    w.check("with no file, no swap and no lock", (sorted((w.stub / "state").iterdir()), w.read_swaps()), ([], []))
+    write_fixture_files(w.stub, {"project/.env": "LEVEL=1\n"})
+    place, state = derive_posix_path(w.stub / "project"), w.values["state-dir"]
+    w.set_policy(**{"project-dir": place})
+    w.check("with one it is promoted", w.run(*argv), (DONE, "promoted " + b, ""))
+    w.check("by one up -d there, its own .env kept and no compose file named", w.read_calls("docker compose", "up with "), [
+        "docker compose -p app --project-directory %s --env-file %s/.env --env-file %s/%s.env up -d" % (
+            place, place, state, FX_ENV), "up with %s and no compose file named" % w.render_ref(FX_B)])
+    w.set_policy(**{"host-kind": "systemd"})
+    write_fixture_files(w.stub, {"unit-env": ""})
+    w.check("so is a unit with no GOV_IMAGE", w.run("read-current", FX_ENV), (DONE, "none", ""))
+    w.check("and it is promoted", w.run(*argv), (DONE, "promoted " + b, ""))
+    for kind in ("systemd", "compose"):
+        w.set_policy(**{"host-kind": kind})
+        before = w.read_swaps()
+        w.check_stop("%s · none is not equal to a deployment" % kind, ("promote", FX_ENV, FX_C, "--expect", "none"), STALE,
+                     "stale · " + b)
+        w.check("and nothing was swapped", w.read_swaps(), before)
+
+
+def check_two_services(w):
+    """DEPL-dShippedRelease-77 AC2: which service of a project is the deployment."""
+    w.set_containers(("db", "running", "postgres:16"), ("web", "running", w.render_ref(FX_A)))
+    argv, key = ("read-current", FX_ENV), FX_KEY + "service"
+    w.check_stop("two services and no word of which", argv, REFUSED,
+                 "refused · app runs the services db web, and %s does not say which is the deployment" % key)
+    w.check_stop("and no promote", ("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_A]), REFUSED,
+                 "refused · app runs the services db web, and %s does not say which is the deployment" % key)
+    w.set_policy(service="wbe")
+    w.check_stop("a name no container carries is no empty deployment", argv, REFUSED,
+                 "refused · app has no container of the service %s names, but of db web" % key)
+    w.set_policy(service="web")
+    w.check("the service's own digest", w.run(*argv), (DONE, FX_DIGESTS[FX_A], ""))
+    w.check("and it is what runs", w.run("read-back", FX_ENV, FX_A), (DONE, FX_DIGESTS[FX_A], ""))
+    w.set_containers()
+    w.check("with no container at all the name is not asked", w.run(*argv), (DONE, "none", ""))
+
+
+def check_restart_fails(w):
+    """DEPL-dShippedRelease-77 AC3: a swap whose restart fails leaves an id to roll back over."""
+    a, b, failed = FX_DIGESTS[FX_A], FX_DIGESTS[FX_B], "refused · swap written · restart failed · "
+    forward, argv = ("promote", FX_ENV, FX_B, "--expect", a), ("read-current", FX_ENV)
+    for kind, state, down, word, holds in (
+            ("compose", "exited", "the container c1 of app is exited", "Error response from daemon: pull failed", "fail-up"),
+            ("systemd", "failed", "the unit app is failed", "Job for app.service failed", "fail-reload")):
+        w.set_policy(**{"host-kind": kind})
+        for flags, why in ((("fail-up",), word), ((), down)):   # exit 1, then exit 0
+            w.set_deployment(FX_A, True)
+            w.add_flag("up-state", state)
+            for flag in flags:
+                w.add_flag(flag)
+            w.check_stop("%s · the deployment is down after it" % kind, forward, REFUSED, failed + why)
+            w.check("the file stays and is the id", (w.read_image_file(), w.run(*argv)), (w.render_ref(FX_B), (DONE, b, "")))
+            w.remove_flags("up-state", *flags)
+            w.check("a rollback over that id is done", w.run("rollback", FX_ENV, FX_A, "--expect", b),
+                    (DONE, "rolled back to " + a, ""))
+        w.add_flag(holds)
+        w.check_run("%s · the old deployment still runs after it" % kind, forward, REFUSED, failed)
+        w.check("the file stays and the old one is the id", (w.read_image_file(), w.run(*argv)), (
+            w.render_ref(FX_B), (DONE, a, "")))
+        w.remove_flags(holds)
+        before = len(w.read_swaps())
+        w.check("a rollback to it is done", w.run("rollback", FX_ENV, FX_A, "--expect", a), (DONE, "rolled back to " + a, ""))
+        w.check("by a swap, and the file names it again", (len(w.read_swaps()) > before, w.read_image_file()), (
+            True, w.render_ref(FX_A)))
+
+
+def check_target_stopped(w):
+    """DEPL-dShippedRelease-77 AC4: a promote of what is configured and down."""
+    a = FX_DIGESTS[FX_A]
+    for kind in ("compose", "systemd"):
+        w.set_policy(**{"host-kind": kind})
+        w.set_deployment(FX_A, False)
+        before = w.read_swaps()
+        w.check_stop("%s · another --expect is stale" % kind, ("promote", FX_ENV, FX_A, "--expect", FX_DIGESTS[FX_C]), STALE,
+                     "stale · " + a)
+        w.check("with no swap", w.read_swaps(), before)
+        w.check("the configured one swaps it in again", w.run("promote", FX_ENV, FX_A, "--expect", a), (
+            DONE, "promoted " + a, ""))
+        w.check("with a swap", len(w.read_swaps()) > len(before), True)
+
+
+def check_read_back_stopped(w):
+    """DEPL-dShippedRelease-77 AC5: a commit that is configured and down is not read back."""
+    a, argv = FX_DIGESTS[FX_A], ("read-back", FX_ENV, FX_A)
+    for kind, why in (("systemd", "the unit app is failed"), ("compose", "the container c2 of app is exited")):
+        w.set_policy(**{"host-kind": kind})
+        w.set_deployment(FX_A, False)
+        w.check_stop("%s · down it is refused" % kind, argv, REFUSED, "refused · " + why)
+        w.check("while read-current prints its id", w.run("read-current", FX_ENV), (DONE, a, ""))
+        w.set_deployment(FX_A, True)
+        w.check("up it is printed", w.run(*argv), (DONE, a, ""))
+
+
+def check_daemon_down(w):
+    """DEPL-dShippedRelease-77 AC6: a read that failed is no id, with the engine's file there and without it."""
+    argv = ("read-current", FX_ENV)
+    for kind, why in (("compose", "the daemon did not list the containers of app · Cannot connect to the Docker daemon"),
+                      ("systemd", "systemd did not describe the unit app · Failed to connect to bus")):
+        w.set_policy(**{"host-kind": kind})
+        w.set_deployment(FX_A, False)
+        for has in ("with the file", "without it"):
+            if has == "without it":
+                w.derive_image_file().unlink()
+            w.add_flag("down")
+            w.check_stop("%s · a silent daemon %s" % (kind, has), argv, UNREACHABLE, "unreachable · " + why)
+            w.remove_flags("down")
+            if kind == "systemd":
+                w.add_flag("load-state", "not-found")
+                w.check_stop("a unit that is not there %s" % has, argv, UNREACHABLE, "unreachable · the unit app is not-found")
+                w.add_flag("load-state", "loaded")
+
+
+def check_two_replicas(w):
+    """DEPL-dShippedRelease-77 AC6: two running containers of two digests, and a file that gives no id."""
+    argv, file = ("read-current", FX_ENV), "%s/%s.env" % (w.values["state-dir"], FX_ENV)
+    split = [("web", "running", w.render_ref(sha)) for sha in (FX_A, FX_B)]
+    w.set_containers(*split)
+    why = "refused · the containers of the service web of app hold %s and %s" % (FX_DIGESTS[FX_A], FX_DIGESTS[FX_B])
+    w.check_stop("with no file they are refused", argv, REFUSED, why)
+    w.set_deployment(FX_B, True)
+    w.set_containers(*split)
+    w.check("with one it is the id", w.run(*argv), (DONE, FX_DIGESTS[FX_B], ""))
+    w.check_stop("which does not run", ("read-back", FX_ENV, FX_B), REFUSED, why)
+    w.set_containers("exited")
+    for text in ("", "GOV_IMAGE=%s\n" % FX_IMAGE, "GOV_IMAGE=%s\n" % w.render_ref(FX_B)[:-1], "%s\n" % w.render_ref(FX_B)):
+        w.derive_image_file().write_text(text, encoding="utf-8", newline="\n")
+        w.check_stop("a file of %r names no digest" % text[:40], argv, REFUSED, "refused · %s names no digest" % file)
+    w.derive_image_file().unlink()
+    w.derive_image_file().mkdir()
+    w.check_run("one that cannot be read is not one that is not there", argv, UNREACHABLE,
+                "unreachable · %s is not read" % file)
+
+
+def check_hand_change(w):
+    """DEPL-dShippedRelease-77 AC8: what a person put there is what runs, and no promote takes it for the engine's own."""
+    w.set_deployment(FX_A, True)
+    w.set_containers("running", "running", ref=w.render_ref(FX_C))
+    w.check("the one that runs is the id", w.run("read-current", FX_ENV), (DONE, FX_DIGESTS[FX_C], ""))
+    w.check_stop("the file's is stale", ("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_A]), STALE, "stale · " +
+                 FX_DIGESTS[FX_C])
+    w.check("with no swap, and the file as it was", (w.read_swaps(), w.read_image_file()), ([], w.render_ref(FX_A)))
+    w.check("over the one that runs it is done", w.run("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_C]),
+            (DONE, "promoted " + FX_DIGESTS[FX_B], ""))
 
 
 def check_dead_probe(w):
@@ -529,12 +783,14 @@ def check_hostile_words(w):
     them would reach the host whole, as one argument, quoted for a transport's far shell."""
     policy = di.read_policy_kit()[0]
     rows = policy.load_catalogue(policy.KIT)
-    for field in ("host-kind", "image", "unit", "state-dir", "tag", "transport", "verify-signature"):
+    for field in ("host-kind", "image", "unit", "state-dir", "tag", "transport", "verify-signature", "service", "project-dir"):
         row = policy.read_catalogue_row(("release", "engine", ENGINE, FX_ENV, field), rows)
-        fine = {"state-dir": "/srv%s", "tag": "{sha}%s", "verify-signature": "check%s {image}"}.get(field, "%s")
+        fine = {"state-dir": "/srv%s", "project-dir": "/srv%s", "tag": "{sha}%s",
+                "verify-signature": "check%s {image}"}.get(field, "%s")
         admitted = [bad for bad in FX_HOSTILE if policy.check_value(row, fine % bad) is None]
         # A value of words may hold a space, and a later word a dash: neither is more than another argument of its program.
-        want = {"transport": ["a b", "-x"], "verify-signature": ["a b", "-x"], "state-dir": ["-x"], "tag": ["-x"]}
+        want = {"transport": ["a b", "-x"], "verify-signature": ["a b", "-x"], "state-dir": ["-x"], "tag": ["-x"],
+                "project-dir": ["-x"]}
         w.check("%s admits none of them but as a word of its own" % field, admitted, want.get(field, []))
     for bad in FX_HOSTILE:
         w.check("%r as an environment, a commit and an id" % bad, [w.run(*argv)[0] for argv in (
@@ -549,6 +805,18 @@ def check_hostile_words(w):
             w.check("%r past the fences%s is one argument" % (bad, " and a transport" if transport else ""), (
                 got, (w.stub / "last-argument").read_text(encoding="utf-8")), (UNREACHABLE, bad))
     w.check("the transport carried each", len(w.read_calls("transport far")), len(FX_HOSTILE))
+    for bad in FX_HOSTILE:   # the two last words of a swap: a service no container carries, and where a first `up` starts
+        w.set_containers()
+        w.remove_flags("state/%s.env" % FX_ENV)
+        code, why = REFUSED, "the swap was done"
+        try:
+            run_host_script(transport, "swap", "compose", "app", FX_ENV, w.values["state-dir"], UNIT_DIR, w.render_ref(FX_B),
+                            "none", bad, bad)
+        except EngineStop as e:
+            code, why = e.code, str(e)
+        w.check("%r past the fences names no service and one directory" % bad, (
+            code, "has no container of the service" in why, (w.stub / "project-directory").read_text(encoding="utf-8")),
+            (REFUSED, True, bad))
     w.check("and no word ran", [str(p) for p in (w.stub / "made", w.repo / "made", pathlib.Path("made")) if p.exists()], [])
 
 
@@ -579,6 +847,14 @@ CASES = {
     "planted-policy": ("the values of a landed policy file", check_planted_policy),
     "unset-image": ("a value the project never set", check_unset_image),
     "unreadable": ("containers, a transport and a daemon that give no digest", check_unreadable),
+    "first-deploy": ("an environment with no deployment", check_first_deploy),
+    "two-services": ("a project of two services", check_two_services),
+    "restart-fails": ("a swap whose restart fails", check_restart_fails),
+    "target-stopped": ("a promote of what is configured and down", check_target_stopped),
+    "read-back-stopped": ("a read-back of what is configured and down", check_read_back_stopped),
+    "daemon-down": ("a silent daemon and a unit that is not there", check_daemon_down),
+    "two-replicas": ("containers of two digests, and a file with none", check_two_replicas),
+    "hand-change": ("a deployment a person replaced", check_hand_change),
     "dead-probe": ("the registered row, its header and its probe", check_dead_probe),
     "cas-rule": ("an engine with no compare-and-swap under each deploy.runs", check_cas_rule),
     "hostile-words": ("shell metacharacters through every argument", check_hostile_words),
@@ -598,7 +874,8 @@ def run_case(case):
     print("%s: fixture · %s · %s" % (ENGINE, case, text), flush=True)
     missed = 1
     try:
-        with mock.patch.dict(os.environ, env, clear=True):
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.dict(globals(), UNIT_DIR=derive_posix_path(
+                top / "stub/units")):
             w = StubHost(top, **({"host-kind": "systemd"} if case == "systemd-promote" else {}))
             check(w)
             missed = w.missed
