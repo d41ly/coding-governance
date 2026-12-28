@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-12 — what lands is what was graded, under the policy that stands when it lands
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 8
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 8
 
 <!-- gen:spec-records -->
 
@@ -8,10 +8,15 @@
 |---|---|---|
 | [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
+| [2026-12-28-build-TOOL-aHonedEdge-12-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-TOOL-aHonedEdge-12-deviation-21.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-21.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-12-deviation-22.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-22.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-12-deviation-23.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-deviation-23.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-12-red-fix-2.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-red-fix-2.md) | red-fix | — |
 | [2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md](../build/2026-12-28-build-TOOL-aHonedEdge-12-widen-3.md) | widen | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-12-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-12-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-12-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -88,7 +93,7 @@ Nothing reads `<work>/state.json` any more. `<work>` keeps the clone, the scratc
 | 2 | the unit's spec is readable and its status is not in `DONE` | `<unit> reads <status, or no spec>, so its batch is not staged` |
 | 3 | the index is empty | as today |
 | 4 | the clone stands | `there is no clone at <clone>`, in the words of `settle` |
-| 5 | the state file holds batches, one of them with the record's patch id | `<file> holds no graded batch`; the second as today |
+| 5 | the state file holds batches, one of them with the record's patch id | `<file> holds no graded batch`; the second keeps its words and opens with the path of the state file |
 | 6 | for a gate batch, `improve.gates` does not read `owner` | the text of the next section |
 | 7 | each file the graded parent changed stands at `HEAD` as in that parent | `the ordinary batch of <unit> does not stand on the branch as it was graded: <path>` |
 | 8 | each file of the batch stands at `HEAD` as in that parent, with no uncommitted change | as today |
@@ -106,7 +111,8 @@ At row 6 of `--apply` the answer `owner` runs these steps:
 
 1. `write_waiting_batch` gets the files and the patch id of the record's batch, with the graded commit and its parent. It
    writes the patch and files the ask, as `settle` does under `owner`. Run again it writes the same bytes, and the ask's
-   door answers `exists`.
+   door answers `exists`. After it `run_apply` takes the build's `BACKLOG.md` out of the index again, since the ask's door
+   stages the file it writes.
 2. `write_batch_end(record, unit, went, held)` rewrites one row of the part `The batches`: its unit cell becomes `held`
    and its last cell `went`. Here `held` is `none`, so `read_record` lists no batch for the unit any more. The `Outcome`
    gains `; the gate batch waits for the owner` before its PINNED mark. Then `write_record` runs.
@@ -201,7 +207,8 @@ under its skip branch, whose count moves with them.
   landed. A round on the slug is refused with check 37 and names `improve.py open tRun --base`. Origin, `main` and `BCP`
   are put back.
 - **The three failures.** Inside one subshell, after `load_driver_conf`, `resolve_position_engine` is kept under another
-  name and a double calls it, then puts a stub's path into `PE_PATH` for `improve.py` alone. `IMPROVE_BOUND` is 1 there.
+  name and a double calls it, then puts a stub's path into `PE_PATH` for `improve.py` alone. `IMPROVE_BOUND` is
+  1 there for the stub that sleeps and 120 for the crash and the refusal.
   Three stubs: one dies with a traceback and exit 1, one prints a refusal and exits 2, one sleeps for five seconds. Each
   gives one line that opens with `unattended: improve`, and a recorded round.
 - **The trigger.** Under a landed `improve.close = "every"` it is refused with check 37 and names `improve.py open`, and a
@@ -387,6 +394,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC11 · `--anchor=` and t
 
 - rev-1 · 2026-12-28 · initial draft, from H7, H8, H9, M1, M2, M4 and M5 of
   2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.
+- rev-2 · 2026-12-28 · §4 · folds `2026-12-28-build-TOOL-aHonedEdge-12-deviation-21`,
+  `2026-12-28-build-TOOL-aHonedEdge-12-deviation-22` and `2026-12-28-build-TOOL-aHonedEdge-12-deviation-23`. `BACKLOG.md`
+  leaves the index again after the ask is filed. The bound of 1 is the sleeping stub's alone. The refusal of a missing
+  patch id opens with the path of the state file.
 
 ## 10. Reuse audit
 
