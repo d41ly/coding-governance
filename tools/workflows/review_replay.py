@@ -69,8 +69,9 @@ JSON, for a kit that imports no sibling and so reads this process. `table` is wh
 `no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
 beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`.
 `range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
-lower case and as long as the report spells them, `none`, `ambiguous` where it states two, or `symbolic`
-where it states none and one end of what it does state is a name such as `HEAD` (DEPL-dShippedRelease-112).
+lower case and as long as the report spells them, `none`, `ambiguous` where it states two, a short spelling of one
+range beside its whole one being no second (DEPL-dShippedRelease-132), or `symbolic` where it states none and
+one end of what it does state is a name such as `HEAD` (DEPL-dShippedRelease-112).
 `kind` is what its first line binds it as, by `read_record_kind`: `diff-review`, `spec-audit`, or null.
 `shape` is how many findings its `review-shape … at=synth …` line says are confirmed, by `read_shape_confirmed`
 (DEPL-dShippedRelease-117): an integer, `-` where that line has no count, or null where there is no such line. The
@@ -111,7 +112,8 @@ ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
 #: Raised by one by TOOL-dIndexedDesign-9 S7: section-ordinals. JOINED at dShippedRelease's merge of main, 34 and 1.
-ARMS_DECLARED = 35
+#: Raised by one by DEPL-dShippedRelease-132: facts-range-fold.
+ARMS_DECLARED = 36
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review", canon=()):
@@ -392,6 +394,13 @@ def run_selftest():
         f"Range: {base}..{head}": [base, head], f"Reviewed range: `{whole.upper()}` · ROUND 1": [base, head],
         f"Reviewed range: `{base[:8]}...{head[:8]}` · ROUND 1": [base[:8], head[:8]],
         f"Range `{base[:8]}..{head[:7]}`, whole `{whole}`": [base, head]}
+    # A quoted command or an earlier round beside the range line: each spelling of the one range folds, and a second range never does.
+    ranged, brief = f"**Reviewed range:** `{whole}`. **ROUND 1.**", "Lens brief: `gotchas.py --for-diff %s..%s`."
+    folds = {(brief % (base[:8], head[:8]), ranged): [base, head], (ranged, brief % (base[:8].upper(), head[:8].upper())): [base, head],
+             (brief % (base, head[:8]), f"Range: {base[:8]}...{head}"): [base, head],
+             (brief % (foreign[:8], base[:8]), ranged): "ambiguous", (brief % (base[:8], foreign[:8]), ranged): "ambiguous",
+             (brief % (foreign[:8], head[:8]), ranged): "ambiguous", (brief % (foreign, base), ranged): "ambiguous",
+             (brief % (base[:8], head[:8]), ranged, f"Round 1 read {foreign[:8]}...{base[:8]}."): "ambiguous"}
     # An end that is a name, on either side; beside a range that both ends name, the range is what is stated.
     symbolic = {f"**Reviewed range:** `{base}...HEAD`. **ROUND 1.**": "symbolic", f"Range reviewed: {base[:8]}..HEAD~2": "symbolic",
                 f"Range: origin/main...{head}": "symbolic", f"Range: v1.2.0..{head}": "symbolic", f"Range: {base}...feature-1.": "symbolic",
@@ -536,6 +545,8 @@ def run_selftest():
             run_range(f"Range: {whole}", body=f"it quotes {foreign}...{head}"),
             run_range(f"Range: {whole}", f"after {foreign}...{base}"), run_range(f"Range: {whole}, not {foreign}...{head}"),
             run_range("no range here", body=whole)])),
+        ("facts-range-fold", lambda: next((f"{said!r} read as {got!r}, not {want!r}" for said, want in folds.items()
+            for got in (run_range(*said),) if got != want), None)),
         ("facts-range-symbolic", lambda: next((f"{said!r} read as {got!r}, not {want!r}" for said, want in symbolic.items()
             for got in (run_range(said),) if got != want), None)),
         ("facts-range-short", lambda: (lambda got: None if got == ["none"] * 5 else f"got {got!r}")([run_range(f"Range: {said}")
