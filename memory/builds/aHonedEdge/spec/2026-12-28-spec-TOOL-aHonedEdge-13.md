@@ -15,6 +15,7 @@
 | [2026-12-28-prompt-TOOL-aHonedEdge-13-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-13-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-13-spec-brief.md) | research | — |
+| [2026-12-28-review-TOOL-aHonedEdge-13-diff-review-round3.md](../reviews/2026-12-28-review-TOOL-aHonedEdge-13-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

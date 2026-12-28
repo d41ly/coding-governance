@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 237 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 238 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -545,6 +545,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
 | `prefix-allowance-guard-speaks-one-shell.md` | runtime |
 | `printed-command-fails-as-spelled.md` | roles |
+| `printed-remedy-discards-unchecked-work.md` | improve |
 | `procedure-omits-a-step-its-gate-demands.md` | build-method |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |

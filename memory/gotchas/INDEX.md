@@ -177,6 +177,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [predicate-designed-without-a-run-over-the-tree](predicate-designed-without-a-run-over-the-tree.md) | class | 5 |  | a design states a new check's predicate without running it over today's population, so the check reds on hundreds of existing sites the day it arms, or ships with an exemption written by hand |
 | [prefix-allowance-guard-speaks-one-shell](prefix-allowance-guard-speaks-one-shell.md) | class | 5 |  | a guard on an allow path refuses a command by one shell's operators and is applied to another shell's calls, or its prefix rule ends inside a word, so a command the rule never named is allowed with no person asked |
 | [printed-command-fails-as-spelled](printed-command-fails-as-spelled.md) | class | 4 |  | a line that tells its reader which command to run is tested by comparing its text, never by running it, so a bare script name or an elision mark in it passes and the command exits on a usage error |
+| [printed-remedy-discards-unchecked-work](printed-remedy-discards-unchecked-work.md) | class | 2 |  | a refusal prints a destructive command as the way out without checking that what it discards is only what the message names |
 | [procedure-omits-a-step-its-gate-demands](procedure-omits-a-step-its-gate-demands.md) | class | 2 |  | a guide lists what a commit or a close must hold and leaves out one step a later gate checks, so work done exactly as written passes at the commit and fails at the bar |
 | [process-creation-is-the-suite-cost](process-creation-is-the-suite-cost.md) | class | 2 |  | a shell suite that is 93% not-CPU is paying an on-access antivirus scanner per exec, so its cost is spawn count and nothing in the code reads that way |
 | [ratchet-migration-ignores-how-each-source-grows](ratchet-migration-ignores-how-each-source-grows.md) | class | 3 |  | a migration puts many registries under one shrink-only ratchet without asking how each one grows, so an append-only history or a declared set reds on correct work, or widen records turn routine and the ratchet stops meaning anything |
@@ -253,6 +254,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-237 record(s): 234 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+238 record(s): 235 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->
