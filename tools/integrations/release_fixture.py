@@ -401,6 +401,53 @@ def check_pick_floor(w):
         w.check("nor is a remote that does not answer an environment with none", "did not answer" in str(got), got)
 
 
+def check_pick_stop(w):
+    """DEPL-dShippedRelease-86 AC1 and AC2: a record of any outcome on the newest of four green landings stops the tick, with a
+    verified release under it and with none; and an outcome nobody knows and a cut history are refused, never a stop of none."""
+    set_policy(w)
+    line = [write_landing(w) for _n in range(4)]
+
+    def check_ends(floor, outcomes):
+        """Each of `outcomes` on the newest commit in turn, one tick over each: a halt is a skip, any other `nothing`."""
+        for outcome in outcomes:
+            write_release_plant(w, line[3], "staging", outcome)
+            rc, said = run_release(w, "tick")
+            want = "skip · halted at %s, and no owner answered resume" % line[3][:8] if outcome == "halted" else "nothing"
+            w.check("%s over %s stops the tick" % (outcome, floor), rc == 0 and not read_calls(w, "promote") and
+                    said.splitlines()[-1] == "release — staging · %s" % want, said.strip())
+    check_ends("no verified release", [word for word in rel.RELEASE_OUTCOMES if word != "verified"])
+    write_release_plant(w, line[0], "staging")
+    check_ends("a verified one", rel.RELEASE_OUTCOMES)
+    _line, landings, releases, _exits = rel.read_release_line(w.a)
+    w.check("and the two landings between them are green and unrecorded, so a walk that went on would pick one", all(
+        rel.check_line_green(sha, landings[sha], w.a) and not rel.read_line_release(sha, "staging", releases, w.a)
+        for sha in line[1:3]), [sha[:8] for sha in line[1:3]])
+    write_release_plant(w, line[3], "staging", "halted")
+    held = {"sha": line[3], "build": di.FX_BUILD}
+    rel.read_owner_answer("release-halted", rel.OPTIONS["release-halted"], rel.derive_item_key(held, "staging"), held, w.a)
+    write_answer(w, "release-halted", "resume")
+    rc, said = run_release(w, "tick")
+    w.check("a halt the owner resumed goes on to a later landing alone", (rc, said) == (0, "release — staging · nothing\n") and
+            not read_calls(w, "promote"), said.strip())
+    write_release_plant(w, line[3], "staging", "paused")
+    rc, said = run_release(w, "tick")
+    w.check("an outcome nobody knows is refused by its name, and nothing under it is picked", rc == 2 and
+            "its outcome paused is none of" in said and not read_calls(w, "promote") and
+            read_lease_state(w)[0] == "released", said.strip())
+    write_release_plant(w, line[3], "staging", "rolled-forward")
+    w.check("before the history is cut the floor is the first landing", rel.derive_pick_floor("staging", w.a) == line[0],
+            line[0][:8])
+    run_fixture_git(w.a, "fetch", "-q", "--depth", "1", FIXTURE_REMOTE, "main")
+    rc, said = run_release(w, "tick")
+    try:
+        got = rel.derive_pick_floor("staging", w.a)
+    except ValueError as e:
+        got = str(e)
+    w.check("a shallow clone is refused with its remedy, for the pick and for the floor", rc == 2 and all(
+        "this clone is shallow: run git fetch --unshallow" in str(text) for text in (said, got)) and
+        not read_calls(w, "promote") and read_lease_state(w)[0] == "released", (said.strip(), got))
+
+
 def check_approvals(w):
     """AC7: the three values of `deploy.promotion` over one environment marked production and one not."""
     names, prod = ("staging", "production"), 'release.env.production.production = "true"'
@@ -547,8 +594,10 @@ def check_on_fail(w):
     set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
     back = write_landing(w)
     write_verify_exit(w, back, 1)
-    run_release(w, "tick")
+    _rc, said = run_release(w, "tick")
     got, now = read_hub_record(w, rel.derive_release_ref(back, "staging")), read_state(w)
+    w.check("the rollback passes the commit rolled forward and names the last one verified",
+            "staging · rollback to %s · " % good[:8] in said, [ln for ln in said.splitlines() if "rollback to" in ln])
     w.check("rollback-and-ask puts back the last commit verified, over its own deployment", (
         got.get("outcome"), got.get("route"), now[1]) == ("rolled-back", "rollback-and-ask", good) and
         read_calls(w, "rollback") == ["rollback staging %s --expect %s = 0" % (good, got["deployment-id"])],
@@ -654,6 +703,7 @@ CASES = {
     "stale-rollback": ("a holder taken over between its promotion and its rollback", check_stale_rollback),
     "pick": ("three landings, two environments and a second holder", check_pick),
     "pick-floor": ("five landings, each way a release ends and a record that does not read", check_pick_floor),
+    "pick-stop": ("each outcome over two unrecorded landings, with a verified one below and with none", check_pick_stop),
     "approvals": ("the three values of deploy.promotion", check_approvals),
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
@@ -663,7 +713,8 @@ CASES = {
     "wake": ("a build whose lease is a tombstone", check_wake),
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
-CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor"}
+CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
+              "rollback-floor": "on-fail"}
 
 
 def run_case(case, blind):
