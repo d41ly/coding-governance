@@ -10,7 +10,8 @@
 #
 # compose_systemd.py beside it sends this text to `sh -s -- <words>` through the environment's transport, so every value is a
 # quoted positional argument and none is part of a command. Its one answer is the last line it prints, `gov-host <word> <text>`,
-# and its exit says the same: 0 live, resolved, done or already; 2 refused; 3 stale; 4 locked or unreachable.
+# and its exit says the same: 0 live, resolved, done or already; 2 refused, with nothing swapped; 3 stale; 4 locked or
+# unreachable; 5 written, a swap whose file stands and whose image does not run.
 #
 # TWO READS, and a call takes the right one. `read-running` is what runs, and `read-back` and the check after a swap are it.
 # `read-current` and the comparison read what runs first, then the file a swap wrote on this host, which answers for a
@@ -25,10 +26,18 @@
 set -uf
 
 # The head of an environment's keys as the policy names them. compose_systemd.py puts the environment's name in.
-keys='release.engine.compose-systemd.<environment>'
+# `wrote` is set once the file of a swap stands.
+keys='release.engine.compose-systemd.<environment>' wrote=
 
-# print_answer <exit> <word> [<text>]: the one answer, and the end of the script.
+# print_answer <exit> <word> [<text>]: the one answer, and the end of the script. A swap whose file stands is never `refused`,
+# which says that nothing was swapped: its image does not run, or, where nothing could say, the answer is `unreachable`. The
+# word `unnamed` is a deployment that its service does not name, which is refused before the write.
 print_answer() {
+  case $wrote:$2 in
+  yes:refused) set -- 5 written "swap written · $3" ;;
+  yes:unnamed | yes:unreachable) set -- 4 unreachable "swap written · $3" ;;
+  *:unnamed) set -- 2 refused "$3" ;;
+  esac
   printf 'gov-host %s %s\n' "$2" "${3-}"
   exit "$1"
 }
@@ -81,11 +90,11 @@ read_compose_state() {
   picked=${service:-${services# }}
   case $service:$services in
   :*" "*" "*)
-    print_answer 2 refused "$unit runs the services$services, and $keys.service does not say which is the deployment" ;;
+    print_answer 2 unnamed "$unit runs the services$services, and $keys.service does not say which is the deployment" ;;
   esac
   case "$rows:$services " in
   ": " | *" $picked "*) ;;
-  *) print_answer 2 refused "$unit has no container of the service $keys.service names, but of$services" ;;
+  *) print_answer 2 unnamed "$unit has no container of the service $keys.service names, but of$services" ;;
   esac
   held=none down="the project $unit has no container" odd='' split=''
   [ -z "$rows" ] || held='' down=''
@@ -172,9 +181,10 @@ read_compose_label() {
     "${rows%%=*}" </dev/null) || print_answer 4 unreachable "the daemon did not describe the project $unit"
 }
 
-# write_image_file <line>...: the file of the swap, whole or as it was, since a later read may take its id from it.
+# write_image_file <line>...: the file of the swap, whole or as it was, since a later read may take its id from it. From here
+# on the host is changed, and `wrote` says so.
 write_image_file() {
-  mkdir -p "${file%/*}" && printf '%s\n' "$@" >"$file.new" && mv -f "$file.new" "$file" ||
+  mkdir -p "${file%/*}" && printf '%s\n' "$@" >"$file.new" && mv -f "$file.new" "$file" && wrote=yes ||
     print_answer 2 refused "$file is not written"
 }
 
@@ -227,11 +237,10 @@ run_swap() {
     read_file_digest && [ "$digest" != "$target" ] || print_answer 0 already "$target"
   fi
   [ "$live" = "$expected" ] || print_answer 3 stale "$live"
-  failed="swap written · restart failed"
-  "run_${kind}_swap" || print_answer 2 refused "$failed"
-  read_running_digest "$failed · "
+  "run_${kind}_swap" || print_answer 2 refused "restart failed"
+  read_running_digest "restart failed · "
   [ "$live" = "$target" ] ||
-    print_answer 2 refused "the swap ran and $unit still runs $live, so its file does not take its image from GOV_IMAGE"
+    print_answer 2 refused "$unit still runs $live, so its file does not take its image from GOV_IMAGE"
   print_answer 0 "done" "$live"
 }
 

@@ -40,7 +40,19 @@ any exit outside a kind's own list as no answer.
 
 ## The two kinds a release needs
 
-A **deploy engine** takes four verbs and has four exits: 0 done, 2 refused, 3 compare-and-swap refused, 4 unreachable.
+A **deploy engine** takes four verbs. This is what each exit says and what the program does with it after `promote`:
+
+| Exit | Meaning | What follows |
+|---|---|---|
+| 0 | done, or already there | the verify |
+| 2 | refused, and nothing was swapped | one more try, then an owner item |
+| 3 | the expected id is not the current one | nothing promoted and nothing recorded |
+| 4 | unreachable, or it cannot say | one more try, then an owner item |
+| 5 | swapped, and the commit does not run | the route of a failed verify, with no other try |
+
+**Any other exit is read as 4**, and so is 5 from the two verbs that read. An engine that never exits 5 is still a valid one,
+but its failed start is then not seen as one. Exit 2 there says that nothing changed, so the program tries again and asks an
+owner to retry while the environment may be down. Exit 5 wherever the change was made and what it put there does not run.
 
 | Call | What it does and prints |
 |---|---|
@@ -56,7 +68,8 @@ cannot says `cas = "none"`, and then it runs only where `deploy.runs` is `operat
 elsewhere. Where the host offers no such step, build one around it, as `compose-systemd` does: a lock on the host, the id, the
 comparison and the change, all inside the lock. Read the id from what runs and not from a file, so a change made by hand is
 seen. A deployment that is down needs an id too, for the rollback over it, and there `compose-systemd` reads the file its last
-swap wrote. `read-back` never does: a commit that is configured and down is not there.
+swap wrote. `read-back` never does: a commit that is configured and down is not there. After an exit 5 the program does not know
+which of the two the environment holds, so it asks `read-current` again before it rolls back, and names that id.
 
 A **verify** takes `<environment> <sha>` and exits 0 for green, 1 for red, and 3 where a person or a role must judge what it
 printed. Any other exit is a dead probe.
@@ -69,6 +82,8 @@ printed. Any other exit is a dead probe.
 - A pick stops at the newest commit with a record in the environment, whatever its outcome, and never goes under it. Where that
   leaves nothing to pick, the tick names the commit and the outcome: `nothing · stopped at <sha> · <outcome>`.
 - A refused compare-and-swap records nothing and releases nothing.
+- A promotion that was made and does not run is a red: nobody is asked to retry it, and `deploy.on-verify-fail` decides. A
+  rollback that does not run halts the environment. The id read again before a rollback counts only while the lease stands.
 - A record is written once. A second writer with the same outcome changes nothing, and one with another is refused.
 - It does not check that an engine whose header says `native` or `built` compares anything. Run your engine against a stale
   id before you register it: `release_fixture.py --case stale-rollback --blind` shows what a pass does when it lies.

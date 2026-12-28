@@ -17,8 +17,9 @@ where that commit's image runs, and exits 2 where another does or the deployment
 
 `promote` and `rollback` are one compare-and-swap: they change nothing where `--expect` is not what `read-current` prints inside
 the host's lock. A target that runs already, which the file does not contradict, is done, whatever `--expect` says. One that is
-configured and down is swapped in again. A swap whose restart fails exits 2 with `swap written · restart failed`, and its file
-stays, so the next `read-current` has an id for the rollback.
+configured and down is swapped in again. A swap whose file is written and whose image does not run exits 5, `swap written ·
+restart failed` with why, and its file stays, so the next `read-current` has an id for the rollback. Exit 2 is then always a
+refusal that swapped nothing. Where the swap was made and nothing could say what runs, it is unreachable, exit 4.
 
 THE HOST HALF is `compose-systemd-host.sh` beside this file, sent to `sh` on the host through the environment's `transport`,
 its values as arguments. An exit counts only with the script's own answer line behind it, so a transport that swallowed the
@@ -31,7 +32,8 @@ metacharacter, is the second fence.
 SIGNED IMAGES ONLY. The commit's tag is resolved to a digest, and the project's own `verify-signature` command runs on that
 digest before any lock. No command, one that does not start and one that fails each refuse.
 
-Exit 0 done, 2 refused, 3 refused by the compare-and-swap, 4 unreachable or locked. `--fixture` runs the cases over stub
+Exit 0 done, 2 refused and nothing swapped, 3 refused by the compare-and-swap, 4 unreachable or locked, 5 written and not
+running, of `promote` and `rollback` alone. `--fixture` runs the cases over stub
 daemons on a scratch PATH and never asks a real one: exit 0 where every check held, 1 where one missed.
 
 WHAT IT DOES NOT CHECK: that `verify-signature` checks a signature; what a person changes on the host between the comparison and
@@ -63,10 +65,10 @@ import redaction  # noqa: E402
 from loop_witness import remove_tree, run_fixture_git, write_fixture_files  # noqa: E402
 
 ENGINE = "compose-systemd"
-DONE, REFUSED, STALE, UNREACHABLE = 0, 2, 3, 4
+DONE, REFUSED, STALE, UNREACHABLE, WRITTEN = 0, 2, 3, 4, 5
 #: Each answer of the host script and the exit that goes with it.
 ANSWERS = {"live": DONE, "resolved": DONE, "done": DONE, "already": DONE, "refused": REFUSED, "stale": STALE,
-           "locked": UNREACHABLE, "unreachable": UNREACHABLE}
+           "locked": UNREACHABLE, "unreachable": UNREACHABLE, "written": WRITTEN}
 ANSWER_HEAD = "gov-host "
 #: The seconds a read, a signature check and a swap may take. All three together stay under the bound of the engine's own run.
 READ_BOUND_S, SIGNATURE_BOUND_S, SWAP_BOUND_S = 50, 300, 1200
@@ -145,7 +147,8 @@ def run_host_script(transport, *words, bound=READ_BOUND_S):
         raise EngineStop(UNREACHABLE, " · ".join(["unreachable · the host gave no answer, %s" % (
             "cut off after %d s" % bound if status == "TIMEOUT" else "exit %s" % status), *last]))
     if status != DONE:
-        raise EngineStop(status, " · ".join([answer, text, *(last if answer in ("refused", "unreachable") else ())]))
+        raise EngineStop(status, " · ".join([*([] if status == WRITTEN else [answer]), text, *(   # its text opens with the swap
+            last if answer in ("refused", "unreachable", "written") else ())]))
     return answer, text
 
 
@@ -238,8 +241,9 @@ FX_KEY = "release.engine.%s.%s." % (ENGINE, FX_ENV)
 FX_A, FX_B, FX_C = ("%x" % n * 40 for n in (10, 11, 12))
 FX_DIGESTS = {sha: "sha256:" + sha[0] * 64 for sha in (FX_A, FX_B, FX_C)}
 #: The stub `docker`: a registry in `tags`, a container a line of `containers`, each call a line of `calls`. `up` makes one
-#: container of what the last --env-file names, in the state `up-state` holds, unless `deaf` says the project does not read it.
-#: With `fail-up` it fails, and changes a container only where `up-state` is there.
+#: container of what the last --env-file names, in the state `up-state` holds, unless `deaf` says the project does not read it,
+#: and the lines of `up-more` beside it. With `up-mute` the daemon answers nothing after it. With `fail-up` it fails, and changes
+#: a container only where `up-state` is there.
 FX_DOCKER = r'''#!/bin/sh
 cd "$GOV_STUB" || exit 9
 printf 'docker %s\n' "$*" >>calls
@@ -266,7 +270,9 @@ case "$1 $2" in
   if [ -f up-state ] || [ ! -f fail-up ] && [ ! -f deaf ]; then
     . "$file"
     echo "c1 web $(cat up-state 2>/dev/null || echo running) sha256:0 $GOV_IMAGE" >containers
+    [ ! -f up-more ] || cat up-more >>containers
   fi
+  [ ! -f up-mute ] || : >down
   [ ! -f fail-up ] || { echo "Error response from daemon: pull failed" >&2; exit 1; } ;;
 *) exit 9 ;;
 esac
@@ -477,11 +483,12 @@ def check_lock_released(w):
     """AC4: a swap that fails, and one that changes nothing."""
     lock, argv = w.stub / "state" / (FX_ENV + ".lock"), ("promote", FX_ENV, FX_B, "--expect", FX_DIGESTS[FX_A])
     w.add_flag("fail-up")
-    w.check_run("a swap that fails is refused, with the daemon's own word", argv, REFUSED, "pull failed")
+    w.check_run("a swap that fails is written and not running, with the daemon's own word", argv, WRITTEN, "pull failed")
     w.check("and leaves no lock", (len(w.read_swaps()), lock.exists()), (1, False))
     (w.stub / "fail-up").unlink()
     w.add_flag("deaf")
-    w.check_run("a compose file that does not name GOV_IMAGE is said, never promoted", argv, REFUSED, "GOV_IMAGE")
+    w.check_stop("a compose file that does not name GOV_IMAGE is said, never promoted", argv, WRITTEN, "swap written · app "
+                 "still runs %s, so its file does not take its image from GOV_IMAGE" % FX_DIGESTS[FX_A])
     w.check("and leaves no lock either", lock.exists(), False)
 
 
@@ -637,28 +644,45 @@ def check_two_services(w):
     w.check("and it is what runs", w.run("read-back", FX_ENV, FX_A), (DONE, FX_DIGESTS[FX_A], ""))
     w.set_containers()
     w.check("with no container at all the name is not asked", w.run(*argv), (DONE, "none", ""))
+    first = ("promote", FX_ENV, FX_B, "--expect", "none")
+    for service, more, why in (
+            ("wbe", "", "app has no container of the service %s names, but of web"),
+            ("", "c2 db running sha256:0 postgres:16\n",
+             "app runs the services web db, and %s does not say which is the deployment")):
+        w.set_containers()
+        w.add_flag("up-more", more)
+        w.set_policy(**{"service": service, "project-dir": "/srv/app"})
+        w.check_stop("a first deployment the value %r does not name is made, and not read" % service, first, UNREACHABLE,
+                     "unreachable · swap written · " + why % key)
+        w.set_policy(service="web")
+        w.check("with the service named it is there", (w.run("read-back", FX_ENV, FX_B), w.run(*first)), (
+            (DONE, FX_DIGESTS[FX_B], ""), (DONE, "already there", "")))
+        w.derive_image_file().unlink()
 
 
 def check_restart_fails(w):
-    """DEPL-dShippedRelease-77 AC3: a swap whose restart fails leaves an id to roll back over."""
-    a, b, failed = FX_DIGESTS[FX_A], FX_DIGESTS[FX_B], "refused · swap written · restart failed · "
+    """DEPL-dShippedRelease-105 AC1: a swap whose restart fails exits 5 and never as a refusal, and it leaves an id to roll back
+    over, which is DEPL-dShippedRelease-77 AC3."""
+    a, b, failed = FX_DIGESTS[FX_A], FX_DIGESTS[FX_B], "swap written · restart failed · "
     forward, argv = ("promote", FX_ENV, FX_B, "--expect", a), ("read-current", FX_ENV)
-    for kind, state, down, word, holds in (
-            ("compose", "exited", "the container c1 of app is exited", "Error response from daemon: pull failed", "fail-up"),
-            ("systemd", "failed", "the unit app is failed", "Job for app.service failed", "fail-reload")):
+    for kind, state, down, word, holds, held in (
+            ("compose", "exited", "the container c1 of app is exited", "Error response from daemon: pull failed", "fail-up",
+             "Error response from daemon: pull failed"),
+            ("systemd", "failed", "the unit app is failed", "Job for app.service failed", "fail-reload",
+             "Failed to reload daemon")):
         w.set_policy(**{"host-kind": kind})
         for flags, why in ((("fail-up",), word), ((), down)):   # exit 1, then exit 0
             w.set_deployment(FX_A, True)
             w.add_flag("up-state", state)
             for flag in flags:
                 w.add_flag(flag)
-            w.check_stop("%s · the deployment is down after it" % kind, forward, REFUSED, failed + why)
+            w.check_stop("%s · the deployment is down after it" % kind, forward, WRITTEN, failed + why)
             w.check("the file stays and is the id", (w.read_image_file(), w.run(*argv)), (w.render_ref(FX_B), (DONE, b, "")))
             w.remove_flags("up-state", *flags)
             w.check("a rollback over that id is done", w.run("rollback", FX_ENV, FX_A, "--expect", b),
                     (DONE, "rolled back to " + a, ""))
         w.add_flag(holds)
-        w.check_run("%s · the old deployment still runs after it" % kind, forward, REFUSED, failed)
+        w.check_stop("%s · the old deployment still runs after it" % kind, forward, WRITTEN, failed + held)
         w.check("the file stays and the old one is the id", (w.read_image_file(), w.run(*argv)), (
             w.render_ref(FX_B), (DONE, a, "")))
         w.remove_flags(holds)
@@ -666,6 +690,18 @@ def check_restart_fails(w):
         w.check("a rollback to it is done", w.run("rollback", FX_ENV, FX_A, "--expect", a), (DONE, "rolled back to " + a, ""))
         w.check("by a swap, and the file names it again", (len(w.read_swaps()) > before, w.read_image_file()), (
             True, w.render_ref(FX_A)))
+        w.add_flag("up-state", state)
+        w.check_stop("%s · a rollback that does not run exits the same" % kind, ("rollback", FX_ENV, FX_B, "--expect", a),
+                     WRITTEN, failed + down)
+        w.remove_flags("up-state")
+    w.set_policy(**{"host-kind": "compose"})
+    w.set_deployment(FX_A, True)
+    w.add_flag("up-mute")
+    w.check_stop("a daemon that falls silent after the swap is unreachable, since nothing says what runs", forward, UNREACHABLE,
+                 "unreachable · swap written · the daemon did not list the containers of app · Cannot connect to the Docker "
+                 "daemon")
+    w.remove_flags("up-mute", "down")
+    w.check("and the swap was made", w.run("read-back", FX_ENV, FX_B), (DONE, b, ""))
 
 
 def check_target_stopped(w):
@@ -808,7 +844,7 @@ def check_hostile_words(w):
     for bad in FX_HOSTILE:   # the two last words of a swap: a service no container carries, and where a first `up` starts
         w.set_containers()
         w.remove_flags("state/%s.env" % FX_ENV)
-        code, why = REFUSED, "the swap was done"
+        code, why = DONE, "the swap was done"
         try:
             run_host_script(transport, "swap", "compose", "app", FX_ENV, w.values["state-dir"], UNIT_DIR, w.render_ref(FX_B),
                             "none", bad, bad)
@@ -816,7 +852,7 @@ def check_hostile_words(w):
             code, why = e.code, str(e)
         w.check("%r past the fences names no service and one directory" % bad, (
             code, "has no container of the service" in why, (w.stub / "project-directory").read_text(encoding="utf-8")),
-            (REFUSED, True, bad))
+            (UNREACHABLE, True, bad))
     w.check("and no word ran", [str(p) for p in (w.stub / "made", w.repo / "made", pathlib.Path("made")) if p.exists()], [])
 
 
@@ -849,7 +885,7 @@ CASES = {
     "unreadable": ("containers, a transport and a daemon that give no digest", check_unreadable),
     "first-deploy": ("an environment with no deployment", check_first_deploy),
     "two-services": ("a project of two services", check_two_services),
-    "restart-fails": ("a swap whose restart fails", check_restart_fails),
+    "restart-fails": ("a swap whose restart fails, and one nothing can read after", check_restart_fails),
     "target-stopped": ("a promote of what is configured and down", check_target_stopped),
     "read-back-stopped": ("a read-back of what is configured and down", check_read_back_stopped),
     "daemon-down": ("a silent daemon and a unit that is not there", check_daemon_down),

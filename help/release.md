@@ -86,6 +86,7 @@ It prints one line per step, `release — <environment> · <what>`:
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
 | `skip · another run of this node works on it` | A tick of this node is still at work there. |
 | `picked · <sha> · over <id>` | The commit it will promote, and the deployment it will replace. |
+| `red · <sha> · written and not running` | The engine put the commit there and it does not run. It is treated as a failed check: see [below](#when-the-check-fails). |
 | `held · ...` | It waits for you. Answer the owner item, and the next tick goes on. |
 | `stale · compare-and-swap refused` | Another node changed the environment first. Nothing was promoted and nothing was recorded. |
 | `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
@@ -168,8 +169,9 @@ goes over that.
 
 **A project of two services or more** needs `service`. Without it the engine cannot tell which image is
 the deployment, and it stops and names the key. It learns the services from the containers, so where
-you left the value out, the first release starts the project and then stops. Set the value, and the
-next tick finds the commit there. A name that no container has stops it too.
+you left the value out, the first release starts the project, says `swap written`, and asks with a
+`release-retry` item. Set the value, land it, and answer `retry`: the next tick finds the commit
+there. A name that no container has stops it too.
 
 ### What it reads
 
@@ -187,10 +189,15 @@ A host that does not answer stops the release, and is never read as `none`. A co
 released only by the first line: one that is configured and down is not there yet, and the next
 promotion of it starts it again.
 
-**A restart that fails.** The release stops with `swap written · restart failed` and the last line
-docker or systemd printed. The engine's file stays and names the new image. The id is then the new
-image's where the deployment is down, and the old one's where the old deployment still runs. A
-rollback goes over either.
+**A restart that fails.** The engine exits 5 and says `swap written · restart failed`, with the last line
+docker or systemd printed. The environment has changed, and it may be down. The engine's file stays and
+names the new image. The id is then the new image's where the deployment is down, and the old one's
+where the old deployment still runs. The release does not try again and asks nobody to: it goes on
+[as after a failed check](#when-the-check-fails). A compose file or a unit that does not take its image
+from `GOV_IMAGE` ends the same way, and the line says so.
+
+Exit 2 is a refusal, and nothing was swapped. Exit 4 is a host that did not answer, or a lock. With
+`swap written` in its line, the new image is on the host and the engine could not tell what runs.
 
 **What `locked` means.** Another promotion holds `<state-dir>/<environment>.lock` on the host, a
 directory. The engine never breaks it. A promotion that was killed leaves it there, and every later
@@ -217,10 +224,10 @@ outcome:
 |---|---|---|
 | `verified` | The commit runs there and passed its check. Nothing is wrong. | The next landing. |
 | `held` | You refused its `release-approval` item, or nobody answered in time. The environment runs what it ran before. | The next landing, which raises a `release-approval` item of its own. Answer that one `approve`. The refused commit's item is closed. |
-| `rolled-forward` | Its check failed, and the commit was left there. | Land the fix. The release filed an ask for it. |
-| `rolled-back` | Its check failed, and the last verified commit was put back. | Land the fix. The release filed an ask for it. |
+| `rolled-forward` | Its check failed, or it did not run, and it was left there. The environment may be down. | Land the fix. The release filed an ask for it. |
+| `rolled-back` | Its check failed, or it did not run, and the last verified commit was put back. | Land the fix. The release filed an ask for it. |
 | `unverified` | Nobody confirmed it: its promotion failed, its check gave no answer, or the operator did not deploy it. It may be running there. | The next landing. To see how far this one came, [read its record](#reading-what-happened): a `deployment-id` of `-` means that no promotion was confirmed. |
-| `halted` | Its check failed, the environment was halted, and you have since answered `resume`. | Land the fix. |
+| `halted` | Its check failed, or it did not run, the environment was halted, and you have since answered `resume`. | Land the fix. |
 
 Until you answer the `release-halted` item with `resume`, the line is `skip · halted at <sha>, and no
 owner answered resume`, and a later landing alone does not help. How to answer an item is under
@@ -228,10 +235,18 @@ owner answered resume`, and a later landing alone does not help. How to answer a
 
 ## When the check fails
 
-- `roll-forward` leaves the commit there and files an ask for a fix.
+`deploy.on-verify-fail` decides what happens. It decides the same way where the engine put a commit there
+and it does not run, the line `red · <sha> · written and not running`. No check runs then.
+
+- `roll-forward` leaves the commit there and files an ask for a fix. A commit that does not run leaves
+  the environment as the failed restart left it, and maybe down, until a later landing. No owner item
+  says so.
 - `rollback-and-ask` puts back the last commit that was verified in that environment, checks it, and
-  files the ask. With no such commit, or where that check is not green, the environment is halted.
+  files the ask. With no such commit, as at a first deployment, where that commit does not run either,
+  or where that check is not green, the environment is halted.
 - `halt-and-alert` changes nothing, files the ask and halts the environment.
+
+An environment that a failed restart halted may be down. Look at the host first.
 
 A halted environment gets no new commit until you answer its `release-halted` item with `resume`.
 `keep-halted` is the recommended answer, so silence keeps it halted, and that answer is final. To use

@@ -14203,6 +14203,21 @@
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
+      "id": "check_restart_fails",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_restart_fails_first",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_restart_fails_taken",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_retag_conservation",
       "kind": "function",
       "file": "tools/govkit/steps/memory_retag.py"
@@ -46681,6 +46696,11 @@
       "id": "read_writers_lu2",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "read_written",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "read_written_kinds",
