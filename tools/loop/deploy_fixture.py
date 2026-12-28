@@ -13,7 +13,8 @@ landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
 run again after the disposal (DEPL-dShippedRelease-60), its field forged
 (DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83), by one with no verdict of the closed set
-(DEPL-dShippedRelease-84) and by a count that is not its report's (DEPL-dShippedRelease-85), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
+(DEPL-dShippedRelease-84), by a count that is not its report's (DEPL-dShippedRelease-85) and by another landing's report
+(DEPL-dShippedRelease-90), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80), each over a scratch world of its own.
 
     python deploy_fixture.py --all
@@ -269,8 +270,8 @@ FX_RELEASED = r'''load_driver_conf || exit 2
 slug=$2; shift 2
 for epoch in "$@"; do ( main --lease released build "$slug" "$epoch" ) 2>/dev/null; echo "exit $?"; done
 '''
-#: A review report: its verdict line, then the table the harness writes, one row per `(id, verdict)`.
-FX_REPORT = "**Serves:** diff-review TOOL-%s-1\n\n%%s\n\nthe fixture's own\n%%s" % di.FX_BUILD
+#: A review report: the range its opening states, its verdict line, then the table the harness writes, one row per `(id, verdict)`.
+FX_REPORT = "**Serves:** diff-review TOOL-%s-1\n\n**Reviewed range:** `%%s`. **ROUND 1.**\n\n%%s\n\nthe fixture's own\n%%s" % di.FX_BUILD
 #: What a close says to land by, over the staged run record `$3` of the build `$2` and in one driver process: with the claims on,
 #: which commits it, then with them off, and with them on where no loop kit resolves.
 FX_CLOSE_LINES = r'''load_driver_conf || exit 2
@@ -730,7 +731,8 @@ def check_late_carried(w, report):
     """DEPL-dShippedRelease-94 AC1 in the clone `a`, over the lease `deploy.unlease` handed over: a further landing of the
     fixture build that defers both its units, its close not due while its verdict is out, then due and landed past the fence
     -> the commit of that landing. Its review is owed, and between the two its field is planted
-    (DEPL-dShippedRelease-73 AC1 and AC2): each forgery holds the close, and `report`, on the default branch, lets it by."""
+    (DEPL-dShippedRelease-73 AC1 and AC2): each forgery holds the close, `report`, the landing's before it on the default branch,
+    is another landing's (DEPL-dShippedRelease-90 AC1), and one of its own range lets it by."""
     name, lease = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD
     sha = write_main_commit(w, {"memory/builds/%s/more.txt" % name: "a later landing\n"}, "TOOL-%s-1: more" % name)
     text = read_git(w.hub, "log", "-1", "--format=%B", lease)[1]   # what the closer of this landing would leave on the lease
@@ -746,7 +748,12 @@ def check_late_carried(w, report):
         rc, said = w.run_verb(w.a, "close", name, sha)
         w.check("DEPL-dShippedRelease-73 %s: %s under owed holds the close as %s" % (ac, value, why), rc == 3 and
                 "close — %s · held · check_landing_review · %s\n" % (name, why) in said and "not placed" not in said, (rc, said))
-    write_landing_plant(w, sha, review=disposed + report, **FX_HANDED)
+    mine = report.replace("landing", "later")
+    head = write_main_commit(w, {mine: FX_REPORT % (render_landing_range(w, sha), "## Verdict: CLEAN", "")}, "records(%s): a review" % name)
+    got = di.check_review_field(name, sha, disposed + report, w.a, head)
+    w.check("DEPL-dShippedRelease-90 AC1: a real report of an earlier landing of this build is no review of this one", got ==
+            "forged · landing", got)
+    write_landing_plant(w, sha, review=disposed + mine, **FX_HANDED)
     tip, stood = w.read_ref(di.FX_MAIN), w.read_ref(lease)
     rc, said = run_deploy(w, w.a, "close", name, sha)
     made = di.read_close_commit(name, sha, FIXTURE_REMOTE + "/main", w.a)
@@ -1013,13 +1020,18 @@ def check_fence_causes(w):
                 bool(g[0]) != bool(g[1]) for g in got), got)
 
 
-def write_review_report(w, verdict, *rows):
-    """A review record of the fixture build in the clone `a`, uncommitted, its verdict line `verdict` and one row per
-    `(id, verdict)` of `rows` in the harness's table, none without them -> its path from the root."""
+def render_landing_range(w, sha):
+    """The range of the landing of `sha` as a review pinned in the clone `a` states it, each end cut to eight digits."""
+    return "%s...%s" % (di.read_landing_outcome(sha, w.a)["landing_prior_tip"][:8], sha[:8])
+
+
+def write_review_report(w, stated, verdict, *rows):
+    """A review record of the fixture build in the clone `a`, uncommitted, its opening's range `stated`, its verdict line
+    `verdict` and one row per `(id, verdict)` of `rows` in the harness's table, none without them -> its path from the root."""
     table = ["", "## Appendix — every finding", "", "| id | ref | verdict | reason |", "|---|---|---|---|"] + [
         "| %s | own.txt:1 | %s | a \\| b |" % row for row in rows] if rows else []
     path = "memory/builds/%s/reviews/2026-01-01-review-TOOL-%s-1-landing.md" % (di.FX_BUILD, di.FX_BUILD)
-    write_fixture_files(w.a, {path: FX_REPORT % (verdict, "\n".join(table) + "\n")})
+    write_fixture_files(w.a, {path: FX_REPORT % (stated, verdict, "\n".join(table) + "\n")})
     return path
 
 
@@ -1115,6 +1127,7 @@ def check_derived_tips(w):
     alone = write_planted("a merge the lander did not prepare", write_planted("a root"), more)
     none = "no merge the lander prepared is on the first-parent line of %s"
     w.check("DEPL-dShippedRelease-52 S1: a merge of any other subject alone is refused", read_tip(alone) == none % alone, read_tip(alone))
+    check_range_reads(w, base, merge, close, onto, more)
     run_fixture_git(w.a, "update-ref", "refs/heads/fx-cut", close)
     cut = w.top / "cut"
     run_fixture_git(w.top, "clone", "-q", "--no-checkout", "--depth", "2", "--branch", "fx-cut", w.a.as_uri(), cut.as_posix())
@@ -1126,10 +1139,49 @@ def check_derived_tips(w):
             got == [none % close + ", as far as this shallow clone holds it", base], got)
 
 
+def check_range_reads(w, base, merge, close, onto, off):
+    """DEPL-dShippedRelease-90 S2 with no landing made: which openings `test_report_names_landing` takes for the landing of `onto`,
+    commits on `close` with no merge of their own, on the node whose lander recorded `close` as the tip before it, and on one
+    that derives `base` from the merge `merge` under it. No honest report is another landing's on either: the wider range passes
+    on both, and one that may start at the tip this node cannot tell is no answer there, which the term calls unpinned. `off` is
+    a commit of no such history."""
+    record, graph = {"from": "record", "landing_prior_tip": close}, {
+        "from": "remote", "class": "landed-ungated", "landing_prior_tip": base, "prior-source": di.PRIOR_DERIVED}
+
+    def read_named(stated, got, sha=onto):
+        with mock.patch.object(di, "read_landing_outcome", lambda *_args: got):
+            try:
+                return di.test_report_names_landing(FX_REPORT % (stated, "## Verdict: CLEAN", "a body that quotes %s...%s" % (off, sha)),
+                                                    sha, w.a)
+            except ValueError as e:
+                return str(e)
+    past = "this node holds no outcome record of %s, and its review starts at %%s, past the tip %s that is derived here" % (
+        onto[:8], base[:8])
+    whole = "%s...%s" % (close, onto)
+    got, want = {}, {
+        "the recorded tip": (whole, True, past % close[:8]), "the derived tip": ("%s...%s" % (base, onto), True, True),
+        "two dots and short ends": ("%s..%s" % (base[:7], onto[:9]), True, True), "capitals": (whole.upper(), True, past % close[:8]),
+        "one range in two lengths": ("%s` and `%s...%s" % (whole, close[:9], onto[:9]), True, past % close[:8]),
+        "a start inside another landing": ("%s...%s" % (merge, onto), False, past % merge[:8]),
+        "a start off its history": ("%s...%s" % (off, onto), False, False), "another end": ("%s...%s" % (base, close), False, False),
+        "two ranges": ("%s` and `%s...%s" % (whole, base, close), False, False), "two starts": (
+            "%s` and `%s...%s" % (whole, base, onto), False, False),
+        "HEAD": (close + "...HEAD", False, False), "six digits": ("%s...%s" % (close[:6], onto), False, False), "none": ("", False, False)}
+    for what, (stated, _recorded, _derived) in want.items():
+        got[what] = (stated, read_named(stated, record), read_named(stated, graph))
+    w.check("DEPL-dShippedRelease-90 S2: a report names a landing by the one range its opening states, and an honest one is another "
+            "landing's on no node", got == want, {what: said for what, said in got.items() if said != want[what]})
+    got = [read_named("%s...%s" % (merge, close), {**record, "landing_prior_tip": base}, close), read_named(
+        whole, {**record, "landing_prior_tip": "4" * 40}), read_named(whole, {**record, "landing_prior_tip": "-"})]
+    w.check("DEPL-dShippedRelease-90 S2: the records of a close alone are no review of its landing, and a record whose tip is no commit "
+            "here is no answer", got == [False, *["the outcome record of %s names the tip before it as %s, which is no commit here" % (
+                onto[:8], tip) for tip in ("4" * 40, "-")]], got)
+
+
 def check_review_owed(w, sha):
     """DEPL-dShippedRelease-14 AC2 and AC6 over the landing of `sha` from the clone `a`, `review.deploy` being `owed`: the review
     is fired after the push and holds the close, asked again it is held on and not fired (DEPL-dShippedRelease-60 AC2), no word
-    outside the field's two passes lets it by, and a clean report disposes it -> the report's path, which the records landing
+    outside the field's two passes lets it by, and a clean report of that pinned range disposes it -> the report's path, which the records landing
     after this has to carry, and how many reviews were fired."""
     rc, said = run_deploy(w, w.a, "review", di.FX_BUILD, sha)
     pin = {key: "" for key in ("base", "head")}
@@ -1164,7 +1216,7 @@ def check_review_owed(w, sha):
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · forged\n" in said, (rc, said))
     write_landing_plant(w, sha, core="green", review="pending")
-    report = write_review_report(w, "## Verdict: CLEAN")
+    report = write_review_report(w, "%s...%s" % (pin["base"][:8], pin["head"][:8]), "## Verdict: CLEAN")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
     held = dict(read_record(w, w.a, sha)[2])["review"]
     w.check("DEPL-dShippedRelease-14 AC6: a clean report disposes it with no finding", (rc, held) == (
@@ -1309,20 +1361,21 @@ def check_review_trigger(w, sha, loose):
 def check_review_disposed(w, sha):
     """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, one that
     lists nothing beside a verdict that is not clean, then two confirmed findings filed once each however often it is asked. The
-    verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by -> that report
-    of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
+    verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by. A report whose
+    opening does not state this landing's one range files nothing, and the one that does is not written into
+    (DEPL-dShippedRelease-90 AC2) -> that report of two and the field the verb wrote for it (DEPL-dShippedRelease-85 AC2)."""
     def read_filed():
         return {p.stem: p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md")}
-    before = read_filed()
+    before, stated = read_filed(), render_landing_range(w, sha)
     for what, verdict, why in (("no verdict line", "no verdict here", "it does not state one verdict"),
                                ("findings said and none listed", "## Verdict: BLOCKED", "its verdict is BLOCKED and it holds no table under")):
-        rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, verdict))
+        rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, stated, verdict))
         w.check("DEPL-dShippedRelease-14 AC5: a report with %s is refused, the field as it was" % what, rc == 2 and why in said and
                 read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
     refused = []
     for verdict, word in (("## Verdict: fine", "confirmed"), ("## Verdict: CLEAN\n\n## Verdict: BLOCKED", "confirmed"),
                           ("## Verdict: BLOCKED", "refuted")):
-        text = (w.a / write_review_report(w, verdict, (1, word))).read_text(encoding="utf-8")
+        text = (w.a / write_review_report(w, stated, verdict, (1, word))).read_text(encoding="utf-8")
         try:
             refused.append(di.parse_confirmed_findings(text))
         except ValueError as e:
@@ -1330,7 +1383,17 @@ def check_review_disposed(w, sha):
     unread = "it does not state one verdict: it needs one ## Verdict: line, and that line one of CLEAN, CLEAN WITH FIXES, BLOCKED"
     w.check("DEPL-dShippedRelease-84 S1 and S2: a verdict outside the set, two of them, and BLOCKED with nothing confirmed file nothing",
             refused == [unread, unread, "its verdict is BLOCKED and it confirms no finding"], refused)
-    report = write_review_report(w, "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed"))
+    found = "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed")
+    tip = stated.partition("...")[0]
+    other = "%s...%s" % (read_git(w.a, "rev-parse", tip + "^")[1][:8], tip)   # the landing before this one
+    for what, wrong, why in (("another landing's range", other, other), ("no range", "%s...HEAD" % tip, "no range"),
+                             ("two ranges", "%s` and `%s" % (stated, other), "%s and %s" % tuple(sorted((stated, other))))):
+        rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, wrong, *found))
+        w.check("DEPL-dShippedRelease-90 AC2: a report that states %s is refused before anything is filed, the field as it was" % what,
+                rc == 2 and "disposes nothing: its opening states %s, and it needs the one range of this landing" % why in said and
+                read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
+    report = write_review_report(w, stated, *found)
+    text = (w.a / report).read_text(encoding="utf-8")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, "./" + report)
     w.check("DEPL-dShippedRelease-73 S2: a path the close would call forged is refused before anything is filed", rc == 2 and
             "by its path from the root" in said and read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired",
@@ -1341,11 +1404,12 @@ def check_review_disposed(w, sha):
     w.check("DEPL-dShippedRelease-14 AC5: each confirmed finding files one patch request, beside the red's", first[0] == 0 and
             sorted(filed.values()) == ["landing-review %s %d" % (sha, n) for n in (1, 3)] and held ==
             "disposed · 2 finding(s) · " + report, (first, filed, held))
-    text = (w.a / report).read_text(encoding="utf-8")
     receipts = {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*.intake")}
     again = w.run_verb(w.a, "dispose-landing", sha, report)
     w.check("DEPL-dShippedRelease-14 AC5: and asked again none", again[0] == 0 and "filed" not in again[1] and
             receipts == {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*.intake")}, again)
+    stood = (w.a / report).read_text(encoding="utf-8")
+    w.check("DEPL-dShippedRelease-90 AC2: neither run wrote a byte into the report", stood == text, stood)
     return report, text, held
 
 
@@ -1388,13 +1452,14 @@ def check_count_reads(w):
         "one id twice": (None, [title, "", head, line, *rows, rows[0]])}
     got, terms, filed = {}, {}, {}
     for what, (want, lines) in tables.items():
-        text = FX_REPORT % ("## Verdict: CLEAN WITH FIXES", "\n".join(["", *lines, ""]))
+        text = FX_REPORT % ("", "## Verdict: CLEAN WITH FIXES", "\n".join(["", *lines, ""]))
         try:
             got[what] = di.derive_report_count(text)
         except ValueError:
             got[what] = None
         for count in range(4):
-            with mock.patch.object(di, "read_landing_report", lambda *_args, count=count, text=text: (count, "r.md", text)):
+            with mock.patch.multiple(di, read_landing_report=lambda *_args, count=count, text=text: (count, "r.md", text),
+                                     test_report_names_landing=lambda *_args: True):
                 terms[what, count] = di.check_review_field(di.FX_BUILD, "1" * 40, "disposed · %d finding(s) · r.md" % count, w.a) == (
                     "" if count == want else "forged · count")
         try:
@@ -1409,24 +1474,27 @@ def check_count_reads(w):
         filed.values()), filed)
 
 
-def check_review_report(w, sha, report, text, held):
+def check_review_report(w, sha, landed, report, text, held):
     """DEPL-dShippedRelease-83 AC1 and AC2 over the green landing of `sha`, whose review is owed and whose leases are over: a real
     report of another build on the default branch, named by its own path and by one that climbs to it out of this build's
     reviews folder, each holds the close by the term `path`. That the same report passes where its folder is its build's own
     keeps either from passing by a report nobody could read. Then the reads no path test decides, at that commit. The reports of
     DEPL-dShippedRelease-84 AC1 and AC2 stand in the build's own folder, and each holds the close by the term `verdict`: one that
     says `fine`, one of two verdicts, and one that blocks beside a count of 0. The last passes beside a count of 1, the one it lists.
-    DEPL-dShippedRelease-85: `report`, of the bytes `text`, is the one `dispose-landing` read for another landing of the build and
-    wrote the field `held` by. On the default branch it holds the close by the term `count` beside a count of 0 (AC1), and lets
-    `held` by (AC2)."""
+    DEPL-dShippedRelease-85: `report`, of the bytes `text`, is the one `dispose-landing` read for `landed`, another landing of the
+    build, and wrote the field `held` by. On the default branch it holds the close by the term `count` beside a count of 0 (AC1),
+    and lets `held` by for `landed` (AC2). That very field on the landing of `sha` holds the close by the term `landing`, every
+    other term passing (DEPL-dShippedRelease-90 AC1). A node with no outcome record and no prepared merge to read can tell no
+    range, and calls the honest report unpinned and not forged."""
     folder, name = "memory/builds/%s/reviews/", "2026-01-01-review-%s.md"
     other = folder % di.FX_TWO + name % "real"
-    whole, none = (FX_REPORT % (verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
+    stands = render_landing_range(w, sha)
+    whole, none = (FX_REPORT % (stands, verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
     own = folder % di.FX_BUILD
     stated = {"fine": "## Verdict: fine", "twice": "## Verdict: CLEAN\n\n## Verdict: CLEAN", "blocked": "## Verdict: BLOCKED"}
     listed = "\n%s\n\n| id | verdict |\n|---|---|\n| 1 | confirmed |\n" % di.APPENDIX_HEADING
     tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole, **{
-        own + name % what: FX_REPORT % (line, listed if what == "blocked" else "") for what, line in stated.items()}, report: text})
+        own + name % what: FX_REPORT % (stands, line, listed if what == "blocked" else "") for what, line in stated.items()}, report: text})
     value = "disposed · 0 finding(s) · "
     for ac, path in (("AC1", other), ("AC2", own + "../../%s/reviews/%s" % (di.FX_TWO, name % "real"))):
         write_landing_plant(w, sha, core="green", review=value + path)
@@ -1442,7 +1510,15 @@ def check_review_report(w, sha, report, text, held):
     rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
     w.check("DEPL-dShippedRelease-85 AC1: a report of two confirmed findings beside a count of 0 holds the close by its count", rc == 3 and
             "close — %s · held · check_landing_review · forged · count\n" % di.FX_BUILD in said, (rc, said))
-    got = di.check_review_field(di.FX_BUILD, sha, held, w.a, tip)
+    write_landing_plant(w, sha, core="green", review=held)
+    rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-90 AC1: the report and the field of another landing of this build hold the close of this one", rc == 3 and
+            "close — %s · held · check_landing_review · forged · landing\n" % di.FX_BUILD in said, (rc, said))
+    got = [di.check_review_field(di.FX_BUILD, sha, value + own + name % "real", clone, tip) for clone in (w.a, w.b)]
+    w.check("DEPL-dShippedRelease-90 S2: an honest report passes on the node that landed, and on one that can tell no range it is "
+            "unpinned and never forged", got == ["", "unpinned · this node holds no outcome record of %s, and the tip before it is not "
+            "derived: prior-underived · no merge the lander prepared is on the first-parent line of %s" % (sha[:8], sha)], got)
+    got = di.check_review_field(di.FX_BUILD, landed, held, w.a, tip)
     w.check("DEPL-dShippedRelease-85 AC2: and the field the verb wrote by that report stands", got == "" and held ==
             "disposed · 2 finding(s) · " + report, (got, held))
     check_count_reads(w)
@@ -1918,7 +1994,7 @@ def check_core_routes(w):
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
     check_review_unfired(w, green)
-    check_review_report(w, green, *disposed)
+    check_review_report(w, green, red, *disposed)
 
 
 def check_core_ci(w):
@@ -2877,7 +2953,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-forged-other-build": "core-routes", "review-forged-traversal": "core-routes",
               "review-forged-verdict": "core-routes", "review-forged-blocked": "core-routes",
-              "review-forged-count": "core-routes",
+              "review-forged-count": "core-routes", "review-forged-old-report": "core-routes",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",

@@ -252,6 +252,10 @@ REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<coun
 #: graded by, which `check_verdict_set` reads out of the memory-tree kit's script (DEPL-dShippedRelease-84).
 VERDICT_LINE = re.compile(r"^## Verdict:(.*)$", re.M)
 REPORT_VERDICTS = ("CLEAN", "CLEAN WITH FIXES", "BLOCKED")
+#: A range as a review report states it, by two hex ends whatever its label. The source of the pattern is `RANGE` in the review
+#: harness kit's `replay_scorer.py`, spelled again here since a kit imports no sibling: DEPL-dShippedRelease-109 moves its one
+#: reader, `read_report_range`, behind that kit's own door.
+STATED_RANGE = re.compile(r"\b([0-9a-fA-F]{7,40})\.\.\.?([0-9a-fA-F]{7,40})\b")
 HYGIENE_SCRIPT, GRADED_VERDICT = "check-memory-hygiene.sh", re.compile(r'\bv != "([^"]*)"')
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
 REMOTE_BACKEND = "remote-ci"
@@ -2367,6 +2371,50 @@ def parse_confirmed_findings(text):
     return found or []
 
 
+def read_report_range(text):
+    """Each distinct range the opening of the review report `text` states, its text ahead of the first `VERDICT_LINE`, as lower-case
+    `(base, head)` pairs: none where it states none. An end is 7 to 40 hex digits, so `HEAD` is no end."""
+    return sorted({(base.lower(), head.lower()) for base, head in STATED_RANGE.findall(VERDICT_LINE.split(text, maxsplit=1)[0])})
+
+
+def test_report_names_landing(text, sha, root):
+    """Whether the opening of the review report `text` states the range of the landing of the full `sha` and no other
+    (DEPL-dShippedRelease-90): there is one, and each it states ends on `sha` and starts at the tip before the landing, either end
+    cut short as the report likes. That tip is the one the review was pinned from, by `read_landing_outcome`, and two nodes may
+    answer two of them. Where the lander's record is here it is the recorded one, and the one `derive_landing_prior_tip` answers
+    passes too: a node with no record pins from it, and it is never the later of the two. Where no record is here, a report that
+    starts between the derived tip and `sha` may start at the recorded one, which this node cannot tell. ValueError then, and
+    where no tip reads here at all: no answer, so neither a pass nor another landing's range.
+    WHAT IT DOES NOT CHECK: that whoever wrote the range read it."""
+    stated = read_report_range(text)
+    if not stated or not all(sha.startswith(head) for _base, head in stated):
+        return False
+
+    def test_start(tip):
+        return all(tip.startswith(base) for base, _head in stated)
+    got = read_landing_outcome(sha, root)
+    tip = got["landing_prior_tip"]
+    if test_start(tip):
+        return True
+    if got["from"] == "record":
+        if resolve_commit(root, tip) is None:
+            raise ValueError("the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
+        try:
+            return test_start(derive_landing_prior_tip(sha, root))
+        except ValueError:
+            if read_git(root, "rev-parse", "--is-shallow-repository")[1] == "true":
+                raise
+            return False   # the graph answers no node a tip, so no review was pinned from one
+    if got.get("prior-source") != PRIOR_DERIVED:
+        raise ValueError("this node holds no outcome record of %s, and the tip before it is not derived: %s" % (
+            sha[:8], got.get("prior-source", "it is " + got["class"])))
+    rc, inner = read_git(root, "rev-list", sha + "^@", "--not", tip, "--")
+    if rc != 0 or any(test_start(commit) for commit in inner.split()):
+        raise ValueError("this node holds no outcome record of %s, and its review starts at %s, past the tip %s that is derived here" % (
+            sha[:8], stated[0][0][:8], tip[:8]))
+    return False
+
+
 def write_review_patches(slug, sha, findings, root):
     """One patch request filed for each finding id of `findings`, of the review of the landing of `sha` by `slug`; one this
     node filed already files nothing."""
@@ -2392,9 +2440,10 @@ def run_review_disposal(sha, report, root):
     """`dispose-landing`: each confirmed finding of the review record `report`, a path from `root`, filed as a patch request of
     the build that landed `sha`, and only then the landing record's `review` set to `disposed`, `derive_report_count` of it and
     that path -> 0; 2 where the field was not written. A second run files nothing and writes nothing. ValueError on a report that
-    does not read or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was. The
-    report is read with each of its line ends as one newline, as git's own output is for the close.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90)."""
+    does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and on one whose opening
+    does not state this landing's range, by `test_report_names_landing`, the field as it was. No byte is written into the report,
+    so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line
+    ends as one newline, as git's own output is for the close."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2407,6 +2456,9 @@ def run_review_disposal(sha, report, root):
     try:
         text = (root / report).read_text(encoding="utf-8")
         findings = parse_confirmed_findings(text)
+        if not test_report_names_landing(text, full, root):
+            raise ValueError("its opening states %s, and it needs the one range of this landing, from the tip before it to %s" % (
+                " and ".join("%s...%s" % pair for pair in read_report_range(text)) or "no range", full[:8]))
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
     write_review_patches(slug, full, findings, root)
@@ -2533,10 +2585,12 @@ def check_review_field(slug, sha, value, root, rev=None):
     `not-placed` stands where `read_review_cause` places no review of that landing. `disposed` stands where each term does, in this
     order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, the one
     `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
-    is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85). Any other value
-    is forged. ValueError where the placement or the advertised tip does not read: no answer, so neither a pass nor a forgery.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90), and that one which lists no finding
-    beside another verdict than CLEAN found none (DEPL-dShippedRelease-115)."""
+    is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85); `landing`, its
+    opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where this node cannot tell
+    that range the answer is `unpinned` and why, which is neither a pass nor a forgery. Any other value is forged. ValueError where
+    the placement or the advertised tip does not read: no answer either.
+    WHAT IT DOES NOT CHECK: that a report which lists no finding beside another verdict than CLEAN found none
+    (DEPL-dShippedRelease-115)."""
     if value.partition(" · ")[0] != "disposed":
         passed = REVIEW_PASSES.fullmatch(value)
         return "" if passed and read_review_cause(slug, sha, root) is None else "forged"
@@ -2550,7 +2604,12 @@ def check_review_field(slug, sha, value, root, rev=None):
         listed = derive_report_count(text)
     except ValueError:   # `dispose-landing` refuses that table, so it never wrote this field
         listed = None
-    return "" if listed == count else "forged · count"
+    if listed != count:
+        return "forged · count"
+    try:
+        return "" if test_report_names_landing(text, sha, root) else "forged · landing"
+    except ValueError as e:
+        return "unpinned · %s" % e
 
 
 def check_landing_review(slug, sha, root, rev=None):
