@@ -802,12 +802,25 @@ def check_late_beside(w):
     hand-over of its lease and the write of that epoch, and the build run then takes the lease on the clone `b`, one epoch on, with a
     unit lease and mail of its own. Asked again, `unlease` writes the epoch of that hand-over and the notice posts nothing. The close
     holds on the red core and on no lease, holds as a dead probe over a malformed lease and a remote that is gone, and once the core
-    is green lands. Last, what a close says to land by (DEPL-dShippedRelease-159)."""
+    is green lands. Last, what a close says to land by (DEPL-dShippedRelease-159).
+    The spec run holds its lease at epoch 2, so that an epoch stands below its hand-over's. Two raw writes are each refused by one
+    compare of the term alone, and a plain push grant on the remote is all either takes (DEPL-dShippedRelease-129): the epoch of the
+    lease on the landing record while that run still holds it, which only the lease's history refuses, and a record of an earlier
+    epoch pushed atop that history after the hand-over, which only the epoch at its tip refuses."""
     write_engine_world(w, "in-place", ("DEFERRED", "DEFERRED"))
     name, sha = di.FX_BUILD, write_closed_run(w)
-    lease = "refs/gov/leases/%s/build" % name
+    lease, held = "refs/gov/leases/%s/build" % name, {"review": FX_REVIEWED, "record-epoch": "2"}
+    w.write_hub_commit(lease, (di.FX_LEASE % (name, name, di.LEASE_LIVE)).replace("epoch: 1\n", "epoch: 2\n"))
     run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
-    write_landing_plant(w, sha, review=FX_REVIEWED)
+    write_landing_plant(w, sha, **held, **{"handover-epoch": "2"})
+    rc, said = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-129 AC1: the epoch of a lease the spec run still holds, written raw as its hand-over, is forged", rc == 3
+            and "close — %s · held · check_unleased · forged · handover-epoch · the lease's history hands %s over at no epoch, not at 2\n" % (
+                name, sha[:8]) in said, (rc, said))
+    rc, lines = di.run_queue_driver(w.a, FX_RELEASED, name, "2")
+    w.check("DEPL-dShippedRelease-129 AC2: ahead of the hand-over --lease released exits 1 at the epoch the lease is held at", (rc, lines) == (
+        0, ["lease — %s/build · no hand-over · epoch 2" % name, "exit 1"]), (rc, lines))
+    write_landing_plant(w, sha, **held)
     write_core_plant(w, sha, "RED")
     rc, lines = di.run_queue_driver(w.a, FX_UNLEASE_KILLED, name, sha)
     di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
@@ -818,7 +831,7 @@ def check_late_beside(w):
     before = w.run_verb(w.a, "close", name, sha)
     w.check("DEPL-dShippedRelease-95 S1: a closer killed ahead of its last write leaves the epoch unwritten, and the next run's leases "
             "then hold the close, the command that repairs it named", (rc, lines[-2:]) == (
-                9, ["lease — %s/build · released · epoch 1" % name, "killed"]) and "take · epoch 2" in took[1] and before[0] == 3 and
+                9, ["lease — %s/build · released · epoch 2" % name, "killed"]) and "take · epoch 3" in took[1] and before[0] == 3 and
             "check_unleased · %s live, %s/unit/TOOL-fixture-1 live · its landing says no hand-over: run --deploy unlease %s %s\n" % (
                 name, name, name, sha[:8]) in before[1], (rc, lines, took, before))
     told = w.run_verb(w.a, "notify", name, sha)
@@ -826,20 +839,25 @@ def check_late_beside(w):
     got = dict(read_record(w, w.a, sha)[2])["handover-epoch"]
     late = di.derive_record_epoch(name, sha, w.a)
     w.check("DEPL-dShippedRelease-123 AC4: a record of that landing written only now, the next run one epoch on, would say its epoch too",
-            (late, got) == ("1", "1"), (late, got))
+            (late, got) == ("2", "2"), (late, got))
     w.check("DEPL-dShippedRelease-95 S1: asked again it writes the epoch of that hand-over, and the next run's lease and mail stay as "
-            "they were", (told, rc, got) == ((0, "notify — %s · the mailbox is closed\n" % sha[:8]), 0, "1") and
+            "they were", (told, rc, got) == ((0, "notify — %s · the mailbox is closed\n" % sha[:8]), 0, "2") and
             said.endswith("unlease — %s · already handed over\n" % name) and [w.read_ref(ref) for ref in theirs] == stood,
             (told, rc, got, said[-400:]))
     rc, said = w.run_verb(w.a, "close", name, sha)
     w.check("DEPL-dShippedRelease-95 AC1 and DEPL-dShippedRelease-123 AC4: beside the live build run the close of a red landing is held on its core and on no lease", rc == 3
-            and "check_unleased — carried · epoch 2 ≥ 1\nclose — %s · held · check_core_settled · unfiled" % name in said, (rc, said))
+            and "check_unleased — carried · epoch 3 ≥ 2\nclose — %s · held · check_core_settled · unfiled" % name in said, (rc, said))
     write_core_plant(w, sha, "GREEN")
     text = read_git(w.hub, "log", "-1", "--format=%B", lease)[1] + "\n"
-    w.write_hub_commit(lease, text.replace("epoch: 2\n", "epoch: 2x\n"))
+    w.write_hub_commit(lease, text.replace("epoch: 3\n", "epoch: 3x\n"))
     rc, said = w.run_verb(w.a, "close", name, sha)
     w.check("DEPL-dShippedRelease-95 AC3: a lease whose epoch is no number is a dead probe", rc == 3 and
             "close — %s · held · check_unleased · dead probe · the build lease of %s does not read" % (name, name) in said, (rc, said))
+    run_fixture_git(w.hub, "update-ref", lease, run_fixture_git(w.hub, "commit-tree", "-p", stood[0], "-m", text.replace(
+        "epoch: 3\n", "epoch: 1\n"), stood[0] + "^{tree}"))
+    rc, said = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-129 AC3: a record of an earlier epoch atop the lease's history makes the true hand-over forged", rc == 3
+            and "close — %s · held · check_unleased · forged · handover-epoch · 2 is above the lease's epoch 1\n" % name in said, (rc, said))
     run_fixture_git(w.hub, "update-ref", lease, stood[0])
     whole = run_fixture_git(w.a, "remote", "get-url", FIXTURE_REMOTE).strip()
     run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
@@ -880,8 +898,8 @@ def check_handover_forged(w, sha):
     name = di.FX_BUILD
     second = write_main_commit(w, {"memory/builds/%s/second.txt" % name: "a second landing\n"}, "TOOL-%s-1: second" % name)
     for ac, handed, bound, why in (
-            ("AC2", "0", "3", "0 is no epoch"), ("AC2", "x", "3", "x is no epoch"), ("AC3", "1", "2", "1 is below record-epoch 2"),
-            ("AC3", "1", "1", "the lease's history hands %s over at no epoch, not at 1" % second[:8])):
+            ("AC2", "0", "3", "0 is no epoch"), ("AC2", "x", "3", "x is no epoch"), ("AC3", "2", "3", "2 is below record-epoch 3"),
+            ("AC3", "2", "2", "the lease's history hands %s over at no epoch, not at 2" % second[:8])):
         write_landing_plant(w, second, core="green", review=FX_REVIEWED, **{"handover-epoch": handed, "record-epoch": bound})
         if handed == "0":
             read = read_record(w, w.a, second)[2][-2:]
@@ -892,10 +910,11 @@ def check_handover_forged(w, sha):
             rc, said = w.run_verb(w.a, "close", name, second)
         w.check("DEPL-dShippedRelease-123 %s: a hand-over at %s above a record at %s is forged" % (ac, handed, bound), rc == 3 and
                 "close — %s · held · check_unleased · forged · handover-epoch · %s\n" % (name, why) in said, (rc, said))
-    rc, lines = di.run_queue_driver(w.a, FX_RELEASED, name, "1", "2")
-    w.check("DEPL-dShippedRelease-123 S4: --lease released names the landing handed over at an epoch, and exits 1 at one that is live",
-            (rc, lines) == (0, ["lease — %s/build · handed over · epoch 1 · %s" % (name, sha), "exit 0",
-                                "lease — %s/build · no hand-over · epoch 2" % name, "exit 1"]), (rc, lines))
+    rc, lines = di.run_queue_driver(w.a, FX_RELEASED, name, "2", "3")
+    w.check("DEPL-dShippedRelease-123 S4 and DEPL-dShippedRelease-129 AC2: --lease released names the landing handed over at an epoch, "
+            "and exits 1 at one that is live", (rc, lines) == (0, [
+                "lease — %s/build · handed over · epoch 2 · %s" % (name, sha), "exit 0",
+                "lease — %s/build · no hand-over · epoch 3" % name, "exit 1"]), (rc, lines))
 
 
 def check_handover_term(w, sha):
@@ -3546,7 +3565,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "engine-records-snapshot": "engine-records", "engine-records-foreign": "engine-records",
               "engine-late-close": "engine-records", "engine-late-close-held": "engine-close",
               "engine-late-close-released": "engine-two-runs-queue", "engine-unleased-dead-probe": "engine-two-runs-late-close",
-              "engine-handover-forged": "engine-two-runs-late-close",
+              "engine-handover-forged": "engine-two-runs-late-close", "engine-handover-no-release": "engine-two-runs-late-close",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",
