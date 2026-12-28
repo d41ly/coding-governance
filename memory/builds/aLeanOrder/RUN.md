@@ -20,19 +20,19 @@ hold-code: owner-decision
 held-from: VERIFYING
 refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 8cb1098f2de09968e821c84c2ffc96b3f66bca6a
-phase: HELD
+witness: c6277b60f35445cd6f5cf0caaab3e661b3458222
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/straight-to-task-efa03a
 anchor-kind: local
 cli-version: 2.1.357
-lease-utc: 2026-12-26T16:36:33Z
+lease-utc: 2026-12-28T17:15:37Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 35716
+pid: 12736
 session: b192cd67-f242-4183-98c4-fb1571c2f45c
-keepalive: 8b03d794
+keepalive: c6c9f96c
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: a030d58b0df7daac535555a8e1aa62ffe3fa8f43
 anchor-ref: refs/heads/main
@@ -70,3 +70,5 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T14:28:54Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aLeanOrder && bash tools/push-main.sh --land --slug aLeanOrder && bash tools/unattended/unattended.sh --settle aLeanOrder
 
 2026-12-27T14:28:55Z hold · item owner-decision · reason until owner · reaped 8b03d794 · resume none(owner)
+
+2026-12-28T17:15:52Z resume · item aLeanOrder · reason held · keepalive c6c9f96c · manual

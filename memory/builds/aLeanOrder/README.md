@@ -55,7 +55,7 @@ ids TOOL-aLeanOrder-1
 | [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 41 bound to this build, across 4 record folder(s).
+Records: 42 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,6 +84,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | reviews | `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-27-build-TOOL-aLeanOrder-1-deviation-4.md`, `2026-12-27-build-TOOL-aLeanOrder-1-deviation-3.md` and 2 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md`, `2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md` |
+| disposition | `2026-12-28-build-TOOL-aLeanOrder-1-disposition-1.md` |
 | widen | `2026-12-27-build-TOOL-aLeanOrder-1-widen-6.md`, `2026-12-27-build-TOOL-aLeanOrder-1-widen-5.md` and 4 more under build/ |
 | research | `2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`, `2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md` and 3 more under build/ |
 | logs | `2026-12-27-build-TOOL-aLeanOrder-1-runlog-d1e0eb5d.md`, `2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md` |

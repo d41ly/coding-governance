@@ -25,6 +25,7 @@
 | [2026-12-27-build-TOOL-aLeanOrder-1-widen-4.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-4.md) | widen | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-widen-5.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-5.md) | widen | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-widen-6.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-6.md) | widen | — |
+| [2026-12-28-build-TOOL-aLeanOrder-1-disposition-1.md](../build/2026-12-28-build-TOOL-aLeanOrder-1-disposition-1.md) | disposition | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-3-prompt-writer.md) | log | — |
