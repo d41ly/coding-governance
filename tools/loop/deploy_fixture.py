@@ -1268,15 +1268,16 @@ def check_verdict_reads(w):
     got = {line: di.read_report_verdict("# r\n\n%s\n\ntext" % line) for line in spelled}
     w.check("DEPL-dShippedRelease-84 S1: a report states a verdict by one line alone, and only a member of the closed set", got == spelled, {
         line: said for line, said in got.items() if said != spelled[line]})
-    text = (di.resolve_kit_dir("memory-tree", di.HYGIENE_SCRIPT, KIT) / di.HYGIENE_SCRIPT).read_text(encoding="utf-8")
+    records_kit = di.resolve_kit_dir("memory-tree", di.HYGIENE_SCRIPT, KIT)
+    text = (records_kit / di.HYGIENE_SCRIPT).read_text(encoding="utf-8")
     got = {}
     for what, old, new in (("as it is", "", ""), ("CLEAN respelled", 'v != "CLEAN" ', 'v != "CLEANED" '),
                            ("a fourth verdict", 'v != "CLEAN" ', 'v != "CLEAN" && v != "HELD" '), ("no compare", 'v != "', 'v == "')):
         home = w.top / "verdict-set" / what.replace(" ", "-")
-        (home / "memory-tree").mkdir(parents=True)
-        (home / "memory-tree" / di.HYGIENE_SCRIPT).write_text(text.replace(old, new) if old else text, encoding="utf-8")
-        got[what] = di.check_verdict_set(home / "loop")
-    got["no kit"] = di.check_verdict_set(w.top / "verdict-set" / "none" / "loop")
+        (home / records_kit.name).mkdir(parents=True)
+        (home / records_kit.name / di.HYGIENE_SCRIPT).write_text(text.replace(old, new) if old else text, encoding="utf-8")
+        got[what] = di.check_verdict_set(home / KIT.name)
+    got["no kit"] = di.check_verdict_set(w.top / "verdict-set" / "none" / KIT.name)
     w.check("DEPL-dShippedRelease-84 AC3: the closed set is the one this tree's hygiene script grades", di.check_verdict_set() == got[
         "as it is"] == (True, "held"), (di.check_verdict_set(), got))
     w.check("DEPL-dShippedRelease-84 AC3: a scratch copy of the script that grades another set is a miss that names REPORT_VERDICTS",
