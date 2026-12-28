@@ -747,7 +747,8 @@ def check_late_carried(w, report):
     (DEPL-dShippedRelease-73 AC1 and AC2): each forgery holds the close, `report`, the landing's before it on the default branch,
     is another landing's (DEPL-dShippedRelease-90 AC1), and one of its own range lets it by."""
     name, lease = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD
-    sha = write_main_commit(w, {"memory/builds/%s/more.txt" % name: "a later landing\n"}, "TOOL-%s-1: more" % name)
+    run = read_git(w.hub, "cat-file", "blob", "main:" + FX_RUN)[1]   # a landing that writes no run record pins no review
+    sha = write_main_commit(w, {"memory/builds/%s/more.txt" % name: "a later landing\n", FX_RUN: run + "\n\n"}, "TOOL-%s-1: more" % name)
     text = read_git(w.hub, "log", "-1", "--format=%B", lease)[1]   # what the closer of this landing would leave on the lease
     w.write_hub_commit(lease, re.sub("^handover: .*$", "handover: " + sha, text, flags=re.M) + "\n")
     write_landing_plant(w, sha, review=FX_REVIEWED, **FX_HANDED)

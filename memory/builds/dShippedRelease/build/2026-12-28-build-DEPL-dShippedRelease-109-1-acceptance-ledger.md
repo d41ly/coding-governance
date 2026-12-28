@@ -31,6 +31,8 @@ Staged breaks of the read, each alone, turned the two new arms red: the first to
 place of the opening, and one label asked for.
 
 `core-routes` gained one close, the read of each opening it asks about, and the pin's process wherever the term is reached. Its red
-landing now writes a run record, since a landing that writes none pins nowhere. No case was added to the leg and no ceiling moved.
+landing now writes a run record, since a landing that writes none pins nowhere, and so does the later landing that
+`engine-two-runs-queue` reads a review of. That case and `engine-walk`, the other two that read a review's field, were run alone and
+held. No check was put into either, no case was added to the leg and no ceiling moved.
 
 **Owed.** The legs of section 7, and the RED and the green of its two `New arm:` lines, all at the close.
