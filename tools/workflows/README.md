@@ -1113,8 +1113,11 @@ scores nothing and prints what a report's appendix says:
   `read_report_range` there (DEPL-dShippedRelease-109): `[base, head]` in lower case and as long as the report
   spells them, `none`, `ambiguous` where it states two, or `symbolic`. It reads the `RANGE` token and never the label beside
   it, which the synthesis agent words freely, and only in the opening: the lines between the binding line and the
-  first `## Verdict:`, so a range the body quotes binds nothing. `symbolic` is an opening that states no such range and
-  one with a commit id at one end and a name at the other, `<base>...HEAD` or `main...<head>`
+  first `## Verdict:`, so a range the body quotes binds nothing. One range spelled twice there, such as cut short in a quoted
+  `--for-diff` command and whole on the range line, is one: each end is compared on its own, a cut with what it cuts, and the
+  longest is printed (DEPL-dShippedRelease-132). Any second range, an earlier round's among them, stays `ambiguous`, and
+  no line is preferred: the loop kit refuses that report, and a person ends that review with a reason.
+  `symbolic` is an opening that states no such range and one with a commit id at one end and a name at the other, `<base>...HEAD` or `main...<head>`
   (DEPL-dShippedRelease-112): a name moves, so nobody can compare that range later. An end of fewer than seven hex
   digits is no commit id and no name, and reads `none`. `kind` is what the first line binds the report as, by
   `read_record_kind`: `diff-review`, `spec-audit`, or `null` where it has no such binding. Whether the range or the

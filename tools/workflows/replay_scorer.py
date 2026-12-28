@@ -377,7 +377,9 @@ def read_report_range(text):
 
     Read from the opening alone, the lines between the binding line and the first `## Verdict:`, so a range the body quotes
     is never the report's, and by the `RANGE` token whatever the label beside it (DEPL-dShippedRelease-109). One range
-    written in two lengths is one, answered by its longest ends.
+    written in two lengths is one, answered by its longest ends. Each end is compared on its own, so two spellings that
+    each cut another end are one range too, answered whole though neither wrote it whole (DEPL-dShippedRelease-132).
+    Two ranges stay `ambiguous`, one that shares an end with the other included, and none of them is picked.
     """
     opening = extract_opening_lines(text, "## Verdict:")
     pairs = {(base.lower(), head.lower()) for line in opening for base, head in RANGE.findall(line)}
