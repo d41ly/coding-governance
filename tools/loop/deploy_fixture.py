@@ -3724,6 +3724,15 @@ def check_publication_once(w, sha):
     got = [w.run_verb(w.a, "publish", commit, address) for commit, address, _why in refused]
     w.check("AC4: an address that is no https one or holds a credential, and a commit that did not land, exit 2 and are not repeated",
             all(rc == 2 and why in text and "p4ss" not in text and "u:p" not in text for (rc, text), (_c, _a, why) in zip(got, refused)), got)
+    unread, split = "https://user:p4ss@exa\u2100mple.invalid/", io.StringIO()
+    got = [w.run_verb(w.a, "publish", *pair) for pair in ((sha, unread), (unread, sha), (unread, unread))]
+    with contextlib.redirect_stderr(split), contextlib.suppress(SystemExit):
+        w.run_verb(w.a, "publish", sha, *unread.replace("p4ss", "p4 ss").split())
+    parts = ("user", "p4", "ss@", "exa", "\u2100", "mple", "invalid/")
+    w.check("AC4: an address that does not parse, one typed in the commit's place and one the shell split are refused with no part of "
+            "them said", got[0] == (2, "publish — refused · the address does not parse\n") and all(rc == 2 for rc, _text in got) and
+            "error: unrecognized arguments\n" in split.getvalue() and not [part for part in parts for text in (
+                *(text for _rc, text in got), split.getvalue().split("error: ")[-1]) if part in text], (got, split.getvalue()[-200:]))
     w.check("an address whose parameter only looks near one passes", di.check_publication("https://example.invalid/a?author=x&page=2#design=3") is
             None, url)
     with build_hidden_kit(script="release.py"):

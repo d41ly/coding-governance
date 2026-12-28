@@ -6832,30 +6832,34 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
 
     TOOL-dSafePassage-9 S1: `cause="withdrawn"` is `update`'s withdrawn arm taking out the entry of
     a fragment gov no longer ships, before any deletion. Each settings file `derive_settings_targets`
-    answers is rendered again (DEPL-dShippedRelease-27 S8), and a fragment counts as unwired where each
-    one was. Returns the fragments it unwired."""
+    answers and the target holds is rendered again (DEPL-dShippedRelease-27 S8), none is made, and a
+    fragment counts as unwired where no render failed. Returns the fragments it unwired."""
     sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
                and str(f.get("path", "")).endswith("settings-merge.py")), None)
     targets, _unread = derive_settings_targets(target)
     settings = " and ".join(path for _harness, path in targets) or "each harness's settings file"
-    # The merge writes a file that is not there, which taking an entry out must not: only the files that stand are
-    # rendered, and the first one where none does, since the pack table holds the row either way.
-    paths = [path for _harness, path in targets if (target / path).is_file()] or [path for _harness, path in targets[:1]]
     done = ("unwired, gov no longer ships it" if cause == "withdrawn" else "unwired by the rollback")
     unwired: list[str] = []
-    for p in frags:
-        outs = [subprocess.run([sys.executable, str(sm), path, "--unwire", "--fragment", p],
-                               cwd=str(target), capture_output=True, text=True, encoding="utf-8").returncode
-                for path in (paths if sm else [])]
-        if outs and not any(outs):
-            unwired.append(p)
-            print(f"govkit {verb} — hooks: {p} {done}")
-        elif cause == "withdrawn":
-            print(f"govkit {verb} — hooks: {p} could NOT be unwired, so its entry stays wired in "
-                  f"{settings} and the fragment is kept; remove the entry by hand")
-        else:
-            print(f"govkit {verb} — hooks: {p} could NOT be unwired by the rollback; remove its "
-                  f"entry from {settings} by hand")
+    # The merge writes a settings file and a table that are not there, which taking an entry out must not: only the files
+    # that stand are rendered. Where none does, the table alone holds the row, so the merge that takes it out is handed a
+    # settings file outside the target; and with no table either, nothing is wired and nothing runs.
+    with tempfile.TemporaryDirectory(prefix="govkit-unwire-", ignore_cleanup_errors=True) as away:
+        paths = [path for _harness, path in targets if (target / path).is_file()]
+        if not paths and (target / ".claude" / "hook-packs.json").is_file():
+            paths = [str(pathlib.Path(away) / "settings.json")]
+        for p in frags:
+            outs = [subprocess.run([sys.executable, str(sm), path, "--unwire", "--fragment", p],
+                                   cwd=str(target), capture_output=True, text=True, encoding="utf-8").returncode
+                    for path in (paths if sm else [])]
+            if sm and targets and not any(outs):
+                unwired.append(p)
+                print(f"govkit {verb} — hooks: {p} {done}")
+            elif cause == "withdrawn":
+                print(f"govkit {verb} — hooks: {p} could NOT be unwired, so its entry stays wired in "
+                      f"{settings} and the fragment is kept; remove the entry by hand")
+            else:
+                print(f"govkit {verb} — hooks: {p} could NOT be unwired by the rollback; remove its "
+                      f"entry from {settings} by hand")
     return unwired
 
 

@@ -1881,8 +1881,8 @@ def check_publication(url):
         named = [key.lower() for part in (at.query, at.fragment) for key, _value in urllib.parse.parse_qsl(part, keep_blank_values=True)]
         if at.scheme != "https" or not at.hostname or re.search(r"[\s\x00-\x1f\x7f]", url):
             return "the address is no https URL of one word"
-    except ValueError as e:
-        return "the address does not parse: %s" % e
+    except ValueError:   # its text repeats the part with the user and the password
+        return "the address does not parse"
     if "@" in at.netloc:
         return "the address names a user or a password"
     if any(key in CREDENTIAL_NAMES or any(word in key.replace("-", "").replace("_", "") for word in CREDENTIAL_WORDS) for key in named):
@@ -1894,9 +1894,13 @@ def write_publication(sha, url, root):
     """`publish`: that the commit `sha` of the default branch is what `url` shows, one release record of the integrations kit in the
     environment `artifact:<url>`, which no release pass picks, since `release.environments` names none -> 0, for one that stands
     already too. ValueError on an address `check_publication` refuses, on a commit the default branch does not contain, and where that
-    kit does not resolve or write."""
+    kit does not resolve or write. The address is judged first: the refusal of a commit repeats what it was given, which is the address
+    where the two were typed the wrong way round."""
+    why = check_publication(url)
+    if why:
+        raise ValueError(why)
     full = resolve_full_sha(sha, root)
-    why = check_publication(url) or check_landing_held(full, root)
+    why = check_landing_held(full, root)
     if why:
         raise ValueError(why)
     where = ARTIFACT % url
@@ -4775,7 +4779,9 @@ def main(argv):
     pc.add_argument("key")
     pc.add_argument("--at", required=True)
     pc.add_argument("--root", default=".")
-    args = ap.parse_args(argv)
+    args, extra = ap.parse_known_args(argv)
+    if extra:   # `parse_args` would repeat them, and under `publish` they can be the rest of an address the shell split
+        ap.error("unrecognized arguments" + ("" if args.verb == "publish" else ": " + " ".join(extra)))
     if args.selftest:
         if args.fixture or args.verb:
             ap.error("--selftest takes no verb and no --fixture")
