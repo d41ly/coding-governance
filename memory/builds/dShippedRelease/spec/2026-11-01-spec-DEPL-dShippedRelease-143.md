@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-143 — `read_appendix_table` reads `malformed` on a table with no separator line
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-143-deviation-1081.md](../build/2026-12-28-build-DEPL-dShippedRelease-143-deviation-1081.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-143-deviation-1082.md](../build/2026-12-28-build-DEPL-dShippedRelease-143-deviation-1082.md) | deviation | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-143-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-143-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
