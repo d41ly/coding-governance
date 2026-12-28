@@ -69,7 +69,8 @@ JSON, for a kit that imports no sibling and so reads this process. `table` is wh
 `no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
 beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`.
 So a row it cannot place is never left out: one of too few or too many cells, and one below a line that ended the
-table, each make the whole table `malformed` (DEPL-dShippedRelease-137).
+table, each make the whole table `malformed` (DEPL-dShippedRelease-137). So does a table with no separator line under
+its head: the line there is no row, and a finding in its place would be left out (DEPL-dShippedRelease-143).
 `range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
 lower case and as long as the report spells them, `none`, `ambiguous` where it states two, a short spelling of one
 range beside its whole one being no second (DEPL-dShippedRelease-132), or `symbolic` where it states none and
@@ -116,7 +117,8 @@ ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: Raised by one by TOOL-dIndexedDesign-9 S7: section-ordinals. JOINED at dShippedRelease's merge of main, 34 and 1.
 #: Raised by one by DEPL-dShippedRelease-132: facts-range-fold.
 #: Raised by two by DEPL-dShippedRelease-137: facts-row-unplaced and replay-row-unplaced.
-ARMS_DECLARED = 38
+#: Raised by one by DEPL-dShippedRelease-143: separator-absent.
+ARMS_DECLARED = 39
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review", canon=()):
@@ -380,6 +382,10 @@ def run_selftest():
             sys.stdin = held
         return rc, json.loads(out.getvalue()) if out.getvalue() else None, out.getvalue()
 
+    def render_report(under, stated, rows):
+        """The report `APPENDIX` with `under` in the place of the line under its table's head."""
+        return APPENDIX.replace("|---|---|---|---|---|\n", under).format(stated=stated, rows=rows)
+
     # Its stated count disagrees with its rows, which `--facts` leaves to the replay.
     facts_text = APPENDIX.format(stated=9, rows=CANDIDATE_ROWS.replace("not reachable", "not reach" + chr(0xe9) + " \\| -"))
     # Reports whose table holds a row nobody can place, beside why. Each states the one confirmed row above its damage, so a
@@ -395,6 +401,16 @@ def run_selftest():
         ("a row of too few cells", f"{row}\n{last.rpartition(' | ')[0]} |", short),
         ("that row and a blank line", f"{row}\n{last.rpartition(' | ')[0]} |\n\n{other}", short))}
     unplaced["a blank line under its head"] = (APPENDIX.format(stated=0, rows=row).replace("|\n|--", "|\n\n|--"), below % 7)
+    # Tables with no separator line under the head, or with something else there. Each states the confirmed rows a reader finds
+    # that leaves the line under the head out, so no count refuses any of them.
+    split, unruled = "|---|---|---|---|---|\n", "malformed: the appendix has no separator line"
+    unlined = {what: render_report(line, stated, rows) for what, line, stated, rows in (
+        ("a head and two confirmed rows", "", 1, f"{row}\n{last}"), ("a head and one row", "", 0, row),
+        ("a row above the separator", f"{row}\n{split}", 1, last), ("a bar alone under the head", "|\n", 2, f"{row}\n{last}"),
+        ("a row cut after its first cell", "| confirmed\n", 1, last),
+        ("a row with an absent value in all cells but one", "| - | - | - | 4 | - |\n", 1, last),
+        ("a row whose cells open on a dash", "| - a | - b | - c | - 4 | - d |\n", 1, last))}
+    aligned = render_report("| :--- | :-: | --: | - |---|\n", 9, CANDIDATE_ROWS)
     # Bars below a table that are no row: an escaped one, and one inside a sentence.
     noted = facts_text + "\nIt reads `a | b`, and ends on \\|\n"
 
@@ -559,6 +575,13 @@ def run_selftest():
         ("replay-row-unplaced", lambda: next((f"{what} replayed as {got!r}" for what, (text, why) in unplaced.items()
             for got in ((render_replay(text, facts_text)[1], render_replay(legacy3, text)[1]),)
             if got != (("known", why), ("candidate", why))), None)),
+        # DEPL-dShippedRelease-143 AC1 and AC3: the line under the head is left out only where it is a separator, however aligned.
+        ("separator-absent", lambda: next((f"{what} read as {got!r}, replayed as {scored!r}" for what, text in unlined.items()
+            for got, scored in ((run_facts(text.encode("utf-8")), (render_replay(text, facts_text)[1], render_replay(legacy3, text)[1])),)
+            if got[0] or [got[1][key] for key in ("table", "why", "rows")] != ["malformed", unruled, []]
+            or scored != (("known", unruled), ("candidate", unruled))), None)
+            or (lambda got: None if got[1]["table"] == "ok" and len(got[1]["rows"]) == 3 else f"an aligned table read as {got!r}")(
+                run_facts(aligned.encode("utf-8")))),
         ("facts-bytes", lambda: (lambda lf, crlf: None
             if lf[2] == crlf[2] and lf[2].isascii() and lf[1]["rows"][1]["reason"] == "not reach" + chr(0xe9) + " | -"
             and lf[1]["rows"] == read_appendix_table(facts_text)[0] else f"got {lf!r} / {crlf!r}")(

@@ -1552,8 +1552,9 @@ def check_review_unjudged(w):
     `dispose-landing` over a report with one confirmed finding beside one that nobody judged, in each word for that, and beside two of
     a word that is no verdict: each files nothing and leaves the field. So does one whose table lost every row, under a verdict that says
     something was found and under a clean one, and one that says so over a refuted row alone (DEPL-dShippedRelease-136 AC1 and AC2).
-    So does one of two confirmed findings whose second row stands under a blank line, or lost a cell (DEPL-dShippedRelease-137 AC2).
-    It has no line of the harness's, so what is left of its table would be its count.
+    So does one of two confirmed findings whose second row stands under a blank line, or lost a cell (DEPL-dShippedRelease-137 AC2),
+    and one whose line under the head is gone (DEPL-dShippedRelease-143 AC2): read by place, its first finding would be that line.
+    None of the three has a line of the harness's, so what is left of its table would be its count.
     The field set by hand to the first of them, and to the first that lost its rows, which the default
     branch holds, holds the close by the term `count`. Then a clean report over that one refuted row is disposed at no finding
     (DEPL-dShippedRelease-136 AC3). Last, the first report with its finding refuted files the one beside it and is
@@ -1588,15 +1589,17 @@ def check_review_unjudged(w):
             2, head + line + "\n") and state == ({}, ["review\tpending"]), (rc, said, state))
     two = render_words("confirmed")
     cut = render_report_fault(two, "\n| 2 |", "\n\n| 2 |")
-    for what, text, why in (
-            ("with a blank line between them", cut, "line %d is a row below the end of the table" % (
+    for ac, what, text, why in (
+            ("137 AC2", "with a blank line between them", cut, "line %d is a row below the end of the table" % (
                 cut[:cut.index("\n| 2 |")].count("\n") + 2)),
-            ("and a cell of the second one gone", render_report_fault(two, "| 2 | fx |", "| 2 |"),
-             "row 2 holds %d cells against %d columns" % (len(FX_COLUMNS) - 1, len(FX_COLUMNS)))):
+            ("137 AC2", "and a cell of the second one gone", render_report_fault(two, "| 2 | fx |", "| 2 |"),
+             "row 2 holds %d cells against %d columns" % (len(FX_COLUMNS) - 1, len(FX_COLUMNS))),
+            ("143 AC2", "and no line between them and the head", render_report_fault(two, "|---" * len(FX_COLUMNS) + "|\n", ""),
+             "the appendix has no separator line")):
         report = write_review_report(w, text)
         rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
         state = read_state()
-        w.check("DEPL-dShippedRelease-137 AC2: a report of two confirmed findings %s files nothing, and the review stays pending" % what,
+        w.check("DEPL-dShippedRelease-%s: a report of two confirmed findings %s files nothing, and the review stays pending" % (ac, what),
                 (rc, said) == (2, "landing — refused · the report %s disposes nothing: %smalformed: %s\n" % (
                     report, di.TABLE_UNREAD, why)) and state == ({}, ["review\tpending"]), (rc, said, state))
     planted, rowless = (folder + "2026-01-01-review-%s.md" % name for name in ("unjudged", "rowless"))
