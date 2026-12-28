@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-79 — `review` starts `unfired`, so `pending` means fired and still open
 
-**Status:** CLOSED · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-79-1-acceptance-ledger.md](../build/2026-12-28-build-DEPL-dShippedRelease-79-1-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-DEPL-dShippedRelease-79-deviation-959.md](../build/2026-12-28-build-DEPL-dShippedRelease-79-deviation-959.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-79-deviation-960.md](../build/2026-12-28-build-DEPL-dShippedRelease-79-deviation-960.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-79-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-79-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-79-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-79-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-79-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-79-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-79-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-79-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -36,10 +38,10 @@ never-fired state its own word. The walk that reads it is unit 80.
 - **S2** — The one writer of `pending`. `run_deploy_review` writes `pending` only after `--trigger`
   exits 0, as unit 14 S1 orders it, and a trigger that exits non-zero leaves `unfired` and stops the
   walk with that exit. Observed by AC2.
-- **S3** — The close term. `check_landing_review` fails `unfired`, printing
-  `close — <slug> · held · check_landing_review · unfired`. `check_review_field` (unit 73) reads it
-  outside its pass and forgery arms, so a landing nobody walked never prints `forged`. Observed by
-  AC3.
+- **S3** — The close term. `check_landing_review` holds on `unfired` by the word itself, printing
+  `close — <slug> · held · check_landing_review · unfired`, and on `pending` the same way. It does so
+  before it asks `check_review_field` (unit 73), which never sees either word and answers `forged` for
+  any value but a pass that stands. So a landing nobody walked never prints `forged`. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -50,10 +52,10 @@ never-fired state its own word. The walk that reads it is unit 80.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-1` — `--deploy record`'s field write, whose initial `review` value this unit moves
+- **consumes-from** `DEPL-dShippedRelease-1` — `--deploy record`'s field write, whose initial `review` value S1 states
 - **consumes-from** `DEPL-dShippedRelease-14` — `run_deploy_review`, `check_landing_review` and the value table this unit extends
-- **consumes-from** `DEPL-dShippedRelease-60` — the first step, which reads the word this unit makes unambiguous
-- **consumes-from** `DEPL-dShippedRelease-73` — `check_review_field`, which reads `unfired` outside its arms
+- **consumes-from** `DEPL-dShippedRelease-60` — the initial value, the one writer of `pending` and the close line, built there with its own first step, so this unit adds their readings
+- **consumes-from** `DEPL-dShippedRelease-73` — `check_review_field`, which `check_landing_review` asks only past `unfired` and `pending`
 - **hands-off** `DEPL-dShippedRelease-80` — `unfired`, the value the walk's arm order branches on
 - **hands-off** `DEPL-dShippedRelease-106` — the value table, which the minors batch reads for review id 20
 
@@ -71,7 +73,7 @@ never-fired state its own word. The walk that reads it is unit 80.
 - Unit 1 S2's "`review` as `pending`" and its §4 `review:` line: `review` reads `unfired`, then the unit 14 values.
 - Unit 14 §4 "The field": a row joins the table, `unfired` | fails | `close — <slug> · held · check_landing_review · unfired`.
 - Unit 14's Migration sentence "A record written before this unit reads `pending`": no such record exists, and a record reads `unfired` from its first write.
-- Unit 73 S3's "any other reading" for this one value.
+- Of unit 73 S3, nothing: `pending` and `unfired` hold there by their own words, and any other value as `forged`.
 
 ### Inventory
 
@@ -81,9 +83,11 @@ never-fired state its own word. The walk that reads it is unit 80.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
-- `tools/loop/deploy_fixture.py`: the cases of §6
-- `help/deploy.md`: the initial value, one sentence
+- `tools/loop/deploy_fixture.py`: the three case names of §6, each a name of a case that stood, with a reading for each criterion, and one in the case `engine-walk` that a refused trigger stops the walk with its exit
+- `help/deploy.md`: what `unfired` and `pending` mean, in the rows of the `review` field and of `check_landing_review`
+
+The driver's landing items are not edited: S1, S2 and S3 stood already, built by unit 60's pass
+`1b9d6c0c0b` and kept by unit 73's `bf431b543d`.
 
 ### Alternatives rejected
 
@@ -99,7 +103,7 @@ never-fired state its own word. The walk that reads it is unit 80.
 - risks — a record written by a build older than this unit does not exist, since unit 1 and this unit land in one build.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — `help/deploy.md` gains one sentence on `unfired`.
+- user docs — `help/deploy.md` says what `unfired` and `pending` mean, on the record's field and where they hold the close.
 
 ## 6. Acceptance criteria
 
@@ -133,10 +137,12 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · the `review-` cas
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 1 (BLOCKER, item B1) of the round-2 spec audit.
 - rev-2 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the landed `--trigger`'s refusal is stated as what S2's non-zero exit reads, and the reuse audit reads the landed loop kit and the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-4 · 2026-12-28 · §2 S3, §3 the edges to units 1, 60 and 73, §4 Supersedes and Files touched, §5 user docs, §10 · the built unit's deviation records folded, each checked against the pass commit `eb73a718ae`: 2026-12-28-build-DEPL-dShippedRelease-79-deviation-959 (`check_landing_review` holds on `unfired` and `pending` by the word, ahead of `check_review_field`), 2026-12-28-build-DEPL-dShippedRelease-79-deviation-960 (S1, S2 and S3 stood already, so the pass adds readings and the help page's meanings, and no product code). No status, label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is `run_deploy_review` and its value table (unit 14 S1, S2), with unit 1 S2's writer. The scout's
+The seam is `run_deploy_review` and its value table (unit 14 S1, S2), with unit 1 S2's writer. Unit 60's pass extended it, and
+this unit's extends `tools/loop/deploy_fixture.py#CASE_NAMES` over it. The scout's
 record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no reader of a landing's review state;
 `tools/loop/` has landed and holds no `deploy_items.py` at `04fefcde5c`, so no existing seam fits outside the parent units. The
 recall probe surfaced TOOL-dPlacedRequest-5's breakpoint disposition and report item B1, which agree
