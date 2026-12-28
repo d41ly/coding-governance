@@ -38373,6 +38373,11 @@
       "file": "tools/workflows/review_pin.py"
     },
     {
+      "id": "read_landing_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "read_landing_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -48598,11 +48603,6 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
-      "id": "render_landing_range",
-      "kind": "function",
-      "file": "tools/loop/deploy_fixture.py"
-    },
-    {
       "id": "render_landing_unread",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -49383,6 +49383,11 @@
       "file": "tools/process-monitor/classify.py"
     },
     {
+      "id": "render_report_fault",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "render_request_text",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -49446,6 +49451,11 @@
       "id": "render_reuse_part",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "render_review_report",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "render_role",
