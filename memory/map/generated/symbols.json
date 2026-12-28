@@ -13138,6 +13138,11 @@
       "file": "tools/memory-tree/door_fixture.py"
     },
     {
+      "id": "check_range_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_range_whole",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
@@ -41708,6 +41713,11 @@
       "file": "tools/branch-reconcile/selftest.py"
     },
     {
+      "id": "read_report_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_report_verdict",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -48441,6 +48451,11 @@
       "id": "render_landing_body",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "render_landing_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "render_landing_unread",
@@ -67676,6 +67691,11 @@
       "id": "test_repo_root_linked_worktree",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_report_names_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_report_only_signal_is_judged_against_its_pin",

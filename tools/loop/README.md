@@ -713,7 +713,9 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 
 `run_review_disposal(sha, report, root)`, the verb
 `dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
-per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2.
+per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2,
+and so does a report whose opening is not this landing's by `test_report_names_landing`. It writes no byte into the report: a
+range it stamped there would be its own word, which the close would then read back as the review's.
 
 Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
 `check_review_field` finds it borne out by what no writer of the field controls (DEPL-dShippedRelease-73):
@@ -724,6 +726,7 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | `disposed · <n> finding(s) · <report>`, and each term of the table below holds | passes |
 | `pending`, `unfired` | held, the word itself |
 | `disposed` and any other text, where a term does not hold | held, `forged · <term>`, the first that fails |
+| `disposed`, each other term holding, on a node that cannot tell the landing's range | held, `unpinned · <why>` |
 | any other value, an empty or absent field, or a `not-placed` not borne out | held, `forged` |
 | a record that does not read | held, its state |
 | a placement or a default branch that does not read | refused, exit 2 |
@@ -740,6 +743,7 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 | `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
 | `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
 | `count` | the count the field states is `derive_report_count` of the report |
+| `landing` | the one range the report's opening states is this landing's, by `test_report_names_landing` |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
@@ -759,7 +763,25 @@ the name of its column and a `\|` in it read as a bar. A report with no such tab
 raises, and says why: a head with no `id` or no `verdict`, a row that is not as long as the head, `confirmed` in another spelling,
 or a confirmed finding with no id of its own. `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
 
-What this does not check: that the report reviewed this landing; that one with no such table, and a verdict other than `CLEAN`,
+`test_report_names_landing(text, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. It
+reads the ranges ahead of the first `## Verdict:` line, by their two hex ends and whatever their label, and each of them has to be
+this landing's: its head a prefix of `<sha>`, its base a prefix of the tip before the landing, seven digits or more. A report with
+no such range, with `HEAD` for an end, or with a second range names none. Its one reader is `read_report_range`, whose pattern is
+the `RANGE` of the review harness's `replay_scorer.py`. That tip is the one `review_pin.py` takes from `outcome`, so two nodes can
+answer two of them for one landing, the one derived from the graph never the later:
+
+| the report starts at | the node whose lander recorded the tip | a node that derives it |
+|---|---|---|
+| the recorded tip | passes | passes where it is the derived one too, else `unpinned` |
+| the derived tip | passes: the range is the wider one | passes |
+| a commit between the derived tip and `<sha>` | `forged · landing` | `unpinned`: it may be the recorded tip |
+| any other commit | `forged · landing` | `forged · landing` |
+
+A node that has no record and derives no tip answers `unpinned` for every report that ends on `<sha>`. So an honest report of one
+node is never called forged on another. `dispose-landing` refuses what reads `unpinned` as it refuses what reads forged, and says why.
+
+What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
+that one with no such table, and a verdict other than `CLEAN`,
 found nothing (DEPL-dShippedRelease-115), which `dispose-landing` refuses and the term lets by beside a count of none; that a
 verdict which says anything but `confirmed` is `refuted` (DEPL-dShippedRelease-118); that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
