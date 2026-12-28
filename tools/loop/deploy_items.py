@@ -7,7 +7,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 `current`, `mandate`, `notify`, `snapshot` and `close` are the items around the landing (DEPL-dShippedRelease-4).
 `check-wired` joins every item to its verb of the driver and its adapter row (DEPL-dShippedRelease-58). `review` places the
 landing review the policy asks for, before `item.deploy.notify`, and `dispose-landing` files what it found
-(DEPL-dShippedRelease-14). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
+(DEPL-dShippedRelease-14), its report named by a path from the root or by the absolute one the harness returned
+(DEPL-dShippedRelease-133). `record-clean` writes the report of a review that found nothing, whose harness returns none, and
 disposes it (DEPL-dShippedRelease-113); on the return of a review that deferred it writes nothing and holds
 (DEPL-dShippedRelease-114). `dispose-with-reason` writes the report of a review nobody could finish, a person's reason its one
 finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a commit was published as, `landing-carries` derives what a landing moved, and
@@ -29,7 +30,7 @@ finding, and disposes that (DEPL-dShippedRelease-130). `publish` records what a 
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py review <slug> <sha> [--root <path>]
-    python deploy_items.py dispose-landing <sha> <report> [--root <path>]
+    python deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
     python deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
     python deploy_items.py publish <sha> <url> [--root <path>]
@@ -58,6 +59,8 @@ deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its bu
 `handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
 `build-status` 0 for a build closed at the commit, 1 for any other and for `absent`, no
 README there; `publish` 0 for a publication recorded, now or already. Each exits 2 on a refused read.
+`--root` is the tree a verb works on, but for `dispose-landing`, which works on the tree it is called in: there it is the tree the
+review ran in, what an absolute report path is stripped of.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field`, `distill` and `carries` write, `landing-carries` for the last, and write nothing. `check-squash` is the lander's, 1
 where `commits.squash` refuses a squash, and `squash-union` the commit hook's: it prints the trailers a squash owes. So is `landing-records`, which commits what a records landing
@@ -73,6 +76,7 @@ import io
 import json
 import os
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -2803,10 +2807,28 @@ def test_report_path(report, slug, root):
             and not {":", "\\"} & set(report) and not {"", ".", ".."} & set(report.split("/")))
 
 
-def run_review_disposal(sha, report, root):
-    """`dispose-landing`: each confirmed finding of the review record `report`, a path from `root`, filed as a patch request of
-    the build that landed `sha`, and only then the landing record's `review` set to `disposed`, `derive_report_count` of it and
-    that path -> 0; 2 where the field was not written. A second run files nothing and writes nothing. ValueError on a report that
+def derive_report_path(report, base_dir):
+    """`report`, the path a review harness returned, as a path from `base_dir`, the tree that review ran in: a relative one as it
+    stands, and an absolute one with `base_dir` stripped, each `\\` read as `/` and the drive of `C:/x`, `c:/x` and `/c/x` as one.
+    ValueError on an absolute one outside `base_dir`, one that climbs out of it by a `..` included. It compares text and asks no
+    disk, so a tree under another name, a short 8.3 one or a link among them, is outside; what is left of the path stands as it
+    was spelled, for `test_report_path` to judge (DEPL-dShippedRelease-133)."""
+    def render_plain(path):
+        drive = re.match(r"([A-Za-z]):(?=[\\/])|/([A-Za-z])(?=/)", path)
+        return ("%s:%s" % ((drive[1] or drive[2]).lower(), path[drive.end():]) if drive else path).replace("\\", "/")
+    if not re.match(r"([A-Za-z]:)?[\\/]", report):
+        return report
+    whole, base = render_plain(report), render_plain(base_dir.rstrip("\\/") + "/")
+    rest = whole[len(base):]
+    if not whole.startswith(base) or posixpath.normpath(rest.lstrip("/")).split("/")[0] == "..":
+        raise ValueError("report outside %s · %s" % (base_dir, report))
+    return rest
+
+
+def run_review_disposal(sha, report, root, base_dir=None):
+    """`dispose-landing`: each confirmed finding of the review record `report`, `derive_report_path` of it from `base_dir`, the tree
+    the review ran in and `root` where none is named, filed as a patch request of the build that landed `sha`, and only then the
+    landing record's `review` set to `disposed`, `derive_report_count` of it and that path from the root -> 0; 2 where the field was not written. A second run files nothing and writes nothing. ValueError on a report that
     does not read or states no verdict, on a path the close would call forged, by `test_report_path`, and where this node cannot
     tell the landing's range, the field as it was. A report whose opening does not state that range, by
     `test_report_names_landing`, files nothing either: what it states is printed, exit 2, the field as it was
@@ -2815,8 +2837,16 @@ def run_review_disposal(sha, report, root):
     `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117), one that is `AppendixMissing`, its verdict on that line
     (DEPL-dShippedRelease-115), and one with `RowsUnjudged`, how many on that line (DEPL-dShippedRelease-118). No byte is written into the
     report, so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
-    The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
+    The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116).
+    A report outside `base_dir`, and one `root` does not hold, disposes nothing either, each on a line that names it, exit 2. The bytes
+    are read in `root` and nowhere else: a report that stands only in the tree the review ran in is never copied here
+    (DEPL-dShippedRelease-133). WHAT IT DOES NOT CHECK: that the file of that path there and here hold the same bytes."""
     full = resolve_full_sha(sha, root)
+    try:
+        report = derive_report_path(report, base_dir or root.as_posix())
+    except ValueError as e:
+        print("dispose — %s · %s" % (full[:8], e))
+        return EXIT_REFUSED
     state, got = read_landing(full, root)
     if state != RECORDED:
         print_landing_state(full, state, got)
@@ -2825,6 +2855,9 @@ def run_review_disposal(sha, report, root):
     if not test_report_path(report, slug, root):
         raise ValueError("the report %s disposes nothing: name a .md file directly under %s by its path from the root, with / "
                          "between its parts" % (report, derive_reviews_folder(slug, root)))
+    if not (root / report).is_file():
+        print("dispose — %s · report not in this tree · %s" % (full[:8], report))
+        return EXIT_REFUSED
     try:
         text = (root / report).read_text(encoding="utf-8")
         try:
@@ -3727,10 +3760,18 @@ class LandingWorld:
         print("deploy: fixture · %s · %s · %s · %s" % (self.case, "ok" if held else "MISSED", label, got), flush=True)
 
     def run_verb(self, clone, *argv):
-        """`(exit, what it printed)` of this module's `argv` over `clone`."""
-        said = io.StringIO()
-        with contextlib.redirect_stdout(said):
-            rc = main([*argv, "--root", str(clone)])
+        """`(exit, what it printed)` of this module's `argv` over `clone`: `--root` names it, but for `dispose-landing`, whose
+        `--root` is another tree's, so that one is called from inside the clone (DEPL-dShippedRelease-133)."""
+        said, here = io.StringIO(), os.getcwd()
+        inside = argv[0] == "dispose-landing"
+        try:
+            if inside:
+                os.chdir(clone)
+            with contextlib.redirect_stdout(said):
+                rc = main([*argv] if inside else [*argv, "--root", str(clone)])
+        finally:
+            if inside:
+                os.chdir(here)
         print(said.getvalue(), end="", flush=True)
         return rc, said.getvalue()
 
@@ -4739,8 +4780,9 @@ def main(argv):
         pi.add_argument("--root", default=".")
     pz = sub.add_parser("dispose-landing", help="file each finding of a landing review as a patch request, then record it disposed")
     pz.add_argument("sha")
-    pz.add_argument("report", help="the review record, a path from the root")
-    pz.add_argument("--root", default=".")
+    pz.add_argument("report", help="the review record, a path from the root, or the absolute one the harness returned")
+    pz.add_argument("--root", help="the tree the review ran in, the harness return's `root` (default: the tree this runs in, where "
+                    "the record is read and the findings are filed)")
     pj = sub.add_parser("record-clean", help="write the report of a landing review that found nothing, then record it disposed")
     pj.add_argument("sha")
     pj.add_argument("returned", metavar="return.json", help="what the review harness returned, as JSON, a path from the root")
@@ -4792,7 +4834,7 @@ def main(argv):
         return run_fixture(args.plant, args.value)
     if not args.verb:
         ap.error("a verb, or --fixture --plant <case>, or --selftest")
-    root = pathlib.Path(args.root)
+    root = pathlib.Path(args.root or ".")
     say = "landing" if "landing" in args.verb else {"publish": "publish", "check-squash": "squash", "squash-union": "squash"}.get(
         args.verb, "deploy.%s" % args.verb)
     try:
@@ -4843,7 +4885,10 @@ def main(argv):
         if args.verb == "review":
             return run_deploy_review(args.build, args.sha, root)
         if args.verb == "dispose-landing":
-            return run_review_disposal(args.sha, args.report, root)
+            rc, top = read_git(".", "rev-parse", "--show-toplevel")
+            if rc != 0:
+                raise ValueError("the working directory sits in no git work tree")
+            return run_review_disposal(args.sha, args.report, pathlib.Path(top), args.root)
         if args.verb == "record-clean":
             return write_clean_record(args.sha, read_harness_return(root / args.returned), root)
         if args.verb == "dispose-with-reason":

@@ -739,8 +739,8 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 | no record, or one that is refused | prints that state | 1 |
 | a dead probe | prints that state | 2 |
 
-`run_review_disposal(sha, report, root)`, the verb
-`dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
+`run_review_disposal(sha, report, root, base_dir)`, the verb `dispose-landing <sha> <report> [--root <the return's root>]`,
+files each confirmed finding of the report through `write_review_patches`, one patch request
 per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2,
 and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
 A report whose opening is not this landing's by `test_report_names_landing` files nothing too, exit 2. The line is
@@ -755,6 +755,25 @@ flags prints `dispose — <sha8> · <k> finding(s) not adjudicated`, exit 2 (DEP
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
+The harness returns the path its writer spelled, absolute as often as not, beside `root`, the tree the review ran in. The verb works on
+the tree it is called in, and its `--root` is that other one, that same tree where it is not given.
+`derive_report_path(report, base_dir)` (DEPL-dShippedRelease-133) leaves the path from the root of what an absolute `report` says, ahead
+of every read, and the field holds that. It compares text and asks no disk:
+
+| the report's path | what becomes of it |
+|---|---|
+| relative, in any spelling | left as it stands |
+| absolute, spelled `C:/x`, `c:/x`, `C:\x` or `/c/x`, and so `base_dir`, which may end on a slash too | reduced: `base_dir` is stripped |
+| absolute with a slash at its end or doubled, or a `.` or a `..` that stays within `base_dir` | reduced, that part left in it, so `test_report_path` refuses it |
+| absolute and climbing out of `base_dir` by a `..`, or anywhere else, a folder that only starts as `base_dir` does among it | refused |
+| absolute and spelling `base_dir` in another way: a short 8.3 name, a link that leads into it, another case past the drive letter | refused: pass the `root` that the harness returned, or name the report by its path from the root |
+
+A refused one prints `dispose — <sha8> · report outside <root> · <report>`, exit 2. `test_report_path` stays the one rule of what a
+report's path may be, and is asked of what is left. The bytes are read at that path in the tree the verb
+is called in. Where no file is there it prints `dispose — <sha8> · report not in this tree · <path>`, exit 2, and copies none from the
+tree the review ran in. What it does not check: that the two trees hold the same bytes at that path, that `--root` names a tree at
+all, and that the file's name has the letter case the path gives it, on a disk that takes either.
+
 A review that found nothing has no report to dispose: `tier2-review.js` returns `report: null` where no finding was raised and
 where every one was refuted. `write_clean_record(sha, harness_return, root)` (DEPL-dShippedRelease-113), the verb
 `record-clean <sha> <return.json>`, writes that one down, as `reviews/<date>-review-<first unit>-landing-<sha8>.md` of the build
@@ -764,7 +783,7 @@ that landed, and hands it to `run_review_disposal`:
 |---|---|---|
 | `report` null, `exit` `complete`, `pending` empty, and a `round`, a `note` and an `appendix` to write from | writes the record and disposes it | the disposal's |
 | `report` null and `exit` `deferred-platform`, by `derive_deferred_agents` | prints `landing review — <sha8> · deferred-platform · <pending>` | 3 |
-| any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails | 2 |
+| any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails: `report` where the review wrote one, which `dispose-landing <sha> <report> --root <the return's root>` files | 2 |
 | a file that does not read or parse, or holds no object | says so | 2 |
 | a landing disposed already | prints the field | 0 |
 | a landing whose record names no unit, or whose range the pin refuses | says so | 2 |
@@ -1029,7 +1048,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
-python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <path>]
+python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
 python <prefix>/loop/deploy_items.py publish <sha> <url> [--root <path>]

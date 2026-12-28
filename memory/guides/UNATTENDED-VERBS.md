@@ -834,8 +834,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     request, it fires `--trigger <slug> --subject landing:<sha>`, sets `review` to `pending` and prints the arguments
     `review_pin.py --landing <sha>` pins, exit 3: the review never holds the push, and holds the close. A refused trigger is
     its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Run the review into the build's
-    `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report>`: it files each confirmed finding as a patch
-    request, by the text `landing-review <sha> <finding id>`, and sets `disposed · <n> finding(s) · <report>`. A report is
+    `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report> --root <the return's root>`, in the tree
+    that holds the landing: it files each confirmed finding as a patch request, by the text `landing-review <sha> <finding id>`,
+    and sets `disposed · <n> finding(s) · <report>`, the report's path from the root (DEPL-dShippedRelease-133). `--root` is the
+    tree the review ran in, which an absolute `<report>` is stripped of, by default this one. A report outside it, or one this tree
+    does not hold, is exit 2, named: the verb reads it here and copies none from another tree. A report is
     exit 2 unless exactly one line of it opens `## Verdict:` and says `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED` and nothing
     more. `BLOCKED` with no confirmed finding is exit 2 too, and so is any verdict but `CLEAN` with no table of findings
     (DEPL-dShippedRelease-84). So is a report whose opening does not state this landing's one range, as `<base>...<head>`:

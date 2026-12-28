@@ -396,8 +396,11 @@ When the report is there, file what it found:
 
 <!-- run: no — writes a ref on the remote and requests on this machine, and carries placeholders the shell reads as redirects -->
 ```bash
-python tools/loop/deploy_items.py dispose-landing <sha> <report>
+python tools/loop/deploy_items.py dispose-landing <sha> <report> --root <root>
 ```
+
+`<report>` and `<root>` are the values of `report` and `root` in what the review harness returned, each in quotes. Run the
+command in the repository that landed the commit: the report is read there, and the findings are filed there.
 
 Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
 again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
@@ -423,6 +426,11 @@ These reports are refused, exit 2, and `review` stays as it was:
   so a row was lost or added on the way. Bring the table back from the review's own findings, or review the landing again. Do not
   change the number to fit. A report with no such line, or one that says `confirmed=-`, is counted by its table alone
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
+- one whose full path is not inside `<root>`. The line reads `dispose — <sha> · report outside <root> · <report>`. Copy both values
+  from the same return, in the same spelling. Without `--root`, the tree you run the command in is taken
+- one that is not in this tree. The line reads `dispose — <sha> · report not in this tree · <path>`. The review ran in another
+  worktree and wrote the report there. The command never copies it for you: copy the file to the same path in this tree, then
+  run the command again
 - one whose first line does not start with `**Serves:** diff-review`, such as the audit of a spec. The line reads
   `dispose — <sha> · report carries no diff-review binding`. Name the report of the review of this landing
 - one whose opening, below the first line and above the `## Verdict:` line, does not state the range of this landing as
@@ -440,7 +448,8 @@ These reports are refused, exit 2, and `review` stays as it was:
 - any report the kit's reader failed on, or whose landing the kit's `review_pin.py` failed on: the line says `dead probe` and
   why. Nothing is wrong with the report. Repair what the line names and run it again. `close` prints the same words, exit 2
 
-Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
+You can also give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`. Then `--root` is
+not needed. `review` holds the path in that form, whichever one you gave.
 
 **When the review found nothing, there is no report.** The review harness writes a report only where a finding stands. Where
 nobody raised one, or each one was refuted, it returns `report: null`. Save what it returned as a JSON file, anywhere outside the
@@ -460,7 +469,7 @@ table of the refuted findings where there were any. Then it files that record as
 | `record-clean — <sha> · <record>`, then `dispose — <sha> · disposed · 0 finding(s) · <record>` | 0 | the clean review is on record |
 | `record-clean — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
 | `landing review — <sha> · deferred-platform · <names>` | 3 | a part of the review never came back, and `<names>` says which, or `-` where the return does not. That is no result: no record is written, and `review` stays as it was |
-| `record-clean — <sha> · not a clean return · report` | 2 | the review wrote a report. File it with `dispose-landing` |
+| `record-clean — <sha> · not a clean return · report` | 2 | the review wrote a report. File it with `dispose-landing <sha> <report> --root <root>` |
 | `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not say that it finished, or it names a part that did not. Run the review again |
 | `record-clean — <sha> · not a clean return · round`, `· note` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return |
 | `deploy.record-clean — refused · <why>` | 2 | the file does not read, this machine cannot tell the range of the landing, or another record of this landing is there already. The line says which |
