@@ -13873,6 +13873,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_review_first_walk",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_owed",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
