@@ -339,7 +339,8 @@ These reports are refused, exit 2, and `review` stays as it was:
 - one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
 - one whose opening, below the first line and above the `## Verdict:` line, does not state the range of this landing as
   `<base>...<head>`, or states another range too. Both are commit ids of at least seven digits, the ones that `--deploy review`
-  prints, and the words around them are yours to choose. The range is what
+  prints, and the words around them are yours to choose. The line reads `dispose — <sha> · report states <base>...<head>`, the
+  range it found, with `none` in its place where it found no range and `ambiguous` where it found more than one. The range is what
   ties the report to this landing, so it comes from the review: `dispose-landing` never writes it for you
 - one whose range this machine cannot check, because it did not land the commit. Run it on the machine that did
 - any report where the review harness kit is not installed: the line reads `dispose — <sha> · no workflows kit`. Install the

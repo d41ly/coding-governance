@@ -714,9 +714,11 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 `run_review_disposal(sha, report, root)`, the verb
 `dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
 per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2,
-and so does a report whose opening is not this landing's by `test_report_names_landing`, and any report in an install that has no
-review harness kit to read it, printing `dispose — <sha8> · no workflows kit`. It writes no byte into the report: a
-range it stamped there would be its own word, which the close would then read back as the review's.
+and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
+A report whose opening is not this landing's by `test_report_names_landing` files nothing too, exit 2. The line is
+`dispose — <sha8> · report states <base8>...<head8>`, or `none` or `ambiguous` in place of the range (DEPL-dShippedRelease-110).
+It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
+review's.
 
 Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
 `check_review_field` finds it borne out by what no writer of the field controls (DEPL-dShippedRelease-73):
@@ -795,7 +797,7 @@ start, answer in time or print one is a dead probe, which `close` and `dispose-l
 | any other commit | `forged · landing` | `forged · landing` |
 
 A node that has no record and derives no tip answers `unpinned` for every report that ends on `<sha>`. So an honest report of one
-node is never called forged on another. `dispose-landing` refuses what reads `unpinned` as it refuses what reads forged, and says why.
+node is never called forged on another. `dispose-landing` refuses what reads `unpinned` too, exit 2, and says why.
 
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
 that one with no such table, and a verdict other than `CLEAN`,
