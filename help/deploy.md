@@ -484,14 +484,16 @@ table of the refuted findings where there were any. Then it files that record as
 | `record-clean — <sha> · not a clean return · unverified`, or `· uncertain` | 2 | nobody judged some of the findings. Run the review again |
 | `record-clean — <sha> · not a clean return · shape` | 2 | the return is not of a review of code, for example it is of the audit of a spec. Save the return of the review of this landing |
 | `record-clean — <sha> · not a clean return · note`, `· round` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return. If you did, the review did not end in a way this command knows: run it again |
-| `deploy.record-clean — refused · <why>` | 2 | the file does not read, this machine cannot tell the range of the landing, or another record of this landing is there already. The line says which |
+| `record-clean — <sha> · not a clean return · key` | 2 | the return is of a review of other commits, for example of an earlier landing, or it does not say which commits. Give the command the return of the review of this landing. If you did, run that review again with the arguments that `review` prints |
+| `record-clean — <sha> · unpinned · <why>`, or `· pin refused · <why>` | 2 | this machine cannot tell where the range of the landing starts, and `<why>` says why. Most often another machine landed the commit. The return may be sound: run the command on the machine that landed it |
+| `deploy.record-clean — refused · <why>` | 2 | the file does not read, the script that tells the range of the landing did not answer, or another record of this landing is there already. The line says which |
 
 **A review that deferred is not a clean one.** The harness returns `exit: "deferred-platform"` where one of its agents died or hit a
 usage limit, with `report: null` as a clean review has. `close` keeps waiting on it. Run the review again with the same arguments,
 save the new return, and run `record-clean` on that one.
 
-The command goes by what the return says. It does not check that the return is of the review of this landing, so the clean return of an
-earlier landing passes too. Give it the file of this review, and no older one.
+The command goes by what the return says. The return names the commits that were reviewed, so the clean return of an earlier landing is
+refused. Nothing in the file proves that the harness wrote it: save what the harness returned, and change nothing in it.
 
 A return that is refused leaves no record. One can stay where the command got as far as `record-clean — <sha> · <record>` and the last
 step did not finish: the write of the `review` field failed, or the run was stopped. Then `review` is still `pending`. Run the same

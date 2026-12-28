@@ -789,12 +789,15 @@ that landed, and hands it to `run_review_disposal`:
 
 | the return, by `derive_unclean_key`, or the landing | `record-clean` | exit |
 |---|---|---|
-| a clean one: each key of the table below says what it has to | writes the record and disposes it | the disposal's |
+| a clean one of this landing: each key of the table below says what it has to, and its `key` names this landing's range | writes the record and disposes it | the disposal's |
 | `report` null and `exit` `deferred-platform`, by `derive_deferred_agents` | prints `landing review — <sha8> · deferred-platform · <pending>` | 3 |
 | any other object | prints `record-clean — <sha8> · not a clean return · <key>`, the first key that fails: `report` where the review wrote one, which `dispose-landing <sha> <report> --root <the return's root>` files | 2 |
+| a clean one whose `key` names another landing's range, or another round than its `round` | prints `record-clean — <sha8> · not a clean return · key` | 2 |
+| a clean one that ends on this landing and starts past the tip which this node derives | prints `record-clean — <sha8> · unpinned · <why>` | 2 |
+| a clean one that ends on this landing, where the pin refuses | prints `record-clean — <sha8> · pin refused · <why>`, in the pin's words | 2 |
 | a file that does not read or parse, or holds no object | says so | 2 |
 | a landing disposed already | prints the field | 0 |
-| a landing whose record names no unit, or whose range the pin refuses | says so | 2 |
+| a landing whose record names no unit, or whose pin is a dead probe | says so | 2 |
 | a record of this landing there already that says what this one would, whatever its date | disposes that one | the disposal's |
 | one there that says something else | names it | 2 |
 
@@ -811,9 +814,16 @@ hold, so a key the return lacks, one of another type and a word nobody declared 
 | `note` | one of `CLEAN_NOTES` | a path of the harness this verb does not know |
 | `shape` | opens on `review-shape kind=diff-review`. The line's later field `shape=` is never taken for the kind | the audit of a spec |
 | `round`, `appendix` | a number from 1, and a text | a file that is not the whole return: the record is written from both |
+| `key` | opens `diff-review-r<round>-<base12>-<head12>-`: the round, and twelve digits of each end of the range the review ran over | the key of another kind of review, or an `unresolved-` one: the review ran over a name, such as a branch, and is bound to no commits |
 
 A `false` is no zero. The words among these are the harness's own, `CLEAN_WORDS`, and the row `clean-words-one-set` below holds them to
 its script. Every other key is ignored: nothing in the record depends on it.
+
+The `key` binds the return to its landing (DEPL-dShippedRelease-142): the harness's `deriveReviewKey` puts it together. What stands in
+it is read once more after that table, against the return's own `round` and against this landing, by `test_range_names_landing`, the
+rule a report's range is held to. So the clean return of an earlier landing is refused, and the honest one of another node is not: the
+table of `test_report_names_landing` below holds for it row by row, `not a clean return · key` standing for `forged · landing`. A
+landing disposed already is printed over a return of another one too, and nothing is written.
 
 A deferred return is no result (DEPL-dShippedRelease-114): an agent of that review died, so the field stays as it was, the close is
 held on it, and the harness is run again. `<pending>` names the agents that never came back, `-` where the return names none. A
@@ -823,9 +833,9 @@ review is never a matter for the owner.
 It writes nothing in any row but the first. A disposal that answers 2 and raises nothing, as where the field's write fails, leaves the
 record there and the field as it was, and a second run disposes that record. The write goes through `policy_edit.py`'s
 `write_guarded`, a temporary file and a rename, so a disposal that raises takes the record away again. The note is one of two, so none
-states a second verdict. The range is `read_pin_range`'s, since such a return holds no report to read one from: on this path the term
-`landing` says only that the record is of this landing, and proves nothing of the review. What this does not check: that the return is
-of a review of this landing. The clean return of an earlier one passes (DEPL-dShippedRelease-142).
+states a second verdict. The range in the record is the one the `key` names, so the term `landing` reads there what the review ran
+over. What this does not check: that the harness wrote the return, since its `key` is no signature and a session that can write a return
+can write its key, and which round of this landing's review a return is of, since each round ran over the same commits.
 
 A review that nobody can finish has no report either: its agents died and are not run again, or a finding stays without a verdict.
 `run_reason_disposal(sha, reason, root)` (DEPL-dShippedRelease-130), the verb `dispose-with-reason <sha> --reason <text>`, ends it by a
@@ -903,7 +913,7 @@ Each row of `VERDICT_SETS` is one such pair, of verdicts or of other words two k
 |---|---|---|---|
 | `verdicts-one-set` | `REPORT_VERDICTS` | the memory-tree kit's `check-memory-hygiene.sh` | the literals its check compares a verdict with |
 | `row-verdicts-one-set` | `REPORT_ROW_VERDICTS` | the workflows kit's `tier2-review.js` | what its ledger writes for a finding, and what its verify schema asks a skeptic for, each with the ledger's word for no verdict |
-| `clean-words-one-set` | `CLEAN_WORDS` | the same script | the `exit` and the `note` of each return with no report, in the arm that did not defer, and the opening of its `shape` line with the kind a run has where its caller names none |
+| `clean-words-one-set` | `CLEAN_WORDS` | the same script | the `exit` and the `note` of each return with no report, in the arm that did not defer, the opening of its `shape` line with the kind a run has where its caller names none, and the opening of its `key`, whose two ends are cut to twelve digits |
 
 Two callers ask each row: `--fixture --plant <case>`, a case of `--selftest`,
 and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs. A word more on either side, or one respelled, is a
@@ -981,7 +991,8 @@ On `AppendixMissing` and `FindingsMissing` `dispose-landing` prints the line, fi
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
 it has to be this landing's: its head a prefix of `<sha>`, its base a prefix of the tip before the landing, seven digits or more. A
 report that reads `none`, an end of fewer than seven digits among them, or `ambiguous`, a second range, names no landing, and
-neither does one whose first line is no `diff-review` binding, whatever its range (DEPL-dShippedRelease-112). One that reads `symbolic`,
+neither does one whose first line is no `diff-review` binding, whatever its range (DEPL-dShippedRelease-112). The two ends alone are
+`test_range_names_landing(start, end, sha, root)`'s, which `record-clean` asks of a return's `key`. One that reads `symbolic`,
 `HEAD` or a branch for an end, raises `RangeUnreadable`: nobody can compare it, so it is no other landing's range either, and the
 close holds on it and never calls it forged. That is a word on the report, where `unpinned` is one on this node and another node may
 answer. The tip before the landing is the one the review was pinned from: `read_pin_range(sha, root)` (DEPL-dShippedRelease-109)

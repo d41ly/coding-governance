@@ -1085,14 +1085,21 @@ def render_findings_table(rows):
         for ref, word in rows])
 
 
-def render_clean_return(rows=(), **changed):
-    """What the review harness returns with no report written: on its path of no finding raised, or, where `rows` lists some, on the
-    one of every finding refuted, with each key that path returns; `changed` set in it."""
+def render_review_key(span, ran=1, kind="diff-review"):
+    """The `key` of the review harness's return of a review that ran its round `ran` over `span`, two full shas, as the harness's
+    `deriveReviewKey` puts it together: the kind, the round, twelve digits of each end, and a print of what the run was given."""
+    return "%s-r%d-%s-%s-0badf00d" % (kind, ran, span[0][:12], span[1][:12])
+
+
+def render_clean_return(span, rows=(), **changed):
+    """What the review harness returns with no report written of a review of `span`, the `(base, head)` it ran over: on its path of no
+    finding raised, or, where `rows` lists some, on the one of every finding refuted, with each key that path returns; `changed` set
+    in it."""
     counts = (0, len(rows), 0, 0, 0, 0, 0, 0) if rows else ("-",) * 8
     got = {"identity": "fx", "shape": "review-shape kind=diff-review round=1 intensity=full coverage=skip at=%s raw=%d confirmed=%s "
            "refuted=%s merged=%s unverified=%s blocker=%s high=%s medium=%s low=%s agents=3 out-tokens=9 trigger=owed shape=- efforts=- "
            "role-sha=-" % ("verify" if rows else "find", len(rows), *counts),
-           "exit": "complete", "key": "diff-review-r1-fx",
+           "exit": "complete", "key": render_review_key(span),
            "pending": [], "durable": True, "confirmed": [], "report": None, "root": "fx", "blockers": None, "highs": None,
            "lensesRun": 3, "lensesDead": 0, "lensesReused": 0, "note": "clean: 0 findings", "round": 1, "roundCount": 0,
            "roundState": None, "priorFindings": 0, "intensity": "full", "optIn": {}, "skippedLenses": [], "twin": None, "ledger": [],
@@ -1463,7 +1470,7 @@ def check_verdict_reads(w):
     the closed set held equal to the one the hygiene script grades, over this tree, over a scratch copy of that script changed in
     each way the two could drift, and with no such kit. DEPL-dShippedRelease-118 S4 asks the same of the row verdicts, over the
     review harness's own script, which a fifth word can enter in three places, and DEPL-dShippedRelease-135 S1 of the words of a
-    clean return, over that script too."""
+    clean return, over that script too, and DEPL-dShippedRelease-142 S1 of how its key is put together."""
     whole = render_review_report("1" * 40, "2" * 40, "CLEAN")
     clean, spelled = "## Verdict: CLEAN", {
         "## Verdict: CLEAN": "CLEAN", "## Verdict: CLEAN WITH FIXES \t": "CLEAN WITH FIXES", "## Verdict:BLOCKED\r": "BLOCKED",
@@ -1491,7 +1498,9 @@ def check_verdict_reads(w):
                  ("the exit respelled", ": { exit: 'complete', key: reviewKey, pending: pendingLabels", ": { exit: 'done', pending: []"),
                  ("the kind respelled", "a.kind === undefined ? 'diff-review'", "a.kind === undefined ? 'diff'"),
                  ("the line respelled", "return `review-shape kind=", "return `shape kind="),
-                 ("no line", "function renderShapeLine(fields) {", "function renderShape(fields) {")))):
+                 ("no line", "function renderShapeLine(fields) {", "function renderShape(fields) {"),
+                 ("the key respelled", "return `${kind}-r${round}-", "return `${kind}-round${round}-"),
+                 ("the ends of the key cut shorter", "String(b).slice(0, 12) + '-'", "String(b).slice(0, 8) + '-'")))):
         name, _held, kit, script, _read = di.VERDICT_SETS[case]
         shipped, got = di.resolve_kit_dir(kit, script, KIT), {}
         text = (shipped / script).read_text(encoding="utf-8")
@@ -1927,17 +1936,19 @@ def check_review_unfired(w, sha):
             "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
 
 
-def check_clean_record(w, sha):
+def check_clean_record(w, sha, other):
     """DEPL-dShippedRelease-113 over the green landing of `sha`, whose review nobody disposed yet. The return of a review that found
     nothing is written down as a clean record of this landing and disposed (AC1). Asked again the verb prints what stands, and a
     record that a run cut short left on an earlier day is the one disposed, the only one there. A return that says something else
     writes nothing over it. Then a review whose one finding was refuted, its table kept and no finding counted (AC2). Before any of
     them each return that is no clean one, and each landing nobody can write a record of, leaves the tree and the field as they
     were (AC3, S4). So does each return that counts a finding or is no review of a diff, with the first key that says so on the line
-    (DEPL-dShippedRelease-135)."""
+    (DEPL-dShippedRelease-135), and so does the clean return of the landing of `other`, by `check_return_bound`. The key of each return
+    is of the range this landing's own pin answers (DEPL-dShippedRelease-142 AC4)."""
     unit = "TOOL-%s-1" % di.FX_BUILD
     folder, tail = "memory/builds/%s/reviews/" % di.FX_BUILD, "-review-%s-landing-%s.md" % (unit, sha[:8])
-    base, given = read_landing_range(w, sha)[0], w.top / "return.json"
+    base, given = di.read_pin_range(sha, w.a)[0], w.top / "return.json"
+    span = (base, sha)
     head, ref = "record-clean — %s · " % sha[:8], "%s/%s" % (di.LANDING_NS, sha)
 
     def run_record(text):
@@ -1951,12 +1962,12 @@ def check_clean_record(w, sha):
         return read_git(w.a, "status", "--porcelain", "--untracked-files=all")[1], w.read_ref(ref)
     stood = read_state()
     got = {what: run_record(text) for what, text in (
-        ("report", render_clean_return(report="r.md")), ("pending", render_clean_return(pending=["lens-a"])),
-        ("exit", render_clean_return(exit="halted")), ("round", render_clean_return(round="1")))}
+        ("report", render_clean_return(span, report="r.md")), ("pending", render_clean_return(span, pending=["lens-a"])),
+        ("exit", render_clean_return(span, exit="halted")), ("round", render_clean_return(span, round="1")))}
     w.check("DEPL-dShippedRelease-113 AC3: a return with a report, one with an agent that did not come back and one that did not run to "
             "its end are refused by the key that says so, and write nothing", got == {
                 what: (2, "%snot a clean return · %s\n" % (head, what)) for what in got} and read_state() == stood, got)
-    whole = render_clean_return([(1, "refuted")])
+    whole = render_clean_return(span, [(1, "refuted")])
     audit = whole["shape"].replace("kind=diff-review", "kind=spec-audit")
     found = {**whole, "note": "complete", "roundState": "CONVERGING"}   # as the harness returns a review whose report names no path
     got = {what: run_record(text) for what, text in (
@@ -1968,7 +1979,7 @@ def check_clean_record(w, sha):
     got = [run_record(text) for text in ("{not json", "[]", "")]
     w.check("DEPL-dShippedRelease-113 AC3: and so is a file that does not parse or holds no return", [rc for rc, _said in got] == [2] * 3
             and all("deploy.record-clean — refused · the return " in said for _rc, said in got) and read_state() == stood, got)
-    may, none = ("unverified", "uncertain"), render_clean_return()
+    may, none = ("unverified", "uncertain"), render_clean_return(span)
     clean = [di.derive_unclean_key(got) for got in (whole, none, {**whole, "confirmed": 0}, {**none, "unverified": 0})]
     lacks = {key: di.derive_unclean_key({k: v for k, v in whole.items() if k != key}) for key, _test in di.CLEAN_RETURN}
     w.check("DEPL-dShippedRelease-113 S4 and DEPL-dShippedRelease-135 S1: a clean return of either kind is one, and a key it lacks is "
@@ -1978,27 +1989,29 @@ def check_clean_record(w, sha):
            "note": (None, "", "complete", "Clean: 0 findings", whole["note"] + "\n## Verdict: BLOCKED"),
            "shape": (None, "", "kind=diff-review", audit, audit.replace(" shape=-", " shape=kind=diff-review"),
                      whole["shape"].replace("kind=diff-review", "kind=diff-reviews")),
+           "key": (None, "", 1, "diff-review-r1-fx", render_review_key(span, kind="spec-audit"), render_review_key(span, 0),
+                   " " + whole["key"], whole["key"].replace(base[:12], base[:8]), whole["key"].replace(sha[:12], "HEAD"),
+                   "diff-review-r1-unresolved-0badf00d-0badf00d"),
            "confirmed": (None, False, "", "0", {}, [{}], 0.0, 1, -1), **{key: (None, False, [], "0", 0.0, 1) for key in may}}
     moved = {key: [di.derive_unclean_key({**whole, key: said}) for said in values] for key, values in odd.items()}
     w.check("DEPL-dShippedRelease-113 S4 and DEPL-dShippedRelease-135 S1: each key is named where it says anything but what a clean "
-            "return says there: a word nobody declared, a false for a zero, and a kind that only the line's later field `shape` names", (
+            "return says there: a word nobody declared, a false for a zero, a kind that only the line's later field `shape` names, and a "
+            "key of another kind, of no round or of no two ends (DEPL-dShippedRelease-142 S1)", (
                 moved == {key: [key] * len(values) for key, values in odd.items()} and set(moved) == set(lacks)), moved)
     landed = dict(read_record(w, w.a, sha)[2])
-    for what, units, pin, why in (
-            ("whose record names no unit", "-", None, "names no unit a review could serve"),
-            ("whose record names a path for a unit", "../x-1", None, "names no unit a review could serve"),
-            ("this node cannot pin", unit, di.RangeUnpinned("planted: no pin"), "planted: no pin")):
+    for what, units in (("no unit", "-"), ("a path for a unit", "../x-1")):
         with mock.patch.multiple(di, read_landing=lambda *_args, units=units: (di.RECORDED, {**landed, "units": units}),
-                                 read_pin_range=mock.Mock(side_effect=pin or AssertionError("read"))):
-            got = run_record(render_clean_return())
-        w.check("DEPL-dShippedRelease-113 S4: a landing %s gets no clean record" % what, got[0] == 2 and why in got[1] and
-                read_state() == stood, got)
+                                 read_pin_range=mock.Mock(side_effect=AssertionError("read"))):
+            got = run_record(render_clean_return(span))
+        w.check("DEPL-dShippedRelease-113 S4: a landing whose record names %s gets no clean record" % what, got[0] == 2 and
+                "names no unit a review could serve" in got[1] and read_state() == stood, got)
+    check_return_bound(w, span, read_landing_range(w, other), run_record, read_state)
     with mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, landed), read_pin_range=lambda *_args: (base, di.PIN_RECORDED),
                              run_review_disposal=mock.Mock(side_effect=ValueError("planted: no disposal"))):
-        got = run_record(render_clean_return())
+        got = run_record(render_clean_return(span))
     w.check("DEPL-dShippedRelease-113 S4: a disposal that raises takes the record away again", got[0] == 2 and "planted: no disposal" in
             got[1] and read_state() == stood, got)
-    rc, said = run_record(render_clean_return())
+    rc, said = run_record(render_clean_return(span))
     wrote, printed = read_records(), read_record(w, w.b, sha)[1]
     name = next(iter(wrote), "")   # its date is the day of the write, which may turn while this case runs
     field = "disposed · 0 finding(s) · " + folder + name
@@ -2006,8 +2019,8 @@ def check_clean_record(w, sha):
         "**Serves:** diff-review " + unit, "**Caused-by:** " + unit, "# Landing review of %s — no report returned" % sha[:8],
         "**Reviewed range:** `%s...%s`. **ROUND 1.**" % (base[:8], sha[:8]), "## Verdict: CLEAN",
         "The harness returned no report: clean: 0 findings.", ""])
-    w.check("DEPL-dShippedRelease-113 AC1 and DEPL-dShippedRelease-135 AC3: a review that found nothing is written down as a clean "
-            "record of this landing, and disposed", (rc, wrote) == (0, {name: record}) and
+    w.check("DEPL-dShippedRelease-113 AC1, DEPL-dShippedRelease-135 AC3 and DEPL-dShippedRelease-142 AC4: a review that found nothing is "
+            "written down as a clean record of this landing, and disposed", (rc, wrote) == (0, {name: record}) and
         re.fullmatch(r"\d{4}-\d{2}-\d{2}" + re.escape(tail), name) and head + folder + name + "\n" in said and "review\t" + field in printed.splitlines(), (rc, said, printed, wrote))
     stood = read_state()
     got = run_record(whole)
@@ -2020,7 +2033,7 @@ def check_clean_record(w, sha):
     got = run_record(whole)
     w.check("DEPL-dShippedRelease-113 S1: a record of this landing that says something else is not written over, nor is a second one", got[
         0] == 2 and folder + early in got[1] and read_state() == stood and read_records() == {early: record}, got)
-    rc, said = run_record(render_clean_return())
+    rc, said = run_record(render_clean_return(span))
     w.check("DEPL-dShippedRelease-113 S1 and S3: the record a run left the day before is the one disposed, and the only one", (
         rc, read_records()) == (0, {early: record}) and dict(read_record(w, w.a, sha)[2])["review"] ==
         "disposed · 0 finding(s) · " + folder + early, (rc, said, read_records()))
@@ -2028,24 +2041,68 @@ def check_clean_record(w, sha):
     write_landing_plant(w, sha, units=unit, core="green", review="pending")
     rc, said = run_record(whole)
     [(name, kept)] = read_records().items()
-    w.check("DEPL-dShippedRelease-113 AC2 and DEPL-dShippedRelease-135 AC3: a review whose one finding was refuted keeps its table and "
-            "counts none", rc == 0 and kept.endswith("## Verdict: CLEAN\nThe harness returned no report: all findings adjudicated and "
+    w.check("DEPL-dShippedRelease-113 AC2, DEPL-dShippedRelease-135 AC3 and DEPL-dShippedRelease-142 AC4: a review whose one finding was "
+            "refuted keeps its table and counts none", rc == 0 and kept.endswith("## Verdict: CLEAN\nThe harness returned no report: all findings adjudicated and "
                                                      "refuted.\n\n" + whole["appendix"] + "\n") and
             di.read_report_verdict(kept) == "CLEAN" and di.read_report_facts(kept, w.a)["rows"][0]["verdict"] == "refuted" and
             dict(read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + name, (rc, said, kept))
     (w.a / folder / name).unlink()
     write_landing_plant(w, sha, units=unit, core="green", review="pending")
     with mock.patch.object(di, "write_core_fields", lambda *_args: di.NOT_RECORDED):
-        rc, said = run_record(render_clean_return())
+        rc, said = run_record(render_clean_return(span))
     left = read_records()
     w.check("DEPL-dShippedRelease-114: where the disposal answers 2 since the field's write failed, the record stays beside a field "
             "that is pending", (rc, list(left.values())) == (2, [record]) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (
                 rc, said, left))
-    rc, said = run_record(render_clean_return())
+    rc, said = run_record(render_clean_return(span))
     w.check("DEPL-dShippedRelease-114: and a second run disposes that one, and writes no other", (rc, read_records()) == (0, left) and dict(
         read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + next(iter(left), ""), (rc, said, read_records()))
     for name in left:
         (w.a / folder / name).unlink()
+
+
+def check_return_bound(w, span, other, run_record, read_state):
+    """DEPL-dShippedRelease-142 over the landing whose pin answers `span`: whose review a clean return is of, by its `key`. That of the
+    landing whose range is `other`, one over this landing's commit from another tip, and one whose key and `round` name two rounds are
+    refused by `key` (AC1), and so are one with no key and one that ran over a ref (AC2). Where the lander's record is gone from this
+    node the pin refuses, and so does the verb, in the pin's words (AC3). Each is run by `run_record` and leaves `read_state` as it was.
+    Then the honest return of a node that pinned another tip than this one, the pin's answer planted. It is written down with the
+    range it ran over where this node holds the lander's record, and where this one only derives a tip it is `unpinned`."""
+    base, sha = span
+    head, whole, stood = "record-clean — %s · " % sha[:8], render_clean_return(span), read_state()
+
+    def run_changed(**changed):
+        return run_record({**whole, **changed})
+    stale = {"another landing's": render_clean_return(other), "over this landing from another tip": render_clean_return(("4" * 40, sha)),
+             "of another round than it says": {**whole, "key": render_review_key(span, 2)}}
+    got = {what: run_record(said) for what, said in stale.items()}
+    w.check("DEPL-dShippedRelease-142 AC1: a clean return which is of no review of this landing is refused by its key, and writes nothing",
+            other != span and got == dict.fromkeys(stale, (2, head + "not a clean return · key\n")) and read_state() == stood, got)
+    got = [run_record({key: said for key, said in whole.items() if key != "key"}),
+           run_changed(key="diff-review-r1-unresolved-0badf00d-0badf00d")]
+    w.check("DEPL-dShippedRelease-142 AC2: so is one with no key, and one whose review ran over an end that was no full sha", got == [
+        (2, head + "not a clean return · key\n")] * 2 and read_state() == stood, got)
+    outcome = di.resolve_outcome_path(sha, w.a)
+    kept = outcome.read_bytes()
+    outcome.unlink()
+    got = run_record(whole)
+    outcome.write_bytes(kept)
+    w.check("DEPL-dShippedRelease-142 AC3: a landing this node can pin no range of is refused in the pin's words, and writes nothing", got == (
+        2, "%spin refused · this node holds no outcome record of %s, and the tip before it is not derived: prior-underived · no merge the "
+           "lander prepared is on the first-parent line of %s\n" % (head, sha[:8], sha)) and read_state() == stood, got)
+    older, wrote = run_fixture_git(w.a, "commit-tree", sha + "^{tree}", "-m", "an older tip"), []
+    with mock.patch.multiple(di, read_pin_range=lambda *_args: (older, di.PIN_RECORDED), derive_landing_prior_tip=lambda *_args: base,
+                             write_landing_report=lambda _say, _sha, _got, text, _root: wrote.append(text) or 0):
+        got = run_record(whole)
+    w.check("DEPL-dShippedRelease-142 S1: the return of a review that a node with no lander's record pinned passes on the node which has "
+            "it, and the record states the range that review ran over", got == (0, "") and len(wrote) == 1 and
+            "`%s...%s`" % (base[:8], sha[:8]) in wrote[0], (got, wrote))
+    with mock.patch.object(di, "read_pin_range", lambda *_args: (older, di.PRIOR_DERIVED)):
+        got = run_record(whole)
+    w.check("DEPL-dShippedRelease-142 S1: and the one of a review that the landing's node pinned is unpinned on a node which derives an "
+            "older tip, and is not called another landing's", got == (
+                2, "%sunpinned · this node holds no outcome record of %s, and its review starts at %s, past the tip %s that is derived "
+                   "here\n" % (head, sha[:8], base[:8], older[:8])) and read_state() == stood, got)
 
 
 def check_count_reads(w):
@@ -2443,6 +2500,7 @@ def check_review_returned(w, sha):
     it, lands its record and closes the build, with no owner item. A deferred return that comes after that changes nothing.
     WHAT IT DOES NOT CHECK: that a harness whose agents died returns these keys, by `render_clean_return`."""
     given, folder = w.top / "return.json", "memory/builds/%s/reviews/" % di.FX_BUILD
+    span = (di.read_pin_range(sha, w.a)[0], sha)
 
     def run_record(harness_return):
         """The verb's `(exit, output)` over that return, saved outside the clone."""
@@ -2453,7 +2511,7 @@ def check_review_returned(w, sha):
         """What a refusal has to leave as it was: the clone's commit and status, and the landing record's ref."""
         return read_session_tree(w), w.read_ref("%s/%s" % (di.LANDING_NS, sha))
     held, stood = "landing review — %s · deferred-platform · " % sha[:8], read_state()
-    dead = render_clean_return(exit="deferred-platform", pending=["find:deploy", "verify:batch-1"], lensesDead=1, roundCount=None,
+    dead = render_clean_return(span, exit="deferred-platform", pending=["find:deploy", "verify:batch-1"], lensesDead=1, roundCount=None,
                                note="DEFERRED: 1/3 lenses died and the survivors found nothing")
     got = [run_record(said) for said in (dead, {**dead, "pending": ["synth"], "confirmed": 2, "round": None}, {**dead, "pending": []})]
     printed = read_record(w, w.b, sha)[1]
@@ -2467,10 +2525,11 @@ def check_review_returned(w, sha):
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-114 AC2: and the close is held on the review", rc == 3 and "close — %s · held · check_landing_review · "
             "pending\n" % di.FX_BUILD in said, (rc, said))
-    rc, said = run_record(render_clean_return())
+    rc, said = run_record(render_clean_return(span))
     field = dict(read_record(w, w.b, sha)[2])["review"]
     report = field.rpartition(" · ")[2]
-    w.check("DEPL-dShippedRelease-114 AC1: the review run again, which found nothing, is on record and disposed", rc == 0 and field ==
+    w.check("DEPL-dShippedRelease-114 AC1 and DEPL-dShippedRelease-142 AC4: the review run again, which found nothing, is on record and "
+            "disposed", rc == 0 and field ==
             "disposed · 0 finding(s) · " + report and report.startswith(folder) and (w.a / report).is_file(), (rc, said, field))
     stood = read_state()
     got = run_record(dead)
@@ -2497,7 +2556,7 @@ def check_review_elsewhere(w, sha):
     top, (base, head) = read_git(w.a, "rev-parse", "--show-toplevel")[1], read_landing_range(w, sha)
     path = "memory/builds/%s/reviews/2026-01-01-review-TOOL-%s-1-elsewhere.md" % (di.FX_BUILD, di.FX_BUILD)
     said_of, ref = "dispose — %s · " % sha[:8], "%s/%s" % (di.LANDING_NS, sha)
-    returned = render_clean_return(report="%s/%s" % (w.b.as_posix(), path), root=w.b.as_posix(), confirmed=1)
+    returned = render_clean_return((base, head), report="%s/%s" % (w.b.as_posix(), path), root=w.b.as_posix(), confirmed=1)
     write_core_plant(w, sha, "GREEN")
     write_landing_plant(w, sha, core="green", review="pending")
     write_fixture_files(w.b, {path: render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed")])})
@@ -2948,7 +3007,7 @@ def check_core_routes(w):
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
     check_review_unfired(w, green)
-    check_clean_record(w, green)
+    check_clean_record(w, green, red)
     check_review_report(w, green, red, *disposed)
 
 
@@ -4455,6 +4514,7 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "record-clean": "core-routes", "record-clean-refused": "core-routes", "record-clean-again": "core-routes",
+              "record-clean-stale-key": "core-routes", "record-clean-pin-refused": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk",
               "released-pass": "release-hold", "released-no-expansion": "release-hold", "release-ceiling-twice": "release-hold",

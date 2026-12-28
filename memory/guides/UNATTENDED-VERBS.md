@@ -851,7 +851,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     either, exit 2 and the first such key named, where `report` is not null, `exit` is neither word, or any other key it reads says
     what no clean review of a diff returns: an agent still in `pending` beside `complete`, a finding counted in `confirmed`,
     `unverified` or `uncertain`, another `note`, a `shape` of another kind of review, or no `round` or `appendix` to write from
-    (DEPL-dShippedRelease-135). It does not check that the return is of this landing's review. The report rides the records landing of
+    (DEPL-dShippedRelease-135). So is the return of a review of other commits, an earlier landing's among them, by its `key`; where
+    this node cannot tell the landing's range the line reads `pin refused` or `unpinned`, exit 2 (DEPL-dShippedRelease-142): run it
+    on the node that landed. The report rides the records landing of
     `--deploy unlease`. The field is read first (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0;
     `pending` is held on again, exit 3, and prints `fired already` with the pin; `unfired`, its first value, goes on as above;
     any other is exit 2. So after the disposal run `--deploy run` again.
