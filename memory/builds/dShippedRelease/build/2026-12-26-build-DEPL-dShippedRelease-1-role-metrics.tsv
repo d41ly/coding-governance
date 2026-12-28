@@ -1021,3 +1021,7 @@ gov-spec-writer	-	9673d5d78346	a770de2bd109375df	state	4
 gov-spec-writer	-	9673d5d78346	a770de2bd109375df	locate	0
 gov-spec-writer	-	9673d5d78346	a770de2bd109375df	method	0
 gov-spec-writer	-	9673d5d78346	a770de2bd109375df	content	9
+gov-builder	-	-	a774efb1028b65113	state	6
+gov-builder	-	-	a774efb1028b65113	locate	3
+gov-builder	-	-	a774efb1028b65113	method	2
+gov-builder	-	-	a774efb1028b65113	content	70
