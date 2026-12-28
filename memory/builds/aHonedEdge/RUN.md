@@ -94,3 +94,5 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-28T03:03:05Z brief · item TOOL-aHonedEdge-14 · reason e0291e53e619 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md
 
 2026-12-28T04:27:04Z decision · item brief item 6: the connections to the Build, Maintain and Review builds of dClosedLoop as each one lands · reason those builds are specced and not built, so there is nothing to connect to · pick TOOL-aHonedEdge-5 names each connection and waits for the three builds
+
+2026-12-28T09:17:18Z rescope · item add TOOL-aHonedEdge-16 · reason the regrading of the trial makes the aimed look lose, and the rule set before it makes the plain order the default
