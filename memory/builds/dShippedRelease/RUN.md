@@ -376,3 +376,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T12:42:58Z dispatch · item 49f81a8f DEPL-dShippedRelease-27 · reason .githooks/prepare-commit-msg tools/push-main.sh tools/push-main.test.sh
 
 2026-12-28T12:42:59Z brief · item DEPL-dShippedRelease-27 · reason 6dc88f06b2cb memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-fix-brief.md
+
+2026-12-28T13:03:43Z dispatch · item 969941de DEPL-dShippedRelease-130 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md help/deploy.md
+
+2026-12-28T13:03:45Z brief · item DEPL-dShippedRelease-130 · reason 05c467319885 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md
