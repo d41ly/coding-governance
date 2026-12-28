@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 6f433e34291e05ba6d919bcbd317f58846d15891 · park · 22 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 8f3fbd1e3690323aba9c30ff0f607fcdd3d92ea3
 phase: BUILDING
@@ -91,3 +92,5 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-28T03:03:01Z dispatch · item 34d2c166 TOOL-aHonedEdge-14 · reason tools/improve/prove.py tools/improve/improve.py tools/improve/selftest.py tools/improve/README.md help/improve.md memory/map/generated/symbols.json
 
 2026-12-28T03:03:05Z brief · item TOOL-aHonedEdge-14 · reason e0291e53e619 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-14-spec-brief.md
+
+2026-12-28T04:27:04Z decision · item brief item 6: the connections to the Build, Maintain and Review builds of dClosedLoop as each one lands · reason those builds are specced and not built, so there is nothing to connect to · pick TOOL-aHonedEdge-5 names each connection and waits for the three builds
