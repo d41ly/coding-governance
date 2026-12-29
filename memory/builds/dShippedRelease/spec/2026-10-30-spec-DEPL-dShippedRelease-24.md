@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, or in managed settings where the operator opts in
 
-**Status:** DEFERRED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 26 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 26 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0434@f8425815 whole
 **Carries:** node:policy-key.install.guards
@@ -308,7 +308,7 @@ Additive. Every value of the key keeps today's bytes under the default `project`
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor` · `recall floor arms` · `straggler-guard arms` · `transition-audit arms` · `spawn-guard self-test` · `scratch-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `offer selftest`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor` · `recall floor arms` · `straggler-guard arms` · `transition-audit arms` · `spawn-guard self-test` · `scratch-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `offer selftest` · `playbook render selftest`
 
 New arm: tools/settings-merge.py · covers AC2 AC3 AC4 AC5 AC6 AC12 · a fixture repository with each value of the key landed, a differing managed entry, a guard whose hook is absent, and a project table with a guard's row taken out, run through the dispatcher · none
 New arm: tools/check-wiring.test.sh · covers AC7 · a fixture whose managed file holds one differing command · none
@@ -365,6 +365,7 @@ can show; that the file is out of a session's reach; or that no MDM policy shado
 - rev-3 · 2026-12-03 · §7 · the leg line names `spawn-guard self-test`, the leg TOOL-dBoundRoles-25 renamed `agent-cap self-test` to, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §2 S1 to S7 and new S9, §3, §4, §5, §6 AC1, AC4 to AC6, AC8, AC10 and new AC12, §7, §8 F5 and F6, §10 · re-grounded on HEAD `04fefcde5c`: every hook now runs behind one dispatcher from a pack table the project can edit, so the managed side holds the guards' rows and the dispatcher joins them (F6), each fragment already declares `class`, so S1 reads it and no `guard` key is added (F5), agent-cap has retired into the spawn guard and gate-guard and stop-guard have moved to the runtime kit, the harness's managed paths were read again at 2.1.319, documenting a key drains its undocumented row, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

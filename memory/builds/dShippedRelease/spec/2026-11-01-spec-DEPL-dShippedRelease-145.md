@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it
 
-**Status:** DEFERRED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -133,7 +133,7 @@ step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dSh
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest` · `playbook render selftest`
 
 New arm: tools/govkit/matrix.py · covers AC1 AC2 · `mint-regenerate-kits`, its failing case `target_context` restored in `cmd_mint` as an uncommitted edit · none
 
@@ -148,6 +148,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 3 (HIGH, item H1) of the round-5 spec audit.
 - rev-2 · 2026-12-26 · §1, §2 S1 and S2, §3, §4, §5, §6 AC1 and AC4, §10 · re-grounded on HEAD `04fefcde5c`: the regenerate context is the landed `derive_home_ctx`, `target_context` refuses no gov kit until a descriptor names an answer, so S1's clone plants one and AC2 and AC3 keep their red, observed in a scratch clone, the clone drops `--local`, which dies across volumes, the run-gates kit joined the population, the cost is re-measured, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-4 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

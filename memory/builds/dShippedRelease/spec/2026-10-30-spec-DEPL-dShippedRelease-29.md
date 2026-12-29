@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole
 
-**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 24 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 24 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0439@1aecad6a whole
 
@@ -23,6 +23,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-29-widen-54.md](../build/2026-12-29-build-DEPL-dShippedRelease-29-widen-54.md) | widen | — |
 | [2026-12-29-build-DEPL-dShippedRelease-29-widen-55.md](../build/2026-12-29-build-DEPL-dShippedRelease-29-widen-55.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-29-prompt-DEPL-dShippedRelease-29-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-29-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-29-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-29-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-29-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-29-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-29-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-29-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -50,9 +52,10 @@ key of `tools/playbook/kinds.toml`, which the kinds `role`, `workflow`, `stage`,
 carry. One is unbuilt and needed by nothing here: TOOL-dWitnessedBar-28, DEFERRED, whose restored-leg line
 S5 writes itself (§8 F7).
 
-- **S1** — The report, I19. `derive_kit_report(rows, states, prior_tags, schemas)` in
-  `tools/playbook/render_playbook.py` returns one row per line in the order of §4 "The report", and
-  `render_delta_report` prints from it, so one function holds what the report says. It covers every
+- **S1** — The report, I19. `derive_kit_report(now, prior)` in `tools/playbook/render_playbook.py` returns the
+  printed lines in the order of §4 "The report", each argument the units and the kinds of one tree, the one the
+  report reads and `HEAD`'s, and `render_delta_report` prints them, so one function holds what the report says. A
+  widening of a set prints one line a value. It covers every
   kind whose `[[kind]]` row in `tools/playbook/kinds.toml` names a `schema`, read from the register and
   never typed, each through `read_kind_rows`, which composes in process and is widened to return the
   composed rows, the held lines and the schema beside the states and widenings it returns today. A kind
@@ -71,9 +74,10 @@ S5 writes itself (§8 F7).
   target's `HEAD`, read in place, since `HEAD` still holds the prior release while S9 composes the index. A
   kind `HEAD` composes none of, as at a first install, prints no `review` line. Observed by AC3.
 - **S4** — The widening comparison, `check_report_widenings(lines, rows)`: it runs `derive_entry_ops` and
-  `derive_patch_class` over every applied patch of the composition, the release's patches, one at a time, and
-  compares the set of `(row, tag, field, op, value)` read `widens` with the report's `widening` lines, both
-  ways, the value in the key because two members added to one set field are two operations. A difference prints
+  `derive_patch_class` over every applied patch of the composition, the release's patches, one at a time, which
+  `tools/playbook/row_checks.py#check_rows` now returns, and renders each `(row, tag, field, op, value)` read
+  `widens` as its line. It compares those lines with the report's `widening` lines, both ways, the value in the
+  key because two members added to one set field are two operations. A difference prints
   `report — missing widening <row> <field> <op> <value>`, or `invented`, and refuses the render, exit 1. The
   comparison reaches the classifier directly and does not read `derive_widenings`' list, which is what
   the report printed, so a filter in the printing path cannot pass it. Observed by AC4.
@@ -82,14 +86,24 @@ S5 writes itself (§8 F7).
   `held` names, each only where the composition at `HEAD` did not say so already, so a loss prints once. The third is govkit's own: `tools/govkit/govkit.py#write_gate_legs` appends a gov leg the
   target's manifest lacks with no line, and where the receipt's `emitted` rows already name that leg it now
   prints it as restored, under the same word, in the words TOOL-dWitnessedBar-28 S9 fixes, `restored leg
-  '<name>' — a gov leg leaves a repository only through instructions.exclude`. Each prints under the state
+  '<name>' — a gov leg leaves a repository only through instructions.exclude`. No key holds a leg out yet:
+  `write_gate_legs` reads no exclusion, so a leg taken out comes back at each update, and the page of S8 says so and
+  that `instructions.exclude` will hold one out once gate legs are a kind with a schema. Each prints under the state
   word `lost`, naming why. Holes, undischarged probes and red checks keep their own lines and are never `lost`.
-  Observed by AC5.
+  A release that ends a gov row a repository patch names prints `lost` and exits 3 only where the tree holds the
+  change record that ends the row, as every plant commits it. No kit ships gov's change records, and without one the
+  composition refuses the pin, so the render is refused, no report prints and the update exits 1 with that finding.
+  The goal is not met at such an adopter: how a pin with no record reads is PLAY-dOrderedCharter-35's (§3), and the
+  ask DEPL-dShippedRelease-174 holds it. Observed by AC5.
 - **S6** — The exit. `_cmd_update` exits 3 when any `lost` line printed and no refusal stopped the run, so
   `update`'s exits read 0 clean, 1 findings, 2 refused, 3 a change was lost, the finding lines still
   printed. Source mode, gov's own tree, returns before any of it, so `tools/push-main.sh#run_gov_first`
   never meets 3. USAGE states the four. `KIT_WALK_OUTCOMES` (DEPL-dShippedRelease-17 S1) gains `lost-change`,
-  routed to `end`. Observed by AC5 and AC6.
+  routed to `end`. It is read after `downgrade-refused`, `stale-edge`, `step-failed` and `attended`, whose runs wrote
+  nothing, are not over or go on to the owner's own item, and ahead of `held-edits`, `no-target` and `applied`, which
+  lost nothing. It is a word where a finding stands beside it too, and the line then says both. `item.kits.install`
+  has the word and the route as `item.kits.update` does, since an install over a standing one puts a deleted leg
+  back, at its own exit. Observed by AC5 and AC6.
 - **S7** — The relay. `tools/govkit/govkit.py#COMPOSITION_STATES` gains `repository`, `review` and `lost`, so
   `update` prints every line under its `govkit update — composition: <n> line(s)` heading, and, after the gate-leg step so a restored leg
   is counted, one tally of each word, zeros included. The relay drops a line whose tag the unit
@@ -103,10 +117,12 @@ S5 writes itself (§8 F7).
 - **S9** — The tree the report reads (§8 F5). `update --write` stages and never commits, and every read of
   the composition is at `HEAD`, so the landed report describes the release the target is leaving. Under a
   render of a target whose index differs from `HEAD`, `write_index_worktree(target)` writes the index as a
-  commit no ref names, `git write-tree` then `git commit-tree -p HEAD`, and checks it out in a detached
-  scratch worktree a `finally` clears away, the shape of `tools/loop/composition.py#read_composition_at`;
-  the report composes there. With no difference it composes in place, as today. The render refuses,
-  exit 1, where git cannot make the worktree. Observed by AC3.
+  commit, `git write-tree` then `git commit-tree -p HEAD`, in a scratch repository of its own that reads the
+  target's objects through an alternates file, and the report composes there. The scratch holds the tree, the commit
+  and a copy of the index, and has on disk only what a composition reads. So the target gains no worktree entry,
+  no ref, no object and no index change, a run killed inside included, and none of its hooks or filters runs. With no
+  difference it composes in place, as today. The render refuses, exit 1, where git cannot make a tree of the
+  index. Observed by AC3.
 - **S10** — The run that prints it (§8 F6). The relay reads the stdout of a touched kit's `[[regenerate]]`,
   so a release that moves `tools/loop/loop.toml` and no file of the playbook kit prints no composition.
   `_cmd_update`'s `touched_kits` gains `playbook-render` wherever the receipt claims it and the run touches
@@ -118,8 +134,9 @@ S5 writes itself (§8 F7).
 - The six states, the classifier and the widening list: PLAY-dOrderedCharter-35 and -36.
 - A `gate-leg` row's state while `kind.gate-leg` carries no `schema`: TOOL-dWitnessedBar-28's S1 registers it,
   and S1 here reads the register, so the kind joins the report with no change to this unit.
-- The offer's order: DEPL-dShippedRelease-16. `kits.offer` refuses the playbook regenerate, so an
-  offered update prints no report, and the adopter's own attended `update` does.
+- The offer's order: DEPL-dShippedRelease-16, but for the heading §4 "Migration" gives a lost change. `kits.offer`
+  refuses the playbook regenerate, so an offered update prints no report, only the line of a leg put back, and the
+  adopter's own attended `update` prints the report.
 - Refusing a widening: this unit reports. A patch's refusal is PLAY-dOrderedCharter-36's.
 - Versioning a record kind whose output's meaning changed: TOOL-dDeclaredLoop-24 §4.
 
@@ -177,7 +194,10 @@ cell `py.function`: each OK by `python tools/lexicon/lexicon.py --suggest <name>
 ### Migration
 
 Additive, but for one contract: a caller reading `update`'s exit 1 as "something is wrong" now also
-meets 3. `tools/govkit/offer.py` reads exit 0 or not, and its mode prints no report, so it never sees 3.
+meets 3. `tools/govkit/offer.py` meets it too: its mode prints no report, but the engine itself finds a leg it
+puts back. `#derive_offer_disposition` takes a 3 with no finding as an `update` and one with a finding as an
+`order`, and any other exit past 1 stays `undeliverable`. The order file of both names each lost change under a heading
+of its own, and the line of the run says how many there are.
 
 ### Rollout
 
@@ -186,13 +206,20 @@ Live at the first `update` after the landing. The tally prints zeros on a tree w
 ### Files touched (estimate)
 
 - `tools/playbook/render_playbook.py`: S1 to S5, S9
+- `tools/playbook/row_checks.py`: each applied patch in its answer, for S4
+- `tools/playbook/overlay_rows.py`: its docstring
+- `tools/playbook/kit.toml`: the deployer the new fixture asks for, and the suite's guard
 - `tools/playbook/fixtures/composition.py`: the `delta` plant over the new words
 - `tools/playbook/fixtures/update_report.py` (new), `tools/playbook/adopt-playbook.sh`: the plants
 - `tools/govkit/govkit.py`: S5's restored leg, S6, S7, S10, USAGE
 - `tools/govkit/kit_walk.py`: `lost-change`
+- `tools/govkit/offer.py`: exit 3, and the heading of a lost change
 - `tools/govkit/selftest.py`: the exit contract, and the relay's planted words
-- `tools/loop/loop.toml`: `item.kits.update`'s `lost-change` route
+- `tools/loop/loop.toml`: the `lost-change` route of `item.kits.update` and `item.kits.install`
+- `tools/loop/loop_items.py`, `help/loop.md`: the plant that owed a report no staged row, which S9 reverses, and its page
 - `help/overlay-rows.md`, `WIRE-INTO-PROJECT.md`: S8
+- `help/composition.md`, `help/install.md`, `help/offers.md`, `skills/deploy-governance/SKILL.md`: the words, exits and
+  outcomes each stated
 
 ### Alternatives rejected
 
@@ -209,11 +236,12 @@ Live at the first `update` after the landing. The tally prints zeros on a tree w
 
 ## 5. Production-readiness checklist
 
-- security — read-only over the composition. S9 writes one tree and one commit object no ref names into the
-  adopter's own repository, which git's gc takes, and a scratch worktree removed in a `finally`; the code
+- security — read-only over the composition. S9 writes its tree, its commit and its copy of the index into a scratch
+  repository alone and nothing into the adopter's, and runs none of the adopter's hooks or filters; the code
   that runs is the installed kit's, never the scratch's.
-- perf / scale — two composes per registered kind in one process, one worktree add, and one render and check
-  of the playbook-render kit in an update that touched some other kit alone.
+- perf / scale — two composes per registered kind in one process, one scratch checkout of what a composition reads
+  and not of the whole tree, and one render and check of the playbook-render kit in an update that touched some
+  other kit alone.
 - error / empty / loading states — a tree with no overlay prints every gov row `unchanged` and the tally
   with zeros; an empty kind list refuses, since a report over no kind is an empty population.
 - observability — the tally line prints every word, zeros included.
@@ -221,7 +249,7 @@ Live at the first `update` after the landing. The tally prints zeros on a tree w
   Exit 3 is a new value for any script an adopter wrapped around `update`, which S8 states.
 - testing — the arms of §7, each a planted release over the fixture kind.
 - migration — §4 "Migration".
-- user docs — `help/overlay-rows.md`, `WIRE-INTO-PROJECT.md`.
+- user docs — `help/overlay-rows.md`, `WIRE-INTO-PROJECT.md`, and the other pages §4 "Files touched" names.
 
 ## 6. Acceptance criteria
 
@@ -262,7 +290,7 @@ Live at the first `update` after the landing. The tally prints zeros on a tree w
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest`
+`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest` · `kit walk selftest`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 · the playbook-render selftest runs `update_report.py` under every plant, its failing case `drop-add` · none
 New arm: tools/govkit/selftest.py · covers AC5 AC6 · `update`'s four exits over scratch targets, staged by a planted `lost` line with a hole beside it · none
@@ -292,6 +320,7 @@ New arm: tools/govkit/selftest.py · covers AC5 AC6 · `update`'s four exits ove
   (b) a revision argument through every reader of the overlay, the policy and the sources; (c) `HEAD`, the
   report printed after the adopter's commit. (c) fails AC3, and (b) reopens TOOL-dDeclaredLoop-24 §8 F9's one
   revision in five modules. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3. widens: none · relaxes: none
+  As built, the scratch of (a) is a repository of its own and no worktree of the target's (S9).
 - **F6 — Which run prints the report?** The relay reads touched kits' regenerates alone. Options: (a)
   `playbook-render` counts as touched wherever it is claimed and any kit is; (b) a read-only report verb and a
   fourth `run_target_argv` site; (c) no report from a release outside the playbook kit. (c) leaves
@@ -310,6 +339,7 @@ New arm: tools/govkit/selftest.py · covers AC5 AC6 · `update`'s four exits ove
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S3 to S5, S7 and new S9 and S10, §3, §4, §5, §6 AC2, AC3 and AC5, §8 F5 to F7, §10 · re-grounded on HEAD `04fefcde5c`: the report, the relay, the composition and the classifier are landed under other names and returns, every read of the composition is at `HEAD`, which an update never moves, so S9 composes the index (F5), a release outside the playbook kit prints no report at all, so S10 widens the touched set (F6), the unit that names a restored leg is DEFERRED, so S5 prints it (F7), and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 S1, S4 to S6 and S9, §3 the offer's bullet, §4 Migration and Files touched, §5 security, perf and user docs, §7, §8 F5 · the built unit's deviation records folded, each checked against the pass commit `2b18a43289`: 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1189 (the index is checked out in a scratch repository of its own: S9, §5, F5), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1190 (`derive_kit_report(now, prior)`, and a widening prints one line a value: S1, S4), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1191 (an offered update can end at 3, and its order names what is gone: §3, Migration, Files touched), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1192 (where `lost-change` is read, and both items route it: S6, Files touched), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1193 (the files the list lacked, the patches `check_rows` returns, and the leg whose guard the renderer's descriptor trips: S4, Files touched, §5, §7), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1194 (with no change record at the adopter an ended row refuses the render, held by the ask DEPL-dShippedRelease-174: S5), 2026-12-29-build-DEPL-dShippedRelease-29-deviation-1195 (no key holds a leg out yet: S5). No criterion moved: the plant of AC5 commits the record that 1194 names.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`
 
-**Status:** DEFERRED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 27 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-8 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 27 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0418@0096c2c8 whole
 
@@ -254,7 +254,7 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC8 · planted templates and a planted workflow copy: a tag-pinned `uses:`, a sha with no comment, a wider `permissions:` value, an unused row and a malformed row; the leg `emitted ci self-test` runs it · none
 New arm: tools/check-kit-placeholders.test.sh · covers AC11 · a fixture kit whose `[adopt]` argv names a `.py` two segments under `{kit}/`, its failing case a token that script never spells · none
@@ -299,6 +299,7 @@ on a real runner, or anything in a workflow file other than its `uses:` and `per
 - rev-5 · 2026-12-26 · §1, §2 S5, S6 and S7, §3, §4, §6 AC9 and new AC11, §7, §8 F5, §10 · re-grounded on HEAD `04fefcde5c`: the placeholder gate admits a shell adopter alone, so S6 widens its pattern (F5, new AC11), the leg factory and the `actions/setup-python` pin are landed, the three pins are stated at that commit, gov's workflow header already says one gate grades its `python-version` lines, so S7 and AC9 amend that sentence rather than one that is gone, a held leg owes a budget row and a shown verb a usage row, the validator and the dispatch row are cited by symbol, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-8 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
