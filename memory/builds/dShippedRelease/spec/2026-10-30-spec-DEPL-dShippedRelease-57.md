@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-57 — `ci_emit.py check`'s fixture states its green baseline, so unit 8's row criteria can fail
 
-**Status:** INPROGRESS · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief.md) | research | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-57-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-fold.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief.md) | journal | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
