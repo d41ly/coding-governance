@@ -575,12 +575,17 @@ behind.
   answer names another manifest than the image does. The line names what differs and the image, and does not say
   whether that up finished. Its one remedy keeps your facts either way:
 
-  1. Compare each named file with git. Put back what is missing that you did not remove yourself, take out a row cut
-     short, keep your own edits, and leave a file you renamed where it is.
+  1. Compare each named file with git and with its `before` in the image, under `paths`. That value is base64 of what
+     the file held when that up started, edits you had not committed included, and `null` where there was no file.
+     Put back what is missing that you did not remove, take out a row cut short, keep your own edits, and leave a
+     renamed file where it is.
   2. Run `update` again.
-  3. Where it still stops there, take each bullet left in §B but the one naming where the facts went. Add it with the
+  3. Where it still stops there, take each bullet left in §B but the one saying where the facts went. Add it with the
      write command under a free tag unless the overlay holds its fact, then delete it, or leave it where that command
-     refuses its text. Run `update` once more.
+     refuses its text.
+  4. Where a bullet stays in §B and none says where the facts went, put the line the refusal prints for that in front
+     of it. A bullet left there without that line reads not applied, however often you run `update`.
+  5. Run `update` once more.
 
   Leave the before-image where it is. A manifest that the old step's killed up cut short is not noticed, and one cut
   short by either up can read applied, so after any kill read `git diff` of the manifest before you commit.

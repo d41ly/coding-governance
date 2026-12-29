@@ -53,7 +53,7 @@ ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitne
 | [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 32 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,7 +84,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 17 more under prompts/ |
 | reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-7.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-6.md` and 5 more under build/ |
+| deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8.md` and 7 more under build/ |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
 | logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 2 open |

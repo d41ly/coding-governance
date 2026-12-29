@@ -14,6 +14,8 @@
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-5.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-5.md) | deviation | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-6.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-6.md) | deviation | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-7.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-7.md) | deviation | — |
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8.md) | deviation | — |
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9.md) | deviation | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md) | research | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |

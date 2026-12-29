@@ -89,7 +89,8 @@ the program as this round's review read it, at `bc9117b1`.
 - H1 and H2, the refusal — `check_up_finished` and the two remedies are gone, and the up decides on bytes. Each refused case stops with
   `exit 1`, names what differs and the image, prints one remedy, and writes nothing. The arm then follows that remedy: the overlay put back from git
   where it was cut, the update run again, each bullet left added unless the overlay holds its fact and deleted, the update run once more. All ten end
-  `applied` with every unit and fact kept, and all ten fail with the refusal taken out.
+  `applied` with every unit and fact kept, and all ten fail with the refusal taken out. That held for those ten alone: each bullet in them could
+  move, and each overlay was committed. Over a bullet the write command refuses the remedy did not end, and it lost a unit never committed. Round 3, below.
 - H1, `pending` and `pending-reworded` — the predecessor finished over one bullet beside the adopter's own unit, a bullet added at a free tag, this
   step's up killed inside its overlay write, then another line of the manifest edited, or that bullet. `<round 1's>` program stops
   with `that up finished`.
@@ -101,7 +102,7 @@ the program as this round's review read it, at `bc9117b1`.
 - Round 1's `touched`, `torn`, `halted` and `reworded` — led out by the same remedy. `torn` ends at the second run, which starts the move afresh.
 - Beyond the arm, by a probe of the program — the first overlay write cut inside a row, where git holds no overlay; a finished up never committed, with
   the three bullets put back beside the facts bullet; and that manifest put back whole. Each remedy ended with the witness at exit 0, or the up afresh, and
-  three facts.
+  three facts. No bullet there was a refused one.
 - The return over this step's finished up, and the overlay back as the image found it — the up run by hand. Red with that return taken out,
   narrowed to an answered path, or widened, and with the manifest's own condition taken out of the refusal.
 - M1, `added` and `by-hand` — a walk that stopped with `already holds` and passed later, the predecessor's image removed since, or none ever there:
@@ -118,3 +119,25 @@ the program as this round's review read it, at `bc9117b1`.
 
 AC1, AC7 and AC8 and the spec's five probe cases were run again over this program, and print what the lines above say. AC8 ran over a clone of the
 branch's tip, which holds the owner's edit by its merge, with this pass's files on top. No gate and no suite ran.
+
+## Round 3's repairs
+
+The fix pass of round 3 changed the refusal's words, the docstring, the help page and the arm. Its task let no part of a self-test suite run, so the
+arm was compiled and not called. The observations are a scratch probe's, which builds each state with the predecessor's fixture builder, runs the
+real row through `run_step_walk`, and does only what the printed refusal says. `<round 2's>` is the program as this round's review read it, at `e688caee`.
+
+- H1 — over `<round 2's>` words, three states of this step's own killed up with a refused bullet in `## §B` still stop with `exit 1` at the third
+  update: the overlay edited since, the first overlay cut inside its last row, and the manifest renamed since. So do two more with the old path back at
+  its before bytes, one over each step's image. Over the new words all five end `applied`, every unit kept and the refused bullet still in `## §B`.
+  With the facts bullet taken out of the new refusal, the first three stop again.
+- H1, a state that is not one — the predecessor's first overlay cut short over a refused bullet ends `applied` under both texts. Deleting the bullets
+  moves the manifest past that image, so the up starts afresh. The arm's `cut-kept` is therefore over this step's own up.
+- H2 — an overlay with one unit committed and one not, cut to nothing by a killed up of either step: `<round 2's>` words end `applied` with the
+  uncommitted unit gone. The new ones bring it back from the image's `before`, and the second update ends with every unit. With the image not named in
+  the new refusal, the unit is gone again.
+- The ten states of rounds 1 and 2 — built the same way, without a refused bullet or a loose unit, end `applied` under both texts.
+- Owed to the main loop — the arm's `halted-kept`, `cut-kept`, `renamed-kept` and `torn-loose` seen red over `<round 2's>` program, and the whole arm
+  seen green over this one, by a direct call.
+
+AC1, AC7 and AC8 were run again over this program, AC8 in a clone of the branch's tip with this pass's files on top, and print what the lines above say.
+The two greps of AC9 print 0 and 2, and those of AC10 print 4 and 1. No gate and no suite ran.

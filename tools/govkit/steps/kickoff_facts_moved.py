@@ -19,7 +19,9 @@ file has moved past. Only where the manifest, which an up writes last, holds its
 image removed and the up started fresh. The predecessor's image with the manifest past its before bytes is left
 alone, and so is this step's with every file as its up left it. Anything else is refused, exit 1, nothing
 written. The refusal names what differs and does not say whether that up finished, which the bytes cannot
-show; its one remedy keeps every fact either way.
+show. Its one remedy serves either way: what is missing comes back from git or from the image's `before`, which
+holds what was not committed when that up started, and a bullet the write command refuses stays in `## §B` behind
+the facts bullet, which the refusal prints, since the witness reads bullets without that one as not applied.
 
 A KILL during the undo converges on the next run, since each file is put back by a rename and the image goes
 last. So does one after the up's new image, before or after its overlay write. One inside this up's overlay or
@@ -99,11 +101,14 @@ def remove_stopped_up(target: pathlib.Path) -> None:
         write = pre.derive_write_command(target) or pre.WRITE_ANCHOR
         raise pre.Refusal(
             f"{'; '.join(why) or f'{manifest} is not as {name} found it, and {pre.OVERLAY} is'}; nothing was written. "
-            f"Compare each named file with git: put back what is missing that you did not remove yourself, take out "
-            f"a row cut short, keep your own edits, and leave a file you renamed where it is. Run the update again. "
+            f"Compare each named file with git and with its `before` in that image, base64 of what it held when that "
+            f"up started, uncommitted edits too: put back what is missing that you did not remove, take out a row cut "
+            f"short, keep your own edits, and leave a renamed file where it is. Run the update again. "
             f"Where it still stops here, take each bullet left in {pre.SECTION} of {rel or manifest} but the one "
             f"saying where the facts went: add it with {write} under a free tag unless {pre.OVERLAY} holds its "
-            f"fact, then delete it, or leave it where that command refuses its text. Run the update once more")
+            f"fact, then delete it, or leave it where that command refuses its text. Where a bullet stays and none "
+            f"says where the facts went, put `{pre.derive_facts_bullet(write)}` in front of it. Run the update once "
+            f"more")
     for p in moved:  # by a rename: a torn write here would read as an edit
         if before[p] is None:
             (target / p).unlink()

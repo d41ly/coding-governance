@@ -7623,12 +7623,16 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
     a fact edited and a bullet added; `pending`, the predecessor finished, a bullet added at a free tag, this step's up
     killed inside its overlay write and the manifest edited elsewhere, and `pending-reworded` with that bullet edited;
     `renamed`, its own finished up unrecorded, the manifest renamed and a bullet added, with the old path absent, at
-    its before bytes (`-back`) and as the up left it (`-copy`); `pending-renamed`, where both meet.
+    its before bytes (`-back`) and as the up left it (`-copy`); `pending-renamed`, where both meet. `torn-loose`, as
+    `torn` beside a unit never committed, which only the image holds. And over a bullet the up refuses, which the
+    remedy leaves in §B, this step's own up killed before its manifest write: `halted-kept`, as `halted`;
+    `cut-kept`, its first overlay cut inside the last row; `renamed-kept`, the manifest renamed since.
     Each opens with a liveness check that its fixture moved its facts.
     Its failing cases, each a break of `kickoff_facts_moved.py` but where named: the text comparison put back in the
     witness (`moved`); the module's `STEP_ID` left the predecessor's (`fresh`); `remove_stopped_up` not called
-    (`stopped`), its return over the predecessor's finished up taken out (`added`), its refusal taken out (the
-    refused targets), that refusal without the manifest's own condition (`kept`) or without the answered path's
+    (`stopped`), its return over the predecessor's finished up taken out (`edited` and `added`), its refusal taken out
+    (the refused targets), the image's `before` not named in it (`torn-loose`), the facts bullet not printed in it (the
+    three `-kept` cases), that refusal without the manifest's own condition (`kept`) or without the answered path's
     (`renamed-back`), its return over this step's finished up taken out (AC2's target), its undo skipped (the three
     `-kit` cases), and the undo of a file that was there skipped or made a removal (`crlf`); `reverted` taken out of
     the row, or the predecessor's image not asked for in `cmd_down` (`added`); `cmd_down` left the predecessor's, or
@@ -7684,7 +7688,8 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
     check("[aPW-1 AC2] it exits 0 over a target with no manifest_path answer, naming that",
           p.returncode == 0 and "no [answers] manifest_path" in p.stdout, p.stdout + p.stderr)
 
-    t = old.build_fact_fixture(tmp / "kept", (old.FX_BULLETS[0], old.FX_REFUSED, old.FX_BULLETS[2]))
+    mixed = (old.FX_BULLETS[0], old.FX_REFUSED, old.FX_BULLETS[2])
+    t = old.build_fact_fixture(tmp / "kept", mixed)
     up, after, manifest = run_step("up", t), run_step("witness", t), t / old.FX_MANIFEST
     check("[aPW-1 M4] LIVENESS the up over a bullet it refuses moved the other two and kept that one",
           up.returncode == 0 and sorted(read_units(t)) == ["f01", "f03"]
@@ -7712,13 +7717,14 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
           and sorted(read_units(t)) == ["f01", "f03"], p.stdout + p.stderr)
 
     refused = ("touched", "torn", "halted", "reworded", "pending", "pending-reworded", "renamed", "renamed-back",
-               "renamed-copy", "pending-renamed")
+               "renamed-copy", "pending-renamed", "torn-loose", "halted-kept", "cut-kept", "renamed-kept")
     for case in ("fresh", "moved", "stopped", "early", "crlf", "edited", "added", "by-hand", *refused, "early-kit",
                  "stopped-kit", "own-kit", "lost"):
-        pending, renamed = case.startswith("pending"), "renamed" in case
-        t = old.build_fact_fixture(tmp / case, old.FX_BULLETS[:1] if pending else old.FX_BULLETS)
+        pending, renamed, stays = case.startswith("pending"), "renamed" in case, case.endswith("-kept")
+        seeds = old.FX_BULLETS[:1] if pending else mixed if stays else old.FX_BULLETS
+        t = old.build_fact_fixture(tmp / case, seeds)
         rp, extra, files = t / ".governance" / "install.json", {}, []
-        facts = {"f01": moved["f01"]} if pending else dict(moved)
+        facts = {tag: b for tag, b in moved.items() if b in seeds}
         manifest, overlay = t / old.FX_MANIFEST, t / old.OVERLAY
         images = [us.derive_image_path(t, sid) for sid in (old.STEP_ID, step_id)]
         listed = {old.FX_MANIFEST, old.OVERLAY, images[1].relative_to(t).as_posix()}
@@ -7750,13 +7756,17 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
                   and again.get("state") == "rolled-back" and read_state() == kept and read_units(t) == moved,
                   f"{rec} · {again}")
 
-        if case in ("torn", "crlf") or pending:
+        if case in ("torn", "torn-loose", "crlf") or pending:
             row = dict(old.derive_fx_rows(1, 60)[0], tag="repo.rule-01-own")
             old.write_fx_units(t, [row])
             if case == "crlf":
                 overlay.write_bytes(overlay.read_bytes().replace(b"\n", b"\r\n"))
             old.write_fx_commit(t, "an overlay holding a unit of the adopter's own")
             extra = {"own": row["text"]}
+            if case == "torn-loose":
+                row = dict(old.derive_fx_rows(2, 60)[1], tag="repo.rule-02-new")
+                old.write_fx_units(t, [row])
+                extra["new"] = row["text"]
         if case == "by-hand":
             old.write_fx_units(t, old.derive_fx_rows(1, 60))
         if pending:
@@ -7765,7 +7775,7 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
             old.write_fx_commit(t, "the predecessor's move, and a bullet added since")
             was, facts["f02"] = manifest.read_bytes(), later
         own = overlay.read_bytes() if overlay.is_file() else None
-        by_own = case in ("halted", "reworded", "own-kit") or pending or renamed
+        by_own = case in ("halted", "reworded", "own-kit") or pending or renamed or stays
         if case not in ("fresh", "lost", "by-hand"):
             up = run_step("up", t) if by_own else old.run_fx_step(t, "up")
             check(f"[aPW-1] LIVENESS {case}: the {'step' if by_own else 'predecessor'}'s up moved the facts and left its "
@@ -7774,19 +7784,19 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
             recorded = [{"id": step_id if by_own else old.STEP_ID, "introduced": None, "state": "applied"}]
         if case in ("stopped", "early", "crlf", *refused) or case.endswith("-kit"):
             recorded[0].update(state="failed", failure="interrupted: no exit recorded")
-            if case != "reworded" and (pending or not renamed):
+            if case != "reworded" and (pending or stays or not renamed):
                 manifest.write_bytes(was)  # an up writes the manifest last
             if case in ("early", "early-kit"):
                 overlay.unlink()
-            if case == "torn":
+            if case in ("torn", "torn-loose"):
                 overlay.write_bytes(b"")
-            if pending:
+            if pending or case == "cut-kept":
                 overlay.write_bytes(overlay.read_bytes()[:-60])
-            if case in ("touched", "halted", "reworded"):
-                text = overlay.read_text(encoding="utf-8")
-                check(f"[aPW-1] LIVENESS {case}: the overlay holds the fact it rewords", old.FX_BULLETS[1] in text, text)
-                overlay.write_text(text.replace(old.FX_BULLETS[1], short), encoding="utf-8", newline="\n")
-                facts["f02"] = short
+            if case in ("touched", "halted", "halted-kept", "reworded"):
+                text, tag = overlay.read_text(encoding="utf-8"), "f03" if stays else "f02"
+                check(f"[aPW-1] LIVENESS {case}: the overlay holds the fact it rewords", moved[tag] in text, text)
+                overlay.write_text(text.replace(moved[tag], short), encoding="utf-8", newline="\n")
+                facts[tag] = short
             if case in ("pending", "pending-reworded"):
                 facts["f02"] = later if case == "pending" else "A fact added later holds `m`."
                 text = manifest.read_text(encoding="utf-8").replace(later, facts["f02"])
@@ -7853,29 +7863,42 @@ def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
         if case in refused:
             names = [images[by_own].name, "Run the update again. Where it still stops here"]
             names += [f"{old.OVERLAY} is neither as"] if not renamed or pending else []
-            names += [f"{old.FX_MANIFEST} is neither as"] if case in ("reworded", "renamed") or pending else []
+            if case in ("reworded", "renamed", "renamed-kept") or pending:
+                names.append(f"{old.FX_MANIFEST} is neither as")
             names += ["`manifest_path` answers kickoff/HOME.md"] if renamed else []
             check(f"[aPW-1 H1 H2 M3] {case}: the walk stops with exit 1 naming what differs, the image and the one remedy, "
                   "and writes nothing", rec.get("state") == "failed" and rec["failure"].startswith("exit 1: ")
                   and all(x in rec["failure"] for x in names) and walked == start, f"{rec} · {walked[1]}")
-            if case == "torn" or pending:
+            said = rec.get("failure", "")  # followed as printed: a source or a line it does not name is not used
+            if case == "torn-loose" and "with its `before` in that image" in said:
+                held = json.loads(images[by_own].read_text(encoding="utf-8"))["paths"][old.OVERLAY]["before"]
+                overlay.write_bytes(base64.b64decode(held))
+            elif case in ("torn", "torn-loose") or pending:
                 old.run_fx_git(t, "checkout", "--", old.OVERLAY)  # what is missing, put back from git
+            elif case == "cut-kept":
+                data = overlay.read_bytes()
+                overlay.write_bytes(data[:data.rindex(b"[[unit]]")])  # the row cut short, taken out
             rec = run_walk(us.run_step_walk)
-            if case != "torn":
+            if case not in ("torn", "torn-loose"):
                 check(f"[aPW-1 H1 H2] {case}: an edit or a rename is kept, so the update run again still stops here",
                       rec.get("state") == "failed" and rec["failure"].startswith("exit 1: "), str(rec))
                 lines, bullets = old.parse_fact_bullets(manifest.read_text(encoding="utf-8"))
-                bullets = [b for b in bullets if not b[2].startswith(old.FACTS_LEAD)]
-                holds = {*read_units(t).values(), *([old.FX_BULLETS[1]] if facts.get("f02") == short else [])}
+                bullets = [b for b in bullets if not b[2].startswith(old.FACTS_LEAD) and b[2] != old.FX_REFUSED]
+                holds = {*read_units(t).values(), *(moved[tag] for tag, b in facts.items() if b == short)}
                 old.write_fx_units(t, [dict(old.derive_fx_rows(1, 60)[0], tag=f"{old.TAG_HEAD}{n}", text=b[2])
                                        for n, b in enumerate(bullets, 50) if b[2] not in holds])
                 for first, end, _text in reversed(bullets):
                     del lines[first:end]
+                lines, bullets = old.parse_fact_bullets("".join(lines))
+                lead = _re.search(r"put `(- [^`]+)` in front of it", said)
+                if lead and bullets and not any(b[2].startswith(old.FACTS_LEAD) for b in bullets):
+                    lines.insert(bullets[0][0], f"{lead[1]}\n")
                 manifest.write_text("".join(lines), encoding="utf-8", newline="\n")
                 rec = run_walk(us.run_step_walk)
             units = read_units(t)
             check(f"[aPW-1 H1 H2] {case}: the refusal's remedy, followed, ends applied with every unit and fact kept",
-                  rec.get("state") == "applied" and sorted(units.values()) == sorted({**facts, **extra}.values()),
+                  rec.get("state") == "applied" and sorted(units.values()) == sorted({**facts, **extra}.values())
+                  and stays == (f"- {old.FX_REFUSED}\n" in manifest.read_text(encoding="utf-8")),
                   f"{rec} · {units}")
             continue
         had = {old.FX_MANIFEST, *([] if own is None else [old.OVERLAY])}
