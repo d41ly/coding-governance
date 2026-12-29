@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""branch_reconcile.py — every worktree, branch and stash entry, with one verdict each. gov:kit branch-reconcile@1.11
+"""branch_reconcile.py — every worktree, branch and stash entry, with one verdict each. gov:kit branch-reconcile@1.12
 
     python <this kit>/branch_reconcile.py [--root <path>] [--fresh-hours <n>] [--write [--remote]]
 
@@ -108,7 +108,7 @@ def derive_slug_pattern(build, flags=0):
         return re.compile(build(SLUG_LEGACY % "a-z"), flags)
     return _SLUG_GRAMMAR.SlugPattern(lambda g: build(g.slug_class), flags)
 
-KIT_BRANCH_RECONCILE_VERSION = "1.11"
+KIT_BRANCH_RECONCILE_VERSION = "1.12"
 
 MERGED = "MERGED"
 EQUIVALENT = "EQUIVALENT"
