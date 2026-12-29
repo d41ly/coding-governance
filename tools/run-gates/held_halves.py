@@ -2,9 +2,10 @@
 """held_halves.py — split the held self-test tier between a native half and a WSL half, and combine.
 
     python <prefix>/run-gates/held_halves.py --host
-    python <prefix>/run-gates/held_halves.py --partition --half windows|wsl|all --out <file>
+    python <prefix>/run-gates/held_halves.py --partition --half windows|wsl|all|bar --out <file>
     python <prefix>/run-gates/held_halves.py --combine --windows <dir> --wsl <dir> --sha <S> \
         --fingerprint <fp> --manifest-blob <blob> [--paired]
+    python <prefix>/run-gates/held_halves.py --record --half windows|wsl --dir <half dir> --root <root>
     python <prefix>/run-gates/held_halves.py --selftest
 
 TOOL-aSparedSpawn-5. `run-held-wsl.sh` beside this file is the only caller outside the self-test.
@@ -24,6 +25,12 @@ own precedence: 1 RED, then 4 HOST, then 3 TREE MOVED, then 0 GREEN.
 declared number of consecutive paired runs, at this manifest blob, agreeing on every compared leg.
 A paired run appends its rows and writes no record.
 
+THE HALVES ARE THE PLATFORM RUNNERS' (DEPL-dShippedRelease-26): `read_hosts` answers each `half` the rows of `platform_matrix.py`
+beside this file name, in their order, and `HALF_RULES` says which held legs each runs. `--half bar` is no half: it is the whole manifest
+less the leg that starts another platform's bar, for the bar that leg starts. `--record` files one half's verdict for its platform,
+`<git common dir>/platform-verdict/<sha>/<platform>`, which `platform_matrix.py verify` reads: a red one too, and `NONE` where a
+piece of the half is missing or does not agree with the rest, each cause printed. It exits as the verdict does, 2 for `NONE`.
+
 WHAT THIS DOES NOT CHECK. It does not run a leg, and it does not prove a WSL green means what a
 Windows green means: that is the paired-run record's job, and the record grades only the legs both
 hosts ran. No boundary reads `held-green` yet, so the record certifies nothing on its own. It reads
@@ -31,6 +38,8 @@ the halves' files as the wrapper copied them and cannot tell a forged half direc
 """
 import argparse
 import contextlib
+import functools
+import importlib
 import io
 import json
 import os
@@ -202,7 +211,13 @@ NODE_FILE = "gate-wsl.conf"
 NODE_KEYS = ("GATE_WSL_DISTRO", "GATE_WSL_MIRROR")
 STAMP_FILE = "held-green"
 PARITY_FILE = "held-parity"
-HOSTS = ("windows", "wsl")
+# THE PARTITION'S RULES, one per half a platform runner's row may name: does that half run this held leg, `native` being the
+# declared Windows-only names? `platform_matrix.py` refuses a row whose `half` has no rule here.
+HALF_RULES = {"windows": lambda name, native: name in native, "wsl": lambda name, native: name not in native}
+# The partition of a bar that another platform's bar started, and the script of the leg it leaves out: with that leg in it, each
+# bar would start the next.
+BAR_PART, MATRIX_SCRIPT = "bar", "platform_matrix.py"
+RECORD_DIR = "platform-verdict"
 # THE DECLARATIVE LEG KEYS (TOOL-dWitnessedBar-51 S36, S48): the manifest keys that change neither what a
 # leg runs nor how it is judged. The runner's row hash is taken over a row LESS these keys, so adding or
 # rewording one neither releases a reuse quarantine nor re-earns a held record, and `verdict_flow.py`'s
@@ -271,15 +286,32 @@ def load_declaration(path, held_names):
     return native
 
 
+@functools.cache
+def read_runner_rows():
+    """`{name: row}` of the platform runners, by the reader beside this file, whose refusal is this one's. Loaded here, by its name and
+    not by an `import` line: whoever reads a constant of this file, the runner and four suites among them, reads no half, and the guard
+    of each such leg would else owe every module the matrix reads."""
+    platform_matrix = importlib.import_module(MATRIX_SCRIPT.removesuffix(".py"))
+    try:
+        return platform_matrix.load_platform_runners()
+    except platform_matrix.Refusal as e:
+        print_refusal(str(e))
+
+
+def read_hosts():
+    """The halves, in the order of the rows that name them."""
+    return tuple(row["half"] for row in read_runner_rows().values())
+
+
 def build_partition(legs, native, half):
-    """The held rows for one half, in manifest order, each running its leg through the shim."""
+    """The held rows for one half, in manifest order, or every row but the matrix's own for BAR_PART, each running its leg through
+    the shim."""
     rows = []
     for leg in legs:
-        if not test_held(leg):
-            continue
-        if half == "windows" and leg["name"] not in native:
-            continue
-        if half == "wsl" and leg["name"] in native:
+        if half == BAR_PART:
+            if any(os.path.basename(str(word)) == MATRIX_SCRIPT for word in leg["argv"]):
+                continue
+        elif not test_held(leg) or (half in HALF_RULES and not HALF_RULES[half](leg["name"], native)):
             continue
         row = dict(leg)
         row["argv"] = ["bash", SHIM, "--leg"] + list(leg["argv"])
@@ -349,11 +381,11 @@ def check_halves(halves, sha, fingerprint, blob, held, native, paired):
             if name not in held:
                 causes.append(f"leg '{name}' ran in the {host} half and is outside the held population")
     for name in held:
-        on = [host for host in HOSTS if name in ran[host]]
+        on = [host for host in read_hosts() if name in ran[host]]
         want = ["windows"] if name in native else (["windows", "wsl"] if paired else ["wsl"])
         if not on:
             causes.append(f"leg '{name}' is absent from both halves")
-        elif on != want:
+        elif sorted(on) != sorted(want):
             causes.append(f"leg '{name}' ran on {' and '.join(on)}, where the declaration places it on "
                           f"{' and '.join(want)}")
     return causes
@@ -441,7 +473,7 @@ def measure_parity(rows, blob):
         if r["run"] not in runs:
             runs[r["run"]] = {"windows": {}, "wsl": {}}
             order.append(r["run"])
-        if r["host"] in HOSTS:
+        if r["host"] in read_hosts():
             runs[r["run"]][r["host"]][r["leg"]] = r["verdict"]
     n = 0
     for run in reversed(order):
@@ -537,7 +569,7 @@ def run_combine(a, host):
     code = next(c for c in PRECEDENCE
                 if c in [EXIT_OF[h["verdict"]["verdict"]] for h in halves.values()] + [0])
     shown = {}
-    for host in (("windows",) if a.paired else HOSTS):
+    for host in (("windows",) if a.paired else read_hosts()):
         shown.update({name: (v, host) for name, v in halves[host]["legs"]})
     for name in held:
         v, on = shown[name]
@@ -563,6 +595,42 @@ def run_combine(a, host):
     return code
 
 
+def run_record(a):
+    """`--record`: the verdict of the half in `a.dir` as the record of its platform -> the verdict's exit, 2 for `NONE`. The commit is
+    the one the half graded, and the one `a.root` is at where the half did not say."""
+    row = next((row for row in read_runner_rows().values() if row["half"] == a.half), None)
+    if row is None:
+        print_refusal(f"--record takes the half of one platform: {', '.join(read_hosts())}")
+    common = a.common_dir or read_git(["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=a.root)
+    causes = []
+    half = load_half(a.dir, a.half, causes)
+    meta, header, verdict = half["meta"] or {}, half["header"] or {}, (half["verdict"] or {}).get("verdict")
+    sha = meta.get("sha") or read_git(["rev-parse", "HEAD"], cwd=a.root)
+    if not common or not re.fullmatch(r"[0-9a-f]{40,64}", sha):
+        print_refusal(f"--root {a.root} is no git work tree with a commit, so the record has no place")
+    if half["meta"] is not None:
+        for key, ok in (("host", lambda v: v == a.half), ("sha", bool), ("run_id", bool), ("manifest_blob", bool),
+                        ("kind", lambda v: v in ("held", BAR_PART))):
+            if not ok(meta.get(key)):
+                causes.append(f"the {a.half} half's meta says {key} '{meta.get(key) or ''}'")
+    if half["header"] is not None and header.get("head") != sha:
+        causes.append(f"the {a.half} half's HEAD is {header.get('head') or 'unrecorded'}, not {sha}")
+    if half["verdict"] is not None and verdict not in EXIT_OF:
+        causes.append(f"the {a.half} half's verdict '{verdict or ''}' is not one the runner writes")
+    if verdict == "GREEN" and not half["legs"]:
+        causes.append(f"the {a.half} half reads GREEN and reports no leg")
+    verdict = "NONE" if causes else verdict
+    for cause in causes:
+        print(f"held-halves: platform {row['name']} · {cause}")
+    path = os.path.join(common, RECORD_DIR, sha, row["name"])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fields = (("verdict", verdict), ("run_id", meta.get("run_id")), ("manifest_blob", meta.get("manifest_blob")),
+              ("kind", meta.get("kind") or "held"))
+    write_replace(path, "".join(f"{k}\t{v or ''}\n" for k, v in fields).encode("utf-8"))
+    print(f"held-halves: platform {row['name']} · {verdict} at {sha[:8]} · {render_path(common, RECORD_DIR)}/{sha}/{row['name']}")
+    return EXIT_OF.get(verdict, 2)
+
+
 def print_host(host):
     print(f"wsl host: distro {host['distro'] or '-'} ({host['distro_from']})")
     print(f"wsl host: mirror {host['mirror']} ({host['mirror_from']})")
@@ -579,8 +647,10 @@ def main(argv=None):
     mode.add_argument("--host", action="store_true")
     mode.add_argument("--partition", action="store_true")
     mode.add_argument("--combine", action="store_true")
+    mode.add_argument("--record", action="store_true")
     mode.add_argument("--selftest", action="store_true")
-    p.add_argument("--half", choices=("windows", "wsl", "all"))
+    p.add_argument("--half", choices=(*read_hosts(), "all", BAR_PART))
+    p.add_argument("--dir")
     p.add_argument("--out")
     p.add_argument("--windows")
     p.add_argument("--wsl")
@@ -607,6 +677,10 @@ def main(argv=None):
             fh.write("\n")
         print(f"held-halves: partition {a.half} · {len(rows)} leg(s) · {len(native)} declared Windows-only")
         return 0
+    if a.record:
+        if not (a.half and a.dir and a.root):
+            print_refusal("--record needs --half, --dir and --root")
+        return run_record(a)
     a.root = a.root or read_git(["rev-parse", "--show-toplevel"])
     a.common_dir = a.common_dir or read_git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
     if not a.root or not a.common_dir:
@@ -625,15 +699,15 @@ def main(argv=None):
 # Synthetic manifests, declarations, halves and git dirs, all under one temp dir. It spawns nothing,
 # so it grades this file and no host. ARMS_DECLARED is the liveness assertion: an arm stranded past an
 # early return lowers the count and reds the run.
-ARMS_DECLARED = 34
+ARMS_DECLARED = 44
 
 
 def seed_half(root, host, legs, verdict="GREEN", sha="s" * 40, fp="f" * 40, blob="b" * 40,
-              tree_moved="no", omit=()):
+              tree_moved="no", omit=(), kind="held"):
     d = os.path.join(root, host)
     os.makedirs(d, exist_ok=True)
     parts = {
-        "meta": f"host\t{host}\nrun_id\t{host}-1\nmanifest_blob\t{blob}\nwall_s\t7\n",
+        "meta": f"host\t{host}\nrun_id\t{host}-1\nsha\t{sha}\nkind\t{kind}\nmanifest_blob\t{blob}\nwall_s\t7\n",
         "verdict": f"verdict\t{verdict}\nfingerprint_end\t{fp}\ntree_moved\t{tree_moved}\n",
         "header": f"head\t{sha}\n",
         "stdout": "".join(f"GATE {v:<5} {n}\n" for n, v in legs),
@@ -728,6 +802,56 @@ def run_selftest():
             print(f"held-halves selftest: SKIP the real-manifest arm — no declaration at {DECLARATION_BESIDE}")
             arm_case("AC1 real-manifest arm announced its skip", True)
 
+        # DEPL-dShippedRelease-26 AC2 — the halves are the runner rows', and each has a rule; the bar's partition is every leg but
+        # the one that starts another platform's bar.
+        arm_case("dSR-26 AC2 the halves are the ones the runner rows name", read_hosts() == ("windows", "wsl") == tuple(HALF_RULES))
+        from unittest import mock
+        platform_matrix = importlib.import_module(MATRIX_SCRIPT.removesuffix(".py"))
+        row = dict(platform_matrix.RUNNER_DEFAULTS[1], name="mac", half="macos")
+        buf = io.StringIO()
+        with mock.patch.object(platform_matrix, "read_platform_runners", lambda: [row]), contextlib.redirect_stdout(buf):
+            try:
+                code = read_runner_rows.__wrapped__()
+            except SystemExit as e:
+                code = e.code
+        arm_case("dSR-26 AC2 a row whose half has no rule is refused naming the row",
+                 code == 2 and "runner row 'mac' · half 'macos' is none the partition has a rule for" in buf.getvalue())
+        with open(manifest, "w", encoding="utf-8") as fh:
+            json.dump(legs + [{"name": "M", "argv": ["python3", "{prefix}/kit/" + MATRIX_SCRIPT, "bar"], "subject": "repo"}], fh)
+        out = os.path.join(tmp, "part-bar.json")
+        code, _ = run_main(["--partition", "--half", BAR_PART, "--out", out, "--manifest", manifest, "--declaration", decl])
+        with open(out, encoding="utf-8") as fh:
+            got = json.load(fh)
+        arm_case("dSR-26 AC3 the bar's partition is every leg but the matrix's own, each behind the shim",
+                 code == 0 and [r["name"] for r in got] == ["A", "B", "C", "D", "E"] and got[3]["argv"] == ["bash", SHIM, "--leg", "bash", "d.sh"])
+        with open(manifest, "w", encoding="utf-8") as fh:
+            json.dump(legs, fh)
+
+        # DEPL-dShippedRelease-26 AC3 — one half's record, over each way a half may end.
+        head = "a" * 40
+        for case, half, kw, want, rc, needle in (
+                ("green", "wsl", {}, ("linux", "GREEN", "held"), 0, "platform linux · GREEN at aaaaaaaa · "),
+                ("red-windows", "windows", {"verdict": "RED"}, ("windows-gitbash", "RED", "held"), 1, "platform windows-gitbash · RED at "),
+                ("bar", "wsl", {"kind": BAR_PART}, ("linux", "GREEN", BAR_PART), 0, "platform linux · GREEN at "),
+                ("cut-off", "wsl", {"omit": ("verdict",)}, ("linux", "NONE", "held"), 2, "the wsl half left no verdict file at "),
+                ("no-leg", "wsl", {"legs": []}, ("linux", "NONE", "held"), 2, "the wsl half reads GREEN and reports no leg")):
+            top = os.path.join(tmp, "record-" + case)
+            d = seed_half(top, half, **{"legs": [("A", "ok")], "sha": head, **kw})
+            code, said = run_main(["--record", "--half", half, "--dir", d, "--root", tmp, "--common-dir", top])
+            rec = read_record(os.path.join(top, RECORD_DIR, head, want[0])) or {}
+            arm_case(f"dSR-26 AC3 {case}: the record is {want[1]}, exit {rc}", code == rc and needle in said
+                     and rec == {"verdict": want[1], "run_id": f"{half}-1", "manifest_blob": "b" * 40, "kind": want[2]})
+        top = os.path.join(tmp, "record-other-head")
+        d = seed_half(top, "wsl", [("A", "ok")], sha=head)
+        with open(os.path.join(d, "header"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("head\t" + "c" * 40 + "\n")
+        code, said = run_main(["--record", "--half", "wsl", "--dir", d, "--root", tmp, "--common-dir", top])
+        arm_case("dSR-26 AC3 a half that graded another commit than it says is recorded as none",
+                 code == 2 and f"the wsl half's HEAD is {'c' * 40}, not {head}" in said
+                 and (read_record(os.path.join(top, RECORD_DIR, head, "linux")) or {}).get("verdict") == "NONE")
+        code, said = run_main(["--record", "--half", "all", "--dir", d, "--root", tmp, "--common-dir", top])
+        arm_case("dSR-26 AC3 a record of no one half is refused", code == 2 and "--record takes the half of one platform: windows, wsl" in said)
+
         # AC8 and AC6's key refusal — the host, from a scratch root and scratch common dirs.
         root = os.path.join(tmp, "root")
         os.makedirs(os.path.join(root, ".githooks"))
@@ -767,7 +891,7 @@ def run_selftest():
         good_win = [("C", "ok")]
         good_wsl = [("A", "ok"), ("B", "ok"), ("E", "ok")]
         agree = "".join(f"{sha}\t{blob}\t{h}\t{n}\tok\tr{i}\n"
-                        for i in range(3) for n in ("A", "B", "E") for h in HOSTS)
+                        for i in range(3) for n in ("A", "B", "E") for h in read_hosts())
 
         def run_case(case, win=good_win, wsl=good_wsl, win_kw=None, wsl_kw=None, parity=agree, extra=()):
             d = os.path.join(tmp, "case-" + case)
@@ -814,7 +938,7 @@ def run_selftest():
         arm_case("AC5 a disagreeing leg: green verdict, no record, the leg named, parity below the count",
                  code == 0 and not stamped and "disagreeing: B" in out and "parity 0/3" in out)
         code, out, stamped, _ = run_case("too-few", parity="".join(
-            f"{sha}\t{blob}\t{h}\tA\tok\tr{i}\n" for i in range(2) for h in HOSTS))
+            f"{sha}\t{blob}\t{h}\tA\tok\tr{i}\n" for i in range(2) for h in read_hosts()))
         arm_case("AC5 two agreeing runs of three: no record", code == 0 and not stamped and "parity 2/3" in out)
         code, out, stamped, _ = run_case("other-blob", parity=agree.replace(blob, "c" * 40))
         arm_case("AC5 runs at another manifest blob do not count", not stamped and "parity 0/3" in out)

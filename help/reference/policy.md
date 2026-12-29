@@ -823,6 +823,22 @@ Where a failing leg's output tail lives: kept by its hash in the common dir and 
 trace.leg-output = "node-local"
 ```
 
+## `platforms.supported`
+<!-- usage: policy:platforms.supported f0a90942 -->
+The platforms this repository supports: each gets a line at every release that says what is known of it, and a job of the emitted workflow where the kits know a runner for it.
+
+```text
+platforms.supported = ["windows-gitbash", "linux"]
+```
+
+## `platforms.verify`
+<!-- usage: policy:platforms.verify ab25f547 -->
+Who runs the bar on each supported platform, and whether a miss stops a release: a held run on a node that is one, reported and never refused; the leg `platform matrix` at each bar, or that platform's CI job, each refusing a release; or nobody.
+
+```text
+platforms.verify = "ci"
+```
+
 ## `platforms.provision`
 Documented on [help/python-floor.md](../python-floor.md).
 
@@ -873,7 +889,7 @@ Documented on [help/improve.md](../improve.md).
 ## `improve.gates`
 Documented on [help/improve.md](../improve.md).
 
-## Not yet summarised (165)
+## Not yet summarised (163)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -1037,5 +1053,3 @@ Documented on [help/improve.md](../improve.md).
 - `runtime.owner-harness`
 - `runtime.act-harness`
 - `runtime.act-auth`
-- `platforms.supported`
-- `platforms.verify`

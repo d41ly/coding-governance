@@ -85,8 +85,6 @@ plan.kickoff
 plan.ratification
 plan.triage
 plan.unplaced
-platforms.supported
-platforms.verify
 policy-file.guard
 policy-file.on-missing-expansion
 policy-file.proof

@@ -4372,7 +4372,9 @@ tools/run-gates/run-gates.turnstile.test.sh::read_health_lines	none	1	2a8455a8a7
 tools/run-gates/run-gates.turnstile.test.sh::read_pid_and_swap	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.turnstile.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.turnstile.test.sh::runbg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-held-wsl.sh::add_scratch_clone	none	1	ddc1898b51ef9e9d7018f86426fac856248382fc	seeded
 tools/run-gates/run-held-wsl.sh::print_refusal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-held-wsl.sh::print_wsl_log	none	1	ddc1898b51ef9e9d7018f86426fac856248382fc	seeded
 tools/run-gates/run-held-wsl.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-held-wsl.sh::remove_scratch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-held-wsl.sh::resolve_remote_sh	none	1	5011f58edb7d4aa8854e7b6d713cddc644f74d74	seeded

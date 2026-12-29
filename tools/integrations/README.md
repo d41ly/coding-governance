@@ -15,8 +15,11 @@ that wants releases. This file is for whoever writes an adapter.
   with its cases, `--fixture`. `help/emitted-ci.md` is the page for a project that wants it.
 - `ci/action-pins.toml` — the one declaration of the actions a workflow may use, each by the full sha of a commit. Move a pin
   there and in gov's `.github/workflows/remote-ci.yml` in one commit: the leg `emitted ci pins` holds the two together.
-- `ci/gov-bar.template.yml` — the workflow. It names an action by a token, `{{ACTION_CHECKOUT}}`, and never by a ref. A new token
-  is a row of `ACTION_TOKENS` or `VALUE_TOKENS` in `ci_emit.py` and a name in the `placeholders` of `kit.toml`.
+- `ci/gov-bar.template.yml` — the workflow. It names an action by a token, `{{ACTION_CHECKOUT}}`, and never by a ref. What stands
+  below its `jobs:` line is one job, rendered once for each supported platform that has a row of `point.flow.platform-runners`. A new
+  token is a row of `ACTION_TOKENS`, `VALUE_TOKENS` or, where it differs from job to job, `JOB_TOKENS` in `ci_emit.py`, and a name in
+  the `placeholders` of `kit.toml`. The step `the merge bar` and the job's name `bar-<platform>` are what the run-gates kit's
+  `platform_matrix.py` reads a platform's verdict by.
 
 ## Writing an adapter
 

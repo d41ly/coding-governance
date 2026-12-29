@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "99ad87c82425e449d35026bd96177a3c24881ab5",
+  "catalogue_blob": "c5b59d523795fd503f28faf0f9bd02d978c02462",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",

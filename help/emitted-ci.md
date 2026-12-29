@@ -37,19 +37,24 @@ nothing, and the install counts that as done.
 
 ## What the job does
 
-It runs on a push to your default branch, on a Windows runner under Git's bash:
+It runs on a push to your default branch. There is one job for each platform that
+[`platforms.supported`](reference/policy.md#platformssupported) names and the kits have a runner for: `bar-windows-gitbash` on a
+Windows runner under Git's bash, and `bar-linux` on Ubuntu. A platform with no runner gets no job, and the render says so. Each job:
 
 1. It checks out the full history and leaves no token in the clone.
 2. It points `origin/HEAD` at the branch.
-3. It runs `run-gates.sh` with every leg guard ignored, since a landed commit does not differ from its own base.
+3. It installs Python at the kits' [floor](python-floor.md), as your install receipt records it.
+4. It runs `run-gates.sh` with every leg guard ignored, since a landed commit does not differ from its own base.
 
 It reads no secret, and its token may only read the contents of your repository. Each action it uses is named by the full sha of
 a commit, so a tag that somebody moves cannot change what you run.
 
 **Before you rely on it**, know what it does not do:
 
-- It installs no Python. The bar needs the kits' [Python floor](python-floor.md), and a runner whose own Python is older reds the
-  job with the line that says so.
+- A green or a red job stops no release by itself. Set `platforms.verify = "ci"` for that: see
+  [the platforms you support](platforms.md).
+- The platforms and the floor are the ones of the last render. An update of the kits renders the file again. If you change
+  `platforms.supported`, render it yourself once the change has landed.
 - It runs the bar where the `run-gates` kit was when the file was rendered. If you move that kit, render the file again.
 
 ## Change it, or turn it off
@@ -71,6 +76,9 @@ To turn the job off, take the table out of `.governance/deploy.toml` and delete 
 | `the default branch is not known here` | run the command it names, or set `GOV_DEFAULT_BRANCH` |
 | `.governance/install.json states no install prefix` | install the kits first: the file is their receipt |
 | `the merge bar's runner is not in this project`, or `is outside this project` | install the `run-gates` kit in this repository: the job has no bar to run |
+| `records no python_floor` | update the kits: the update writes it into the receipt |
+| `platforms.supported does not read`, or `is set to a refused value` | correct the key in `.governance/policy.toml` and land it |
+| `the workflow would hold no job` | name a platform the kits have a runner for |
 | `{{DEFAULT_BRANCH}}` or `{{BAR_RUNNER}}` `would be ...` | the branch, or the path of the bar's runner, holds a character that is more than text in a workflow. Letters, digits, `.`, `_`, `-` and `/` are taken |
 
 A refusal exits 2 and writes nothing.
@@ -97,7 +105,7 @@ python tools/integrations/ci/ci_emit.py check
 
 ```text
 row use — not graded · no --workflow
-ci pins — 1 template(s) · 0 workflow(s) · 1 uses: line(s) · 3 row(s) · 0 finding(s)
+ci pins — 1 template(s) · 0 workflow(s) · 2 uses: line(s) · 3 row(s) · 0 finding(s)
 ```
 
 <!-- usage: script:tools/integrations/ci/ci_emit.py#check c7688358 -->

@@ -147,8 +147,6 @@ policy:plan.kickoff	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:plan.ratification	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:plan.triage	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:plan.unplaced	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:platforms.supported	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:platforms.verify	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:policy-file.guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:policy-file.on-missing-expansion	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:policy-file.proof	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

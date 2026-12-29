@@ -2022,12 +2022,16 @@ name = "platforms.supported"
 allowed = { type = "set", of = ["windows-gitbash", "linux", "macos", "pwsh-launch"] }
 empty = "never"
 default = ["windows-gitbash", "linux"]
+summary = "The platforms this repository supports: each gets a line at every release that says what is known of it, and a job of the emitted workflow where the kits know a runner for it."
+usage = 'platforms.supported = ["windows-gitbash", "linux"]'
 owner = "dShippedRelease"
 
 [[key]]
 name = "platforms.verify"
 allowed = ["held", "bar", "ci", "off"]
 default = "held"
+summary = "Who runs the bar on each supported platform, and whether a miss stops a release: a held run on a node that is one, reported and never refused; the leg `platform matrix` at each bar, or that platform's CI job, each refusing a release; or nobody."
+usage = 'platforms.verify = "ci"'
 owner = "dShippedRelease"
 
 [[key]]

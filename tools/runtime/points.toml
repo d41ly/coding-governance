@@ -57,6 +57,39 @@ retention = "forever"
 region = "remote"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The platform runners (DEPL-dShippedRelease-26): one row per platform `platforms.supported` may name and gov can reach. `half` is
+# the name of the held partition's half that platform runs, `uname` the `uname -s` prefixes of a host that is one, `runs-on` the
+# runner its job of the emitted workflow asks for, and `launch` the argv that runs its bar from another host, empty where none
+# exists. The run-gates kit's `platform_matrix.py` reads and grades the four, and holds its own copy of the rows equal to these.
+[[point]]
+name = "point.flow.platform-runners"
+purpose = "how each platform of `platforms.supported` is reached: its held half, its host, its CI runner and its launch"
+contract = "a row names one platform and carries half, uname, runs-on and launch, graded by the run-gates kit's platform_matrix.py; a supported platform with no row reads unverified and never verified (DEPL-dShippedRelease-26 S1, S5)"
+
+[[adapter]]
+point = "point.flow.platform-runners"
+name = "windows-gitbash"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+half = "windows"
+uname = ["MINGW", "MSYS", "CYGWIN"]
+runs-on = "windows-latest"
+launch = []
+
+[[adapter]]
+point = "point.flow.platform-runners"
+name = "linux"
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+half = "wsl"
+uname = ["Linux"]
+runs-on = "ubuntu-latest"
+launch = ["bash", "{kit}/run-held-wsl.sh", "--bar"]
+
 [[point]]
 name = "point.flow.version"
 purpose = "kits.version, which mints each kit whose shipped bytes moved"

@@ -28,13 +28,19 @@ GOV FIRST (DEPL-dShippedRelease-18). A commit is cut only where its own tree say
 there, as `upgrade_steps.py#read_gov_first` reads it: no adopter is handed a release gov did not survive. Any other answer
 makes no notes and no tag, and raises the item, whose recommendation is `decline`, since what a commit's tree says never changes.
 
+THE PLATFORMS (DEPL-dShippedRelease-26). Then the run-gates kit's `platform_matrix.py verify` says what is known of each platform
+`platforms.supported` names at that commit, and its lines close the notes as a `platforms` section, so a release says what was
+verified. They are appended and not generated, since a record of a held run is this node's and the notes are every node's. Where it
+exits 1, under `platforms.verify` at `bar` or `ci`, nothing is tagged. The item is raised where a platform reads `red`, and its
+recommendation is `decline`; one that is only unverified raises none, since a CI job may still be running and the next tick asks again.
+
 THE CADENCE. `daily` and `weekly` cut once where no tag is dated in the period; `every-landing` makes one tag per landing,
 oldest first, each on its own commit; `owner-cut` raises one item for the newest landing, at most once in a
 `kits.watch-cadence` period, and cuts at that commit once it reads `cut`. A period with no landing cuts nothing. An item of the
 commit that reads `decline` stops every value, and one still open holds it. The witness is the tag or the item, both on the
 remote, so a second node needs no lease here.
 
-Exit 0 cut, or nothing to cut; 1 a `MISSING` line, a push refused or no green gov-first record; 2 refused: nothing was decided.
+Exit 0 cut, or nothing to cut; 1 a `MISSING` line, a push refused, no green gov-first record or a platform not verified; 2 refused: nothing was decided.
 
 WHAT IT DOES NOT CHECK: a landing that left no record, which nothing here sees; that a line of the notes beyond the span is
 true, since `--check` asks what is missing alone and the role `gov-deployer` judges the rest; a landing's units and outcome,
@@ -336,6 +342,23 @@ def derive_release_notes(prev, head, root, tag="", span=None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def read_platform_lines(root, sha) -> tuple[int, list[str]]:
+    """`(exit, lines)` of the run-gates kit's reading of each supported platform at `sha`, each line `<platform> · <state> · <how>`. Its
+    exit 1 is an answer only beside those lines, as `read_landing_record`'s is; anything else is a Refusal."""
+    rc, out, err = run_kit_verb(root, "run-gates", "platform_matrix.py", "verify", "--sha", sha)
+    head = "platform — "
+    lines = [ln.removeprefix(head) for ln in out.splitlines() if ln.startswith(head)]
+    if rc not in (0, 1) or not lines:
+        raise govkit.Refusal(f"{SAY} — refused · the platforms at {sha[:8]} do not read, exit {rc}: "
+                             f"{(err.strip() or out.strip() or 'nothing said').splitlines()[-1][:300]}")
+    return rc, lines
+
+
+def render_platform_section(lines) -> str:
+    """The section of the notes that says what was known of each platform when the release was cut."""
+    return "\n".join(["", f"platforms ({len(lines)})", *(f"- {ln}" for ln in lines)]) + "\n"
+
+
 def check_release_notes(notes, prev, head, root, span=None) -> list[str]:
     """S4: what the notes omit of the span: each landing whose `<sha8>` opens no line of theirs, then each kit whose version
     line they lack. A line is read whole, so a sha or a version inside another line is no mention of it."""
@@ -427,8 +450,14 @@ def run_cut(root, tip=None, now=None) -> int:
             print(f"{SAY} refused — {head[:8]} has no green gov-first record: {why}")
             write_cut_item(root, ("retry", ITEM_STOP), ITEM_STOP, head)
             return 1
+        failed, platforms = read_platform_lines(root, head)
+        if failed:
+            print("\n".join([f"{SAY} refused — {head[:8]} is not verified on each platform, and platforms.verify asks for it", *platforms]))
+            if any(ln.split(" · ")[1] == "red" for ln in platforms):
+                write_cut_item(root, ("retry", ITEM_STOP), ITEM_STOP, head)
+            return 1
         tag = derive_next_tag(now.strftime("%Y-%m-%d"), state["tags"])
-        notes = derive_release_notes(prev and prev["sha"], head, root, tag, span)
+        notes = derive_release_notes(prev and prev["sha"], head, root, tag, span) + render_platform_section(platforms)
         missing = check_release_notes(notes, prev and prev["sha"], head, root, span)
         if missing:
             print("\n".join(f"MISSING {what}" for what in missing))
@@ -806,7 +835,9 @@ def check_cut_case(w):
     tag = next(iter(tags), "")
     w.check("one annotated tag is on the remote, at the tip", rc == 0 and list(tags.values()) == [("tag", sha)] and TAG_RE.fullmatch(tag), (rc, tags))
     held = run_git(w.hub, "cat-file", "tag", tag)[1].split("\n\n", 1)[-1]
-    w.check("its message is the generator's notes", held == derive_release_notes(None, sha, w.root, tag), held)
+    w.check("its message is the generator's notes, and what is known of each platform", held == derive_release_notes(None, sha, w.root, tag)
+            + "\nplatforms (2)\n" + "".join(f"- {name} · unverified · no held record at {sha[:8]} or within 64 commits behind it\n"
+                                            for name in ("windows-gitbash", "linux")), held)
     w.check("which the check passes", check_release_notes(held, w.commits[0], sha, w.root) == [])
     rc, said = w.run_command("--notes", tag)
     w.check("--notes prints the notes, then the span's landings", rc == 0 and said.startswith(tag) and said.count(f"- {sha[:8]} · ") == 2, said)
@@ -986,6 +1017,64 @@ def check_gov_first_case(w):
             and [r["sha"] for r in read_release_tags(w.root)] == [green], (rc, said))
 
 
+def check_platforms_case(w):
+    """DEPL-dShippedRelease-26 AC9: under `ci` a red job, a job with no run and a reader that crashed each stop the cut, the red one alone
+    with an owner item; under `held` the same reading is tagged, and the notes hold it."""
+    me, answers, real, raised = sys.modules[__name__], w.top / "answers", run_kit_verb, []
+    answers.mkdir()
+
+    def run_answered(root, home, anchor, *argv):
+        """The verb itself, the platforms' over saved answers of a hosted remote, whose address the reader asks for."""
+        if anchor != "platform_matrix.py":
+            return real(root, home, anchor, *argv)
+        run_git(w.root, "remote", "set-url", FX_REMOTE, "https://github.com/fx/fx.git")
+        try:
+            return real(root, home, anchor, *argv, "--ci-rows", str(answers))
+        finally:
+            run_git(w.root, "remote", "set-url", FX_REMOTE, str(w.hub))
+
+    def write_answers(sha, linux):
+        """The run of `sha` as the host lists it, the bar step of the job of `linux` concluding so."""
+        step = {"windows-gitbash": "success", "linux": linux}
+        for name, body in ((f"actions_workflows_gov-bar.yml_runs_head_sha_{sha}_event_push_per_page_10", {"workflow_runs": [
+                {"id": 7, "head_sha": sha, "event": "push", "path": ".github/workflows/gov-bar.yml", "status": "completed", "check_suite_id": 9}]}),
+                           ("actions_runs_7_jobs_per_page_100", {"jobs": [
+                               {"name": f"bar-{job}", "steps": [{"name": "the merge bar", "conclusion": said}]} for job, said in step.items()]}),
+                           ("check-suites_9", {"app": {"slug": "github-actions"}})):
+            (answers / f"{name}.json").write_text(json.dumps(body), encoding="utf-8")
+    policy = '[platforms]\nverify = "%s"\n\n[verdict.remote]\ntrust = "app-only"\n'
+    w.write_commit(policy=policy % "ci")
+    sha = w.write_landing("1.1")
+    line = f"cut refused — {sha[:8]} is not verified on each platform, and platforms.verify asks for it"
+    with mock.patch.object(me, "read_landing_record", w.read_planted_record), mock.patch.object(me, "run_kit_verb", run_answered), \
+            mock.patch.object(me, "write_cut_item", lambda *call: raised.append(call[1:])):
+        rc, said = w.run_command()
+        w.check("a landing whose run is not listed is not cut, and nobody is asked", rc == 1 and said.splitlines()[0] == line
+                and said.count(" · unverified · ci ") == 2 and not w.read_hub_tags() and not raised, (rc, said, raised))
+        write_answers(sha, "failure")
+        rc, said = w.run_command()
+        w.check("nor is one with a red job, and its owner is asked", rc == 1 and said.splitlines()[0] == line and "\nlinux · red · ci RED · " in said
+                and not w.read_hub_tags() and raised == [(("retry", "decline"), "decline", sha)], (rc, said, raised))
+        with mock.patch.object(me, "run_kit_verb", lambda *call: (1, "", "Traceback\nKeyError: 'x'") if call[2] == "platform_matrix.py"
+                               else run_answered(*call)):
+            rc, said = w.run_command()
+        w.check("a reader that crashed refuses the cut", rc == 2 and f"the platforms at {sha[:8]} do not read, exit 1: KeyError: 'x'" in said
+                and not w.read_hub_tags(), (rc, said))
+        write_answers(sha, "success")
+        rc, said = w.run_command()
+        tag = next(iter(w.read_hub_tags()), "")
+        held = run_git(w.hub, "cat-file", "tag", tag)[1]
+        w.check("two green jobs are cut, and the notes say who verified them", rc == 0 and "\nplatforms (2)\n- windows-gitbash · verified · ci "
+                "GREEN · run 7 of " in held and "\n- linux · verified · ci GREEN · run 7 of " in held, (rc, said, held))
+        w.write_commit(policy=policy % "held")
+        sha = w.write_landing("1.2")
+        rc, said = w.run_command()
+        tag = next((name for name, (_kind, at) in w.read_hub_tags().items() if at == sha), "")
+        held = run_git(w.hub, "cat-file", "tag", tag)[1] if tag else ""
+        w.check("under held a platform with no record is cut, and the notes say so", rc == 0
+                and f"\n- linux · unverified · no held record at {sha[:8]} or within " in held, (rc, said, held))
+
+
 def check_rows_case(w):
     """AC12: the rows of record read by their own programs over this tree, then the shipped cadence row run by a tick in an install
     at another prefix that holds no deployer."""
@@ -1012,7 +1101,7 @@ CASES = {"tags": check_tags_case, "span-first": check_span_first_case, "span-non
          "notes": check_notes_case, "cut": check_cut_case, "tag-taken": check_tag_taken_case, "tag-refused": check_tag_refused_case,
          "cadence-daily": lambda w: check_cadence_case(w, "daily"), "cadence-weekly": lambda w: check_cadence_case(w, "weekly"),
          "cadence-every-landing": lambda w: check_cadence_case(w, "every-landing"), "cadence-owner": check_owner_case,
-         "cadence-declined": check_owner_case, "gov-first": check_gov_first_case, "rows": check_rows_case}
+         "cadence-declined": check_owner_case, "gov-first": check_gov_first_case, "platforms": check_platforms_case, "rows": check_rows_case}
 
 
 def run_release_case(case) -> int:

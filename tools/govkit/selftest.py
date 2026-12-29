@@ -25472,6 +25472,7 @@ user_skills = "/tmp/gk-fake-skills"
     # ---- print no `ok ·` line, so one of each is asked for beside the exit and the count of misses.
     # ---- Its case `gov-first` is DEPL-dShippedRelease-18's AC1-AC6: a commit with no receipt, a failed row, an undeclared id, a
     # ---- non-source receipt and an empty steps list are each refused, the cut of one makes no tag, and a green one is tagged.
+    # ---- Its case `platforms` is DEPL-dShippedRelease-26's AC9: a red platform under `ci` stops the cut, and the notes name each.
     import kit_release as _krm  # noqa: E402
     for _case in _krm.CASES:
         _p = subprocess.run([sys.executable, str(HERE / "kit_release.py"), "--fixture", "--case", _case], capture_output=True,

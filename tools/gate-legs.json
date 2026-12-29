@@ -941,7 +941,8 @@
       "--fixture"
     ],
     "guard": [
-      "{prefix}/integrations/ci/"
+      "{prefix}/integrations/ci/",
+      "{prefix}/integrations/kit.toml"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -1979,6 +1980,30 @@
     "ceiling": 300,
     "enforces": [
       "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "platform matrix",
+    "tag": "leg.run-gates.platform-matrix",
+    "tests": [
+      "feature.run-gates"
+    ],
+    "purpose": "runs each other platform's bar where platforms.verify is bar",
+    "argv": [
+      "python3",
+      "{prefix}/run-gates/platform_matrix.py",
+      "bar",
+      "--fixture"
+    ],
+    "guard": [],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 14400,
+    "enforces": [
+      "practice.gate"
     ],
     "stage": [
       "step.test"
