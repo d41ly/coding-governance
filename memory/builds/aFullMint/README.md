@@ -1,7 +1,7 @@
 ---
 slug: aFullMint
 opened: 2026-12-29
-ids: KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
+ids: KICK-aFullMint-2 KICK-aFullMint-3 KICK-aFullMint-4 TOOL-aFullMint-1
 authorized-by: prompt
 ---
 
@@ -47,17 +47,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
-ids KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
+ids KICK-aFullMint-2 KICK-aFullMint-3 KICK-aFullMint-4 TOOL-aFullMint-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit](spec/2026-12-29-spec-KICK-aFullMint-2.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-29 |
+| [KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit](spec/2026-12-29-spec-KICK-aFullMint-2.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-29 |
 | [TOOL-aFullMint-1 — one `mint` run raises every kit its own writes moved](spec/2026-12-29-spec-TOOL-aFullMint-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,12 +86,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 8 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 11 more under prompts/ |
 | reviews | `2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-KICK-aFullMint-2-deviation-7.md`, `2026-12-29-build-KICK-aFullMint-2-deviation-6.md` and 5 more under build/ |
 | red-fix | `2026-12-29-build-KICK-aFullMint-2-red-fix-1.md` |
 | widen | `2026-12-29-build-KICK-aFullMint-2-widen-3.md`, `2026-12-29-build-KICK-aFullMint-2-widen-2.md` and 1 more under build/ |
 | logs | `2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md`, `2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv` and 2 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aFullMint/card` |
 <!-- /gen:build-routes -->

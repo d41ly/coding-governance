@@ -24,3 +24,4 @@ Every observation is of 2026-12-29 on node a, outside this tree unless a line sa
 - AC5 — `epoch --base <base>` — the builder's probe: the two engines' outputs were byte-equal over three ranges, one with nine FAILED lines.
 - AC6 — `moved by this mint` — the line that builds the cause and the docstring of `cmd_mint` hold it, and the usage passage states the rule.
 - seen-red — `govkit selftest` — red `ab455f5c45` — green `ab455f5c45` — `check_mint_verb` alone, over the engine of b917efc7 in the place of this one
+- seen-red — `govkit selftest` — red `a4800d292c` — green `a4800d292c` — `check_mint_verb` alone, after the closing review's fix pass: the delegates left out of the snapshot, then the byte comparison moved above the regenerate loop

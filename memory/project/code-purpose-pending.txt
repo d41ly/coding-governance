@@ -803,6 +803,7 @@ skills/session-kickoff/manifest-check.test.sh::run_map_append	none	1	5b7b4d20409
 skills/session-kickoff/manifest-check.test.sh::run_owner_card	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::stamp_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::write_card_store	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+skills/session-kickoff/manifest-check.test.sh::write_git_stub	none	1	a4800d292c6ed09cae9ba946122712f7d8a4ec2f	seeded
 skills/session-kickoff/manifest-check.test.sh::write_load_cap	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 skills/session-kickoff/manifest-check.test.sh::write_load_policy	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 skills/session-kickoff/manifest-check.test.sh::write_manifest	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
