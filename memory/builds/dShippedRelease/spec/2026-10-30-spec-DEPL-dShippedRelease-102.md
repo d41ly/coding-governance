@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-102 — A harness census runs on the real tree as a leg, so a harness added later is seen before the first tag
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-102-deviation-1127.md](../build/2026-12-29-build-DEPL-dShippedRelease-102-deviation-1127.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-102-deviation-1128.md](../build/2026-12-29-build-DEPL-dShippedRelease-102-deviation-1128.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-102-deviation-1129.md](../build/2026-12-29-build-DEPL-dShippedRelease-102-deviation-1129.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-102-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-102-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-102-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-102-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -35,18 +37,26 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 ## 2. Scope (IN)
 
 - **S1** — The census. `derive_deployer_spawns(root)` in the new `tools/govkit/harness_census.py` walks
-  every tracked `*.py` and `*.sh` under `tools/`, with `tools/govkit/govkit.py` itself excluded, and
-  lists a file holding a call whose string arguments include the literal `apply`, except a call named
-  in `CENSUS_NOT_A_SPAWN`, and each file `CENSUS_PAGE_RUNNERS` names (§8 F2). Observed by AC1.
-- **S2** — The check. `check_harness_declarations(root)` fails each listed file that does not assign
-  `GOVKIT_INSTALL_FROM`, naming it, and a population of zero is a finding. Observed by AC1, AC2.
+  every tracked `*.py` and `*.sh` under `tools/`, with `tools/govkit/govkit.py` itself excluded. The verb
+  is `CENSUS_VERBS`, `apply` alone. A `.py` file is listed where a call takes the verb as a positional
+  string, unless `CENSUS_NOT_A_SPAWN` names the callee, or where a call `CENSUS_SPAWN_CALLS` names takes it
+  inside an argv written in place, a list, a tuple or a sum of them, whose first word is not `git`. A
+  keyword argument lists nothing. A `.sh` file is listed where a line that is no comment runs the verb on a
+  path to the deployer, or on `GK` or `GOVKIT`. Each file `CENSUS_PAGE_RUNNERS` names is listed too (§8 F2).
+  The plants and `--selftest` stay with DEPL-dShippedRelease-119. Observed by AC1.
+- **S2** — The check. `check_harness_declarations(root)` fails each listed file that does not give
+  `GOVKIT_INSTALL_FROM` the value `any-commit`, naming it. A keyword, a mapping key or an assignment gives
+  it; another value, or a docstring that names the variable, does not. An empty population is a finding,
+  and it is the files found by reading, without those `CENSUS_PAGE_RUNNERS` names. So is a name in
+  `CENSUS_NOT_A_SPAWN` that no file calls, and a page runner that is gone. Observed by AC1, AC2.
 - **S3** — The leg. `install-from census` runs the module by `leg_factory.py new --exempt <why>`, an
   `[[exempt_leg]]` row of `tools/govkit/registry.toml` as every govkit leg is, so every bar reads
   the real tree, whatever order a harness landed at. Observed by AC3.
-- **S4** — The last pass. Units 16, 17 and 74 carry no declaration, and DEPL-dShippedRelease-106 assigns
-  it in each file S1 lists at the build's last pass, §4's four landed harnesses among them. In
-  `tools/govkit/upgrade_steps.py`, which `govkit.py` imports, it joins `#build_fixture_env` there and never
-  the module's top level. Observed by AC1.
+- **S4** — The declarations. DEPL-dShippedRelease-61 assigned the variable in every landed harness, §4's
+  four among them, so this unit edits none. In `tools/govkit/upgrade_steps.py`, which `govkit.py` imports,
+  it sits in `#build_fixture_env` and never at the module's top level. Units 16, 17 and 74 carry no
+  declaration, and DEPL-dShippedRelease-106 assigns it in each harness they add, at the build's last pass.
+  Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -67,7 +77,9 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 
 - The census of unit 61 §4, re-run at writing, prints `tools/govkit/govkit.py`, `tools/govkit/selftest.py` and `tools/policy/README.md`, and misses `tools/govkit/matrix.py` and `tools/policy/check_policy.py` (report ids 12, 70, 101).
 - S1's predicate as DEPL-dShippedRelease-119 states it, run over the tree at `04fefcde5c`, prints `tools/govkit/matrix.py`, `tools/govkit/selftest.py`, `tools/policy/check_policy.py`, and, landed since the first probe, `tools/govkit/upgrade_steps.py`, `tools/govkit/upgrade_walk.py`, `tools/govkit/fixtures/retired_edits.py` and `tools/govkit/fixtures/stale_edges.py`. PINNED at that sha.
-- One shell suite spawns this checkout's deployer, `tools/run-gates/adopt-run-gates.test.sh`, through its variable `GK`; the shell half is DEPL-dShippedRelease-125's.
+- One shell suite spawns this checkout's deployer, `tools/run-gates/adopt-run-gates.test.sh`, through its variable `GK`, and S1 reads it. The verbs `adopt` and `update`, the lander's exception and the shell plants stay with DEPL-dShippedRelease-125.
+- At the pass commit `c610ea0071` the census also lists `tools/govkit/codex_targets.py`, `tools/govkit/steps/receipt_schema_5.py` and that shell suite, each `declared`, by the ledger 2026-12-29-build-DEPL-dShippedRelease-102-1-acceptance-ledger.
+- `tools/govkit/upgrade_walk.py` spells its spawn as a list, which S1's argv shape reads, and `tools/improve/selftest.py` runs git's own `apply` through `run_fixture_git`, which spawns no deployer.
 - `tools/govkit/docs_leg.py --run`, the leg `help page commands`, runs each command a page under `help/` shows with `GOV` this checkout, and `help/tutorial/adopt-gov.md` and `help/tasks/change-a-gov-rule.md` each show `govkit.py apply`. No call of it holds the literal.
 - `tools/govkit/kit.toml` (DEPL-dShippedRelease-21) reads `installable = false`, on which that unit's S1 refuses a `[[gate_leg]]` row.
 - `tools/gate-legs.json` gives `govkit selftest` a 11750-second ceiling and `govkit acceptance matrix` 7030.
@@ -77,8 +89,9 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `derive_deployer_spawns`, `check_harness_declarations` | functions, `tools/govkit/harness_census.py` | `py.function`, each OK by `--suggest` at writing |
-| `CENSUS_NOT_A_SPAWN` | module constant, the literals `get` and `run_git` | none |
-| `CENSUS_PAGE_RUNNERS` | module constant, `tools/govkit/docs_leg.py` | none |
+| `CENSUS_VERBS`, `CENSUS_SPAWN_CALLS` | module constants, the verb `apply`, and the calls `run`, `Popen`, `check_output`, `check_call` and `call` | none |
+| `CENSUS_NOT_A_SPAWN` | module constant, the names `get`, `run_git` and `run_fixture_git`, each with its reason | none |
+| `CENSUS_PAGE_RUNNERS` | module constant, `tools/govkit/docs_leg.py`, with its reason | none |
 | `install-from census` | gate leg | none |
 
 ### Supersedes
@@ -93,12 +106,14 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 - `tools/run-gates/ceiling-evidence.txt`: the leg's first clean reading
 - `tools/govkit/subject-pins.tsv`: the leg's row
 - `memory/map/features/govkit.md`: the leg's claim
+- `memory/map/generated/MAP.md`, `memory/map/generated/CARDS.md`, `memory/map/generated/inventories.json`, `memory/map/generated/symbols.json`: rendered from the files above
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's stamp, since it watches the leg list
 
 ## 5. Production-readiness checklist
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — a walk over tracked files, seconds; §8 F1 prices the alternative.
-- error / empty / loading states — a file that does not parse is a finding naming it, and zero spawners is one.
+- error / empty / loading states — a `.py` file that does not parse is a finding naming it, and so are no spawner found by reading, an excused name no file calls, and a page runner that is gone.
 - observability — one line per listed file and a count, so an empty population cannot read green.
 - risks — a spawn built at run time from a variable is outside the literal test, and reds the refusal's own line after the first tag.
 - testing — the criteria of §6 and the arm of §7.
@@ -145,6 +160,7 @@ New arm: tools/govkit/harness_census.py · covers AC1 AC2 · a scratch copy with
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 70 (HIGH, item H10) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 119, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S3 and S4, §4, §6 AC1, §7, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: the census re-run at HEAD finds four more harnesses, landed since, the leg is the `[[exempt_leg]]` row DEPL-dShippedRelease-125 states since a not-installable descriptor may declare no leg, and the page runner, whose verb lies in a page, is listed by name by F2, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §2 S1, S2 and S4, §4 Evidence, Inventory and Files touched, §5 error states · the built unit's deviation records folded, each checked against the pass commit `c610ea0071`: 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1124 (an argv written in place is read and a keyword argument is not: S1, Evidence, Inventory), 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1125 (`run_fixture_git` is excused too, and an excused or listed name that is gone is a finding: S2, Evidence, Inventory, §5), 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1126 (the shell half is read for `apply`: S1, Evidence), 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1127 (the value `any-commit` declares, and a page runner does not fill an empty census: S2, §5), 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1128 (unit 61 had declared each landed harness, and later ones joined: S4, Evidence) and 2026-12-29-build-DEPL-dShippedRelease-102-deviation-1129 (the map's generated files and the manifest's stamp: Files touched), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-102-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
