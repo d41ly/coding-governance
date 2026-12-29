@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-87 — `ci_emit.py render` exits a reserved code when no table is declared
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-87-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-87-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-87-3-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-87-4-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-87-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-87-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-fold.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-87-spec-legs-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-spec-legs-brief.md) | journal | — |
@@ -36,12 +38,21 @@ probe can read the table. This unit makes the two exits differ.
 
 - **S1** — The code. `ci_emit.py render` with no `[gate_runner.ci]` prints `ci emit — not declared` and
   exits `EXIT_NOT_DECLARED`, 3, and writes nothing. Exit 0 means it wrote the file. Observed by AC1.
-- **S2** — The refusal stands. Exit 2 keeps unit 8 S3's meaning, a destination holding no `# gov:ci-emit`
-  marker. Observed by AC2.
+- **S2** — The refusal stands. Where the table is declared, exit 2 keeps unit 8 S3's meaning, a destination
+  holding no `# gov:ci-emit` marker. With no table `render` reads no destination, so it refuses none and
+  S1's exit stands. Observed by AC2.
+- **S3** — The row that reads the code. The `[[outcome]]` row `ci-not-declared` of
+  `tools/integrations/kit.toml` states `code = 3`, and its probe is `must_exist` on the emitter alone.
+  Left at 0, `apply`, `install` and `update` would each end at exit 1 over a project that asked for
+  nothing. NOT OBSERVED by a criterion of this unit: the case `apply-not-declared` of the leg
+  `emitted ci self-test` reads it, §7.
 
 ## 3. Non-goals (OUT)
 
-- The `[[outcome]]` row: DEPL-dShippedRelease-88.
+- Taking out the `[[outcome]]` row `ci-rendered`, which stands here: DEPL-dShippedRelease-88. The row
+  `ci-not-declared` is this unit's, S3.
+- A probe that wants the workflow absent. A project may hold a file of that name and have asked for
+  nothing, and `apply` and `update` accept it.
 - The stale-file case: DEPL-dShippedRelease-89.
 - `OUTCOME_PROBE_KEYS`: a term reading the table is §8 F1's rejected option.
 
@@ -49,7 +60,7 @@ probe can read the table. This unit makes the two exits differ.
 
 - **consumes-from** `DEPL-dShippedRelease-8` — `ci_emit.py render`, whose no-table exit this unit moves
 - **consumes-from** `DEPL-dShippedRelease-74` — the fork this unit re-opens by evidence, its S1 and S2
-- **hands-off** `DEPL-dShippedRelease-88` — `EXIT_NOT_DECLARED`, the code that unit's row keys on
+- **hands-off** `DEPL-dShippedRelease-88` — `EXIT_NOT_DECLARED` with the row `ci-not-declared`, which keys on it here, and the row `ci-rendered`, which that unit takes out
 - **hands-off** `DEPL-dShippedRelease-122` — `EXIT_NOT_DECLARED`, the exit this unit routes (round-3 id 47)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 18)
 
@@ -74,7 +85,8 @@ probe can read the table. This unit makes the two exits differ.
 
 ### Files touched (estimate)
 
-- `tools/integrations/ci/ci_emit.py`: S1
+- `tools/integrations/ci/ci_emit.py`: S1 and the cases of §7
+- `tools/integrations/kit.toml`: S3
 
 ## 5. Production-readiness checklist
 
@@ -93,14 +105,17 @@ probe can read the table. This unit makes the two exits differ.
   prints `ci emit — not declared`, exits 3 and writes no file; with the table it exits 0 and writes
   `gov-bar.yml`.
   Red when: exit 0 means two things, so the row cannot tell a stop from a loss.
-- **AC2** — When it runs with a `gov-bar.yml` holding no marker, it exits 2 and the bytes are unchanged.
-  Red when: the reserved code swallowed the refusal.
+- **AC2** — When it runs with the table declared and a `gov-bar.yml` holding no marker, it exits 2 and the
+  bytes are unchanged. With no table it exits 3 over the same file, and the bytes are unchanged.
+  Red when: the reserved code swallowed the refusal of a declared table, or a run that no table asked for
+  touched the file.
 
 ## 7. Gates
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `run-gates adopter e2e`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · a scratch target with no table, its failing case exit 0 on no table · none
+New arm: tools/integrations/ci/ci_emit.py · covers none · the case `apply-not-declared` reads exit 3 as an accepted stop, its failing case the row of S3 put back at 0 · none
 
 ## 8. Open questions
 
@@ -117,6 +132,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · a scratch target 
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §2 S2 and S3, §3 and its edge to unit 88, §4 Files touched, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `d4f3c68a28`: 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1231 (the row `ci-not-declared` states the reserved code in this pass, its probe names the emitter alone, and `ci-rendered` stands) and 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1232 (the refusal of a file with no marker is read under a declared table alone); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-fold. No status and no criterion's label moved.
 
 ## 10. Reuse audit
 
