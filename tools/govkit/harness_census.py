@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """harness_census.py — each of gov's own harnesses that spawns the deployer's `apply` says which commit it may install from
-(DEPL-dShippedRelease-102).
+(DEPL-dShippedRelease-102, its plants and its pin DEPL-dShippedRelease-119).
 
-    python <prefix>/govkit/harness_census.py    # the `install-from census` leg: one line per harness, then the count
+    python <prefix>/govkit/harness_census.py               # the `install-from census` leg: the plants, then one line per harness
+    python <prefix>/govkit/harness_census.py --selftest    # the plants alone, one line each
 
 `install.from` is `release-tag` by default, so once a release exists `apply` refuses a gov checkout that is past it. A harness
 installs whatever commit is checked out, so it sets `GOVKIT_INSTALL_FROM=any-commit` for the runs it spawns. This leg finds the
@@ -16,18 +17,24 @@ WHAT IS READ: every tracked `*.py` and `*.sh` under the tool root, but the deplo
     named `GK` or `GOVKIT`.
   - `CENSUS_PAGE_RUNNERS` names the harness whose verb lies in a page, which no reading of its calls finds.
 
+THE READING IS GRADED FIRST, by the leg itself. `CENSUS_PLANTS` holds one planted `.py` file for each spelling, and each has to read as
+its row says. `CENSUS_PINNED` holds the harnesses whose calls the reading is known to find, and each has to be listed. A harness that joins
+later needs no row there: it is listed by what it calls. The `.sh` reading has no plant.
+
 WHAT IT DOES NOT CHECK. An argv built in a variable and passed by name, a verb held in one, a list handed to a helper, a shell
 path held in another variable, and an in-process call of the deployer: none is read. Such a file is listed only where another
 call of it shows the verb. Otherwise the refusal's own line is what reds it, after the first release. Whether the setting
 reaches the run: one assignment anywhere in the file declares the whole file. And a file git does not track yet.
 
 Exit 0 each harness declared · 1 a finding: a harness that does not set it, a `.py` file that does not parse, an excused or a
-listed name that is gone, or a census that reads no harness at all · 2 an argument, since it takes none.
+listed name that is gone, a plant that does not read as its row says, a pinned harness that is not listed, or a census that reads no
+harness at all · 2 any argument but `--selftest`.
 """
 
 from __future__ import annotations
 
 import ast
+import fnmatch
 import pathlib
 import re
 import subprocess
@@ -50,6 +57,22 @@ CENSUS_NOT_A_SPAWN = {
 CENSUS_PAGE_RUNNERS = {
     "docs_leg.py": "its `--run` runs each command that a help page shows, and two pages show `apply`",
 }
+#: One planted file for each spelling: its text, how it has to read, and the rule that decides it. None sets the variable.
+CENSUS_PLANTS = (
+    ('run_in_gov("apply", "--target", t)', "undeclared", "a helper handed the verb"),
+    ('subprocess.run([sys.executable, gov, "apply"])', "undeclared", "an argv in a call that starts a process"),
+    ('Popen((sys.executable, gov, "apply"))', "undeclared", "an argv in a call that starts a process"),
+    ('subprocess.run(["git", "apply", patch])', "not listed", "an argv whose first word is `git`"),
+    ('rows.append(["apply", 1])', "not listed", "a list in a call that starts no process"),
+    ('write_fixture(["apply"])', "not listed", "a list in a call that starts no process"),
+    ('conf.get("apply")', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+    ('run_git(repo, "apply", patch)', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+    ('run_fixture_git(repo, "apply", patch)', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+)
+#: The harnesses whose calls the reading is known to find, each a pattern from the tool root; `*/` is the folder of another kit.
+CENSUS_PINNED = (*(f"{HERE.name}/{name}" for name in ("matrix.py", "selftest.py", "upgrade_steps.py", "upgrade_walk.py",
+                                                      "fixtures/retired_edits.py", "fixtures/stale_edges.py")),
+                 "*/check_policy.py")
 SH_SPAWN = re.compile(r"""(?:govkit\.py|\$\{?(?:GOVKIT|GK)\}?)["' ]+(?:%s)\b""" % "|".join(CENSUS_VERBS))
 SH_SETTING = re.compile(rf"""\b{SETTING}=["']?{VALUE}\b""")
 
@@ -94,6 +117,18 @@ def check_declared(source) -> bool:
     return any(key == SETTING and getattr(value, "value", None) == VALUE for key, value in pairs)
 
 
+def read_harness_source(rel, data) -> tuple:
+    """`(source, names, spawns)` of the file `rel` whose bytes are `data`: its source as `check_declared` reads it, the names a `.py`
+    file calls, and whether it spawns the deployer. A `.py` file that does not parse raises."""
+    if rel.endswith(".sh"):
+        lines = data.decode("utf-8", errors="replace").splitlines()
+        source = [line for line in lines if not line.lstrip().startswith("#")]
+        return source, set(), any(SH_SPAWN.search(line) for line in source)
+    source = ast.parse(data)
+    calls = [node for node in ast.walk(source) if isinstance(node, ast.Call)]
+    return source, set(map(read_callee, calls)), any(map(check_deployer_spawn, calls))
+
+
 def derive_deployer_spawns(root) -> tuple[dict, list]:
     """`({harness: its source as `check_declared` reads it}, findings)` over the tool root this module stands in, each harness a path
     from `root`, the repository's. A finding is a file that does not parse, or a name of the two tables that is gone."""
@@ -107,20 +142,13 @@ def derive_deployer_spawns(root) -> tuple[dict, list]:
         path = root / rel
         if rel == f"{own}/{DEPLOYER}" or not path.is_file():
             continue  # a tracked file absent from the working tree is a deletion not staged yet
-        if rel.endswith(".sh"):
-            text = path.read_text(encoding="utf-8", errors="replace")
-            sources[rel] = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
-            if any(SH_SPAWN.search(line) for line in sources[rel]):
-                harnesses.append(rel)
-            continue
         try:
-            sources[rel] = ast.parse(path.read_bytes())
+            sources[rel], names, spawns = read_harness_source(rel, path.read_bytes())
         except (SyntaxError, ValueError) as exc:
             findings.append(f"{rel} does not parse, so its calls are not read: {exc}")
             continue
-        calls = [node for node in ast.walk(sources[rel]) if isinstance(node, ast.Call)]
-        called.update(map(read_callee, calls))
-        if any(map(check_deployer_spawn, calls)):
+        called |= names
+        if spawns:
             harnesses.append(rel)
     findings += [f"CENSUS_NOT_A_SPAWN excuses {name}, which no file calls any more: remove its row"
                  for name in CENSUS_NOT_A_SPAWN if name not in called]
@@ -133,23 +161,47 @@ def derive_deployer_spawns(root) -> tuple[dict, list]:
     return {rel: sources[rel] for rel in sorted(set(harnesses))}, findings
 
 
+def check_census_plants() -> tuple[dict, list]:
+    """`({planted text: how it reads}, findings)`, one finding for each plant of `CENSUS_PLANTS` that does not read as its row says."""
+    rows, findings = {}, []
+    for text, want, rule in CENSUS_PLANTS:
+        source, _, spawns = read_harness_source("plant.py", text.encode())
+        rows[text] = "not listed" if not spawns else "declared" if check_declared(source) else "undeclared"
+        if rows[text] != want:
+            findings.append(f"a planted file holding `{text}` reads {rows[text]}, and it has to read {want}, as {rule}: repair the reading")
+    return rows, findings
+
+
 def check_harness_declarations(root) -> tuple[dict, list]:
     """`({harness: whether it is declared}, findings)`: the census's own findings, one for each harness that is not declared, and
-    one where no harness was read. The page runners are listed by name, so they never stand for a reading that found nothing."""
+    one for each pinned harness that is not listed, and one where no harness was read. The page runners are listed by name, so they never
+    stand for a reading that found nothing."""
     harnesses, findings = derive_deployer_spawns(root)
     rows = {rel: check_declared(source) for rel, source in harnesses.items()}
     findings += [f"{rel} spawns the deployer's {' or '.join(CENSUS_VERBS)} and never sets {SETTING} to {VALUE}, so it is refused as soon as "
                  f"a release is behind HEAD: set it in the environment of the runs it spawns" for rel, declared in rows.items() if not declared]
+    beside = [(root / rel).relative_to(HERE.parent).as_posix() for rel in rows]
+    findings += [f"CENSUS_PINNED holds {pin}, which the census does not list: repair the reading if that file still spawns the deployer, "
+                 f"and remove its row if it does not" for pin in CENSUS_PINNED if not fnmatch.filter(beside, pin)]
     if not {rel for rel in rows if rel.rsplit("/", 1)[-1] not in CENSUS_PAGE_RUNNERS}:
         findings.append("the census is empty: no file was read to spawn the deployer, so nothing was checked")
     return rows, findings
 
 
 def main(argv: list[str]) -> int:
-    """The leg: one line per harness, one per finding, then the count."""
-    if argv:
-        print("harness-census: REFUSED · it takes no argument")
+    """The plants, and without `--selftest` the leg after them: one line per harness, one per finding, then the count."""
+    if argv not in ([], ["--selftest"]):
+        print("harness-census: REFUSED · it takes `--selftest` or no argument")
         return 2
+    plants, misread = check_census_plants()
+    if argv:
+        for text, reading in plants.items():
+            print(f"harness-census: plant · {text} · {reading}")
+    for finding in misread:
+        print(f"harness-census: RED · {finding}")
+    print(f"harness-census: {len(plants)} plant(s) · {len(misread)} finding(s)")
+    if argv:
+        return 1 if misread else 0
     root = next((p for p in HERE.parents if (p / ".git").exists()), HERE.parents[1])
     rows, findings = check_harness_declarations(root)
     for rel, declared in rows.items():
@@ -157,7 +209,7 @@ def main(argv: list[str]) -> int:
     for finding in findings:
         print(f"harness-census: RED · {finding}")
     print(f"harness-census: {len(rows)} harness(es) · {len(findings)} finding(s)")
-    return 1 if findings else 0
+    return 1 if misread or findings else 0
 
 
 if __name__ == "__main__":
