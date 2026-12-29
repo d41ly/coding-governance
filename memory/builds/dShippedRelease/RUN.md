@@ -476,3 +476,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T01:43:24Z dispatch · item fc706b48 DEPL-dShippedRelease-97 · reason tools/lib/remote_userinfo.py tools/run-gates/receipt_fields.py tools/run-gates/check-receipt.py
 
 2026-12-29T01:43:27Z brief · item DEPL-dShippedRelease-97 · reason b90bc8161dff memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md
+
+2026-12-29T02:56:52Z dispatch · item fdd9932f DEPL-dShippedRelease-102 · reason tools/govkit/harness_census.py tools/govkit/registry.toml tools/gate-legs.json tools/run-gates/ceiling-evidence.txt tools/govkit/subject-pins.tsv
+
+2026-12-29T02:56:53Z brief · item DEPL-dShippedRelease-102 · reason 8671f2c3c667 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-build-brief.md
