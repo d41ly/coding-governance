@@ -9,8 +9,10 @@ layer = "layer.distribution"
 installable = false
 why_not_installable = "the deployer itself: it runs on the deployer machine and is never installed into a target"
 version_from = { file = "govkit.py", pattern = "^KIT_GOVKIT_VERSION = " }
-records = ["kit-release"]
-policies = ["flow.route-backs", "kits.cadence", "kits.watch-cadence"]
+records = ["kit-release", "adopters"]
+policies = [
+  "currency.max-behind", "deploy.currency", "flow.route-backs", "kits.cadence", "kits.watch-cadence", "runtime.secret-home",
+]
 requires = []
 
 # The registry and the flat entries' descriptors sit under this home and travel by the `playbook-render` kit's own
@@ -31,4 +33,10 @@ none = "not installable: its own selftest and selfcheck legs grade it in gov"
 [[command]]
 verb = "cut"
 run = "govkit.py"
+terminal = true
+
+# `gov adopters` (DEPL-dShippedRelease-7 S10): every adopter of the register read from its own remote, which names no next step.
+[[command]]
+verb = "adopters"
+run = "adopter_reading.py"
 terminal = true

@@ -40,6 +40,7 @@ import os
 import pathlib
 import posixpath
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -914,23 +915,109 @@ def resolve_remote(root):
 # <<< remote_ladder_py
 
 
+# The bounded read of what a remote advertises (DEPL-dShippedRelease-7 S1), each block INLINED byte-identically
+# from the canonical copy named on its marker line and gated by the resolve-python self-test.
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
+# >>> remote_probe_py -- canonical copy: remote_probe.py in the gov lib dir (byte-identical; gated)
+#: A release tag of the kits, `gov/v<ISO date>.<number>`, the date in UTC.
+RELEASE_TAG_RE = re.compile(r"gov/v(\d{4}-\d{2}-\d{2})\.(\d+)")
+
+
+def read_remote_refs(remote, *patterns, symref=False, cwd=None, timeout=20):
+    """`(rows, "")`, what `remote` advertises under `patterns` as `(sha, ref)` pairs, or `(None, why)` where it did not
+    answer: a remote that holds none of them answers `[]`, so the two are never one reading. With `symref` a symbolic ref
+    adds its own pair, `("ref: <the ref it names>", ref)`. One `git ls-remote` from `cwd`, at most `timeout` seconds, that
+    fetches nothing and asks nobody for a credential. `why` completes a sentence whose subject is the remote and never
+    spells the remote nor what git said of it, since either may hold a secret."""
+    held = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY")
+    env = {**{k: v for k, v in os.environ.items() if k not in held}, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    argv = ["git", "ls-remote", *(["--symref"] if symref else []), "--", str(remote), *patterns]
+    try:
+        status, out, _err = run_bounded(argv, None if cwd is None else str(cwd), timeout, env=env)
+    except OSError as exc:
+        return None, f"did not answer ({type(exc).__name__})"
+    if status != 0:
+        return None, f"did not answer ({f'nothing within {timeout} s' if status == 'TIMEOUT' else f'exit {status}'})"
+    pairs = (ln.split("\t") for ln in out.splitlines())
+    return [(p[0], p[1].strip()) for p in pairs if len(p) == 2 and re.fullmatch(r"[0-9a-f]{40,64}|ref: \S+", p[0])], ""
+
+
+def derive_release_rows(rows):
+    """The release tags among `read_remote_refs`' `rows` as `{tag, sha, date, n}`, `sha` the commit each tags, by date and
+    then number. A lightweight tag advertises no peeled `<ref>^{}` pair and is left out, and so is one with no real date."""
+    import datetime
+    found = []
+    for sha, ref in rows:
+        hit = RELEASE_TAG_RE.fullmatch(ref.removeprefix("refs/tags/").removesuffix("^{}")) if ref.endswith("^{}") else None
+        try:
+            if hit and datetime.date.fromisoformat(hit[1]):
+                found.append({"tag": hit[0], "sha": sha, "date": hit[1], "n": int(hit[2])})
+        except ValueError:
+            continue
+    return sorted(found, key=lambda r: (r["date"], r["n"]))
+# <<< remote_probe_py
+
+
 def read_remote_tip(cwd: pathlib.Path | str, remote: str, ref: str) -> tuple[str, str]:
     """`(sha, "")`, the commit `remote` advertises at exactly `ref`, or `("", why)` where it has none.
 
-    One read-only `ls-remote` from `cwd`, at most 20 s, that never fetches. `why` completes a sentence
+    `read_remote_refs` from `cwd`, at most 20 s, that never fetches. `why` completes a sentence
     whose subject is the remote and never spells it, so a caller holding a URL can print `why` alone."""
-    try:
-        adv = subprocess.run(["git", "-C", str(cwd), "ls-remote", "--symref", "--exit-code", "--",
-                              remote, ref], capture_output=True, text=True, timeout=20)
-    except (subprocess.TimeoutExpired, OSError) as e:
-        return "", f"did not answer ({type(e).__name__})"
-    if adv.returncode not in (0, 2):   # 2 is `--exit-code`'s: it answered and holds no such ref
-        return "", f"did not answer (exit {adv.returncode})"
-    for ln in adv.stdout.splitlines():
-        parts = ln.split("\t")
-        if len(parts) == 2 and parts[1].strip() == ref and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
-            return parts[0], ""
-    return "", f"advertised no {ref} sha"
+    rows, why = read_remote_refs(remote, ref, cwd=cwd)
+    sha = next((s for s, r in rows or [] if r == ref), "")
+    return (sha, "") if sha else ("", why or f"advertised no {ref} sha")
 
 
 # ------------------------------------------------------------------------------- the adopter register
@@ -5514,6 +5601,11 @@ SHELL_EXEC_SITES = {
     # `remote`, `symbolic-ref`, `config branch.<cur>.remote`. The two interpolated values are a branch
     # NAME and a remote NAME, each read back from the same repository and never a target token.
     "read": "gov",
+    # DEPL-dShippedRelease-7 S1. The bounded runner and its tree kill, inlined byte-identical from the gov lib
+    # dir. The kill's argv is gov's literal and a pid. The runner's is its caller's, and its one caller here is
+    # `read_remote_refs`, whose argv is `git ls-remote` with a remote and refs gov's own verbs choose.
+    "run_tree_kill": "gov",
+    "run_bounded": "gov",
     "git": "gov",                    # gov's own wrapper: `["git", "-C", str(root), *args]`, and the
                                      # `*args` is what the census cannot read. A future
                                      # `git(target, "hook", "run", ...)` must move this to

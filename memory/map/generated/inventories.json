@@ -37,6 +37,7 @@
       "core selftest",
       "core skills conformance",
       "corpus-ids selftest",
+      "currency (releases behind gov)",
       "dead-path carriers (deleted files still named)",
       "dead-path carriers self-test",
       "deploy items",

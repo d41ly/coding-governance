@@ -129,6 +129,11 @@ source = "{prefix}/lib/remote_userinfo.py"
 exclude = "{prefix}/lib/remote_userinfo"
 
 [[inline]]
+stem = "remote_probe_py"
+source = "{prefix}/lib/remote_probe.py"
+exclude = "{prefix}/lib/remote_probe"
+
+[[inline]]
 stem = "compare_base_py"
 source = "{prefix}/lib/compare_base.py"
 exclude = "{prefix}/lib/compare_base"

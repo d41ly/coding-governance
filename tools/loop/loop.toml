@@ -2598,6 +2598,35 @@ witness = { class = "history", by = "the role's `notes` return, over what `govki
 owner = "dShippedRelease"
 routes = { accurate = "end", inaccurate = "end", probe = "stand-in:{prefix}/loop/probe.py" }
 
+# The two watches of the kits' currency (DEPL-dShippedRelease-7 S10), run by the cadence rows `kits-currency` and
+# `kits-adopters` and by a person. The first reads the install it runs in, the second every adopter of gov's register. An offer
+# is made by the deployer's own offer program, which has no item yet, so its route stands in for it.
+[[item]]
+tag = "item.kits.currency"
+step = "none"
+actor = "command:kits.currency"
+needs = []
+inputs = ["layer.distribution:the receipt and gov's remote tag list"]
+allowance = "the git common directory's currency record, or the owner item currency-behind"
+returns = "record-kind.currency"
+outcomes = ["within", "over", "unverified"]
+witness = { class = "history", by = "the currency record, keyed by HEAD SHA" }
+owner = "dShippedRelease"
+routes = { within = "end", over = "end", unverified = "end" }
+
+[[item]]
+tag = "item.kits.adopters"
+step = "none"
+actor = "command:kits.adopters"
+needs = []
+inputs = ["layer.distribution:the adopter register, each adopter's committed receipt and gov's release tags"]
+allowance = "one commit an adopter at refs/gov/adopters/<key>, or the owner item adopter-behind"
+returns = "record-kind.adopters"
+outcomes = ["reported", "offered", "recorded", "unverified"]
+witness = { class = "history", by = "the adopter record, per release" }
+owner = "dShippedRelease"
+routes = { reported = "end", offered = "stand-in:{prefix}/govkit/adopter_reading.py", recorded = "end", unverified = "end" }
+
 # The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
 # from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it
 # ends routes to `end`, and the next pass picks again. An item that waits for an owner or a judgment has no outcome yet: its

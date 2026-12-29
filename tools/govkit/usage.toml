@@ -1396,6 +1396,26 @@ verb = "memory"
 flags = ["--from=", "--to=", "--landed=", "--transcripts=", "--fixture", "--plant="]
 
 [[usage]]
+id = "script:{prefix}/run-gates/check_currency.py"
+shape = "verb"
+entry = "{prefix}/run-gates/check_currency.py"
+flags = ["--leg", "--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/run-gates/check_currency.py#measure"
+shape = "verb"
+entry = "{prefix}/run-gates/check_currency.py"
+verb = "measure"
+flags = ["--now="]
+
+[[usage]]
+id = "script:{prefix}/govkit/adopter_reading.py#read"
+shape = "verb"
+entry = "{prefix}/govkit/adopter_reading.py"
+verb = "read"
+flags = ["--key="]
+
+[[usage]]
 id = "script:{prefix}/run-gates/check-receipt.py"
 shape = "verb"
 entry = "{prefix}/run-gates/check-receipt.py"

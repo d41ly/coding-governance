@@ -164,7 +164,8 @@ the adopt program's, the core's own `adopt` command (TOOL-dLinkedLibrary-8), eac
 `PROGRAM_SEGMENTS`: its `step` is `NO_STEP`, `none`, and any other step on it is refused, while `none`
 on a gov step's row stays refused. A tag `item.kits.<name>` is the distribution's (DEPL-dShippedRelease-10):
 its `step` is `none`, and it sits in the `kits` program, as `item.kits.cut`, a release's tag, and `item.kits.notes-review`,
-the deployer's reading of that release's notes, do (DEPL-dShippedRelease-3), or a gov step, and it sits in that step alone, as
+the deployer's reading of that release's notes, do (DEPL-dShippedRelease-3), and `item.kits.currency` and `item.kits.adopters`, the
+two watches of an install's currency (DEPL-dShippedRelease-7), or a gov step, and it sits in that step alone, as
 `item.kits.version`, the lander's version mint, sits in `step.test`; a row naming neither is refused, the
 plant `kits-no-step`. A tag `item.release.<name>` is the release program's (DEPL-dShippedRelease-15), a landed commit's
 way through a project's environments, which outlives its build and so holds no step. A program with no step has no exit item,

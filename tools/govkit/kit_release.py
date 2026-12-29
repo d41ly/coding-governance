@@ -59,9 +59,52 @@ if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 import govkit  # noqa: E402  the deployer beside this file: its remote ladder, its policy reader and its version readers
 
+# The bounded read of what a remote advertises and the grammar of a release tag (DEPL-dShippedRelease-7 S1), INLINED
+# byte-identically from the canonical copy named on its marker line; the runner it calls is the engine's own copy.
+run_bounded = govkit.run_bounded
+# >>> remote_probe_py -- canonical copy: remote_probe.py in the gov lib dir (byte-identical; gated)
+#: A release tag of the kits, `gov/v<ISO date>.<number>`, the date in UTC.
+RELEASE_TAG_RE = re.compile(r"gov/v(\d{4}-\d{2}-\d{2})\.(\d+)")
+
+
+def read_remote_refs(remote, *patterns, symref=False, cwd=None, timeout=20):
+    """`(rows, "")`, what `remote` advertises under `patterns` as `(sha, ref)` pairs, or `(None, why)` where it did not
+    answer: a remote that holds none of them answers `[]`, so the two are never one reading. With `symref` a symbolic ref
+    adds its own pair, `("ref: <the ref it names>", ref)`. One `git ls-remote` from `cwd`, at most `timeout` seconds, that
+    fetches nothing and asks nobody for a credential. `why` completes a sentence whose subject is the remote and never
+    spells the remote nor what git said of it, since either may hold a secret."""
+    held = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY")
+    env = {**{k: v for k, v in os.environ.items() if k not in held}, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    argv = ["git", "ls-remote", *(["--symref"] if symref else []), "--", str(remote), *patterns]
+    try:
+        status, out, _err = run_bounded(argv, None if cwd is None else str(cwd), timeout, env=env)
+    except OSError as exc:
+        return None, f"did not answer ({type(exc).__name__})"
+    if status != 0:
+        return None, f"did not answer ({f'nothing within {timeout} s' if status == 'TIMEOUT' else f'exit {status}'})"
+    pairs = (ln.split("\t") for ln in out.splitlines())
+    return [(p[0], p[1].strip()) for p in pairs if len(p) == 2 and re.fullmatch(r"[0-9a-f]{40,64}|ref: \S+", p[0])], ""
+
+
+def derive_release_rows(rows):
+    """The release tags among `read_remote_refs`' `rows` as `{tag, sha, date, n}`, `sha` the commit each tags, by date and
+    then number. A lightweight tag advertises no peeled `<ref>^{}` pair and is left out, and so is one with no real date."""
+    import datetime
+    found = []
+    for sha, ref in rows:
+        hit = RELEASE_TAG_RE.fullmatch(ref.removeprefix("refs/tags/").removesuffix("^{}")) if ref.endswith("^{}") else None
+        try:
+            if hit and datetime.date.fromisoformat(hit[1]):
+                found.append({"tag": hit[0], "sha": sha, "date": hit[1], "n": int(hit[2])})
+        except ValueError:
+            continue
+    return sorted(found, key=lambda r: (r["date"], r["n"]))
+# <<< remote_probe_py
+
+
 SAY = "cut"
-#: A release tag's name, and where the tags are. The date is the ISO one, in UTC.
-TAG_RE = re.compile(r"gov/v(\d{4}-\d{2}-\d{2})\.(\d+)")
+#: A release tag's name, the block's one grammar, and where the tags are.
+TAG_RE = RELEASE_TAG_RE
 TAG_REFS, TAG_GLOB = "refs/tags/", "refs/tags/gov/v*"
 LANDING_REFS = "refs/gov/landing/"
 #: The fields of a landing record a line of the notes states, of those `read-landing` prints.
@@ -180,11 +223,11 @@ def read_remote_state(root) -> dict:
     if refusal or not remote:
         raise govkit.Refusal(f"{SAY} — refused · {refusal or 'this clone has no remote to cut a release on'}")
     asked = [f"refs/heads/{branch}"] if branch else []
-    rc, out, err = run_git(root, "ls-remote", "--symref", "--", remote, "HEAD", *asked, LANDING_REFS + "*", TAG_GLOB, bound=REMOTE_BOUND)
-    if rc != 0:
-        raise govkit.Refusal(f"{SAY} — refused · dead probe · the remote did not answer, git ls-remote exited {rc}")
+    rows, why = read_remote_refs(remote, "HEAD", *asked, LANDING_REFS + "*", TAG_GLOB, symref=True, cwd=root, timeout=REMOTE_BOUND)
+    if rows is None:
+        raise govkit.Refusal(f"{SAY} — refused · dead probe · the remote {why}")
     held, head = {}, ""
-    for value, _tab, ref in (ln.partition("\t") for ln in out.splitlines()):
+    for value, ref in rows:
         if value.startswith("ref: refs/heads/") and ref == "HEAD":
             head = value.removeprefix("ref: refs/heads/")
         else:
@@ -338,16 +381,16 @@ def write_release_tag(root, state, tag, sha, notes) -> tuple[str, str]:
     rc, _out, err = run_git(root, "push", "--quiet", "--", state["remote"], f"{ref}:{ref}", bound=PUSH_BOUND)
     if rc == 0:
         return "pushed", ""
-    asked, out, _err = run_git(root, "ls-remote", "--", state["remote"], ref, bound=REMOTE_BOUND)
-    held = next((ln.split("\t")[0] for ln in out.splitlines() if ln.endswith("\t" + ref)), "")
-    if asked == 0 and held and held == mine:
+    rows, _why = read_remote_refs(state["remote"], ref, cwd=root, timeout=REMOTE_BOUND)
+    held = next((s for s, r in rows or [] if r == ref), "")
+    if held and held == mine:
         return "pushed", ""
     run_git(root, "update-ref", "-d", ref)
-    if asked == 0 and held:
+    if held:
         return "taken", ""
     said = next((ln.strip() for ln in err.splitlines() if re.match(r"\s*(?:remote:|!)", ln)), "")
     return "refused", f"git push exited {rc}" + (f": {said[:200]}" if said else "") + (
-        "" if asked == 0 else ", and the remote did not say whether it holds the tag")
+        "" if rows is not None else ", and the remote did not say whether it holds the tag")
 
 
 def resolve_cut_tip(root, tip, state) -> str:
