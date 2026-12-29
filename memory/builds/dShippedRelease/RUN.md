@@ -516,3 +516,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T07:40:59Z dispatch · item a0b68952 DEPL-dShippedRelease-20 · reason tools/govkit/govkit.py tools/govkit/upgrade_steps.py tools/govkit/offer.py tools/govkit/adopter_reading.py tools/govkit/selftest.py tools/run-gates/check-receipt.py help/offers.md WIRE-INTO-PROJECT.md
 
 2026-12-29T07:41:03Z brief · item DEPL-dShippedRelease-20 · reason 976adb235721 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-20-build-brief.md
+
+2026-12-29T07:43:39Z dispatch · item cb05e453 DEPL-dShippedRelease-119 · reason tools/govkit/harness_census.py
+
+2026-12-29T07:43:41Z brief · item DEPL-dShippedRelease-119 · reason 2d9d0dae8db1 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-119-build-brief.md
