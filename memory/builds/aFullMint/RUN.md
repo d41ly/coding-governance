@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · park · unlisted
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: db29e8ee1b1a35dea669a3c7df1580dcc7e8e639
 phase: REVIEWING
@@ -50,3 +51,10 @@ base: acef60b26a495389b13faf3334048689e32351dd
 2026-12-29T01:38:37Z brief · item KICK-aFullMint-2 · reason 039631b332d1 memory/builds/aFullMint/prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief-2.md
 
 2026-12-29T02:11:04Z review · item aFullMint · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 6
+
+2026-12-29T02:50:02Z decision · item Which commit vouches for the watched files in check 5 of the kickoff manifest check? · reason options: the newest stamp by date with two more conditions, as the round 2 report proposes; the commit that introduced the stamp HEAD carries, asked only for a watched commit the stamp does not cover; the same commit, always compared. The last turns none of 976 landed commits red, needs the least code and closes KICK-aFullMint-4 · pick the commit that introduced the stamp HEAD carries, its watched files always compared with HEAD's
+2026-12-29T02:52:19Z draw · fix-pass · KICK-aFullMint-2 · 3/8 · 20261229T025219Z-10769c
+
+2026-12-29T02:52:19Z dispatch · item 45004d38 KICK-aFullMint-2 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/run-gates/selftest-budgets.txt memory/guides/SESSION-KICKOFF.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-29T02:52:27Z brief · item KICK-aFullMint-2 · reason 5e2672640b8a memory/builds/aFullMint/prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief-3.md
