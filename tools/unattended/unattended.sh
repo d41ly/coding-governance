@@ -1929,7 +1929,8 @@ read_derived_phase() { # run-state file -> sets DP_PHASE (the effective phase) a
 # ADVQ_WHY. ONCE PER PROCESS, and it takes an anchor this process already observed rather than asking
 # again. An advertised tip whose object this clone lacks is an unanswered observation, not a no.
 # A declared landing branch and its tip are the answer in the default branch's place, and one that cannot be
-# followed leaves the ref and sha EMPTY: `derive_refreshed_at` reads a filled pair as observed.
+# followed, or that could not be read, leaves the ref and sha EMPTY: `derive_refreshed_at` reads a filled pair as
+# observed.
 ADVQ_DONE=0; ADVQ_RC=1; ADVQ_REF=""; ADVQ_SHA=""; ADVQ_WHY=""
 read_advertised_tip() { # -> 0 with ADVQ_REF and ADVQ_SHA, or non-zero with ADVQ_WHY
   local _aq_rem _aq_f _aq_rc _aq_adv
@@ -1947,7 +1948,8 @@ read_advertised_tip() { # -> 0 with ADVQ_REF and ADVQ_SHA, or non-zero with ADVQ
     ADVQ_REF=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); print $1; exit }')
     ADVQ_SHA=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }')
     if [ -n "$ADVQ_REF" ] && [ -n "$ADVQ_SHA" ]; then
-      if ! read_declared_tip observe_remote "$_aq_f" "$_aq_rem" "$ADVQ_SHA"; then
+      if ! read_declared_tip observe_remote "$_aq_f" "$_aq_rem" "$ADVQ_SHA" "refs/remotes/$_aq_rem/${ADVQ_REF#refs/heads/}" \
+         || [ "$LT_UNKNOWN" = 1 ]; then
         rm -f "$_aq_f"; ADVQ_REF=""; ADVQ_SHA=""; ADVQ_WHY=$LT_WHY; return 1
       fi
       [ -z "$LT_REF" ] || { ADVQ_REF=$LT_REF; ADVQ_SHA=$LT_SHA; }

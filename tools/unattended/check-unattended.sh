@@ -1982,12 +1982,14 @@ if [ -n "$adv_remote" ] && [ "$POP" != 0 ]; then
     # branch's tip by now, so the runner handed over makes no call and returns the status of the one that
     # filled it. A declaration nobody can follow empties both names and is refused HERE, once: the arms
     # below stay silent on a tip they do not know, and would pass it. A failed call empties both too, and
-    # the per-record message for that fault says so.
+    # the per-record message for that fault says so. A declaration this clone could not READ empties the name
+    # alone, so no check takes the default branch's local ref in the landing branch's place, and check 19 skips.
     if [ -n "$ADV_HEAD" ]; then
       read_heads_status() { return "$_rc2"; }
-      read_declared_tip read_heads_status "$adv_f" "$adv_remote" "$ADV_HEAD"; _rc3=$?
+      read_declared_tip read_heads_status "$adv_f" "$adv_remote" "$ADV_HEAD" "refs/remotes/$adv_remote/$ADV_NAME"; _rc3=$?
       if [ "$_rc3" != 0 ]; then ADV_HEAD=""; ADV_NAME=""
-      elif [ -n "$LT_REF" ]; then ADV_HEAD=$LT_SHA; ADV_NAME=${LT_REF#refs/heads/}; fi
+      elif [ -n "$LT_REF" ]; then ADV_HEAD=$LT_SHA; ADV_NAME=${LT_REF#refs/heads/}
+      elif [ "$LT_UNKNOWN" = 1 ]; then ADV_NAME=""; report "no local ref stands in for the branch runs land on: $LT_WHY"; fi
       [ "$_rc3" != 1 ] || fail 9 "the landing branch this remote declares cannot be followed, so no record was graded against the tip runs land on, and the default branch is no substitute for it: $LT_WHY"
     fi
     # 124 is the bound firing. Either call hitting it means this leg observed nothing it can trust.

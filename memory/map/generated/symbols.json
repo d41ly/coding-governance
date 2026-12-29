@@ -62233,6 +62233,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "run_unfetched",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "run_unit_drift",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -70979,6 +70984,16 @@
     },
     {
       "id": "write_front",
+      "kind": "function",
+      "file": "tools/unattended/check-pass-order.test.sh"
+    },
+    {
+      "id": "write_front",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "write_front_ahead",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
     },

@@ -2234,17 +2234,27 @@ resolve_remote_sh() {
 # and never the default branch.
 #
 # A COMMIT THIS CLONE LACKS answers 0 with nothing declared, because its file cannot be read. Every caller then
-# tests that the tip is here and refuses it in its own words, which is why no caller may drop that test.
+# tests that the tip is here and refuses it in its own words, which is why no caller may drop that test. That
+# answer names the default branch, so where the last fetched copy of it holds the file, readable or not,
+# LT_UNKNOWN=1 and LT_WHY say the declaration went unread, and a caller handing over that tracking ref names no
+# branch. The run can write that ref, so it only ever WITHHOLDS an answer: no branch name is read from it, and
+# without that evidence each caller says what it says in a repository that declares nothing.
 #
 # THE ROW IS MATCHED WHOLE: git matches an `ls-remote` pattern at the tail of a ref, so a pushed branch named
 # `x/refs/heads/land` is listed beside `land`, and ahead of it wherever its name sorts first.
-LT_REF=""; LT_SHA=""; LT_WHY=""
-read_declared_tip() { # <runner> <outfile> <remote> <sha of HEAD> -> 0, LT_REF and LT_SHA set, or both empty where nothing is declared
+LT_REF=""; LT_SHA=""; LT_WHY=""; LT_UNKNOWN=0
+read_declared_tip() { # <runner> <outfile> <remote> <sha of HEAD> [tracking ref of HEAD's branch] -> 0, LT_REF and LT_SHA set, or both empty where nothing is declared
   # 1 with LT_WHY: the declaration is refused, or the remote holds no such branch. 5: the remote did not answer.
   # 124: the runner's wall-clock bound fired. The runner takes `<outfile> <git args…>` and prints nothing.
   local RR_GIT=GIT RR_LANDING="" RR_WHY="" _dt_rc
-  LT_REF=""; LT_SHA=""; LT_WHY=""
-  GIT cat-file -e "$4^{commit}" 2>/dev/null || return 0
+  LT_REF=""; LT_SHA=""; LT_WHY=""; LT_UNKNOWN=0
+  if ! GIT cat-file -e "$4^{commit}" 2>/dev/null; then
+    if [ -n "${5:-}" ] && [ -n "$(GIT ls-tree --full-tree "$5" -- .governance/landing-branch 2>/dev/null)" ]; then
+      LT_UNKNOWN=1
+      LT_WHY="the remote $3 advertises ${4:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch ${5#"refs/remotes/$3/"} and read again"
+    fi
+    return 0
+  fi
   read_landing_sh "$4" || { LT_WHY=${RR_WHY%.}; return 1; }
   [ -n "$RR_LANDING" ] || return 0
   "$1" "$2" ls-remote --exit-code "$3" "refs/heads/$RR_LANDING"; _dt_rc=$?
@@ -2280,8 +2290,8 @@ read_declared_tip() { # <runner> <outfile> <remote> <sha of HEAD> -> 0, LT_REF a
 # WHOLE history, never to an empty range. An unanswered observation that narrowed the range would be a
 # probe reading zero. The refusals: no remote or more than one, a constant that does not read, a fetch
 # URL that is not the push URL, no working `timeout -k` (the bound would be inert), the bound firing, a
-# remote advertising no HEAD, a landing declaration that cannot be followed, a tip the push's own ref
-# line contradicts, and an advertised object this clone does not hold.
+# remote advertising no HEAD, a landing declaration that cannot be followed or could not be read, a tip the
+# push's own ref line contradicts, and an advertised object this clone does not hold.
 #
 # THE FETCH URL MUST BE THE PUSH URL, and in pre-push the tip must be GATE_PUSH_BASE (closing review
 # round 1, M6). `ls-remote` follows `remote.<name>.url` and `insteadOf`, so a run pointing the fetch URL
@@ -2309,7 +2319,7 @@ run_history_remote() { # <outfile> <git args…> -> rc (124 = the bound fired); 
         "$@" >"$_hr_out" 2>/dev/null
 }
 read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY set
-  local _ah_drv=${1:-} _ah_k _ah_l _ah_v _ah_b="" _ah_cb="" _ah_lb="" _ah_rems _ah_n _ah_rem _ah_fu _ah_pu _ah_f _ah_rc _ah_sha
+  local _ah_drv=${1:-} _ah_k _ah_l _ah_v _ah_b="" _ah_cb="" _ah_lb="" _ah_rems _ah_n _ah_rem _ah_fu _ah_pu _ah_f _ah_rc _ah_sha _ah_ref
   ADVH_SHA=""; ADVH_WHY=""
   if [ -z "$_ah_drv" ] || [ ! -f "$_ah_drv" ]; then
     ADVH_WHY="the driver that holds the remote bounds is not readable: ${_ah_drv:-<none given>}"; return 1
@@ -2354,7 +2364,12 @@ read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY
   _ah_sha=$(awk -F'\t' '{ sub(/\r$/, "", $2) } $2 == "HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }' "$_ah_f" 2>/dev/null)
   # FOLLOWED BEFORE THE COMPARISON BELOW: a push moves the declared branch, so GATE_PUSH_BASE is its tip.
   if [ "$_ah_rc" = 0 ] && [ -n "$_ah_sha" ]; then
-    read_declared_tip run_history_remote "$_ah_f" "$_ah_rem" "$_ah_sha" || { rm -f "$_ah_f"; ADVH_WHY=$LT_WHY; return 1; }
+    _ah_ref=$(awk -F'\t' '{ sub(/\r$/, "", $2) } $2 == "HEAD" && sub(/^ref: refs\/heads\//, "", $1) { print $1; exit }' "$_ah_f" 2>/dev/null)
+    # An unread declaration is said here: compared below, the default branch's tip would only disagree with the push.
+    if ! read_declared_tip run_history_remote "$_ah_f" "$_ah_rem" "$_ah_sha" "refs/remotes/$_ah_rem/$_ah_ref" \
+       || [ "$LT_UNKNOWN" = 1 ]; then
+      rm -f "$_ah_f"; ADVH_WHY=$LT_WHY; return 1
+    fi
     _ah_sha=${LT_SHA:-$_ah_sha}
   fi
   rm -f "$_ah_f"

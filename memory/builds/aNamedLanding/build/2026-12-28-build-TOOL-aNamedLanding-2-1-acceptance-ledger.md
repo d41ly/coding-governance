@@ -23,3 +23,17 @@ arm, green. AC7's figure is that base's. The other lines are what was observed o
 
 The suites are owed to the main loop: `tools/unattended/unattended.test.sh`, `tools/unattended/check-unattended.test.sh` and
 `tools/unattended/check-pass-order.test.sh`. So are the legs of spec section 7.
+
+**The fix pass after the closing review, 2026-12-29.** It repairs M3 and M5 of the round 1 report; deviations 6 to 8 of this unit
+hold what the spec says otherwise. No bar, no suite and no gate but the naming lexicon ran. Each arm was run from its own lines, green
+over this change, and red as follows. M3, in the state where the remote's default branch moved inside the bare remote alone and the last
+fetched copy of it declares a branch: `tools/unattended/unattended.test.sh`, a park over a one-line and over a two-line declaration, red
+over da9b2a29dd, which recorded `<tip> · park · unlisted` for each where this change records `unobserved · park`;
+`tools/unattended/check-unattended.test.sh`, red there, where check 19 excluded the local `front`;
+`tools/unattended/check-pass-order.test.sh`, red there on the reason, `a tip this clone does not hold` with no push line and `the two
+observations disagree` with one. The control in each, a default branch that declares nothing, is green on both sides, and so is
+TOOL-dUnstuckLanding-19 AC6. With nothing declared, one park by both drivers over copies of one repository printed the same bytes and
+wrote the same record, and the gate printed the same lines but for numbers. M5: the rule over bounded remote reads, red with the
+call in `read_declared_tip` changed to `GIT ls-remote` and with a bare read or a second `"$1" "$2" ls-remote` added elsewhere in the
+library; the rule of da9b2a29dd stays green over the first. The local arm of check 15 has no arm here: it does not run while the
+advertised tip is absent. The three suites are owed again.

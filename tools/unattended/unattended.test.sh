@@ -8277,6 +8277,12 @@ echo "MARK ac5-source" >&2
 # ---- the recorded shape this repo refuses. A quoted string that opens no command substitution is dropped
 # ---- before the test, since a message may name the command (TOOL-dRedeemedHarness-7 S11). From a string that
 # ---- opens one, by `$(` or a backtick, the rest of the line is kept whole, so a call inside it still reads.
+# ---- THE LIBRARY IS READ TOO (TOOL-aNamedLanding-2), and two runner shapes are admitted there: the history
+# ---- legs' `run_history_remote`, and the one line of `read_declared_tip` whose runner is its first argument,
+# ---- matched on the raw line, since the loop empties its quotes. WHAT THIS DOES NOT CHECK: that a caller of
+# ---- that step hands it a bounded runner; the arm of the declared landing branch fires the driver's own.
+lsr_dt=$(awk '/^read_declared_tip\(\)/ { f = 1 } f && /^ *"\$1" "\$2" ls-remote / { print NR; exit } f && /^}/ { exit }' "$HERE/lib-unattended.sh")
+n=$((n+1)); [ -n "$lsr_dt" ] || { echo "FAIL read_declared_tip in the kit library asks the remote through no runner handed to it, so either its read is unbounded or the rule below admits a line that is gone"; st=1; }
 lsr_bad=""
 while IFS= read -r hit; do
   # TWO fields to strip, not one: `grep -n` over MORE THAN ONE file prints `file:line:body`, and
@@ -8298,13 +8304,14 @@ while IFS= read -r hit; do
     *'ls-remote'*) ;; *) continue ;;
   esac
   case "$body" in
-    *'observe_remote '*'ls-remote'*) continue ;;
+    *'observe_remote '*'ls-remote'*|*'run_history_remote '*'ls-remote'*) continue ;;
     *'ls-remote --get-url'*)         continue ;;
   esac
+  case "$hit" in "$HERE/lib-unattended.sh:${lsr_dt:-none}:"*) continue ;; esac
   lsr_bad="$lsr_bad
 $hit"
 done <<EOF
-$(grep -n 'ls-remote' "$SCRIPT" "$HERE/check-unattended.sh" 2>/dev/null)
+$(grep -n 'ls-remote' "$SCRIPT" "$HERE/check-unattended.sh" "$HERE/lib-unattended.sh" 2>/dev/null)
 EOF
 n=$((n+1)); [ -z "$(printf '%s' "$lsr_bad" | tr -d '[:space:]')" ] || { echo "FAIL an ls-remote call site sits outside the bounded helper, so a remote observation on that path is unbounded: $lsr_bad"; st=1; }
 
@@ -28136,6 +28143,31 @@ out=$(run_rx --park tRx --item q6 --reason r6 --withheld safety)
 hit  "$out" "a tip this clone does not have, so the commits past BASE"
 same "TOOL-dUnstuckLanding-19 AC6 the fact reads unlisted" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · unlisted"
 
+# ---- TOOL-aNamedLanding-2: the same absent tip where the last fetched main holds a landing declaration, one line
+# ---- or two. The tip is then not known to be the branch runs land on, so the park names no branch and records
+# ---- `unobserved`. The third pass declares nothing and is the control: it moves main the same way and reads
+# ---- `unlisted`. The commit is made inside the bare remote, so no fetch can have brought it here.
+for rx_decl in 'land\n' 'land\nmain\n' ''; do
+  build_rx_fixture no
+  (
+    cd "$rx_root/other" || exit 2
+    [ -z "$rx_decl" ] || { mkdir -p .governance && printf '%b' "$rx_decl" > .governance/landing-branch && git add -A; }
+    git commit -q --allow-empty -m "rx declares ${rx_decl:-nothing}" --no-verify && git push -q origin main
+  ) >/dev/null 2>&1
+  run_rx_git fetch -q origin main
+  RX_TIP=$(git --git-dir="$rx_root/origin.git" -c user.name=t -c user.email=t@t.test commit-tree 'main^{tree}' -p main -m "rx moved in the remote alone $rx_seq")
+  git --git-dir="$rx_root/origin.git" update-ref refs/heads/main "$RX_TIP"
+  out=$(run_rx --park tRx --item q6 --reason r6 --withheld safety)
+  if [ -n "$rx_decl" ]; then
+    hit  "$out" "unattended: refresh — the advertised tip was NOT observed, so this verdict stands on BASE"
+    hit  "$out" "the remote origin advertises ${RX_TIP:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch main and read again"
+    same "TOOL-aNamedLanding-2 a park over an unread declaration records no tip" "$(read_rx_fact refreshed-at)" "unobserved · park"
+  else
+    hit  "$out" "unattended: refresh — the remote advertises refs/heads/main at ${RX_TIP:0:8}, a tip this clone does not have, so the commits past BASE"
+    same "TOOL-aNamedLanding-2 with nothing declared the same park reads unlisted" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · unlisted"
+  fi
+done
+
 # ---- AC7: under in-place nothing refreshes.
 build_rx_fixture yes
 sed -i 's/^LANDER_MODE=.*/LANDER_MODE="in-place"/' "$rx_root/repo/.unattended.conf"
@@ -29556,7 +29588,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5381 -> 5393 by the fix pass of TOOL-aNamedLanding-1: the overlap probe under a declaration, 6 region-one
 # assertions; the landed tip under one nobody can follow, 3 region-four; the lease acquire, 3 region-eight. COUNTED by a
 # direct run of each block alone; no suite ran.
-FLOOR_ASSERTIONS=5393
+# RAISED 5393 -> 5402 by the fix pass of TOOL-aNamedLanding-2: the library's one line that takes its runner, 1 region-three
+# assertion, and a park over a declaration this clone could not read, 8 region-eight. COUNTED by a direct run of each
+# block alone; no suite ran.
+FLOOR_ASSERTIONS=5402
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -29821,7 +29856,8 @@ FLOOR_SHARD_2=375
 # RAISED 771 -> 788 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 788 -> 797 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 797 -> 804 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the same 7, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=804
+# RAISED 804 -> 805 by the fix pass of TOOL-aNamedLanding-2: the same 1 region-three assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=805
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -29970,7 +30006,8 @@ FLOOR_SHARD_7=305
 # RAISED 1668 -> 1672 by TOOL-dRedeemedHarness-3's fix pass: the same 4 region-eight h9c assertions, see FLOOR_ASSERTIONS.
 # RAISED 1672 -> 1718 by TOOL-aNamedLanding-2: the same 46 region-eight declared landing branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 1718 -> 1721 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-eight declared-acquire assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1721
+# RAISED 1721 -> 1729 by the fix pass of TOOL-aNamedLanding-2: the same 8 region-eight unread-declaration assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1729
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

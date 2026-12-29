@@ -14,6 +14,10 @@
 | [2026-12-28-build-TOOL-aNamedLanding-2-deviation-5.md](../build/2026-12-28-build-TOOL-aNamedLanding-2-deviation-5.md) | deviation | — |
 | [2026-12-28-build-TOOL-aNamedLanding-2-widen-3.md](../build/2026-12-28-build-TOOL-aNamedLanding-2-widen-3.md) | widen | — |
 | [2026-12-28-build-TOOL-aNamedLanding-2-widen-4.md](../build/2026-12-28-build-TOOL-aNamedLanding-2-widen-4.md) | widen | — |
+| [2026-12-29-build-TOOL-aNamedLanding-2-deviation-6.md](../build/2026-12-29-build-TOOL-aNamedLanding-2-deviation-6.md) | deviation | — |
+| [2026-12-29-build-TOOL-aNamedLanding-2-deviation-7.md](../build/2026-12-29-build-TOOL-aNamedLanding-2-deviation-7.md) | deviation | — |
+| [2026-12-29-build-TOOL-aNamedLanding-2-deviation-8.md](../build/2026-12-29-build-TOOL-aNamedLanding-2-deviation-8.md) | deviation | — |
+| [2026-12-29-build-TOOL-aNamedLanding-2-widen-7.md](../build/2026-12-29-build-TOOL-aNamedLanding-2-widen-7.md) | widen | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-1 TOOL-aNamedLanding-3 |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
