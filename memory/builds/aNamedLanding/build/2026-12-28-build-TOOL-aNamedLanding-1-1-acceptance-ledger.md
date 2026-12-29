@@ -52,3 +52,13 @@ shared, no refusal said, and the lease refused. M8: `check_declared_default` of 
 taken out of the renderer, which answered `main`. The exits row: `write_refusal default-branch "$why"; exit 1 ;;` is in the unknown list
 without it and gone with it; the two other unknown exits predate this build. With no declaration the lander's five landing forms print
 what they print at 2569c1d0bf, `diff` empty over the two outputs with shas and scratch names taken out.
+
+**The fix pass after the closing review's second round, 2026-12-29.** It repairs M1 and L1 of the round 2 report; deviations 11 and 12
+of this unit hold what the spec says otherwise. No bar, no suite and no gate but the naming lexicon ran. Each arm was run from its own
+lines, green over this change, and red as follows. M1: `test_declaration_refused` of `tools/runtime/selftest.py`, called alone over the
+three callers of 3308df2e81, answered `('unresolved', None)` for an act no record names, `('not-local', 'unknown')` for one a tracked
+record names, and `stale epoch: the act's binding reads not-local` for the guard's denial, each with no reason; the check with two
+remotes, none chosen and no declaration was green on both sides. L1: row 124 of `tools/push-main.test.sh`, over the lander of
+3308df2e81, whose second attempt printed `Nothing was merged or pushed; run again.` with the first attempt's merge at HEAD. Rows 117
+to 121 now refuse those words as well, so they were red over that lander too and cover each of the three messages; 122, 123 and 123b
+stayed green on both.

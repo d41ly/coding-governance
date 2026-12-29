@@ -314,7 +314,9 @@ fail=0
 # origin/main at 04fefcde5c; no suite ran in the pass.
 
 # 232 = 224 + TOOL-aNamedLanding-1's eight rows, 117 to 123b, counted by a direct run of the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=232
+# 233 = 232 + the second round of its closing review, one row, 124, counted by a direct run of the block; no suite ran
+# in the pass.
+FLOOR_ASSERTIONS=233
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3658,11 +3660,13 @@ else
   skipped=1; echo "  skip — 58 no runtime kit, govkit deployer, runlog kit, regen.py or python beside this lander, so the Gov-* trailer arms did not run"
 fi
 
-# 117 to 123 — THE LANDING BRANCH IS ASKED AGAIN AFTER THE FETCH (TOOL-aNamedLanding-1). The lander picks its branch from
+# 117 to 124 — THE LANDING BRANCH IS ASKED AGAIN AFTER THE FETCH (TOOL-aNamedLanding-1). The lander picks its branch from
 #      this clone's copy of the remote's main, and its own fetch can bring in the commit that declares another one. The
 #      hook asks after that fetch, so the push would be no landing to it and would land with no bar. RED over a lander
 #      that asks once: 117, 119, 120 and 121 land and 118 prepares. 122 and 123 are the controls, green on both: a
-#      declaration that has not moved lands, and with none there is one fetch and no line of the check.
+#      declaration that has not moved lands, and with none there is one fetch and no line of the check. 124: the first
+#      attempt merges, a declaration pushed while its gate runs makes its push lose the race, and the second attempt
+#      stops with that merge on the branch. RED over a stop that says nothing was merged, which each row refuses.
 build_declared() { # <case> <the branch main declares, or -> -> in the clone, main and land fetched and its pointer on main; dr the remote, dp the person's clone
   dr="$tmp/remote$1.git"; dp="$tmp/person$1"
   git init -q --template= --bare -b main "$dr"; setup_repo "$tmp/work$1" origin "$dr"
@@ -3680,6 +3684,7 @@ run_declared() { # [lander argument…] -> DO DC, its output and exit; DM DL, th
 }
 check_declared() { # <case and what it shows> <exit> <text> <main> <land> <HEAD> -> one row over the last run
   case "$DC|$DM|$DL|$DH|$DO" in
+    *"Nothing was merged"*) bad "$1: the lander claims that nothing was merged, which it cannot know of an earlier attempt: $DO" ;;
     "$2|$4|$5|$6|"*"$3"*) ok "$1" ;;
     *) bad "$1: expected rc $2, '$3', main ${4:0:8} land ${5:0:8} HEAD ${6:0:8}, got rc $DC main ${DM:0:8} land ${DL:0:8} HEAD ${DH:0:8}: $DO" ;;
   esac
@@ -3709,6 +3714,11 @@ build_declared 123 -; dl=$(git rev-parse land); git commit -q --allow-empty -m "
 export GIT_TRACE="$tmp/trace123"; run_declared; unset GIT_TRACE
 check_declared "123 with no declaration the landing goes through" 0 "landed main on origin" "$dh" "$dl" "$dh"
 [ "$(grep -c 'built-in: git fetch' "$tmp/trace123")" = 1 ] && ok "123b ...after one fetch" || bad "123b expected one fetch, got: $(grep 'built-in: git fetch' "$tmp/trace123")"
+build_declared 124 -; dl=$(git rev-parse land); git commit -q --allow-empty -m "TOOL-tFix-124: work"; dh=$(git rev-parse HEAD)
+git -C "$dp" commit -q --allow-empty -m "a person's work"; git -C "$dp" push -q --no-verify origin main
+{ declare -f write_declared; printf 'dp=%q\nwrite_declared "land\\n"\n' "$dp"; } > "$tmp/declare124.sh"
+GOV_GATE_CMD="bash $tmp/declare124.sh" run_declared
+check_declared "124 a stop on the second attempt says the first one's merge is still on the branch" 2 "Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch" "$(git -C "$dp" rev-parse HEAD)" "$dl" "$(git rev-list --merges -1 "$dh..HEAD")"
 cd "$SRC" || exit 2
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose

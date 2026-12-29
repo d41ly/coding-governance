@@ -27,9 +27,10 @@ the driver (TOOL-dWellOiledMachine-25 S5); `read_held_epoch` answers `none` wher
 before the supervisor's own write is denied.
 
 THE FACTS (S3) are read once per gated call: the session binding's `act`, the act's published binding with its
-source, the held epoch of the named call's build, the named call, whether `<act>.admitted` exists, and
-`harness-fan`, the `fan` of the target's `point.role-harnesses` row in this kit's `points.toml` (`null` without
-one), which act-binding.js hashes with the call's `roles` and `efforts` (TOOL-dWellOiledMachine-19 S4).
+source and, where a refusal kept it from being fetched, the reason as `why`, the held epoch of the named call's
+build, the named call, whether `<act>.admitted` exists, and `harness-fan`, the `fan` of the target's
+`point.role-harnesses` row in this kit's `points.toml` (`null` without one), which act-binding.js hashes with the
+call's `roles` and `efforts` (TOOL-dWellOiledMachine-19 S4).
 
 THE RECONCILE (S6, S7) reads the act session's transcript through the `session_glob_py` block `trace.py`
 carries, its Workflow runs as the run directories under its `subagents/workflows/`, each run's started agents
@@ -237,7 +238,8 @@ def read_act_facts(sid, act, repo=None) -> dict:
     named, admitted, binding = None, None, {"source": "malformed", "epoch": None}
     if act_mod.ACT_RE.fullmatch(str(act)):
         got = bindings.read_binding(repo, act)
-        binding = {"source": got["source"], "epoch": (got["fields"] or {}).get("epoch")}
+        binding = {"source": got["source"], "epoch": (got["fields"] or {}).get("epoch"),
+                   **({"why": got["why"]} if "why" in got else {})}
         named = read_named_call(act, repo)
         admitted = act_mod.resolve_acts_dir(repo) / f"{act}.admitted"
     build = named.get("build") if named else None

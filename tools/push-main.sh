@@ -1781,16 +1781,16 @@ check_landing_branch() { # -> 0 this landing is still for $def; 1 it is not, or 
   case "$RR_HEAD" in
     ""|"refs/remotes/$remote/$def") ;;
     *) if ! git fetch -q --no-tags --no-write-fetch-head "$remote" "+refs/heads/${RR_HEAD#"refs/remotes/$remote/"}:$RR_HEAD" 2>/dev/null && [ -n "$RR_LANDING" ]; then
-         echo "push-main: 'git fetch $remote ${RR_HEAD#"refs/remotes/$remote/"}' failed, so whether $def is still the branch builds land on is unknown. Nothing was merged or pushed." >&2
+         echo "push-main: 'git fetch $remote ${RR_HEAD#"refs/remotes/$remote/"}' failed, so whether $def is still the branch builds land on is unknown. Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch." >&2
          return 1
        fi ;;
   esac
   if ! GOV_REMOTE=$remote resolve_remote_sh; then
-    echo "push-main: the branch builds land on cannot be told after the fetch — $RR_WHY Nothing was merged or pushed; run again once that is done." >&2
+    echo "push-main: the branch builds land on cannot be told after the fetch — $RR_WHY Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch. Run again once that is done." >&2
     return 1
   fi
   [ "$RR_BRANCH" != "$def" ] || return 0
-  echo "push-main: the landing branch changed — $remote now names '$RR_BRANCH', and this landing was for '$def'. Nothing was merged or pushed; run again." >&2
+  echo "push-main: the landing branch changed — $remote now names '$RR_BRANCH', and this landing was for '$def'. Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch. Run again." >&2
   return 1
 }
 

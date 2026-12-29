@@ -1632,10 +1632,15 @@ def test_declaration_refused():
     """TOOL-aNamedLanding-1: `bindings.read_binding` and `unit_holder.read_decision_registers` over a clone whose
     remote declares its landing branch in two lines, which nobody can follow. Each gives the ladder's reason, where
     each read this clone alone and said nothing before. With two remotes, none chosen and no declaration, each
-    answers from this clone as it always did."""
+    answers from this clone as it always did. So do the two callers of `read_binding` that name an act to a person,
+    for an act no record names and for one a tracked record names: `session_node.resolve_act`, and
+    `act_binding.read_act_facts` with the denial act-binding.js writes from it."""
     import contextlib
     import io
+    import act_binding
     import bindings
+    import run
+    import session_node
     import unit_holder
     kept = {k: os.environ.pop(k, None) for k in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH")}
     top, act = pathlib.Path(tempfile.mkdtemp(prefix="rtd")), "act-0a1b2c3d4e5f"
@@ -1650,11 +1655,31 @@ def test_declaration_refused():
             with contextlib.redirect_stderr(said):
                 regs = unit_holder.read_decision_registers(a, "tFx")
             return bindings.read_binding(a, act), regs, said.getvalue()
+
+        def read_callers():
+            """`resolve_act`'s answer for each act, or its refusal's text; the facts' `binding`; and the denial."""
+            nodes = []
+            for token in (act, SN_RECORDED):
+                try:
+                    nodes.append(session_node.resolve_act(a, token))
+                except session_node.Refused as exc:
+                    nodes.append(str(exc))
+            facts = act_binding.read_act_facts("none", act, a)
+            call = {"tool_name": "Workflow", "tool_input": {"args": {"act": act}}}
+            return nodes, facts["binding"], run.read_call_decision(call, facts).get("why", "")
+        rec = a / "memory" / "builds" / "fx" / "build" / "2026-12-07-build-TOOL-fx-1-act-1.md"
+        rec.parent.mkdir(parents=True)
+        rec.write_text(f"- **Act:** {SN_RECORDED}\n- **Session:** {SN_S2}\n", encoding="utf-8", newline="\n")
+        bindings.run_fixture_git(a, "add", "-A")
         bindings.run_fixture_git(a, "checkout", "-q", "--detach")   # the branch of a clone names its remote
         bindings.run_fixture_git(a, "remote", "add", "zq-second", "zq-second.git")
         got = read_both()
         check("ladder: two remotes and none chosen are answered from this clone",
               got == ({"source": "not-local", "fields": None}, [("k1", "s-1")], ""), got)
+        nodes, held, denial = read_callers()
+        check("ladder: two remotes and none chosen leave an act's node and the act guard's denial as they were",
+              nodes == [("unresolved", None), ("not-local", "unknown")] and held == {"source": "not-local", "epoch": None}
+              and denial == "stale epoch: the act's binding reads not-local", (nodes, held, denial))
         bindings.run_fixture_git(a, "remote", "remove", "zq-second")
         bindings.run_fixture_git(a, "checkout", "-q", "main")
         (a / ".governance" / "landing-branch").write_text("land\nmain\n", encoding="utf-8", newline="\n")
@@ -1664,6 +1689,14 @@ def test_declaration_refused():
         bind, regs, said = read_both()
         check("declaration refused: a binding not here says why nothing was fetched",
               bind["source"] == "not-local" and bind.get("why", "").startswith(why), bind)
+        nodes, held, denial = read_callers()
+        check("declaration refused: the node of an act no record names is refused with the reason",
+              str(nodes[0]).startswith(why), nodes)
+        check("declaration refused: so is the node of an act a tracked record names",
+              str(nodes[1]).startswith(why), nodes)
+        check("declaration refused: the act's facts carry the reason, and the guard's denial says it",
+              held.get("why", "").startswith(why) and denial.startswith(f"stale epoch: the act's binding reads not-local: {why}"),
+              (held, denial))
         verdict = bindings.derive_act_verdict(a, [act], act, {})
         check("declaration refused: the verdict line of an act carries the reason",
               verdict[0] == "not-local" and verdict[1].startswith(f"{act} · {why}"), verdict)
