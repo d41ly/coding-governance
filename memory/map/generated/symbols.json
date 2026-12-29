@@ -55,6 +55,11 @@
     {
       "id": "Bench",
       "kind": "class",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "Bench",
+      "kind": "class",
       "file": "tools/playbook/adopt_declarations.py"
     },
     {
@@ -5018,6 +5023,11 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "build_host",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "build_hv_repo",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -5556,6 +5566,11 @@
       "id": "build_overlay",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "build_overlay_tree",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "build_own",
@@ -8798,6 +8813,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "check_blank",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_blob_batch",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11380,6 +11400,11 @@
     {
       "id": "check_held",
       "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "check_held",
+      "kind": "function",
       "file": "tools/playbook/code_enrich.py"
     },
     {
@@ -11668,9 +11693,19 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "check_import",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_import_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_import_registration",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_improvement",
@@ -12356,6 +12391,16 @@
       "id": "check_ledgers_admission",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "check_leg",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "check_leg_argv",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_leg_case",
@@ -13903,6 +13948,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "check_plan",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_plan_line",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -14970,6 +15020,11 @@
     {
       "id": "check_refusals",
       "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "check_refusals",
+      "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
@@ -15011,6 +15066,11 @@
       "id": "check_registered",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "check_registration",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_registry",
@@ -15996,6 +16056,11 @@
       "id": "check_seam_plant",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_secret",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_secret_case",
@@ -17428,9 +17493,19 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_test_job",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_test_path",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "check_test_table",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_tests",
@@ -18221,6 +18296,11 @@
       "id": "check_wake_leftover",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_walk",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "check_walk_exit",
@@ -21293,6 +21373,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "derive_commands",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "derive_comment_blocks",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -22781,6 +22866,11 @@
       "id": "derive_import_aliases",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_import_name",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "derive_impure_reason",
@@ -24428,6 +24518,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "derive_plan",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "derive_plant_needle",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -24571,6 +24666,11 @@
       "id": "derive_product_rows",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "derive_program",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "derive_progress",
@@ -26173,6 +26273,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "derive_shown",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "derive_side_state",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -26196,6 +26301,11 @@
       "id": "derive_skill_steps",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "derive_skip",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "derive_slice",
@@ -29493,6 +29603,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "load_adopt",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "load_affordance_exempt",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -30003,6 +30118,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "load_overlay_door",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "load_owned_names",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
@@ -30106,6 +30226,11 @@
       "id": "load_registry",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "load_remote",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "load_resolver",
@@ -30886,6 +31011,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "main",
@@ -35628,6 +35758,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "print_said",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "print_scaffold_recipe",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -37700,6 +37835,11 @@
     {
       "id": "read_block",
       "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_block",
+      "kind": "function",
       "file": "tools/playbook/fixtures/composition.py"
     },
     {
@@ -38273,6 +38413,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "read_case_pattern",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_cases",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -38486,6 +38631,11 @@
       "id": "read_ci_jobs",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "read_ci_records",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_ci_table",
@@ -41483,9 +41633,24 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "read_import_row",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_import_rows",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_import_state",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_indent",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_index",
@@ -41668,9 +41833,39 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_job_block",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_job_conclusion",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_job_lines",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_job_name",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_job_pids",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_job_ruling",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "read_job_runs",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_job_total",
@@ -41841,6 +42036,11 @@
       "id": "read_key_value",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "read_keys",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_keys",
@@ -42638,6 +42838,11 @@
       "file": "tools/run-gates/attr_cache.py"
     },
     {
+      "id": "read_leg_rows",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_leg_tests",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
@@ -42891,6 +43096,11 @@
       "id": "read_listing",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "read_listing",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_listing",
@@ -46758,6 +46968,11 @@
       "file": "tools/runtime/facts.py"
     },
     {
+      "id": "read_run_lines",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_run_reports",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -46861,6 +47076,11 @@
       "id": "read_sc_key",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_scalar",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_scan",
@@ -49548,6 +49768,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "read_walk",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_where",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -50906,6 +51131,11 @@
       "id": "remove_scratch_worktree",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
+    },
+    {
+      "id": "remove_secrets",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "remove_sets_edits",
@@ -52948,6 +53178,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "render_fixture_job",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "render_fixture_log",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -53163,6 +53398,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "render_import_row",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "render_index_views",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -53351,6 +53591,11 @@
       "id": "render_leg_line",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "render_leg_row",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "render_leg_row",
@@ -56333,6 +56578,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "resolve_job",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "resolve_job_backend",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -58828,6 +59078,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "resolve_token",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "resolve_tokens",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -60165,6 +60420,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
@@ -60821,6 +61081,11 @@
       "id": "run_charter_scope",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_check",
@@ -61891,6 +62156,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_fixture",
@@ -63348,6 +63618,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_import",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "run_in",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
@@ -63716,6 +63991,11 @@
       "id": "run_lease_verb",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_leg",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_leg",
@@ -64626,6 +64906,11 @@
       "id": "run_plan",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "run_plan",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_plan",
@@ -65711,6 +65996,11 @@
       "id": "run_probe",
       "kind": "function",
       "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "run_probe",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_probe",
@@ -67966,6 +68256,11 @@
       "id": "run_value_plants",
       "kind": "function",
       "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "run_verb",
@@ -77576,6 +77871,11 @@
       "id": "write_image_file",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "write_import",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "write_index_worktree",

@@ -5,9 +5,10 @@
     python remote_verdict.py held [--responses <dir>] <anchor URL> <workflow file>
     python remote_verdict.py pin
 
-ONE BOUNDED GET, `read_api`: https to the literal host `api.github.com`, no redirect followed, no
-credential sent or read, 30 seconds and 4 MiB. A non-200, an oversize body or a non-JSON body is a DEAD
-PROBE. `--responses <dir>` points it at canned JSON files named by `derive_response_name` of the request
+ONE BOUNDED GET, `read_api`: https to the literal host `api.github.com`, no redirect followed, 30 seconds
+and 4 MiB. It reads no credential, and it sends one only where its caller hands it as `token`: no reader of
+this file does, and the integrations kit's reader of an imported CI job alone does (DEPL-dShippedRelease-19).
+A non-200, an oversize body or a non-JSON body is a DEAD PROBE. `--responses <dir>` points it at canned JSON files named by `derive_response_name` of the request
 path, a missing file answering 404: an arm seam, never a conf key.
 
 THE WITNESS RULE, `read_remote_verdict`, for the SHA judged: KEY, a push run of the row's declared
@@ -190,17 +191,19 @@ def derive_response_name(path):
     return re.sub(r"[^A-Za-z0-9._-]", "_", rest) + ".json"
 
 
-def read_api(path, responses=None):
+def read_api(path, responses=None, token=None):
     """The JSON one bounded GET of `path` under api.github.com answers, or its canned file under `responses`;
-    a DeadProbe naming the request otherwise."""
+    a DeadProbe naming the request otherwise, never the `token` the request carried."""
     if responses is not None:
         f = pathlib.Path(responses, derive_response_name(path))
         if not f.is_file():
             raise DeadProbe(f"GET {path} answered HTTP 404")
         body = f.read_bytes()[:CAP + 1]
     else:
-        req = urllib.request.Request(API + path, headers={"Accept": "application/vnd.github+json",
-                                                         "User-Agent": "gov-remote-verdict"})
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": "gov-remote-verdict"}
+        if token is not None:
+            headers["Authorization"] = "Bearer " + token
+        req = urllib.request.Request(API + path, headers=headers)
         try:
             with OPENER.open(req, timeout=GET_BOUND) as r:
                 status, body = r.status, r.read(CAP + 1)

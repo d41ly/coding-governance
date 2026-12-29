@@ -8,6 +8,9 @@ that wants releases. This file is for whoever writes an adapter.
 - `adapters.py` — the header, its check and the command that adds a row.
 - `release.py` — the release program: one pass for one environment.
 - `release_fixture.py` — the program's cases, over a stub engine, a stub verify and a bare remote.
+- `ci_import.py` — a project's own CI job as a leg of its bar: the plan, the import, the leg and the check of what is imported, with
+  its cases, `--fixture`. `help/ci-import.md` is the page for a project that wants one. A runner of tests it does not know is one row
+  of its `CI_TEST_PATTERNS`. What refuses a job is the memory-tree kit's `adopt_program.py`, and never a list here.
 - `engines/compose_systemd.py` — the deploy engine `compose-systemd`, for signed container images on compose and systemd hosts,
   with its cases, `--fixture`. `engines/compose-systemd-host.sh` is its half that runs on the host.
 
@@ -24,11 +27,12 @@ that wants releases. This file is for whoever writes an adapter.
 ## Writing an adapter
 
 An adapter is an argv and a row. The row sits in the runtime kit's point registry, `points.toml`, at the point it serves, and
-carries the header:
+carries the header. The row of an imported CI job names a project's own workflow, so it sits in that project's
+`.governance/ci-imports.toml` instead, under the same header:
 
 | Field | What it holds |
 |---|---|
-| `kind` | `deploy-engine`, `verify` or `release-runner` |
+| `kind` | `deploy-engine`, `verify`, `release-runner` or `ci-job` |
 | `grant` | the service and the scopes the adapter needs, with its `secret` a reference to where the secret lives |
 | `witness-source` | where the adapter's outcome is read back from, keyed by the commit or a receipt |
 | `probe` | an argv that exits 0 where the adapter can answer now; a `deploy-engine`'s is handed the environment after it |

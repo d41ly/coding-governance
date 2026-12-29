@@ -135,7 +135,7 @@ from loop_witness import read_clean_env, run_tree_kill  # noqa: E402
 
 SAY = "adapter"
 #: The kinds a header may name, each later one joined by the unit that builds its first adapter.
-ADAPTER_KINDS = ("deploy-engine", "verify", "release-runner")
+ADAPTER_KINDS = ("deploy-engine", "verify", "release-runner", "ci-job")
 #: How a deploy engine compares and swaps. `none` is the gap it declares: it then runs only where the operator runs it.
 CAS_VALUES = ("native", "built", "none")
 #: The registry a row is read from where the caller names none.
@@ -256,19 +256,22 @@ def render_toml_value(value):
     return json.dumps(value, ensure_ascii=False)
 
 
-def write_adapter_row(row, path):
+def write_adapter_row(row, path, declared=None):
     """`row` appended to the registry at `path` -> the line that says so. ValueError, nothing written, where its header, its
-    grant or the registry's own check refuses it, or where the text would not read back as the row."""
+    grant or the registry's own check refuses it, or where the text would not read back as the row. `declared` is the `[[point]]`
+    rows it is checked against where the file at `path` holds adapter rows alone."""
     why = check_adapter_header(row)
     if why:
         raise ValueError(why)
     held, adapters = points.read_points(path)
+    held = held if declared is None else declared
     known = points.check_points(held, adapters)
     found = [f for f in points.check_points(held, [*adapters, row]) if f not in known]
     if found:
         raise ValueError(found[0])
     old = pathlib.Path(path).read_bytes().decode("utf-8")
-    text = old.rstrip("\r\n") + "\n\n[[adapter]]\n" + "".join("%s = %s\n" % (k, render_toml_value(v)) for k, v in row.items())
+    lead = old.rstrip("\r\n") + "\n\n" if old.strip() else ""
+    text = lead + "[[adapter]]\n" + "".join("%s = %s\n" % (k, render_toml_value(v)) for k, v in row.items())
     if tomllib.loads(text)["adapter"][-1] != row:
         raise ValueError("the row does not read back as it was given")
     pathlib.Path(path).write_bytes(text.replace("\r\n", "\n").encode("utf-8"))

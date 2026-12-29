@@ -849,6 +849,52 @@
     ]
   },
   {
+    "name": "ci import registration",
+    "tag": "leg.integrations.ci-import-registration",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "holds each imported CI job to its ruling and its row",
+    "argv": [
+      "python",
+      "{prefix}/integrations/ci_import.py",
+      "check"
+    ],
+    "guard": [],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "practice.gate",
+      "practice.security"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "ci import fixtures",
+    "tag": "leg.integrations.ci-import-fixtures",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "drives the import of a CI job past what it refuses",
+    "argv": [
+      "python",
+      "{prefix}/integrations/ci_import.py",
+      "--fixture"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "integrations release",
     "tag": "leg.integrations.integrations-release",
     "tests": [

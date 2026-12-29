@@ -90,6 +90,14 @@ uname = ["Linux"]
 runs-on = "ubuntu-latest"
 launch = ["bash", "{kit}/run-held-wsl.sh", "--bar"]
 
+# The imported CI jobs (DEPL-dShippedRelease-19). No row of one stands here: each names a project's own workflow, and an update of
+# the kits replaces this file. A project's rows are in its `.governance/ci-imports.toml`, written by the integrations kit's
+# `ci_import.py import` and graded by its `check`, each under the header `adapters.py` grades.
+[[point]]
+name = "point.flow.ci-imports"
+purpose = "a project's own CI test jobs, each a leg that reads what the job concluded on its host"
+contract = "a row of the project's .governance/ci-imports.toml carries the adapter header with kind ci-job, a workflow and a job, and its run argv exits 0 on a green conclusion alone, a read that failed never green (DEPL-dShippedRelease-19 S4, S6)"
+
 [[point]]
 name = "point.flow.version"
 purpose = "kits.version, which mints each kit whose shipped bytes moved"
