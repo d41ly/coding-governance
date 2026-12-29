@@ -16318,6 +16318,12 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     entry's `[[regenerate]]` argvs run from the repo root. `--head` defaults to `MERGE_HEAD`
     mid-merge, else `HEAD`.
 
+    WHAT AN EXIT OF THOSE ARGVS MEANS is the entry's own `[[outcome]]` rows, read as `update` reads them
+    (DEPL-dShippedRelease-122): a stop that a row accepts prints `<means> · regenerate stopped` and the mint
+    goes on. The probes are resolved in `derive_home_ctx`, the context the argv was, and never in a target's, so
+    no answer of `deploy.toml` is read here; and it is built ahead of the argvs, so one that cannot be built
+    fails a run whose every argv exits 0.
+
     THE LATER ROUNDS. A marker of one kit can sit in a file another ships, so those writes can move a
     kit the range did not. An entry not yet raised whose measured bytes differ from those read before
     the first write is raised the same way, its line naming the file, `moved by this mint: <file>`,
@@ -16330,7 +16336,7 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     tree when this exits non-zero. DOES NOT SEE a regenerate output of a kit raised in one round that
     stamps the version of a kit raised in a later one: no argv is run again, and the lander's own
     regeneration follows the mint. Exit 1 on an unresolvable base or head, a `broken` entry, a failed
-    write or a regenerate exiting non-zero, in any round; 2 on an unreadable registry; else 0.
+    write or a regenerate exit `outcome_accepted` refuses, in any round; 2 on an unreadable registry; else 0.
     """
     r = Report()
     descs = read_descriptors(root, load_registry(root), r)
@@ -16386,18 +16392,24 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
         raised.update(owed)
         write_version_carriers(root, descs, basis)
         for eid in owed:
-            for argv in derive_regenerate_argvs(root, eid, descs[eid][0]):
+            desc = descs[eid][0]
+            ctx = derive_home_ctx(root, eid, desc)
+            for argv in derive_regenerate_argvs(root, eid, desc):
                 try:
                     p = subprocess.run(resolve_shell_argv(argv), cwd=str(root), capture_output=True,
                                        text=True, encoding="utf-8", errors="replace")
                     rc, tail = p.returncode, (p.stdout + p.stderr).strip().splitlines()[-5:]
                 except OSError as e:
                     rc, tail = 127, [str(e)]
-                if rc != 0:
+                outcome = classify_outcome(root, desc, ctx, rc)
+                if not outcome_accepted(rc, outcome, declares_outcome_for(desc, rc)):
                     print(f"mint: {eid} · FAILED · regenerate exited {rc}: {' '.join(argv)}")
+                    print(f"  no declared outcome of '{eid}' accepts that exit here")
                     for ln in tail:
                         print(f"  {ln}")
                     return 1
+                if rc != 0:
+                    print(f"mint: {eid} · {(outcome or {}).get('means') or '(unnamed)'} · regenerate stopped")
         owed = {}
         for eid in graded:
             if eid in raised:

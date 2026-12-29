@@ -613,7 +613,7 @@ def run_check(root):
 FX_CI, FX_NIGHT, FX_GITLAB = ".github/workflows/ci.yml", ".github/workflows/night.yaml", ".gitlab-ci.yml"
 FX_BUILD, FX_UNIT, FX_DAY = "dAdoption", "TOOL-dAdoption-1", "2026-12-01"
 FX_HEAD = "on: push\npermissions:\n  contents: read\njobs:\n"
-FX_REMOTE = "https://github.com/acme/app.git"
+FX_HUB, FX_REMOTE = "fx-hub", "https://github.com/acme/app.git"
 FX_TOKEN = "fixture-token-value"
 
 
@@ -657,7 +657,7 @@ class Bench:
         """A repository of `files` whose one remote is a project of GitHub, asked nothing here."""
         self.root.mkdir()
         self.run_git("init", "-q", "--template=")
-        self.run_git("remote", "add", "origin", FX_REMOTE)
+        self.run_git("remote", "add", FX_HUB, FX_REMOTE)
         self.write_files({".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', **files}, "the project")
 
     def write_records(self, *jobs):
@@ -828,7 +828,7 @@ def check_leg(b):
     listing.unlink()
     b.check_run("and is dead with no answer", ("probe", *argv[1:]), 1, "DEAD PROBE")
     b.check_run("a name nothing imported is refused", ("leg", "other"), 2, "not read", "named other")
-    b.run_git("remote", "set-url", "origin", "https://example.invalid/a/b.git")
+    b.run_git("remote", "set-url", FX_HUB, "https://example.invalid/a/b.git")
     b.check_run("a remote that is not GitHub is a dead probe", argv, 1, "DEAD PROBE", "not a github.com repository")
 
 

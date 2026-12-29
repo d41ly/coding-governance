@@ -17,10 +17,14 @@ implementation. An arm with no stated expectation is a test written after the fa
 which is the shape the contract refuses by name. Each asserts a MESSAGE or an on-disk effect and
 never an exit code alone — an exit code shared by six unrelated outcomes is the ambiguity the
 descriptors' outcome probes exist to resolve.
+
+`--case <name>` runs one entry of `MINT_CASES` alone, the cases of gov's own landing step, which no adopter has
+(DEPL-dShippedRelease-122). With no argument every one of them runs beside the shapes.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import pathlib
@@ -708,15 +712,114 @@ def check_role_move(tmp: pathlib.Path) -> None:
               and not ln.startswith("  ") for ln in oc.splitlines()), oc[-900:])
 
 
+# ------------------------------------------------------------------------------- gov's own landing step, `mint`
+#: What a mint case's git and children run under: no config of this machine, so an identity, a signing rule or a
+#: hook path of the user's own cannot decide a case.
+MINT_ENV = dict(ROLE_ENV, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+#: A table no verb reads, on each kit `mint` re-renders. Its one string is an answer of gov's own `deploy.toml` that a
+#: target's context refuses, so a `mint` that read an exit in that context would end there and not go on.
+MINT_PLANT = NL + "[mint-plant]" + NL + 'answer = "{stream_ownership}"' + NL
+
+
+def run_in_clone(clone: pathlib.Path, *argv: str) -> subprocess.CompletedProcess:
+    """One command of a mint case, run in `clone` under `MINT_ENV`, its output captured."""
+    return subprocess.run(govkit.resolve_shell_argv(list(argv)), cwd=str(clone), capture_output=True, encoding="utf-8",
+                          errors="replace", env=MINT_ENV)
+
+
+def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
+    """A clone of THIS repository that a case may mint in, and the commit it mints from: `(clone, rev)`.
+
+    The tracked `.governance/deploy.toml` stays as cloned. Every path under the install prefix that differs from
+    HEAD here is copied over the clone, so an uncommitted edit of `govkit.py` is what runs there, and each descriptor
+    carrying a `[[regenerate]]` row gains `MINT_PLANT`. Both are committed, and that commit is `rev`. The objects are
+    borrowed (`--shared`), which reaches across volumes where a hard link does not, and the build records stay out of
+    the work tree, as in the aged shape below: they are most of its files. A git step that fails raises.
+    """
+    clone = tmp.resolve() / "mint-clone"
+
+    def run_step(at: pathlib.Path, *args: str) -> str:
+        """A git command the clone cannot be built without -> what it printed; a failure raises."""
+        p = run_in_clone(at, "git", *args)
+        if p.returncode:
+            raise RuntimeError(f"git {args[0]} exited {p.returncode}: {p.stderr.strip()}")
+        return p.stdout
+
+    run_step(ROOT, "clone", "-q", "--shared", "--no-checkout", "-c", "core.autocrlf=false", "-c", "user.name=t",
+             "-c", "user.email=t@e", str(ROOT), str(clone))
+    run_step(clone, "sparse-checkout", "set", "--no-cone", "/*", "!/memory/builds/")
+    run_step(clone, "checkout", "-q", "-b", "fx")
+    moved = [row[3:] for row in run_step(ROOT, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all",
+                                         "--", PFX or ".").split("\0") if row]
+    for rel in moved:
+        if (ROOT / rel).is_file():
+            (clone / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / rel, clone / rel)
+        else:
+            (clone / rel).unlink(missing_ok=True)
+    print(f"mint clone · overlay · {len(moved)} path(s)")
+    for desc, rel in govkit.read_shipped_descriptors(clone).values():
+        if desc.get("regenerate"):
+            with open(clone / rel, "a", encoding="utf-8", newline=NL) as fh:
+                fh.write(MINT_PLANT)
+    run_step(clone, "add", "-A")
+    run_step(clone, "commit", "-q", "-m", "the tree under test")
+    return clone, run_step(clone, "rev-parse", "HEAD").strip()
+
+
+def check_moved_kit(tmp: pathlib.Path) -> None:
+    """`mint-moved-kit` (DEPL-dShippedRelease-122 AC1): a move of the integrations kit lands.
+
+    Gov asks for no emitted workflow, so the kit's one regenerate exits as the declared stop `ci-not-declared`. The
+    file moved is the script that argv runs, and the child is `mint` as the lander starts it, in gov's own tree.
+    """
+    eid = "integrations"
+    clone, rev = build_mint_clone(tmp)
+    desc = govkit.read_shipped_descriptors(clone)[eid][0]
+    was = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
+    argv = govkit.derive_regenerate_argvs(clone, eid, desc)[0]
+    with open(clone / argv[1], "a", encoding="utf-8", newline=NL) as fh:
+        fh.write("# moved by a case" + NL)
+    run_in_clone(clone, "git", "commit", "-q", "-am", "move the kit")
+    p = run_in_clone(clone, sys.executable, str(clone / GOVKIT.relative_to(ROOT)), "mint", "--base", rev)
+    lines = p.stdout.splitlines()
+    now = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
+    check("mint-moved-kit: `mint` goes on past the stop the kit declares, exit 0",
+          p.returncode == 0 and f"mint: {eid} · ci-not-declared · regenerate stopped" in lines, p.stdout + p.stderr)
+    check("mint-moved-kit: ...and the kit's version moved on its constant line",
+          was != now and f"mint: {eid} · {was} -> {now}" in lines, f"{was} -> {now}{NL}{p.stdout}{p.stderr}")
+
+
+#: The cases of `mint`, each a clone of this repository and so gov's alone: this file travels nowhere.
+MINT_CASES = {"mint-moved-kit": check_moved_kit}
+
+
+def print_verdict() -> int:
+    """The run's last line, off `FAILURES`, and the exit it stands for."""
+    if FAILURES:
+        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]))
+        return 1
+    print("govkit-matrix: all arms held")
+    return 0
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser(prog="matrix.py", description="The deployer driven against repo shapes.")
+    ap.add_argument("--case", choices=list(MINT_CASES), metavar="<name>", help="run one case of `mint` alone")
+    case = ap.parse_args().case
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
+        if case:
+            MINT_CASES[case](tmp)
+            return print_verdict()
         shapes = 0
 
         # The descriptor-shaped arms first: they need no install, so a registry that has re-opened
         # the accepted-stop hole says so in milliseconds rather than after five scratch installs.
         check_outcome_probes(tmp)
         check_role_move(tmp)
+        for run_case in MINT_CASES.values():
+            run_case(tmp)
         # TOOL-dFurnishedOrders-61 AC7. EXPECTED: an empty prefix is spelled `tools/`, a set one unchanged,
         # and the engine reads the same out of the descriptor each one writes.
         for pfx, want in (("", "tools/"), ("x/", "x/")):
@@ -1069,11 +1172,7 @@ def main() -> int:
         if shapes == 0:
             print("govkit-matrix: NO shape ran — a matrix over nothing is not a matrix")
             return 1
-    if FAILURES:
-        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]))
-        return 1
-    print("govkit-matrix: all arms held")
-    return 0
+    return print_verdict()
 
 
 if __name__ == "__main__":
