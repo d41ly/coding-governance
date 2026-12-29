@@ -62,14 +62,25 @@ a commit, so a tag that somebody moves cannot change what you run.
 The first line of the file, `# gov:ci-emit`, says that the kits wrote it. While the line is there, the next render replaces what
 you edit. So keep a workflow of your own in a file of another name.
 
-A file named `gov-bar.yml` without that first line is yours, and the render refuses to touch it. The same goes for a link or a
-folder of that name:
+A file named `gov-bar.yml` without that first line is yours, and the render refuses to touch it while the table is there. The same
+goes for a link or a folder of that name:
 
 ```text
 ci emit — refused · .github/workflows/gov-bar.yml is there and its first line is not # gov:ci-emit, so it is the project's own and stays as it is
 ```
 
-To turn the job off, take the table out of `.governance/deploy.toml` and delete the file. No command deletes it for you.
+Without the table your file is no fault: an install prints `ci-file-not-ours`, leaves the file and succeeds. Give it another name even
+so. The install records what the file holds, and an update that finds it changed takes it for a render you edited: it holds the
+`integrations` kit back and exits 1.
+
+To turn the job off, take the table out of `.governance/deploy.toml` and delete the file. No command deletes it for you. If you take
+out the table alone, the job still runs. The next install fails, and so does the next update that changes the kit, with this line:
+
+```text
+ci emit — not declared · gov-bar.yml stale: a render wrote .github/workflows/gov-bar.yml, and no [gate_runner.ci] in .governance/deploy.toml asks for it now. Delete that file if you want no workflow, or put the table back if you want one
+```
+
+Do one of the two, commit it, and run the command again.
 
 | The line says | What to do |
 |---|---|

@@ -38,14 +38,22 @@ placeholders = ["ACTION_CHECKOUT", "ACTION_SETUP_PYTHON", "BAR_RUNNER", "DEFAULT
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
 mutates_index = false
 
-# Exit 3 is a project that asked for no workflow, `EXIT_NOT_DECLARED` of the emitter: an accepted stop and no lost render. The number
-# says it alone, so the probe names the emitter, which an accepted stop owes, and not the workflow: a project may hold a file of that
-# name and have asked for nothing. DEPL-dShippedRelease-89 gives a file that is left behind its own line. Exit 0 is a render, and it is
-# no stop, so its row carries no `ok`. That row stands so that an `update` whose render exits 0 over no file is refused.
+# Exit 3 is a project that asked for no workflow, `EXIT_NOT_DECLARED` of the emitter: an accepted stop and no lost render. It is one only
+# where no workflow is there. The emitter says 3 over a file that a render left behind too, so the absence refuses that run, and the
+# words it fails with are the emitter's own (DEPL-dShippedRelease-89). Exit 4, `EXIT_NOT_OURS`, is a project that asked for nothing and
+# keeps a workflow of its own under that name, which is no fault: its row names no workflow, since the row above forbids that path.
+# Both name the emitter, the presence an accepted stop owes. Exit 0 is a render, and it is no stop, so its row carries no `ok`. That row
+# stands so that an `update` whose render exits 0 over no file is refused.
 [[outcome]]
 code = 3
-probe = { must_exist = "{kit}/ci/ci_emit.py" }
+probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }
 means = "ci-not-declared"
+ok = true
+
+[[outcome]]
+code = 4
+probe = { must_exist = "{kit}/ci/ci_emit.py" }
+means = "ci-file-not-ours"
 ok = true
 
 [[outcome]]

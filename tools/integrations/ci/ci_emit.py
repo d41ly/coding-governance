@@ -10,7 +10,10 @@ one, and the check of its pins (DEPL-dShippedRelease-8, DEPL-dShippedRelease-26)
 `gov-bar.template.yml` is the one workflow this kit renders, and it names an action by a token alone.
 
 `render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and where it
-does not it says `not declared` and exits 3, so that no exit of 0 stands for a file that is missing. What goes in: the pins; the
+does not it says `not declared` and exits 3, so that no exit of 0 stands for a file that is missing. A file that a render wrote and no
+table asks for any more is called stale on standard error, with what to do about it: this program deletes nothing, and the file runs
+on at the host until somebody does (DEPL-dShippedRelease-89). One of that name that no render wrote is the project's own, and has an
+exit of its own. What goes in: the pins; the
 default branch by the remote ladder below; the path of the bar's runner in that project, where its receipt says the kit sits
 (DEPL-dShippedRelease-54), and with no runner there nothing is written; the Python floor the receipt records as `python_floor`, or,
 in a tree that declares the floor itself as gov's does, that declaration; and the platforms. What stands below `jobs:` is one job,
@@ -28,12 +31,11 @@ the standard library reads no YAML:
     workflow of gov's, so a row that only gov uses is no finding there, and the line says that nothing was graded.
 
 Exit 0 written, unchanged, or a check with no finding; 1 a finding, or a case that missed; 2 refused, nothing written; 3 a render
-that no table asked for, nothing written.
+that no table asked for, nothing written, with a stale file named where one is left; 4 the same where the file there is the project's.
 
 WHAT IT DOES NOT CHECK: that a sha is the commit its tag names upstream, which takes a network read; that the rendered job passes
 on a runner, or that one is there to run it; an action or an image named by any other key than `uses:`; a key written with an
-escape or an anchor; any workflow of the project's own; and, by a case, an install whose render exits 0 and writes nothing, which
-`run_apply_plants` says more of.
+escape or an anchor; any workflow of the project's own; and an emptied render over a file that is there already, which reads as rendered.
 """
 import argparse
 import contextlib
@@ -201,10 +203,17 @@ def resolve_kit_dir(home, anchor, here):
 SAY, SAY_PINS = "ci emit", "ci pins"
 #: The exit of a `render` that no table asked for. The descriptor of this kit accepts it by an outcome row of the same number.
 EXIT_NOT_DECLARED = 3
+#: The exit where no table asked and the file of that name is the project's own, which an outcome row of its own accepts: the other
+#: row forbids the file, so that one a render left behind is a failure and this one is none.
+EXIT_NOT_OURS = 4
 PINS = "action-pins.toml"
 MARKER = "# gov:ci-emit"
 #: Where a target says that it wants the workflow, where its receipt is, and the one file a render writes.
 DEPLOY, RECEIPT, DEST = ".governance/deploy.toml", ".governance/install.json", ".github/workflows/gov-bar.yml"
+#: What a render says of its own file where no table asks for it, on standard error: an install carries a stopped adopter's last words
+#: from there. The kits cannot know which of the two the project meant, so the line says when each is the one to do.
+STALE = ("not declared · gov-bar.yml stale: a render wrote %s, and no [gate_runner.ci] in %s asks for it now. Delete that file if you "
+         "want no workflow, or put the table back if you want one" % (DEST, DEPLOY))
 #: The tokens a template may hold: each action's by the name of its row, and each value's by the alphabet it is held to.
 ACTION_TOKENS = {"{{ACTION_CHECKOUT}}": "actions/checkout", "{{ACTION_SETUP_PYTHON}}": "actions/setup-python"}
 VALUE_TOKENS = {"{{DEFAULT_BRANCH}}": re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*"),
@@ -508,6 +517,18 @@ def read_emitted(target):
     return held
 
 
+def read_undeclared(target):
+    """`(exit, the line that says it)` of a render that no table asked for, by whose the file at `target` is. The first look is the one the
+    outcome rows take, so a link that leads nowhere reads as no file in both."""
+    if not (target / DEST).exists():
+        return EXIT_NOT_DECLARED, "not declared"
+    try:
+        read_emitted(target)
+    except ValueError:   # no marker, a folder, or a link on the way: a render writes none of them
+        return EXIT_NOT_OURS, "not declared · gov-bar.yml is the adopter's own"
+    return EXIT_NOT_DECLARED, STALE
+
+
 def write_workflow(target):
     """`render`: the workflow of the project at `target`, written where it asked for one -> `(exit, the line that says what happened)`, a
     line of each supported platform that gets no job printed before it. ValueError where anything is refused, and then nothing was
@@ -515,7 +536,7 @@ def write_workflow(target):
     if not target.is_dir():
         raise ValueError("%s is no folder" % target.as_posix())
     if read_ci_table(target) is None:
-        return EXIT_NOT_DECLARED, "not declared"
+        return read_undeclared(target)
     held = read_emitted(target)
     text = (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
     values = resolve_render_values(target)
@@ -655,6 +676,9 @@ def run_check_plants(top, case):
         check_planted(label, argv, want, re.sub(r"\{([a-z]+)\}", lambda m: words[m.group(1)], line), base)
 
 
+#: The line of a file a render left behind, spelled out here as a project reads it.
+STALE_LINE = ("ci emit — not declared · gov-bar.yml stale: a render wrote .github/workflows/gov-bar.yml, and no [gate_runner.ci] in "
+              ".governance/deploy.toml asks for it now. Delete that file if you want no workflow, or put the table back if you want one")
 #: The one remote of a scratch project.
 REMOTE = "hub"
 #: Its install prefix, and the floor its receipt records, which is no floor of gov's.
@@ -738,6 +762,27 @@ def run_render_plants(top, _case):
         check_planted(name, argv, 3, "ci emit — not declared", base)   # the number, not the constant: the outcome row states it too
         if (top / "in" / ".github").exists():
             raise AssertionError("%s · a project that did not opt in was given a file" % name)
+    own, folder = "ci emit — not declared · gov-bar.yml is the adopter's own", dest.parent
+    folder.mkdir(parents=True)
+    for label, planted, want, line in (
+            ("no table and a file a render left", held, 3, STALE_LINE), ("the same over CRLF", held.replace(b"\n", b"\r\n"), 3, STALE_LINE),
+            ("no table and a file of the project's", b"name: mine\n", 4, own),
+            ("the marker on a later line of it", b"name: mine\n# gov:ci-emit\n", 4, own), ("an empty one", b"", 4, own)):
+        dest.write_bytes(planted)
+        check_planted(label, argv, want, line, base)
+        if dest.read_bytes() != planted:
+            raise AssertionError("%s · the file was changed" % label)
+    dest.unlink()
+    dest.mkdir()
+    check_planted("no table and a folder of that name", argv, 4, own, base)
+    dest.rmdir()
+    folder.rmdir()
+    (top / "away").mkdir()
+    if not build_link(folder, top / "away", True):
+        raise AssertionError("this host makes no link to a folder")
+    check_planted("no table and a link above no file", argv, 3, "ci emit — not declared", base)
+    (top / "away" / dest.name).write_bytes(held)
+    check_planted("no table and a link above a file", argv, 4, own, base)
 
 
 def read_jobs(root):
@@ -937,7 +982,8 @@ def load_deployer():
 
 def write_commit(root):
     """Everything under `root`, committed in a repository there."""
-    for words in (("init", "-q"), ("add", "-A"), ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")):
+    for words in (("init", "-q"), ("add", "-A"),
+                  ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base")):
         subprocess.run(["git", "-C", str(root), *words], check=True, capture_output=True)
 
 
@@ -979,11 +1025,12 @@ def write_install_target(root, name, declared):
 
 
 def check_deployed(label, verb, deployer, source, target, want, holds, lacks):
-    """Run the deployer's `verb`, `apply` or `update`, of `source` over `target`: AssertionError unless it exits `want`, and each of
-    `holds`, the words of one line, stands on a line while each of `lacks` stands on none."""
+    """Run the deployer's `verb`, `apply`, `install` or `update`, of `source` over `target`: AssertionError unless it exits `want`, and
+    each of `holds`, the words of one line, stands on a line while each of `lacks` stands on none."""
     said = io.StringIO()
     with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
         status = (deployer.cmd_update(source, target, "HEAD", True) if verb == "update" else
+                  deployer.cmd_install(source, target, "default", [], {}) if verb == "install" else
                   deployer.cmd_apply(source, target, "default", [], resume=False))
     lines = said.getvalue().splitlines()
     unmet = [words for words in holds if not any(all(word in line for word in words) for line in lines)]
@@ -1003,42 +1050,101 @@ def check_opted_install(deployer, source, root, name):
         raise AssertionError("the installed file does not take the floor its receipt records: %r" % read_jobs(root))
 
 
+def write_moved_pin(source, sha):
+    """Commit in the tree at `source` that the checkout action is pinned by `sha`, so that an update of any project has this kit to move."""
+    pins = source / PREFIX / HERE.parent.name / HERE.name / PINS
+    pins.write_text(pins.read_text(encoding="utf-8").replace(read_action_pins(pins)["actions/checkout"][0], sha), encoding="utf-8", newline="\n")
+    write_commit(source)
+
+
+def write_empty_emitter(source):
+    """Commit in the tree at `source` an emitter of no bytes: it exits 0 and writes nothing."""
+    (source / PREFIX / HERE.parent.name / HERE.name / pathlib.Path(__file__).name).write_text("", encoding="utf-8")
+    write_commit(source)
+
+
 def check_opted_updates(deployer, source, root, name):
     """Two updates of the project at `root` that `check_opted_install` left. A pin that moved is rendered again and accepted. Then the file
     is gone and the emitter is emptied, so that it exits 0 and writes nothing: that is refused, by the outcome row of exit 0 alone, since
     `update` looks at no rendered file afterwards as `apply` does."""
-    ran, kit, moved = "ran %s: " % name, source / PREFIX / HERE.parent.name / HERE.name, "0" * 40
+    ran, moved = "ran %s: " % name, "0" * 40
     write_commit(root)
-    pins = (kit / PINS).read_text(encoding="utf-8")
-    (kit / PINS).write_text(pins.replace(read_action_pins(kit / PINS)["actions/checkout"][0], moved), encoding="utf-8", newline="\n")
-    write_commit(source)
+    write_moved_pin(source, moved)
     check_deployed("a pin that moved", "update", deployer, source, root, 0, ((ran, "-> exit 0 (ci-rendered)"),),
                    ("REFUSED", "problem(s)", "landed-but-inert"))
     if "actions/checkout@%s " % moved not in (root / DEST).read_text(encoding="utf-8"):
         raise AssertionError("the update left the pin it had")
     (root / DEST).unlink()
     write_commit(root)
-    (kit / pathlib.Path(__file__).name).write_text("", encoding="utf-8")
-    write_commit(source)
+    write_empty_emitter(source)
     check_deployed("an exit of 0 and no file", "update", deployer, source, root, 1,
                    ((ran, "-> exit 0  REFUSED"), ("'%s'" % name, "exited 0 and no declared outcome accepts that"), ("1 problem(s)",)),
                    ("(ci-rendered)", "ci-not-declared"))
 
 
+def check_stale_file(deployer, source, top, name):
+    """Take the table out of the project `check_opted_install` left under `top`. Each verb fails with the emitter's own line and leaves
+    the file, whether the receipt holds its render or never did. Once the file is gone too, an update is accepted, and the receipt keeps
+    its row as it stood."""
+    root, carried = top / "table", (("Its stderr ended: " + STALE_LINE,),)   # right behind the colon: no earlier word of the run stands there
+    held = (root / DEST).read_bytes()
+    (root / DEPLOY).write_text((root / DEPLOY).read_text(encoding="utf-8").partition("[gate_runner.ci]")[0], encoding="utf-8", newline="\n")
+    write_commit(root)
+    write_moved_pin(source, "0" * 40)
+    unread = top / "unread"
+    write_install_target(unread, name, False)
+    (unread / DEST).parent.mkdir(parents=True)
+    (unread / DEST).write_bytes(held)
+    write_commit(unread)
+    for label, verb, target in (("a render whose table is gone", "update", root), ("a render whose table is gone", "apply", root),
+                                ("a render whose table is gone", "install", root), ("a render no receipt holds", "apply", unread)):
+        check_deployed(label, verb, deployer, source, target, 1, carried, ("ci-not-declared", "ci-file-not-ours", "%s: not rendered" % DEST))
+        if (target / DEST).read_bytes() != held:
+            raise AssertionError("%s · %s changed the file" % (label, verb))
+    (root / DEST).unlink()
+    write_commit(root)
+    write_moved_pin(source, "1" * 40)
+    check_deployed("the file deleted", "update", deployer, source, root, 0,
+                   (("ran %s: " % name, "-> exit 3 (ci-not-declared)"), ("KEPT [rendered] %s" % DEST, "without rendering")), ("REFUSED", "problem(s)"))
+
+
+def check_unmarked_file(deployer, source, root, name):
+    """Install and update a project at `root` that asked for no workflow and keeps one of its own under that name: AssertionError where a
+    verb fails, calls it stale or changes a byte of it."""
+    held = b"name: mine\non: push\n"
+    write_install_target(root, name, False)
+    (root / DEST).parent.mkdir(parents=True)
+    (root / DEST).write_bytes(held)
+    write_commit(root)
+    stop = ("CONFIGURE %s: adopter exit 4 — ci-file-not-ours [accepted stop]" % name,)
+    for verb, holds in (("apply", (stop,)), ("install", (stop, ("outcome: applied",))), ("update", (("ran %s: " % name, "-> exit 4 (ci-file-not-ours)"),))):
+        if verb == "update":
+            write_commit(root)
+            write_moved_pin(source, "0" * 40)
+        check_deployed("a workflow of the project's own", verb, deployer, source, root, 0, holds, ("problem(s)", "REFUSED", "gov-bar.yml stale"))
+        if (root / DEST).read_bytes() != held:
+            raise AssertionError("%s changed the project's own file" % verb)
+
+
 def run_apply_plants(top, case):
     """An install of this kit by the deployer's own `apply`, its render run as a project's is. A project that asked for no workflow reads
-    an accepted stop. One that asked gets its file, and an `update` renders it again. One that asked and got none fails by the path.
-
-    The loss that `apply` is shown is the emitter's own refusal. An emitter that exits 0 and writes nothing fails by the path there too,
-    and DEPL-dShippedRelease-89 plants it. The case `apply-opting` plants it over `update`."""
+    an accepted stop. One that asked gets its file, and an `update` renders it again. One that asked and got none fails by the path, by
+    the emitter's own refusal and by an emitter that exits 0 and writes nothing. A file that no table asks for fails where a render left
+    it, and is no failure where it is the project's."""
     deployer = load_deployer()
     if deployer is None:
         print("%s: fixture · %s · NOT DRIVEN · no %s kit is in this tree, and it is what installs" % (SAY, case, DEPLOYER_KIT))
         return
     source = top / "source"
     name = write_source(source)
+    if case == "apply-unmarked-file":
+        check_unmarked_file(deployer, source, top / "own", name)
+        return
     if case != "apply-not-declared":
         check_opted_install(deployer, source, top / "table", name)
+    if case == "apply-stale-file":
+        check_stale_file(deployer, source, top, name)
+        return
     if case == "apply-opting":
         check_opted_updates(deployer, source, top / "table", name)
         return
@@ -1056,6 +1162,11 @@ def run_apply_plants(top, case):
                    (ends[1], "ci-not-declared"))
     if (root / DEST).exists():
         raise AssertionError("a refused render left a file")
+    root = top / "emptied"
+    write_install_target(root, name, True)
+    write_empty_emitter(source)
+    check_deployed("a table and a render that writes nothing", "apply", deployer, source, root, 1, ((ends[0] + "0",), ("'%s'" % DEST, "absent")),
+                   (ends[1], "ci-rendered", "ci-not-declared"))
 
 
 CASES = {
@@ -1070,6 +1181,8 @@ CASES = {
     "apply-not-declared": ("an install that asked for no workflow", run_apply_plants),
     "apply-opting": ("an install that asked for one, and its updates", run_apply_plants),
     "apply-render-lost": ("an install that asked for one and got none", run_apply_plants),
+    "apply-stale-file": ("a render whose table is gone", run_apply_plants),
+    "apply-unmarked-file": ("a workflow of the project's own under that name", run_apply_plants),
     RED_CASE: ("a plant over a copy that was red before it", run_check_plants),
 }
 
@@ -1080,7 +1193,8 @@ def run_case(case, whole=False):
     miss for any other reason, or none, is the set's."""
     from unittest import mock
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
-    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    # A case installs this checkout, which is past every release; the deployer reads that word here and in a child alike.
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GOVKIT_INSTALL_FROM="any-commit")
     text, run = CASES[case]
     why = None
     # Only the case of the platforms lands a policy to read; elsewhere the catalogue's default is what the reader answers.
@@ -1134,7 +1248,7 @@ def main(argv):
         if args.verb == "check":
             return print_check(pathlib.Path(args.root), args.workflow)
         status, said = write_workflow(pathlib.Path(args.target))
-        print("%s — %s" % (SAY, said))
+        print("%s — %s" % (SAY, said), file=sys.stderr if said == STALE else sys.stdout)
         return status
     except (ValueError, OSError) as e:
         print("%s — refused · %s" % (SAY, e), file=sys.stderr)

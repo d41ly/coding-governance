@@ -16623,6 +16623,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "check_stale_file",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "check_stale_holder",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -17926,6 +17931,11 @@
       "id": "check_unleased",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_unmarked_file",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_unmerged_live",
@@ -49133,6 +49143,11 @@
       "file": "tools/unattended/commit_trailers.py"
     },
     {
+      "id": "read_undeclared",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "read_undeclared_paths",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -76483,6 +76498,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_empty_emitter",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "write_empty_lists",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -78296,6 +78316,11 @@
       "id": "write_moved_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_moved_pin",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_mp_meminfo",
