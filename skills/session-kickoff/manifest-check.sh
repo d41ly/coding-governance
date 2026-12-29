@@ -4542,18 +4542,24 @@ check_version_only_diff() { # diff-tree or diff-index · its revisions -> 0 wher
   [ "${PIPESTATUS[0]}/${PIPESTATUS[1]}" = 0/0 ]
 }
 
-# A merge has no plain diff, so each parent is compared on its own over all watched paths together. Going on
-# from one parent is git's own rule for leaving a merge out of a path walk, with the markers set aside; git
-# gives no say there to a parent the stamp's commit already contains, and neither does this.
+# A merge has no plain diff, so each parent is compared on its own over all watched paths together. The walk
+# goes on from one parent alone, so no other parent may hold watched content the merge left out: since its one
+# merge base with the parent accepted, each other parent moved nothing watched, or version markers alone. The
+# answer does not depend on where the audited commit or its stamp stands. No base, two bases and a git call that
+# fails are content.
 read_version_only_parent() { # commit -> its first parent it is version-only against, on stdout; 1 where there is none
-  local p ps
+  local p q base ps
   ps=$(git rev-parse "$1^@" 2>/dev/null) || return 1
   for p in $ps; do
-    if [ "$p" != "$ps" ] && [ "$p" != "$LA_SHA" ]; then
-      git merge-base --is-ancestor "$p" "$LA_SHA" 2>/dev/null
-      [ $? = 1 ] || continue
-    fi
-    if check_version_only_diff diff-tree "$p" "$1"; then printf '%s\n' "$p"; return 0; fi
+    check_version_only_diff diff-tree "$p" "$1" || continue
+    for q in $ps; do
+      [ "$q" != "$p" ] || continue
+      base=$(git merge-base --all "$p" "$q" 2>/dev/null) || continue 2
+      case $base in *[!0-9a-f]*) continue 2 ;; esac      # two bases stand on two lines
+      git diff-tree -r --quiet --ignore-submodules=none "$base" "$q" -- "${WATCH[@]}" 2>/dev/null \
+        || check_version_only_diff diff-tree "$base" "$q" || continue 2
+    done
+    printf '%s\n' "$p"; return 0
   done
   return 1
 }

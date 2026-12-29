@@ -351,7 +351,8 @@ write_markers() { # repo · number -> both watched marker files at that number, 
   printf '<!-- gov:kit x@%s -->\n# doc\nbody\n' "$2" > "$1/doc.md"
 }
 mkrepo .markers; VO_BASE=$R
-write_markers "$R" 1.4; mkdir -p "$R/watched"; echo a > "$R/watched/a.txt"; echo b > "$R/watched/b.txt"; commit_all "$R" "kit at 1.4"
+write_markers "$R" 1.4; mkdir -p "$R/watched"; echo a > "$R/watched/a.txt"; echo b > "$R/watched/b.txt"
+echo 'A=1.4 # gov:kit x@1.4 gov:kit y@1.7' > "$R/watched/pair.sh"; commit_all "$R" "kit at 1.4"
 write_manifest "$R" "$(head_sha "$R")" "kit.sh; doc.md; watched/" "docs/GOV.md"; commit_all "$R" manifest
 write_marker_repo() { R="$TMP/$1"; cp -r "$VO_BASE" "$R"; } # name -> R, a copy of the base above, stamped at 1.4
 C5_RED="check 5 FAILED"
@@ -379,6 +380,14 @@ for vo_case in other-line other-text other-number uneven-value other-id cr newli
   commit_all "$R" "version commit and $vo_case"
   run "markers moved beside $vo_case → C5" "$R" 1 "$C5_RED"
 done
+
+# Two markers on one line at different numbers: each masked number stays tied to its own marker's id.
+write_marker_repo vo-pair
+echo 'A=1.5 # gov:kit x@1.5 gov:kit y@1.8' > "$R/watched/pair.sh"; commit_all "$R" "version commit of both kits"
+run "two markers on one line moved, the constant with its own → 0" "$R" 0 -
+write_marker_repo vo-pair-crossed
+echo 'A=1.8 # gov:kit x@1.5 gov:kit y@1.8' > "$R/watched/pair.sh"; commit_all "$R" "the constant takes the other kit's number"
+run "two markers on one line, the constant moved to the other's number → C5" "$R" 1 "$C5_RED"
 
 write_marker_repo vo-below
 echo more >> "$R/doc.md"; commit_all "$R" "real change"
@@ -419,13 +428,28 @@ git -C "$R" merge -q --no-ff --no-commit side
 sed -i 's/1\.4/1.5/g' "$R/kit.sh" "$R/doc.md"; commit_all "$R" "prepared merge of both"
 run "a merge that joins a watched change of each side → C5" "$R" 1 "$C5_RED"
 
-# `old` forks below the stamped commit, so the merge that keeps its files drops an audited change.
-write_marker_repo vo-dropped
-git -C "$R" branch old; echo more >> "$R/doc.md"; commit_all "$R" "watched change"
-restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it"
-git -C "$R" checkout -q old
-git -C "$R" merge -q --no-ff --no-commit main; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
-run "a merge back to files below the stamp → C5" "$R" 1 "$C5_RED"
+# Both sides raised the markers, and the merge raised them again: neither side holds content the merge left out.
+write_marker_repo vo-merge-markers
+git -C "$R" checkout -qb side; write_markers "$R" 1.5; commit_all "$R" "version commit of the side"
+git -C "$R" checkout -q main; write_markers "$R" 1.5; echo m > "$R/main.txt"; commit_all "$R" "version commit of main"
+git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.6; commit_all "$R" "prepared merge"
+run "a merge whose other side moved version markers alone → 0" "$R" 0 -
+
+# `old` forks below the audited change, so the merge that keeps its files drops that change, wherever the stamp
+# stands: in a commit of its own, or bundled with the change, when it names the fork. A commit of `old`'s own,
+# which touches nothing watched, makes `old` no ancestor of the commit the stamp names.
+for vo_case in stamp-fork stamp-past bundled-fork bundled-past; do
+  write_marker_repo "vo-dropped-$vo_case"
+  git -C "$R" branch old; echo more >> "$R/doc.md"
+  case $vo_case in
+    stamp-*) commit_all "$R" "watched change"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it" ;;
+    *)       restamp "$R" "$(head_sha "$R")"; commit_all "$R" "watched change with its stamp" ;;
+  esac
+  git -C "$R" checkout -q old
+  case $vo_case in *-past) echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;; esac
+  git -C "$R" merge -q --no-ff --no-commit main; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
+  run "a merge back to files below the audited change, $vo_case → C5" "$R" 1 "$C5_RED"
+done
 
 write_marker_repo vo-staged
 write_markers "$R" 1.5; git -C "$R" add -A
@@ -453,9 +477,18 @@ done
 
 write_marker_repo vo-gitfail
 write_markers "$R" 1.5; commit_all "$R" "version commit"
-mkdir -p "$TMP/vo-bin"
-printf '#!/bin/sh\n[ "$1" = diff-tree ] && exit 128\nexec "%s" "$@"\n' "$(command -v git)" > "$TMP/vo-bin/git"; chmod +x "$TMP/vo-bin/git"
-PATH="$(render_path_entry "$TMP/vo-bin"):$PATH" run "a diff-tree that fails → C5, never an empty change" "$R" 1 "$C5_RED"
+write_git_stub() { # folder under $TMP · shell line the stub runs before it passes the call on to the git found now, $real
+  mkdir -p "$TMP/$1"
+  printf '#!/bin/sh\nreal="%s"\n%s\nexec "$real" "$@"\n' "$(command -v git)" "$2" > "$TMP/$1/git"; chmod +x "$TMP/$1/git"
+}
+write_git_stub vo-bin-empty '[ "$1" = diff-tree ] && exit 128'
+PATH="$(render_path_entry "$TMP/vo-bin-empty"):$PATH" run "a diff-tree that fails → C5, never an empty change" "$R" 1 "$C5_RED"
+write_git_stub vo-bin-patch '[ "$1" = diff-tree ] && { "$real" "$@"; exit 128; }'
+PATH="$(render_path_entry "$TMP/vo-bin-patch"):$PATH" run "a diff-tree that fails after a version-only patch → C5" "$R" 1 "$C5_RED"
+write_marker_repo vo-walkfail
+echo more >> "$R/doc.md"; commit_all "$R" "real change"
+write_git_stub vo-bin-walk '[ "$1" = rev-list ] && exit 128'
+PATH="$(render_path_entry "$TMP/vo-bin-walk"):$PATH" run "a rev-list that fails → C5, never an empty range" "$R" 1 "$C5_RED"
 # <<< version-only arms
 
 # ---- KICK-aTrimmedHook-1: the staged leg's early exit and C6's one listing -----
@@ -3319,7 +3352,8 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # 539 and 519 joined over 508 at dFurnishedOrders' merge of main: disjoint rows, so both increments count.
 # +24: RAISED by KICK-aFullMint-2, the version-only block's `run` calls, its two loops counted per case; the
 # block was run alone from a scratch script, no suite ran in the pass.
-FLOOR_ASSERTIONS=574
+# +8: RAISED by KICK-aFullMint-2's fix pass, the arms its closing review asked for, four of them merges.
+FLOOR_ASSERTIONS=582
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

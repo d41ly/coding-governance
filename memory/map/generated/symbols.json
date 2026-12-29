@@ -70763,6 +70763,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_git_stub",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "write_gov_files",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
