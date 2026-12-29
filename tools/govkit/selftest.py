@@ -10339,10 +10339,10 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
                   + (p.stdout + p.stderr)[-400:])
 
 
-def load_receipt_step():
-    """The step program `govkit/receipt-schema-5`, for its cases and for the scratch gov they run in."""
+def load_receipt_step(path: pathlib.Path | None = None):
+    """The step program `govkit/receipt-schema-5`, for its cases and for the scratch gov they run in; `path` a changed copy."""
     gk = govkit_module()  # the engine the program imports is the one this process holds
-    spec = importlib.util.spec_from_file_location("gk_receipt_schema_5", gk.GOVKIT_DIR / "steps" / "receipt_schema_5.py")
+    spec = importlib.util.spec_from_file_location("gk_receipt_schema_5", path or gk.GOVKIT_DIR / "steps" / "receipt_schema_5.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -10513,8 +10513,8 @@ def check_public_remote(tmp: pathlib.Path) -> None:
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
     (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, DEPL-dShippedRelease-62 AC1 to AC3,
-    DEPL-dShippedRelease-99 AC2, DEPL-dShippedRelease-101 AC1 to AC3, and DEPL-dShippedRelease-104 AC1 and AC2), each a
-    scratch gov and target of its own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
+    DEPL-dShippedRelease-99 AC2, DEPL-dShippedRelease-101 AC1 to AC3, DEPL-dShippedRelease-104 AC1 and AC2, and
+    DEPL-dShippedRelease-121 AC1), each a scratch gov and target of its own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
     rs5 = load_receipt_step()
     for name in rs5.CASES:
@@ -10522,7 +10522,7 @@ def check_receipt_source(tmp: pathlib.Path) -> None:
         said = rs5.run_case(name)
         for what, ok, seen in said:
             check(f"[dSR-25] {name}: {what}", ok, seen)
-        check(f"[dSR-25] {name}: the case observed something", bool(said))
+        check(f"[dSR-25] {name}: the case observed something beside its children's environment", len(said) > 1)
         print(f"receipt source: {name} · {len(said)} observation(s) · {time.monotonic() - began:.1f}s")
 
     # S6 — `check` counts a receipt that contradicts itself, and grades nothing below schema 5.
@@ -10550,6 +10550,41 @@ def check_receipt_source(tmp: pathlib.Path) -> None:
                           "try:\n    govkit.load_sibling('no_such_sibling')\nexcept govkit.Refusal as e:\n    print(e)", str(HERE)],
                          capture_output=True, text=True, encoding="utf-8", cwd=str(lone)).stdout
     check("[dSR-25] an engine without a sibling it needs refuses naming it", "no no_such_sibling.py beside" in got, got)
+
+
+def check_case_env(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-121 AC2 — the observation each case of the receipt step ends on, seen red. A planted case starts one
+    child over a scratch gov that holds no engine, so the child ends at once: by the world's own `run`, by the same `run` in a
+    copy of the program without the line that takes the override out, and by each way past the world's environment."""
+    began = time.monotonic()
+    rs5, us = load_receipt_step(), govkit_module().upgrade_steps
+    text = pathlib.Path(rs5.__file__).read_text(encoding="utf-8")
+    line = next((ln for ln in text.splitlines(keepends=True) if ln.lstrip().startswith('self.env.pop("GOVKIT_INSTALL_FROM")')), "")
+    check("[dSR-121] one line of the program takes the override out of a case's world", bool(line) and text.count(line) == 1, line)
+    copy = tmp / "steps" / pathlib.Path(rs5.__file__).name
+    copy.parent.mkdir(parents=True)
+    copy.write_text(text.replace(line, "", 1), encoding="utf-8", newline="\n")
+
+    def run_hooked(w) -> None:
+        w.run("apply")
+        hook = us.load_fixture_target().build_scratch_gov(w.gov) / ".git" / us.load_fixture_target().GIT_HOOKS_DIR / "pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\n", encoding="utf-8", newline="\n")
+
+    handed = "was handed 'any-commit', and the case told it None"
+    for why, mod, case, want in (
+            ("a run by the world", rs5, lambda w: w.run("apply"), ""),
+            ("a run whose case says the override", rs5, lambda w: w.run("apply", GOVKIT_INSTALL_FROM="any-commit"), ""),
+            ("a run by the world, the line cut from a scratch copy", load_receipt_step(copy), lambda w: w.run("apply"), handed),
+            ("a child given no environment", rs5, lambda w: subprocess.run([sys.executable, "-c", "pass"]), handed),
+            ("a child given a helper's environment", rs5, lambda w: us.run_fixture_govkit(w.gov, us.build_fixture_env(), "apply"), handed),
+            ("a repository with a live hook", rs5, run_hooked, "pre-commit is a live hook"),
+            ("no child", rs5, lambda w: None, "no child was started")):
+        mod.CASES["planted"] = case
+        what, ok, seen = mod.run_case("planted")[-1]
+        check(f"[dSR-121 AC2] over {why} a case " + ("fails on its last observation, saying why" if want else "passes its last observation"),
+              "GOVKIT_INSTALL_FROM" in what and (not ok and want in seen if want else ok), f"{what} · {ok} · {seen}")
+    print(f"case environment: 7 planted case(s) · {time.monotonic() - began:.1f}s")
 
 
 def read_receipt_writers(source: str) -> dict[str, bool]:
@@ -11020,6 +11055,7 @@ def main() -> int:
         check_receipt_schema(tmp / "drs")
         check_public_remote(tmp / "dpr")
         check_receipt_source(tmp / "drs5")
+        check_case_env(tmp / "dce")
         check_receipt_writers()
         check_install_override(tmp / "dio")
         check_kit_attestations(tmp / "dka")

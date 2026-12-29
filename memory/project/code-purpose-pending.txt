@@ -1363,6 +1363,7 @@ tools/govkit/selftest.py::check_benched_probe_arms.check_line	none	1	a052fc6b1c3
 tools/govkit/selftest.py::check_benched_probe_arms.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_blob_batch.SpyBatch.init_process	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_blob_batch.StandInBatch.init_process	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_case_env.run_hooked	none	1	6a24d062036d64c5523d129d8ae2cc5b3ea81981	seeded
 tools/govkit/selftest.py::check_ceiling_emission.read_emitted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_ceiling_emission.read_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_conf_reader_parity.read_bash_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1668,6 +1669,7 @@ tools/govkit/steps/python_floor.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/govkit/steps/receipt_schema_4.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/receipt_schema_5.py::CaseWorld.__init__	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/govkit/steps/receipt_schema_5.py::CaseWorld.build_gov.write	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
+tools/govkit/steps/receipt_schema_5.py::build_watched_world.CaseSpawn.__init__	none	1	6a24d062036d64c5523d129d8ae2cc5b3ea81981	seeded
 tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.run_back	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded
 tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.test_back	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded
 tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.write_step_state	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded

@@ -23,10 +23,15 @@ every step, so an image's after-hash would never match. THE WITNESS exits 0 at s
 Every write is `json.dumps(receipt, indent=2) + "\\n"` through the one atomic writer beside govkit, so a kill leaves one
 receipt or the other. Exit 0 done, 1 refused naming the receipt (nothing written) or a case that missed, 2 a usage error.
 
-THE CASES each build a scratch gov and target of their own and print one line per observation.
+THE CASES each build a scratch gov and target of their own and print one line per observation. The last one is the same for
+every case: no child of it inherited `GOVKIT_INSTALL_FROM`, which answers `install.from` ahead of the target's policy. Each
+case runs with the variable assigned in this process, so a child started past the world's own environment shows it.
+`--case env-grading` runs every case and reads that line alone, stopping at the first case that fails it.
 """
 
+import contextlib
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -111,12 +116,12 @@ def cmd_witness(receipt: dict):
 
 def main(argv: list[str]) -> int:
     """The program's line: a verb over a target's receipt, or one case; its exit."""
-    if len(argv) == 3 and argv[:2] == ["--fixture", "--case"] and argv[2] in CASES:
-        return run_fixture(argv[2])
+    if len(argv) == 3 and argv[:2] == ["--fixture", "--case"] and argv[2] in (*CASES, ENV_CASE):
+        return run_env_grading() if argv[2] == ENV_CASE else run_fixture(argv[2])
     verbs = {"up": cmd_up, "down": cmd_down, "witness": cmd_witness}
     if len(argv) != 2 or argv[0] not in verbs:
         sys.stderr.write("usage: python receipt_schema_5.py up|down|witness <target> | "
-                         f"--fixture --case {'|'.join(CASES)}\n")
+                         f"--fixture --case {'|'.join((*CASES, ENV_CASE))}\n")
         return 2
     path = pathlib.Path(argv[1]).resolve() / RECEIPT
     try:
@@ -152,6 +157,8 @@ CASE_REFUSAL = ('install.from is release-tag for this target, and gov commit %s 
 #: `derive_public_remote`'s line, whole, for an address that still holds a credential once its own userinfo is taken out.
 CASE_SURVIVED = ('source_remote — not recorded · a credential in the address of origin could not be taken out: give that remote '
                  'an address that holds none')
+#: The variable a harness answers `install.from` by, and the case that reads every other for a child that inherited it.
+CASE_OVERRIDE, ENV_CASE = "GOVKIT_INSTALL_FROM", "env-grading"
 #: A gate runner of the target's own that leaves `CASE_MARK` behind when it runs, so a baseline that ran is seen.
 CASE_MARK = "baseline-ran"
 CASE_RUNNER = ('\n[gate_runner]\nkind = "manifest"\nfile = "legs.json"\ngrammar = "json-array"\ndedupe_key = "name"\n'
@@ -164,10 +171,12 @@ CASE_OWN_KIT = ('id = "%s"\nhome = "%s"\ninstallable = false\nwhy_not_installabl
 
 class CaseWorld:
     """A scratch gov at `gov` and its targets under `tmp`, run by copies of this checkout's own engine. `said` is what
-    each observation read, printed by `run_fixture` and graded by the suite."""
+    each observation read, printed by `run_fixture` and graded by the suite. `told` is the override a case means the child it
+    starts next to hold, None for none, and `build_watched_world` compares it with what that child was handed."""
 
     def __init__(self, tmp: pathlib.Path):
         self.tmp, self.gov, self.said, self.err = tmp, tmp / "gov", [], ""
+        self.told = None
         self.env = steps.build_fixture_env(GOVKIT_NO_REMOTE_PROBE="1")
         self.env.pop("GOVKIT_INSTALL_FROM")  # a case reads the target's own `install.from`, or says the variable to `run`
         self.tools = self.gov / steps.FIXTURE_PREFIX
@@ -227,7 +236,11 @@ class CaseWorld:
 
     def run(self, *args: str, **put: str) -> tuple[int, str]:
         """The scratch gov's own `govkit.py` over `args`, `put` set in its environment: (exit, what it printed)."""
-        return steps.run_fixture_govkit(self.gov, {**self.env, **put}, *args)
+        self.told = put.get(CASE_OVERRIDE)
+        try:
+            return steps.run_fixture_govkit(self.gov, {**self.env, **put}, *args)
+        finally:
+            self.told = None
 
     def run_step(self, verb: str, target: pathlib.Path) -> int:
         """The scratch gov's own copy of this step, spawned as the walk spawns it; its exit, its stderr kept in `err`
@@ -241,6 +254,44 @@ class CaseWorld:
         """`t`'s whole tree committed, as an adopter commits what a run left."""
         steps.run_fixture_git(t, "add", "-A")
         steps.run_fixture_git(t, "commit", "-qm", "as the run left it")
+
+
+@contextlib.contextmanager
+def build_watched_world(tmp: pathlib.Path):
+    """A `CaseWorld` over `tmp`, `CASE_OVERRIDE` assigned in this process and each process it starts read, both put back after.
+    The world's last observation is that each child was handed what the case told it and nothing else, by its own environment
+    or, given none, by this process's (DEPL-dShippedRelease-121 S1, S3).
+
+    Git reads no such variable, so a git child is not graded, and a live hook in a scratch repository, which git would hand
+    its own environment, fails the case instead. WHAT IT DOES NOT SEE: a grandchild, which has what its parent was handed; a
+    process started otherwise than by `subprocess`; and a call of the check inside this process."""
+    held, popen, seen = os.environ.get(CASE_OVERRIDE), subprocess.Popen, []
+
+    class CaseSpawn(popen):
+        """`subprocess.Popen`, keeping in `seen` what it runs, the override it is handed, and the one the case told it."""
+
+        def __init__(self, args, *rest, **kw):
+            argv = [os.fsdecode(a) for a in ([args] if isinstance(args, (str, bytes, os.PathLike)) else args)]
+            if pathlib.PurePath(argv[0]).stem.lower() != "git":
+                env = os.environ if kw.get("env") is None else kw["env"]
+                seen.append((" ".join(pathlib.PurePath(a).name for a in argv[1:4])[:80], env.get(CASE_OVERRIDE), w.told))
+            super().__init__(args, *rest, **kw)
+
+    os.environ[CASE_OVERRIDE] = "any-commit"
+    try:
+        w = CaseWorld(tmp)
+        subprocess.Popen = CaseSpawn
+        yield w
+    finally:
+        subprocess.Popen = popen
+        os.environ.pop(CASE_OVERRIDE, None)
+        if held is not None:
+            os.environ[CASE_OVERRIDE] = held
+    wrong = [f"`{ran}` was handed {got!r}, and the case told it {told!r}" for ran, got, told in seen if got != told]
+    wrong += [f"{f.relative_to(tmp).as_posix()} is a live hook" for f in tmp.rglob(f"{steps.load_fixture_target().GIT_HOOKS_DIR}/*")
+              if f.is_file() and f.suffix != ".sample"]
+    w.check(f"no child inherited {CASE_OVERRIDE}, and one was started", seen and not wrong,
+            "; ".join(dict.fromkeys(wrong)) if seen else "no child was started")
 
 
 def read_receipt(t: pathlib.Path) -> dict:
@@ -686,7 +737,9 @@ def run_step_modes(w: CaseWorld) -> None:
     rows = [build_row("demo/plain", False), build_row("demo/needs-target", True)]
     for value, want in (("offer", "offer"), ("attended", "attended")):
         t = w.build_target(f"t-{value}", policy=f'install.steps = "{value}"\n')
+        w.told = "any-commit"  # the policy reader's child has this process's own environment, and is asked of another key
         got = steps.derive_step_modes(rows, t)
+        w.told = None
         w.check(f"under {value} the plain row reads {want} and the needs-target row attended",
                 got == {"demo/plain": want, "demo/needs-target": "attended"}, got)
 
@@ -694,6 +747,7 @@ def run_step_modes(w: CaseWorld) -> None:
 def run_role_pair(w: CaseWorld) -> None:
     """AC13: the acceptance matrix's aged fixture at schema 4 holds none of schema 5's fields."""
     import matrix  # noqa: PLC0415
+    w.told = "any-commit"  # the matrix is a harness of its own and says so for its install, whose source nothing here grades
     _g, t = matrix.build_role_pair(w.tmp, "schema-4", schema=4, edits={}, aged_kit=matrix.ROLE_KIT + "\n# aged\n", aged_blobs={})
     got = read_receipt(t)
     w.check("a receipt forced to schema 4 holds no field of schema 5",
@@ -752,19 +806,31 @@ CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "inst
 
 
 def run_case(name: str) -> list[tuple[str, bool, str]]:
-    """The observations of the case `name`, each (what, whether it held, what was read), in a scratch world of its own."""
+    """The observations of the case `name`, each (what, whether it held, what was read), in a scratch world of its own, the
+    last of them `build_watched_world`'s."""
     with steps.build_scratch_dir(prefix="gk-rs5-") as td:
-        w = CaseWorld(pathlib.Path(td).resolve())
-        CASES[name](w)
+        with build_watched_world(pathlib.Path(td).resolve()) as w:
+            CASES[name](w)
         return w.said
 
 
 def run_fixture(name: str) -> int:
-    """`--fixture --case <name>`: one line per observation; exit 1 where one missed or none was made."""
+    """`--fixture --case <name>`: one line per observation; exit 1 where one missed or the case made none of its own."""
     said = run_case(name)
     for what, ok, seen in said:
         print(f"receipt-schema-5: {name} · {'ok' if ok else 'FAILED'} · {what}" + ("" if ok else f" · {seen}"))
-    return 0 if said and all(ok for _what, ok, _seen in said) else 1
+    return 0 if len(said) > 1 and all(ok for _what, ok, _seen in said) else 1
+
+
+def run_env_grading() -> int:
+    """`--fixture --case env-grading`: every case run whole, one line apiece for its last observation; exit 1 at the first that
+    missed it. It is no row of `CASES`, since whoever runs them all reads that observation of each already."""
+    for name in CASES:
+        what, ok, seen = run_case(name)[-1]
+        print(f"receipt-schema-5: {ENV_CASE} · {'ok' if ok else 'FAILED'} · {name} · {what}" + ("" if ok else f" · {seen}"), flush=True)
+        if not ok:
+            return 1
+    return 0
 
 
 if __name__ == "__main__":

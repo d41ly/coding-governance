@@ -6898,6 +6898,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "build_watched_world",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "build_windows_rows",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
@@ -8996,6 +9001,11 @@
       "id": "check_case",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_case_env",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_case_evidence",
@@ -60246,6 +60256,11 @@
       "id": "run_env_fixture",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "run_env_grading",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "run_envelopes",
