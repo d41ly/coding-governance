@@ -10,18 +10,18 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 units-at-landing: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4
-refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · handoff · 0 touching
+refreshed-at: c17b23892977b55da79ff3b2c6e0f67341f06986 · handoff · 0 touching
 hold-run: 
-hold-streak: 1 · at f5fa6dc8
+hold-streak: 1 · at af370f31
 resume-owed: none · owner
-held-at: 2026-12-29T05:22:31Z
-hold-reason: finished, reviewed twice, 135 of 135 legs green at e885e774 and merged on local main; the push to GitHub waits for the owner, since it publishes more than the lease and the card they approved
+held-at: 2026-12-29T14:02:09Z
+hold-reason: the owner approved the push on 2026-12-29; it lands attended, from local main, with push-main.sh
 hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 81ae9d4ca31d7478a55d88b34ac88801fd4d7ba2
-phase: VERIFYING
+witness: af370f31791c0fa0f271bc75345f2edb39b31e2f
+phase: HELD
 may: none
 mode: slug
 run-branch: refs/heads/branch/aNamedLanding
@@ -98,3 +98,7 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T05:22:37Z hold · item owner-decision · reason until owner · reaped c3350f53 · resume none(owner)
 
 2026-12-29T13:43:53Z resume · item aNamedLanding · reason held · keepalive c2ad12e7 · manual
+
+2026-12-29T14:02:13Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aNamedLanding && bash tools/push-main.sh --land --slug aNamedLanding && bash tools/unattended/unattended.sh --settle aNamedLanding
+
+2026-12-29T14:02:13Z hold · item owner-decision · reason until owner · reaped c2ad12e7 · resume none(owner)
