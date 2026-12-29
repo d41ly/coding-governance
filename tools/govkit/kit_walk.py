@@ -354,6 +354,8 @@ FX_BUILDS, FX_SHARDS = {".memory-tree.conf": 'BACKLOG_MODE="builds"\n'}, {".memo
 FX_BACKLOG = "memory-tree/backlog-shards-to-builds"
 #: The answers `install --all` asks for over an empty repository, its kickoff manifest where the memory tree goes.
 FX_ANSWERS = ("gate_file=tests/test_codebase_map.py", "manifest_path=memory/guides/SESSION-KICKOFF.md", "preset=standard", "user_skills=~/.claude/skills")
+#: The kits a default install leaves out, each for the reason its descriptor's `why_conditional` gives (DEPL-dShippedRelease-67 AC1).
+FX_CONDITIONAL = {"check-install-prefix", "check-line-length", "check-placeholders"}
 #: An owner's run in a process of its own, which dies after a command ended and before it is recorded.
 FX_DIES = """import os, sys
 sys.path.insert(0, %r)
@@ -866,6 +868,8 @@ def check_empty_case(w):
     w.check("no kit stops unclassified", "unclassified" not in out, [ln for ln in said if "unclassified" in ln])
     w.check("the memory tree comes before the charter that reads it", configured.index("memory-tree") < configured.index("playbook-render"), configured)
     w.check("gov's own two are left out", not {"lib", "govkit"} & set(w.read_receipt(t)["kits"]), w.read_receipt(t)["kits"])
+    w.check("DEPL-dShippedRelease-67 AC1: and so is each conditional kit", not FX_CONDITIONAL & set(w.read_receipt(t)["kits"]) and
+            "memory-tree" in w.read_receipt(t)["kits"], w.read_receipt(t)["kits"])
     hygiene = (t / "memory/HYGIENE.md").read_text(encoding="utf-8") if (t / "memory/HYGIENE.md").is_file() else ""
     w.check("the seeded memory folder is taken and scaffolded", "gov:kit memory-tree@" in hygiene and (t / "memory/guides/SESSION-KICKOFF.md").is_file(), hygiene[:200])
     row = next((o for o in w.read_receipt(t)["orders"] if o["kind"] == INSTALL_ROW), {})
@@ -877,6 +881,61 @@ def check_empty_case(w):
     w.check("and so are the files nobody renders", "memory/guides/REVIEW-PROTOCOL.md" in part and "parity gate" in part, part)
 
 
+def read_order_rows(root, ids) -> list[str]:
+    """The ids of `read_kit_rows` over the gov tree at `root`, `ids` alone, in its order."""
+    home = str(govkit.resolve_kit_dir("playbook", "kit_factory.py", KIT))
+    if home not in sys.path:
+        sys.path.insert(0, home)
+    import kit_factory  # noqa: PLC0415  the kit factory, whose order a case compares the walk with
+    return [row["id"] for row in kit_factory.read_kit_rows(root, ids)]
+
+
+def check_kits_lib_case(w):
+    """DEPL-dShippedRelease-67 AC2: `install --kits` naming one of gov's own is refused with the reason its descriptor gives, by a target with
+    no `deploy.toml` and by one that has it, and neither is written to."""
+    root = govkit.repo_root()
+    why = govkit.read_descriptors(root, govkit.load_registry(root), govkit.Report())["lib"][0]["why_not_installable"]
+    for name, deploy in (("fresh", None), ("standing", f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = ["check-wiring"]\n')):
+        t = steps.load_fixture_target().build_target(w.top, deploy, f"kits-lib-{name}")
+        rc, out = w.run("install", "--target", str(t), "--kits", "lib", root=root)
+        w.check(f"{name}: it exits 2 with the reason", rc == 2 and why.strip() and out.splitlines()[-1] == (
+            f"govkit: --kits names lib ({why}): a target never receives an entry marked not installable"), (rc, out))
+        w.check(f"{name}: and nothing is written", not w.git(t, "status", "--porcelain", "--untracked-files=all"), w.git(t, "status", "--porcelain"))
+
+
+def check_target_kits_case(w):
+    """DEPL-dShippedRelease-67 AC3: `install` with no flag takes the two kits the target's `deploy.toml` names and no other, where gov's
+    default set holds every kit of the scratch gov."""
+    want = ["demo", "seeds"]
+    t = w.build_tree("target-kits", want, verb="install")
+    default = govkit.default_kits(govkit.load_registry(w.root))
+    w.check("exactly those two are installed", sorted(w.read_receipt(t)["kits"]) == want, w.read_receipt(t)["kits"])
+    w.check("LIVENESS: gov's own default names more", set(want) < set(default), default)
+
+
+def check_order_case(w):
+    """DEPL-dShippedRelease-67 AC4: the kits of the `CONFIGURE` lines stand in the order `read_kit_rows` gives, where a `requires` puts them
+    against the alphabet; and over this checkout's own kits the selection of `--all` is in that order whole."""
+    w.build_gov()
+    path, kits = w.case.tools / "seeds" / "kit.toml", ["bare", "seeds", "waits"]
+    try:
+        # A tracked descriptor is read as it stands in the tree, so the edge needs no commit.
+        path.write_text('requires = ["waits"]\n' + path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        t = steps.load_fixture_target().build_target(w.top, f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = {json.dumps(kits)}\n', "install-order")
+        rc, out = w.run("install", "--target", str(t))
+        rows = read_order_rows(w.root, kits)
+    finally:
+        w.git(w.root, "checkout", "-q", "--", ".")
+    configured = list(dict.fromkeys(ln.split("CONFIGURE ")[1].split(":")[0] for ln in out.splitlines() if "— CONFIGURE " in ln))
+    w.check("the adopters ran in the descriptors' order", rc == 0 and configured == [eid for eid in rows if eid in configured], (rc, configured, rows, out[-900:]))
+    w.check("LIVENESS: which is not the alphabet's", configured == ["waits", "seeds"], configured)
+    root = govkit.repo_root()
+    reg = govkit.load_registry(root)
+    taken = govkit.resolve_selection(reg, govkit.read_descriptors(root, reg, govkit.Report()), "all", [])
+    rows = read_order_rows(root, taken)
+    w.check("and gov's own kits are taken in it", taken == rows and taken != sorted(taken), (taken, rows))
+
+
 CASES = {
     "words": check_words_case, **{f"outcome-{word}": functools.partial(check_outcome_case, word=word) for word in (*KIT_WALK_OUTCOMES, "unknown")},
     "scoped": check_scoped_case, "then": check_then_case, "install": check_install_case,
@@ -884,6 +943,7 @@ CASES = {
     "no-hooks-run": check_unrun_case, "attend-all": check_attend_case, "attend-fails": check_attend_fails_case, "attend-dies": check_attend_dies_case,
     "attend-strange": check_attend_strange_case, "attend-retrust": check_attend_retrust_case, "backlog-step": check_backlog_case, "held-down": check_held_down_case,
     "foreign-memory": check_foreign_case, "empty-repo": check_empty_case,
+    "kits-lib": check_kits_lib_case, "target-kits": check_target_kits_case, "install-order": check_order_case,
 }
 
 
