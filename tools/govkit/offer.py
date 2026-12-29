@@ -215,10 +215,11 @@ def run_update_offer(root, target, release, scratch, engine="govkit.py") -> tupl
 
 def derive_offer_disposition(report) -> str:
     """S6's table, over the update's report: `update`, `order` where it ended with a finding or left an upgrade step waiting, and
-    `undeliverable` where there is none or its exit is neither."""
-    if report is None or report["exit"] not in (0, 1):
+    `undeliverable` where there is none or its exit is another. An exit 3, a change of the adopter's gone, says nothing of the findings
+    beside it, so they are asked for by name; with none the update stands, and its order names what it took."""
+    if report is None or report["exit"] not in (0, 1, 3):
         return "undeliverable"
-    return "order" if report["exit"] == 1 or report["steps"]["attended"] else "update"
+    return "order" if report["exit"] == 1 or report["findings"] or report["steps"]["attended"] else "update"
 
 
 def read_order_rows(plain, clone) -> list:
@@ -255,6 +256,10 @@ def write_offer_order(report, clone) -> pathlib.Path:
         if report["unrun"]["step"]:
             lines += ["", "Your own run walks these upgrade steps, and where one needs your own code it stops and says what to run:", "",
                       *(f"- `{r['subject']}`" for r in report["unrun"]["step"])]
+    if report["lost"]:
+        lines += ["", "## Changes of yours that are gone", "", "The update took back what you had changed here. Look at each one before you land it:"
+                  if made else "Your own run takes back what you had changed here:", "",
+                  *(f"- {ln.partition('] ')[2]}" for ln in report["lost"])]
     left = {kind: report["unrun"].get(kind) for kind in ORDER_KINDS if report["unrun"].get(kind)}
     if left and not made:
         lines += ["", "It also starts what gov left alone, since each is a program of yours: "
@@ -396,7 +401,7 @@ def run_offer(root, key, release) -> dict:
                        "hooks": hooks, "notes": notes}
             order = write_offer_order(json.loads(remove_local_paths(json.dumps(report), root, clone, scratch)), clone)
             write_offer_branch(row, clone, release, grant, plain, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
-            return {"disposition": disposition, "why": "", "before": False}
+            return {"disposition": disposition, "why": "", "before": False, "lost": len(report["lost"])}
         except Undelivered as exc:
             write_undeliverable(root, row, release, exc)
             return {"disposition": "undeliverable", "why": str(exc), "before": False}
@@ -635,6 +640,7 @@ class OfferWorld:
         self.top, self.misses, self.said, self.rows, self.spawned, self.leaks = pathlib.Path(top).resolve(), [], "", [], [], []
         self.stub, self.scratch, self.fired, self.ran = "", None, self.top / "fired", []
         self.hooks = govkit.upgrade_steps.load_fixture_target().GIT_HOOKS_DIR
+        self.walk = govkit.load_sibling("kit_walk")   # whose cases take a leg out of a target's own list too
         steps, w = govkit.upgrade_steps, load_case_world()(self.top)
         self.case, self.root, self.kits, self.git = w, w.gov, ("demo", "settings-merge", *FX_HOOK_KITS, "heavy"), steps.run_fixture_git
         w.build_gov(kits=self.kits)
@@ -643,7 +649,7 @@ class OfferWorld:
         self.write_kit("settings-merge", "", {"settings-merge.py": program})
         renderer = govkit.resolve_kit_dir("playbook", "core.py", KIT).name   # this kit lands under its folder's name, not its id
         self.write_kit(FX_HOOK_KITS[0], "", {"legacy_ledger.py": FX_HOOK % str(self.fired)})
-        self.write_kit(FX_HOOK_KITS[1], "", {"core.py": FX_HOOK % str(self.fired)}, to=f"{{prefix}}/{renderer}/{{relpath}}")
+        self.write_kit(FX_HOOK_KITS[1], '\n[[regenerate]]\nargv = ["python", "{prefix}/%s/core.py", "report"]\n' % renderer, {"core.py": FX_HOOK % str(self.fired)}, to=f"{{prefix}}/{renderer}/{{relpath}}")
         self.owed = {"seed": f"python {FX_HOOK_PREFIX}/{FX_HOOK_KITS[0]}/legacy_ledger.py seed --all",
                      "adopt": f"python {steps.FIXTURE_PREFIX}/{renderer}/core.py adopt declarations --build '<slug>' --unit '<id>'"}
         self.write_text(".unattended.conf", kit_release.FX_CONF)
@@ -659,7 +665,7 @@ class OfferWorld:
             self.check(f"the install {name} is made", rc == 0, out[-1500:])
             w.write_target_commit(t)
             self.installs[name] = t
-        self.write_kit("demo", FX_SITES + FX_STEP % ("demo/move", "false"),
+        self.write_kit("demo", FX_SITES + FX_STEP % ("demo/move", "false") + f'\n[[gate_leg]]\nname = "{self.walk.FX_LEG}"\nargv = ["python", "{{kit}}/own.py"]\n',
                        {"one.txt": "demo v2\n", "demo.fragment.json": '{"name": "fx-pack"}\n', "step.py": FX_STEP_PROGRAM % str(self.fired)})
         self.write_kit("heavy", FX_STEP % ("heavy/by-hand", "true"), {})
         self.write_kit("fresh", "", {"one.txt": "fresh v1\n"}, 'argv = ["python", "{prefix}/demo/run.py", "adopter"]')
@@ -834,19 +840,23 @@ def check_canary_case(w, kinds=CANARY_KINDS):
     fired = w.read_fired() & set(kinds)
     w.check(f"no canary of {', '.join(kinds)} is written", not fired, sorted(fired))
     held = {k: [r["subject"] for r in rows] for k, rows in (report or {"unrun": {}})["unrun"].items()}
-    want = {"check": ["demo"], "hole": ["demo: fx-hole"], "parity": [w.owned], "regenerate": ["demo"], "adopter": ["fresh"],
+    want = {"check": ["demo"], "hole": ["demo: fx-hole"], "parity": [w.owned], "regenerate": ["demo", FX_HOOK_KITS[1]], "adopter": ["fresh"],
             "wiring": [f"{govkit.upgrade_steps.FIXTURE_PREFIX}/demo/demo.fragment.json"]}
     w.check("the report names each subject left unrun", rc == 0 and all(held.get(k) == want[k] for k in kinds if k in want), (rc, held, said[-1500:]))
     if not w.stub:
         argv = [r["argv"][-1] for r in report["unrun"]["regenerate"] + report["unrun"]["adopter"]]
-        w.check("each with its command", argv == ["regenerate", "adopter"], argv)
+        w.check("each with its command", argv == ["regenerate", "report", "adopter"], argv)
+        # DEPL-dShippedRelease-29 S10: the kit that prints the report joins an update that moved none of its files, and is not started.
+        w.check("in place of the report it says that none was read, and the render that prints one is not started", "report" not in w.read_fired() and
+                "govkit update — composition: not read, since the offer mode is on" in said.splitlines() and " · no report was read, " in said, (w.read_fired(), said[-900:]))
 
 
 def check_off_case(w):
     """AC2, asked of every kind at once: with the refuse points and the isolation out, each canary is written."""
     with mock.patch.object(w, "stub", "mode-off"), mock.patch.object(w, "misses", []), contextlib.redirect_stdout(io.StringIO()):
         check_canary_case(w)
-    w.check("LIVENESS: every canary fires with the mode out", set(CANARY_KINDS) <= w.read_fired(), sorted(set(CANARY_KINDS) - w.read_fired()))
+    w.check("LIVENESS: every canary fires with the mode out, the report's render too", {*CANARY_KINDS, "report"} <= w.read_fired(),
+            sorted({*CANARY_KINDS, "report"} - w.read_fired()))
 
 
 def check_env_case(w):
@@ -1050,6 +1060,25 @@ def check_undelivered(w, key, why, said, rc, ask):
     w.check("neither spells the remote", w.top.as_posix() not in repr(rec) + said, (rec, said))
 
 
+def check_lost_case(w):
+    """DEPL-dShippedRelease-29: a leg the adopter took out of its own list comes back, so the update ends at exit 3. The offer is still an
+    update, its order says what is gone, and so does the line of the run. No report stands on it: the adopter's own render prints one."""
+    prefix = govkit.upgrade_steps.FIXTURE_PREFIX
+    deploy, receipt = ((w.installs["plain"] / ".governance" / name).read_text(encoding="utf-8") for name in ("deploy.toml", "install.json"))
+    held = {"name": w.walk.FX_LEG, "kit": "demo", "argv": ["python", f"{prefix}/demo/own.py"], "guard": []}
+    runner = {"kind": "manifest", "file": w.walk.FX_LEGS, "emitted": [held], "legs_withheld": False}
+    bare = w.write_adopter("lost", files={w.walk.FX_LEGS: "[]\n", RECEIPT: json.dumps({**json.loads(receipt), "gate_runner": runner}, indent=2) + "\n",
+                                          ".governance/deploy.toml": deploy + w.walk.FX_RUNNER})
+    rc, said = w.run_offer("lost")
+    w.check("the offer is an update, and its line says a change is gone", rc == 0 and "· update ·" in said and "1 change(s) of the adopter's gone" in said, (rc, said))
+    if FX_BRANCH not in w.read_heads(bare):
+        return
+    order = w.read_file(bare, FX_ORDER).splitlines()
+    line = govkit.render_restored_line(w.walk.FX_LEG).partition("] ")[2]
+    w.check("its order names it under a heading of its own", "## Changes of yours that are gone" in order and order.count(f"- {line}") == 1, order)
+    w.check("LIVENESS: the leg is back on the branch", [row["name"] for row in json.loads(w.read_file(bare, w.walk.FX_LEGS))] == [w.walk.FX_LEG], w.read_file(bare, w.walk.FX_LEGS))
+
+
 def check_link_case(w):
     """A tree whose outbox is a symbolic link out of it: the link is no link in the clone, so nothing is written where it points."""
     bare, away = w.write_adopter("link"), w.top / "away"
@@ -1192,10 +1221,11 @@ def check_no_secret_case(w):
 
 def check_table_case(w):
     """The table of the disposition, a refused key, a refused release, and a remote that is gone."""
-    rows = [(None, "undeliverable"), ((2, []), "undeliverable"), ((1, []), "order"), ((0, ["a"]), "order"), ((0, []), "update")]
-    got = [derive_offer_disposition(r and {"exit": r[0], "steps": {"attended": r[1]}}) for r, _want in rows]
+    rows = [(None, "undeliverable"), ((2, []), "undeliverable"), ((1, []), "order"), ((0, ["a"]), "order"), ((0, []), "update"),
+            ((3, []), "update"), ((3, ["a"]), "order"), ((3, [], ["f"]), "order"), ((4, []), "undeliverable")]
+    got = [derive_offer_disposition(r and {"exit": r[0], "steps": {"attended": r[1]}, "findings": (*r, [])[2]}) for r, _want in rows]
     w.check("each end of an update has its disposition", got == [want for _r, want in rows], got)
-    made = {"release": FX_TAG, "disposition": "update", "findings": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
+    made = {"release": FX_TAG, "disposition": "update", "findings": [], "lost": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
             "unrun": {"wiring": [{"subject": "a.json", "argv": ["python", "m.py", "s.json", "--unwire", "--fragment", "a.json"]}], "check": [{"subject": "demo", "argv": []}]},
             "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "argv": ["codex", "/hooks"]}], "hooks": [], "notes": []}
     text = write_offer_order(made, w.top).read_text(encoding="utf-8")
@@ -1245,7 +1275,7 @@ CASES = {
     "step-attended": functools.partial(check_order_case, key="heavy", stopped="heavy/by-hand", fired={"stepup", "stepwitness"}, install="heavy"),
     "steps-attended-policy": functools.partial(check_order_case, key="policy", stopped="demo/move",
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
-    "conflict": check_conflict_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
+    "conflict": check_conflict_case, "lost-leg": check_lost_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
     "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
     "hooks-unrun": functools.partial(check_hooks_case, key="hooks", install="plain", word="update", hooks=("seed", "adopt"), lines=()),
     "no-memory-tree": functools.partial(check_hooks_case, key="lacks", install="heavy", word="order", hooks=("adopt",),
@@ -1313,7 +1343,8 @@ def main(argv) -> int:
         print(exc)
         return 2
     print(f"{SAY} — {a.key} · {a.release} · {got['disposition']} · " + (got["why"] or (
-        "already offered" if got["before"] else f"on {OFFER_PREFIX}{a.release.rpartition('/')[2]}")))
+        "already offered" if got["before"] else f"on {OFFER_PREFIX}{a.release.rpartition('/')[2]}"))
+        + (f" · {got['lost']} change(s) of the adopter's gone, which its order names" if got.get("lost") else ""))
     return 1 if got["disposition"] == "undeliverable" else 0
 
 

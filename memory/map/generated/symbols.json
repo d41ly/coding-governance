@@ -95,6 +95,11 @@
     {
       "id": "Case",
       "kind": "class",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
+      "id": "Case",
+      "kind": "class",
       "file": "tools/playbook/instruction_units.py"
     },
     {
@@ -1351,6 +1356,11 @@
       "id": "Unreadable",
       "kind": "class",
       "file": "tools/playbook/check_layers.py"
+    },
+    {
+      "id": "UpdateWorld",
+      "kind": "class",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "ViewShardRefused",
@@ -6918,6 +6928,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "build_update_world",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "build_usage",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -6966,6 +6981,11 @@
       "id": "build_walk",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
+    },
+    {
+      "id": "build_walk_env",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "build_walk_gov",
@@ -11233,6 +11253,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_head_refused_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "check_head_verdict",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -11858,6 +11883,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_killed_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "check_kind_line",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
@@ -12396,6 +12426,26 @@
       "id": "check_loosening",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "check_lost_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_lost_once_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
+      "id": "check_lost_orphaned_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
+      "id": "check_lost_restored_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "check_m26_probe",
@@ -14783,6 +14833,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_refused_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "check_refused_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -14981,6 +15036,16 @@
       "id": "check_report_table",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_report_widenings",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_repository_rows_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "check_request_chain",
@@ -16428,6 +16493,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_states_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "check_status_one_line",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -17703,6 +17773,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_unrelated_hole_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "check_unreleased_case",
       "kind": "function",
       "file": "tools/govkit/adopter_reading.py"
@@ -17756,6 +17831,11 @@
       "id": "check_upstream_answers",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_upstream_new_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "check_upstream_rows",
@@ -17986,6 +18066,11 @@
       "id": "check_widened_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "check_widenings_plant",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "check_window_invariant",
@@ -22263,6 +22348,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "derive_held_key",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "derive_held_units",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -22803,6 +22893,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "derive_kit_report",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "derive_kit_rows",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -23158,6 +23253,16 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "derive_lost_changes",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_lost_lines",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_low_waters",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -23281,6 +23386,11 @@
       "id": "derive_member_rows",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "derive_member_tags",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "derive_memory_disciplines",
@@ -25358,6 +25468,11 @@
       "file": "tools/codebase-map/dossier_move.py"
     },
     {
+      "id": "derive_second_kind",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "derive_section_sha",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -26588,9 +26703,19 @@
       "file": "tools/govkit/offer.py"
     },
     {
+      "id": "derive_update_exit",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_update_range",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "derive_upstream_new_rows",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "derive_upstream_rows",
@@ -26816,6 +26941,11 @@
       "id": "derive_witness_adapter",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "derive_words",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "derive_work",
@@ -30916,6 +31046,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
     },
     {
       "id": "main",
@@ -45358,6 +45493,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "read_repository",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "read_request_chain",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -48058,6 +48198,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_tree_rows",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "read_tree_run",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -48536,6 +48681,11 @@
       "id": "read_unrecorded_exits",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_unsaid",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "read_unscanned_readers",
@@ -53368,6 +53518,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "render_report_tally",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "render_request_text",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -53391,6 +53546,11 @@
       "id": "render_resolved",
       "kind": "function",
       "file": "tools/unattended/history_store.py"
+    },
+    {
+      "id": "render_restored_line",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "render_retired_edited_line",
@@ -54246,6 +54406,11 @@
       "id": "render_widen_record",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "render_widening",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "render_window_line",
@@ -65788,6 +65953,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "run_scratch_git",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "run_scratch_splice",
       "kind": "function",
       "file": "tools/loop/splice.py"
@@ -74683,6 +74853,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "write_canaries",
+      "kind": "function",
+      "file": "tools/playbook/fixtures/update_report.py"
+    },
+    {
       "id": "write_candidate",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
@@ -76506,6 +76681,11 @@
       "id": "write_image_file",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "write_index_worktree",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "write_inherited_asks",

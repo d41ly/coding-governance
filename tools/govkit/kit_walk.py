@@ -9,6 +9,11 @@ THE WORD. `KIT_WALK_OUTCOMES` is the closed set, in the order it is read: the fi
 route is that word's. Any other that fits stands after it on the same line, so nothing is lost where two do. A run whose state fits
 none, a finding no word says among them, prints that state in the word's place and never a default; its exit stays its own.
 
+WHERE `lost-change` STANDS (DEPL-dShippedRelease-29 S6), the word of `update`'s exit 3. After the two words of a run that wrote nothing,
+which it never falls beside. After `step-failed`, whose run is not over, and after `attended`, whose route is the owner's own item: this
+word's is `end`, so ahead of either it would close the run over what still waits. Before `held-edits` and `no-target`, which lost nothing,
+and before `applied`. It is a word where a finding stands beside it too, since its exit hides that finding's own, and the line says both.
+
 THE ORDERS. `write_hook_orders` leaves one file and one `open` row of the receipt for each run of the adopter's own that a verb owes
 (`KIT_HOOKS` in the engine), and a later run of the verb writes them again. `write_install_order` leaves one file for all that an
 install stopped at. Neither starts anything.
@@ -46,7 +51,7 @@ import kit_release  # noqa: E402  a sibling kit's verb run in a repository
 
 steps = govkit.upgrade_steps
 #: The closed set, in the order a run is read against it. `lock-reclaimed` is a note on another word and never the first.
-KIT_WALK_OUTCOMES = ("downgrade-refused", "stale-edge", "step-failed", "attended", "held-edits", "no-target", "applied", "lock-reclaimed")
+KIT_WALK_OUTCOMES = ("downgrade-refused", "stale-edge", "step-failed", "attended", "lost-change", "held-edits", "no-target", "applied", "lock-reclaimed")
 OUTBOX, RECEIPT = ".governance/outbox", ".governance/install.json"
 #: The kinds of an `orders` row: what `attend` runs, and what an install leaves for the owner to answer.
 HOOK_ROW, INSTALL_ROW = "attended", "install"
@@ -57,10 +62,21 @@ ITEM_KIND, ITEM_SLUGS = "step-failed", {"install": "kitsInstall", "update": "kit
 
 
 # --------------------------------------------------------------------------------------------- the closing word
+def read_unsaid(run) -> str:
+    """What the state `run` holds that no word of the set says: a finding, or upgrade steps that wait where this run walked none; or ""."""
+    walk = run.get("walk") or {}
+    other = [f for f in run.get("findings") or [] if f not in (run.get("explained") or [])]
+    if other:
+        return f"{len(other)} finding(s) that no word says: {' '.join(other[0].split())[:300]}"
+    if walk.get("hold") and walk.get("pending") and not run.get("held"):
+        return f"{walk['pending']} upgrade step(s) wait and this run walked none: {walk['hold']}"
+    return ""
+
+
 def derive_walk_words(run) -> list[str]:
     """The words of `KIT_WALK_OUTCOMES` that the state `run` fits, in its order: `findings` and `explained`, every finding of the run and
     those a word says; `walk`, with `stopped`, `failure`, `hold` and `pending`; `downgrade`, `stale`, `held`, `targetless`, `orders`,
-    `reclaimed` and the exit `status`. A Refusal names the state that fits none."""
+    `lost`, `reclaimed` and the exit `status`. A Refusal names the state that fits none."""
     walk = run.get("walk") or {}
     failure = str(walk.get("failure") or "")
     waits = bool(walk.get("stopped")) and failure.startswith(steps.ATTENDED_STOP)
@@ -68,15 +84,12 @@ def derive_walk_words(run) -> list[str]:
     for word, fits in (("downgrade-refused", run.get("downgrade")), ("stale-edge", run.get("stale")),
                        ("step-failed", walk.get("stopped") and not waits)):
         if fits:
-            return [word, *late]
-    other = [f for f in run.get("findings") or [] if f not in (run.get("explained") or [])]
-    if other:
-        raise govkit.Refusal(f"{len(other)} finding(s) that no word says: {' '.join(other[0].split())[:300]}")
-    if walk.get("hold") and walk.get("pending") and not run.get("held"):
-        raise govkit.Refusal(f"{walk['pending']} upgrade step(s) wait and this run walked none: {walk['hold']}")
+            return [word, *(["lost-change"] if run.get("lost") else []), *late]
+    if read_unsaid(run) and not run.get("lost"):
+        raise govkit.Refusal(read_unsaid(run))
     opened = [row for row in run.get("orders") or [] if isinstance(row, dict) and row.get("state") != "applied"
               and row.get("kind") in (HOOK_ROW, INSTALL_ROW, load_trust().ROW_KIND)]
-    words = [word for word, fits in (("attended", waits or opened), ("held-edits", run.get("held")), ("no-target", run.get("targetless"))) if fits]
+    words = [word for word, fits in (("attended", waits or opened), ("lost-change", run.get("lost")), ("held-edits", run.get("held")), ("no-target", run.get("targetless"))) if fits]
     if not words and run.get("status") != 0:
         raise govkit.Refusal(f"it exits {run.get('status')} with nothing said of why")
     return [*(words or ["applied"]), *late]
@@ -123,7 +136,8 @@ def print_walk_outcome(verb, target, run, status) -> None:
         return
     if words[0] == "step-failed" and not run.get("source"):
         write_step_item(target, ITEM_SLUGS[verb], run["walk"]["stopped"])
-    print(f"govkit {verb} — outcome: {words[0]}" + (f" · also {', '.join(words[1:])}" if words[1:] else ""))
+    unsaid = read_unsaid(run) if words[0] != "step-failed" else ""   # whose own finding is the step's
+    print(f"govkit {verb} — outcome: {words[0]}" + (f" · also {', '.join(words[1:])}" if words[1:] else "") + (f" · and {unsaid}" if unsaid else ""))
 
 
 def write_step_item(target, build, step) -> None:
@@ -346,9 +360,23 @@ sys.exit("waits: OWNER_VALUE is blank")
 """
 FX_THEN = {"seeds": '\n[[outcome]]\ncode = 1\nprobe = { must_exist = ".seeds.conf" }\nmeans = "seeded"\nok = true\nthen = "continue"\n',
            "waits": '\n[[outcome]]\ncode = 1\nprobe = { must_exist = "{kit}/adopt.py" }\nmeans = "no-value"\nthen = "attended"\n'}
-FX_KITS = ("demo", "heavy", "broken", "drops", "playbook", "memory-tree", "playbook-render", "seeds", "waits", "bare")
+FX_KITS = ("demo", "heavy", "broken", "drops", "playbook", "memory-tree", "playbook-render", "seeds", "waits", "bare", "legged")
+#: The merge-bar leg the kit `legged` ships, the target's own list of legs, and the lines of its `deploy.toml` that name that list.
+FX_LEG, FX_LEGS = "legged check", "legs.json"
+FX_RUNNER = f"""
+[gate_runner]
+kind = "manifest"
+file = "{FX_LEGS}"
+grammar = "json-array"
+dedupe_key = "name"
+command = ["python", "-c", "pass"]
+run_all_env = {{ GATE_FULL = "1" }}
+observed_ran = ["ran {{name}}"]
+observed_failed = ["failed {{name}}"]
+"""
 #: The two kits that hold a hook, and the hooks in the order an install and an update leave them.
-FX_HOOK_KITS, FX_INSTALL_HOOKS, FX_UPDATE_HOOKS = ("memory-tree", "playbook-render"), ("hook/test.seed", "hook/adopt.census"), (
+FX_HOOK_KITS, FX_INSTALL_HOOKS, FX_UPDATE_HOOKS = ("memory-tree", "playbook-render"), (
+    "hook/test.seed", "hook/adopt.census", "hook/adopt.declarations"), (
     "hook/test.seed", "hook/adopt.declarations")
 FX_BUILDS, FX_SHARDS = {".memory-tree.conf": 'BACKLOG_MODE="builds"\n'}, {".memory-tree.conf": 'BACKLOG_MODE="shards"\n'}
 FX_BACKLOG = "memory-tree/backlog-shards-to-builds"
@@ -401,6 +429,7 @@ class WalkWorld:
         self.write_kit("bare", {"page.template.md": "a page\n"}, 'argv = []\nwhy_no_adopter = "its own render mode writes it"',
                        tail='\n[[files]]\ninclude = ["page.template.md"]\nrole = "rendered"\nto = "{kit}/page.md"\n'
                             '\n[[regenerate]]\nargv = ["python", "{kit}/render.py", "--write"]\n')
+        self.write_kit("legged", {"leg.py": "print('legged')\n"}, tail=f'\n[[gate_leg]]\nname = "{FX_LEG}"\nargv = ["python", "{{kit}}/leg.py"]\n')
         self.case.write_commit("the old release")
         self.git(self.root, "tag", FX_OLD.rpartition("/")[2])
         self.write_kit("demo", {"one.txt": "demo v2\n", "step.py": FX_STEP}, tail=self.render_step("demo", "moves"))
@@ -422,12 +451,14 @@ class WalkWorld:
         desc = (f'id = "{name}"\nhome = "{name}"\n\n[[files]]\ninclude = "**"\nrole = "engine"\nto = "{to}"\n\n'
                 f'[adopt]\n{adopt}\nmutates_index = false\n{tail}')
         for rel, text in {**files, "kit.toml": desc}.items():
+            (self.case.tools / name / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.case.tools / name / rel).write_text(text, encoding="utf-8", newline="\n")
 
-    def build_tree(self, name, kits=(), files=None, verb="apply", commit=True) -> pathlib.Path:
-        """A target of a case's own under `name`, `files` committed in it, and `kits` installed there from the old release by `verb`."""
+    def build_tree(self, name, kits=(), files=None, verb="apply", commit=True, runner="") -> pathlib.Path:
+        """A target of a case's own under `name`, `files` committed in it, and `kits` installed there from the old release by `verb`;
+        `runner` the lines of its `deploy.toml` that say where its own legs are."""
         self.build_gov()
-        deploy = f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = {json.dumps(list(kits))}\n'
+        deploy = f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = {json.dumps(list(kits))}\n{runner}'
         t = steps.load_fixture_target().build_target(self.top, deploy, name, files)
         self.git(self.root, "checkout", "-q", FX_OLD)
         try:
@@ -517,6 +548,9 @@ def check_words_case(w):
     for state, want in ((({"downgrade": "no"}), ["downgrade-refused"]), ({"stale": True, "findings": ["f"]}, ["stale-edge"]),
                         ({"walk": stops, "findings": ["f"], "held": ["a"]}, ["step-failed"]), ({"walk": waits, "findings": ["f"], "explained": ["f"]}, ["attended"]),
                         ({"orders": opened, "held": ["a"], "targetless": ["x"], "reclaimed": True}, ["attended", "held-edits", "no-target", "lock-reclaimed"]),
+                        ({"lost": ["l"], "status": 3}, ["lost-change"]), ({"lost": ["l"], "findings": ["f"], "status": 3}, ["lost-change"]),
+                        ({"lost": ["l"], "walk": stops, "findings": ["f"], "status": 3}, ["step-failed", "lost-change"]),
+                        ({"lost": ["l"], "orders": opened, "held": ["a"], "targetless": ["x"], "status": 3}, ["attended", "lost-change", "held-edits", "no-target"]),
                         ({"held": ["a"], "walk": {"hold": "a finding", "pending": 2}}, ["held-edits"]), ({"targetless": ["x"]}, ["no-target"]),
                         ({"orders": [{**opened[0], "state": "applied"}]}, ["applied"]), ({"reclaimed": True}, ["applied", "lock-reclaimed"])):
         got = derive_walk_words({"status": 0, **state})
@@ -529,6 +563,11 @@ def check_words_case(w):
         except govkit.Refusal as exc:
             said = str(exc)
         w.check(f"{', '.join(state)} is refused by name", said == want, said)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        print_walk_outcome("update", w.top, {"lost": ["l"], "findings": ["a kit's check fails"]}, 3)
+    w.check("DEPL-dShippedRelease-29: where a change is gone and a finding stands beside it, the line says both", said.getvalue() == (
+        "govkit update — outcome: lost-change · and 1 finding(s) that no word says: a kit's check fails\n"), said.getvalue())
     rows = [{"means": "m", "code": code, "then": then, **more} for code, then, more in (
         (1, "continue", {"ok": True}), (1, "attended", {}), (1, "later", {}), (0, "attended", {}), (1, "continue", {}))]
     found = govkit.check_outcome_then({"k": ({"outcome": rows}, "")})
@@ -537,7 +576,8 @@ def check_words_case(w):
 
 def check_outcome_case(w, word):
     """AC1: `word` as the last line of a run that stages it."""
-    kits, files, env = {"applied": ["demo"], "step-failed": ["broken"], "attended": ["heavy"], "held-edits": ["drops"], "stale-edge": ["playbook"]}.get(word, ["demo"]), None, {}
+    kits, files, env = {"applied": ["demo"], "step-failed": ["broken"], "attended": ["heavy"], "held-edits": ["drops"], "stale-edge": ["playbook"],
+                        "lost-change": ["legged"]}.get(word, ["demo"]), None, {}
     if word == "no-target":
         # A harness whose adapter names no place: a table with its `[install]` taken out.
         tables, home = w.top / "tables", govkit.resolve_kit_dir("runtime", "harness.py", KIT) / "harnesses"
@@ -546,7 +586,12 @@ def check_outcome_case(w, word):
         (tables / "codex.toml").write_text(re.sub(r"\[install\]\n.*?\n\n", "", text, flags=re.S), encoding="utf-8", newline="\n")
         files, env = {".governance/policy.toml": '[runtime]\nharnesses = ["codex"]\n'}, {"GOV_HARNESS_TABLES": str(tables)}
     with mock.patch.dict(os.environ, env):
-        t = w.build_tree(f"word-{word}", kits, files)
+        t = w.build_tree(f"word-{word}", kits, files, runner=FX_RUNNER if word == "lost-change" else "")
+        if word == "lost-change":
+            legs = (t / FX_LEGS).read_text(encoding="utf-8")
+            w.check("LIVENESS: the install wrote the leg", FX_LEG in legs, legs)
+            (t / FX_LEGS).write_text("[]\n", encoding="utf-8", newline="\n")
+            w.case.write_target_commit(t)
         if word == "downgrade-refused":
             rc, _out, last = w.run_update(t)
             w.check("the update it goes back from is applied", (rc, last) == (0, "govkit update — outcome: applied"), last)
@@ -571,12 +616,23 @@ def check_outcome_case(w, word):
                 and "— outcome: " not in out, (rc, last))
         return
     w.check(f"the last line reads {want}", last == f"govkit update — outcome: {want}", last)
-    w.check("and the exit is the run's own", rc == {"attended": 1, "step-failed": 1, "stale-edge": 1, "downgrade-refused": 2}.get(word, 0), (rc, out[-900:]))
+    w.check("and the exit is the run's own", rc == {"attended": 1, "step-failed": 1, "stale-edge": 1, "downgrade-refused": 2, "lost-change": 3}.get(word, 0), (rc, out[-900:]))
     if word == "step-failed":
         w.check("the receipt names the step before it as the last applied", w.read_steps(t) == {"broken/holds": "applied", "broken/breaks": "failed"}, w.read_steps(t))
         w.check_item("kitsUpdate", "broken/breaks")
     else:
         w.check("and no owner item is raised", w.read_items() == [])
+    if word == "lost-change":
+        w.check("the leg is back, and one line names it", (t / FX_LEGS).read_text(encoding="utf-8") == legs and
+                out.splitlines().count(govkit.render_restored_line(FX_LEG)) == 1 and " · lost 1 · no report was read" in out, out[-900:])
+        w.case.write_target_commit(t)
+        rc, out, last = w.run_update(t)
+        w.check("and the next update, which puts nothing back, is clean", (rc, last) == (0, "govkit update — outcome: applied") and " · lost 0 " in out, (rc, last))
+        w.case.write_target_commit(t)
+        (t / FX_LEGS).write_text("[]\n", encoding="utf-8", newline="\n")
+        w.case.write_target_commit(t)
+        rc, out = w.run("install", "--target", str(t))
+        w.check("an install over it says the same word, at its own exit", (rc, out.splitlines()[-1]) == (0, "govkit install — outcome: lost-change"), (rc, out[-900:]))
     if word == "held-edits":
         w.check("the edit stands", (t / steps.FIXTURE_PREFIX / "drops" / "gone.txt").read_text(encoding="utf-8") == "mine\n")
 
@@ -676,7 +732,7 @@ def set_trust_program(w):
 
 
 def build_attended(w, name):
-    """A target an install left its two hooks in, with a trust row after them."""
+    """A target an install left its hooks in, with a trust row after them."""
     t = w.build_tree(name, FX_HOOK_KITS, FX_BUILDS, verb="install")
     receipt = w.read_receipt(t)
     load_trust().write_retrust_order(t, ["a/hook.js"], receipt)
@@ -697,7 +753,7 @@ def check_attend_case(w):
         return
     with set_trust_program(w):
         rc, out = w.run_attend(t)
-        want = {"legacy_ledger": ["seed --all"], "core": [f"adopt census --build {FX_BUILD} --unit {FX_UNIT}"], load_trust().TRUST_COMMAND: ["ran"]}
+        want = {"legacy_ledger": ["seed --all"], "core": [f"adopt {verb} --build {FX_BUILD} --unit {FX_UNIT}" for verb in ("census", "declarations")], load_trust().TRUST_COMMAND: ["ran"]}
         w.check("each command ran once, filled in", rc == 0 and w.read_fired() == want, (rc, w.read_fired(), out[-900:]))
         w.check("each row reads applied", w.read_orders(t) == dict.fromkeys(ids, "applied"), w.read_orders(t))
         rc, out = w.run_attend(t)
@@ -714,12 +770,12 @@ def check_attend_fails_case(w):
     with set_trust_program(w):
         (w.fired / "core.fails").touch()
         rc, out = w.run_attend(t)
-        w.check("the first is recorded and the rest stay open", rc == 1 and list(w.read_orders(t).values()) == ["applied", "open", "open"], (rc, w.read_orders(t), out[-900:]))
+        w.check("the first is recorded and the rest stay open", rc == 1 and list(w.read_orders(t).values()) == ["applied", "open", "open", "open"], (rc, w.read_orders(t), out[-900:]))
         w.check("and nothing after it ran", sorted(w.read_fired()) == ["core", "legacy_ledger"], w.read_fired())
         w.check_item(FX_BUILD, ids[1])
         (w.fired / "core.fails").unlink()
         rc, _out = w.run_attend(t)
-        w.check("the next run starts at the one that failed", rc == 0 and {k: len(v) for k, v in w.read_fired().items()} == {"legacy_ledger": 1, "core": 2, load_trust().TRUST_COMMAND: 1}
+        w.check("the next run starts at the one that failed", rc == 0 and {k: len(v) for k, v in w.read_fired().items()} == {"legacy_ledger": 1, "core": 3, load_trust().TRUST_COMMAND: 1}
                 and set(w.read_orders(t).values()) == {"applied"}, w.read_fired())
     w.check("and raises no second item", w.read_items() == [])
 
@@ -731,11 +787,11 @@ def check_attend_dies_case(w):
     with set_trust_program(w):
         p = subprocess.run([sys.executable, "-c", FX_DIES % (str(KIT), str(w.root), ids[1]), "attend", "--target", str(t), "--build", FX_BUILD, "--unit", FX_UNIT],
                            capture_output=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"}, timeout=300)
-        w.check("it died with the second command run and not recorded", p.returncode == 9 and list(w.read_orders(t).values()) == ["applied", "open", "open"]
+        w.check("it died with the second command run and not recorded", p.returncode == 9 and list(w.read_orders(t).values()) == ["applied", "open", "open", "open"]
                 and len(w.read_fired().get("core", [])) == 1 and t.joinpath(*govkit.WRITE_LOCK_REL.split("/")).exists(), (p.returncode, w.read_orders(t), p.stdout[-600:] + p.stderr[-600:]))
         rc, out = w.run_attend(t)
         w.check("the next run takes the lock over and goes on there", rc == 0 and "reclaimed" in out and set(w.read_orders(t).values()) == {"applied"}
-                and {k: len(v) for k, v in w.read_fired().items()} == {"legacy_ledger": 1, "core": 2, load_trust().TRUST_COMMAND: 1}, (rc, w.read_fired(), out[-900:]))
+                and {k: len(v) for k, v in w.read_fired().items()} == {"legacy_ledger": 1, "core": 3, load_trust().TRUST_COMMAND: 1}, (rc, w.read_fired(), out[-900:]))
 
 
 def check_attend_strange_case(w):
@@ -947,14 +1003,20 @@ CASES = {
 }
 
 
-def run_walk_cases(names, stub="") -> int:
-    """The cases `names`, one after another over one world -> 0 where every check held, else 1; each case's last line says how long it took."""
+def build_walk_env() -> dict:
+    """What a case over a scratch gov runs under: this process's variables less gov's own, no git configuration of this machine's, no look
+    at a remote, and an install of any commit, since every one here is past any release."""
     env = {k: v for k, v in kit_release.read_clean_env().items() if not k.startswith("GOV") or k in ("GOV_BASH", "GOV_PYTHON")}
     env |= {"CLAUDE_CODE_SESSION_ID": "s-fx", "GOV_RUNLOG": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GOVKIT_NO_REMOTE_PROBE": "1"}
-    env.update({"GOVKIT_INSTALL_FROM": "any-commit"})   # every install here is of a commit past any release
+    env.update({"GOVKIT_INSTALL_FROM": "any-commit"})
+    return env
+
+
+def run_walk_cases(names, stub="") -> int:
+    """The cases `names`, one after another over one world -> 0 where every check held, else 1; each case's last line says how long it took."""
     top, missed = tempfile.mkdtemp(prefix="kw-"), 0
     try:
-        with mock.patch.dict(os.environ, env, clear=True):
+        with mock.patch.dict(os.environ, build_walk_env(), clear=True):
             w = WalkWorld(top)
             w.stub = stub
             for name in names:

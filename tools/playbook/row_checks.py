@@ -165,7 +165,8 @@ def check_rows(schema, entries, rows, exclude, policy, legs=None) -> tuple:
     per pinned edge whose target gov ships; `rows` the composed rows; `exclude` the excluded tags; `policy`
     `{tag-valued key: [member]}`; `legs` `{leg name: tag}`, which `derive_ref_tag` folds a ref member by
     (TOOL-dBoundRoles-83), none folding no leg name. -> `(reds, checks)`, `checks` `{"operations": [...],
-    "counts": {...}}`."""
+    "counts": {...}, "patches": [(overlay row, edge type, gov's row)]}`, a patch an entry that applied, unclassified,
+    for a reader that asks the classifier itself (DEPL-dShippedRelease-29)."""
     decl, fixed_rows, reds, operations = schema["decl"], schema["fixed-rows"], [], []
     for row, etype, gov_row, applied in entries:
         otag, gtag = row.get("tag"), gov_row["tag"]
@@ -209,7 +210,8 @@ def check_rows(schema, entries, rows, exclude, policy, legs=None) -> tuple:
                  for key, members in sorted(policy.items()) if key != POLICY_SELF and tag in members]
     counts = {"fixed": len(entries) + len(exclude), "classify": sum(1 for e in entries if e[3]),
               "exclude": len(rows) if exclude else 0, "policy": len(policy) if exclude else 0}
-    return reds, {"operations": operations, "counts": counts}
+    return reds, {"operations": operations, "counts": counts,
+                  "patches": [(row, etype, gov_row) for row, etype, gov_row, applied in entries if applied]}
 
 
 def check_field_grammar(more) -> list:

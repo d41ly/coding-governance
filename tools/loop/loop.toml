@@ -2667,10 +2667,10 @@ needs = []
 inputs = ["layer.distribution:the kit descriptors and the target's answers"]
 allowance = "the target's kit files, its receipt and its outbox"
 returns = "none"
-outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target"]
+outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target", "lost-change"]
 witness = { class = "history", by = "the receipt and the wiring verdict" }
 owner = "dShippedRelease"
-routes = { applied = "end", attended = "item.kits.install-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end" }
+routes = { applied = "end", attended = "item.kits.install-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end", lost-change = "end" }
 
 [[item]]
 tag = "item.kits.install-attended"
@@ -2695,10 +2695,10 @@ needs = []
 inputs = ["layer.distribution:the receipt and the release"]
 allowance = "the target's kit files, its receipt and its outbox"
 returns = "none"
-outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target"]
+outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target", "lost-change"]
 witness = { class = "history", by = "the receipt and the wiring verdict" }
 owner = "dShippedRelease"
-routes = { applied = "end", attended = "item.kits.update-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end" }
+routes = { applied = "end", attended = "item.kits.update-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end", lost-change = "end" }
 
 [[item]]
 tag = "item.kits.update-attended"

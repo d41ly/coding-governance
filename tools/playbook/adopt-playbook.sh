@@ -793,6 +793,43 @@ if [ "$_tf" != 0 ]; then echo "FAIL — $_tf arm(s) of the adopter's own changes
 echo "PASS — the adopter's own changes' plants"
 fi
 
+# THE UPDATE'S REPORT (DEPL-dShippedRelease-29, its New arm line). Each row runs `update_report.py` over one plant in a scratch
+# adopter with a release staged over it: the six states, a repository row of each of two kinds, a new row that a repository row
+# needs, the repository left as it was, a run killed inside included, the render refused where a widening is dropped or invented,
+# each lost change printed once, and `delta`, `composition.py`'s own plant of the same words. Then `govkit update` itself, its exit
+# the row's: 3 where a change is gone, 1 over a hole alone. Those four need the deployer, which no adopter receives.
+_uk=; check_sibling_kit memory-tree build_records.py || _uk=memory-tree
+check_sibling_kit policy policy.py || _uk=${_uk:-policy}
+if [ -n "$_uk" ]; then echo "UNARMED — the update report's plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows composition "$HERE/fixtures/composition.py" <<'PLANTS'
+delta|0|ok · one state line per S22 state|FAILED
+PLANTS
+run_plant_rows "update report" "$HERE/fixtures/update_report.py" <<'PLANTS'
+states|0|states · held|FAILED
+upstream-new|0|upstream-new · held|FAILED
+killed|0|killed · held|FAILED
+drop-add|1|report — missing widening fixture.adopter.alpha-tuned grants add write|FAILED
+drop-remove|1|report — missing widening fixture.adopter.alpha-tuned needs remove fixture.beta|FAILED
+drop-raise|1|report — missing widening fixture.adopter.beta-tuned ceiling set high|FAILED
+invented|1|report — invented widening fixture.adopter.alpha-tuned|FAILED
+all-three|0|all-three · held|FAILED
+lost-once|0|lost-once · held|FAILED
+head-refused|0|head-refused · held|FAILED
+refused|1|refused · held|FAILED
+PLANTS
+if check_sibling_kit govkit kit_walk.py; then
+run_plant_rows "update report" "$HERE/fixtures/update_report.py" <<'PLANTS'
+repository-rows|0|repository-rows · held|FAILED
+lost-orphaned|3|lost-orphaned · held|FAILED
+lost-restored|3|lost-restored · held|FAILED
+unrelated-hole|1|unrelated-hole · held|FAILED
+PLANTS
+else echo "UNARMED — the update report's four runs of an update: no govkit kit in this install"; fi
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf arm(s) of the update's report failed"; exit 1; fi
+echo "PASS — the update report's plants"
+fi
+
 # THE CODE RECORD'S ARMS (TOOL-dTotalRecall-8, its New arm line). `code_record.py --selftest` runs every fixture
 # of that spec's acceptance but the adopter-scale one over its own scratch repositories: definitions, calls,
 # mentions, the ambiguity test, invocations and registry edges, the neighbourhood, the cache, the ceiling, the

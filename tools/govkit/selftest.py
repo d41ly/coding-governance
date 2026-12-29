@@ -3317,8 +3317,11 @@ def check_update_safety(tmp: pathlib.Path) -> None:
           p.returncode != 0 and "gen: REFUSED, the sibling it asks is too old" in line,
           (p.stdout + p.stderr)[-1500:])
 
-    # ---- PLAY-dOrderedCharter-34 S6 — AC8. A regenerate printing the composition's six state lines, one
-    # ---- widening and one foreign line: `update` relays the seven under its heading, never the foreign one.
+    check("[dSR-29 AC5] findings with no lost change beside them exit 1", p.returncode == 1, str(p.returncode))
+
+    # ---- PLAY-dOrderedCharter-34 S6 — AC8. A regenerate printing the composition's report, one line a word of it
+    # ---- (DEPL-dShippedRelease-29 S7), and one foreign line, then failing as over a hole: `update` relays the ten under its
+    # ---- heading, never the foreign one, and exits 3 for the one that says `lost`, the finding still printed.
     kit_cp = (SAFE_HEAD + 'version_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n'
               '[[files]]\ninclude = "**"\nrole = "engine"\n\n'
               '[[files]]\ninclude = ["tpl.md"]\nrole = "rendered"\nto = "docs/out.md"\n\n'
@@ -3326,20 +3329,34 @@ def check_update_safety(tmp: pathlib.Path) -> None:
               '[adopt]\nargv = ["bash", "{kit}/gen.sh"]\nmutates_index = false\n')
     _cp_lines = [f"  {s:<18} [{'gov:demo':<13}] demo.{s}"
                  for s in ("unchanged", "amended", "replaced", "excluded", "stale", "orphaned")]
-    _cp_lines.append(f"  {'widening':<18} [{'repository':<13}] demo.adopter.x on demo.a - grants add write (gov: read)")
+    _cp_lines += [f"  {'repository':<18} [{'repository':<13}] demo.adopter.x - kind demo",
+                  f"  {'widening':<18} [{'repository':<13}] demo.adopter.x on demo.a - grants add write (gov: read)",
+                  f"  {'review':<18} [{'gov:demo':<13}] demo.b - upstream of demo.adopter.x",
+                  f"  {'lost':<18} [{'repository':<13}] demo.adopter.y - patch orphaned, its gov row demo.c ended"]
     _cp_foreign = f"  {'injected':<18} [{'repository':<13}] a line no state word owns"
     gen_cp = ('d="$(dirname "$0")"\nmkdir -p docs\ncat "$d/eng.txt" > docs/out.md\n'
-              + "".join(f"printf '%s\\n' '{ln}'\n" for ln in _cp_lines + [_cp_foreign]))
+              + "".join(f"printf '%s\\n' '{ln}'\n" for ln in _cp_lines + [_cp_foreign])
+              + 'if grep -q v2 "$d/eng.txt"; then echo "gen: the hole is open" >&2; exit 5; fi\n')
     g, _a = build_gov17("cp", kit_cp, {"eng.txt": "v1\n", "gen.sh": gen_cp, "tpl.md": "tpl\n"})
     t = build_target17(g, "cp")
     write_gov17(g, kit_cp, {"eng.txt": "v2\n"}, "B")
     p = run_gov17(g, "update", "--target", str(t), "--write")
     _cp_out = p.stdout.splitlines()
-    _cp_at = next((i for i, ln in enumerate(_cp_out) if ln.startswith("govkit update — composition: 7 line(s)")), -1)
-    check("[dOC-34 AC8] update relays the regenerate's six state lines and its widening under the composition heading",
-          _cp_at >= 0 and _cp_out[_cp_at + 1:_cp_at + 8] == _cp_lines, p.stdout[-2000:])
+    _cp_at = next((i for i, ln in enumerate(_cp_out) if ln.startswith("govkit update — composition: 10 line(s)")), -1)
+    check("[dOC-34 AC8] update relays each word of the regenerate's report under the composition heading",
+          _cp_at >= 0 and _cp_out[_cp_at + 1:_cp_at + 11] == _cp_lines, p.stdout[-2000:])
+    _cp_tally = "govkit update — composition — " + " · ".join(f"{ln.split()[0]} 1" for ln in _cp_lines)
+    _cp_legs = max((i for i, ln in enumerate(_cp_out) if "gate legs:" in ln), default=len(_cp_out))
+    check("[dSR-29 S7] and tallies each word once, after the legs", _cp_out[_cp_legs + 1:].count(_cp_tally) == 1, p.stdout[-2000:])
+    check("[dSR-29 AC5] a lost change with a finding beside it exits 3, and the finding still prints", p.returncode == 3
+          and "gen: the hole is open" in p.stdout + p.stderr, f"{p.returncode} {(p.stdout + p.stderr)[-900:]}")
     check("[dOC-34 AC8] a regenerate line whose state word is outside the set is not relayed",
           _cp_foreign not in _cp_out, p.stdout[-2000:])
+    p = run_gov17(g, "update", "--target", str(t), "--to", "no-such-release", "--write")
+    check("[dSR-29 AC5] a refusal exits 2", p.returncode == 2 and "does not resolve in this gov checkout" in p.stdout + p.stderr,
+          f"{p.returncode} {(p.stdout + p.stderr)[-600:]}")
+    _cp_exits = [govkit_module().derive_update_exit(*row) for row in ((0, []), (1, []), (0, ["l"]), (1, ["l"]))]
+    check("[dSR-29 AC5] a clean run is 0, one with findings 1, and either with a lost change 3", _cp_exits == [0, 1, 3, 3], str(_cp_exits))
 
     # ---- DEPL-aHalvedInstall-1 AC1-AC4. A kit DECLARING a required render key and a hole. `update`
     # ---- names both before its regenerate runs; `check` names the key by state; `defaults` exempts.

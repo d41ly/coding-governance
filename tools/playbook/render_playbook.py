@@ -117,8 +117,16 @@ unit slot's output each run of repository units sits between `<!-- gov:repo -->`
 and a level-3 to level-5 repository unit no slot of the render places is noted `unplaced`. The budget lines
 name each origin's bytes, largest first, and a harness limit refuses under any `budgets.enforce`. A write
 re-writes each alias still holding the charter's previous bytes, and the charter's check reds an alias
-holding anything but an import line, a link or the composition. A write prints the delta report: each gov
-unit's and gov row's state, each repository unit's, then each widening, in `govkit update`'s verdict widths.
+holding anything but an import line, a link or the composition. A write prints the delta report, below.
+
+THE REPORT (DEPL-dShippedRelease-29). `render_delta_report` prints, in `govkit update`'s verdict widths, each gov
+unit's and gov row's state, each repository unit's, each repository row, each widening, each gov row new since
+HEAD that a repository row needs (`review`), and each change of the repository's that stopped applying since HEAD
+(`lost`); then one tally of every word, its zeros included. It covers each kind the kinds register lists with a
+schema. `govkit update` stages and never commits, so where the index differs from HEAD the report composes the
+index, in a scratch repository `write_index_worktree` makes, and compares it with HEAD's rows, read in place. The
+widening lines are graded against the classifier over the composition's own patches, and one that is missing or
+invented refuses the render. It does not say whether a lost change still matters.
 
 THE REFERENCE PAGES (PLAY-dOrderedCharter-37). `--reference` writes each page `references.toml` beside this
 engine declares, one `[[reference]]` row per registry, from its `reader`'s rows: one section per row, its tag,
@@ -135,6 +143,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import functools
 import json
 import os
@@ -510,6 +519,11 @@ PROJECT_BLOCK = 'ADOPTER_RULES'
 REPO_LEVELS = (3, 4, 5)
 DELTA_STATES = ('unchanged', 'amended', 'replaced', 'excluded', 'stale', 'orphaned')
 WIDENING = 'widening'
+# DEPL-dShippedRelease-29: the words the report adds to those, and every word in the order its tally counts them.
+REPOSITORY, REVIEW, LOST = 'repository', 'review', 'lost'
+REPORT_WORDS = (*DELTA_STATES, REPOSITORY, WIDENING, REVIEW, LOST)
+#: A `held` line of a composition: gov's row, the repository's, and why its patch does not apply.
+HELD_RE = re.compile(r'\s*(?P<state>\S+)\s+\[[^\]]*\] (?P<gov>[^\s@]+)@\S+ <- (?P<row>\S+) · (?P<why>.*)')
 # TOOL-aDistilledCharter-1. A ONE-LINE REGION holds rules a reader takes in at a glance: every line
 # a `- ` bullet, none past ONE_LINE_MAX characters, no continuation. Graded AFTER substitution, which
 # is the only moment an adopter's own section 2 exists. The markers survive into the charter.
@@ -1777,52 +1791,64 @@ def measure_contributors(total: int, parts: dict) -> list[tuple[str, int]]:
     return sorted(((o, n) for o, n in got.items() if n), key=lambda p: -p[1])
 
 
+#: One row kind's composition as the report reads it: the composition's own states, rows, held lines and applied patches,
+#: the kind's schema, the overlay's rows of the kind, and the widenings derived from its checks.
+KindRows = collections.namedtuple('KindRows', 'kind states widenings rows held schema patches overlay')
+#: One tree as the report reads it: gov's units, each gov unit's state, the repository's units, the state each gives its
+#: target, and a `KindRows` per kind.
+TreeRows = collections.namedtuple('TreeRows', 'units states repo given kinds')
+
+
 def render_delta_line(state: str, origin: str, what: str) -> str:
-    """One delta line in `govkit update`'s verdict widths."""
-    return f'  {state:<18} [{origin:<13}] {what}'
+    """One delta line in `govkit update`'s verdict widths, on one line whatever `what` holds: a field's value is the
+    repository's own text, and a line break in it would print a line of its own."""
+    shown = ' '.join(''.join(c if c.isprintable() else ' ' for c in what).split())
+    return f'  {state:<18} [{origin:<13}] {shown}'
 
 
-def read_kind_rows(target: Path, exclude: set, records: list) -> list[tuple[str, dict, list]]:
-    """`(kind, {gov tag: state}, widenings)` per row kind the target's kinds register lists with a schema,
-    composed at HEAD through `overlay_rows.derive_kind_composition`; a kind it answers None for, its schema
-    file absent or HEAD holding no blob at its namespace `source`, is passed over (TOOL-dDeclaredLoop-24 S3)."""
+def read_kind_rows(target: Path, exclude: set, records: list) -> list[KindRows]:
+    """One `KindRows` per row kind the target's kinds register lists with a schema, composed at HEAD through
+    `overlay_rows.derive_kind_composition`; a kind it answers None for, its schema file absent or HEAD holding no blob
+    at its namespace `source`, is passed over (TOOL-dDeclaredLoop-24 S3)."""
     import overlay_rows
     import pins
     import row_checks
     load_units_module()
-    out = []
+    out, overlay = [], None
     for k in pins.read_row_kinds(target):
         kind = str(k.get('tag', '')).partition('.')[2]
         got = overlay_rows.derive_kind_composition(target, kind, exclude, records)
         if got is None:
             continue
-        _rows, states, *_rest, checks = got
-        out.append((kind, states, row_checks.derive_widenings(checks)))
+        overlay = overlay_rows.read_overlay_rows(target) if overlay is None else overlay
+        rows, states, held, _stale, _orders, checks = got
+        out.append(KindRows(kind, states, row_checks.derive_widenings(checks), rows, held,
+                            overlay_rows.read_kind_schema(target, kind), checks['patches'], overlay.get(kind, [])))
     return out
 
 
-def render_delta_report(target: Path) -> list[str]:
-    """S6: one line per gov unit and per gov row, its state one of DELTA_STATES, then one per repository unit,
-    then each widening, each in `govkit update`'s verdict widths. A pinned edge's `stale` or `orphaned` state
-    is its target's; a repository unit takes the state it gives its target, `unchanged` with no edge. A tree
-    holding no unit, no overlay and no kinds register, or outside git, reports nothing; a refused read refuses
-    the render. Change records are read only where an edge or a row kind needs them."""
+def read_tree_rows(target: Path) -> TreeRows | None:
+    """What the report reads of the tree at `target`: its units from the working tree, its overlay and its rows at HEAD.
+    None for a tree holding no unit, no overlay and no kinds register. A refused read refuses, and so does a kinds
+    register naming no kind with a schema, since a report over no kind reads as one that found nothing."""
     iu = load_units_module()
-    if subprocess.run(['git', '-C', str(target), 'rev-parse', '--is-inside-work-tree'], capture_output=True).returncode:
-        return []
     try:
         units, repo = iu.read_units(target), read_repo_units(target)
     except ValueError as e:   # UnitRowError, LevelError
         raise Refusal(f'the delta report is unreadable: {e}') from None
-    if not units and not repo and not iu.derive_kit_file(target, 'kinds.toml').is_file():
-        return []
+    register = iu.derive_kit_file(target, 'kinds.toml')
+    if not units and not repo and not register.is_file():
+        return None
     import overlay
     import pins
     from policy_value import PolicyRefused
     try:
+        kinds = pins.read_row_kinds(target)
+        if register.is_file() and not kinds:
+            raise ValueError(f'{register.relative_to(target).as_posix()} lists no kind with a `schema`, so it covers none')
         exclude = overlay.read_excluded_tags(target)
-        edged = any(pins.derive_edge_pins(o) for o in repo) or bool(pins.read_row_kinds(target))
-        records = iu.read_change_records(target) if edged else []
+        # Change records are read only where an edge or a row kind needs them.
+        records = iu.read_change_records(target) if kinds or any(pins.derive_edge_pins(o) for o in repo) else []
         states = {u.tag: 'excluded' if u.tag in exclude else 'unchanged' for u in units}
         by_tag, given = {u.tag: u for u in units}, {}
         for o in repo:
@@ -1832,18 +1858,205 @@ def render_delta_report(target: Path) -> list[str]:
                 word = state if state in DELTA_STATES else 'replaced' if kind == 'supersedes' else 'amended'
                 states[tag] = word
                 given.setdefault(o.tag, word)
-        lines = [render_delta_line(states[u.tag], f'gov:{u.origin}', u.tag) for u in units]
-        lines += [render_delta_line(s, 'gov:unit', t) for t, s in states.items() if t not in by_tag]
-        rows = read_kind_rows(target, exclude, records)
+        return TreeRows(units, states, repo, given, read_kind_rows(target, exclude, records))
     except (ValueError, OSError, PolicyRefused) as e:   # OverlayRefused, UnitRowError, LevelError, a TOML fault
         raise Refusal(f'the delta report is unreadable: {e}') from None
-    for kind, row_states, _w in rows:
-        lines += [render_delta_line(s, f'gov:{kind}', t) for t, s in row_states.items()]
-    lines += [render_delta_line(given.get(o.tag, 'unchanged'), 'repository', o.tag) for o in repo]
-    shown = (lambda v: ', '.join(map(str, v)) if isinstance(v, list) else str(v))
-    lines += [render_delta_line(WIDENING, 'repository', f"{w['row']} on {w['tag']} · {w['field']} {w['op']} "
-                                                      f"{shown(w['value'])} (gov: {shown(w['gov'])})")
-              for _k, _s, widenings in rows for w in widenings]
+
+
+def run_scratch_git(scratch: Path, *args, **env) -> str:
+    """git in the repository `scratch`, with nothing of the caller's configuration or location: its stdout stripped, or a
+    Refusal."""
+    clean = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    clean |= {'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull, **env}
+    done = subprocess.run(['git', '-C', str(scratch), '-c', 'core.longpaths=true', *args], capture_output=True, env=clean)
+    if done.returncode:
+        said = done.stderr.decode('utf-8', 'replace').strip().splitlines()
+        raise Refusal(f"the delta report cannot compose the index: git {args[0]} exited {done.returncode}: "
+                      f"{said[-1] if said else 'it printed nothing'}")
+    return done.stdout.decode('utf-8', 'replace').strip()
+
+
+@contextlib.contextmanager
+def write_index_worktree(target: Path):
+    """DEPL-dShippedRelease-29 S9: the target's index, as a commit no ref of the target names, checked out as HEAD of a
+    scratch repository for the length of the block -> its path. The scratch reads the target's objects through an
+    alternates file and keeps its own beside them, and git is asked of the target only where its files are. So the target
+    gains no worktree entry, no ref, no object and no index write, a run killed inside the block included, and none of
+    its hooks and filters runs. The scratch tracks the whole tree and holds on disk what a composition reads there: the
+    tool root, `.governance`, the root's own files and the change records."""
+    iu = load_units_module()
+    iu.load_memory_tree_path()
+    from deviation_join import build_scratch_dir, set_env_aside
+    head = iu.run_git(target, 'rev-parse', '--verify', 'HEAD^{commit}').strip()
+    form, objects, index = iu.run_git(target, 'rev-parse', '--show-object-format', '--git-path', 'objects',
+                                      '--git-path', 'index').splitlines()
+    with build_scratch_dir(prefix='idx-') as made:
+        scratch = Path(made)
+        run_scratch_git(scratch, 'init', '-q', '--template=', *([f'--object-format={form}'] if form != 'sha1' else []))
+        inner = scratch / '.git'
+        for folder in (inner / 'objects' / 'info', inner / 'info'):
+            folder.mkdir(exist_ok=True)
+        (inner / 'objects' / 'info' / 'alternates').write_text(
+            (Path(target) / objects).resolve().as_posix() + '\n', encoding='utf-8', newline='\n')
+        # git writes the index it makes a tree of, so it is given a copy, and the half a split index keeps apart.
+        shutil.copyfile(Path(target) / index, inner / 'index')
+        for shared in Path(iu.run_git(target, 'rev-parse', '--absolute-git-dir').strip()).glob('sharedindex.*'):
+            shutil.copyfile(shared, inner / shared.name)
+        who = {f'GIT_{who}_{what}': 'gov' for who in ('AUTHOR', 'COMMITTER') for what in ('NAME', 'EMAIL')}
+        head = run_scratch_git(scratch, 'commit-tree', run_scratch_git(scratch, 'write-tree'), '-p', head, '-m', 'the index', **who)
+        (inner / 'index').unlink()
+        run_scratch_git(scratch, 'update-ref', '--no-deref', 'HEAD', head)
+        prefix = iu.derive_kit_prefix()
+        places = ('/*', '!/*/', f'/{prefix}/', '/.governance/', '*-change-*.md') if prefix else ('/*',)
+        (inner / 'info' / 'sparse-checkout').write_text('\n'.join(places) + '\n', encoding='utf-8', newline='\n')
+        run_scratch_git(scratch, '-c', 'core.sparseCheckout=true', 'read-tree', '-m', '-u', head)
+        # Inside a hook these name the target, which every read of the scratch would then take.
+        with set_env_aside([k for k in os.environ if k.startswith('GIT_')]):
+            yield scratch
+
+
+def render_widening(row: str, tag: str, field: str, op: str, value, gov) -> str:
+    """One widening's line: the repository's row, gov's, the field, the operation, its value and gov's."""
+    held = ', '.join(map(str, gov)) if isinstance(gov, list) else '' if gov is None else str(gov)
+    return render_delta_line(WIDENING, REPOSITORY, f"{row} on {tag} · {field} {op} {value} (gov: {held or 'none'})")
+
+
+def derive_member_tags(value) -> list[str]:
+    """The tags a `needs` field holds, a member that is itself a list read member by member."""
+    if isinstance(value, list):
+        return [t for v in value for t in derive_member_tags(v)]
+    import row_checks
+    tag = row_checks.derive_ref_tag(value, {})
+    return [tag] if isinstance(tag, str) else []
+
+
+def derive_upstream_new_rows(rows: dict, prior_tags: dict, schemas: dict) -> list[tuple[str, str, str]]:
+    """S3: `(kind, gov's tag, the repository's row)` per gov row whose tag `prior_tags` lacks and that a repository row
+    reaches over the fields whose `ref` role is `needs`, through any number of rows, each argument by kind. A kind
+    `prior_tags` does not hold composed nothing before, as at a first install, and answers none."""
+    fields = {kind: [f for f, d in s['decl'].items() if d.get('ref') == 'needs'] for kind, s in schemas.items()}
+    held = {r['tag']: (kind, r) for kind, found in rows.items() for r in found}
+    out = []
+    for kind, own in ((k, r) for k, r in held.values() if r.get('origin') == REPOSITORY):
+        seen, todo = set(), [(kind, own)]
+        while todo:
+            at, row = todo.pop()
+            fresh = {t for f in fields[at] for t in derive_member_tags(row.get(f)) if t in held} - seen
+            seen |= fresh
+            todo += [held[t] for t in fresh]
+        out += [(held[t][0], t, own['tag']) for t in seen if held[t][1].get('origin') != REPOSITORY
+                and held[t][0] in prior_tags and t not in prior_tags[held[t][0]]]
+    return sorted(out)
+
+
+def derive_lost_changes(states: dict, held: list) -> list[tuple[str, str]]:
+    """S5: `(the repository's row, why)` per change of the repository's rows of one kind that no longer applies: each
+    `held` line, which an orphaned edge writes too, then each `orphaned` state no line names. The caller hands on what
+    HEAD's own composition did not say."""
+    out, named = [], set()
+    for line in held:
+        m = HELD_RE.fullmatch(line)
+        if m is None:
+            out.append((' '.join(line.split()), 'patch held'))
+            continue
+        named.add(m['gov'])
+        if m['state'] == 'orphaned':
+            stands = 'its row runs on its own' if m['why'].endswith('composes alone') else 'patch orphaned'
+            out.append((m['row'], f"{stands}, its gov row {m['gov']} ended"))
+        else:
+            out.append((m['row'], f"patch held, {m['why'].partition(': ')[2] or m['why']}"))
+    return out + [(t, 'orphaned, its gov row ended') for t, s in states.items() if s == 'orphaned' and t not in named]
+
+
+def derive_held_key(line: str) -> tuple:
+    """What one held patch is known by across two compositions: gov's row and the repository's, whatever the reason."""
+    m = HELD_RE.fullmatch(line)
+    return (m['gov'], m['row']) if m else (line,)
+
+
+def derive_kit_report(now: TreeRows, prior: TreeRows | None) -> list[str]:
+    """S1: the report's lines over the composition `now`, `prior` being HEAD's: gov's units, then every kind's six states
+    by kind then tag, the repository's units, its rows, each widening, each `review` and each `lost`. With no `prior`,
+    HEAD's own composition not reading, no row is called new and every loss is printed saying so."""
+    lines = [render_delta_line(now.states[u.tag], f'gov:{u.origin}', u.tag) for u in now.units]
+    shipped = {u.tag for u in now.units}
+    lines += [render_delta_line(s, 'gov:unit', t) for t, s in now.states.items() if t not in shipped]
+    kinds = sorted(now.kinds)
+    lines += [render_delta_line(s, f'gov:{k.kind}', t) for k in kinds for t, s in sorted(k.states.items())]
+    lines += [render_delta_line(now.given.get(o.tag, 'unchanged'), REPOSITORY, o.tag) for o in now.repo]
+    lines += [render_delta_line(REPOSITORY, REPOSITORY, f"{r.get('tag')} · kind {k.kind}" + (f" · {r['edges']}" if r.get('edges') else ''))
+              for k in kinds for r in sorted(k.overlay, key=lambda r: str(r.get('tag')))]
+    for k in kinds:
+        for w in k.widenings:
+            gov = w['gov'] if isinstance(w['gov'], list) else [] if w['gov'] is None else [w['gov']]
+            moved = [w['value']] if w['op'] == 'set' else [v for v in w['value'] if (v in gov) == (w['op'] == 'remove')]
+            lines += [render_widening(w['row'], w['tag'], w['field'], w['op'], v, w['gov']) for v in moved]
+    before = {k.kind: k for k in prior.kinds} if prior else {}
+    lines += [render_delta_line(REVIEW, f'gov:{kind}', f'{tag} · upstream of {own}') for kind, tag, own in derive_upstream_new_rows(
+        {k.kind: k.rows for k in kinds}, {kind: {r['tag'] for r in k.rows} | set(k.states) for kind, k in before.items()},
+        {k.kind: k.schema for k in kinds})]
+    late = '' if prior else " · HEAD's own composition does not read, so this may be older than the update"
+    for k in kinds:
+        was = before.get(k.kind)
+        said = {derive_held_key(h) for h in was.held} if was else set()
+        gone = {t: s for t, s in k.states.items() if s == 'orphaned' and not (was and was.states.get(t) == 'orphaned')}
+        lines += [render_delta_line(LOST, REPOSITORY, f'{own} · {why}{late}')
+                  for own, why in derive_lost_changes(gone, [h for h in k.held if derive_held_key(h) not in said])]
+    return lines
+
+
+def check_report_widenings(lines: list[str], rows: list[KindRows]) -> list[str]:
+    """S4: one red per widening the classifier reads in the patches `rows` applied and `lines` do not print, and per one
+    they print that no patch makes. It asks `derive_entry_ops` and `derive_patch_class` of each patch, one value at a
+    time, and never the list the report was printed from, so nothing dropped on the way to the page passes."""
+    import row_checks
+    want = {}
+    for k in rows:
+        for row, etype, gov_row in k.patches:
+            for field, op, value in row_checks.derive_entry_ops(k.schema, row, etype, gov_row)[1]:
+                decl, gov = k.schema['decl'].get(field) or {}, gov_row.get(field)
+                if decl.get('widens') is None:
+                    continue
+                for v in [value] if op == 'set' else value:
+                    if row_checks.derive_patch_class(decl, op, gov, v if op == 'set' else [v]) == 'widens':
+                        want[render_widening(row['tag'], gov_row['tag'], field, op, v, gov)] = f"{row['tag']} {field} {op} {v}"
+    have = [ln for ln in lines if ln.split()[:1] == [WIDENING]]
+    return [f'report — missing widening {want[ln]}' for ln in want if ln not in have] + [
+        f"report — invented widening {ln.partition('] ')[2]}" for ln in have if ln not in want]
+
+
+def render_report_tally(lines: list[str]) -> str:
+    """The count of every word over the report's `lines`, zeros included, so a line nobody printed is told from none."""
+    said = [ln.split()[0] for ln in lines]
+    return 'composition — ' + ' · '.join(f'{w} {said.count(w)}' for w in REPORT_WORDS)
+
+
+def render_delta_report(target: Path) -> list[str]:
+    """The report's lines over the tree a commit would make of `target` now: its index where that differs from HEAD, which is
+    all an update leaves, and HEAD in place otherwise. A tree with nothing to report, or outside git, reports nothing; a
+    refused read refuses the render, and so does a widening line the classifier does not bear out."""
+    iu = load_units_module()
+    asked = ['git', '-C', str(target)]
+    if subprocess.run([*asked, 'rev-parse', '--is-inside-work-tree'], capture_output=True).returncode:
+        return []
+    from overlay import check_born
+    if not check_born(target) or not subprocess.run([*asked, 'diff-index', '--cached', '--quiet', 'HEAD', '--'], capture_output=True).returncode:
+        now = prior = read_tree_rows(target)
+    else:
+        try:
+            prior = read_tree_rows(target) or TreeRows((), {}, (), {}, [])
+        except Refusal:   # HEAD's own overlay may be what this release repairs
+            prior = None
+        try:
+            with write_index_worktree(target) as tree:
+                now = read_tree_rows(tree)
+        except (ValueError, OSError) as e:   # LevelError, a git file that cannot be copied
+            raise Refusal(f'the delta report cannot compose the index: {e}') from None
+    if now is None:
+        return []
+    lines = derive_kit_report(now, prior)
+    if reds := check_report_widenings(lines, now.kinds):
+        raise Refusal('\n'.join(reds))
     return lines
 
 
@@ -4868,6 +5081,7 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
     print(f'render-playbook — composition: {len(delta)} line(s)')
     for line in delta:
         print(line)
+    print(render_report_tally(delta))
     print(f'render-playbook — wrote the gov:playbook region into {charter_path.as_posix()}, its '
           f'provenance into .governance/instructions.lock')
     return 0

@@ -59,9 +59,12 @@ or re-wire it with the entry-files scope.
 ## The delta report
 
 A render that writes the charter prints a `composition` heading and one line per gov unit and per gov
-row, then one per unit of yours, then each widening; `govkit update` relays the same lines from its
-re-render under `govkit update — composition: <n> line(s)`, after its tally, and nothing else of the
-render's output. Each line uses update's verdict widths:
+row, then one per unit of yours, one per row of yours, each widening, each new gov row that a row of yours
+needs and each change of yours that is lost, then a count of every word. `govkit update` relays the same
+lines from its re-render under `govkit update — composition: <n> line(s)`, after its tally, and nothing else of the
+render's output, and prints the count itself. [Reading the update's report](overlay-rows.md#reading-the-updates-report)
+says what to do about each. Where you have staged something, the report is about your index, and otherwise about your
+last commit. Each line uses update's verdict widths:
 
 ```text
   unchanged          [gov:playbook ] practice.yagni
@@ -78,7 +81,10 @@ render's output. Each line uses update's verdict widths:
 | `excluded` | `instructions.exclude` lists it, so it renders nowhere. |
 | `stale` | A semantic change of gov's landed behind your pin; `instructions.stale` says what happens. |
 | `orphaned` | Gov renamed it away, split it or removed it; your amendment is held out. |
-| `widening` | A patch of yours grants more than gov's row did, named with gov's value. |
+| `repository` | A row of yours, with its kind and the edge it has. |
+| `widening` | A patch of yours grants more than gov's row did, one line a value, named with gov's value. |
+| `review` | Gov added this row since your last commit, and a row of yours needs it. |
+| `lost` | A change of yours stopped applying since your last commit. `govkit update` exits 3. |
 
 ## The practice census
 

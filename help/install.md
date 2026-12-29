@@ -50,6 +50,7 @@ A program that fails for a reason its kit does not name is a real failure: the c
 | `applied` | everything ran and nothing is owed | commit |
 | `attended` | something waits for you: a step, or a command of your own kits | commit, then [run what was left](#run-what-was-left) |
 | `step-failed` | an upgrade step failed. The steps before it stand | fix the cause and run the update again, or [roll back](upgrade-steps.md#rolling-back). Your mailbox holds the same choice |
+| `lost-change` | the update took back a change of yours: a line that opens with `lost` names it. `update` exits 3 | read [what a lost change is](overlay-rows.md#reading-the-updates-report), then commit |
 | `held-edits` | you had edited a file that gov would have replaced or no longer ships, so it was kept | see [your edits](update-edits.md) |
 | `stale-edge` | your overlay pins a gov rule whose meaning changed, and `instructions.stale` is `refuse`. Nothing was written | pin the rule again, then update |
 | `no-target` | a harness named in `runtime.harnesses` has no place to install anything to, so nothing was installed for it | nothing, or drop the harness |
@@ -57,6 +58,8 @@ A program that fails for a reason its kit does not name is a real failure: the c
 
 Where two of them are true, the first one decides what comes next and the others follow it: `outcome: attended · also held-edits`.
 `lock-reclaimed` only ever stands there. It says that an earlier run had died, and this one took over.
+
+Beside `lost-change` the line can also say `and 1 finding(s) that no word says`, with the finding: read both.
 
 If none of them fits, the line reads `no outcome:` and says why, for instance that a file conflicts, or that `--kits` left upgrade
 steps waiting. The exit code is the run's own either way.

@@ -223,7 +223,7 @@ RENDER_PROBE = """import pathlib, sys
 sys.path.insert(0, sys.argv[1])
 import render_playbook as rp
 if sys.argv[2] == "rows":
-    print(len([k for k, _s, _w in rp.read_kind_rows(pathlib.Path.cwd(), set(), []) if k == "item"]))
+    print(len([k for k, *_rest in rp.read_kind_rows(pathlib.Path.cwd(), set(), []) if k == "item"]))
 else:
     try:
         lines = rp.render_delta_report(pathlib.Path.cwd())
@@ -1177,13 +1177,18 @@ def run_fixture(case, base):
         check_owed_step("compose", rc, 2, path, said[0] if said else "no output")
         if not (said and "unarmed" in said[0]):
             bad.append("compose printed no unarmed line: %s" % said[:2])
-        rc, line = run_render_probe(top, "rows" if case == "schema-absent" else "delta")
-        check_owed_step("render" if case == "schema-absent" else "render before the commit", rc, 0, "0", line)
+        rc, line = run_render_probe(top, "rows")
+        check_owed_step("render", rc, 0, "0", line)
         if line != "0":
             bad.append("the render composed %s item line(s), owed none" % line)
         if case == "definition-uncommitted":
-            run_fixture_git(top, "commit", "-qm", "the staged definition")
             count = str(len(gov_rows := tomllib.loads((top / defn).read_text(encoding="utf-8"))["item"]))
+            # The report reads the index, which is all an update or an install leaves (DEPL-dShippedRelease-29 S9).
+            rc, line = run_render_probe(top, "delta")
+            check_owed_step("render before the commit", rc, 0, count, line)
+            if line != count:
+                bad.append("the report before the commit printed %s gov:item line(s), owed the %s it stages" % (line, count))
+            run_fixture_git(top, "commit", "-qm", "the staged definition")
             rc, line = run_render_probe(top, "delta")
             check_owed_step("render after the commit", rc, 0, count, "%s gov:item line(s), %d [[item]] table(s)" % (
                 line, len(gov_rows)))
