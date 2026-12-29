@@ -560,3 +560,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T17:21:53Z dispatch · item 0625dda1 DEPL-dShippedRelease-57 · reason tools/integrations/ci/ci_emit.py tools/integrations/release.py tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/budget.py tools/loop/claim.py tools/loop/placement.py tools/loop/kit.toml tools/loop/termination-pending.txt tools/playbook/core-pending.txt tools/govkit/kit_release.py tools/govkit/kit_walk.py tools/govkit/registry.toml tools/settings-merge.py tools/gate-legs.json
 
 2026-12-29T17:21:56Z brief · item DEPL-dShippedRelease-57 · reason 3ea5cfc2df32 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief.md
+
+2026-12-29T18:04:43Z dispatch · item fb18d679 DEPL-dShippedRelease-74 · reason tools/integrations/kit.toml tools/integrations/ci/ci_emit.py
+
+2026-12-29T18:04:45Z brief · item DEPL-dShippedRelease-74 · reason 9adb50395ae9 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-74-build-brief.md
