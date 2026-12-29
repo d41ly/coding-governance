@@ -1,0 +1,43 @@
+# TOOL-aFullMint-1 leg-tail 3 — tags (the resolver's checks) failed in run unattended-179852568048695912106-46421
+
+**Serves:** leg-tail TOOL-aFullMint-1
+
+- **Leg:** tags (the resolver's checks)
+- **Hash:** 6ec9967d90f84fb24e76f2ca7a2baaa79a925469
+- **Run:** unattended-179852568048695912106-46421
+- **Sha:** d086d8f8149dc478e9c223cac7959fbfdfc48dd3
+- **Cause:** run:aFullMint
+
+```
+/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/memory-tree/tree_lib.py@bbc2841f:1917 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/playbook/gov_tag.py@7964b363:536 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/policy/check_policy.py@db685f9c:5633 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/policy/check_policy.py@db685f9c:6336 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/runlog/record.py@003e0c14:1211 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/runlog/record.py@003e0c14:1671 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/runtime/pick.py@bb051b3f:268 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/runtime/session_binding.py@9802512f:792 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:105 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:106 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2701 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2722 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2723 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2748 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2755 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2828 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2837 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2943 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/replay_scorer.py@ec9db157:2989 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/review_replay.py@40e02762:216 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/review_replay.py@40e02762:269 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/tier2-review.js@d594d614:2191 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/tier2-review.template.js@69047223:2191 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/unattended-build.js@cf55e8fe:4017 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/unattended-build.js@cf55e8fe:4048 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/unattended-build.template.js@66ea7e82:4017 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: positional · unlisted · memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md · tools/workflows/unattended-build.template.js@66ea7e82:4048 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/aFullMint/build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md
+tags: slot point.instruction.name-check · searched-empty
+tags: 29 namespaces, 182796 tags, 183645 shape-graded, 490 citations graded, 0 unresolved, 0 retired-cited, 329 bare refs; 90 file names not graded; 10826 in build records not graded; 1157 paths outside Markdown not read; 0 blobs parsed, 0 extractor runs, 0 skipped as fresh
+tags: unarmed check (0 not graded)
+tags: RED · 53 red
+```

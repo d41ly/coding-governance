@@ -343,6 +343,210 @@ printf '\nunrelated trap note\n' >> "$R/SESSION-KICKOFF.md"     # manifest edit,
 git -C "$R" add -A
 run "staged watch + unrelated manifest edit → C5s" "$R" 1 "check 5 FAILED" --staged
 
+# >>> version-only arms
+# ---- KICK-aFullMint-2: a change that moved version markers alone owes no stamp, in C5 and in C5s. Each red arm
+# moves the markers too, so it reds on the one thing beside them.
+write_markers() { # repo · number -> both watched marker files at that number, every other byte the same
+  printf '#!/bin/sh\nKIT_X="%s"   # gov:kit x@%s of 3 kits\necho body\n' "$2" "$2" > "$1/kit.sh"
+  printf '<!-- gov:kit x@%s -->\n# doc\nbody\n' "$2" > "$1/doc.md"
+}
+mkrepo .markers; VO_BASE=$R
+write_markers "$R" 1.4; mkdir -p "$R/watched"; echo a > "$R/watched/a.txt"; echo b > "$R/watched/b.txt"
+echo 'A=1.4 # gov:kit x@1.4 gov:kit y@1.7' > "$R/watched/pair.sh"; commit_all "$R" "kit at 1.4"
+write_manifest "$R" "$(head_sha "$R")" "kit.sh; doc.md; watched/" "docs/GOV.md"; commit_all "$R" manifest
+write_marker_repo() { R="$TMP/$1"; cp -r "$VO_BASE" "$R"; } # name -> R, a copy of the base above, stamped at 1.4
+C5_RED="check 5 FAILED"
+
+write_marker_repo vo-alone
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+run "markers alone moved → 0, no stamp owed" "$R" 0 -
+
+for vo_case in other-line other-text other-number uneven-value other-id cr newline line-added file-added file-removed mode; do
+  write_marker_repo "vo-$vo_case"
+  write_markers "$R" 1.5
+  case $vo_case in
+    other-line)   sed -i 's/^echo body/echo other/' "$R/kit.sh" ;;
+    other-text)   sed -i 's/of 3 kits/of 3 parts/' "$R/kit.sh" ;;
+    other-number) sed -i 's/of 3 kits/of 4 kits/' "$R/kit.sh" ;;
+    uneven-value) sed -i 's/^KIT_X="1\.5"/KIT_X="1.6"/' "$R/kit.sh" ;;
+    other-id)     sed -i 's/gov:kit x@/gov:kit y@/' "$R/kit.sh" ;;
+    cr)           sed -i 's/of 3 kits$/&\r/' "$R/kit.sh" ;;
+    newline)      printf '<!-- gov:kit x@1.5 -->\n# doc\nbody' > "$R/doc.md" ;;
+    line-added)   echo more >> "$R/kit.sh" ;;
+    file-added)   echo c > "$R/watched/c.txt" ;;
+    file-removed) rm "$R/watched/b.txt" ;;
+    mode)         chmod +x "$R/kit.sh"; git -C "$R" add kit.sh; git -C "$R" update-index --chmod=+x kit.sh ;;
+  esac
+  commit_all "$R" "version commit and $vo_case"
+  run "markers moved beside $vo_case → C5" "$R" 1 "$C5_RED"
+done
+
+# Two markers on one line at different numbers: each masked number stays tied to its own marker's id.
+write_marker_repo vo-pair
+echo 'A=1.5 # gov:kit x@1.5 gov:kit y@1.8' > "$R/watched/pair.sh"; commit_all "$R" "version commit of both kits"
+run "two markers on one line moved, the constant with its own → 0" "$R" 0 -
+write_marker_repo vo-pair-crossed
+echo 'A=1.8 # gov:kit x@1.5 gov:kit y@1.8' > "$R/watched/pair.sh"; commit_all "$R" "the constant takes the other kit's number"
+run "two markers on one line, the constant moved to the other's number → C5" "$R" 1 "$C5_RED"
+
+write_marker_repo vo-below
+echo more >> "$R/doc.md"; commit_all "$R" "real change"
+write_markers "$R" 1.5; echo more >> "$R/doc.md"; commit_all "$R" "version commit"
+run "a real change below a version commit → C5" "$R" 1 "$C5_RED"
+
+write_marker_repo vo-between
+echo more >> "$R/doc.md"; commit_all "$R" "real change"
+restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp"
+write_markers "$R" 1.5; echo more >> "$R/doc.md"; commit_all "$R" "version commit"
+run "a stamp between the real change and the version commit → 0" "$R" 0 -
+
+# The merges. `side` holds a real watched change with its own stamp, or none; the merge folds the raised versions.
+write_marker_repo vo-merge1
+git -C "$R" checkout -qb side; echo s > "$R/side.txt"; commit_all "$R" "unwatched side work"
+git -C "$R" checkout -q main; echo m > "$R/main.txt"; commit_all "$R" "unwatched main work"
+git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.5; commit_all "$R" "prepared merge"
+run "a merge that folded the versions, against its first parent → 0" "$R" 0 -
+
+for vo_case in clean watched; do
+  write_marker_repo "vo-merge2-$vo_case"
+  git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "audited watched change"
+  git -C "$R" checkout -q main; echo m > "$R/main.txt"; commit_all "$R" "unwatched main work"
+  git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.5; echo more >> "$R/doc.md"
+  if [ "$vo_case" = clean ]; then
+    commit_all "$R" "prepared merge"
+    run "a merge that folded the versions, against its second parent → 0" "$R" 0 -
+  else
+    sed -i 's/^echo body/echo other/' "$R/kit.sh"; commit_all "$R" "prepared merge and a watched line"
+    run "a merge that folded the versions and moved a watched line → C5" "$R" 1 "$C5_RED"
+  fi
+done
+
+write_marker_repo vo-both
+git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "audited change of doc.md"
+git -C "$R" checkout -q main; echo 'echo main' >> "$R/kit.sh"; commit_all "$R" "watched change of kit.sh"
+git -C "$R" merge -q --no-ff --no-commit side
+sed -i 's/1\.4/1.5/g' "$R/kit.sh" "$R/doc.md"; commit_all "$R" "prepared merge of both"
+run "a merge that joins a watched change of each side → C5" "$R" 1 "$C5_RED"
+
+# Both sides raised the markers, and the merge raised them again: neither side holds content the merge left out.
+write_marker_repo vo-merge-markers
+git -C "$R" checkout -qb side; write_markers "$R" 1.5; commit_all "$R" "version commit of the side"
+git -C "$R" checkout -q main; write_markers "$R" 1.5; echo m > "$R/main.txt"; commit_all "$R" "version commit of main"
+git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.6; commit_all "$R" "prepared merge"
+run "a merge whose other side moved version markers alone → 0" "$R" 0 -
+
+# `old` forks below the audited change, so the merge that keeps its files drops that change, wherever the stamp
+# stands: in a commit of its own, or bundled with the change, when it names the fork. A commit of `old`'s own,
+# which touches nothing watched, makes `old` no ancestor of the commit the stamp names. Where `old` raises its
+# markers in that commit, the merge equals `old` and git leaves it out of the path walk.
+for vo_case in stamp-fork stamp-past stamp-raised bundled-fork bundled-past; do
+  write_marker_repo "vo-dropped-$vo_case"
+  git -C "$R" branch old; echo more >> "$R/doc.md"
+  case $vo_case in
+    stamp-*) commit_all "$R" "watched change"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it" ;;
+    *)       restamp "$R" "$(head_sha "$R")"; commit_all "$R" "watched change with its stamp" ;;
+  esac
+  git -C "$R" checkout -q old
+  case $vo_case in
+    *-past)   echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;;
+    *-raised) write_markers "$R" 1.5; commit_all "$R" "version commit of old" ;;
+  esac
+  git -C "$R" merge -q --no-ff --no-commit main; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
+  run "a merge back to files below the audited change, $vo_case → C5" "$R" 1 "$C5_RED"
+done
+
+# Which stamp vouches: the one HEAD carries, never the newest by date. `old` holds a stamp of its own that is newer
+# than main's, or none, or main's picked without the change it names, which --ancestry-path leaves out. Each merge takes
+# main's manifest and keeps the old files, with the markers raised or, in the last three, with no marker moved.
+VO_MF=memory/guides/SESSION-KICKOFF.md
+for vo_case in newer-stamp-raised newer-stamp no-stamp picked-stamp; do
+  write_marker_repo "vo-other-$vo_case"
+  git -C "$R" branch old; echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+  restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it"
+  git -C "$R" checkout -q old
+  case $vo_case in
+    newer-*)  restamp "$R" "$(head_sha "$R")"; GIT_COMMITTER_DATE="2030-01-01T00:00:00 +0000" commit_all "$R" "stamp of old" ;;
+    no-stamp) echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;;
+    picked-*) GIT_COMMITTER_DATE="2030-01-01T00:00:00 +0000" git -C "$R" cherry-pick main >/dev/null 2>&1 ;;
+  esac
+  git -C "$R" merge -q --no-ff --no-commit main >/dev/null 2>&1; git -C "$R" checkout -q main -- "$VO_MF"
+  case $vo_case in *-raised) write_markers "$R" 1.5 ;; *) write_markers "$R" 1.4 ;; esac
+  commit_all "$R" "merge that keeps the old files"
+  run "a merge that drops the change HEAD's stamp covers, $vo_case → C5" "$R" 1 "$C5_RED"
+done
+
+write_marker_repo vo-moved
+mkdir -p "$R/.claude"; git -C "$R" mv "$VO_MF" .claude/SESSION-KICKOFF.md; commit_all "$R" "pure rename of the manifest"
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+run "a stamp, a pure rename of the manifest, then markers alone → 0" "$R" 0 -
+
+write_marker_repo vo-merge-stamped
+git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; commit_all "$R" "watched change of doc.md"
+git -C "$R" checkout -q main; echo 'echo main' >> "$R/kit.sh"; commit_all "$R" "watched change of kit.sh"
+VO_SHA=$(head_sha "$R"); git -C "$R" merge -q --no-ff --no-commit side; restamp "$R" "$VO_SHA"; commit_all "$R" "merge of both with its own stamp"
+run "a merge that joins a watched change of each side and stamps itself → 0" "$R" 0 -
+sed -i 's/1\.4/1.5/g' "$R/kit.sh" "$R/doc.md"; commit_all "$R" "version commit"
+git -C "$R" config log.diffMerges off   # the operator's setting must not hide the merge that made the stamp
+run "markers alone on a merge that stamped itself → 0" "$R" 0 -
+
+write_marker_repo vo-undone
+echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+write_markers "$R" 1.4; commit_all "$R" "the change undone"
+run "a watched change undone, no marker moved → 0" "$R" 0 -
+
+# The dropped file holds no marker and stands at HEAD as at the commit the stamp names, so only the compared commit shows it.
+write_marker_repo vo-dropped-unmarked
+git -C "$R" branch old; echo more >> "$R/watched/a.txt"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "watched change with its stamp"
+VO_SHA=$(head_sha "$R"); git -C "$R" checkout -q old
+git -C "$R" merge -q --no-ff --no-commit main; echo a > "$R/watched/a.txt"; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
+runm "a dropped file with no marker → C5 names it and the commit that made the stamp" "$R" 1 "$C5_RED" "watched/a.txt" "$VO_SHA"
+
+# A stamp no commit holds yet, as in a fresh install or a repair before its commit, vouches for the commit it names.
+write_marker_repo vo-uncommitted
+VO_SHA=$(head_sha "$R"); echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+restamp "$R" "$(head_sha "$R")"
+run "an uncommitted stamp that names HEAD → 0" "$R" 0 -
+restamp "$R" "$VO_SHA"
+run "an uncommitted stamp that names a commit below the change → C5" "$R" 1 "$C5_RED"
+
+write_marker_repo vo-staged
+write_markers "$R" 1.5; git -C "$R" add -A
+echo unstaged >> "$R/doc.md"      # the working tree is not what is staged
+run "staged markers alone → C5s owes no stamp" "$R" 0 - --staged
+git -C "$R" add -A; write_markers "$R" 1.5
+run "staged markers beside another line → C5s" "$R" 1 "staged changes touch watched files" --staged
+
+# The operator's diff settings reach neither answer, and a git call that fails is content.
+printf '#!/bin/sh\nexit 0\n' > "$TMP/vo-ext.sh"; chmod +x "$TMP/vo-ext.sh"
+for vo_case in alone other-line; do
+  write_marker_repo "vo-config-$vo_case"
+  echo '*.sh diff=vo' > "$R/.gitattributes"; commit_all "$R" "a diff driver"
+  git -C "$R" config color.ui always; git -C "$R" config diff.vo.command "$TMP/vo-ext.sh"
+  git -C "$R" config diff.vo.textconv "sed s/other/body/"
+  write_markers "$R" 1.5
+  if [ "$vo_case" = alone ]; then
+    commit_all "$R" "version commit"
+    GIT_EXTERNAL_DIFF="$TMP/vo-ext.sh" run "the operator's diff settings, markers alone → 0" "$R" 0 -
+  else
+    sed -i 's/^echo body/echo other/' "$R/kit.sh"; commit_all "$R" "version commit and a line"
+    GIT_EXTERNAL_DIFF="$TMP/vo-ext.sh" run "the operator's diff settings, another line → C5" "$R" 1 "$C5_RED"
+  fi
+done
+
+write_marker_repo vo-gitfail
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+write_git_stub() { # folder under $TMP · shell line the stub runs before it passes the call on to the git found now, $real
+  mkdir -p "$TMP/$1"
+  printf '#!/bin/sh\nreal="%s"\n%s\nexec "$real" "$@"\n' "$(command -v git)" "$2" > "$TMP/$1/git"; chmod +x "$TMP/$1/git"
+}
+write_git_stub vo-bin-empty '[ "$1" = diff-tree ] && exit 128'
+PATH="$(render_path_entry "$TMP/vo-bin-empty"):$PATH" run "a diff-tree that fails → C5, never an empty change" "$R" 1 "$C5_RED"
+write_git_stub vo-bin-patch '[ "$1" = diff-tree ] && { "$real" "$@"; exit 128; }'
+PATH="$(render_path_entry "$TMP/vo-bin-patch"):$PATH" run "a diff-tree that fails after a version-only patch → C5" "$R" 1 "$C5_RED"
+write_git_stub vo-bin-log 'case " $* " in *" log "*) "$real" "$@"; exit 128 ;; esac'
+PATH="$(render_path_entry "$TMP/vo-bin-log"):$PATH" run "a log that fails after it names the stamp's commit → C5" "$R" 1 "$C5_RED"
+# <<< version-only arms
+
 # ---- KICK-aTrimmedHook-1: the staged leg's early exit and C6's one listing -----
 # The exit fires only when nothing staged touches the manifest, its watch list or its verify-paths;
 # a placeholder the leg would report proves the leg did not run. Arm 17 above (a staged watch with no
@@ -3202,7 +3406,13 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # +11: RAISED by TOOL-dSteadyHold-11 — the SH11 rows, three run_card and eight check_eq calls, counted off the
 # file; no suite ran in the pass, the same calls were probed over a scratch clone.
 # 539 and 519 joined over 508 at dFurnishedOrders' merge of main: disjoint rows, so both increments count.
-FLOOR_ASSERTIONS=550
+# +24: RAISED by KICK-aFullMint-2, the version-only block's `run` calls, its two loops counted per case; the
+# block was run alone from a scratch script, no suite ran in the pass.
+# +8: RAISED by KICK-aFullMint-2's fix pass, the arms its closing review asked for, four of them merges.
+# +1: RAISED by its second fix pass, the merge that git leaves out of the path walk.
+# +11: RAISED by its third fix pass, the arms on which commit a stamp vouches for, six of them merges and one a
+# commit on such a merge; the failed `rev-list` became a failed `log`, which adds none.
+FLOOR_ASSERTIONS=594
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

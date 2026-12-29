@@ -439,6 +439,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-10-06-prompt-TOOL-aMendedFleet-71-1-build-brief.md`, `2026-10-05-prompt-TOOL-aMendedFleet-33-1-build-brief.md` and 6 more under prompts/ |
 | reviews | `2026-10-06-review-TOOL-aMendedFleet-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-10-06-build-TOOL-aMendedFleet-93-run-brief.md`, `2026-10-06-build-TOOL-aMendedFleet-93-reading.md` and 58 more under build/ |
-| open asks | `BACKLOG.md`, 11 open |
+| open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/aMendedFleet/card` |
 <!-- /gen:build-routes -->

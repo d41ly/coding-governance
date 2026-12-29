@@ -27,7 +27,7 @@ multi-node ruleset (if adopted) lives in the governance doc, referenced — not 
 - `last-audit` is an assertion of verification, re-stamped ONLY after actually re-verifying §B, with
   a delta line (`manifest-audit: delta <none|summary incl. deletions> · watch-commits-since-stamp:
   <n>`, n counted from the OLD stamp before re-stamping) in the commit message; the gate goes red
-  whenever `watch` files move past the stamp.
+  whenever `watch` files move past the stamp, a move of `gov:kit` version markers alone excepted.
 - Stamp rule: sha = `HEAD` on any branch; the datetime always advances. It was `HEAD` on the
   default branch and a merge-base elsewhere until `KICK-cSettledDocket-1` recorded that the
   merge-base cannot satisfy this checker's own check 5 on a feature branch — the sha it names is
