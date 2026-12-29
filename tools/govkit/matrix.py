@@ -141,7 +141,7 @@ def git(cwd: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
 
 def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(GOVKIT), *args], capture_output=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", env=CHILD_ENV)
 
 
 DEPLOY = ('gov_source = "l"' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL + 'kits = ["check-wiring"]' + NL
@@ -428,7 +428,10 @@ ROLE_KIT_RENDERED = ('id = "demo"' + NL + 'home = "demo"' + NL
 # python child writes the ANSI code page into the pipe that every capture here decodes as UTF-8
 # (TOOL-aMendedFleet-4). It reaches the python grandchildren a bash leg spawns too.
 os.environ["PYTHONIOENCODING"] = "utf-8"
-ROLE_ENV = dict(os.environ, GOVKIT_NO_REMOTE_PROBE="1")
+# Every install here is from the commit under test, which is no release, so its children take any commit
+# (DEPL-dShippedRelease-61 S2). Said to them alone: a fixture imports this module into its own process.
+CHILD_ENV = dict(os.environ, GOVKIT_INSTALL_FROM="any-commit")
+ROLE_ENV = dict(CHILD_ENV, GOVKIT_NO_REMOTE_PROBE="1")
 #: The adopter's own copy, and the two gov vintages of a file whose bytes MOVE between them. The
 #: project-owned pair needs no such movement — it grades a row gov must not touch at all — but the
 #: rendered pair does: with gov's bytes equal at both vintages every verdict collapses to `current`

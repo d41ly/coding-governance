@@ -686,7 +686,12 @@ or `const NAME = 'text'` in JavaScript, each form free to end in `;` and a `#` o
 `name = "text"`, the literal free to carry an `f`, `r` or `b` prefix and a `#` comment to follow it,
 `name = r"text"  # a comment`, or `name = "text" + other`, bound as `text{other}`; and `FOR_BINDING`, a one-line
 `for name in (...):`, the name bound to each string literal of the tuple. A binding answers every
-call in its file, in any function, and a `def` line naming a parameter of the same name. The arm
+call in its file, in any function, and a `def` line naming a parameter of the same name. A key built by a `%s`
+template in a `.py` file, `read("release.env.%s.%s" % (segment, fact), root)`, is read too where the template is the
+call's first argument (`scan_template_keys`, DEPL-dShippedRelease-170). Its fixed parts are read as they stand. A hole
+filled by a parameter reads as each string literal a call in the same file passes there, through a caller that passes
+its own parameter on, and any other hole stands for a `<name>` segment alone. So `release.env.<environment>.engine` reads
+where a call passes `"engine"`, and a key whose last part no call passes reds. The arm
 does not check that a bound name reaches a reader, nor which of a name's bindings reaches the call,
 and a binding inside a triple-quoted string binds as code does. A constant from another file, a name
 returned by a call, a JavaScript `let`, `var`, `export const`, indented `const`, template-literal
@@ -701,7 +706,7 @@ none>` on every run, and with nothing graded `reader coverage: graded 0, so this
 at <rev8>`; its population is the keys it graded, so before any Owner build lands the arm announces
 `not graded`, never a finding (S5). A memory-tree kit that does not resolve from this kit's own
 location is a refusal naming where the resolver looked, never "no build landed" (S26). It does not see a reader in another
-language, or a key built at run time from parts, which reds as unread; and a call that only names
+language, or a key built at run time from parts in any other way, a template bound to a name first say, which reds as unread; and a call that only names
 the key, in a message say, reads as a reader.
 
 A key whose consumer sits outside the scanned code takes a declared disposition (TOOL-dLandedOwners-3):
@@ -947,7 +952,9 @@ grades, printing `case <name>: red|green`. Red: `landed-no-reader` (the spec `CL
 revision, no consumer), `not-a-reader` (the key named only in a `.md` file, a `*.test.sh`, a `.py`
 comment line, a copy of `check_policy.py`, the JSON mirror and the catalogue), `history-not-tree`
 (`CLOSED` landed, `OPEN` in the working tree), `pattern-only-sibling` (`fixture.*` red while the
-only call names its sibling `fixture.exact`) and `constant-unread` (TOOL-dLandedOwners-2: a column-0
+only call names its sibling `fixture.exact`), `reader-template` (DEPL-dShippedRelease-170: of three keys
+under one `%s` template, the one whose last part no call passes)
+and `constant-unread` (TOOL-dLandedOwners-2: a column-0
 `KEY` named only in a message tuple, `resolve(KEY)` in a file binding no `KEY`, and, TOOL-aDeferredReader-3,
 `"%s".format(KEY)`, a method opened after a quote and `.`). Green: `unlanded` (`OPEN` landed), `no-build` (owner
 `bAbsent`, no build folder) and `tree-not-history` (`OPEN` landed, `CLOSED` in the working tree), each

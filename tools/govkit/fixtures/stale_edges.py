@@ -90,7 +90,7 @@ def run_govkit(g: pathlib.Path, t: pathlib.Path, *args: str, stub: str = "") -> 
     path = (g / resolve_kit_path(govkit.GOVKIT_DIR.name, "govkit.py")).as_posix()
     return subprocess.run([sys.executable, "-c", LOADER, path, stub, args[0], "--target", str(t), *args[1:]],
                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          stdin=subprocess.DEVNULL, env=read_clean_env())
+                          stdin=subprocess.DEVNULL, env=read_clean_env({"GOVKIT_INSTALL_FROM": "any-commit"}))
 
 
 def read_unit_orders(t: pathlib.Path) -> list[str]:

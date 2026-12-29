@@ -21,7 +21,8 @@ and `arm_on_invalid` reds what `policy.py check` refuses at HEAD (TOOL-dGroundRu
 (every spec's status header terminal, read at the landed revision, or a build-kind run record with a
 first-parent landing merge, TOOL-dLandedOwners-1), and that no call of READER_SHAPES in the tracked code reads,
 by a literal or by a name bound in the same file: a module constant (TOOL-dGroundRules-8, TOOL-dLandedOwners-2),
-a Python LOCAL_BINDING or a Python FOR_BINDING over a tuple of literals (TOOL-aDeferredReader-3); it
+a Python LOCAL_BINDING or a Python FOR_BINDING over a tuple of literals (TOOL-aDeferredReader-3), or by a Python
+call's `%s` template, each hole read as the literals its own file passes there (DEPL-dShippedRelease-170); it
 grades nothing until an owner lands, and announces so. A key whose consumer sits outside the scanned
 code is declared in this kit's authored `unscanned-readers.txt`, one row `<key> <path> <reason>`
 (TOOL-dLandedOwners-3): a graded, unread, declared key whose path is a tracked file the scan does not
@@ -735,6 +736,9 @@ LOCAL_BINDING = re.compile(
 # a Python `for name in (...):` over one line's tuple; group 1 the name, group 2 the tuple's inside,
 # whose every string literal the name binds (TOOL-aDeferredReader-3 S4)
 FOR_BINDING = re.compile(r"^[ \t]*for[ \t]+([A-Za-z_]\w*)[ \t]+in[ \t]*\(([^()\n]*)\)[ \t]*:", re.M)
+# a Python call opening on a `%s` template of a dotted key, `read("release.env.%s.%s" % (segment, fact), root)`: which
+# files `scan_template_keys` parses, the parse itself being what reads the call (DEPL-dShippedRelease-170)
+TEMPLATE_CALL = re.compile(r"\(\s*(['\"])[\w.*<>-]*%s[\w.%*<>-]*\1\s*%")
 READER_SKIPPED = re.compile(r"(?:^|/)(?:[^/]*\.test\.(?:sh|js)|selftest[^/]*\.py|test_[^/]*\.py)$")
 # a `*` or `<name>` segment: a quoted segment, which may hold `.` and an interpolated name, or one
 # run of no quote, space, `.`, `(` or `)` (TOOL-dGroundRules-21 S27)
@@ -994,6 +998,60 @@ def derive_scanned_files(repo, kit=KIT):
                     for files, _rx in READER_SHAPES)]
 
 
+def derive_name_texts(name, fn, calls, seen=()):
+    """-> every string literal the calls of one file pass to `fn` as its parameter `name`, through a caller that passes a
+    parameter of its own on. `calls` is (the function holding the call or None, the call); a name that is no parameter, an
+    argument that is neither a literal nor such a name, and a call in another file answer nothing."""
+    params = [a.arg for a in (*fn.args.posonlyargs, *fn.args.args)] if fn else []
+    params = params[1:] if params[:1] in (["self"], ["cls"]) else params
+    if name not in params or (fn.name, name) in seen:
+        return set()
+    at, texts = params.index(name), set()
+    for caller, call in calls:
+        if getattr(call.func, "id", getattr(call.func, "attr", None)) != fn.name:
+            continue
+        arg = call.args[at] if at < len(call.args) else next((k.value for k in call.keywords if k.arg == name), None)
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            texts.add(arg.value)
+        elif isinstance(arg, ast.Name):
+            texts |= derive_name_texts(arg.id, caller, calls, (*seen, (fn.name, name)))
+    return texts
+
+
+def scan_template_keys(text):
+    """-> every key text the calls of the Python source `text` build with a `%s` template as their first argument
+    (DEPL-dShippedRelease-170). The template's fixed parts are read as they stand. A hole filled by a parameter
+    reads as each literal `derive_name_texts` finds passed to it, `release.env.{segment}.engine` say, and any other hole as
+    `{name}`, which `check_key_read` takes for a `<name>` segment and never for a fixed one: so a key whose last part no
+    call passes stays unread. Source that does not parse answers nothing."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return set()
+    held = {}  # id of a call -> the innermost function holding it, an outer function being walked first
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            held.update((id(c), fn) for c in ast.walk(fn) if isinstance(c, ast.Call))
+    calls = [(held.get(id(c)), c) for c in ast.walk(tree) if isinstance(c, ast.Call)]
+    spelled = set()
+    for fn, call in calls:
+        key = call.args[0] if call.args else None
+        if not (isinstance(key, ast.BinOp) and isinstance(key.op, ast.Mod) and isinstance(key.left, ast.Constant)
+                and isinstance(key.left.value, str)):
+            continue
+        parts = key.left.value.split("%s")
+        holes = key.right.elts if isinstance(key.right, ast.Tuple) else [key.right]
+        if len(holes) != len(parts) - 1 or "%" in "".join(parts):
+            continue
+        texts = {parts[0]}
+        for hole, part in zip(holes, parts[1:]):
+            name = getattr(hole, "id", "")
+            fills = {hole.value} if isinstance(hole, ast.Constant) else derive_name_texts(name, fn, calls) or {"{" + name + "}"}
+            texts = {f"{t}{fill}{part}" for t in texts for fill in fills}
+        spelled |= texts
+    return spelled
+
+
 def scan_reader_keys(repo, kit=KIT):
     """-> every key text a call of READER_SHAPES passes in the tracked code of `repo`, read from disk,
     in each file `derive_scanned_files` selects. A line opening `#` or `//` is a comment. A row
@@ -1001,7 +1059,8 @@ def scan_reader_keys(repo, kit=KIT):
     a binding gives that name in the same file, never its own match (TOOL-dLandedOwners-2):
     MODULE_CONSTANT in a CALL_SUFFIXES file, and in a `.py` file LOCAL_BINDING, a joined local
     spelled `text{name}`, and FOR_BINDING, each literal of its tuple (TOOL-aDeferredReader-3). A
-    binding answers every call in its file, whichever function holds either."""
+    binding answers every call in its file, whichever function holds either. A `.py` file where TEMPLATE_CALL
+    matches is parsed, and adds what `scan_template_keys` reads (DEPL-dShippedRelease-170)."""
     spelled = set()
     for f in derive_scanned_files(repo, kit):
         shapes = [rx for files, rx in READER_SHAPES
@@ -1019,6 +1078,8 @@ def scan_reader_keys(repo, kit=KIT):
                 consts.setdefault(m[1], set()).add(m[3] + ("{" + m[4] + "}" if m[4] else ""))
             for m in FOR_BINDING.finditer(text):
                 consts.setdefault(m[1], set()).update(t for _q, t in re.findall(r"(['\"])((?:(?!\1)[^\n\\])*)\1", m[2]))
+            if TEMPLATE_CALL.search(text):
+                spelled |= scan_template_keys(text)
         for line in text.splitlines():
             if line.lstrip().startswith(("#", "//")):
                 continue
@@ -2220,8 +2281,8 @@ def build_install_target(name, ids, answers=None):
 
 def run_govkit(snapshot_root, source_root, *argv):
     """The one run of the deployer a case makes (TOOL-dGroundRules-27): `python <the deployer
-    resolve_govkit finds under snapshot_root> <argv>`, with the remote probe off and GIT_ENV_LEAKS
-    stripped. The deployer installs its own checkout's HEAD, so any root `build_source_snapshot` did
+    resolve_govkit finds under snapshot_root> <argv>`, with the remote probe off, GIT_ENV_LEAKS stripped
+    and any commit taken, since the snapshot's is no release (DEPL-dShippedRelease-61 S2). The deployer installs its own checkout's HEAD, so any root `build_source_snapshot` did
     not make, `source_root` itself, a directory under it, a clone made by another route or the two
     arguments swapped, would grade some HEAD, never the bytes under test: a `snapshot_root` whose
     resolved path is not in SNAPSHOT_ROOTS is a RuntimeError naming it and `build_source_snapshot`,
@@ -2238,7 +2299,7 @@ def run_govkit(snapshot_root, source_root, *argv):
     govkit = resolve_govkit(snapshot_root)  # the clone's deployer installs its HEAD
     env = {k: v for k, v in os.environ.items() if k not in policy.GIT_ENV_LEAKS}
     p = subprocess.run([sys.executable, str(govkit), *argv], capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", env=dict(env, GOVKIT_NO_REMOTE_PROBE="1"))
+                       errors="replace", env=dict(env, GOVKIT_NO_REMOTE_PROBE="1", GOVKIT_INSTALL_FROM="any-commit"))
     return p.returncode, (p.stdout + p.stderr).replace("\r", "")
 
 
@@ -4896,6 +4957,16 @@ RC_CASES = {
     "reader-argv-literal": ([(RC_KEY, RC_OWNER)], "CLOSED", "CLOSED",
                             {"consumer.py": 'got = run_kit_verb("policy", "policy.py", ["get", "fixture.planted"], repo)\n'},
                             None, 1),
+    # a key built by a `%s` template (DEPL-dShippedRelease-170), its last part passed by a caller and through a second one:
+    # both of those keys read, and the third, whose last part only a message names, does not
+    "reader-template": ([("fixture.<name>.one", RC_OWNER), ("fixture.<name>.two", RC_OWNER), ("fixture.<name>.three", RC_OWNER)],
+                        "CLOSED", "CLOSED",
+                        {"consumer.py": "def read_fact(name, fact, root):\n"
+                                        '    return resolve("fixture.%s.%s" % (name, fact), root)\n\n\n'
+                                        "def read_other(name, fact, root):\n    return read_fact(name, fact, root)\n\n\n"
+                                        'def read_all(name, root):\n    print("no reader of", "three")\n'
+                                        '    return read_fact(name, "one", root), read_other(name, fact="two", root=root)\n'},
+                        "fixture.<name>.three", 3),
 }
 
 

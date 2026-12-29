@@ -232,6 +232,11 @@ Gov cuts its first release some time after this key exists. Until then there is 
 receipt reads `any-commit`, and the run prints `install.from — no release cut yet`. The first `update` after that release is
 the first one that can be refused. A rollback never is, or you could not leave a release you do not want.
 
+The environment variable `GOVKIT_INSTALL_FROM` is for a test harness, not for you. A suite that installs gov into scratch repositories
+installs whatever commit it is testing, so it sets the variable to `any-commit` for the runs it starts, and the variable wins over the policy key.
+Each run that uses it prints `install.from — any-commit by GOVKIT_INSTALL_FROM`, and a value the key does not allow is refused, exit 2.
+In your own repository commit the policy key instead: it holds for everyone who installs, and a variable holds for one shell.
+
 **Check it.** `python <prefix>/run-gates/check-receipt.py`, which your own gate runs, prints one `receipt source:` line. It fails when <!-- usage: script:tools/run-gates/check-receipt.py 99e4a4a5 -->
 the fields cannot all be true: a `release-tag` receipt that names no release, or an address that is a path or holds a password. Under schema 5
 it says that nothing was graded. It does not ask whether the release exists.

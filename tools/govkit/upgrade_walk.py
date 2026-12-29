@@ -200,6 +200,8 @@ RECEIPT, SUMS, OUTBOX = ".governance/install.json", ".governance/install.sums", 
 CARRY_KEY = "carry"  # DEPL-dCarriedReceipt-9 S2
 RENDERED_KEYS = ("sha256", "oid", "gov_oid", "commit", "version")  # DEPL-dRemeasuredRender-1 S1
 CHILD_TIMEOUT_S = 1800
+# What each deployer run here is told: the walk installs commits that are no release (DEPL-dShippedRelease-61 S2).
+CHILD_SETTINGS = {"GOVKIT_INSTALL_FROM": "any-commit"}
 # The pinned clone's remote, named here and removed once the landed ref is fetched.
 CLONE_REMOTE = "gk-walk-source"
 OK = {"verdict": "ok", "rc": 0, "tail": ""}
@@ -411,7 +413,7 @@ def build_release_tree(gov_root, root, pin: str, plants: list[dict], gov_plants:
         shutil.copytree(FIXTURE / "seed", t, dirs_exist_ok=True)
         p = subprocess.run([sys.executable, str(derive_release_engine(clone)), "apply", "--target", str(t)],
                            cwd=str(clone), capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL)
+                           stdin=subprocess.DEVNULL, env={**os.environ, **CHILD_SETTINGS})
         if p.returncode:
             bad = [ln for ln in (p.stdout + p.stderr).splitlines() if "FAIL" in ln or "refus" in ln or "error" in ln.lower()]
             raise Stop(f"release-0's apply exited {p.returncode}: " + (" | ".join(bad[:40]) or p.stderr[-2000:]))
@@ -685,7 +687,7 @@ def run_child_walk(ctx: dict, target, argv: list[str], mode: str | None = None, 
            "inject": [r._asdict() for r in (inject or [])]}
     if (ctx["root"] / "shadow").exists():
         remove_tree(ctx["root"] / "shadow")
-    env = dict(os.environ)
+    env = {**os.environ, **CHILD_SETTINGS}
     if path_first:
         env["PATH"] = path_first + os.pathsep + env.get("PATH", "")
     p = subprocess.run([sys.executable, "-I", "-c", CHILD, json.dumps(cfg)], cwd=str(ctx["clone"]),
