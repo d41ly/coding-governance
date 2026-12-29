@@ -32,7 +32,7 @@ uses = []
 tag = "layer.flow"
 kind = "core"
 definition = "a build's lifecycle: Plan, Design, Build, Test and Deploy as programs of items, review as breakpoints and testing as probes at any boundary, with the verdict engine and the lander"
-declares = ["point.flow.verdict-backend", "point.flow.release", "point.flow.version", "point.flow.leg-pack", "point.instruction.guard"]
+declares = ["point.flow.verdict-backend", "point.flow.release", "point.flow.version", "point.flow.leg-pack", "point.flow.ci-imports", "point.instruction.guard"]
 uses = []
 
 [[layer]]
@@ -104,7 +104,7 @@ roles = ["gov-deployer"]
 programs = ["release"]
 definition = "adapters to outside services, each registered at the core point it serves under one header: remote CI as a verdict backend, notifications, cloud hosts, and deploy engines that promote a landed tree through environments"
 declares = []
-uses = ["point.flow.verdict-backend", "point.flow.release", "point.runtime.grant", "point.memory.record-home"]
+uses = ["point.flow.verdict-backend", "point.flow.release", "point.flow.ci-imports", "point.runtime.grant", "point.memory.record-home"]
 
 [[layer]]
 tag = "layer.distribution"

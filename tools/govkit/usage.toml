@@ -656,6 +656,34 @@ verb = "check"
 flags = ["--root=", "--workflow="]
 
 [[usage]]
+id = "script:{prefix}/integrations/ci_import.py#plan"
+shape = "verb"
+entry = "{prefix}/integrations/ci_import.py"
+verb = "plan"
+flags = ["--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/ci_import.py#import"
+shape = "verb"
+entry = "{prefix}/integrations/ci_import.py"
+verb = "import"
+flags = ["--secret=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/ci_import.py#leg"
+shape = "verb"
+entry = "{prefix}/integrations/ci_import.py"
+verb = "leg"
+flags = ["--rows=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/ci_import.py#check"
+shape = "verb"
+entry = "{prefix}/integrations/ci_import.py"
+verb = "check"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/run-gates/platform_matrix.py#rows"
 shape = "verb"
 entry = "{prefix}/run-gates/platform_matrix.py"

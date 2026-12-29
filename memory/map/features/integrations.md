@@ -5,12 +5,12 @@ feature = "integrations"
 title = "The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a project's environments behind a lease and the engine's compare-and-swap"
 status = "shipped"
 streams = ["deployer"]
-decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-8", "DEPL-dShippedRelease-15"]
+decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-8", "DEPL-dShippedRelease-15", "DEPL-dShippedRelease-19"]
 
 stage = ["step.deploy"]
 
 [claims]
-gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures", "emitted ci pins", "emitted ci self-test"]
+gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures", "emitted ci pins", "emitted ci self-test", "ci import registration", "ci import fixtures"]
 kits = ["integrations"]
 git-hooks = []
 harness-hooks = []
@@ -22,7 +22,7 @@ guides = []
 backlog-shards = []
 lexicon-verbs = []
 [paths]
-globs = ["tools/integrations/**", "help/release.md", "help/emitted-ci.md"]
+globs = ["tools/integrations/**", "help/release.md", "help/emitted-ci.md", "help/ci-import.md"]
 ```
 
 ## Reuse affordance
@@ -41,6 +41,12 @@ a host in one step; extend via a verb of the host script beside it, never a seco
 
 seam: `tools/integrations/release.py#write_release` — reuse for any record of a landed commit released somewhere, an
 artifact's address in place of an environment among them; extend via `RELEASE_FIELDS` and the `release` record kind.
+
+seam: `tools/integrations/ci_import.py#read_job_lines` — reuse for any question of what one GitHub job runs, asked of its text and
+never by running it; extend via a row of `CI_TEST_PATTERNS`, never a second reader of a job's steps.
+
+seam: `tools/integrations/ci_import.py#read_job_conclusion` — reuse for what a named job concluded at a commit; extend via
+`RUN_EVENTS`, with the read itself left to the run-gates kit's `read_api`.
 
 seam: `tools/integrations/ci/ci_emit.py#read_action_pins` — reuse for any reading of a pinned action; extend via a row of
 `tools/integrations/ci/action-pins.toml`, never a sha typed beside it.

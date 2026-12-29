@@ -22,6 +22,8 @@
       "charter size",
       "check-arms selftest",
       "check-wiring self-test",
+      "ci import fixtures",
+      "ci import registration",
       "cleanup posture (a tree removal that swallows its error)",
       "code record",
       "codebase-map adopter e2e",

@@ -136,10 +136,10 @@ dead paths in shipped text — the wrong-prefix half and the deleted-file half, 
 The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a p...
 
 - status `shipped` · streams `deployer` · dossier `memory/map/features/integrations.md`
-- decisions 3: `DEPL-dShippedRelease-6`, `DEPL-dShippedRelease-8`, `DEPL-dShippedRelease-15`
-- gate-legs 5: `integrations adapters`, `integrations release`, `compose-systemd engine fixtures`, `emitted ci pins`, `emitted ci self-test`
+- decisions 4: `DEPL-dShippedRelease-6`, `DEPL-dShippedRelease-8`, `DEPL-dShippedRelease-15`, `DEPL-dShippedRelease-19`
+- gate-legs 7: `integrations adapters`, `integrations release`, `compose-systemd engine fixtures`, `emitted ci pins`, `emitted ci self-test`, `ci import registration`, `ci import fixtures`
 - kits 1: `integrations`
-- globs 3: `tools/integrations/**`, `help/release.md`, `help/emitted-ci.md`
+- globs 4: `tools/integrations/**`, `help/release.md`, `help/emitted-ci.md`, `help/ci-import.md`
 
 ## kit-placeholders
 

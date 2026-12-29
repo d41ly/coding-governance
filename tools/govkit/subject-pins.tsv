@@ -29,6 +29,8 @@ chain-packet self-test	kit	selftests
 charter size	repo	product
 check-arms selftest	kit	selftests
 check-wiring self-test	kit	selftests
+ci import fixtures	kit	selftests
+ci import registration	repo	declarations
 cleanup posture (a tree removal that swallows its error)	repo	product
 code record	repo	product
 codebase-map adopter e2e	kit	e2e

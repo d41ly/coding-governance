@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 260 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 262 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -29,6 +29,8 @@ Inventories: gate-legs: 260 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · 
 | `charter size` | playbook |
 | `check-arms selftest` | baseline |
 | `check-wiring self-test` | baseline |
+| `ci import fixtures` | integrations |
+| `ci import registration` | integrations |
 | `cleanup posture (a tree removal that swallows its error)` | gate-lint |
 | `code record` | playbook |
 | `codebase-map adopter e2e` | codebase-map |
