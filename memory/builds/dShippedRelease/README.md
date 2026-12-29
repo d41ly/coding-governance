@@ -199,7 +199,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-104 — Every receipt-writing verb runs `check_install_from`, a preview included](spec/2026-10-30-spec-DEPL-dShippedRelease-104.md) | 20 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant](spec/2026-10-30-spec-DEPL-dShippedRelease-16.md) | 20 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-96 — `derive_public_remote` strips the whole userinfo whenever the predicate says credential-bearing](spec/2026-10-30-spec-DEPL-dShippedRelease-96.md) | 20 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-97 — `test_remote_userinfo` ends the ssh exemption on a `:`, as the predicate does](spec/2026-10-30-spec-DEPL-dShippedRelease-97.md) | 20 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
+| [DEPL-dShippedRelease-97 — `test_remote_userinfo` ends the ssh exemption on a `:`, as the predicate does](spec/2026-10-30-spec-DEPL-dShippedRelease-97.md) | 20 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-98 — One table of remote shapes drives the predicate, the strip and the block, and fails on a disagreement](spec/2026-10-30-spec-DEPL-dShippedRelease-98.md) | 20 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-99 — `derive_public_remote` re-reads its own output, and a credential that survives records `null`](spec/2026-10-30-spec-DEPL-dShippedRelease-99.md) | 20 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-119 — the census states its predicate for a list argv, so a subprocess spawn is read and a non-spawn is not](spec/2026-11-01-spec-DEPL-dShippedRelease-119.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 963 bound to this build, across 4 record folder(s).
+Records: 964 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md`, `2026-12-29-prompt-DEPL-dShippedRelease-7-build-brief.md` and 406 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-97-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md` and 407 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113.md`, `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112.md` and 387 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
