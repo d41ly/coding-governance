@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -215,7 +215,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176
 | [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, and also in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | CLOSED | rev-7 | 2026-12-29 |
 | [DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`](spec/2026-10-30-spec-DEPL-dShippedRelease-8.md) | 27 | 2 | CLOSED | rev-9 | 2026-12-29 |
-| [DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor](spec/2026-10-30-spec-DEPL-dShippedRelease-26.md) | 28 | 2 | INPROGRESS | rev-8 | 2026-12-29 |
+| [DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor](spec/2026-10-30-spec-DEPL-dShippedRelease-26.md) | 28 | 2 | CLOSED | rev-8 | 2026-12-29 |
 | [DEPL-dShippedRelease-54 — `emitted ci pins` grades row use only over a `--workflow`, so an adopter's base argv is green](spec/2026-10-30-spec-DEPL-dShippedRelease-54.md) | 28 | 2 | CLOSED | rev-6 | 2026-12-29 |
 | [DEPL-dShippedRelease-57 — `ci_emit.py check`'s fixture states its green baseline, so unit 8's row criteria can fail](spec/2026-10-30-spec-DEPL-dShippedRelease-57.md) | 28 | 2 | CLOSED | rev-7 | 2026-12-29 |
 | [DEPL-dShippedRelease-74 — a non-opting install of the integrations kit reads an accepted stop, not a missing render](spec/2026-10-30-spec-DEPL-dShippedRelease-74.md) | 28 | 2 | CLOSED | rev-8 | 2026-12-29 |
@@ -241,7 +241,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-6 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 1250 bound to this build, across 4 record folder(s).
+Records: 1251 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -361,7 +361,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 516 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 517 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md`, `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md` and 521 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |

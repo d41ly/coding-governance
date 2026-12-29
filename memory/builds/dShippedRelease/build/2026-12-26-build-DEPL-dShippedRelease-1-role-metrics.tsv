@@ -1513,3 +1513,7 @@ gov-spec-writer	-	c72164a09dd3	ade7925f5cd8f4f1a	state	2
 gov-spec-writer	-	c72164a09dd3	ade7925f5cd8f4f1a	locate	0
 gov-spec-writer	-	c72164a09dd3	ade7925f5cd8f4f1a	method	0
 gov-spec-writer	-	c72164a09dd3	ade7925f5cd8f4f1a	content	7
+gov-builder	-	-	a85f0e6435e84ec05	state	14
+gov-builder	-	-	a85f0e6435e84ec05	locate	0
+gov-builder	-	-	a85f0e6435e84ec05	method	4
+gov-builder	-	-	a85f0e6435e84ec05	content	85
