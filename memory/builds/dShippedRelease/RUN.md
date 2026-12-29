@@ -520,3 +520,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T07:43:39Z dispatch · item cb05e453 DEPL-dShippedRelease-119 · reason tools/govkit/harness_census.py
 
 2026-12-29T07:43:41Z brief · item DEPL-dShippedRelease-119 · reason 2d9d0dae8db1 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-119-build-brief.md
+
+2026-12-29T08:24:15Z dispatch · item 758d3a39 DEPL-dShippedRelease-17 · reason tools/govkit/kit_walk.py tools/govkit/govkit.py tools/govkit/upgrade_steps.py tools/govkit/selftest.py tools/govkit/steps/backlog_shards_to_builds.py tools/memory-tree/kit.toml tools/memory-tree/adopt-memory-tree.sh tools/loop/kit.toml tools/process-monitor/kit.toml tools/playbook/kit.toml tools/unattended/kit.toml tools/codebase-map/kit.toml tools/roles/kit.toml tools/govkit/kit.toml tools/govkit/registry.toml tools/gate-legs.json tools/loop/loop.toml tools/runtime/owner_items.py WIRE-INTO-PROJECT.md help/install.md help/README.md help/upgrade-steps.md
+
+2026-12-29T08:24:16Z brief · item DEPL-dShippedRelease-17 · reason db9dc1ab7d8b memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-17-build-brief.md
