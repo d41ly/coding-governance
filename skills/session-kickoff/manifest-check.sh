@@ -4507,6 +4507,8 @@ splitspecs() { printf '%s\n' "$1" | tr ';' '\n' | sed 's/^[[:space:]]*//;s/[[:sp
 # Everything the program does not know is content: an uneven hunk, a file added or removed, a mode, a binary
 # file, a missing final newline, and a git call that failed, which prints nothing. BINMODE keeps a CR that GNU
 # awk drops on Windows; an awk that does not know the variable ignores it.
+# The full leg of check 5 asks it of the newest stamp's tree and of HEAD, never of a merge and its parents. A merge that
+# keeps one side's files whole is left out of git's path walk, so no rule about parents sees what it dropped.
 check_version_only_diff() { # diff-tree or diff-index · its revisions -> 0 where the patch over the watch list moved version markers and nothing else
   local verb=$1; shift
   git "$verb" -r -p -U0 --no-ext-diff --no-textconv --no-color --no-renames --ignore-submodules=none "$@" \
@@ -4540,28 +4542,6 @@ check_version_only_diff() { # diff-tree or diff-index · its revisions -> 0 wher
     { bad = 1; exit }
     END { exit (bad || gone || come || !pairs) ? 1 : 0 }'
   [ "${PIPESTATUS[0]}/${PIPESTATUS[1]}" = 0/0 ]
-}
-
-# A merge has no plain diff, so each parent is compared on its own over all watched paths together. The walk
-# goes on from one parent alone, so no other parent may hold watched content the merge left out: since its one
-# merge base with the parent accepted, each other parent moved nothing watched, or version markers alone. The
-# answer does not depend on where the audited commit or its stamp stands. No base, two bases and a git call that
-# fails are content.
-read_version_only_parent() { # commit -> its first parent it is version-only against, on stdout; 1 where there is none
-  local p q base ps
-  ps=$(git rev-parse "$1^@" 2>/dev/null) || return 1
-  for p in $ps; do
-    check_version_only_diff diff-tree "$p" "$1" || continue
-    for q in $ps; do
-      [ "$q" != "$p" ] || continue
-      base=$(git merge-base --all "$p" "$q" 2>/dev/null) || continue 2
-      case $base in *[!0-9a-f]*) continue 2 ;; esac      # two bases stand on two lines
-      git diff-tree -r --quiet --ignore-submodules=none "$base" "$q" -- "${WATCH[@]}" 2>/dev/null \
-        || check_version_only_diff diff-tree "$base" "$q" || continue 2
-    done
-    printf '%s\n' "$p"; return 0
-  done
-  return 1
 }
 
 WATCH=(); VPATHS=(); LA_SHA=""
@@ -4655,25 +4635,25 @@ if [ "$BLOCK_OK" = 1 ]; then
     # Residual (documented): a decoy edit in a commit predating the manifest's current path is
     # accepted unvalidated — narrow, and it fails toward green only when combined with a later rename.
     #
-    # A W that S does not cover is passed over only where it is version-only against a parent, and the walk
-    # goes on from that parent (KICK-aFullMint-2). A tree with no such W runs the git calls it always ran.
+    # S vouches for the watched files as they stand in its own tree. Where it does not cover W, the check is
+    # green only where the watched files at HEAD are those of S but for version markers (KICK-aFullMint-2). No
+    # merge is read and no parent is chosen: git leaves a merge that keeps one side's files whole out of W, so
+    # only the trees show an audited change that such a merge dropped. A rev-list that fails is drift.
+    # Not checked: with no W, or a W that S covers, the trees are not compared, as before that unit.
     if [ "$SKIP_RANGE" = 0 ]; then
-      S=""; s_read=""; drift=""; tip=HEAD
-      while :; do
-        W=$(git rev-list -1 "$LA_SHA..$tip" -- "${WATCH[@]}" 2>/dev/null) || { drift=1; break; }
-        [ -n "$W" ] || break
-        if [ -z "$s_read" ]; then
-          s_read=1
-          while IFS= read -r cand; do
-            [ -n "$cand" ] || continue
-            cur=$(git show "$cand:$MF" 2>/dev/null | blockstamp)
-            prev=$(git show "$cand^:$MF" 2>/dev/null | blockstamp)
-            if [ -z "$cur" ] || [ -z "$prev" ] || [ "$cur" != "$prev" ]; then S="$cand"; break; fi
-          done < <(git log --format=%H -G'^last-audit:' "$LA_SHA..HEAD" 2>/dev/null)
-        fi
-        if [ -n "$S" ] && git merge-base --is-ancestor "$W" "$S" 2>/dev/null; then break; fi
-        tip=$(read_version_only_parent "$W") || { drift=1; break; }
-      done
+      drift=""
+      W=$(git rev-list -1 "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null) || drift=1
+      if [ -n "$W" ]; then
+        S=""
+        while IFS= read -r cand; do
+          [ -n "$cand" ] || continue
+          cur=$(git show "$cand:$MF" 2>/dev/null | blockstamp)
+          prev=$(git show "$cand^:$MF" 2>/dev/null | blockstamp)
+          if [ -z "$cur" ] || [ -z "$prev" ] || [ "$cur" != "$prev" ]; then S="$cand"; break; fi
+        done < <(git log --format=%H -G'^last-audit:' "$LA_SHA..HEAD" 2>/dev/null)
+        if [ -z "$S" ] || { ! git merge-base --is-ancestor "$W" "$S" 2>/dev/null \
+             && ! check_version_only_diff diff-tree "$S" HEAD; }; then drift=1; fi
+      fi
       if [ -n "$drift" ]; then
         files=$(git diff --name-only "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null | sed 's/^/  /')
         fail 5 "watched files changed since last-audit with no re-stamp at/after the change:

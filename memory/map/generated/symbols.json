@@ -44863,11 +44863,6 @@
       "file": "tools/push-main.sh"
     },
     {
-      "id": "read_version_only_parent",
-      "kind": "function",
-      "file": "skills/session-kickoff/manifest-check.sh"
-    },
-    {
       "id": "read_version_row",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"

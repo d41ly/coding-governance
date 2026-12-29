@@ -437,8 +437,9 @@ run "a merge whose other side moved version markers alone → 0" "$R" 0 -
 
 # `old` forks below the audited change, so the merge that keeps its files drops that change, wherever the stamp
 # stands: in a commit of its own, or bundled with the change, when it names the fork. A commit of `old`'s own,
-# which touches nothing watched, makes `old` no ancestor of the commit the stamp names.
-for vo_case in stamp-fork stamp-past bundled-fork bundled-past; do
+# which touches nothing watched, makes `old` no ancestor of the commit the stamp names. Where `old` raises its
+# markers in that commit, the merge equals `old` and git leaves it out of the path walk.
+for vo_case in stamp-fork stamp-past stamp-raised bundled-fork bundled-past; do
   write_marker_repo "vo-dropped-$vo_case"
   git -C "$R" branch old; echo more >> "$R/doc.md"
   case $vo_case in
@@ -446,7 +447,10 @@ for vo_case in stamp-fork stamp-past bundled-fork bundled-past; do
     *)       restamp "$R" "$(head_sha "$R")"; commit_all "$R" "watched change with its stamp" ;;
   esac
   git -C "$R" checkout -q old
-  case $vo_case in *-past) echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;; esac
+  case $vo_case in
+    *-past)   echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;;
+    *-raised) write_markers "$R" 1.5; commit_all "$R" "version commit of old" ;;
+  esac
   git -C "$R" merge -q --no-ff --no-commit main; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
   run "a merge back to files below the audited change, $vo_case → C5" "$R" 1 "$C5_RED"
 done
@@ -3353,7 +3357,8 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # +24: RAISED by KICK-aFullMint-2, the version-only block's `run` calls, its two loops counted per case; the
 # block was run alone from a scratch script, no suite ran in the pass.
 # +8: RAISED by KICK-aFullMint-2's fix pass, the arms its closing review asked for, four of them merges.
-FLOOR_ASSERTIONS=582
+# +1: RAISED by its second fix pass, the merge that git leaves out of the path walk.
+FLOOR_ASSERTIONS=583
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced
