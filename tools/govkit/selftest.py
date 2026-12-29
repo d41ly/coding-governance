@@ -8347,13 +8347,24 @@ def check_step_isolation(tmp: pathlib.Path) -> None:
     cases45 = ((("http.proxy", "proxy:3128"), False), (("http.proxy", "dspuser45:dsppass45@proxy:3128"), True),
                (("remote.origin.proxy", "u@proxy:1"), True), (("http.https://h/.proxy", "u:p@proxy"), True),
                (("url.https://first.last:pw@host/.insteadof", "https://h/"), True),
-               (("url.ssh://git@github.com/.insteadof", "https://github.com/"), False))
+               (("url.ssh://git@github.com/.insteadof", "https://github.com/"), False),
+               # DEPL-dShippedRelease-98: a raw `/` in a proxy's password, an `@` ahead of its user, a password in the scp
+               # form of an address key; and a key where that form is a pattern, a value that is a format, and a drive.
+               (("http.proxy", "u:p/w@proxy:1"), True), (("http.proxy", "@u:p@proxy:1"), True),
+               (("url.u:pw@host:.insteadof", "https://h/"), True), (("http.proxy", "http://proxy:3128/"), False),
+               (("includeif.hasconfig:remote.*.url:git@host:org/**.path", "x"), False),
+               (("format.pretty", "%h:%an@%ae:x"), False), (("remote.origin.url", "file://C:/a@b/r"), False))
     wrong = [(a, want) for a, want in cases45 if cb45(*a) != want]
     check("[dSP-45] AC4 AC5 test_credential_bearing refuses a scheme-less proxy credential and a dotted user, "
           "and keeps a plain proxy host and TOOL-dSafePassage-44's ssh bare user", not wrong, f"wrong: {wrong}")
     got = us45.render_redacted_config("http.https://u:p@ss@h/.sslkey")
     check("[dSP-45] AC6 render_redacted_config redacts to the last @ before the host",
           got == "http.https://<redacted>@h/.sslkey", got)
+    for text, want in (("url.u:p@ss@h:.insteadof", "url.<redacted>@h:.insteadof"),
+                       ("in https://u:p/w@h/g", "in https://<redacted>@h/g"),
+                       ("includeif.hasconfig:remote.*.url:git@h:o/**.path", "includeif.hasconfig:remote.*.url:git@h:o/**.path")):
+        got = us45.render_redacted_config(text)
+        check(f"[dSR-98 S1] render_redacted_config({text!r}) is {want!r}", got == want, got)
     whole = 'for text in (inner, value or "")'
     rc, out = run_fixture(build_staged_copy(tmp / "dsp45-dot-split", src.replace(whole, 'for text in (*key.split(".")[1:-1], value or "")')),
                       "insteadof-dotted-userinfo")
@@ -10337,68 +10348,151 @@ def load_receipt_step():
     return mod
 
 
-#: The addresses a gov checkout's remote is planted at (DEPL-dShippedRelease-63): (the criterion a row serves, the
-#: address, what a receipt records of it, whether a real `apply` is run over it too: one stripped and one kept).
+#: The one table of remote shapes (DEPL-dShippedRelease-63, DEPL-dShippedRelease-98): (the criterion a row serves, the
+#: address a gov checkout's remote is planted at, whether it holds a credential, what a receipt records of it, whether a real
+#: `apply` is run over it too: one stripped and one kept). `check_remote_shapes` reads it at each end that holds the rule.
 #: `{pw}` is the planted secret and `{host}` the one host, filled in at the run: gov's own scanners read a whole
 #: userinfo here as a credential in the file.
 PUBLIC_REMOTE_PLANTS = (
     # A credential: its whole userinfo goes, to the last `@` before the first `/`, and the host and the port stay.
-    ("dSR-63 AC1", "https://{pw}@{host}/g", "https://{host}/g", True),
-    ("dSR-63 AC1", "https://user:{pw}@{host}/g", "https://{host}/g", False),
-    ("dSR-63 AC1", "https://user:{pw}@{pw}@{host}/g", "https://{host}/g", False),
-    ("dSR-63 AC1", "https://user%40corp:%40{pw}@{host}/g", "https://{host}/g", False),
-    ("dSR-63 AC1", "https://user:{pw}@{host}:8443/g", "https://{host}:8443/g", False),
+    ("dSR-63 AC1", "https://{pw}@{host}/g", True, "https://{host}/g", True),
+    ("dSR-63 AC1", "https://user:{pw}@{host}/g", True, "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user:{pw}@{pw}@{host}/g", True, "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user%40corp:%40{pw}@{host}/g", True, "https://{host}/g", False),
+    ("dSR-63 AC1", "https://user:{pw}@{host}:8443/g", True, "https://{host}:8443/g", False),
+    ("dSR-98 S1", "HTTPS://{pw}@{host}:8443/g", True, "HTTPS://{host}:8443/g", False),
     # A password makes an ssh address a credential too, whatever the case of its scheme and by another name git reads for it.
-    ("dSR-25 AC5, dSR-96 AC1", "ssh://user:{pw}@{host}/g", "ssh://{host}/g", False),
-    ("dSR-96 AC1", "SSH://{pw}:x@{host}/g", "SSH://{host}/g", False),
-    ("dSR-96 S1", "ssh://user:{pw}@{pw}@{host}/g", "ssh://{host}/g", False),
-    ("dSR-96 S2", "git+ssh://git:{pw}@{host}/g", "git+ssh://{host}/g", False),
+    ("dSR-25 AC5, dSR-96 AC1, dSR-98 AC2", "ssh://user:{pw}@{host}/g", True, "ssh://{host}/g", False),
+    ("dSR-96 AC1", "SSH://{pw}:x@{host}/g", True, "SSH://{host}/g", False),
+    ("dSR-96 S1", "ssh://user:{pw}@{pw}@{host}/g", True, "ssh://{host}/g", False),
+    ("dSR-96 S2", "git+ssh://git:{pw}@{host}/g", True, "git+ssh://{host}/g", False),
+    # Behind an `@` that opens the userinfo, or behind the bare user of an ssh one.
+    ("dSR-98 S1", "https://@user:{pw}@{host}/g", True, "https://{host}/g", False),
+    ("dSR-98 S1", "https://@{pw}@{host}/g", True, "https://{host}/g", False),
+    ("dSR-98 S1", "ssh://user@corp:{pw}@{host}/g", True, "ssh://{host}/g", False),
+    # A raw `/` in the password, or the scp form with a password: where the secret ends cannot be told, so nothing is recorded.
+    ("dSR-98 S1", "https://user:{pw}/x@{host}/g", True, None, False),
+    ("dSR-98 S1", "https://user:x@{pw}/x@{host}/g", True, None, False),
+    ("dSR-98 S1", "ssh://user:{pw}/x@{host}/g", True, None, False),
+    ("dSR-98 S1", "ssh://user@corp:{pw}/x@{host}/g", True, None, False),
+    ("dSR-98 S1", "user:{pw}@{host}:g", True, None, False),
+    ("dSR-98 S1", "user@corp:{pw}/x@{host}:g", True, None, False),
     # A second address inside the first: the strip is of the first one's userinfo, so the whole is not recorded.
     # The receipt step's case `remote-survives` runs the `apply` over it.
-    ("dSR-63 S1, dSR-99 AC1", "https://{host}/g?x=https://{pw}@{host}/g", None, False),
+    ("dSR-63 S1, dSR-99 AC1", "https://{host}/g?x=https://{pw}@{host}/g", True, None, False),
+    ("dSR-98 S1", "https://{host}/g?x=ssh://user:{pw}@{host}/g", True, None, False),
     # No credential: the address stands as it is, an `@` in its path with it.
-    ("dSR-63 AC2", "ssh://git@{host}/g", "ssh://git@{host}/g", True),
-    ("dSR-96 AC2", "git+ssh://git@{host}/g", "git+ssh://git@{host}/g", False),
-    ("dSR-63 AC2", "git@{host}:g", "git@{host}:g", False),
-    ("dSR-25 AC5", "https://{host}/g", "https://{host}/g", False),
-    ("dSR-63 S1", "https://{host}:8443/g@v1", "https://{host}:8443/g@v1", False),
+    ("dSR-63 AC2", "ssh://git@{host}/g", False, "ssh://git@{host}/g", True),
+    ("dSR-96 AC2", "git+ssh://git@{host}/g", False, "git+ssh://git@{host}/g", False),
+    ("dSR-98 S1", "ssh+git://git@{host}/g", False, "ssh+git://git@{host}/g", False),
+    ("dSR-98 S1", "ssh://git@{host}:22/g@v1", False, "ssh://git@{host}:22/g@v1", False),
+    ("dSR-63 AC2", "git@{host}:g", False, "git@{host}:g", False),
+    ("dSR-98 S1", "git@{host}:g@v1", False, "git@{host}:g@v1", False),
+    ("dSR-25 AC5", "https://{host}/g", False, "https://{host}/g", False),
+    ("dSR-63 S1", "https://{host}:8443/g@v1", False, "https://{host}:8443/g@v1", False),
+    ("dSR-98 S1", "https://[::1]:8443/g@v1", False, "https://[::1]:8443/g@v1", False),
     # No address a receipt may carry.
-    ("dSR-25 AC5", "http://{host}/g", None, False),
-    ("dSR-25 AC5", "../gov.git", None, False),
-    ("dSR-25 AC5", "{disk}/gov.git", None, False),
-    ("dSR-25 AC5", None, None, False),
+    ("dSR-25 AC5", "http://{host}/g", False, None, False),
+    ("dSR-25 AC5", "../gov.git", False, None, False),
+    ("dSR-25 AC5", "{disk}/gov.git", False, None, False),
+    ("dSR-25 AC5", None, False, None, False),
 )
+#: The secret, in parts, and the fixed text of the table's addresses.
+PLANT_SECRET = "s3cr" + "etpw"
+PLANT_FILL = {"pw": PLANT_SECRET, "host": "example.invalid", "disk": "C:/srv"}
+
+
+def set_origin(root: pathlib.Path, url: str | None) -> None:
+    """`url` as `root`'s one remote, or no remote at all."""
+    run_gov_git(root, "config", "remote.origin.url", url) if url else run_gov_git(root, "remote", "remove", "origin")
+
+
+def check_remote_shapes(plants=PUBLIC_REMOTE_PLANTS, block_py: pathlib.Path | None = None) -> dict[str, str]:
+    """DEPL-dShippedRelease-98 — each address of `plants` that the ends holding the credential rule do not answer as its
+    row says, and what each answered: the predicate `test_credential_bearing`; `derive_public_remote`, over a scratch
+    repository whose one remote is the address; the block `test_remote_userinfo` of `block_py`, the lib directory's own by
+    default; and the shipped receipt check, over the address and over what was recorded of it. A secret in what is recorded
+    or printed is an answer the row does not give. WHAT IT DOES NOT CHECK: a shape no row holds, where the ends may part."""
+    gk, rs5, wrong = govkit_module(), load_receipt_step(), {}
+    spec = importlib.util.spec_from_file_location(
+        "gk_remote_userinfo", block_py or resolve_kit_dir("lib", "remote_userinfo.py", HERE) / "remote_userinfo.py")
+    block = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(block)
+    shipped = gk.load_receipt_fields()
+
+    def read_check(url: str | None) -> str:
+        return shipped.check_release_field({"schema": shipped.FIELDS_SCHEMA, "release": None, "source_remote": url,
+                                            "install_from": "any-commit"})
+
+    with gk.upgrade_steps.build_scratch_dir(prefix="gk-rs-") as td:
+        subprocess.run(["git", "init", "-q", str(td)], env=gk.upgrade_steps.build_tree_git_env(), capture_output=True, check=True)
+        for _tag, plant, held, want, _landed in plants:
+            url, want = plant and plant.format(**PLANT_FILL), want and want.format(**PLANT_FILL)
+            set_origin(td, url)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), set_environ({"GOV_REMOTE": "the-targets-own"}):
+                got = gk.derive_public_remote(pathlib.Path(td))
+            said = [ln for ln in out.getvalue().splitlines() if ln.startswith("source_remote — not recorded · ")]
+            answers = {
+                "the predicate": (gk.upgrade_steps.test_credential_bearing("source_remote", url), held),
+                "the block": (block.test_remote_userinfo(url or ""), held),
+                "the strip": (got, want),
+                "a line saying why, with no address in it": (len(said), int(want is None)),
+                "that line naming no remote": (any("has no remote" in ln for ln in said), url is None),
+                "that line naming a credential left in": (rs5.CASE_SURVIVED in said, held and want is None),
+                "a secret recorded or printed": (PLANT_SECRET in f"{got}{out.getvalue()}", False),
+                "the receipt check, red over the address": (bool(read_check(url)), url is not None and (held or want is None)),
+                "the receipt check, red over what is recorded": (bool(read_check(got)), False)}
+            missed = [f"{what} answers {a!r}, and the row says {b!r}" for what, (a, b) in answers.items() if a != b]
+            if missed:
+                wrong[str(plant)] = "; ".join(missed)
+    print(f"remote shapes: {len(plants)} address(es) read at each end · {len(wrong)} parted")
+    return wrong
 
 
 def check_public_remote(tmp: pathlib.Path) -> None:
-    """DEPL-dShippedRelease-63, DEPL-dShippedRelease-96, DEPL-dShippedRelease-99 AC1 and DEPL-dShippedRelease-25 AC5 — each row of
-    `PUBLIC_REMOTE_PLANTS`, planted as a scratch repository's one remote and read by `derive_public_remote` in this process;
-    then the rows that say so planted at a scratch gov, whose own `apply` writes the receipt the address is read back from. A
-    row whose secret is in the value, in what was printed or in any byte of the receipt fails, whatever address it recorded."""
+    """DEPL-dShippedRelease-63, DEPL-dShippedRelease-96, DEPL-dShippedRelease-98, DEPL-dShippedRelease-99 AC1 and
+    DEPL-dShippedRelease-25 AC5 — each row of `PUBLIC_REMOTE_PLANTS`, read by `check_remote_shapes` at every end; one rule
+    changed at one end alone, for each of the three, which must name the row it breaks and no other; then the rows that say so
+    planted at a scratch gov, whose own `apply` writes the receipt the address is read back from. A row whose secret is in
+    the value, in what was printed or in any byte of the receipt fails, whatever address it recorded."""
     gk = govkit_module()
     rs5 = load_receipt_step()
-    pw = "s3cr" + "etpw"
-    fill = {"pw": pw, "host": "example.invalid", "disk": tmp.as_posix()}
-    rows = [(tag, plant, plant and plant.format(**fill), want and want.format(**fill), landed)
-            for tag, plant, want, landed in PUBLIC_REMOTE_PLANTS]
-
-    def set_origin(root: pathlib.Path, url: str | None) -> None:
-        """`url` as `root`'s one remote, or no remote at all."""
-        run_gov_git(root, "config", "remote.origin.url", url) if url else run_gov_git(root, "remote", "remove", "origin")
+    pw = PLANT_SECRET
+    rows = [(tag, plant, plant and plant.format(**PLANT_FILL), want and want.format(**PLANT_FILL), landed)
+            for tag, plant, _held, want, landed in PUBLIC_REMOTE_PLANTS]
 
     began = time.monotonic()
-    g = build_target(tmp, None, "rs-remote")
-    for tag, plant, url, want, _landed in rows:
-        set_origin(g, url)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), set_environ({"GOV_REMOTE": "the-targets-own"}):
-            got = gk.derive_public_remote(g)
-        said = [ln for ln in out.getvalue().splitlines() if ln.startswith("source_remote — not recorded · ")]
-        check(f"[{tag}] the remote {plant} is recorded as {want}, no secret in it or in what is printed",
-              got == want and pw not in f"{got}{out.getvalue()}" and len(said) == (want is None)
-              and any("has no remote" in ln for ln in said) == (url is None)
-              and (rs5.CASE_SURVIVED in said) == ("dSR-99" in tag), f"{got} · {out.getvalue()}")
+    wrong = check_remote_shapes()
+    for tag, plant, _url, want, _landed in rows:
+        check(f"[{tag}] the remote {plant} is recorded as {want}, no secret in it or in what is printed, and the predicate, "
+              "the block and the receipt check answer it alike", str(plant) not in wrong, wrong.get(str(plant), ""))
     print(f"public remote: {len(rows)} address(es) read · {time.monotonic() - began:.1f}s")
+
+    began, us = time.monotonic(), gk.upgrade_steps
+    text = (resolve_kit_dir("lib", "remote_userinfo.py", HERE) / "remote_userinfo.py").read_text(encoding="utf-8")
+    clause, cut = ' or ":" in m.group(2)', tmp / "remote_userinfo_cut.py"
+    tmp.mkdir(parents=True, exist_ok=True)
+    cut.write_text(text.replace(clause, ""), encoding="utf-8", newline="\n")
+    never = _re.compile(r"(?!)")
+    for end, broken, block_py, plant, says in (
+            ("the block's `:` clause cut from a scratch copy", {}, cut, "ssh://user:{pw}@{host}/g", "the block"),
+            ("the predicate's scp rule taken out", {"SCP_PASSWORD_RE": never}, None, "user:{pw}@{host}:g", "the predicate"),
+            ("the strip stopped at the first `@`", {"REDACT_USERINFO_RE": _re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://[^/\s@]*@")}, None,
+             "https://user:{pw}@{pw}@{host}/g", "the strip")):
+        held = {k: getattr(us, k) for k in broken}
+        try:
+            for k, v in broken.items():
+                setattr(us, k, v)
+            got = check_remote_shapes([r for r in PUBLIC_REMOTE_PLANTS if r[1] in (plant, "https://{host}/g")], block_py)
+        finally:
+            for k, v in held.items():
+                setattr(us, k, v)
+        ends = {e for e in ("the block", "the predicate", "the strip") if f"{e} answers" in got.get(plant, "")}
+        check(f"[dSR-98 AC2] with {end}, the shapes check names {plant} and the end that changed, and no other row",
+              text.count(clause) == 1 and list(got) == [plant] and says in ends
+              and ends <= {says, "the strip"}, f"{got}")
+    print(f"public remote: one rule changed at one end, three times · {time.monotonic() - began:.1f}s")
 
     began, landed = time.monotonic(), [r for r in rows if r[4]]
     with gk.upgrade_steps.build_scratch_dir(prefix="gk-pr-") as td:

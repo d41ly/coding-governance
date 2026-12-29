@@ -1401,6 +1401,7 @@ tools/govkit/selftest.py::check_receipt_schema.read_rule_wrong49	none	1	a052fc6b
 tools/govkit/selftest.py::check_receipt_schema.read_rule_wrong49.read_verdict	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_receipt_schema.run_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_receipt_schema.write_plant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_remote_shapes.read_check	none	1	f452582187cedcea3057d19793bdcc1067dc000f	seeded
 tools/govkit/selftest.py::check_renormalize_guard.read_staged	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
 tools/govkit/selftest.py::check_renormalize_guard.run_verb	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded
 tools/govkit/selftest.py::check_requires_vintage.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

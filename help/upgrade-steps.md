@@ -120,7 +120,9 @@ starts it:
   `cookiefile` or `seed`, and keeps the rest by reason: `user.signingKey` and `http.pinnedPubkey`
   hold a public key, `interactive.singleKey` and `http.sslAutoClientCert` a boolean, and
   `trailer.<x>.key` a trailer's name. An scp-form remote such as `git@host:repo` carries no
-  credential and is not refused. An ssh-scheme remote with a bare user is not refused either:
+  credential and is not refused. One with a password in it, `user:secret@host:repo`, is refused in a key that holds an
+  address, and so is a URL whose password holds a raw `/`. Where the text before that `/` is digits, or nothing, it
+  reads as a port, so the password is not seen. An ssh-scheme remote with a bare user is not refused either:
   `ssh://git@host/repo` is not refused under `ssh`, `git+ssh` or `ssh+git`, nor is a
   `url.ssh://git@host/.insteadOf` key, since ssh authenticates by key, so the user name is no
   secret. A bare user under any other scheme, `https://user@host/` included, is
@@ -218,7 +220,8 @@ receipt held only a path on the disk of whoever ran the install, `gov_source`, a
 | `python_floor` | the oldest Python this gov supports |
 
 An address that is a path, or no remote at all, is recorded as `null`, and the run prints `source_remote — not recorded · <why>`.
-So is an address that still holds a password after its own is taken out, one inside a second address for example.
+So is an address that still holds a password after its own is taken out, one inside a second address for example,
+and one where the end of the password cannot be told: a raw `/` in it, or the form `user:secret@host:path`.
 If you see that line, the person who installs should clone gov from an address you can reach too, with no password in it.
 
 **Which gov you may be given.** The policy key `install.from`, in your `.governance/policy.toml`, decides. Under `release-tag`, the

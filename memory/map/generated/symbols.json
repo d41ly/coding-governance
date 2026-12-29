@@ -14573,6 +14573,11 @@
       "file": "tools/settings-merge.py"
     },
     {
+      "id": "check_remote_shapes",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_render",
       "kind": "function",
       "file": "tools/branch-reconcile/adopt-branch-reconcile.sh"
@@ -69261,6 +69266,11 @@
       "id": "set_main",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "set_origin",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "set_other_side",

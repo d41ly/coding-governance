@@ -1972,11 +1972,23 @@ def read_target_local_config(target, refused) -> list[tuple[str, str, str | None
 
 
 # TOOL-dSafePassage-38 §4: a `<scheme>://` URL carrying userinfo before its host, and the
-# credential-file keys, `<x>` any one or more segments.
-CONFIG_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://([^/\s@]+)@")
+# credential-file keys, `<x>` any one or more segments. The userinfo runs to the last `@` before the
+# first `/`, whatever `@` opens it (DEPL-dShippedRelease-98). The run-gates kit carries this rule, the
+# two after it and the ssh exemption as a block of its own, and selftest's `PUBLIC_REMOTE_PLANTS`
+# holds the two ends to one answer: a change here is a change there, and a row of that table.
+CONFIG_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://@*([^/\s@][^/\s]*)@")
+# DEPL-dShippedRelease-98: a password holding a raw `/`. What stands between the `:` and that `/`
+# is then no port, and an `@` follows. A port is digits or nothing, and a host may be a `[...]`.
+SPLIT_PASSWORD = r"(?:[^/\s]*@)?(?!\[[^\]/\s]*\])[^/\s@:]*:(?![0-9]*/)[^/\s@]*/\S*@"
+SPLIT_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://" + SPLIT_PASSWORD)
+# DEPL-dShippedRelease-98: `user:<secret>@host:`, a password in the scp form, which git reads as a
+# host named `user`, and the keys whose text is an address: elsewhere the shape means nothing, as in
+# `includeIf.hasconfig:remote.*.url:git@host:org/**.path`.
+SCP_PASSWORD_RE = re.compile(r"[^/\s:]*:(?!//)\S*@[^/\s:@]+:")
+ADDRESS_KEY_RE = re.compile(r"(?i)(?:.+\.)?(?:source_remote|remote|pushremote|pushdefault|url|pushurl|insteadof|pushinsteadof)")
 # TOOL-dSafePassage-45 S7: a proxy value is `[protocol://][user[:password]@]proxyhost[:port]`, so its
 # userinfo needs no scheme; the keys it is tested on, `<x>` any one or more segments.
-PROXY_USERINFO_RE = re.compile(r"(?i)^(?:[a-z][a-z0-9+.-]*://)?[^/\s@]+@")
+PROXY_USERINFO_RE = re.compile(r"(?i)^(?:[a-z][a-z0-9+.-]*://)?(?:@*[^/\s@]+@|" + SPLIT_PASSWORD + ")")
 PROXY_KEY_RE = re.compile(r"(?i)http\.(?:.+\.)?proxy|remote\..+\.proxy")
 # S9: the redactor runs to the LAST `@` before the first `/`, so a raw `@` in a password goes too.
 REDACT_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://[^/\s]*@")
@@ -2011,11 +2023,17 @@ def test_credential_bearing(key: str, value: str | None) -> bool:
     proxy key's value holds userinfo with or without a scheme (S7), or when `key` matches a refused
     `STEP_CREDENTIAL_KEYS` row (S10). An scp-form `user@host:path` holds no `://` and is not
     credential-bearing, and neither is a bare user, no `:` in it, under a scheme
-    `SSH_BARE_USER_SCHEMES` names, read from the match inside the tested text (TOOL-dSafePassage-44 S1)."""
+    `SSH_BARE_USER_SCHEMES` names, read from the match inside the tested text (TOOL-dSafePassage-44 S1).
+    A password holding a raw `/`, and one in the scp form under a key that holds an address, are
+    credentials too (DEPL-dShippedRelease-98). NOT SEEN: what reads as an address with no secret in it,
+    `https://user:12/x@host`, a port and a path, `https://a/b@host` and `user:<secret>@host/path`."""
     inner = key.split(".", 1)[1].rpartition(".")[0] if key.count(".") >= 2 else ""
+    address = ADDRESS_KEY_RE.fullmatch(key)
     return bool(CREDENTIAL_FILE_KEY_RE.fullmatch(key) or any(
-        not (m.group(1).lower() in SSH_BARE_USER_SCHEMES and ":" not in m.group(2))
-        for text in (inner, value or "") for m in CONFIG_USERINFO_RE.finditer(text))
+        SPLIT_USERINFO_RE.search(text) or (address and SCP_PASSWORD_RE.match(text)) or any(
+            not (m.group(1).lower() in SSH_BARE_USER_SCHEMES and ":" not in m.group(2))
+            for m in CONFIG_USERINFO_RE.finditer(text))
+        for text in (inner, value or ""))
         or (PROXY_KEY_RE.fullmatch(key) and PROXY_USERINFO_RE.match((value or "").strip())))
 
 
@@ -2024,14 +2042,20 @@ def render_redacted_config(text: str) -> str:
     last `@` before the first `/` (TOOL-dSafePassage-45 S9), scheme and host kept
     (TOOL-dSafePassage-38 S2). `text` read as a key first: its tested subsection, the text between
     its first and its last `.`, is redacted from its first `<scheme>://` to its last `@`, whatever
-    lies between, so a password holding a space or a `/` goes too (TOOL-dSafePassage-49 S19)."""
+    lies between, so a password holding a space or a `/` goes too (TOOL-dSafePassage-49 S19). So is
+    all ahead of the last `@` of an scp form holding a password, in a key that holds an address, and
+    a password holding a raw `/` wherever it stands (DEPL-dShippedRelease-98)."""
     first, last = text.find("."), text.rfind(".")
     if 0 <= first < last:
         inner = text[first + 1:last]
         m, at = re.search(r"(?i)\b[a-z][a-z0-9+.-]*://", inner), inner.rfind("@")
         if m and at >= m.end():
             text = text[:first + 1] + inner[:m.end()] + "<redacted>" + inner[at:] + text[last:]
-    return REDACT_USERINFO_RE.sub(lambda m: m.group(0).partition("://")[0] + "://<redacted>@", text)
+        elif ADDRESS_KEY_RE.fullmatch(text) and SCP_PASSWORD_RE.match(inner):
+            text = text[:first + 1] + "<redacted>" + inner[at:] + text[last:]
+    for pattern in (SPLIT_USERINFO_RE, REDACT_USERINFO_RE):
+        text = pattern.sub(lambda m: m.group(1) + "://<redacted>@", text)
+    return text
 
 
 def check_target_local_config(target) -> list[str]:
