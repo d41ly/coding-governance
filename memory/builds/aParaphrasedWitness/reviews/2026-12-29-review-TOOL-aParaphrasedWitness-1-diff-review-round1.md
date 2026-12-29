@@ -95,7 +95,7 @@ Those overlay bytes match neither the image's before bytes nor its after hash, s
 `pre.cmd_up` then finds no `-2` image and records the torn overlay as the new before-image.
 
 **Consequence.** An overlay that held other units, such as converted adopter rules, loses them.
-The skeptic's fixture held two such units and an overlay cut to 0 bytes: the `-2` up exited 0 and left only the three kickoff facts.
+The skeptic's fixture held two such units and an overlay cut to 0 bytes (PINNED 2026-12-29): the `-2` up exited 0 and left only the three kickoff facts.
 The witness then held, so the walk records `applied` and stages the loss.
 The `-2` down restores the empty file and not the units.
 The predecessor's program re-run over the same state rebuilds the overlay byte for byte, so this is a regression.
@@ -106,7 +106,7 @@ The window is one file write wide, and the original bytes stay in the leftover o
 Name the path and the old image, and lead with restoring the path from the image or from git: removing the image alone leads back to the loss.
 The same refusal covers an overlay edited after a killed old up, which is safe because nothing is written.
 
-**Left-shift gate.** A case in `check_kickoff_facts_moved` over an overlay that already holds another unit: the old up run, the manifest put back, the overlay truncated to 0 bytes, then the walk.
+**Left-shift gate.** A case in `check_kickoff_facts_moved` over an overlay that already holds another unit: the old up run, the manifest put back, the overlay truncated to 0 bytes (PINNED 2026-12-29), then the walk.
 It asserts that the walk refuses, that no `-2` image is written and that the old image is intact, and it is seen red on the current code.
 The class has no entry in the bug-class catalogue: a torn write read as content somebody authored.
 
