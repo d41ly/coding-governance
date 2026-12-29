@@ -1381,3 +1381,7 @@ gov-spec-writer	-	32bc3fbc1c64	a5b768caf56e82638	state	3
 gov-spec-writer	-	32bc3fbc1c64	a5b768caf56e82638	locate	0
 gov-spec-writer	-	32bc3fbc1c64	a5b768caf56e82638	method	0
 gov-spec-writer	-	32bc3fbc1c64	a5b768caf56e82638	content	8
+gov-builder	-	-	a1bc78d7c1f57065f	state	12
+gov-builder	-	-	a1bc78d7c1f57065f	locate	0
+gov-builder	-	-	a1bc78d7c1f57065f	method	2
+gov-builder	-	-	a1bc78d7c1f57065f	content	24
