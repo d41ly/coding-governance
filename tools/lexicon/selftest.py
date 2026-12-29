@@ -5649,6 +5649,31 @@ check("AC9 red: ...naming the count of files the extractor read and the sniffer 
 check("AC9 red: ...and stating the direction the fraction moves, which the old wording had "
       "backwards", "RAISES the reported coverage" in out, out)
 
+#: TOOL-aNamedLanding-4 — PHP's modifiers. `_PHP_WIDE` is the class row and the method row as they stand
+#: in `DEFINITION_SNIFF`, `_PHP_NARROW` the class row alone as it stood before them. Each shape is a file
+#: of its own, so the count names how many the sniffer sees; the prose file holds no definition.
+_PHP_WIDE = r"""(?:export[ \t]+)?(?:(?:abstract|final|readonly)[ \t]+)*class[ \t]+\w   # js, ts, php, java, kotlin
+        | (?:(?:abstract|final|public|protected|private|static)[ \t]+)+function[ \t]+&?[ \t]*\w+[ \t]*\(  # php method"""
+_PHP_NARROW = r"(?:export[ \t]+)?(?:abstract[ \t]+)?class[ \t]+\w   # js, ts, php, java, kotlin"
+_PHP_SHAPES = (
+    "final class Mark {}", "readonly class Point {}", "final readonly class Money {}",
+    "abstract readonly class Shape {}", "    public static function for(string $key): self",
+    "    static public function make(): self", "    final public function run(): void",
+    "    abstract protected function name(): string;", "    private function &rows(): array",
+    "    static function boot(): void")
+_PHP_PROSE = ("a public function of time\npublic function of time\nThe final class of the day\n"
+              "static functions are listed (below)\n    static function ($x) { return $x; }\n")
+_php_files = {**_U6, "core/prose.php": "<?php\n" + _PHP_PROSE,
+              **{f"core/shape{i}.php": f"<?php\n{s}\n" for i, s in enumerate(_PHP_SHAPES)}}
+_php_conf = BASE_CONF.replace("conf::dark", "conf::dark php::dark")
+code, out = run_case(_php_files, _php_conf)
+check("sniffer: a PHP class or method behind any modifier is a definition carrier, and prose is not",
+      code == 0 and f"armed 1 of {1 + len(_PHP_SHAPES)} " in out,
+      f"unseen: {[s for s in _PHP_SHAPES if not lex.DEFINITION_SNIFF.search(s)]} {out}")
+code, out = run_case(_php_files, _php_conf, patch=(_PHP_WIDE, _PHP_NARROW))
+check("sniffer red: with the rows of before put back, every one of those PHP files reads as empty",
+      code == 0 and "armed 1 of 1 " in out, out)
+
 # =================================================================================================
 # TOOL-aGradedDialect-2 — THE TYPESCRIPT CONFORMANCE CORPUS, and the floor a reader has to clear
 # before it may call itself `parser`.

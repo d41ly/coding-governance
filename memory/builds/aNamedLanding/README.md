@@ -55,7 +55,7 @@ ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLa
 | [TOOL-aNamedLanding-4 — the definition sniffer reads PHP's modifiers](spec/2026-12-29-spec-TOOL-aNamedLanding-4.md) | 4 | 1 | SPECCED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 68 bound to this build, across 4 record folder(s).
+Records: 69 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -92,6 +92,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-29-build-TOOL-aNamedLanding-3-deviation-1.md`, `2026-12-29-build-TOOL-aNamedLanding-2-deviation-8.md` and 17 more under build/ |
 | red-fix | `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-2.md`, `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-1.md` |
 | widen | `2026-12-29-build-TOOL-aNamedLanding-3-widen-5.md`, `2026-12-29-build-TOOL-aNamedLanding-2-widen-7.md` and 5 more under build/ |
-| logs | `2026-12-29-build-TOOL-aNamedLanding-3-1-acceptance-ledger.md`, `2026-12-28-build-TOOL-aNamedLanding-2-1-acceptance-ledger.md` and 1 more under build/ |
+| logs | `2026-12-29-build-TOOL-aNamedLanding-4-1-acceptance-ledger.md`, `2026-12-29-build-TOOL-aNamedLanding-3-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aNamedLanding/card` |
 <!-- /gen:build-routes -->

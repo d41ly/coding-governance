@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-29-build-TOOL-aNamedLanding-4-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aNamedLanding-4-1-acceptance-ledger.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md) | research | — |
