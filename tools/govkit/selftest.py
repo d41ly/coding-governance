@@ -1932,6 +1932,70 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
               p.returncode == want and said in p.stdout, p.stdout + p.stderr)
 
 
+def check_mint_outcomes(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-122 S1, S2 — what `mint` makes of a regenerate's exit, over one moved kit and a row a case.
+
+    Each case rewrites the kit's descriptor in the work tree, its `[[regenerate]]` stub and its `[[outcome]]` row, puts
+    the version back and calls `cmd_mint` in this process. The kit's home is not its id, and `held` names a file by
+    `{kit}`, so a probe resolved in a target's context finds nothing and the accepted stop is refused. A second argv
+    follows the stub: it runs where the mint went on, and not where it was refused.
+    """
+    gk = govkit_module()
+    fx = tmp / "mint-outcomes"
+    entry, home = fx / PFX / KIT_NAMES["govkit"] / "entries" / "vk.kit.toml", fx / PFX / "vhome"
+    for d in (entry.parent, home):
+        d.mkdir(parents=True)
+    plain = ('id = "vk"\nhome = "vhome"\nversion_from = { file = "vk.sh", pattern = "^KIT_VK_VERSION=" }\n\n'
+             '[[files]]\ninclude = ["vk.sh", "lib.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n')
+    version = "KIT_VK_VERSION=1.0   # gov:kit vk@1.0\n"
+    for path, text in ((entry, plain), (home / "vk.sh", version), (home / "lib.sh", "echo one\n"),
+                       (entry.parent.parent / "registry.toml",
+                        f'[[entry]]\nid = "vk"\ndescriptor = "{{prefix}}/{KIT_NAMES["govkit"]}/entries/vk.kit.toml"\n')):
+        path.write_text(text, encoding="utf-8", newline="\n")
+    git(fx, "init", "-q")
+    git(fx, "config", "user.email", "fixture@example.invalid")
+    git(fx, "config", "user.name", "fixture")
+    settle(fx, "base")
+    base = run_gov_git(fx, "rev-parse", "HEAD")
+    (home / "lib.sh").write_text("echo two\n", encoding="utf-8", newline="\n")
+    settle(fx, "move, no bump")
+
+    def render_row(code: int, probe: str, ok: bool = True) -> str:
+        """One `[[outcome]]` row for `code`, whose probe asks that `probe` exists."""
+        return (f'\n[[outcome]]\ncode = {code}\nprobe = {{ must_exist = "{probe}" }}\nmeans = "asked-nothing"\n'
+                + ("ok = true\n" if ok else ""))
+
+    held, gone = "{kit}/vk.sh", "{kit}/gone.sh"
+    stop = "mint: vk · asked-nothing · regenerate stopped"
+    second = [sys.executable, "-c", "import pathlib; pathlib.Path('second').touch()"]
+    for what, code, row, want in (
+            ("a stop its row accepts goes on", 3, render_row(3, held), 0),
+            ("a stop whose row asks for a file that is absent is refused", 3, render_row(3, gone), 1),
+            ("an exit whose row is no accepted stop is refused", 3, render_row(3, held, ok=False), 1),
+            ("an exit no row names is refused", 1, render_row(3, held), 1),
+            ("an exit of a kit with no row is refused", 3, "", 1),
+            ("an exit 0 over a result that is not there is refused", 0, render_row(0, gone, ok=False), 1),
+            ("an exit 0 whose row holds goes on", 0, render_row(0, held, ok=False), 0),
+            ("a kit with no regenerate is minted", None, "", 0)):
+        argv = [sys.executable, "-c", f"raise SystemExit({code})"]
+        (fx / "second").unlink(missing_ok=True)
+        (home / "vk.sh").write_text(version, encoding="utf-8", newline="\n")
+        entry.write_text(plain + row + ("" if code is None else "".join(
+            f"\n[[regenerate]]\nargv = {json.dumps(a)}\n" for a in (argv, second))), encoding="utf-8", newline="\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = gk.cmd_mint(fx, base, None)
+        lines = ["mint: vk · 1.0 -> 1.1"]
+        if want:
+            lines += [f"mint: vk · FAILED · regenerate exited {code}: {' '.join(argv)}",
+                      "  no declared outcome of 'vk' accepts that exit here"]
+        elif code:
+            lines.append(stop)
+        check(f"[dSR-122 S1] mint: {what}, exit {want}",
+              rc == want and out.getvalue().splitlines() == lines
+              and (fx / "second").is_file() is (code is not None and not want), f"{rc}\n{out.getvalue()}")
+
+
 def check_own_dates() -> None:
     """TOOL-aDatedDelegate-1 AC4 — this repository's memory-tree descriptor dates the spec-token checker,
     which hygiene check 29 runs and no kit ships. Observed RED with the `dates` key removed."""
@@ -11630,6 +11694,7 @@ def main() -> int:
         check_shipped_verb(tmp)
         check_version_verb(tmp)
         check_mint_verb(tmp)
+        check_mint_outcomes(tmp)
         check_own_dates()
         check_retired_version_kit()
         check_wiring_exemption(tmp)
