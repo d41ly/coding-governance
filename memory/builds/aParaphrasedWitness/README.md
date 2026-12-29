@@ -54,7 +54,7 @@ ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitne
 | [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 40 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-29-build-TOOL-aParaphrasedWitness-1-leg-tail-1.md` |
 | flake | `2026-12-29-build-TOOL-aParaphrasedWitness-1-flake-2.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-flake-1.md` |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
-| logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md` |
+| logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-runlog-123eaad4.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aParaphrasedWitness/card` |
 <!-- /gen:build-routes -->
