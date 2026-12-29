@@ -138,8 +138,9 @@ type = "constraint"
 scope = ["reader.card"]
 trigger = "always"
 budget = "line"
-text = "An attended code build runs through `/build` after kickoff's go: the role catalogue's workflows in the order `tools/loop/loop.toml` gives them (`KICK-aOrientedCast-2`, `TOOL-dDeclaredLoop-1`)."
+text = "A code build opens as a run from kickoff's Step 5, and `/build` opens one the owner asked, in words they typed, to attend."
 enforced-by = "none — a fact the kickoff manifest front-loads"
+
 
 [[unit]]
 tag = "repo.kickoff.f09"

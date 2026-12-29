@@ -9788,6 +9788,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_facts_bullet",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
+    },
+    {
       "id": "check_failed_merge",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
@@ -10991,6 +10996,11 @@
       "id": "check_keys_landing",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "check_kickoff_facts_moved",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_kickoff_facts_step",
@@ -15893,6 +15903,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "check_up_recorded",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
+    },
+    {
       "id": "check_update_safety",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -16655,6 +16670,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
@@ -17270,6 +17290,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
@@ -17361,6 +17386,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "cmd_witness",
@@ -27801,6 +27831,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_card_into_binding.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "main",
@@ -46561,6 +46596,11 @@
       "id": "remove_stale_tickets",
       "kind": "function",
       "file": "tools/runtime/tickets.py"
+    },
+    {
+      "id": "remove_stopped_up",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "remove_store_refs",
