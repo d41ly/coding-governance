@@ -133,6 +133,10 @@ the paths rank first, a higher precision than theirs, and a precision of at leas
 acts on them quotes the verdict line. Until then, and after a loss, `BUG_CLASS_CAP` in the memory-tree kit's
 `tree_lib.py` is 0: a scout's `## Bug classes` section reads `none`, and one that names a class is refused.
 
+**It was not run.** On 2026-12-29 the owner dropped the step after a pilot of 48 agents: naming classes from the specs did
+no better than counting the classes earlier reviews confirmed most. So the cap stays 0. The entry and its cases stay, and
+what follows is how to run it if the question is asked again.
+
 **Run it in slices.** Its case list is too long to hand to one call. Pass a slice of what `--blind` prints as `cases` in
 each call, then join the slices before you score: put every slice's answers for an arm under that arm in one results
 file, and add up its `dispatched` counts in one manifest.

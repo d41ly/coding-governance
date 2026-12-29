@@ -217,6 +217,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-28-build-TOOL-dIndexedDesign-1-flake-2.md`, `2026-12-27-build-TOOL-dIndexedDesign-1-flake-1.md` |
 | research | `2026-12-29-build-TOOL-dIndexedDesign-14-design-pilot.py`, `2026-12-29-build-TOOL-dIndexedDesign-14-design-pilot-variants.md` and 22 more under build/ |
 | logs | `2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md`, `2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md` and 51 more under build/ |
-| open asks | `BACKLOG.md`, 14 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->
