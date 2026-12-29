@@ -9,6 +9,7 @@
 | [2026-12-29-build-TOOL-aNamedLanding-3-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aNamedLanding-3-1-acceptance-ledger.md) | journal | — |
 | [2026-12-29-build-TOOL-aNamedLanding-3-deviation-1.md](../build/2026-12-29-build-TOOL-aNamedLanding-3-deviation-1.md) | deviation | — |
 | [2026-12-29-build-TOOL-aNamedLanding-3-widen-5.md](../build/2026-12-29-build-TOOL-aNamedLanding-3-widen-5.md) | widen | — |
+| [2026-12-29-build-TOOL-aNamedLanding-3-widen-9.md](../build/2026-12-29-build-TOOL-aNamedLanding-3-widen-9.md) | widen | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 |
 | [2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md) | log | — |
