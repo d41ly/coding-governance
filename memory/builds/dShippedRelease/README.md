@@ -206,9 +206,9 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-121 — a fixture case grading `install.from` runs its child with no inherited override](spec/2026-11-01-spec-DEPL-dShippedRelease-121.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded](spec/2026-10-30-spec-DEPL-dShippedRelease-20.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-76 — the offer spells two environments: the grant for each git call that asks the adopter's remote, and none for `update`](spec/2026-10-30-spec-DEPL-dShippedRelease-76.md) | 21 | 2 | CLOSED | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass](spec/2026-10-30-spec-DEPL-dShippedRelease-17.md) | 22 | 2 | CLOSED | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass](spec/2026-10-30-spec-DEPL-dShippedRelease-17.md) | 22 | 2 | CLOSED | rev-8 | 2026-12-29 |
 | [DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume](spec/2026-10-30-spec-DEPL-dShippedRelease-75.md) | 22 | 2 | INPROGRESS | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once](spec/2026-10-30-spec-DEPL-dShippedRelease-28.md) | 23 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once](spec/2026-10-30-spec-DEPL-dShippedRelease-28.md) | 23 | 2 | DEFERRED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-29 |
 | [DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole](spec/2026-10-30-spec-DEPL-dShippedRelease-29.md) | 24 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | DEFERRED | rev-3 | 2026-12-29 |
@@ -232,7 +232,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file](spec/2026-11-01-spec-DEPL-dShippedRelease-140.md) | 32 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it](spec/2026-11-01-spec-DEPL-dShippedRelease-145.md) | 32 | 2 | DEFERRED | rev-3 | 2026-12-29 |
 | [DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing](spec/2026-10-30-spec-DEPL-dShippedRelease-78.md) | 32 | 2 | DEFERRED | rev-10 | 2026-12-29 |
-| [DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam](spec/2026-10-30-spec-DEPL-dShippedRelease-106.md) | 33 | 2 | DEFERRED | rev-10 | 2026-12-29 |
+| [DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam](spec/2026-10-30-spec-DEPL-dShippedRelease-106.md) | 33 | 2 | DEFERRED | rev-11 | 2026-12-29 |
 | [DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-125.md) | 34 | 2 | DEFERRED | rev-9 | 2026-12-29 |
 | [DEPL-dShippedRelease-131 — a refused pin has one way out, and `dispose-landing` admits it](spec/2026-11-01-spec-DEPL-dShippedRelease-131.md) | 35 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-138.md) | 36 | 2 | DEFERRED | rev-7 | 2026-12-29 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 1108 bound to this build, across 4 record folder(s).
+Records: 1113 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 462 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 467 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md`, `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md` and 462 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
