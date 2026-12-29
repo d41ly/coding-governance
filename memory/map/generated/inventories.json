@@ -69,6 +69,7 @@
       "hook destinations (every declared hook path ships)",
       "hook destinations self-test",
       "improve selftest",
+      "install-from census",
       "install-prefix (shipped surface)",
       "install-prefix self-test",
       "instruction edits (manifest checks)",

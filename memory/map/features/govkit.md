@@ -12,7 +12,7 @@ stage = ["step.test"]
 [claims]
 gate-legs = ["kit version (one check)", "govkit selfcheck", "govkit selftest", "govkit refusal join", "govkit acceptance matrix", "govkit runbook parity",
   "step-rows-frozen", "step-gate", "docs",
-  "help page commands", "upgrade-walk"]
+  "help page commands", "upgrade-walk", "install-from census"]
 kits = ["govkit"]
 git-hooks = []
 harness-hooks = []

@@ -9653,6 +9653,11 @@
       "file": "tools/run-gates/leg_factory.py"
     },
     {
+      "id": "check_declared",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
+    },
+    {
       "id": "check_declared_class",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -9701,6 +9706,11 @@
       "id": "check_deploy_shapes",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_deployer_spawn",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
     },
     {
       "id": "check_derive",
@@ -10926,6 +10936,11 @@
       "id": "check_handover_term",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_harness_declarations",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
     },
     {
       "id": "check_harness_form",
@@ -20788,6 +20803,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "derive_deployer_spawns",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
+    },
+    {
       "id": "derive_derived_rows",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -29600,6 +29620,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/govkit/harness_census.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/govkit/kit_release.py"
     },
     {
@@ -35968,6 +35993,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "read_argv",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
+    },
+    {
       "id": "read_argv_flags",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -36881,6 +36911,11 @@
       "id": "read_call_decision",
       "kind": "function",
       "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "read_callee",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
     },
     {
       "id": "read_callers",
