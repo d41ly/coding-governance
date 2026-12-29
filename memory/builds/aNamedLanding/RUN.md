@@ -18,8 +18,8 @@ hold-until: owner
 hold-code: host-owner-action
 held-from: BUILDING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 86a6ea4cc713a71c85d03d9b87a904471bf4c0e7
-phase: BUILDING
+witness: 6d959d3b615fd760ca7b3b8944e8dfc9c7510c8f
+phase: VERIFYING
 may: none
 mode: slug
 run-branch: refs/heads/branch/aNamedLanding
