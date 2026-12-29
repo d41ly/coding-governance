@@ -22,7 +22,7 @@ The builder pass of 2026-12-29, node d. It ran no merge bar, no self-test and no
   `# gov:ci-emit` and its `uses:` lines equal to the rows, and a second run changes no byte, over CRLF too. Without the table it
   prints `not declared` and writes nothing. `--case refusals` keeps the bytes of a file with no marker, with the marker on a later
   line and with a longer first line, and refuses a folder, a link and a link above it, each exit 2.
-- AC7 — `python ci_emit.py --fixture --case rows` — a row no file uses exits 1 naming the row, beside a `--workflow`. Without one
+- AC7 — `python ci_emit.py --fixture --case rows` — a row of `action-pins.toml` no file uses exits 1 naming it, beside a `--workflow`. Without one
   the run says `row use — not graded · no --workflow` and exits 0, by deviation.
 - AC8 — `python ci_emit.py --fixture --case malformed` — a `sha` of 39 hex digits and a repeated `name` each exit 2 naming the row,
   and so do an empty tag, a name that is no action, a token nothing fills and a template with no marker.
