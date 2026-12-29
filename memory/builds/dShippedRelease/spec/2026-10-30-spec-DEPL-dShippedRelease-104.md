@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-104 — Every receipt-writing verb runs `check_install_from`, a preview included
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-104-deviation-1130.md](../build/2026-12-29-build-DEPL-dShippedRelease-104-deviation-1130.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-104-deviation-1131.md](../build/2026-12-29-build-DEPL-dShippedRelease-104-deviation-1131.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-104-deviation-1132.md](../build/2026-12-29-build-DEPL-dShippedRelease-104-deviation-1132.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-104-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-104-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-104-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-104-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-104-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-104-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-104-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-104-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -24,22 +26,36 @@
 ## 1. Goal
 
 Close finding id 94 of `reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md`, HIGH, item H12, which stands beside id 35 (DEPL-dShippedRelease-101) on
-the `to_rev` seam and id 77 in the minors batch. Unit 62 S3 takes the refusal out of
-`derive_receipt_fields`, and S1 and S2 restore it for `apply` and `update` only. Unit 25 S2 names two
-envelope writers, and the second is `tools/govkit/govkit.py#_cmd_adopt`, which takes `--to <rev>` and
-writes on `--write`. `adopt --write` from an untagged commit under `release-tag` writes the receipt with
-no refusal, and §2 does not say whether a read-only run refuses.
+the `to_rev` seam and id 77 in the minors batch. Unit 25 S2 names two envelope writers, and the second is
+`tools/govkit/govkit.py#_cmd_adopt`, which takes `--to <rev>` and writes on `--write`. As unit 62 was
+specced, its S1 and S2 held the refusal for `apply` and `update` only.
+
+Most of it stood before this unit's pass. DEPL-dShippedRelease-25 and DEPL-dShippedRelease-62 had landed
+the refusal of `adopt --write` and the whole of `update`'s, its preview with it. What was left is in
+`adopt`: its check stood below the write lock, so a refused `--write` left an empty `.governance/outbox/`
+in the target, and its preview exited 0 where `--write` refused. This unit closes both, proves the previews
+of `update`, and has the suite read every function that writes a receipt for the check.
 
 ## 2. Scope (IN)
 
-- **S1** — `adopt`. `_cmd_adopt` runs `check_install_from(root, target, commit)` on the resolved commit
-  before its first write, the same check by the same key as DEPL-dShippedRelease-101 S1. Observed by
-  AC1.
-- **S2** — A preview. A read-only `update` or `adopt` refuses as its `--write` would: the check sits
-  ahead of the write branch, so a preview never promises a write that exits 2. Observed by AC2.
-- **S3** — The enumeration. `read_receipt_writers(source)` in `tools/govkit/selftest.py` walks
-  `tools/govkit/govkit.py` by `ast` for each function building an envelope, a dict literal holding both keys
-  `gov_commit` and `kits`, and an arm fails one whose body calls no `check_install_from`. Observed by AC3.
+- **S1** — `adopt`. `_cmd_adopt` resolves the commit `--to` names and asks
+  `check_install_from(root, target, commit)` of it ahead of the write lock, so a refused run leaves the
+  target as it was, with no `.governance/outbox/`. It is the same check by the same key as
+  DEPL-dShippedRelease-101 S1. The call stood already, below the lock; this unit moves it and the resolve.
+  Observed by AC1.
+- **S2** — A preview. A read-only `update` or `adopt` refuses as its `--write` would, so a preview never
+  promises a write that exits 2. For `adopt` this unit makes it so, by asking on a run with no `--write`
+  too, and the case of AC1 observes it. For `update` DEPL-dShippedRelease-62 landed it, and the case
+  `update-preview` proves what stood, with a preview of a rollback to an untagged commit the install never
+  ran. Observed by AC1, AC2.
+- **S3** — The enumeration. `read_receipt_writers(source)` in `tools/govkit/selftest.py` walks the text of
+  `tools/govkit/govkit.py` by `ast` for each function that writes a receipt, and answers whether its body
+  calls `check_install_from`. Any one of these signs makes a writer: it builds an envelope, a dict literal
+  holding both keys `gov_commit` and `kits`; it stores a `gov_commit` into a receipt; or it calls
+  `write_install_receipt`. So `_cmd_update`, which builds no envelope and rewrites the receipt it read, is
+  listed beside `_cmd_apply` and `_cmd_adopt`. An arm fails a writer that never asks. It does not read that
+  the call comes ahead of the first write, or on every path; the cases of AC1 and AC2 observe that for
+  `adopt` and `update`. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -59,8 +75,8 @@ no refusal, and §2 does not say whether a read-only run refuses.
 
 ### Evidence
 
-- `tools/govkit/govkit.py#_cmd_adopt` and `#_cmd_apply` there build the two envelopes unit 25 S2 names. `#derive_kit_attestations` builds a third dict holding `gov_commit`, one row of the receipt's `attestations`, which `kits` tells apart, and the source receipt of `#_cmd_update` holds no `gov_commit`.
-- `_cmd_adopt` resolves its commit after the selection and before it measures anything, on a read-only run too, and refuses gov's own tree first.
+- `tools/govkit/govkit.py#_cmd_adopt` and `#_cmd_apply` there build the two envelopes unit 25 S2 names. `#derive_kit_attestations` builds a third dict holding `gov_commit`, one row of the receipt's `attestations`, which `kits` tells apart, and the source receipt of `#_cmd_update` holds no `gov_commit`. `#_cmd_update` builds no envelope: it stores the new `gov_commit` into the receipt it read and hands that to `#write_install_receipt`.
+- `_cmd_adopt` refuses gov's own tree first, then resolves its commit and asks, on a read-only run too, ahead of the write lock, the guard on an existing receipt and the selection.
 - `_cmd_update`'s docstring reads READ-ONLY unless `--write`, and unit 62 AC2 runs `update --to <untagged>` with no `--write` and asserts exit 2, so a preview already refuses for that verb.
 - Report id 42 records that AC2's exit half forces the check ahead of the write branch.
 
@@ -77,20 +93,26 @@ no refusal, and §2 does not say whether a read-only run refuses.
 
 ### Files touched (estimate)
 
-- `tools/govkit/govkit.py`: S1, S2
-- `tools/govkit/selftest.py`: S3, the cases of §6
-- `tools/govkit/steps/receipt_schema_5.py`: `--case adopt-untagged` and `update-preview`
+- `tools/govkit/govkit.py`: S1, S2 in `#_cmd_adopt`, and the refusal's text in `#check_install_from`, which every verb shares (§5); `#_cmd_update` is untouched
+- `tools/govkit/selftest.py`: S3 and its arm `check_receipt_writers`; `check_receipt_source` runs the cases of §6
+- `tools/govkit/steps/receipt_schema_5.py`: `--case adopt-untagged` and `update-preview`, and the refusal's new text in the cases that read the old
+- `help/upgrade-steps.md` and the adopt section of `WIRE-INTO-PROJECT.md`: what §5 names
+- `memory/map/generated/symbols.json`: the symbol map, rendered again for the new functions
+- the build's generated indexes, rendered again for the records of the pass
 
 ## 5. Production-readiness checklist
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
-- observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
+- observability — the refusal names the commit and the newest release, and what to change: name a release
+  where the command names `--to`, or check one out in the gov checkout where it names none. Checking one out
+  changes nothing on a run whose `--to` names another commit.
+- risks — the unit changes `adopt`'s order, its preview and the text every verb's refusal shares; a wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/upgrade-steps.md` and the adopt section of `WIRE-INTO-PROJECT.md` say that a preview of
+  `adopt` is refused as its `--write` would be, and the help page says what to change for each verb.
 
 ## 6. Acceptance criteria
 
@@ -101,14 +123,14 @@ no refusal, and §2 does not say whether a read-only run refuses.
 - **AC2** — When `--case update-preview` runs `update --to <untagged>` with no `--write`, it exits 2
   naming the tag and writes nothing; with `--to <tag>` it exits 0.
   Red when: a preview reports a write that would refuse.
-- **AC3** — When `python -c` calls `read_receipt_writers` on the tree, it lists `_cmd_apply` and
-  `_cmd_adopt`, each calling the check, and not `derive_kit_attestations`; on a scratch copy with the call cut from `_cmd_adopt` the arm
+- **AC3** — When `python -c` calls `read_receipt_writers` on the tree, it lists `_cmd_apply`,
+  `_cmd_update` and `_cmd_adopt`, each calling the check, and not `derive_kit_attestations`; on a scratch copy with the call cut from `_cmd_adopt` the arm
   fails naming it.
-  Red when: a third receipt writer lands with no refusal.
+  Red when: a later receipt writer, by any sign S3 reads, lands with no refusal.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · `adopt-untagged`, its failing case the call cut from `_cmd_adopt` · none
 
@@ -123,10 +145,12 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · `adopt-untagged`, its
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 94 (HIGH, item H12) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 121, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S3, §4, §6 AC3, §10 · re-grounded on HEAD `04fefcde5c`: citations become symbols, and S3's key names two envelope keys, since a landed attestation row holds `gov_commit` and is no receipt, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §1, §2 S1 to S3, §4 Evidence and Files touched, §5, §6 AC3, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `95997695d2`: 2026-12-29-build-DEPL-dShippedRelease-104-deviation-1130 (units 25 and 62 had landed the refusal of `adopt --write` and the whole of `update`'s, so the pass moves `adopt`'s resolve and check ahead of its lock, on a preview too, and `update-preview` proves what stood: §1, S1, S2, Evidence), 2026-12-29-build-DEPL-dShippedRelease-104-deviation-1131 (a receipt writer is read by its stored `gov_commit` or its call of `write_install_receipt` as well, so `_cmd_update` is listed: S3, Evidence, AC3, §10) and 2026-12-29-build-DEPL-dShippedRelease-104-deviation-1132 (the refusal's text, the help page, the runbook, the symbol map and the build's generated indexes, the map's guard adding the leg `recall floor`: Files touched, §5, §7), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-104-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is `check_install_from` (unit 62 S1), and S3's enumeration reads the envelope writers unit 25 S2 names. The
+The seam extended is `check_install_from` (unit 62 S1), and S3's enumeration reads the envelope writers unit 25 S2 names and,
+by its other signs, `_cmd_update`. The
 scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names no reader of the receipt's
 writers, and none has landed at `04fefcde5c`, so no existing seam fits outside `govkit.py`. The recall probe surfaced
 TOOL-aFlaggedScaffold-3's row on `update` and this report's appendix.
