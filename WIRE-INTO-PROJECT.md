@@ -161,8 +161,8 @@ so these are the answers `intake` will ask for, and the kits whose blocks the ch
   that keeps the required memory tree carries them, whatever else it selects.
 - **A kickoff manifest** (`kickoff-manifest` kit): the per-project manifest `/session-kickoff` reads.
   Keeping it selected keeps the `/session-kickoff` tools line. The manifest's merge exception left
-  the charter at v4.0: the `kickoff-manifest ratchet` leg refuses a merge that moved watched files
-  without a re-stamp, and its refusal names the re-stamp owed.
+  the charter at v4.0: the `kickoff-manifest ratchet` leg refuses a merge that moved more of the
+  watched files than their version markers without a re-stamp, and its refusal names the re-stamp owed.
 - **Unattended runs** (`unattended/` kit): keeping it selected keeps its tools line and its protocol
   line, the pointer to the ONE substitute for the explicit ask that the charter's `[land]` practice
   names. A repo that keeps the pointer without the kit is carrying a rule nothing can make true.

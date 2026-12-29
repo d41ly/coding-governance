@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-29T02:25:01+02:00 @ fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f
+last-audit: 2026-12-29T15:59:42+02:00 @ 38e376c4545f635029082a33a6240fa54fac8e69
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 1ff5eb2d7871604725cb227ea8087913e1fbd033
+last-body-change: 38e376c4545f635029082a33a6240fa54fac8e69
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -199,6 +199,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).
+- Two generated files read the COMMITTED tree, so a pass commit always leaves them stale and a bar over it refuses:
+  `memory/project/code-purpose-pending.txt` and, after a decision row, `memory/views/holds-now.md`. Render both in the
+  next records commit, `code_enrich.py --write` and `gen_build_index.py --write`. `TOOL-aNamedLanding-2`.
 - The memory-hygiene gate grades TRACKED files only, so running it on a new build folder BEFORE
   `git add` returns a clean exit that proves nothing. Stage first, then run it: checks
   5, 9 and 21 all fired only once the folder was staged.
