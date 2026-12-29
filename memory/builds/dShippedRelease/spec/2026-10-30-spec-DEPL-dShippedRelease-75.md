@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume
 
-**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-75-deviation-1176.md](../build/2026-12-29-build-DEPL-dShippedRelease-75-deviation-1176.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-75-deviation-1177.md](../build/2026-12-29-build-DEPL-dShippedRelease-75-deviation-1177.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-75-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-75-1-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-75-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-75-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-75-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-75-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-75-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-75-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-75-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-75-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -34,19 +36,25 @@ the row's order file needs unit 20's writer.
 
 ## 2. Scope (IN)
 
-- **S1** — The row. `write_retrust_order(target, hooks)` in `tools/govkit/codex_targets.py` appends
-  `{kind, id, path, argv, state}` to the receipt's `orders`: `kind` `codex-retrust`, `id`
+- **S1** — The row. `write_retrust_order(target, hooks, receipt)` in `tools/govkit/codex_targets.py` takes the
+  place of `write_retrust_row` and adds `{kind, id, path, argv, hooks, state}` to the `orders` of the receipt in
+  hand, which the update holds in memory and writes at its end: `kind` `codex-retrust`, `id`
   `codex-retrust/<first 12 hex of the hook paths' SHA-256>`, `path` the order file under
-  `.governance/outbox/`, `argv` the command S9 of unit 27 prints, split, and `state` `open`.
-  Observed by AC1.
+  `.governance/outbox/`, `argv` the command S9 of unit 27 prints, split, `hooks` the hook paths, by which
+  `attend` proves the `id`, and `state` `open`. The row holds no `command`, since `argv` says it. A row for the
+  same hooks gives way to the new one, so a second move of them leaves one row, open again. Observed by AC1.
 - **S2** — The file. Its text is `render_attended_order("codex-retrust", argv, why)`, unit 20's one
   shape, and the landed `tools/govkit/govkit.py#write_row_order`, the one writer of a keyed order, files
   it under the kind `attended-codex-retrust` and the key `id`, so `path` is the path it returns, relative
   to the target, and `check` finds `order["path"]` on disk. Observed by AC1, AC2.
-- **S3** — `attend` runs a row's `argv` through `run_target_argv`, the third arm beside a hook's
-  argv and a step's `up`, and sets `applied` on exit 0. Observed by AC3.
+- **S3** — `attend` runs `codex`, looked up on the PATH first, for a trust row whose `argv` is gov's own, and
+  sets `applied` on exit 0. A person can edit the receipt, so `tools/govkit/kit_walk.py#read_attended_rows` takes
+  no command from it: a row with any other `argv` is named, left alone and makes the run exit 1. A row of an
+  older release holds no `argv` and runs as before. Observed by AC3.
 - **S4** — An offer writes the same row and file, spawning nothing, so `check_orders` reads it open
-  at the adopter. Observed by AC2.
+  at the adopter. The offer's own order spells the row's command from `argv`, which
+  `tools/govkit/offer.py#write_offer_order` reads where it read `command`. The case `trust-offer` of
+  `codex_targets.py --fixture` runs `update --write --offer` in the isolation an offer has. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -58,7 +66,7 @@ the row's order file needs unit 20's writer.
 
 - **consumes-from** `DEPL-dShippedRelease-27` — `derive_retrust`, the row's first mention and the command S9 prints
 - **consumes-from** `DEPL-dShippedRelease-20` — `render_attended_order` and `check_orders`, the writer and the grader this row must satisfy
-- **consumes-from** `DEPL-dShippedRelease-17` — `cmd_attend`, whose walk gains the row's `argv`
+- **consumes-from** `DEPL-dShippedRelease-17` — `cmd_attend`, whose walk gains the test of the row's `argv`
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 26, 59, 85, 109, 110)
 
 ## 4. Design
@@ -77,22 +85,31 @@ the row's order file needs unit 20's writer.
 
 ### Files touched (estimate)
 
-- `tools/govkit/codex_targets.py`: S1, S2, S4
-- `tools/govkit/govkit.py`: S3
+- `tools/govkit/codex_targets.py`: S1, S2, S4, and the cases of AC1, AC2 and S4
+- `tools/govkit/govkit.py`: the update's call of S1's writer, and `load_codex_targets`, which loads its module by
+  `load_sibling`, so the writer has the running engine's `render_attended_order` and `write_row_order`
+- `tools/govkit/kit_walk.py`: S3, and the case of AC3
+- `tools/govkit/offer.py`: S4, the reader of `argv`
 - `tools/govkit/selftest.py`: the case of §6
+- `help/runtime.md`, `help/offers.md`: the row, as an adopter meets it
+- `tools/govkit/usage.toml`, `help/upgrade-steps.md`: the usage row of `migrate_backlog.py` and its anchor, which the
+  `docs` leg asked DEPL-dShippedRelease-17 for
+- `memory/map/generated/symbols.json`: the symbol map, which follows the code
 
 ## 5. Production-readiness checklist
 
-- security — `argv` is gov's own printed command, written by gov into the receipt and run only by
-  the owner's `attend`.
+- security — `argv` is gov's own printed command, written by gov into the receipt. Only the owner's
+  `attend` runs it, and only where it is still the one gov writes (S3).
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
-- testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
+- risks — beside the stated repair the unit changes the usage row that §4 lists; a wrong reading reds at its
+  own fixture.
+- testing — the criteria of §6 and the arms of §7.
+- migration — none owed: a row of an older release, with a `command` and no `argv`, runs as before (S3), and a
+  second move of its hooks puts the new row in its place (S1).
 - user docs — `help/offers.md`'s section on what an offer leaves to an adopter gains the row,
-  through unit 20's section.
+  through unit 20's section, and `help/runtime.md` says that `attend` runs its command.
 
 ## 6. Acceptance criteria
 
@@ -109,9 +126,10 @@ the row's order file needs unit 20's writer.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest` · `kit walk selftest` · `recall floor`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 · a Codex fixture target, its failing case the row with no `path` · none
+New arm: tools/govkit/kit_walk.py · covers AC3 · the case `attend-retrust` on the leg `kit walk selftest`, its failing case a row whose changed `argv` is taken as gov's own · none
 
 ## 8. Open questions
 
@@ -123,6 +141,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: the order file goes through the landed `write_row_order`, the one writer of a keyed order, with unit 20's text, `cmd_check` is cited by symbol and still reads `path` with no default, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 S1, S3 and S4, §3 the edge to unit 17, §4 Files touched, §5 security, risks, testing, migration and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `79c16eaeda`: 2026-12-29-build-DEPL-dShippedRelease-75-deviation-1174 (the writer takes the receipt in hand, and the row holds `hooks` and no `command`: S1), 2026-12-29-build-DEPL-dShippedRelease-75-deviation-1175 (`attend` runs a trust row only where its `argv` is gov's own, and a row of an older release as before: S3, §5 security and migration), 2026-12-29-build-DEPL-dShippedRelease-75-deviation-1176 (an offer's order spells the command from `argv`, and `trust-offer` runs the real mode: S4) and 2026-12-29-build-DEPL-dShippedRelease-75-deviation-1177 (the files the estimate did not name, and `load_sibling`: Files touched, §5 risks and user docs, the second arm of §7). The leg line gains `kit walk selftest`, which runs the case of AC3, and `recall floor`, whose guard the symbol map trips. No status, and no criterion's label, number or text, moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-75-fold.
 
 ## 10. Reuse audit
 
