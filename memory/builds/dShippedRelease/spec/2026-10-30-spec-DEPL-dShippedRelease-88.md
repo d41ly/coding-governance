@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-88 — The `ci-not-declared` row keys on the reserved code, so exit 0 is a render again
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233.md](../build/2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-88-deviation-1234.md](../build/2026-12-29-build-DEPL-dShippedRelease-88-deviation-1234.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-88-deviation-1235.md](../build/2026-12-29-build-DEPL-dShippedRelease-88-deviation-1235.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-88-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-88-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-88-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-88-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-88-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-88-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-88-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-88-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -28,30 +30,38 @@ Close finding id 49 of `reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-a
 table and an adopter that exits 0 and writes nothing, the row matches, the kit joins `stopped_ok` and
 OBSERVE prints `not rendered`, which is AC2's own red. A working opting run trips the row too, since a
 declared code-0 row whose probe fails is not accepted (`tools/govkit/govkit.py#outcome_accepted`, read by
-`#run_kit_check` there). This unit
-keys the row on the reserved code, so a code-0 run declares nothing.
+`#_cmd_update` there). DEPL-dShippedRelease-87 keyed the row on the reserved code, so exit 0 is a render
+again, and its own row, `ci-rendered`, asks for the workflow. This unit holds that reading over an opting
+project's install and its updates.
 
 ## 2. Scope (IN)
 
 - **S1** — The row. `tools/integrations/kit.toml`'s `[[outcome]]` is `code = 3`,
-  `probe = { must_not_exist = ".github/workflows/gov-bar.yml" }`, `means = "ci-not-declared"`,
-  `ok = true`. `classify_outcome` accepts it, the kit joins `stopped_ok`, and OBSERVE prints the row as
-  not rendered. Observed by AC1.
-- **S2** — An opting run. No `[[outcome]]` declares code 0, so `outcome_accepted(0, None, False)` reads
-  accepted and the kit reports `adopted`, with the OBSERVE step's absent-render failure still owed. Observed by
-  AC2.
+  `probe = { must_exist = "{kit}/ci/ci_emit.py" }`, `means = "ci-not-declared"`, `ok = true`.
+  DEPL-dShippedRelease-87 landed it, and it stands. `classify_outcome` accepts it, the kit joins
+  `stopped_ok`, and OBSERVE prints the row as not rendered. The probe says nothing of the workflow: its
+  absence is left to DEPL-dShippedRelease-89, which gives a file left behind its line, and
+  `tools/govkit/matrix.py#check_outcome_probes` refuses an absence that stands alone. Observed by AC1.
+- **S2** — An opting run. The row `ci-rendered` stays at `code = 0`, its probe
+  `must_exist = ".github/workflows/gov-bar.yml"`, with no `ok`. A working opting run satisfies it, on an
+  install and on an update. An update whose render exits 0 over no file does not, so
+  `outcome_accepted(0, None, True)` reads refused and `update` fails; with the row out it would end at exit 0
+  and only a line of the receipt's re-measure, `tools/govkit/govkit.py#measure_rendered_rows`, would say the
+  file is absent. `apply` refuses no exit of 0 by the row: there the OBSERVE step fails the absent render.
+  `check` reads `landed-unmeasured` for this kit, whose `[check]` states a reason and no argv; no criterion
+  observes that word. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
-- The code: DEPL-dShippedRelease-87.
-- The render-lost and stale-file stages: DEPL-dShippedRelease-89.
+- The code, and the row that reads it: DEPL-dShippedRelease-87.
+- The render-lost and stale-file stages, and the workflow's absence as a term of S1's probe: DEPL-dShippedRelease-89.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-87` — `EXIT_NOT_DECLARED`, the code this unit's row keys on
+- **consumes-from** `DEPL-dShippedRelease-87` — `EXIT_NOT_DECLARED`, and S1's row, which keys on it
 - **consumes-from** `DEPL-dShippedRelease-74` — S1 and S2, which this unit supersedes
 - **consumes-from** `DEPL-dShippedRelease-8` — S6's `rendered` row and the kit's `[adopt]` argv
-- **hands-off** `DEPL-dShippedRelease-89` — the row, which that unit's stages grade
+- **hands-off** `DEPL-dShippedRelease-89` — the row, which that unit's stages grade, and the absence its probe leaves out
 - **hands-off** `DEPL-dShippedRelease-120` — S1's row, which this unit supersedes (round-3 id 21)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 36, 72)
 
@@ -60,7 +70,7 @@ keys the row on the reserved code, so a code-0 run declares nothing.
 ### Evidence
 
 - `tools/govkit/govkit.py#_cmd_apply` adds the kit to `stopped_ok` on an outcome whose `ok` is true at any rc, and prints `[accepted stop]` beside a non-zero one; its OBSERVE step then prints `not rendered` and goes on.
-- `tools/govkit/govkit.py#outcome_accepted`'s docstring reads rc 0 with nothing declared as accepted and rc 0 declared and unsatisfied as refused, and `#run_kit_check` there is that refusal, `landed-but-inert`.
+- `tools/govkit/govkit.py#outcome_accepted`'s docstring reads rc 0 with nothing declared as accepted and rc 0 declared and unsatisfied as refused, and the regenerate step of `#_cmd_update` there is that refusal for this kit. `#run_kit_check` there reads a row only after a `[check]` argv has run, and this kit declares none.
 - The `seed-and-stop` row of `tools/memory-tree/kit.toml` is the grammar of an `ok = true` non-zero row.
 
 ### Supersedes
@@ -70,7 +80,6 @@ keys the row on the reserved code, so a code-0 run declares nothing.
 
 ### Files touched (estimate)
 
-- `tools/integrations/kit.toml`: S1
 - `tools/integrations/ci/ci_emit.py`: the fixture of §6
 
 ## 5. Production-readiness checklist
@@ -79,7 +88,7 @@ keys the row on the reserved code, so a code-0 run declares nothing.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
+- risks — the case is the unit's only change, and the descriptor stands; a wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -90,15 +99,17 @@ keys the row on the reserved code, so a code-0 run declares nothing.
   integrations kit and no `[gate_runner.ci]`, it prints `not rendered` and `accepted stop`, exits 0 and
   reports no problem.
   Red when: a correct non-opting install fails.
-- **AC2** — When `--case apply-opting` declares the table, `apply` exits 0, `gov-bar.yml` is written,
-  and no line holds `landed-but-inert`.
-  Red when: a working opting run trips the row, as a declared code-0 probe left unsatisfied does.
+- **AC2** — When `python ci_emit.py --fixture --case apply-opting` declares the table, `apply` exits 0, reads
+  `ci-rendered` and writes `gov-bar.yml`. An `update` over a pin that moved exits 0, reads `ci-rendered` and
+  writes the new pin. An `update` whose render exits 0 over no file exits 1, and the line of that render
+  holds `REFUSED`.
+  Red when: a working opting run trips a row of the kit, or an update accepts a render that wrote nothing.
 
 ## 7. Gates
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `run-gates adopter e2e`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `apply-opting`, its failing case the row restored to `code = 0` · none
+New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `apply-opting`, its failing case the row `ci-rendered` taken out, or the stop put back at `code = 0` · none
 
 ## 8. Open questions
 
@@ -112,6 +123,7 @@ none
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §1, §2 S1 and S2, §3 and its edges to units 87 and 89, §4 Evidence and Files touched, §5 risks, §6 AC2, §7's arm line · the built unit's deviation records folded, each checked against the pass commit `91c91ac364`: 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233 (the row `ci-rendered` stays at exit 0, since nothing else refuses a lost render on update), 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1234 (the stop's probe names the emitter, and the workflow's absence is left to unit 89) and 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1235 (the opting case drives two updates too, and this kit reads `landed-unmeasured`); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-88-fold. No status and no criterion's label moved.
 
 ## 10. Reuse audit
 
