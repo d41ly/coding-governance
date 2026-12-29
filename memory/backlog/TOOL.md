@@ -189,7 +189,6 @@ Cite ids, never line numbers.
 | [TOOL-aMendedFleet-96](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | tools/drift-audit/drift_report.py keeps its own _read_defs_at_sha, a… |
 | [TOOL-aMendedFleet-106](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | OWNER TRIAGE OF THE AGED UNLABELLED ASKS. TOOL-aMendedFleet-14 deferred… |
 | [TOOL-aMendedFleet-107](../builds/aMendedFleet/BACKLOG.md) | OPEN | MED | — | 2026-10-05 | --dispatch check 49 refuses a pass declaring a generator together with… |
-| [TOOL-aMendedFleet-108](../builds/aMendedFleet/BACKLOG.md) | INPROGRESS | MED | KICK-aFullMint-2 | 2026-10-05 | the lander now mints kit versions into the landing merge (unit… |
 | [TOOL-aMendedFleet-109](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-06 | the vague-brief trial (unit TOOL-aMendedFleet-73) stopped at its pilot:… |
 | [TOOL-aMendedFleet-113](../builds/aMendedFleet/BACKLOG.md) | OPEN | MED | — | 2026-10-06 | the aMendedFleet closing review (findings 12 to 17) found four suites… |
 | [TOOL-aMendedFleet-114](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-06 | the aMendedFleet closing review (finding 21) found kickoff units graded… |
@@ -345,7 +344,6 @@ Cite ids, never line numbers.
 | [TOOL-aSmoothedDispatch-17](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | A CARRIAGE RETURN WRITTEN INLINE IN A SUITE ARGUMENT IS NOT A RELIABLE… |
 | [TOOL-aSmoothedDispatch-19](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | THE SHELL-HYGIENE SCANNER CREDITS ONE NAME PER LOCAL LINE.… |
 | [TOOL-aSmoothedDispatch-20](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | THE ROUTED-COMMITS LEG OUTGROWS ITS CEILING WHEN NO PUSH BASE IS SET. A… |
-| [TOOL-aSmoothedDispatch-23](../builds/aSmoothedDispatch/BACKLOG.md) | INPROGRESS | LOW | TOOL-aFullMint-1 | 2026-11-11 | THE LANDING'S MINT IS NOT A FIXPOINT. Its first pass bumps a kit's… |
 | [TOOL-aSparedSpawn-20](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | the unit builder runs the govkit selfcheck and shell hygiene (a fork… |
 | [TOOL-aSparedSpawn-21](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | tools/memory-tree/check-arms.py compares each floored suite's declared… |
 | [TOOL-aSparedSpawn-22](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | a lint over the *.test.sh suites flags a fixture sleep <N> whose arm… |

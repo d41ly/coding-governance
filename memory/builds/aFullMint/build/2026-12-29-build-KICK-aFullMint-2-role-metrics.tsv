@@ -1,0 +1,31 @@
+# **Serves:** log KICK-aFullMint-2 TOOL-aFullMint-1
+# **Caused-by:** KICK-aFullMint-2
+role	item	task-sha	agent	class	count
+gov-spec-writer	-	-	a720d8be694069af8	state	11
+gov-spec-writer	-	-	a720d8be694069af8	locate	8
+gov-spec-writer	-	-	a720d8be694069af8	method	11
+gov-spec-writer	-	-	a720d8be694069af8	content	29
+gov-builder	-	-	a6651efaab5ba1222	state	6
+gov-builder	-	-	a6651efaab5ba1222	locate	0
+gov-builder	-	-	a6651efaab5ba1222	method	3
+gov-builder	-	-	a6651efaab5ba1222	content	14
+gov-builder	-	-	a62cec150552bfbf3	state	10
+gov-builder	-	-	a62cec150552bfbf3	locate	2
+gov-builder	-	-	a62cec150552bfbf3	method	6
+gov-builder	-	-	a62cec150552bfbf3	content	26
+gov-prompt-writer	-	5ea3c102fe32	aca155f860f437661	state	3
+gov-prompt-writer	-	5ea3c102fe32	aca155f860f437661	locate	0
+gov-prompt-writer	-	5ea3c102fe32	aca155f860f437661	method	0
+gov-prompt-writer	-	5ea3c102fe32	aca155f860f437661	content	5
+gov-prompt-writer	-	8fc6ace9ddc9	a0c706c5ea7094fac	state	1
+gov-prompt-writer	-	8fc6ace9ddc9	a0c706c5ea7094fac	locate	3
+gov-prompt-writer	-	8fc6ace9ddc9	a0c706c5ea7094fac	method	0
+gov-prompt-writer	-	8fc6ace9ddc9	a0c706c5ea7094fac	content	6
+gov-orienter	-	c26a6dbf1d62	a6d10954527bd1239	state	7
+gov-orienter	-	c26a6dbf1d62	a6d10954527bd1239	locate	6
+gov-orienter	-	c26a6dbf1d62	a6d10954527bd1239	method	1
+gov-orienter	-	c26a6dbf1d62	a6d10954527bd1239	content	7
+gov-spec-writer	-	a329e97acfe4	aa68dd8d329191288	state	4
+gov-spec-writer	-	a329e97acfe4	aa68dd8d329191288	locate	0
+gov-spec-writer	-	a329e97acfe4	aa68dd8d329191288	method	1
+gov-spec-writer	-	a329e97acfe4	aa68dd8d329191288	content	5

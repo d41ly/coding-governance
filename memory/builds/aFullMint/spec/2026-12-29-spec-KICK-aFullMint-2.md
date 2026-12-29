@@ -1,16 +1,23 @@
 # KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit
 
-**Status:** INPROGRESS · rev-1 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams kickoff+tooling · order 1 · closes TOOL-aMendedFleet-108
+**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams kickoff+tooling · order 1 · closes TOOL-aMendedFleet-108
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-29-build-KICK-aFullMint-2-1-acceptance-ledger.md](../build/2026-12-29-build-KICK-aFullMint-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-29-build-KICK-aFullMint-2-agent-ledger.md](../build/2026-12-29-build-KICK-aFullMint-2-agent-ledger.md) | log | TOOL-aFullMint-1 |
 | [2026-12-29-build-KICK-aFullMint-2-deviation-1.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-1.md) | deviation | — |
 | [2026-12-29-build-KICK-aFullMint-2-deviation-2.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-2.md) | deviation | — |
 | [2026-12-29-build-KICK-aFullMint-2-deviation-3.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-3.md) | deviation | — |
 | [2026-12-29-build-KICK-aFullMint-2-deviation-4.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-4.md) | deviation | — |
+| [2026-12-29-build-KICK-aFullMint-2-red-fix-1.md](../build/2026-12-29-build-KICK-aFullMint-2-red-fix-1.md) | red-fix | — |
+| [2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv](../build/2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv) | log | TOOL-aFullMint-1 |
 | [2026-12-29-build-KICK-aFullMint-2-widen-1.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-1.md) | widen | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-fold.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aFullMint-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md) | research | TOOL-aFullMint-1 |
 
@@ -27,7 +34,8 @@ After this unit a change that moved version markers and nothing else is no drift
 - **S1** — `check_version_only_diff` in `skills/session-kickoff/manifest-check.sh` reads one git patch over the watch
   list and succeeds only where every changed line is version-only by the rule in §4. Observed by AC1, AC2 and AC6.
 - **S2** — `read_version_only_parent <commit>` prints the first parent the commit is version-only against, over all
-  watched paths together, and fails where there is none. Observed by AC1, AC2 and AC4.
+  watched paths together, and fails where there is none. For a merge it skips each parent that is a strict ancestor of
+  the commit `last-audit` names. Observed by AC1, AC2 and AC4.
 - **S3** — Check 5 passes over a watched commit that the newest stamp does not cover only where S2 names a parent, and
   goes on from that parent. Anything else is red as today. Observed by AC1, AC2, AC3, AC4 and AC7.
 - **S4** — The staged form of check 5 owes no stamp where S1 succeeds over the staged diff. Observed by AC5.
@@ -65,8 +73,12 @@ All of it is PINNED 2026-12-29. A sketch of the rule below was run read-only ove
 |---|---|---|---|
 | `1c1da64da2` | the mint commit of the attended landing | red | green |
 | `161cf5a378` | a prepared merge, version-only against its first parent | red | green |
-| `570a931e1e` | a prepared merge, version-only against its second parent | red | green |
+| `570a931e1e` | a prepared merge, version-only against its second parent | not run | not run |
 | `c22cc94d86` | a prepared merge, version-only against its second parent | red | green |
+
+At `570a931e1e` check 3 refuses the stamp, which names a commit that is no ancestor of that merge. Check 5 is therefore
+skipped there, with the old checker and with the new. `read_version_only_parent` alone names the second parent,
+`a24c667b0c`. No criterion rests on that row.
 
 `read_version_only_parent` as sketched names no parent for `bea0498a5b`, a commit that moved the content of a watched file.
 
@@ -101,10 +113,11 @@ It takes a git verb and its revisions, and reads:
 git <verb> -r -p -U0 --no-ext-diff --no-textconv --no-color --no-renames --ignore-submodules=none <revisions> -- <watch list>
 ```
 
-Both verbs are plumbing: `diff-tree <parent> <commit>`, and `diff-index --cached HEAD` for the staged form. The flags
-close the user's settings for an external diff tool, text conversion, colour, renames and hidden submodules. Prefixes
-do not matter, because no path is read out of the patch. Context lines that `GIT_DIFF_OPTS` forces in are unknown
-lines, so they end in red and never in green.
+Both verbs are plumbing: `diff-tree <parent> <commit>`, and `diff-index --cached HEAD` for the staged form. In git
+2.56.1 they print a plain patch even under an external diff program, a driver command, a `textconv` and colour set to
+`always` (PINNED 2026-12-29). So the flags for those settings change nothing there, and stand as a guard for a git that
+differs. Prefixes do not matter, because no path is read out of the patch. Context lines that `GIT_DIFF_OPTS` forces in
+are unknown lines, so they end in red and never in green.
 
 The patch is piped into one `LC_ALL=C awk -v BINMODE=3`. The option is needed: GNU awk 5.4.1 on this node drops the CR
 before a newline without it, and a change of line ending would then read as no change (PINNED 2026-12-29). An awk
@@ -125,13 +138,19 @@ pair. A git call that fails prints nothing, which must never read as an empty an
 3. Where `read_version_only_parent W` prints a parent, `tip` becomes that parent. Go to 1.
 4. Otherwise the check is red, through the one `fail 5` call that stands there today.
 
-Going on from one parent is git's own rule. By default `rev-list` leaves a merge out where it equals one parent over the
-paths, and follows that parent alone. The walk does the same with the markers set aside. So a prepared merge that
-folded raised versions is passed over, and a merge that combines real watched changes of both sides still owes a stamp.
-A root commit has no parent and is content.
+Going on from one parent is git's own rule, with one limit. By default `rev-list` leaves a merge out where it equals one
+parent over the paths, and follows that parent alone. It does not do so for a parent below the start of the range while
+another parent differs. The walk does the same with the markers set aside, and its limit is the stricter one: a merge is
+never passed over against a parent that is a strict ancestor of `<stamp sha>`, the commit `last-audit` names. That commit
+is not `S`, and it may itself be the parent the walk goes on from. The one parent of a plain commit is always compared.
+
+Without the limit, a merge that keeps the files from before the stamp, with the versions raised, would drop an audited
+change and read green. With it, a prepared merge that folded raised versions is passed over, and a merge that combines
+real watched changes of both sides still owes a stamp. A root commit has no parent and is content.
 
 A tree that is green today runs the same git calls as now. Each step passed over costs one `rev-list`, one ancestry
-test and one patch per parent tried.
+test against `S` where `S` exists, one read of the parents, and one patch per parent compared. A merge adds one ancestry
+test for each parent looked at, unless that parent is `<stamp sha>` itself.
 
 The list of files in the refusal stays the range's, and may name a file that moved its markers alone. The added sentence
 tells the reader that such a file owes nothing.
@@ -174,12 +193,15 @@ key, tool or manifest edit.
 - `WIRE-INTO-PROJECT.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp, after re-reading the claims drawn from the checker
 - `memory/map/generated/symbols.json`, rendered by the codebase map for the new functions, never by hand
+- `memory/project/shell-role.txt`, the measured line counts of the checker and of its suite, admitted by the widen record
+  `2026-12-29-build-KICK-aFullMint-2-widen-1`
 
 ### Bug classes
 
 - `shipped-checker-edit-is-an-adopter-contract-change` — every adopter runs this file.
 - `a-combined-diff-read-as-what-a-merge-changed` — a merge has no plain diff, so each parent is compared on its own.
-- `fixture-inherits-ambient-machine-state` — the operator's git settings reach the patch unless the flags close them.
+- `fixture-inherits-ambient-machine-state` — the two settings arms set the operator's diff settings themselves. They
+  observe the checker's answer, not the flags.
 - `fixture-passes-by-finding-nothing` — a green arm must hold a watched commit past the stamp, or it proves nothing.
 - `floor-left-below-the-arms-it-guards` — the suite's floor moves with the arms.
 
@@ -221,15 +243,18 @@ names `kit.sh`, which holds `KIT_X="1.4"   # gov:kit x@1.4`, and `doc.md`, which
   Red when: a passed-over commit ends the walk as green, or the walk does not go on to the commit `S` covers.
 - **AC4** — When a merge made with `--no-commit` gets the raised versions before its commit, `bash <checker>` exits 0. It
   does so where the marker move stands against either parent. When that merge also changes another watched line, or
-  joins a real watched change of each side, it prints `check 5 FAILED`.
-  Red when: the merge is compared with its first parent alone, or by a combined diff.
+  joins a real watched change of each side, it prints `check 5 FAILED`. It prints that too when the merge keeps the
+  watched files of a parent from before the audited commit, with the versions raised.
+  Red when: the merge is compared with its first parent alone, or by a combined diff, or is passed over against a parent
+  that is a strict ancestor of the commit `last-audit` names.
 - **AC5** — When the marker move of AC1 is staged, `bash <checker> --staged` exits 0. With another changed line staged
   beside it, it exits 1 and prints `staged changes touch watched files`.
   Red when: the staged form keeps its own test, or reads the working tree in place of the index.
 - **AC6** — When the repository sets `color.ui=always`, a `diff.<driver>.command` and a `textconv` for `*.sh`, and
   `GIT_EXTERNAL_DIFF` names a program, `bash <checker>` answers AC1 and the first case of AC2 as before. When a `git` first
   on `PATH` exits 128 for `diff-tree` and passes every other verb on, the tree of AC1 prints `check 5 FAILED`.
-  Red when: a flag of §4 is missing, or the exit code of git is not read.
+  Red when: one of those settings changes an answer, or the exit code of git is not read. A missing flag of §4 does not
+  red it, because the two verbs read none of these settings.
 - **AC7** — When `bash <checker>` runs in a scratch clone at `1c1da64da2` and in one at `161cf5a378`, it prints no line
   holding `check 5 FAILED`. With one word of a watched file changed in a commit on top of either, it prints it.
   Red when: the checker of b917efc7 runs, which prints `check 5 FAILED` at both commits.
@@ -271,6 +296,11 @@ New arm: `skills/session-kickoff/manifest-check.test.sh` · covers AC1 AC2 AC3 A
 ## 9. Revision log
 
 - rev-1 · 2026-12-29 · initial draft.
+- rev-2 · 2026-12-29 · §2 S2 · §4 · §6 AC4, AC6 · folds `2026-12-29-build-KICK-aFullMint-2-deviation-1` (stricter),
+  `2026-12-29-build-KICK-aFullMint-2-deviation-2` (additive), `2026-12-29-build-KICK-aFullMint-2-deviation-3` (editorial)
+  and `2026-12-29-build-KICK-aFullMint-2-deviation-4` (editorial): a merge is never passed over against a parent below
+  the stamp's commit, the files list gains the shell-role ledger, a missing diff flag reds no arm, and check 5 never ran
+  at `570a931e1e`. The pick of F1 stands.
 
 ## 10. Reuse audit
 
