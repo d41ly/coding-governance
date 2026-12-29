@@ -1,6 +1,6 @@
 # TOOL-aNamedLanding-4 — the definition sniffer reads PHP's modifiers
 
-**Status:** SPECCED · rev-1 · 2026-12-29 · node a · Tier-1 · base abe8c663 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-29 · node a · Tier-1 · base abe8c663 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-29-build-TOOL-aNamedLanding-4-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aNamedLanding-4-1-acceptance-ledger.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-4-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-4-4-builder.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-4-builder.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

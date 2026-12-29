@@ -43,7 +43,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 4 unit(s) · node a · opened 2026-12-28 · streams tooling
+**Build status:** CLOSED · 4 unit(s) · node a · opened 2026-12-28 · streams tooling
 ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4
 
 <!-- gen:build-units -->
@@ -52,10 +52,10 @@ ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLa
 | [TOOL-aNamedLanding-1 — the remote ladder and every offline reader follow the declared landing branch, and a gate stops a new direct read](spec/2026-12-28-spec-TOOL-aNamedLanding-1.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [TOOL-aNamedLanding-2 — the unattended kit's live reads of the remote follow the declared landing branch](spec/2026-12-28-spec-TOOL-aNamedLanding-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-29 |
 | [TOOL-aNamedLanding-3 — the pre-push hook refuses a push that changes the landing declaration on the remote's default branch](spec/2026-12-28-spec-TOOL-aNamedLanding-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-29 |
-| [TOOL-aNamedLanding-4 — the definition sniffer reads PHP's modifiers](spec/2026-12-29-spec-TOOL-aNamedLanding-4.md) | 4 | 1 | SPECCED | rev-1 | 2026-12-29 |
+| [TOOL-aNamedLanding-4 — the definition sniffer reads PHP's modifiers](spec/2026-12-29-spec-TOOL-aNamedLanding-4.md) | 4 | 1 | CLOSED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 69 bound to this build, across 4 record folder(s).
+Records: 71 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md`, `2026-12-29-prompt-TOOL-aNamedLanding-4-2-spec-writer.md` and 34 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md`, `2026-12-29-prompt-TOOL-aNamedLanding-4-4-builder.md` and 36 more under prompts/ |
 | reviews | `2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-TOOL-aNamedLanding-3-deviation-1.md`, `2026-12-29-build-TOOL-aNamedLanding-2-deviation-8.md` and 17 more under build/ |
 | red-fix | `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-2.md`, `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-1.md` |
