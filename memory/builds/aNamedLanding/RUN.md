@@ -78,3 +78,8 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T01:45:01Z dispatch · item 554caba9 TOOL-aNamedLanding-4 · reason tools/lexicon/lexicon.py tools/lexicon/selftest.py
 
 2026-12-29T01:45:05Z brief · item TOOL-aNamedLanding-4 · reason 7cfe79bc58e1 memory/builds/aNamedLanding/prompts/2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md
+2026-12-29T02:09:18Z draw · fix-pass · TOOL-aNamedLanding-1 · 5/10 · 20261229T020918Z-78576f
+
+2026-12-29T02:09:18Z dispatch · item 577a6a22 TOOL-aNamedLanding-1 · reason tools/runtime/session_node.py tools/runtime/act_binding.py tools/runtime/act-binding.js tools/runtime/selftest.py tools/push-main.sh tools/push-main.test.sh help/landing.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt
+
+2026-12-29T02:09:23Z brief · item TOOL-aNamedLanding-1 · reason bf56c3c75053 memory/builds/aNamedLanding/prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-fix-2.md
