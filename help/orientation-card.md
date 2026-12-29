@@ -119,7 +119,7 @@ recent —
 
 The playbook kit's `instruction_units.py pockets` verb prints the section. It reads the overlay at
 `HEAD`, so a fact shows on the card once the commit that wrote it is `HEAD`. The facts come from
-your kickoff manifest's `## §B` bullets, which the upgrade step `kickoff-manifest/facts-to-overlay`
+your kickoff manifest's `## §B` bullets, which the upgrade step `kickoff-manifest/facts-to-overlay-2`
 moves ([upgrade steps](upgrade-steps.md)); a card written before the step ran reads
 `- none declared`.
 

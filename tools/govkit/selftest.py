@@ -7338,8 +7338,6 @@ STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-
     ("registry_to_ledger.py", "up"), ("registry_to_ledger.py", "down"), ("registry_to_ledger.py", "witness"),
     # check_memory_tree_steps runs these two programs' up, and their witness over gov's own root
     ("memory_journal_alias.py", "down"), ("memory_front_matter.py", "down"),
-    ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
-    ("kickoff_facts_to_overlay.py", "witness"),
     ("python_floor.py", "down"),
 ))
 
@@ -7605,6 +7603,138 @@ def check_kickoff_facts_step() -> None:
         check(f"[dPR-9] the step's fixture case {case} holds: exit 0 and no FAIL line",
               p.returncode == 0 and not _re.search(r"^FAIL ", p.stdout, _re.M) and " · 0 failed" in p.stdout,
               p.stdout + p.stderr)
+
+
+def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
+    """TOOL-aParaphrasedWitness-1 AC2 to AC6: `kickoff_facts_moved.py` over fixture targets of its predecessor's
+    own builder. First its witness, spawned as the runner spawns it: 1 before an up, 0 after it, 1 once §B
+    gains a bullet the up would move, 0 with no `manifest_path` answer. Then the real
+    `kickoff-manifest/facts-to-overlay-2` row through `run_step_walk`, a commit and `run_reverse_walk`, over six
+    targets: `fresh`; `moved`, the predecessor applied and its facts since reworded, added and removed; `stopped`
+    and `early`, the predecessor's up killed after its overlay write and before it; `edited`, as `moved`
+    with a bullet added to §B at a held tag; `added`, that bullet and no edited fact, so that the manifest alone says
+    the up finished. Each opens with a liveness check that its fixture moved its facts. Its
+    failing cases: the text comparison put back in the witness (`moved`), the module's `STEP_ID` left the
+    predecessor's (`fresh`), `write_stopped_image` not called (`stopped`), and its manifest condition taken out
+    (`added`). WHAT IT DOES NOT CHECK: the predecessor's own up and down, which `check_kickoff_facts_step` holds,
+    and gov's own tree, which the lander's gov-first walk reads."""
+    us = govkit_module().upgrade_steps
+    sys.path.insert(0, str(HERE / "steps"))
+    import kickoff_facts_to_overlay as old  # noqa: E402, PLC0415
+    program, step_id = HERE / "steps" / "kickoff_facts_moved.py", "kickoff-manifest/facts-to-overlay-2"
+    rows = [r for r in us.read_steps(GOV_ROOT, None, None) if r.id == step_id]
+    check(f"[aPW-1] LIVENESS read_steps holds {step_id} once", len(rows) == 1, f"{len(rows)} row(s)")
+    if len(rows) != 1:
+        return
+
+    def run_step(verb, t):
+        return subprocess.run([sys.executable, "-I", str(program), verb, str(t)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
+
+    def write_bullet(t, text):
+        """One more bullet after the last top-level one of the fixture's §B."""
+        manifest = t / old.FX_MANIFEST
+        lines, bullets = old.parse_fact_bullets(manifest.read_text(encoding="utf-8"))
+        lines.insert(bullets[-1][1], f"- {text}\n")
+        manifest.write_text("".join(lines), encoding="utf-8", newline="\n")
+
+    def read_units(t):
+        """`{fact: text}` of the overlay in the working tree, which `read_fx_units` reads at HEAD."""
+        text = (t / old.OVERLAY).read_text(encoding="utf-8")
+        return {u.tag[-3:]: u.text for u in old.load_overlay().iu.parse_unit_rows(text, old.OVERLAY)[0]}
+
+    moved = {f"f{n:02d}": b for n, b in enumerate(old.FX_BULLETS, 1)}
+    t = old.build_fact_fixture(tmp / "witness")
+    before, up, after = run_step("witness", t), run_step("up", t), run_step("witness", t)
+    check("[aPW-1 AC2] LIVENESS the up over the witness's fixture moved the facts", up.returncode == 0
+          and read_units(t) == moved, up.stdout + up.stderr)
+    check("[aPW-1 AC2] the witness exits 1 before the up, saying §B carries no facts bullet, and 0 after it",
+          before.returncode == 1 and "carries no facts bullet: not applied" in before.stdout
+          and after.returncode == 0, before.stdout + before.stderr + after.stdout + after.stderr)
+    write_bullet(t, "A fact added later holds `n`.")
+    p = run_step("witness", t)
+    check("[aPW-1 AC2] it exits 1 over a bullet the up would still move, counting it",
+          p.returncode == 1 and "1 bullet(s) of ## §B would move: not applied" in p.stdout, p.stdout + p.stderr)
+    p = run_step("witness", old.build_fact_fixture(tmp / "no-answer", answer=False))
+    check("[aPW-1 AC2] it exits 0 over a target with no manifest_path answer, naming that",
+          p.returncode == 0 and "no [answers] manifest_path" in p.stdout, p.stdout + p.stderr)
+
+    for case in ("fresh", "moved", "stopped", "early", "edited", "added"):
+        t, rp = old.build_fact_fixture(tmp / case), tmp / f"{case}.json"
+        manifest, overlay = t / old.FX_MANIFEST, t / old.OVERLAY
+        images = [us.derive_image_path(t, sid) for sid in (old.STEP_ID, step_id)]
+        listed = {old.FX_MANIFEST, old.OVERLAY, images[1].relative_to(t).as_posix()}
+        was, recorded = manifest.read_bytes(), []
+
+        def read_state():
+            """Both images', the manifest's and the overlay's bytes, and the status less the walk's own outbox."""
+            return ([q.read_bytes() if q.is_file() else None for q in (*images, manifest, overlay)],
+                    {ln for ln in us.run_git(t, "status", "--porcelain").decode().splitlines()
+                     if not ln[3:].startswith(".governance/outbox/")})
+
+        def run_walk(fn):
+            with contextlib.redirect_stdout(io.StringIO()):
+                fn(GOV_ROOT, t, rp, json.loads(rp.read_text(encoding="utf-8")), rows)
+            state = us.read_step_states(json.loads(rp.read_text(encoding="utf-8")))
+            return next((r for r in state if r["id"] == step_id), {})
+
+        if case != "fresh":
+            up = old.run_fx_step(t, "up")
+            check(f"[aPW-1] LIVENESS {case}: the predecessor's up moved the facts and left its image",
+                  up.returncode == 0 and images[0].is_file() and manifest.read_bytes() != was
+                  and read_units(t) == moved, up.stdout + up.stderr)
+            recorded = [{"id": old.STEP_ID, "introduced": None, "state": "applied"}]
+        if case in ("stopped", "early"):
+            recorded[0].update(state="failed", failure="interrupted: no exit recorded")
+            manifest.write_bytes(was)  # the predecessor's up writes the manifest last
+            if case == "early":
+                overlay.unlink()
+        if case in ("moved", "edited"):
+            text = overlay.read_text(encoding="utf-8")
+            for a, b in ((old.FX_BULLETS[1], "Each session writes 1 card."), ('f03"', 'f09"'),
+                         ("The remote is `origin`", "The remote is `upstream`")):
+                text = text.replace(a, b)
+            overlay.write_text(text, encoding="utf-8", newline="\n")
+            units = read_units(t)
+            check(f"[aPW-1] LIVENESS {case}: one fact is reworded, one gone and one new",
+                  units == {"f01": moved["f01"], "f02": "Each session writes 1 card.",
+                            "f09": "The remote is `upstream`, default branch `main`."}, str(units))
+        if case in ("edited", "added"):
+            write_bullet(t, "A fact added later holds `n`.")
+        if case not in ("stopped", "early"):
+            old.write_fx_commit(t, "the tree the walk meets")
+        rp.write_text(json.dumps({"schema": 4, "steps": recorded}), encoding="utf-8", newline="\n")
+        start = read_state()
+        rec = run_walk(us.run_step_walk)
+        walked = read_state()
+        if case in ("edited", "added"):
+            check(f"[aPW-1 AC6] {case}: the walk stops with exit 2, `already holds`, and writes nothing, the "
+                  "predecessor's finished image not taken over",
+                  rec.get("state") == "failed" and rec.get("failure", "").startswith("exit 2: ")
+                  and "already holds" in rec["failure"] and walked == start, f"{rec} · {walked[1]}")
+            continue
+        if case == "moved":
+            check("[aPW-1 AC4] moved: the walk records it applied via its witness and writes nothing",
+                  rec.get("state") == "applied" and rec.get("via") == "witness" and walked == start and not walked[1],
+                  f"{rec} · {walked[1]}")
+        else:
+            check(f"[aPW-1 AC3 AC5] {case}: the walk records it applied, the image at the -2 id alone, and stages the "
+                  f"manifest, the overlay and that image with nothing left unstaged",
+                  rec.get("state") == "applied" and "via" not in rec and walked[0][0] is None
+                  and walked[0][1] is not None and walked[0][2] != was and overlay.is_file()
+                  and walked[1] == {f"{'M' if q == old.FX_MANIFEST else 'A'}  {q}" for q in listed},
+                  f"{rec} · {walked[1]}")
+        old.write_fx_commit(t, "the walk")
+        rec = run_walk(us.run_reverse_walk)
+        back = read_state()
+        if case == "moved":
+            check("[aPW-1 AC4] moved: the rollback records it rolled-back and leaves the facts, the overlay and the "
+                  "predecessor's image as they were", rec.get("state") == "rolled-back" and back == start,
+                  f"{rec} · {back[1]}")
+        else:
+            check(f"[aPW-1 AC3 AC5] {case}: the rollback restores the manifest, removes the overlay and the image, and "
+                  f"stages all three", rec.get("state") == "rolled-back" and back[0] == [None, None, was, None]
+                  and back[1] == {f"{'M' if q == old.FX_MANIFEST else 'D'}  {q}" for q in listed}, f"{rec} · {back[1]}")
 
 
 def check_review_rounds_step(tmp: pathlib.Path) -> None:
@@ -10515,6 +10645,7 @@ def main() -> int:
         check_unattended_dissolve_steps(tmp / "dud")
         check_needs_kit_rows(tmp / "dnk")
         check_kickoff_facts_step()
+        check_kickoff_facts_moved(tmp / "dkm")
         check_review_rounds_step(tmp / "drr")
         check_routed_waivers_step(tmp / "drw")
         check_inherited_red_step(tmp / "dir")

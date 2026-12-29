@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1.md) | deviation | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md) | log | — |

@@ -316,6 +316,12 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   remedy is a `--to` at or after the commit that introduced the retired step. That rollback passes
   for this step, and the `-2` row's down there leaves the predecessor's work in place, as that
   commit's tree expects. A rollback further back stays refused, and your working tree never moves.
+- **The retired kickoff-facts step.** `kickoff-manifest/facts-to-overlay` was retired to
+  `kickoff-manifest/facts-to-overlay-2` in the same way. Where your receipt records the old step `applied` or
+  `failed`, a rollback to a commit older than the one that introduced it is refused with the same words,
+  and nothing is rolled back. The remedy is a `--to` at or after that commit. The `-2` down there restores
+  only what a `-2` up wrote, from `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`, so facts
+  the old step moved stay in the overlay with every edit you made to them.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
   `govkit/receipt-schema-4` comes last. A step whose `needs-kit` names a kit the receipt does not claim
@@ -529,7 +535,8 @@ Seven moves reach an installed repository through `update`, each named here with
 behind.
 
 - **Your kickoff manifest's facts move into the overlay.** The step
-  `kickoff-manifest/facts-to-overlay` reads the manifest at your `manifest_path` answer and turns
+  `kickoff-manifest/facts-to-overlay-2`, the successor the `[[retired]]` row of
+  `kickoff-manifest/facts-to-overlay` names, reads the manifest at your `manifest_path` answer and turns
   each top-level `- ` bullet of its `## §B` section, the bullets above the first `###` sub-head, into
   one level-2 unit of `.governance/instructions.toml`, tagged `repo.kickoff.f<NN>` by the bullet's
   position and scoped to the orientation card, which prints them under `## pockets`
@@ -539,9 +546,18 @@ behind.
   carry no value, stays in §B as guide text, and the up names each one by position and why, and still
   exits 0. With no `manifest_path` answer, no manifest at it, no `## §B` heading or no playbook kit's
   write command in your tree, there is nothing to move and nothing is written. Its witness holds once
-  §B carries that bullet and only bullets the up would keep; its down puts the manifest and the
+  §B carries that bullet and only bullets the up would keep. It judges no fact, so one you reword, add
+  or remove in the overlay later still reads applied. Its down puts the manifest and the
   overlay back byte-for-byte. Commit the result, `.governance/steps/kickoff-manifest/` included, and
   regenerate the policy mirror, since the overlay changed.
+
+  Where the old step already ran, `update` records the successor `applied` through its witness and writes
+  nothing. Where the old step's up was killed before it wrote the manifest, the successor's up takes its
+  before-image over and finishes the move. Where it was killed after that, the successor reads applied, and
+  you commit what the old up left in your tree. Where you added a bullet to §B after the old step ran, the
+  successor reads not applied and `update` moves that bullet, or stops with `already holds` where a unit has
+  the tag of the bullet's position. The remedy is to add the fact with the write command, delete the bullet
+  and run `update` again. Add every later fact with the write command too, never as a bullet of §B.
 
 - **Your adopter rules move into the overlay.** The step `playbook/adopter-rules-to-overlay-2`, the
   successor the `[[retired]]` row of `playbook/adopter-rules-to-overlay` names, turns

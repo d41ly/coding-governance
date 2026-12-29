@@ -10993,6 +10993,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "check_kickoff_facts_moved",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_kickoff_facts_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -17270,6 +17275,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
@@ -17361,6 +17371,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "cmd_witness",
@@ -27801,6 +27816,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_card_into_binding.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "main",
@@ -73556,6 +73576,11 @@
       "id": "write_stop_row",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_stopped_image",
+      "kind": "function",
+      "file": "tools/govkit/steps/kickoff_facts_moved.py"
     },
     {
       "id": "write_store",
