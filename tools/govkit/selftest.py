@@ -4418,7 +4418,7 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", ".codex/hooks.json", "--fragment", sg, "--fragment", sr],
                    cwd=h, capture_output=True, text=True, encoding="utf-8")
     live = read_pack_names(h) == {"stop-guard", "stall-recorder"} and (h / ".codex" / "hooks.json").is_file()
-    shutil.rmtree(h / ".codex", ignore_errors=True)
+    remove_tree(h / ".codex")
     check("fragment wiring: rollback-no-settings LIVENESS the table holds both packs and no settings file is left",
           live and not (h / ".codex").exists(), str(read_pack_names(h)))
     runs = []

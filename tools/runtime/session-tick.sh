@@ -25,7 +25,7 @@ HERE=${0//\\//}; [[ $HERE == */* ]] || HERE=./; HERE=${HERE%/*}
 HERE="$(cd "$HERE" 2>/dev/null && pwd)" || { echo "session-tick: this hook's own directory does not resolve, so no tick ran" >&2; exit 0; }
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
 payload=$(cat)
-root=$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null) || root=""
+root=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel 2>/dev/null) || root=""
 common=$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common=""
 if [ -z "$root" ] || [ -z "$common" ] || ! mkdir -p "$common/gov" 2>/dev/null; then
   echo "session-tick: no git repository holds this hook, so no tick ran" >&2

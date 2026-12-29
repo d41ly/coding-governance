@@ -182,10 +182,11 @@ read_compose_label() {
 }
 
 # write_image_file <line>...: the file of the swap, whole or as it was, since a later read may take its id from it. From here
-# on the host is changed, and `wrote` says so.
+# on the host is changed, and `wrote` says so. It is written under a name nobody can know before it is there, so no other user
+# of the directory can plant a link at it; the umask gives it its mode, and a write that fails leaves nothing.
 write_image_file() {
-  mkdir -p "${file%/*}" && printf '%s\n' "$@" >"$file.new" && mv -f "$file.new" "$file" && wrote=yes ||
-    print_answer 2 refused "$file is not written"
+  mkdir -p "${file%/*}" && temp=$(mktemp -u "$file.XXXXXXXX") && printf '%s\n' "$@" >"$temp" && mv -f "$temp" "$file" && wrote=yes ||
+    { rm -f "${temp-}"; print_answer 2 refused "$file is not written"; }
 }
 
 # run_compose_swap: the project brought up again from the files it was made from, or from the directory the policy names where

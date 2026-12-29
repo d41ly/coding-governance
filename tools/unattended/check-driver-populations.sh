@@ -52,7 +52,7 @@ status=0
 # closed set, or only looks something up by it; free otherwise, so a doubtful spelling costs a matrix case.
 # `leg name` is compared with the legs the run's red-fix records name, and `message file` is git's own
 # argument to the commit-msg hook. A placeholder that spells its own choices with a `|` is closed too.
-PH_CLOSED="slug|unit|F-id|sha|landed sha|tip|rev|spec|phase|c|cause|class|kind|v|content key|leg name|message file|held-at|seq|utc"
+PH_CLOSED="slug|unit|F-id|sha|landed sha|tip|rev|spec|phase|c|cause|class|kind|v|content key|leg name|message file|held-at|seq|utc|epoch"
 PH_FREE="text|id|path|p|file|item|n|s"
 PH_FREE="$PH_FREE|ids|name|absolute path|a|m|r|b|h|N|body file|build|cond|dir|fleet tag|fork|hashes|instance key|key|node|pass|question id|recipient|red|ref|resolution|row|runId|session|status|sub|subject|tag|who"
 

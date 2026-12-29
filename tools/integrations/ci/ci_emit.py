@@ -10,9 +10,10 @@
 `gov-bar.template.yml` is the one workflow this kit renders, and it names an action by a token alone.
 
 `render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and says
-`not declared` where it does not. Three things go in: the pins, the default branch by the remote ladder below, and the install
-prefix its receipt states. A branch and a prefix are an adopter's own words going into YAML that a runner executes, so each is
-held to an alphabet with no quote, no line break and no expression in it, and one outside it is refused. A file that is there
+`not declared` where it does not. Three things go in: the pins, the default branch by the remote ladder below, and the path of
+the bar's runner in that project, where its receipt says the kit sits (DEPL-dShippedRelease-54); with no runner there, nothing is
+written. A branch and a path are an adopter's own words going into YAML that a runner executes, so each is held to an alphabet
+with no quote, no line break and no expression in it, and one outside it is refused. A file that is there
 already is replaced only where its FIRST line is `# gov:ci-emit`, and a render that changes nothing writes nothing.
 
 `check` renders each template of the kit folder with placeholder values, and reads that and each `--workflow` file by line, since
@@ -35,6 +36,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -149,6 +151,46 @@ def resolve_remote(root):
 # <<< remote_ladder_py
 
 
+# >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
+def resolve_kit_dir(home, anchor, here):
+    """The directory holding <anchor> of the kit gov homes at <tool root>/<home>, in THIS install.
+
+    1. receipt — a `.governance/install.json` row whose `path` exists inside this tree and whose
+       `source` ends in <home>/<anchor>, or a `rendered` row whose `source`, its template, sits
+       directly under <home>/ and whose `path` names a file <anchor>. The only record of a RENAMED
+       kit dir: no probe finds a memory-recall kit an adopter homed at `scripts/recall/`.
+    2. probe — <here>/<home>/<anchor>, then <here>/../<home>/<anchor>.
+    3. refuse — LookupError naming the three places looked; never a guessed prefix.
+    A receipt row whose path escapes the tree or does not exist is skipped, never followed.
+    """
+    import json
+    import pathlib
+    here = pathlib.Path(here).absolute()  # never resolve(): a junction must not move it
+    root = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+    receipt = root / ".governance" / "install.json"
+    try:
+        rows = json.loads(receipt.read_text(encoding="utf-8")).get("files") or []
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("path"):
+            continue
+        src = str(row.get("source") or "").split("/")
+        made = row.get("role") == "rendered" and str(row["path"]).split("/")[-1] == anchor
+        if src[-2:] != [home, anchor] and not (made and src[-2:-1] == [home]):
+            continue
+        hit = (root / str(row["path"])).absolute()
+        if hit.is_file() and root in hit.parents and ".." not in hit.parts:
+            return hit.parent
+    probes = (here / home, here.parent / home)
+    for cand in probes:
+        if (cand / anchor).is_file():
+            return cand
+    raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
+        home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
+# <<< resolve_kit_dir
+
+
 SAY, SAY_PINS = "ci emit", "ci pins"
 PINS = "action-pins.toml"
 MARKER = "# gov:ci-emit"
@@ -157,9 +199,11 @@ DEPLOY, RECEIPT, DEST = ".governance/deploy.toml", ".governance/install.json", "
 #: The tokens a template may hold: each action's by the name of its row, and each value's by the alphabet it is held to.
 ACTION_TOKENS = {"{{ACTION_CHECKOUT}}": "actions/checkout"}
 VALUE_TOKENS = {"{{DEFAULT_BRANCH}}": re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*"),
-                "{{PREFIX}}": re.compile(r"(?!-)(?!(?:.*/)?\.\.(?:/|\Z))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")}
+                "{{BAR_RUNNER}}": re.compile(r"(?!-)(?!(?:.*/)?\.\.(?:/|\Z))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")}
 #: What `check` renders a template with: words of the right shape, and no project's.
-CHECK_VALUES = {"{{DEFAULT_BRANCH}}": "branch", "{{PREFIX}}": "prefix"}
+CHECK_VALUES = {"{{DEFAULT_BRANCH}}": "branch", "{{BAR_RUNNER}}": "runner"}
+#: The kit that holds the bar's runner, and the runner's file.
+RUNNER_KIT, RUNNER = "run-gates", "run-gates.sh"
 TOKEN = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
 SHA = re.compile(r"[0-9a-f]{40}")
 #: The shapes a pin's name and tag may have. Both go into a workflow as they stand.
@@ -358,7 +402,14 @@ def resolve_render_values(target):
         prefix = receipt["prefix"]
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise ValueError("%s states no install prefix (%s)" % (RECEIPT, type(e).__name__)) from None
-    return {"{{DEFAULT_BRANCH}}": branch, "{{PREFIX}}": prefix}
+    top = pathlib.Path(os.path.abspath(target))   # with no `..` in it, since the resolver reads no row through one
+    try:
+        runner = resolve_kit_dir(RUNNER_KIT, RUNNER, top / prefix) / RUNNER
+    except (LookupError, TypeError) as e:
+        raise ValueError("the merge bar's runner is not in this project: %s" % e) from None
+    if not runner.is_relative_to(top):
+        raise ValueError("the merge bar's runner is outside this project, at %s" % runner.as_posix())
+    return {"{{DEFAULT_BRANCH}}": branch, "{{BAR_RUNNER}}": runner.relative_to(top).as_posix()}
 
 
 def read_emitted(target):
@@ -510,17 +561,34 @@ def run_check_plants(top, case):
 
 #: The one remote of a scratch project.
 REMOTE = "hub"
+#: Its install prefix.
+PREFIX = "kits/gov"
 
 
-def write_target(root, deploy="[gate_runner.ci]\nsystem = \"github-actions\"\n", prefix="kits/gov"):
-    """A project at `root` that opted in: a repository whose remote names its default branch, a receipt and the table."""
+def write_runner(root, folder, listed=True):
+    """The runner's kit at `folder` of the project at `root`, and a receipt whose one row names it there, or that holds no row."""
+    path = "%s/%s" % (folder, RUNNER)
+    (root / folder).mkdir(parents=True, exist_ok=True)
+    (root / path).write_text("exit 0\n", encoding="utf-8", newline="\n")
+    rows = [{"source": "kits/%s/%s" % (RUNNER_KIT, RUNNER), "path": path, "role": "engine"}] if listed else []
+    (root / RECEIPT).write_text(json.dumps({"prefix": PREFIX, "files": rows}), encoding="utf-8", newline="\n")
+
+
+def write_target(root):
+    """A project at `root` that opted in: a repository whose remote names its default branch, the table, and a receipt that states
+    its prefix over the runner's kit in the folder gov gives it."""
     (root / ".governance").mkdir(parents=True)
-    (root / DEPLOY).write_text(deploy, encoding="utf-8", newline="\n")
-    (root / RECEIPT).write_text(json.dumps({"prefix": prefix}), encoding="utf-8", newline="\n")
+    (root / DEPLOY).write_text("[gate_runner.ci]\nsystem = \"github-actions\"\n", encoding="utf-8", newline="\n")
+    write_runner(root, "%s/%s" % (PREFIX, RUNNER_KIT), listed=False)
     for words in (("init", "-q"), ("remote", "add", REMOTE, "https://example.invalid/a.git"),
                   ("symbolic-ref", "refs/remotes/%s/HEAD" % REMOTE, "refs/remotes/%s/trunk" % REMOTE)):
         subprocess.run(["git", "-C", str(root), *words], check=True, capture_output=True)
     return ["render", "--target", root]
+
+
+def render_run_line(folder):
+    """The line of the workflow that runs the bar whose kit is `folder` of the project."""
+    return "        run: GATE_FULL=1 bash %s/%s" % (folder, RUNNER)
 
 
 def run_render_plants(top, _case):
@@ -532,9 +600,9 @@ def run_render_plants(top, _case):
     uses = [line.split("uses: ", 1)[1] for line in lines if "uses: " in line]
     if (lines[0], uses) != (MARKER, ["%s@%s # %s" % (name, *rows[name]) for name in ACTION_TOKENS.values()]):
         raise AssertionError("the file opens %r and uses %r" % (lines[0], uses))
-    for text in ("    branches: ['trunk']", "permissions:", "        run: GATE_FULL=1 bash kits/gov/"):
-        if not any(line.startswith(text) for line in lines):
-            raise AssertionError("the file holds no line that starts %r" % text)
+    for text in ("    branches: ['trunk']", "permissions:", render_run_line("%s/%s" % (PREFIX, RUNNER_KIT))):
+        if text not in lines:
+            raise AssertionError("the file holds no line %r" % text)
     check_planted("a second render", argv, 0, "ci emit — unchanged · %s" % DEST)
     dest.write_bytes(held.replace(b"\n", b"\r\n"))
     check_planted("a second render over CRLF", argv, 0, "ci emit — unchanged · %s" % DEST)
@@ -544,6 +612,11 @@ def run_render_plants(top, _case):
     check_planted("an edit under the marker", argv, 0, "ci emit — wrote · %s" % DEST)
     if dest.read_bytes() != held:
         raise AssertionError("the edit was not replaced")
+    shutil.rmtree(top / "in" / PREFIX)
+    write_runner(top / "in", "scripts/the-bar")
+    check_planted("the runner's kit in a folder of the project's own", argv, 0, "ci emit — wrote · %s" % DEST)
+    if render_run_line("scripts/the-bar") not in dest.read_text(encoding="utf-8").split("\n"):
+        raise AssertionError("the job does not run the kit where the receipt says it sits")
     for name, deploy in (("no-table", "[gate_runner]\nkind = \"none\"\n"), ("no-file", None)):
         root = top / name
         root.mkdir()
@@ -610,13 +683,30 @@ def run_refusal_plants(top, _case):
         check_fixture_baseline(argv)
         (root / path).write_text(text, encoding="utf-8", newline="\n")
         check_planted(label, argv, 2, "ci emit — refused · %s" % line)
+    root = top / "no-runner"
+    argv, kit = write_target(root), root / PREFIX / RUNNER_KIT
+    check_fixture_baseline(argv)
+    held = (root / DEST).read_bytes()
+    shutil.rmtree(kit)
+    places = (root / RECEIPT, kit, kit.parent.parent / RUNNER_KIT)
+    check_planted("no runner", argv, 2, "ci emit — refused · the merge bar's runner is not in this project: no %s kit holding %s in this "
+                  "install: looked in %s, %s and %s" % (RUNNER_KIT, RUNNER, *(place.as_posix() for place in places)))
+    (root / RECEIPT).write_text(json.dumps({"prefix": ""}), encoding="utf-8", newline="\n")
+    (top / RUNNER_KIT).mkdir()
+    (top / RUNNER_KIT / RUNNER).write_text("exit 0\n", encoding="utf-8", newline="\n")
+    check_planted("a runner beside the project", argv, 2, "ci emit — refused · the merge bar's runner is outside this project, at %s" % (
+        top / RUNNER_KIT / RUNNER).as_posix())
+    if (root / DEST).read_bytes() != held:
+        raise AssertionError("a refused runner moved the file")
+    write_runner(root, "%s/%s" % (PREFIX, RUNNER_KIT))
     subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
     check_planted("no default branch", argv, 2, "ci emit — refused · the default branch is not known here: run git remote set-head "
                   "%s --auto, or export GOV_DEFAULT_BRANCH=<branch>" % REMOTE)
 
 
 def run_value_plants(top, _case):
-    """A branch name and a prefix that would be more than text in the workflow: each is refused, and nothing is written."""
+    """A branch name and a path of the runner that would be more than text in the workflow: each is refused, and nothing is written.
+    A folder of each name that a host can make is planted; the others go to the reader of a value alone."""
     from unittest import mock
     root = top / "values"
     argv = write_target(root)
@@ -628,11 +718,18 @@ def run_value_plants(top, _case):
         if value:   # an empty variable is an unset one, by the ladder's own rule
             with mock.patch.dict(os.environ, GOV_DEFAULT_BRANCH=value):
                 check_planted("a branch %s" % json.dumps(value), argv, 2, line % ("DEFAULT_BRANCH", json.dumps(value)))
-        (root / RECEIPT).write_text(json.dumps({"prefix": value}), encoding="utf-8", newline="\n")
-        check_planted("a prefix %s" % json.dumps(value), argv, 2, line % ("PREFIX", json.dumps(value)))
-        (root / RECEIPT).write_text(json.dumps({"prefix": "kits/gov"}), encoding="utf-8", newline="\n")
-    (root / RECEIPT).write_text(json.dumps({"prefix": "a/../b"}), encoding="utf-8", newline="\n")
-    check_planted("a prefix that climbs", argv, 2, line % ("PREFIX", "\"a/../b\""))
+    rows, text = read_action_pins(HERE / PINS), (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
+    for value in (*hostile, "a/../b"):
+        try:
+            render_template(text, rows, {**CHECK_VALUES, "{{BAR_RUNNER}}": value})
+        except ValueError as e:
+            if "ci emit — refused · %s" % e != line % ("BAR_RUNNER", json.dumps(value)):
+                raise AssertionError("a runner %s · %s" % (json.dumps(value), e)) from None
+        else:
+            raise AssertionError("a runner %s was taken" % json.dumps(value))
+    for folder in ("a'b", "a #b", "$(id)", "`id`", "a;id", "!main", "-a"):
+        write_runner(root, folder)
+        check_planted("a runner's folder %s" % json.dumps(folder), argv, 2, line % ("BAR_RUNNER", json.dumps("%s/%s" % (folder, RUNNER))))
     if (root / DEST).read_bytes() != held:
         raise AssertionError("a refused value moved the file")
 
@@ -644,7 +741,7 @@ CASES = {
     "malformed": ("a declaration or a template that does not hold", run_check_plants),
     "render": ("a project that opted in, and two that did not", run_render_plants),
     "refusals": ("what a render leaves as it is", run_refusal_plants),
-    "values": ("a branch and a prefix that are more than text", run_value_plants),
+    "values": ("a branch and a path that are more than text", run_value_plants),
 }
 
 

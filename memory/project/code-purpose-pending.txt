@@ -4014,6 +4014,7 @@ tools/run-gates/adopt-run-gates.sh::print_usage	none	1	a052fc6b1c3de8f630a8aa83d
 tools/run-gates/adopt-run-gates.test.sh::nope	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/adopt-run-gates.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/adopt-run-gates.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/adopt-run-gates.test.sh::run_pins_leg	none	1	04e613d44842b8309648956e5840f2f5a855c9d6	seeded
 tools/run-gates/adopt-run-gates.test.sh::write_decl	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/attr_cache.py::main	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/run-gates/attr_cache.py::remove_tree.set_writable	none	1	5fe964d37eed2424cff62c284c780342916a3fb2	seeded
@@ -5124,6 +5125,7 @@ tools/runtime/secret_scan.py::run_git	none	1	2a8455a8a737cd33be6609fe7768b7b4505
 tools/runtime/secret_scan.py::write_credential_manager.CREDENTIAL	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/selftest.py::remove_tree.set_writable	none	1	04e613d44842b8309648956e5840f2f5a855c9d6	seeded
 tools/runtime/selftest.py::run_journal	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::run_spike	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::set_writable	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

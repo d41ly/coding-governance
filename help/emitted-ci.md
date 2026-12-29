@@ -50,7 +50,7 @@ a commit, so a tag that somebody moves cannot change what you run.
 
 - It installs no Python. The bar needs the kits' [Python floor](python-floor.md), and a runner whose own Python is older reds the
   job with the line that says so.
-- It expects the bar at `run-gates/run-gates.sh` under your install prefix. If you moved that kit, the job fails at its last step.
+- It runs the bar where the `run-gates` kit was when the file was rendered. If you move that kit, render the file again.
 
 ## Change it, or turn it off
 
@@ -70,7 +70,8 @@ To turn the job off, take the table out of `.governance/deploy.toml` and delete 
 |---|---|
 | `the default branch is not known here` | run the command it names, or set `GOV_DEFAULT_BRANCH` |
 | `.governance/install.json states no install prefix` | install the kits first: the file is their receipt |
-| `{{DEFAULT_BRANCH}}` or `{{PREFIX}}` `would be ...` | the name holds a character that is more than text in a workflow. Letters, digits, `.`, `_`, `-` and `/` are taken |
+| `the merge bar's runner is not in this project`, or `is outside this project` | install the `run-gates` kit in this repository: the job has no bar to run |
+| `{{DEFAULT_BRANCH}}` or `{{BAR_RUNNER}}` `would be ...` | the branch, or the path of the bar's runner, holds a character that is more than text in a workflow. Letters, digits, `.`, `_`, `-` and `/` are taken |
 
 A refusal exits 2 and writes nothing.
 

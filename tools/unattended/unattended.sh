@@ -6498,7 +6498,7 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
     [ -n "$rec" ] || return 0   # no unit anchors a record, as the line above it said
   fi
   RB_OUT=""
-  if ! stage_runmd "$rec" || ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): the deploy recommendation on ${sha:0:8}" -m "Pass: none"; then
+  if ! stage_runmd "$rec" || GIT diff --cached --quiet || ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): the deploy recommendation on ${sha:0:8}" -m "Pass: none"; then
     [ -z "$RB_OUT" ] || printf '%s\n' "$RB_OUT" | sed 's/^/    /'
     echo "recommend — ${sha:0:8} · not committed · $rec is left as it is, and the same command commits it"; return 2
   fi

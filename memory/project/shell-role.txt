@@ -92,7 +92,7 @@ tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c450
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
 tools/roles/adopt-roles.test.sh	5553	5fd8ea523b1011a6b328a37b40a6d17f860101e6	widened:2026-12-27-build-TOOL-aLeanOrder-1-widen-6
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/run-gates/adopt-run-gates.test.sh	400	cd41f2aebad491aa30a64578c1cdfefe877b4a83	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-2
+tools/run-gates/adopt-run-gates.test.sh	418	17ecc8a1b915eeebdcb161fc4f7f278bc6187b26	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-68
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/orphan.sh	7	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/queued.sh	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
