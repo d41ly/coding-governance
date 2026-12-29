@@ -7,7 +7,7 @@
 - **Before:** The suite's arm covers source-update, its failing case the check called above the source-mode branch of _cmd_update.
 - **After:** The suite runs source-update with the variable assigned, as it runs every case. Its new arm, check_case_env, plants the failing cases of the guard. The check called above that branch was planted in a scratch clone, by hand.
 - **Cause:** builder discovery
-- **Reason:** That plant needs a whole scratch gov and a second run of the verb in every bar, to show red an assertion that landed with DEPL-dShippedRelease-101.
+- **Reason:** That plant needs a whole scratch gov and a second run of the verb in every bar, to show red an assertion that landed with DEPL-dShippedRelease-62.
 - **Evidence:** `tools/govkit/selftest.py#check_case_env`
 - **Risk:** editorial
 - **Approver:** author, the gov-builder pass of dShippedRelease under build.divergence proceed-recorded
