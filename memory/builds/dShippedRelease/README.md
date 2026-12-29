@@ -209,7 +209,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass](spec/2026-10-30-spec-DEPL-dShippedRelease-17.md) | 22 | 2 | CLOSED | rev-8 | 2026-12-29 |
 | [DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume](spec/2026-10-30-spec-DEPL-dShippedRelease-75.md) | 22 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once](spec/2026-10-30-spec-DEPL-dShippedRelease-28.md) | 23 | 2 | INPROGRESS | rev-5 | 2026-12-29 |
-| [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | CLOSED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole](spec/2026-10-30-spec-DEPL-dShippedRelease-29.md) | 24 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | DEFERRED | rev-3 | 2026-12-29 |
 | [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, or in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | DEFERRED | rev-5 | 2026-12-29 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 1127 bound to this build, across 4 record folder(s).
+Records: 1129 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -328,7 +328,7 @@ Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s
 | 20 | `DEPL-dShippedRelease-101`, `DEPL-dShippedRelease-102`, `DEPL-dShippedRelease-104`, `DEPL-dShippedRelease-16`, `DEPL-dShippedRelease-96`, `DEPL-dShippedRelease-97`, `DEPL-dShippedRelease-98`, `DEPL-dShippedRelease-99` | no |
 | 21 | `DEPL-dShippedRelease-119`, `DEPL-dShippedRelease-121`, `DEPL-dShippedRelease-20`, `DEPL-dShippedRelease-76` | no |
 | 22 | `DEPL-dShippedRelease-17`, `DEPL-dShippedRelease-75` | no |
-| 23 | `DEPL-dShippedRelease-28`, `DEPL-dShippedRelease-67` | no |
+| 23 | `DEPL-dShippedRelease-28`, `DEPL-dShippedRelease-67` | yes |
 | 24 | `DEPL-dShippedRelease-29` | no |
 | 25 | `DEPL-dShippedRelease-18` | no |
 | 26 | `DEPL-dShippedRelease-24` | no |
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 473 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 475 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md`, `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md` and 468 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |

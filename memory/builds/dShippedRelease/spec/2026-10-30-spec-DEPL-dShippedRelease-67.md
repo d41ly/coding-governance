@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls
 
-**Status:** CLOSED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-67-1-acceptance-ledger.md](../build/2026-12-29-build-DEPL-dShippedRelease-67-1-acceptance-ledger.md) | log | — |
 | [2026-12-29-build-DEPL-dShippedRelease-67-deviation-1178.md](../build/2026-12-29-build-DEPL-dShippedRelease-67-deviation-1178.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-67-deviation-1179.md](../build/2026-12-29-build-DEPL-dShippedRelease-67-deviation-1179.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-67-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-67-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-67-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-67-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-67-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-67-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-67-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-67-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -22,17 +24,21 @@
 ## 1. Goal
 
 Close finding id 45 of `reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md`,
-HIGH, item H11. Unit 17 S2 says the selection is `read_kit_rows(root, ids)` less a not-installable
+HIGH, item H11. Unit 17 S2 first said the selection is `read_kit_rows(root, ids)` less a not-installable
 row, while `resolve_selection` drops `selectable = "conditional"`, refuses an unknown id and prefers
 a target's `deploy.toml` `kits`, and `cmd_apply` calls it itself, in `tools/govkit/govkit.py#_cmd_apply`.
-Built as written, `install --all` takes three conditional kits, one of whose `why_conditional` says
-a default install would red on install day, and two selections disagree in one process.
+Built as first written, `install --all` would have taken three conditional kits, one of whose
+`why_conditional` says a default install would red on install day, and two selections would have
+disagreed in one process. Unit 17 was built with S1 in its own S2, so the verb selects through
+`resolve_selection` already, and this unit adds the cases that hold it there.
 
 ## 2. Scope (IN)
 
-- **S1** — The verb. `cmd_install` passes `mode` and `kits` straight to `cmd_apply`, and
-  `resolve_selection`, with unit 21 S6's `installable` read in it, is the one selection. Unit 17
-  S2's `read_kit_rows` selection sentence is superseded. Observed by AC1, AC2, AC3.
+- **S1** — The verb, as unit 17 built it. `cmd_install` passes `mode` and `kits` straight to `cmd_apply`,
+  and to `cmd_intake` before it where the target has no `deploy.toml`. Both call `resolve_selection`,
+  which reads unit 21 S6's `installable` and is the one selection. Unit 17 S2's first `read_kit_rows`
+  selection sentence is superseded. This unit changes no line of the verb: three plants and one
+  check of `empty-repo` observe it. Observed by AC1, AC2, AC3.
 - **S2** — The order stays `derive_install_order`. `read_kit_rows` is what AC4 compares it with, so
   unit 17 keeps what it takes from unit 10, and the pair of edges is restated on that. Observed by
   AC4.
@@ -61,8 +67,8 @@ a default install would red on install day, and two selections disagree in one p
 
 ### Files touched (estimate)
 
-- `tools/govkit/govkit.py`: S1
-- `tools/govkit/kit_walk.py`: the plants of §6
+- `tools/govkit/kit_walk.py`: the plants `kits-lib`, `target-kits` and `install-order`, and the check of AC1 in
+  `empty-repo`. It is the one source file the unit changes.
 
 ## 5. Production-readiness checklist
 
@@ -70,9 +76,9 @@ a default install would red on install day, and two selections disagree in one p
 - perf / scale — the verb gains no read.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
+- risks — the unit adds cases and changes no line of the verb; a wrong selection or order reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
+- migration — N/A — the unit changes cases alone, so no installed state moves.
 - user docs — N/A — `help/install.md`'s statement of `--all` already reads as this behaviour.
 
 ## 6. Acceptance criteria
@@ -95,7 +101,7 @@ a default install would red on install day, and two selections disagree in one p
 
 `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
-New arm: tools/govkit/kit_walk.py · covers AC1 AC2 AC3 AC4 · the four plants, their failing case a second selection in `cmd_install` · none
+New arm: tools/govkit/kit_walk.py · covers AC1 AC2 AC3 AC4 · the check in `empty-repo` and the plants `kits-lib` and `target-kits` fail on a second selection in `cmd_install`; `install-order` fails where `derive_install_order` sorts by name alone, over a planted `requires` that runs against the alphabet, because `cmd_apply` orders whatever ids it is handed · none
 
 ## 8. Open questions
 
@@ -106,10 +112,12 @@ none
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 45 (HIGH, item H11) of the round-1 spec audit.
 - rev-2 · 2026-12-26 · §1, §2 S3, §4, §6 AC1 and AC4, §10 · re-grounded on HEAD `04fefcde5c`: AC1 reads the receipt's `kits`, because no conditional kit names an adopter and so none ever prints a `CONFIGURE` line, AC4 compares the kits that do in their relative order, `resolve_selection` now also resolves a retired id, units 9 and 21 are cited by heading, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-4 · 2026-12-29 · §1, §2 S1, §4 Files touched, §5 risks and migration, §7 the New arm line, §10 · the built unit's deviation records folded, each checked against the pass commit `ef4ac9cab0`: 2026-12-29-build-DEPL-dShippedRelease-67-deviation-1178 (unit 17 had built the verb on `resolve_selection`, so only cases in `kit_walk.py` were left: §1, S1, Files touched, §5, §10) and 2026-12-29-build-DEPL-dShippedRelease-67-deviation-1179 (`install-order` fails on an order that ignores `requires`, not on a second selection: §7). No status, and no criterion's label, number or text, moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-67-fold.
 
 ## 10. Reuse audit
 
-The seam extended is `tools/govkit/govkit.py#resolve_selection`. The scout's record,
+The seam is `tools/govkit/govkit.py#resolve_selection`, which unit 17's `cmd_install` reaches already: this unit adds
+cases that observe it and no line to it. The scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names it as unit 17's seam, and a read of it at
 `04fefcde5c` agrees. For a second selection beside it no existing seam fits, and S1 mints none. The recall probe surfaced unit 17 and report item H11, which agree with this
 reading.
