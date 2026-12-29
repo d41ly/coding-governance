@@ -588,3 +588,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T23:01:41Z dispatch · item 528c564d DEPL-dShippedRelease-120 · reason tools/integrations/kit.toml tools/integrations/ci/ci_emit.py
 
 2026-12-29T23:01:42Z brief · item DEPL-dShippedRelease-120 · reason 3a3c77374f83 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-120-build-brief.md
+
+2026-12-29T23:29:25Z dispatch · item f5b513d0 DEPL-dShippedRelease-122 · reason tools/govkit/govkit.py tools/govkit/matrix.py tools/govkit/selftest.py tools/integrations/ci/ci_emit.py tools/integrations/ci_import.py
+
+2026-12-29T23:29:27Z brief · item DEPL-dShippedRelease-122 · reason 007e5ef83760 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-build-brief.md
