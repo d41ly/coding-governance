@@ -4937,14 +4937,16 @@ def derive_public_remote(root: pathlib.Path) -> str | None:
                              encoding="utf-8", errors="replace")
         url = got.stdout.strip()
         # The userinfo at the address's own start alone (DEPL-dShippedRelease-63 S1). A second address inside it keeps
-        # its own, so the re-read below refuses the whole.
+        # its own, so the re-read below refuses the whole. An `@` left behind may close a password that held both an `@`
+        # and a `/`, whose rest then stands where the host should, so that is refused too (DEPL-dShippedRelease-98).
         head = upgrade_steps.REDACT_USERINFO_RE.match(url)
-        if head and upgrade_steps.test_credential_bearing("source_remote", url):
+        head = head if head and upgrade_steps.test_credential_bearing("source_remote", url) else None
+        if head:
             url = f"{head.group(1)}://{url[head.end():]}"
         try:
             if not load_receipt_fields().test_public_remote(url):
                 why = f"the remote {remote} is no https, ssh or scp address"
-            elif upgrade_steps.test_credential_bearing("source_remote", url):
+            elif upgrade_steps.test_credential_bearing("source_remote", url) or (head and "@" in url):
                 why = f"a credential in the address of {remote} could not be taken out: give that remote an address that holds none"
             else:
                 return url

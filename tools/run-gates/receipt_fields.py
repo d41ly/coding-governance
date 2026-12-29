@@ -10,8 +10,8 @@ cannot all be true. The deployer grades an address by `test_public_remote` befor
 this reader cannot disagree about which address may stand.
 
 WHAT IT DOES NOT CHECK: that the tag exists, or that the address answers. An adopter's bar has neither to ask. A
-secret passes in an scp-form address, `user:<secret>@host:path`, and in a malformed one: a token behind an `@` that opens
-the userinfo, or behind the user of an ssh address, and a secret with a slash in it.
+secret passes where the address reads as one with none in it: `https://user:12/x@host`, whose password reads as a port and a
+path, `https://a/b@host`, and `user:<secret>@host/path`, with no second `:`.
 """
 import re
 
@@ -23,21 +23,23 @@ OWN_REMOTE = "."
 #: `https://`, `ssh://` by any of the three names git reads for it, or `[user@]host:path` with a host of two characters
 #: or more, since `C:/x` is a drive.
 PUBLIC_REMOTE_RE = re.compile(r"(?i)(?:https|ssh|git\+ssh|ssh\+git)://[^\s/]+(?:/\S*)?|(?:[^\s/:@]+@)?[^\s/:@]{2,}:(?!//)\S+")
-#: A user and a password ahead of the host, to the last `@` before the first `/`. The block below sees a password in a
-#: well-formed address. This one stays for a malformed one, whose password stands behind an `@` the block stops at.
-PASSWORD_RE = re.compile(r"(?i)[a-z][a-z0-9+.-]*://[^\s/]*:[^\s/]*@.*")
 
 
 # >>> remote_userinfo_py -- canonical copy: remote_userinfo.py in the gov lib dir (byte-identical; gated)
-#: `<scheme>://<userinfo>@`, anywhere in the text, so an address inside another's query is read too.
-REMOTE_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://([^/\s@]+)@")
+#: `<scheme>://<userinfo>@`, the userinfo to the last `@` before the first `/` and whatever `@` opens it, anywhere in the
+#: text, so an address inside another's query is read too.
+REMOTE_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://@*([^/\s@][^/\s]*)@")
+#: A password the pattern above stops short of: one holding a raw `/`, where what stands between the `:` and that `/` is no
+#: port and an `@` follows, a host in `[...]` left out; and `user:<secret>@host:`, the scp form, at the text's start.
+REMOTE_PASSWORD_RE = re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://(?:[^/\s]*@)?(?!\[[^\]/\s]*\])[^/\s@:]*:(?![0-9]*/)[^/\s@]*/\S*@"
+                                r"|^[^/\s:]*:(?!//)\S*@[^/\s:@]+:")
 
 
 def test_remote_userinfo(url) -> bool:
-    """Whether `url` holds a `<scheme>://` address with a userinfo: over https a bare user may be a token. An ssh address
-    names its user, so a bare one there answers False, and one with a `:` in it, which is a password, answers True."""
-    return any(m.group(1).lower() not in ("ssh", "git+ssh", "ssh+git") or ":" in m.group(2)
-               for m in REMOTE_USERINFO_RE.finditer(url))
+    """Whether `url` holds a user name, a token or a password ahead of a host. Over https a bare user may be a token, so it
+    answers True. An ssh address names its user, so a bare one there answers False, and one with a `:` in it True."""
+    return bool(REMOTE_PASSWORD_RE.search(url)) or any(
+        m.group(1).lower() not in ("ssh", "git+ssh", "ssh+git") or ":" in m.group(2) for m in REMOTE_USERINFO_RE.finditer(url))
 # <<< remote_userinfo_py
 
 
@@ -77,9 +79,7 @@ def check_release_field(receipt) -> str:
         return ""
     if not test_public_remote(remote):
         return "source_remote is no https, ssh or scp address, so it may be a path on somebody's disk"
-    # Never the value: either line is printed into a log.
+    # Never the value: the line is printed into a log.
     if test_remote_userinfo(remote):
         return "source_remote holds a user name, a token or a password ahead of a host"
-    if PASSWORD_RE.fullmatch(remote):
-        return "source_remote holds a password behind a second `@`"
     return ""
