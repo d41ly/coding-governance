@@ -943,7 +943,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-93 kinds · 28 purposes pending
+94 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1023,7 +1023,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
 | `adopter-register` | `record.adopter-register` | `**/adopters.toml` | `govkit.py register` | — | — | `govkit selfcheck` | one row per adopter gov ships into: its neutral key, its banned names, and the remote, branch and grant it gave |
-| `adopters` | `record.adopters` | `refs/gov/adopters/*` | `kits.adopters` | — | — | `record-kinds` | gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait |
+| `adopters` | `record.adopters` | `refs/gov/adopters/*` | `kits.adopters` | — | `item.kits.adopters` | `record-kinds` | gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait |
 | `comparison` | `record.comparison` | `refs/gov/comparison/*` | `unattended.sh --deploy current` | — | `item.deploy.current` | `deploy items` | whether a verdict still stands for the tree about to land, one per compared commit |
 | `landing` | `record.landing` | `refs/gov/landing/*` | `unattended.sh --deploy record` | — | `item.deploy.record` | `deploy items` | one landing on the default branch: what landed, how it was gated and what its checks said |
 | `release` | `record.release` | `refs/gov/release/*` | `release.py record` | — | `item.release.record` | `integrations release` | one promotion of a landed commit into one environment, and how it ended |
@@ -1040,6 +1040,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `inventory` | `record.inventory` | `memory/builds/*/build/*-inventory-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.inventory` | `memory hygiene` | a revised plan's verdict on each built unit, pinned to the input that revised it |
 | `coverage-lens` | `record.coverage-lens` | `memory/builds/*/reviews/*.md` | `tier2-review.js coverage=only` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | a coverage-only review's reading of each spec's clauses against the design view, pinned by revision |
 | `kit-release` | `record.kit-release` | `refs/tags/gov/v*` | `govkit.py cut` | — | `item.kits.cut` | `govkit selftest` | one kit release: the annotated tag and the notes generated since the tag before it |
+| `currency` | `record.currency` | `<git-common-dir>/govkit/currency/*.json` | `check_currency.py` | — | `item.kits.currency` | `currency (releases behind gov)` | how many releases of the kits this install is behind, measured at one commit and kept in the clone |
 
 <!-- /gen:record-kinds -->
 

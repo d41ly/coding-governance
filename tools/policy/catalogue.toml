@@ -1224,18 +1224,24 @@ owner = "dShippedRelease"
 name = "deploy.currency"
 allowed = ["pull-and-watch", "push-branches", "pull-only"]
 default = "pull-and-watch"
+summary = "What gov does about an adopter that is behind: report it, offer an update on a branch of an adopter that granted a push, or only record it."
+usage = 'deploy.currency = "push-branches"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "currency.max-behind"
 allowed = [0, 1, 2, 4]
 default = 2
+summary = "How many releases of the kits an install may be behind before anything is done about it."
+usage = 'currency.max-behind = 1'
 owner = "dShippedRelease"
 
 [[key]]
 name = "currency.on-behind"
 allowed = ["note", "owner-item", "red"]
 default = "owner-item"
+summary = "What an install over that bound does: print a line, ask its owner once per release, or fail the bar."
+usage = 'currency.on-behind = "red"'
 owner = "dShippedRelease"
 
 [[key]]
@@ -1297,12 +1303,16 @@ owner = "dShippedRelease"
 name = "kits.host"
 allowed = { type = "enum", of = ["session-start", "os-scheduler", "cloud-routine"], registry = "another registered host" }
 default = "session-start"
+summary = "Which host runs the kits' own programs: the release cut, an install's currency and the reading of every adopter."
+usage = 'kits.host = "os-scheduler"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "kits.watch-cadence"
 allowed = ["daily", "weekly", "every-session"]
 default = "daily"
+summary = "How often currency is measured and the adopters are read, and how often an owner is asked about a cut under `owner-cut`."
+usage = 'kits.watch-cadence = "weekly"'
 owner = "dShippedRelease"
 
 [[key]]

@@ -17,9 +17,6 @@ card.follows
 card.snapshot
 card.store
 commits.edge-check
-currency.max-behind
-currency.on-behind
-deploy.currency
 deps.coordination
 deps.early-build
 deps.on-parent-withdrawn
@@ -42,8 +39,6 @@ instructions.slices
 instructions.task-charter
 integrations.tracker
 kickoff.runs
-kits.host
-kits.watch-cadence
 leases
 leases.expiry-hours
 leases.granularity

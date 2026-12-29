@@ -25080,6 +25080,21 @@ user_skills = "/tmp/gk-fake-skills"
               and _last.startswith(f"kit-release: case {_case} · 0 missed · ") and "  ok · " in _p.stdout,
               f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
 
+    # ---- DEPL-dShippedRelease-7 AC10, AC11. THE READING OF EVERY ADOPTER, through its own fixture, four cases at a time: each
+    # ---- is `ReleaseWorld` with a bare repository per adopter, and no case reads the register or a remote of this checkout.
+    import adopter_reading as _arm  # noqa: E402
+
+    def _run_adopter_case(case):
+        return case, subprocess.run([sys.executable, str(HERE / "adopter_reading.py"), "--fixture", "--plant", case],
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    with _cf.ThreadPoolExecutor(max_workers=4) as _pool:
+        for _case, _p in _pool.map(_run_adopter_case, _arm.CASES):
+            _last = (_p.stdout.strip().splitlines() or [""])[-1]
+            check(f"[DEPL-dShippedRelease-7] adopter_reading.py --plant {_case}: {_last[-60:]}", _p.returncode == 0
+                  and _last.startswith(f"adopter-reading: case {_case} · 0 missed · ") and "  ok · " in _p.stdout,
+                  f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
+
     # ---- TOOL-dSafePassage-9 AC1-AC6, AC8, AC9, AC12. WITHDRAWN FRAGMENTS, RETIRED EDITS AND EDITED
     # ---- RENDERS, through the unit's own fixture: every plant matches its case (exit 0, no MISS), and
     # ---- each stub stages the red its criterion names (exit 1). Four at a time, as above.

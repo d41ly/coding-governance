@@ -264,6 +264,8 @@ session's, and names the host in `GOV_TICK_HOST`, by which `hosts.py ready` answ
 of their fragments' paths, so that name puts the tick after the binding a lease needs. `kits_cut.py` hands the cadence row
 `kits-cut` to the deployer's `govkit.py cut --tick`, and says that there is none in an install without one. A row whose `events` names
 `landed` is woken once for each tip a landing record is kept for, by `cadence.py`'s `read_landed_tip`.
+The rows `kits-currency` and `kits-adopters` (DEPL-dShippedRelease-7) run the run-gates kit's `check_currency.py`, their period
+`kits.watch-cadence`'s value; the second hands itself to the deployer's `adopter_reading.py` where one is installed.
 
 ## Hook purposes
 

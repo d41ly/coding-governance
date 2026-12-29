@@ -1236,6 +1236,13 @@ tools/gate-lint/sh_hygiene.py::print_temp_populations	none	1	a052fc6b1c3de8f630a
 tools/gate-lint/sh_hygiene.py::run_selftest.read_finding_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::run_selftest.run_role	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/gate-lint/sh_hygiene.py::run_selftest.test	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/adopter_reading.py::AdopterWorld.__init__	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::AdopterWorld.run_adopters.resolve_stub	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::check_credential_case.run_fill	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::check_race_case.read_and_lose	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::check_reading_case.run_crashing	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::load_committed_receipt.run_read	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/govkit/adopter_reading.py::main	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
 tools/govkit/census.py::classify	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/census.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/census.py::read_kits_json	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1463,6 +1470,7 @@ tools/govkit/selftest.py::main._enclosing1	none	1	a052fc6b1c3de8f630a8aa83d1662f
 tools/govkit/selftest.py::main._older	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::main._plant7	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::main._resolves_directly	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::main._run_adopter_case	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
 tools/govkit/selftest.py::main._run_docs_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::main._run_rte_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::main._run_selfcheck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3928,6 +3936,12 @@ tools/run-gates/check-receipt.py::check_git_arms.run_grade	none	1	a052fc6b1c3de8
 tools/run-gates/check-receipt.py::check_source_arms.read_said	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/run-gates/check-receipt.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/check-receipt.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/check_currency.py::CurrencyWorld.__init__	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/run-gates/check_currency.py::CurrencyWorld.run_leg	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/run-gates/check_currency.py::check_record_case.run_reader	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/run-gates/check_currency.py::check_record_case.run_writer	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/run-gates/check_currency.py::main	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
+tools/run-gates/check_currency.py::run_plants.run_one	none	1	4388a490804de0117ac899e6d5c10b220fd4fe07	seeded
 tools/run-gates/derive-ceilings.py::cmd_report	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/derive-ceilings.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/derive-ceilings.py::read_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

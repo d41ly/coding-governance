@@ -1155,7 +1155,7 @@ tag = "record.adopters"
 layer = "layer.distribution"
 home = "refs/gov/adopters/*"
 id-rule = "refs/gov/adopters/<key>"
-schema = { form = "header", fields = ["key", "release", "receipt-sha", "behind", "steps-pending", "reading"] }
+schema = { form = "header", fields = ["key", "release", "receipt-sha", "behind", "releases", "steps-pending", "reading", "route", "shim_calls", "why"] }
 writer = "kits.adopters"
 readers = []
 readers-none = "written and read by kits.adopters, the program that watches the adopters, never filled into a work order"
@@ -1392,3 +1392,17 @@ readers-none = "read by kit_release.py read_release_tags, never filled into a wo
 lifecycle = "append-only"
 check = "govkit selftest"
 purpose = { text = "one kit release: the annotated tag and the notes generated since the tag before it", source = "owner" }
+
+[[record-kind]]
+name = "currency"
+tag = "record.currency"
+layer = "layer.flow"
+home = "<git-common-dir>/govkit/currency/*.json"
+id-rule = "<HEAD sha>.json"
+schema = { form = "generated", fields = [] }
+writer = "check_currency.py"
+readers = []
+readers-none = "read by check_currency.py's own leg, never filled into a work order"
+lifecycle = "current-state"
+check = "currency (releases behind gov)"
+purpose = { text = "how many releases of the kits this install is behind, measured at one commit and kept in the clone", source = "owner" }

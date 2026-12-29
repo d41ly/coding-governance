@@ -441,6 +441,30 @@ What a failed verify does: roll back and ask, halt and alert, or roll forward.
 deploy.on-verify-fail = "roll-forward"
 ```
 
+## `deploy.currency`
+<!-- usage: policy:deploy.currency bd612de9 -->
+What gov does about an adopter that is behind: report it, offer an update on a branch of an adopter that granted a push, or only record it.
+
+```text
+deploy.currency = "push-branches"
+```
+
+## `currency.max-behind`
+<!-- usage: policy:currency.max-behind 7a4e6868 -->
+How many releases of the kits an install may be behind before anything is done about it.
+
+```text
+currency.max-behind = 1
+```
+
+## `currency.on-behind`
+<!-- usage: policy:currency.on-behind ea52b36a -->
+What an install over that bound does: print a line, ask its owner once per release, or fail the bar.
+
+```text
+currency.on-behind = "red"
+```
+
 ## `install.from`
 <!-- usage: policy:install.from b4a039d5 -->
 Which commits of the kits an install or an update may take: a release's alone, any other being refused by name, or any commit, the receipt then saying that it came from no release. Until the first release is cut, every install is recorded as any commit.
@@ -482,6 +506,22 @@ When the kits' release tag is cut: once a day or week that saw a landing, once p
 
 ```text
 kits.cadence = "daily"
+```
+
+## `kits.host`
+<!-- usage: policy:kits.host 1f6dcf11 -->
+Which host runs the kits' own programs: the release cut, an install's currency and the reading of every adopter.
+
+```text
+kits.host = "os-scheduler"
+```
+
+## `kits.watch-cadence`
+<!-- usage: policy:kits.watch-cadence 48d6a600 -->
+How often currency is measured and the adopters are read, and how often an owner is asked about a cut under `owner-cut`.
+
+```text
+kits.watch-cadence = "weekly"
 ```
 
 ## `release.environments`
@@ -830,7 +870,7 @@ Documented on [help/improve.md](../improve.md).
 ## `improve.gates`
 Documented on [help/improve.md](../improve.md).
 
-## Not yet summarised (171)
+## Not yet summarised (166)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -935,12 +975,7 @@ Documented on [help/improve.md](../improve.md).
 - `build.push`
 - `build.unit-holders`
 - `build.spend-cap`
-- `deploy.currency`
-- `currency.max-behind`
-- `currency.on-behind`
 - `install.guards`
-- `kits.host`
-- `kits.watch-cadence`
 - `integrations.tracker`
 - `maintain.host`
 - `maintain.cadence`

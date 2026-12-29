@@ -675,6 +675,37 @@ retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The two watches of the kits (DEPL-dShippedRelease-7 S9), each as often as `kits.watch-cadence` says, on the host
+# `kits.host` names. `kits.currency` counts the releases this install is behind. `kits.adopters` reads every adopter of
+# the register, from the deployer's own repository alone: anywhere else it says there is no register and ends.
+[[adapter]]
+point = "point.cadence-items"
+name = "kits-currency"
+host-key = "kits.host"
+period-key = "kits.watch-cadence"
+kit = "run-gates"
+anchor = "check_currency.py"
+run = ["{python}", "{tool}", "tick"]
+events = []
+tenancy = "local"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.cadence-items"
+name = "kits-adopters"
+host-key = "kits.host"
+period-key = "kits.watch-cadence"
+kit = "run-gates"
+anchor = "check_currency.py"
+run = ["{python}", "{tool}", "adopters"]
+events = []
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
 # The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's
 # ACTOR_KINDS (TOOL-dDeclaredLoop-9 S1), each handled by the supervisor alone. `kinds` is that set;
 # `python supervise.py --check-actors` prints each kind's handler, `check_actor_handler`'s, and exits 1 naming

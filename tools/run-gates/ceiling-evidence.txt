@@ -48,6 +48,7 @@ codebase-map coverage + freshness	5.3	1	d	2026-11-22	runner
 codebase-map gate coverage	1.0	2	a	2026-09-24	runner
 codebase-map kit selftest	27.5	1	a	2026-09-24	runner
 corpus-ids selftest	165.1	2	a	2026-09-24	runner
+currency (releases behind gov)	24.0	1	d	2026-12-29	check_currency.py --fixture over each plant, four processes at a time as --selftest runs them, on the worktree at fc706b48f1 with the pass applied, timed by bash time, one run, build pass of DEPL-dShippedRelease-7
 dead-path carriers (deleted files still named)	14.5	1	a	2026-09-06	runner
 dead-path carriers (deleted files still named)	4.8	1	d	2026-11-22	runner
 dead-path carriers self-test	131.5	2	a	2026-09-24	runner

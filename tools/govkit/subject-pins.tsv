@@ -44,6 +44,7 @@ core practices conformance	repo	declarations
 core selftest	kit	selftests
 core skills conformance	repo	declarations
 corpus-ids selftest	kit	selftests
+currency (releases behind gov)	repo	declarations
 dead-path carriers (deleted files still named)	repo	declarations
 dead-path carriers self-test	kit	selftests
 deploy items	repo	product

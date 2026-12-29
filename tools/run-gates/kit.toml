@@ -14,14 +14,14 @@ home = "run-gates"
 layer = "layer.flow"
 scope = "repo"
 version_from = { file = "run-gates.sh", pattern = "^KIT_RUN_GATES_VERSION=" }
-records = ["leg-tail", "flake", "gate-ledger"]
+records = ["leg-tail", "flake", "gate-ledger", "currency"]
 policies = [
-  "flow.route-backs", "flow.wait-ceiling", "pass.fast-legs", "tests.landing-levels", "tests.product",
+  "currency.max-behind", "currency.on-behind", "flow.route-backs", "flow.wait-ceiling", "kits.host", "kits.watch-cadence", "pass.fast-legs", "tests.landing-levels", "tests.product",
   "tests.without-cadence", "trace.leg-output", "verdict.flakes", "verdict.flakes.entry",
   "verdict.flakes.release", "verdict.held", "verdict.peer.signers", "verdict.red-route",
   "verdict.remote.pin", "verdict.remote.pin-scope", "verdict.remote.trust",
 ]
-resolves = ["policy", "process-monitor"]
+resolves = ["policy", "process-monitor", "runtime"]
 requires = []
 requires_if = [{ kit = "memory-tree", why = "TOOL-dTotalRecall-5 S8: run-gates.sh's attribution reads its owner's unit id through the memory-tree kit's slug grammar, its hygiene script's --print-slug-re found through the inline resolve_kit_dir block and asked once, only when a red leg is attributed. Where the kit does not resolve, the inline slug_legacy_sh block, the legacy shape, applies and one stderr line says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit, since a plain `requires` would add an install dependency to a kit an adopter may run alone (§8 F2 of that spec)" }]
 # PLAY-dOrderedCharter-17: the selection's govkit read is a declared slot with its fallback.
@@ -31,6 +31,7 @@ optional = [
   { part = "leg_factory.py", point = "point.flow.leg-pack", fallback = "with no deployer kit --write, --check, --list and new exit 2 naming the places looked" },
   { part = "kit_wiring.py", point = "point.flow.leg-pack", fallback = "with no deployer kit each kit's own [check] argv runs and no [check.gov] row is read" },
   { part = "product_tests.py", point = "point.flow.leg-pack", fallback = "its gov-only fixture refuses where the guardrails kit does not resolve" },
+  { part = "check_currency.py", point = "point.runtime.cadence", fallback = "with no runtime kit the owner item is named as not raised, and with no deployer kit `adopters` names the register as not installed" },
   { part = "verdict_flow.py", point = "point.runtime.reading", fallback = "with no drift kit the flakes line reads gate-health and names the absence, never a refusal" },
 ]
 
@@ -282,6 +283,26 @@ stage = ["step.test"]
 chunk = "declarations"
 ceiling = 300
 
+# HOW MANY RELEASES THIS INSTALL IS BEHIND (DEPL-dShippedRelease-7 S5), graded from the record `check_currency.py measure`
+# left in the clone, so the bar asks no remote. It is armed by `currency.on-behind = "red"` alone and says so under every other
+# value. UNGUARDED: what it reads is a policy, a receipt and a record under the git directory, which no list of paths bounds.
+# Gov is the kits' own repository, whose count is always none, so gov's row runs the planted cases instead.
+[[gate_leg]]
+tag = "leg.run-gates.currency-releases-behind-gov"
+tests = ["feature.run-gates"]
+name = "currency (releases behind gov)"
+subject = "repo"
+purpose = "checks the releases this install is behind against the bound"
+argv = ["python3", "{kit}/check_currency.py", "--leg"]
+guard = []
+stage = ["step.test"]
+enforces = ["practice.gate"]
+
+[gate_leg.gov]
+argv = ["python3", "{kit}/check_currency.py", "--selftest"]
+chunk = "declarations"
+ceiling = 600
+
 # THE SPLIT-TIER COMBINER'S SELF-TEST. TOOL-aSparedSpawn-5, mirroring `review-replay selftest` in the
 # workflows kit. It SHIPS: `held_halves.py` is an engine file under `**`, and `--selftest` builds its
 # own synthetic manifests, halves and git dirs, so a target holding the tool can run it; its one arm
@@ -372,6 +393,12 @@ why = "the runner parses it through python with LF-only byte writes, and the can
 [[lf_pin]]
 pattern = "{kit}/gate-profiles.txt"
 why = "the declared profile table is parsed at runtime with a TAB field separator, so a stray CR lands inside the last field and turns a knob value into one the runner refuses"
+
+# `gov currency` (DEPL-dShippedRelease-7 S10): how many releases this install is behind, measured now. It names no next step.
+[[command]]
+verb = "currency"
+run = "check_currency.py"
+terminal = true
 
 # THE VERDICT BACKENDS (TOOL-dWitnessedBar-6 S1), read across every descriptor by
 # `verdict_backends.py#read_backends`, a table govkit's install does not read: `[[drive]]` and

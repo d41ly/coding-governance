@@ -107,11 +107,14 @@ SAY = "owner item"
 #: answer, a promotion the operator runs by hand, and an environment halted after a failed verify; and the release a landed
 #: build waits for, past `build.release-ceiling` or ended without a verified commit, which the loop kit's `deploy_items.py`
 #: raises (DEPL-dShippedRelease-5 S6); and the cut of a kit release, which the deployer's `kit_release.py` raises: whether to cut
-#: at a commit under `kits.cadence = "owner-cut"`, and what to do about a tag the remote refused (DEPL-dShippedRelease-3).
+#: at a commit under `kits.cadence = "owner-cut"`, and what to do about a tag the remote refused (DEPL-dShippedRelease-3); and an
+#: install more releases behind than `currency.max-behind` (DEPL-dShippedRelease-7): `currency-behind`, which the run-gates
+#: kit's `check_currency.py` raises in the install itself, and `adopter-behind`, which the deployer's `adopter_reading.py`
+#: raises in gov for an adopter that is behind or that it could not read.
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
                     "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
-                    "release-hold", "kits-cut")
+                    "release-hold", "kits-cut", "currency-behind", "adopter-behind")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

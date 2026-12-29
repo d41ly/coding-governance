@@ -365,10 +365,11 @@ period once.
 ### Cadence items: `point.cadence-items`, the tick and the period's budget
 
 A program that runs on a cadence, such as Maintain or the Loop Review, registers as an `[[adapter]]` row
-of `points.toml` at `point.cadence-items`. The owning build adds the row. Two ship: the daily
+of `points.toml` at `point.cadence-items`. The owning build adds the row. Four ship: the daily
 [release](release.md) tick, whose row runs nothing where the `integrations` kit is not installed, and `kits-cut`, which cuts
 [a release of the kits](releases.md) on the host `kits.host` names and says `kits.cut — not installed: no deployer here`
-everywhere but in gov.
+everywhere but in gov, and `kits-currency` and `kits-adopters`, which measure [how far behind the kits](currency.md) an install
+is, as often as `kits.watch-cadence` says.
 
 ```toml
 [[adapter]]

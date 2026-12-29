@@ -497,6 +497,8 @@ SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit
 # remote_ladder_py and remote_ladder_sh (TOOL-dLadderedRemote-1) are the remote and default-branch
 # ladder, one canonical per language beside this file; every probe that asks which ref "landed"
 # means carries one inline, and §2d below holds the two canonicals to one truth table.
+# remote_probe_py (DEPL-dShippedRelease-7 S1) is the bounded read of what a remote advertises and the release
+# tags in it: the deployer's engine, its release cut and the run-gates kit's currency check each carry it inline.
 # compare_base_py (TOOL-dGroundRules-21 S7) is the shrink-only compare base the codebase map and the
 # policy kit both read, and git_env_leaks_py (S9) the git variables the policy reader drops, the
 # memory-tree kit's GIT_ENV_LEAKS member for member; each had a copy with no canonical to drift from.
