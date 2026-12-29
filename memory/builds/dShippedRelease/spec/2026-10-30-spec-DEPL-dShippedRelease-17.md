@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass
 
-**Status:** INPROGRESS · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0427@e593e6b1 whole
 **Carries:** node:item.kits.install
@@ -28,8 +28,10 @@
 | [2026-12-29-build-DEPL-dShippedRelease-17-deviation-1171.md](../build/2026-12-29-build-DEPL-dShippedRelease-17-deviation-1171.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-17-deviation-1172.md](../build/2026-12-29-build-DEPL-dShippedRelease-17-deviation-1172.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-17-deviation-1173.md](../build/2026-12-29-build-DEPL-dShippedRelease-17-deviation-1173.md) | deviation | — |
+| [2026-12-29-build-DEPL-dShippedRelease-17-widen-51.md](../build/2026-12-29-build-DEPL-dShippedRelease-17-widen-51.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-29-prompt-DEPL-dShippedRelease-17-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-17-build-brief.md) | research | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-17-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-17-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
 <!-- /gen:spec-records -->

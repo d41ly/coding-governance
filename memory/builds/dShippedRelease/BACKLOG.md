@@ -145,4 +145,4 @@
 - SEV · DEPL-dShippedRelease-172 · MED · a mistyped remote ships its secret into an adopter's committed receipt, and git itself refuses to use such an address
 - CLOSED · DEPL-dShippedRelease-172 · by 2cd6644a4 · the predicate, the strip and the block see a password behind an opening `@`, behind a bare ssh user, with a raw slash in it and in the scp form, so each reads null or loses its secret at the write and reds at the read, all four over `PUBLIC_REMOTE_PLANTS`
 - SEV · DEPL-dShippedRelease-173 · MED · an adopter who does what the order says cannot finish the rollback without editing the receipt; the order says so since DEPL-dShippedRelease-20
-- KEEP · DEPL-dShippedRelease-173 · filed by an unattended run; DEPL-dShippedRelease-17 builds the owner's walk over such orders in the same run and may take it
+- CLOSED · DEPL-dShippedRelease-173 · by 298cfa0fa · `attend` and the next rollback pass a held step whose down a person ran, and stop there where it was not run, both shown by the plant `held-down`
