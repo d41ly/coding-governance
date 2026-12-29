@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 257 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -54,6 +54,8 @@ Inventories: gate-legs: 257 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · 
 | `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` | unattended |
 | `edge cardinality (per source and per target, over the merged tree)` | playbook |
 | `edges (every declared edge parses, is registered and resolves)` | playbook |
+| `emitted ci pins` | integrations |
+| `emitted ci self-test` | integrations |
 | `encoding posture (JavaScript text IO names its encoding)` | gate-lint |
 | `encoding posture (an entry point writes stdout as UTF-8)` | gate-lint |
 | `encoding posture (text IO names its encoding)` | gate-lint |

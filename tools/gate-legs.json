@@ -904,6 +904,56 @@
     ]
   },
   {
+    "name": "emitted ci pins",
+    "tag": "leg.integrations.emitted-ci-pins",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "holds each action of the emitted workflow to its pin",
+    "argv": [
+      "python",
+      "{prefix}/integrations/ci/ci_emit.py",
+      "check",
+      "--workflow",
+      ".github/workflows/remote-ci.yml"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "practice.security",
+      "practice.one-fact"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "emitted ci self-test",
+    "tag": "leg.integrations.emitted-ci-self-test",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "drives the emitted workflow past each thing it refuses",
+    "argv": [
+      "python",
+      "{prefix}/integrations/ci/ci_emit.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/integrations/ci/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 120,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "lexicon naming predicates",
     "pass_leg": true,
     "tag": "leg.lexicon.lexicon-naming-predicates",

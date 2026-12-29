@@ -1,0 +1,24 @@
+# action-pins.toml — the one declaration of the GitHub actions a workflow may use, each pinned by the full sha of a commit.
+#
+# `ci_emit.py` beside this file is its one reader: `render` fills the emitted workflow from it, and `check` holds each `uses:`
+# line to it, as `<name>@<sha> # <tag>`. A row is `name`, `sha` and `tag`. The sha is what runs; the tag is for a person, and
+# nothing but the person who edits the row checks that upstream still answers that sha for that tag:
+#
+#     git ls-remote https://github.com/<name> refs/tags/<tag>
+#
+# TO MOVE A PIN, edit its row here and every `uses:` line of a workflow that names it, in one commit.
+
+[[action]]
+name = "actions/checkout"
+sha = "d23441a48e516b6c34aea4fa41551a30e30af803"
+tag = "v6.1.0"
+
+[[action]]
+name = "actions/setup-python"
+sha = "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+tag = "v7.1.0"
+
+[[action]]
+name = "actions/upload-artifact"
+sha = "b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+tag = "v6.0.0"

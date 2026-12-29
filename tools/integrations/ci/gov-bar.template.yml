@@ -1,0 +1,36 @@
+# gov:ci-emit
+# The merge bar on every push to the default branch, rendered by the integrations kit of coding-governance because
+# `[gate_runner.ci]` in .governance/deploy.toml asks for it. The first line marks this file as rendered: the next render replaces
+# what is edited here. Keep a workflow of your own in a file of another name.
+#
+# It blocks nothing. The run starts after the push has landed, and whether a red one stops a merge is a setting of the
+# repository. It reads no secret, and its token may only read the repository's contents.
+name: gov-bar
+
+on:
+  push:
+    branches: ['{{DEFAULT_BRANCH}}']
+
+permissions:
+  contents: read
+
+jobs:
+  bar:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: core.autocrlf off, before the checkout
+        run: git config --global core.autocrlf false
+      - name: checkout, full history, no token left behind
+        uses: {{ACTION_CHECKOUT}}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: point origin/HEAD at the pushed branch, which the checkout leaves unset
+        run: git remote set-head origin "$GITHUB_REF_NAME"
+      - name: the merge bar
+        # Every leg guard is ignored: a landed commit differs from its own base in nothing, so a guarded leg would be skipped.
+        run: GATE_FULL=1 bash {{PREFIX}}/run-gates/run-gates.sh

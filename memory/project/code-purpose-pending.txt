@@ -1916,6 +1916,7 @@ tools/hooks/scratch-guard.test.sh::write_sw7_pointer	none	1	d00e7eaf1a0b1da74564
 tools/hooks/scratch-guard.test.sh::write_sw7_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/improve/prove.py::remove_tree.set_writable	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
 tools/improve/selftest.py::remove_tree.set_writable	none	1	fb494ccceb249f2352878b8156a3ee70144d17e8	seeded
+tools/integrations/ci/ci_emit.py::resolve_remote.read	none	1	9df70c4feef32e92187b4ac5348fd85800160b60	seeded
 tools/integrations/engines/compose-systemd-host.sh::main	none	1	c9b4f4fd1291d266cef317e18f9933c332b1dcc0	seeded
 tools/integrations/engines/compose_systemd.py::EngineStop.__init__	none	1	c9b4f4fd1291d266cef317e18f9933c332b1dcc0	seeded
 tools/integrations/engines/compose_systemd.py::StubHost.__init__	none	1	c9b4f4fd1291d266cef317e18f9933c332b1dcc0	seeded

@@ -11,6 +11,13 @@ that wants releases. This file is for whoever writes an adapter.
 - `engines/compose_systemd.py` — the deploy engine `compose-systemd`, for signed container images on compose and systemd hosts,
   with its cases, `--fixture`. `engines/compose-systemd-host.sh` is its half that runs on the host.
 
+- `ci/ci_emit.py` — the merge bar as a workflow for a project that asks for one, `render`, and the check of what a workflow uses,
+  with its cases, `--fixture`. `help/emitted-ci.md` is the page for a project that wants it.
+- `ci/action-pins.toml` — the one declaration of the actions a workflow may use, each by the full sha of a commit. Move a pin
+  there and in gov's `.github/workflows/remote-ci.yml` in one commit: the leg `emitted ci pins` holds the two together.
+- `ci/gov-bar.template.yml` — the workflow. It names an action by a token, `{{ACTION_CHECKOUT}}`, and never by a ref. A new token
+  is a row of `ACTION_TOKENS` or `VALUE_TOKENS` in `ci_emit.py` and a name in the `placeholders` of `kit.toml`.
+
 ## Writing an adapter
 
 An adapter is an argv and a row. The row sits in the runtime kit's point registry, `points.toml`, at the point it serves, and
