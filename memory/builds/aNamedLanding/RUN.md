@@ -20,19 +20,19 @@ hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: f5fa6dc85a8fa59ff7a90f2e834d5d06cce85fcf
-phase: HELD
+witness: 81ae9d4ca31d7478a55d88b34ac88801fd4d7ba2
+phase: VERIFYING
 may: none
 mode: slug
 run-branch: refs/heads/branch/aNamedLanding
 anchor-kind: local
 cli-version: 2.1.357
-lease-utc: 2026-12-28T20:10:58Z
+lease-utc: 2026-12-29T13:43:24Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 45248
+pid: 43724
 session: 95d7775b-96d5-4219-a6f7-d8398fe0788d
-keepalive: c3350f53
+keepalive: c2ad12e7
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: f995d2c6ff7ac86718d895d33b4ef5f94141e27a
 anchor-ref: refs/heads/main
@@ -96,3 +96,5 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T05:22:36Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aNamedLanding && bash tools/push-main.sh --land --slug aNamedLanding && bash tools/unattended/unattended.sh --settle aNamedLanding
 
 2026-12-29T05:22:37Z hold · item owner-decision · reason until owner · reaped c3350f53 · resume none(owner)
+
+2026-12-29T13:43:53Z resume · item aNamedLanding · reason held · keepalive c2ad12e7 · manual
