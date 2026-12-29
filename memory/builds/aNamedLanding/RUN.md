@@ -9,18 +9,19 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · park · 0 touching
+units-at-landing: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4
+refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · handoff · 0 touching
 hold-run: 
-hold-streak: 1 · at 86a6ea4c
+hold-streak: 1 · at f5fa6dc8
 resume-owed: none · owner
-held-at: 2026-12-28T12:06:51Z
-hold-reason: permission: the run publishes a build card on the remote beyond the lease the owner agreed to; he decides whether it may
+held-at: 2026-12-29T05:22:31Z
+hold-reason: finished, reviewed twice, 135 of 135 legs green at e885e774 and merged on local main; the push to GitHub waits for the owner, since it publishes more than the lease and the card they approved
 hold-until: owner
-hold-code: host-owner-action
-held-from: BUILDING
+hold-code: owner-decision
+held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6d959d3b615fd760ca7b3b8944e8dfc9c7510c8f
-phase: VERIFYING
+witness: f5fa6dc85a8fa59ff7a90f2e834d5d06cce85fcf
+phase: HELD
 may: none
 mode: slug
 run-branch: refs/heads/branch/aNamedLanding
@@ -91,3 +92,7 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T03:45:29Z brief · item TOOL-aNamedLanding-3 · reason 94399be076e1 memory/builds/aNamedLanding/prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-2-builder.md
 
 2026-12-29T05:21:31Z decision · item whether this build may be pushed to coding-governance on GitHub · reason the owner approved the lease and the build card alone, and a push of the default branch and the lander's landing ticket publish more than that; the build is finished, reviewed twice and green on the bar at e885e774, and stands on local main · withheld permission
+
+2026-12-29T05:22:36Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aNamedLanding && bash tools/push-main.sh --land --slug aNamedLanding && bash tools/unattended/unattended.sh --settle aNamedLanding
+
+2026-12-29T05:22:37Z hold · item owner-decision · reason until owner · reaped c3350f53 · resume none(owner)
