@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once
 
-**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0438@088c545a whole
 **Carries:** node:item.adopt.declarations
@@ -30,6 +30,8 @@
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-29-prompt-DEPL-dShippedRelease-28-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-28-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-28-3-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-28-4-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-28-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-28-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-fold.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-28-spec-legs-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-spec-legs-brief.md) | journal | — |
@@ -57,7 +59,8 @@ the effort keys and `tools/roles/roles_lib.py#check_effort_floor` (TOOL-dBoundRo
 `tools/loop/policy_edit.py set` (TOOL-dDeclaredLoop-2); and the `adopt` program segment and the route `end`
 of `tools/loop/loop_lib.py`. One is not landed: `kind.gate-leg` carries no `schema` in
 `tools/playbook/kinds.toml`, because TOOL-dWitnessedBar-28, which registers it and builds
-`leg_factory.py --legacy-rows`, is DEFERRED, so a leg proposal is held until it lands (§8 F4).
+`leg_factory.py --legacy-rows`, is DEFERRED, so a leg proposal is held until it lands (§8 F4), and a patch of a
+gov leg until the kind has a namespace row too (AC2).
 
 - **S1** — The verb, `python tools/playbook/core.py adopt declarations --build <slug> --unit <id>`,
   the verb this unit adds: `core.py` refuses it at `04fefcde5c`. It joins `core.py#ADOPT_VERBS`, and
@@ -72,20 +75,25 @@ of `tools/loop/loop_lib.py`. One is not landed: `kind.gate-leg` carries no `sche
   `derive_conf_proposals` and `derive_role_proposals`. A proposal key is `<source>#<name>`, stable
   across runs, and a key any build's `ruling` record names is ruled, not this `--build`'s alone, since an
   install and a later update rule under different builds; so a ruled key is never asked again. An input absent from the tree proposes nothing and
-  prints one line naming it. Observed by AC1 to AC5.
+  prints one line naming it; one that is there and does not read is named as §5 says. Observed by AC1 to AC5.
 - **S3** — The ruling, `--rule <key> accept|decline --reason <text>`, on the owner path
-  TOOL-dLinkedLibrary-8 S5 uses, `run_adopt` testing the proof once, writes one `ruling` record through
+  TOOL-dLinkedLibrary-8 S5 uses. `run_adopt` tests the proof before it dispatches, and the module tests it
+  again for a `--rule`, before it reads or writes anything, so a run that names the module past the core is
+  refused too. The ruling writes one `ruling` record through
   `gov_record.py new ruling` with `Subject` the key, `Ruling` `ratified` for an accept and `declined` for a
   decline, two words of the kind's closed set (§8 F6), and refuses under a session holding the build's lease,
   as `tools/memory-tree/adopt_program.py#check_lease` does. A second ruling for one key exits 2 naming the first. Each proposal is one owner
   item, the item's route in §4 "The item". Observed by AC6.
 - **S4** — `accept` applies, `write_ruled_proposal(proposal)`. An overlay row of a kind goes through this
-  unit's own door, since `instructions_edit.py add` writes `[[unit]]` rows alone (§8 F5):
-  `write_overlay_row(root, kind, row, record)` appends the row's table to the overlay's text, grades the
-  would-be rows of that kind by `derive_row_composition` over `overlay.read_overlay(root, <that text>)`, so
-  every refusal a landed row meets refuses here, writes the file through `write_guarded` with the ruling as
-  its record, so neither lands without the other, stages both, and re-renders by `run_render` over the file it
-  wrote. A `roles.effort.*` value goes through `python <loop kit>/policy_edit.py set <key> <value> --build
+  unit's own door, since `instructions_edit.py add` writes `[[unit]]` rows alone (§8 F5).
+  `write_overlay_rows(root, rows, record)` writes the rows of one proposal together, a role and its workflow
+  entries among them, and `write_overlay_row(root, kind, row, record)` calls it with one row. It appends each
+  row's table to the overlay's text and grades the would-be rows of each kind by `derive_row_composition` over
+  `overlay.read_overlay(root, <that text>)`, so every refusal a landed row meets refuses here. Then it writes the
+  overlay through `write_guarded` and stages it, re-renders by `run_render` over the file it wrote, and calls
+  `record`, which writes the ruling, last. A refusal of the render or of the record door puts the overlay, its
+  index line and the render back. An accept that dies before the ruling leaves a key no ruling names, and the
+  same accept finishes it. A `roles.effort.*` value goes through `python <loop kit>/policy_edit.py set <key> <value> --build
   <slug> --unit <id>`, the kit found by `resolve_kit_dir`, which prints the `Gov-Policy:` trailer the owner's
   commit must carry. `decline` applies nothing and the ruling is the record. A write the door refuses leaves
   the ruling unwritten, naming the refusal. Observed by AC2, AC3 and AC6.
@@ -117,7 +125,8 @@ of `tools/loop/loop_lib.py`. One is not landed: `kind.gate-leg` carries no `sche
 - The report of what the overlay holds after an update: DEPL-dShippedRelease-29.
 - Instruction files: TOOL-dLinkedLibrary-23's `adopt instructions`.
 - Choosing a repository role's `shapes` or `budget` for the owner: a proposal carries what the role
-  file declares, and a field it lacks is named for the owner to supply at `--rule`.
+  file declares, and names each field it lacks. The owner gives each to `accept` as `--field <name>=<value>`,
+  which refuses a field the proposal does not lack, and refuses while one is still missing.
 
 ### Edges
 
@@ -157,17 +166,22 @@ Read at `04fefcde5c`.
 | Input | Read by | Proposed as | Door |
 |---|---|---|---|
 | a hand-added manifest leg | a row of the target's `[gate_runner]` file whose name the receipt's `gate_runner.emitted` lacks | a `[[gate-leg]]` row `leg.adopter.<name>`, `pack = "adopter"` | S4's, held by §8 F4 |
-| a leg's ceiling or argument override | a manifest row differing from its `emitted` row in `ceiling` or `argv` | a `[[gate-leg]]` patch, `edges = "amends=<gov leg tag>@<hash8>"`, the changed field alone | S4's, held by §8 F4 |
-| the house file's efforts | `[effort.roles]`, `[effort.stages.*]`, each differing from the role's declared `effort` | `roles.effort.<slot>`, `roles.effort.<workflow>.<stage>` values | `policy_edit.py set` |
+| a leg's ceiling or argument override | a manifest row differing from its `emitted` row in `ceiling` or `argv` | a `[[gate-leg]]` patch, `edges = "amends=<gov leg tag>@<hash8>"`, the changed field alone | S4's, held by §8 F4, and while the kind has no namespace row (AC2) |
+| the house file's efforts | an `[effort.roles]` level differing from the role's declared `effort`; an `[effort.stages.*]` level differing from the `effort` of its stage's workflow row, else of the role | `roles.effort.<slot>`, `roles.effort.<workflow>.<stage>` values | `policy_edit.py set` |
 | the house file's `default` | `[effort] default` other than `medium` | a `roles.effort.default` value | `policy_edit.py set` |
-| the house file's grants | `[gates]` rows naming a leg the role's `gates` field lacks | a `[[role]]` patch, `edges = "amends=role.<slot>@<hash8>"`, `add = { gates = […] }` | S4's |
+| the house file's grants | `[gates]` rows naming a leg the role's `gates` field lacks | a `[[role]]` patch, `edges = "amends=role.<slot>@<hash8>"`, `add = { gates = […] }` | S4's, held where the role declares no `gates` field at all |
 | the run conf's vocabularies | each non-blank `*_EXTRA` term of `.unattended.conf` | an `[[item]]` row with a computed witness, §8 F2, or a drop | S4's |
 | an adopter's role files | a `tools/roles/agents/*.agent.md` no receipt row names, its row printed by `check_roles.py --print-rows role`, with the `workflows.toml` entries naming its slot | a `[[role]]` row `role.adopter.<slug>` and its `[[workflow]]` rows `workflow.adopter.<name>` | S4's |
 
 An `[[item]]` row takes the shape of `tools/loop/loop_items.py#derive_new_item_row`: actor `owner`, one outcome
-`done` routed to its step's `exit`, a `history` witness by the conf term. A pin's hash is read from the
-`pins` of `overlay_rows.py compose --kind <kind>`. A value equal to gov's reading is no customization and proposes nothing: a `default` of `medium`, an
-effort equal to the role's declared one, an `[effort.roles]` row gov's seed already holds.
+`done` routed to its step's `exit`, a `history` witness by the conf term. A pin's hash is the one the
+composition derives from gov's row, by a call of `tools/playbook/overlay_rows.py#derive_row_canon` and not a spawned
+compose. A value equal to gov's reading is no customization and proposes nothing: a `default` of `medium`, a role's
+level equal to its declared one, a stage's level equal to the one its stage row gives, else the role's, an
+`[effort.roles]` row gov's seed already holds. A level whose key the policy already sets to another value is named on
+one line and not proposed, since an accept would undo the owner's newer choice. A grant for a role that declares no
+`gates` field prints `held:` and `accept` is refused: the composition holds out a patch of a field gov's row lacks, so
+the row would do nothing, while the house file does grant the leg.
 
 ### The item
 
@@ -195,10 +209,10 @@ and the core's own command where distribution is absent, so no one item stands b
 
 Minted: `tools/playbook/adopt_declarations.py` with `scan_declarations`, `derive_leg_proposals`,
 `derive_house_proposals`, `derive_conf_proposals`, `derive_role_proposals`, `write_ruled_proposal`,
-`write_overlay_row`, its verb
-`--fixture`, `--plant`; the dispatcher verb `declarations`; the marks `below-floor`, `held:`; the key
+`write_overlay_row`, `write_overlay_rows`, its verb
+`--fixture`, `--plant`; the flag `--field`; the dispatcher verb `declarations`; the marks `below-floor`, `held:`; the key
 grammar `<source>#<name>`. Naming cell `py.function`: each OK by `python tools/lexicon/lexicon.py
---suggest <name> --as py.function` at `04fefcde5c`.
+--suggest <name> --as py.function` at `04fefcde5c`, and `write_overlay_rows` at `ec531d4ae2`.
 
 ### Migration
 
@@ -213,12 +227,19 @@ own seed and its conf's vocabularies are as the census left them.
 ### Files touched (estimate)
 
 - `tools/playbook/core.py`: the `declarations` dispatch, `ADOPT_OWN`'s map and the docstring
-- `tools/playbook/kit.toml`: an `optional` row per sibling kit the module reaches, as `adopt_instructions.py` has
+- `tools/playbook/kit.toml`: `policy-file.guard` under `policies`, and no `optional` row, since each kit the module
+  reaches is a core one or one the descriptor requires
 - `tools/playbook/adopt_declarations.py` (new): S1 to S5
+- `tools/playbook/overlay_rows.py`: `derive_kind_composition` composes a candidate text of the overlay, S4's grade
+- `tools/playbook/adopt_instructions.py`: `write_ruling` takes no source file where none is given
 - `tools/playbook/adopt-playbook.sh`: the selftest runs S2's fixture under every plant
 - `tools/govkit/govkit.py`: S6, `KIT_HOOKS`' `install` row
 - `tools/loop/loop.toml`: S7
+- `tools/govkit/selftest.py`: the install's hooks, the census and the declarations
 - `help/adopt.md`: S8
+- `help/install.md`, `help/loop.md`, `help/README.md`: the hook at an install too, the item's row, the page's line
+- `tools/memory-tree/HYGIENE.template.md` and its copy `memory/HYGIENE.md`: the `ruling` kind's new writer
+- `memory/map/generated/symbols.json`: the symbol map, which follows the code
 
 ### Alternatives rejected
 
@@ -232,10 +253,14 @@ own seed and its conf's vocabularies are as the census left them.
 
 ## 5. Production-readiness checklist
 
-- security — every write passes a guarded door with its proof; the scan reads and spawns nothing but
-  `check_roles.py --print-rows`, `overlay_rows.py compose` and a `policy.py get`. A value below the floor is never written by an agent.
+- security — every write passes a guarded door with its proof; the scan writes nothing and spawns nothing but
+  `check_roles.py --print-rows`, a `policy.py get` and git. It calls the composition's module as functions, so it
+  spawns no compose, and it asks git for `HEAD`, the rows there and the tracked rulings; a `--rule` asks git for the
+  state of the tree too. A value below the floor is never written by an agent.
 - perf / scale — one scan per hook run, a few files.
-- error / empty / loading states — an absent input prints one line; an empty scan prints `declarations —
+- error / empty / loading states — an absent input prints one line. An input that is there and does not parse prints
+  one `not read` line, the other sources are still scanned, and the exit is 1; a conf value only a shell can read is
+  one of them, since the scan sources nothing. An empty scan prints `declarations —
   none proposed` naming what it read, never a bare success.
 - observability — each proposal prints its source; each ruling is a record.
 - risks — a declined conf vocabulary leaves the term in `.unattended.conf`, where a kit still reads it
@@ -254,12 +279,15 @@ own seed and its conf's vocabularies are as the census left them.
   fixture: the build and unit `adopt_instructions.py`'s own plants use, which the record door can name.
 - **AC2** — When the same fixture's `--rule manifest#hand-leg accept --reason r` runs on the owner path,
   the overlay holds a `leg.adopter.hand-leg` `[[gate-leg]]` row, and `manifest#ceiling-leg` writes a patch
-  whose `edges` holds an `amends` naming the gov leg at its hash and whose fields hold `ceiling` alone. With
-  `--plant leg-kind-unregistered`, both print `held: kind.gate-leg registers no schema`, `accept` exits 2
-  naming it, the overlay keeps its bytes, no `ruling` record exists, and the next scan prints both keys again.
+  whose `edges` holds an `amends` naming the gov leg at its hash and whose fields hold `ceiling` alone. The patch
+  lands because the kind has a namespace row too, whose source holds gov's legs; with a schema and no such row it
+  prints `held:` naming the leg. With `--plant leg-kind-unregistered`, both print `held: kind.gate-leg registers
+  no schema`, then the unit that lands the schema, `accept` exits 2 naming it, the overlay keeps its bytes, no
+  `ruling` record exists, and the next scan prints both keys again.
   Red when: a patch copies gov's whole row, a hand-added leg lands under a gov tag, or a row of a kind with
   no schema reaches the overlay.
-  fixture: the scratch's kinds register names a planted `leg` schema, as TOOL-dWitnessedBar-28 S1 will;
+  fixture: the scratch's kinds register names a planted `leg` schema, as TOOL-dWitnessedBar-28 S1 will, and its
+  namespace registry a planted `gate-leg` row over planted gov legs, which `tools/playbook/namespaces.toml` lacks;
   `leg-kind-unregistered` is the tree as it stands at `04fefcde5c`.
 - **AC3** — When `--plant house-default` runs with a house file setting `default = "high"` and one role
   at `xhigh`, the scan proposes `roles.effort.default` at `high` and the role's `roles.effort.*` key at
@@ -280,8 +308,11 @@ own seed and its conf's vocabularies are as the census left them.
   naming the first.
   Red when: a declined customization returns, or a key is ruled twice.
 - **AC7** — When `grep -c "adopt.*declarations" govkit.py` runs from `tools/govkit`, it prints at least
-  `2`, and `python kit_walk.py --fixture --plant hooks-install` names `adopt declarations` on the
-  install's order.
+  `2`, as it did before this unit, so the grep alone shows no change. `python kit_walk.py --fixture --plant
+  hooks-install` shows it: the install leaves an open `hook/adopt.declarations` order. The case itself misses at the
+  pass commit `fe14c9709b`, since its list of an install's hooks still holds the seed and the census alone. The cases
+  `hooks-install`, `install`, `attend-all`, `attend-fails` and `attend-dies` each owe the third hook in
+  `tools/govkit/kit_walk.py`, which DEPL-dShippedRelease-67 held while this unit was built.
   Red when: only one verb's hook runs it, where the clause says "at install and update".
 - **AC8** — When `python loop_lib.py --check` runs, `item.adopt.declarations` passes.
   Red when: a route is undeclared.
@@ -290,7 +321,7 @@ own seed and its conf's vocabularies are as the census left them.
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest` · `kit walk selftest`
+`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest` · `kit walk selftest` · `kit/dogfood doc parity` · `recall floor`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · the playbook-render selftest runs `adopt_declarations.py --fixture` under every plant, its failing case `house-default` reading no `roles.effort.default` proposal · none
 
@@ -317,7 +348,8 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · t
 - **F4 — What does a leg proposal do while `kind.gate-leg` registers no schema?** Options: (a) proposed and
   printed `held:`, `accept` refusing before any write, live the day the schema registers; (b) this unit
   registers the schema; (c) the leg inputs leave the scan. (b) is TOOL-dWitnessedBar-28's whole mechanism, and
-  (c) drops two of the clause's customizations. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, AC2
+  (c) drops two of the clause's customizations. As built, the schema alone frees a hand-added leg, and a patch of a
+  gov leg waits for the kind's namespace row too (AC2). RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, AC2
   seen on a scratch that registers it. widens: none · relaxes: none
 - **F5 — Which door writes a row of a kind?** `instructions_edit.py add --manifest overlay` writes `[[unit]]`
   rows alone, and no landed verb writes a `[[role]]`, `[[item]]` or `[[workflow]]` row into an overlay.
@@ -339,6 +371,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · t
 - rev-3 · 2026-12-26 · §2, S1 to S5, S7 and S8, §3, §4, §5, §6 AC1, AC2 and AC6, §8 F4 to F6, §10 · re-grounded on HEAD `04fefcde5c`: every parent but TOOL-dWitnessedBar-28 is landed, so a leg proposal is held until `kind.gate-leg` registers a schema (F4), the instruction command writes units alone, so S4 gains its own row door (F5), the `ruling` kind closes its words, so an accept records `ratified` (F6), the house file is read past the reader that refuses a level below the floor, the policy door reads a typed confirmation, so the dispatcher hands the terminal on, the item row takes `step = "none"` and inline routes, the fixture's build is one the record door can name, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains kit walk selftest, whose guard Files touched trips since DEPL-dShippedRelease-17's install, as the spec-token checker named it at 73a1ff52a6, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-28-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-29 · §2 and its S2 to S4, §3, §4 The inputs, Inventory and Files touched, §5, §6 AC2 and AC7, §7, §8 F4 · the built unit's deviation records folded, each checked against the pass commit `fe14c9709b`: 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1178 (the module tests the owner proof again: S3), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1179 (the ruling is written last: S4), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1180 (`write_overlay_rows`: S4, Inventory), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1181 (`--field`: §3, Inventory), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1182 (a stage level against its own stage row, and a key the policy already sets: The inputs), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1183 (a grant for a role with no `gates` is held: The inputs), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1184 (an input that does not read: §5, S2), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1185 (a patch of a gov leg needs the kind's namespace row: AC2, §2, The inputs, F4), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1186 (the composition called and not spawned, and git asked: §5, The inputs), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1187 (Files touched, and in §7 the legs whose guard `memory/HYGIENE.md` trips), 2026-12-29-build-DEPL-dShippedRelease-28-deviation-1188 (what the grep and the case show: AC7). Of 1186, the state of the tree is read by a `--rule` and not by the scan, and §5 says so. No status, and no criterion's label or number, moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-28-fold.
 
 ## 10. Reuse audit
 

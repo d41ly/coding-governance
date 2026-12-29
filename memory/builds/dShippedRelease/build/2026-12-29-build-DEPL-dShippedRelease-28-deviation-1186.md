@@ -5,7 +5,7 @@
 - **Departs from:** `DEPL-dShippedRelease-28@rev-5` [5]
 - **Hand-off:** spec-to-code
 - **Before:** The scan spawns check_roles.py --print-rows, overlay_rows.py compose and policy.py get, and nothing else.
-- **After:** It calls the composition as a function, so it spawns no compose, and it runs git for the rows at HEAD, the tracked rulings and the state of the tree.
+- **After:** It calls the composition as a function, so it spawns no compose, and it runs git for the rows at HEAD and the tracked rulings. A `--rule` also asks git for the state of the tree.
 - **Cause:** builder discovery
 - **Reason:** The module sits in the same kit as the composition. A process for each read would cost the owner and each fixture case more, and answer the same.
 - **Evidence:** `tools/playbook/adopt_declarations.py#Tree`
