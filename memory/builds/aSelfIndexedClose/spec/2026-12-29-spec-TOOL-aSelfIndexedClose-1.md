@@ -1,15 +1,18 @@
 # TOOL-aSelfIndexedClose-1 — an unattended close renders and stages the views its records move before it commits
 
-**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-30-build-TOOL-aSelfIndexedClose-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md) | widen | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md) | research | TOOL-aSelfIndexedClose-2 |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
