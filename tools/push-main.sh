@@ -51,12 +51,14 @@
 #
 # KIT VERSIONS ARE MINTED HERE, NOT ON A BRANCH (TOOL-aMendedFleet-65). The minting `--prepare` runs
 # the deployer's `govkit.py mint` over the advertised tip..the branch tip and writes each kit version
-# the landing owes INTO the prepared merge; the attended landing mints over the fetched tip and
-# commits the result as `mint: kit versions onto <remote>/<branch> at <sha8> for <unit>`, the
+# the landing owes, and that of each kit those writes themselves moved, once per kit, INTO the
+# prepared merge; the attended landing mints over the fetched tip and commits the result as
+# `mint: kit versions onto <remote>/<branch> at <sha8> for <unit>`, the
 # newest unit the pushed range names, with a `Pass: none` trailer (TOOL-aRoutedQuill-3). A branch therefore
 # owes no bump: the version check grades one only at the push boundary. Where no deployer resolves beside
-# this lander, which is every adopter, both paths say so in one line and land as before. What a mint
-# does NOT do: re-stamp the kickoff manifest, so a minted carrier on its watch line still reds C5.
+# this lander, which is every adopter, both paths say so in one line and land as before. A mint writes
+# no kickoff-manifest stamp and owes none: the manifest checker's check 5 passes over a change of
+# version markers alone.
 #
 # GENERATED OUTPUTS ARE REGENERATED HERE TOO (TOOL-aPrimedIndex-4). After the mint, both paths run
 # the run-gates kit's `regen.py --write` over the tree about to be pushed: a reconcile merge leaves
@@ -171,7 +173,7 @@
 # stands either way: a row that could not be written prints `queue exit not written · <why>` and moves no exit code.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
-PUSH_MAIN_VERSION=1.10   # gov:kit push-main@1.10 — the deployer's read
+PUSH_MAIN_VERSION=1.11   # gov:kit push-main@1.11 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -2714,10 +2716,11 @@ write_staged_change() {  # -> 0 the index differs from HEAD · 1 the tree was cl
 
 # ---- KIT VERSIONS, minted at the landing — TOOL-aMendedFleet-65 ----------------------------------
 # `run_minter <base> [<head>]` runs the deployer's `mint` verb, which writes the next version of every
-# kit whose shipped bytes moved in <base>..<head> with no bump dating the move, into the WORKING TREE;
-# the caller commits what it wrote. Found the way the merge-loss check finds its kit, from this
-# script's own directory. No python or no deployer, which is every adopter because govkit stays in
-# gov, prints one line and returns 0: the landing proceeds exactly as it did before this existed.
+# kit whose shipped bytes moved in <base>..<head> with no bump dating the move, and of each kit its own
+# writes moved, once per kit, into the WORKING TREE; the caller commits what it wrote. Found the way
+# the merge-loss check finds its kit, from this script's own directory. No python or no deployer, which
+# is every adopter because govkit stays in gov, prints one line and returns 0: the landing proceeds
+# exactly as it did before this existed.
 # The minter's lines go to stdout on success; on a refusal to stderr, and this returns 1.
 run_minter() {  # base · [head] -> 0 minted, clean or announced-skipped · 1 the minter refused
   local py dir out rc got
