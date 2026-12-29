@@ -1164,7 +1164,7 @@ def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: s
     check_adopter_rows(tomllib.loads(text))
     # From a directory that is no repository, so `remote` is read as the URL the row will hold and
     # never as the name of one of THIS checkout's own remotes.
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as away:
+    with upgrade_steps.build_scratch_dir() as away:
         tip, why = read_remote_tip(away, remote, f"refs/heads/{branch}")
     if not tip:
         raise Refusal(f"register: the remote given for adopter {key} {why}; nothing was written")
@@ -7429,7 +7429,7 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
     # The merge writes a settings file and a table that are not there, which taking an entry out must not: only the files
     # that stand are rendered. Where none does, the table alone holds the row, so the merge that takes it out is handed a
     # settings file outside the target; and with no table either, nothing is wired and nothing runs.
-    with tempfile.TemporaryDirectory(prefix="govkit-unwire-", ignore_cleanup_errors=True) as away:
+    with upgrade_steps.build_scratch_dir(prefix="govkit-unwire-") as away:
         paths = [path for _harness, path in targets if (target / path).is_file()]
         if not paths and (target / ".claude" / "hook-packs.json").is_file():
             paths = [str(pathlib.Path(away) / "settings.json")]

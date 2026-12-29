@@ -6450,6 +6450,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -16845,6 +16850,16 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
     {
@@ -16861,6 +16876,16 @@
       "id": "check_suite_grant",
       "kind": "function",
       "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_suite_grant",
@@ -51010,6 +51035,11 @@
     {
       "id": "remove_tree",
       "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -54153,6 +54183,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "render_run_line",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "render_rx_literal",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
@@ -56336,6 +56371,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -64316,6 +64356,11 @@
       "id": "run_pinned_read",
       "kind": "function",
       "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "run_pins_leg",
+      "kind": "function",
+      "file": "tools/run-gates/adopt-run-gates.test.sh"
     },
     {
       "id": "run_pk_gate",
@@ -79341,6 +79386,11 @@
       "id": "write_runlog_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_runner",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_rv_commit",

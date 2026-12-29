@@ -739,12 +739,12 @@ run_post_merge() {  # [sha, HEAD by default · `undeclared`] -> 0 always; one st
 # `--post-merge <sha>`: the one start, asked for by name. A run SHOWS where the start record's `sha` or the
 # per-sha log is that commit's, whoever started it and whether or not it ended: the record it leaves says that.
 cmd_post_merge() { # exits 0 started or already shown · 1 not started, its line printed · 2 <sha> names no commit here
-  local sha gcd key val
+  local sha gcd val
   sha=$(git rev-parse -q --verify "$PM_SHA^{commit}" 2>/dev/null) || sha=""
   [ -n "$sha" ] || { echo "push-main: --post-merge $PM_SHA names no commit in this repository." >&2; exit 2; }
   gcd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit "$obs"
   val=""
-  [ ! -f "$gcd/gate-post-merge.start" ] || IFS=$'\t' read -r key val <"$gcd/gate-post-merge.start"   # its first line is `sha<TAB><sha>`
+  [ ! -f "$gcd/gate-post-merge.start" ] || { IFS= read -r val <"$gcd/gate-post-merge.start"; val=${val#sha$'\t'}; }   # its first line is `sha<TAB><sha>`
   if [ "$val" = "$sha" ] || [ -f "$gcd/gate-post-merge-${sha:0:8}.log" ]; then
     echo "push-main: post-merge bar already shows for ${sha:0:8}" >&2
     exit 0
@@ -2008,13 +2008,14 @@ check_tip_holds() { # tip or empty · sha -> 0 it does
 # this sha AND a real bar's record; a stub, or no record, is `landed-ungated`. A re-run that pushed nothing keeps
 # the prior tip the sha's first record names, since the tip it read itself is the landed commit.
 write_landing_outcome() { # the exit -> 0 always; one line where it could not be written
-  local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none run=none bar=none cls=refused s="" b="" g="" had="" d
+  local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none run=none bar=none cls=refused s="" b="" g="" had="" d t
   [ -n "$sha" ] || sha=$(git rev-parse -q --verify "$LAND_ACT^{commit}" 2>/dev/null) || return 0
   [ "$rc" != 2 ] || [ -n "$LAND_LOST" ] || return 0   # an argument refusal, keyed by no sha
   if [ -n "$LAND_TRIED" ]; then
-    [ ! -f "$allowfile" ] || IFS=$'\t' read -r s g _ < "$allowfile"
+    # Split and not read by a tab: `read` drops an empty first field, and a path would then stand as the bar's class.
+    [ ! -f "$allowfile" ] || { IFS= read -r s < "$allowfile"; s+=$'\t\t'; g=${s#*$'\t'}; g=${g%%$'\t'*}; s=${s%%$'\t'*}; }
     [ "$s" != "$sha" ] || { allow=$sha; run=${g:-none}; }
-    [ ! -f "$barfile" ] || IFS=$'\t' read -r b _ < "$barfile"
+    [ ! -f "$barfile" ] || { IFS= read -r b < "$barfile"; b=${b%%$'\t'*}; }
     bar=${b:-none}
   fi
   if [ "$rc" != 3 ] && [ -z "$LAND_LOST" ] && s=$(git ls-remote "$remote" "refs/heads/$def" 2>/dev/null); then
@@ -2031,8 +2032,8 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
   elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
   elif [ "$rc" = 3 ] || [ -n "$LAND_LOST" ]; then cls=unreachable
   fi
-  if ! { mkdir -p "$d" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
-      "$cls" "${prior:--}" "$allow" "$run" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$d/$sha.$$" && mv -f "$d/$sha.$$" "$d/$sha"; } 2>/dev/null; then
+  if ! { mkdir -p "$d" && derive_temp_path t "$d/$sha" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
+      "$cls" "${prior:--}" "$allow" "$run" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$t" && mv -f "$t" "$d/$sha"; } 2>/dev/null; then
     echo "push-main: the outcome of ${sha:0:8}, $cls, could not be recorded at $d/$sha" >&2
   fi
   LAND_CLASS=$cls LAND_SHA=$sha   # what `write_landed_exit` reads next

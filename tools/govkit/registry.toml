@@ -1835,7 +1835,7 @@ tag = "leg.gov.run-gates-adopter-e2e"
 tests = ["feature.run-gates"]
 purpose = "grades the run-gates adopter on its effects"
 argv = ["bash", "{prefix}/run-gates/adopt-run-gates.test.sh"]
-guard = ["{prefix}/run-gates/"]
+guard = ["{prefix}/run-gates/", "{prefix}/integrations/"]
 chunk = "e2e"
 subject = "kit"
 ceiling = 460
@@ -3571,7 +3571,7 @@ name = "kit walk selftest"
 tag = "leg.gov.kit-walk-selftest"
 why = "it runs `<prefix>/govkit/kit_walk.py --selftest`, every planted end of an install and an update of the kits: each closing word, a stop that is run again and one left to the owner, the order of each run the adopter owes, the owner's own run of those, killed and failed, the backlog step, and one install of every kit over an empty repository. The deployer is a registry entry marked not installable that never travels into a target, so an adopter has nothing there to run. DEPL-dShippedRelease-17."
 tests = ["feature.govkit"]
-purpose = "installs and updates planted repositories and reads how each run ends"
+purpose = "installs and updates planted repositories to each end"
 argv = ["python", "{prefix}/govkit/kit_walk.py", "--selftest"]
 guard = [
   "{prefix}/govkit/",

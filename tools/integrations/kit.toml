@@ -25,13 +25,13 @@ policies = [
 include = "**"
 role = "engine"
 
-# THE EMITTED WORKFLOW (DEPL-dShippedRelease-8). Rendered, since the default branch and the install prefix are the project's,
-# and only for a project whose deploy.toml holds `[gate_runner.ci]`. The rule above still ships the template.
+# THE EMITTED WORKFLOW (DEPL-dShippedRelease-8). Rendered, since the default branch and the place of the bar's runner are the
+# project's, and only for a project whose deploy.toml holds `[gate_runner.ci]`. The rule above still ships the template.
 [[files]]
 include = ["ci/gov-bar.template.yml"]
 role = "rendered"
 to = ".github/workflows/gov-bar.yml"
-placeholders = ["ACTION_CHECKOUT", "DEFAULT_BRANCH", "PREFIX"]
+placeholders = ["ACTION_CHECKOUT", "BAR_RUNNER", "DEFAULT_BRANCH"]
 
 [adopt]
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
@@ -82,7 +82,7 @@ tests = ["feature.integrations"]
 enforces = ["practice.gate"]
 name = "integrations release"
 subject = "kit"
-purpose = "drives a landed commit through stub environments, past each way a pass ends"
+purpose = "drives a landed commit through stub environments"
 argv = ["python", "{kit}/release_fixture.py", "--all"]
 guard = ["{kit}/", "{prefix}/loop/deploy_items.py", "{prefix}/runtime/points.toml", "{prefix}/runtime/owner_items.py"]
 ceiling = 1500
@@ -98,7 +98,7 @@ tests = ["feature.integrations"]
 enforces = ["practice.gate"]
 name = "compose-systemd engine fixtures"
 subject = "kit"
-purpose = "drives the compose-systemd engine over stub daemons, past each way a swap is refused"
+purpose = "drives the compose-systemd engine over stub daemons"
 argv = ["python", "{kit}/engines/compose_systemd.py", "--fixture", "--all"]
 guard = ["{kit}/engines/", "{kit}/adapters.py"]
 ceiling = 900

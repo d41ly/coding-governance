@@ -110,6 +110,7 @@ WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claud
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
 Exit 0 every arm held, 1 one did not.
 """
+import contextlib
 import json
 import os
 import pathlib
@@ -139,6 +140,37 @@ BAD = ("--dangerously-skip-permissions", "--allow-dangerously-skip-permissions",
 # A runner's GIT_DIR or GOV_DEFAULT_BRANCH would retarget the scratch repository's git and `policy.py get`.
 SCRATCH_ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
 results = []
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
 
 
 def check(arm, ok, seen=""):
@@ -812,7 +844,7 @@ def test_session_tick():
     tick run in the foreground, one that keeps the hook's stdout, and one that runs with no session id."""
     said_by = "DEPL-dShippedRelease-3 AC11 "
     nap = 12
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with build_scratch_dir() as tmp:
         root = pathlib.Path(tmp)
         kit = root / "gov" / HERE.name
         shutil.copytree(HERE, kit, ignore=shutil.ignore_patterns("__pycache__", "fixtures", "selftest.py", "*.test.sh"))

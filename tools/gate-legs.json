@@ -617,7 +617,7 @@
     "tests": [
       "feature.lexicon"
     ],
-    "purpose": "arms the placeholder predicate, each arm asserting its message",
+    "purpose": "arms the placeholder predicate, each arm by its message",
     "argv": [
       "bash",
       "{prefix}/check-placeholders.test.sh"
@@ -854,7 +854,7 @@
     "tests": [
       "feature.integrations"
     ],
-    "purpose": "drives a landed commit through stub environments, past each way a pass ends",
+    "purpose": "drives a landed commit through stub environments",
     "argv": [
       "python",
       "{prefix}/integrations/release_fixture.py",
@@ -882,7 +882,7 @@
     "tests": [
       "feature.integrations"
     ],
-    "purpose": "drives the compose-systemd engine over stub daemons, past each way a swap is refused",
+    "purpose": "drives the compose-systemd engine over stub daemons",
     "argv": [
       "python",
       "{prefix}/integrations/engines/compose_systemd.py",
@@ -4407,7 +4407,8 @@
       "{prefix}/run-gates/adopt-run-gates.test.sh"
     ],
     "guard": [
-      "{prefix}/run-gates/"
+      "{prefix}/run-gates/",
+      "{prefix}/integrations/"
     ],
     "chunk": "e2e",
     "subject": "kit",
@@ -6823,7 +6824,7 @@
     "tests": [
       "feature.govkit"
     ],
-    "purpose": "installs and updates planted repositories and reads how each run ends",
+    "purpose": "installs and updates planted repositories to each end",
     "argv": [
       "python",
       "{prefix}/govkit/kit_walk.py",

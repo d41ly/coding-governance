@@ -280,3 +280,10 @@ reader = "{prefix}/integrations/ci/ci_emit.py"
 reads = "MARKER: the first line of the workflow a render wrote, without which the file is the project's own"
 kind = "marker"
 owner = "DEPL-dShippedRelease-8"
+
+[[marker]]
+word = "adopter"
+reader = "{prefix}/runtime/secret_scan.py"
+reads = "the Windows credential target `gov:<secret name>` the scan composes, for the secret `adopter-<key>` a read of a private project takes"
+kind = "label"
+owner = "DEPL-dShippedRelease-54"

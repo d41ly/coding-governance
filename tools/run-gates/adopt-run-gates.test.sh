@@ -280,11 +280,12 @@ refuse_wrong_shell() {
 refuse_wrong_shell || exit 2
 PY=$(resolve_python) || exit 2
 
-FLOOR_ASSERTIONS=27
+FLOOR_ASSERTIONS=30
 # RAISED 17 -> 23 by TOOL-dWitnessedBar-56 on 2026-11-20 for TOOL-dWitnessedBar-45, whose pass left the
 # floor where it was: section 8's six, the no-govkit target's one, AC1's two, AC2's two and AC3's one.
 # Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 23 -> 27 by DEPL-dShippedRelease-10: the wiring verdict's four, one per `ok … || nope` pair.
+# RAISED 27 -> 30 by DEPL-dShippedRelease-54: section 10's three, one per target, each unconditional.
 n=0
 bad=0
 ok()   { n=$((n+1)); echo "  ok   — $1"; }
@@ -502,6 +503,29 @@ out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
 [ "$rc" = 1 ] && [[ $out == *'[check.gov]'* ]] && [[ $out == *'| ran gov'* ]] \
   && ok "AC12 where govkit sits the [check.gov] argv replaces the kit's" \
   || nope "AC12 the [check.gov] argv did not replace the kit's (rc=$rc): $out"
+
+# ---- 10: THE PINS' LEG WHERE IT SHIPS (DEPL-dShippedRelease-54 S3). An adopter's bar runs the argv the integrations kit's
+# descriptor states, less gov's own `--workflow`, over a tree that may hold no workflow, one of its own, or the rendered one.
+# A target of vendor/ holds that kit whole and the runner's, and its own workflow names an action by a tag, which the leg must
+# not grade: it is the project's. Each of the three runs exits 0 and says that no row's use was graded.
+CI=$( cd "$KITDIR" && "$PY" -c 'import leg_factory as f; print(f.resolve_kit_dir("integrations", "adapters.py", f.HERE).as_posix())' 2>&1 )
+T=$(build_target pinsleg vendor); CIN="vendor/${CI##*/}"
+cp -r "$CI" "$T/$CIN" && printf '{"prefix": "vendor"}\n' > "$T/.governance/install.json"
+printf '[gate_runner.ci]\nsystem = "github-actions"\n' > "$T/.governance/deploy.toml"
+run_pins_leg() { ( cd "$T" && "$PY" -c 'import subprocess, sys, tomllib
+leg, = (row for row in tomllib.load(open(sys.argv[1] + "/kit.toml", "rb"))["gate_leg"] if row["name"] == "emitted ci pins")
+sys.exit(subprocess.run([sys.executable, *(word.replace("{kit}", sys.argv[1]) for word in leg["argv"][1:])]).returncode)' "$CIN" 2>&1 ); }
+for tree in 'no workflow' 'a workflow of its own' 'the rendered workflow'; do
+  case $tree in
+  a*) mkdir -p "$T/.github/workflows" && printf 'on: push\njobs:\n  own:\n    steps:\n      - uses: actions/checkout@v4\n' > "$T/.github/workflows/own.yml"; held=own.yml ;;
+  the*) made=$( cd "$T" && GOV_DEFAULT_BRANCH=trunk "$PY" "$CIN/ci/ci_emit.py" render --target . 2>&1 ); held=gov-bar.yml ;;
+  *) held='' ;;
+  esac
+  out=$(run_pins_leg); rc=$?
+  [ "$rc" = 0 ] && [[ $out == 'row use — not graded · no --workflow'* ]] && { [ -z "$held" ] || [ -s "$T/.github/workflows/$held" ]; } \
+    && ok "AC1 the shipped pins leg is green over a target with $tree" \
+    || nope "AC1 the shipped pins leg is not green over a target with $tree (rc=$rc): $out ${made:-}"
+done
 
 echo
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "adopt-e2e: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; bad=1; }

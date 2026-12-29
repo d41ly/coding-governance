@@ -437,7 +437,7 @@ def run_selftest():
              (brief % (base[:8], head[:8]), ranged, f"Round 1 read {foreign[:8]}...{base[:8]}."): "ambiguous"}
     # An end that is a name, on either side; beside a range that both ends name, the range is what is stated.
     symbolic = {f"**Reviewed range:** `{base}...HEAD`. **ROUND 1.**": "symbolic", f"Range reviewed: {base[:8]}..HEAD~2": "symbolic",
-                f"Range: origin/main...{head}": "symbolic", f"Range: v1.2.0..{head}": "symbolic", f"Range: {base}...feature-1.": "symbolic",
+                f"Range: hub/main...{head}": "symbolic", f"Range: v1.2.0..{head}": "symbolic", f"Range: {base}...feature-1.": "symbolic",
                 f"Range: {base}...HEAD, HEAD being {head[:8]}": "symbolic", f"Range: {base}...HEAD, that is {whole}": [base, head],
                 "Range: main...HEAD": "none"}
     # The line of a real spec audit's report, over a table of as many confirmed rows beside its refuted ones.

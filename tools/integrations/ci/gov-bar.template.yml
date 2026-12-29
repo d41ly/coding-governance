@@ -33,4 +33,4 @@ jobs:
         run: git remote set-head origin "$GITHUB_REF_NAME"
       - name: the merge bar
         # Every leg guard is ignored: a landed commit differs from its own base in nothing, so a guarded leg would be skipped.
-        run: GATE_FULL=1 bash {{PREFIX}}/run-gates/run-gates.sh
+        run: GATE_FULL=1 bash {{BAR_RUNNER}}
