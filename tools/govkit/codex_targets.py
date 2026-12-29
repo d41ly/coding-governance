@@ -106,11 +106,16 @@ def render_retrust_order(hooks) -> str:
             "Keep this file: the install receipt names it, and `govkit check` looks for it.\n")
 
 
+def derive_row_id(hooks) -> str:
+    """The id of the one row that these `hooks` leave, which their names alone decide."""
+    return f"{ROW_KIND}/{hashlib.sha256(chr(10).join(hooks).encode('utf-8')).hexdigest()[:12]}"
+
+
 def write_retrust_row(hooks, receipt, target, write_order) -> str:
     """The one `orders` row that these `hooks` leave in `receipt`, its order file written by `write_order(kind, key, text)`, which
     answers its path -> that path, from the root of `target`. A row for the same hooks gives way to it, so a second move of them
     leaves one step and not two."""
-    key = f"{ROW_KIND}/{hashlib.sha256(chr(10).join(hooks).encode('utf-8')).hexdigest()[:12]}"
+    key = derive_row_id(hooks)
     path = write_order(ORDER_KIND, key, render_retrust_order(hooks)).relative_to(target).as_posix()
     receipt["orders"] = [row for row in receipt.get("orders") or [] if row.get("id") != key] + [
         {"kind": ROW_KIND, "id": key, "path": path, "command": TRUST_COMMAND, "hooks": hooks}]

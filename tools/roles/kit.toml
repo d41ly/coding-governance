@@ -133,6 +133,8 @@ code = 3
 probe = { must_exist = "{skill_home}/build/SKILL.md" }
 means = "no-governing-doc"
 ok = true
+# Read by `govkit install` alone, which names this stop on the order it leaves the owner.
+then = "attended"
 
 # THE CATALOGUE LEG SHIPS (section 8 F2). It grades the shipped role files against the adopter's own
 # governing doc and its overlay's role units, so its subject is the adopter's tree, and a broken unit reds

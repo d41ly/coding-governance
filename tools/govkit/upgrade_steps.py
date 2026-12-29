@@ -209,8 +209,11 @@ SOURCE_RECEIPT_KEYS = ("release", "install_from", "source_remote", "superseded",
 STEP_RECEIPT_KEYS = ("schema", "steps", *SOURCE_RECEIPT_KEYS, "gov_source")
 # The openings of a stopped down's `failure`, the one `failure` an `applied` row may carry
 # (TOOL-dSafePassage-43); every down-stop text is built from an entry here, never retyped.
+# The last one is a down only a person may run, which the reverse walk held (DEPL-dShippedRelease-17): the record of it is
+# how the next rollback knows to ask whether it was run, and it ends in the commit that rollback went to.
 DOWN_STOP_PREFIXES = ("down interrupted:", "down exit ", "witness still holds after down",
-                      "reverted check exits ")
+                      "reverted check exits ", "down held:")
+DOWN_HELD = DOWN_STOP_PREFIXES[4]
 # Why an attended row stops either walk: the forward walk records it as the row's failure, the
 # reverse walk prints it beside the order that names the down (TOOL-dSafePassage-2 S5, -4 S4).
 ATTENDED_STOP = "attended: the step needs the target's code"
@@ -2277,11 +2280,13 @@ def read_staging_journal(target) -> dict[str, str | None]:
 
 
 def write_attended_order(target, gov_root, row: StepRow, phase: str = "up",
-                         to: str | None = None) -> pathlib.Path:
+                         to: str | None = None, said: str = "") -> pathlib.Path:
     """Write the outbox order an `attended` stop leaves (S5),
     `.governance/outbox/update-attended-step-<slug>.md`, the slug `render_order_slug` of the step id:
     the step, its resolved `phase` argv, why it is attended, and what the next walk does, in the one
-    shape of `render_attended_order` (DEPL-dShippedRelease-20 S1). Returns its path."""
+    shape of `render_attended_order` (DEPL-dShippedRelease-20 S1). `said` is what the step's own check, the
+    witness the walk ran first, wrote where it did not hold, so a step whose move is a recipe has it on the
+    order (DEPL-dShippedRelease-17 S6). Returns its path."""
     gk = load_govkit()
     argv = resolve_step_argv(getattr(row, phase), derive_step_context(
         row, target, gov_root, to if phase == "down" else None), row.id)
@@ -2289,11 +2294,14 @@ def write_attended_order(target, gov_root, row: StepRow, phase: str = "up",
     kind = gk.ATTENDED_ORDER_PREFIX.removeprefix("update-").removesuffix("-")
     verb, after = (("update --write", "The next `govkit update --write` runs the step's witness first, skips the step once that "
                     "witness holds, and walks the steps after it.") if phase == "up" else
-                   ("update --rollback", "The next `govkit update --rollback` passes this step only where the receipt holds no record "
-                    "of it and its witness no longer holds. Where the receipt records it, that run stops here again."))
+                   ("update --rollback", "The next `govkit update --rollback` passes this step only where its own check of your tree says it "
+                    "is undone, and records so; where it does not, that run stops here again. A step whose check cannot tell is recorded "
+                    "only where `govkit attend` runs the command for you."))
     why = (f"`govkit {verb}` stopped before the `{phase}` of the upgrade step `{row.id}`. Its row declares `needs-target = true`: its "
            f"code needs the target's own code, which the isolation contract keeps from every step govkit spawns, so govkit runs none "
            f"of it.\n\nRead the command below, then run it yourself. {after}")
+    if said.strip():
+        why += "\n\nThe step's own check says:\n\n" + "\n".join(f"> {ln}".rstrip() for ln in said.strip().splitlines())
     return gk.write_row_order(pathlib.Path(target) / ".governance" / "outbox", kind, row.id,
                               gk.render_attended_order(kind.removeprefix("attended-"), argv, why))
 
@@ -2432,7 +2440,8 @@ def run_step_walk(gov_root, target, receipt_path, receipt: dict, rows: list[Step
         # step's: it is how the next walk passes an attended step a person ran by hand (S5, AC5).
         # Its up is what the attended mode keeps from spawning, and move 2 below keeps it so.
         seen = row._replace(needs_target=False)
-        if run_spawn(seen, "witness")["verdict"] == "ok":
+        looked = run_spawn(seen, "witness")
+        if looked["verdict"] == "ok":
             # TOOL-dSafePassage-33 S2: the mark that lets the reverse walk read a missing image as
             # "never ran"; move 5 below, after an up, passes none. TOOL-dSafePassage-40 S1: only
             # where nothing says an up spawned; TOOL-dSafePassage-73 S2: the reverse walk's question.
@@ -2447,7 +2456,7 @@ def run_step_walk(gov_root, target, receipt_path, receipt: dict, rows: list[Step
             out["skipped"] += 1
             continue
         if derive_step_mode(row) == "attended":
-            out["order"] = write_attended_order(target, gov_root, row).relative_to(target).as_posix()
+            out["order"] = write_attended_order(target, gov_root, row, said=looked["tail"]).relative_to(target).as_posix()
             return set_stopped(row, ATTENDED_STOP)
         write(row, "failed", f"interrupted: started "
                 f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, no exit recorded")
@@ -2554,12 +2563,25 @@ def derive_down_verdict(row: StepRow, image_present: bool, down_rc,
     return None, "witness" if row.reverted is None else "reverted"
 
 
+def derive_undone_phase(row: StepRow, record: dict | None, image_present: bool) -> str | None:
+    """What tells `run_reverse_walk` that a step's down is no longer owed, asked before the down (DEPL-dShippedRelease-17, the ask
+    DEPL-dShippedRelease-173): `witness`, undone where it does not hold, or `reverted`, undone where it exits 0; None where nothing
+    may be asked and the down is run. Asked of a row recorded nowhere or `rolled-back`; of one whose down the walk before held for a
+    person, by its own `reverted` where it has one, but for a row under `reverted = "down-exit"`, whose down alone can tell; and of
+    one the forward walk stopped at for a person with no before-image, since no up of it is on record either."""
+    state, failure = (record["state"], record.get("failure") or "") if record else (None, "")
+    if failure.startswith(DOWN_HELD):
+        return None if row.reverted == DOWN_EXIT else "reverted" if row.reverted is not None else "witness"
+    return "witness" if state in (None, "rolled-back") or (failure == ATTENDED_STOP and not image_present) else None
+
+
 def run_reverse_walk(gov_root, target, receipt_path, receipt: dict, rows: list[StepRow],
                      to: str | None = None) -> dict:
     """Down `rows`, `derive_reverse_steps`' order, over `target` (TOOL-dSafePassage-4 S4), every
     spawn through `run_step_reread`. Per step: (1) one recorded `rolled-back` or nowhere runs its
-    witness first and is skipped where it does not hold, nothing of it applied; (2) a row needing
-    target code stops the walk with `write_attended_order`'s order naming its down; (3) its state
+    witness first and is skipped where it does not hold, nothing of it applied, and one waiting for a
+    person is asked by `derive_undone_phase` and recorded `rolled-back` where it is undone; (2) a row needing
+    target code stops the walk with `write_attended_order`'s order naming its down, recorded `down held:`; (3) its state
     kept, `failure` `down interrupted: ...` is persisted BEFORE the spawn, a row recorded nowhere
     or `rolled-back` with no before-image marked `"via": "witness"` (TOOL-dSafePassage-39, -73's
     `test_up_unrecorded`); (4) its down, a non-zero
@@ -2601,14 +2623,27 @@ def run_reverse_walk(gov_root, target, receipt_path, receipt: dict, rows: list[S
         # The row's last record, read before move 3 rewrites it: derive_down_verdict's scope.
         record = next((r for r in read_step_states(receipt) if r["id"] == row.id), None)
         state = record["state"] if record else None
-        if state in (None, "rolled-back"):
-            if run_step_reread(seen, "witness", target, gov_root, receipt_path, receipt)["verdict"] != "ok":
-                print(f"step {row.id} · skipped (nothing applied)")
-                out["downs"].append((row.id, "skipped (nothing applied)"))
+        phase = derive_undone_phase(row, record, derive_image_path(target, row.id).exists())
+        if phase is not None:
+            ok = run_step_reread(seen, phase, target, gov_root, receipt_path, receipt)["verdict"] == "ok"
+            if ok == (phase == "reverted"):
+                said = "skipped (nothing applied)"
+                if state not in (None, "rolled-back"):
+                    said = ("rolled-back, by the down a person ran" if record["failure"].startswith(DOWN_HELD) else
+                            "rolled-back, its up never ran")
+                    if test_steps_recordable(receipt):
+                        write_step_record(receipt_path, receipt, row, "rolled-back")
+                print(f"step {row.id} · {said}")
+                out["downs"].append((row.id, said))
                 continue
-            state = "applied"
+            state = state if state in ("applied", "failed") else "applied"
         if derive_step_mode(row) == "attended":
             out["order"] = write_attended_order(target, gov_root, row, "down", to).relative_to(target).as_posix()
+            if test_steps_recordable(receipt):
+                # The next rollback reads this record, and asks whether the down it held was run.
+                write_step_record(receipt_path, receipt, row, state, f"{DOWN_HELD} {ATTENDED_STOP}" + (f", toward {to}" if to else ""),
+                                  "witness" if state == "applied" and test_up_unrecorded(
+                                      record["state"] if record else None, derive_image_path(target, row.id).exists()) else None)
             return set_stopped(row, f"{ATTENDED_STOP} — {out['order']} names its down")
         paths = read_image_paths(target, row.id)
         # TOOL-dSafePassage-70 S1: below schema 4 no row can hold the mark, as the forward walk's

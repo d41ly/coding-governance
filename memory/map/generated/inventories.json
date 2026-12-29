@@ -87,6 +87,7 @@
       "kit conformance",
       "kit placeholders (a declared token its adopter substitutes)",
       "kit version (one check)",
+      "kit walk selftest",
       "kit wiring (every descriptor's check)",
       "kit-placeholders self-test",
       "kit/dogfood doc parity",

@@ -129,6 +129,16 @@ def build_target(tmp: pathlib.Path, deploy: str | None, name: str = "target",
     return t
 
 
+def set_backlog_moved(t) -> None:
+    """The memory-tree conf an install seeded in the target `t` says its backlog has moved, where it leaves the mode blank, as an adopter's
+    does once the owner made that move. A blank one is on shards, so the first `update --write` over it stops for its owner at
+    `memory-tree/backlog-shards-to-builds` (DEPL-dShippedRelease-17 S6), and a fixture that grades something else of that run would
+    read the stop. A target with no such conf is left as it is."""
+    conf = pathlib.Path(t) / ".memory-tree.conf"
+    if conf.is_file():
+        conf.write_bytes(conf.read_bytes().replace(b'\nBACKLOG_MODE=""', b'\nBACKLOG_MODE="builds"'))
+
+
 #: The six answers shapes 6 and 7 fix over the stubs (PLAY-dOrderedCharter-80 S7), one constant so the
 #: default install and the aged one cannot drift apart. Moved here from `matrix.py` with the two
 #: functions below at their second consumer, the deployer suite's recall closure (TOOL-dTotalRecall-21 S11).

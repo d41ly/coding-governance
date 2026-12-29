@@ -3565,3 +3565,33 @@ ceiling = 1000
 subject = "kit"
 enforces = ["practice.gate"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "kit walk selftest"
+tag = "leg.gov.kit-walk-selftest"
+why = "it runs `<prefix>/govkit/kit_walk.py --selftest`, every planted end of an install and an update of the kits: each closing word, a stop that is run again and one left to the owner, the order of each run the adopter owes, the owner's own run of those, killed and failed, the backlog step, and one install of every kit over an empty repository. The deployer is a registry entry marked not installable that never travels into a target, so an adopter has nothing there to run. DEPL-dShippedRelease-17."
+tests = ["feature.govkit"]
+purpose = "installs and updates planted repositories and reads how each run ends"
+argv = ["python", "{prefix}/govkit/kit_walk.py", "--selftest"]
+guard = [
+  "{prefix}/govkit/",
+  "{prefix}/codebase-map/kit.toml",
+  "{prefix}/lexicon/kit.toml",
+  "{prefix}/loop/kit.toml",
+  "{prefix}/memory-tree/kit.toml",
+  "{prefix}/memory-tree/adopt-memory-tree.sh",
+  "{prefix}/memory-tree/backlog.py",
+  "{prefix}/playbook/kit.toml",
+  "{prefix}/process-monitor/kit.toml",
+  "{prefix}/process-monitor/census.py",
+  "{prefix}/roles/kit.toml",
+  "{prefix}/run-gates/check-receipt.py",
+  "{prefix}/runtime/harnesses/",
+  "{prefix}/unattended/kit.toml",
+  "{prefix}/workflows/kit.toml",
+]
+chunk = "selftests"
+ceiling = 1200
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]

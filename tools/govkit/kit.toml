@@ -46,3 +46,15 @@ terminal = true
 verb = "offer"
 run = "offer.py"
 terminal = true
+
+# `gov install` and `gov update` (DEPL-dShippedRelease-17 S9): the kits put into a repository in one pass, and moved to a release. Each
+# ends on one word of its own closed set, which says what comes next, so neither names a step here.
+[[command]]
+verb = "install"
+run = "govkit.py"
+terminal = true
+
+[[command]]
+verb = "update"
+run = "govkit.py"
+terminal = true

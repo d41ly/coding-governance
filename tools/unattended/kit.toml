@@ -225,6 +225,9 @@ argv = ["bash", "{kit}/adopt-unattended.sh", "--check"]
 code = 1
 probe = { must_not_exist = ".unattended.conf" }
 means = "no-project-layer"
+# Read by `govkit install` alone, which names this stop on the order it leaves the owner. With no `ok`, `apply` and the
+# kit's check still fail on it.
+then = "attended"
 
 [[outcome]]
 code = 1

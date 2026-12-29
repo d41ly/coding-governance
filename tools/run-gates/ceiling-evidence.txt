@@ -87,6 +87,7 @@ kickoff-manifest ratchet	15.6	1	a	2026-09-24	runner
 kickoff-manifest ratchet	2.3	1	d	2026-11-22	runner
 kit placeholders (a declared token its adopter substitutes)	1.7	1	a	2026-11-13	runner
 kit placeholders (a declared token its adopter substitutes)	0.9	1	d	2026-11-22	runner
+kit walk selftest	328.0	1	d	2026-12-29	direct CLI, the sum of its cases each run alone in a process of its own, every one held, build pass of DEPL-dShippedRelease-17, box load not measured; not a run of the leg
 kit-placeholders self-test	9.8	2	a	2026-09-24	runner
 kit/dogfood doc parity	5.2	2	a	2026-09-24	runner
 layer dependencies (the core never depends on an expansion)	3.6	1	a	2026-11-02	check_layers.py on the worktree at 64454cba with the pass staged, timed by bash time, 3.6s wall, build pass of PLAY-dOrderedCharter-16

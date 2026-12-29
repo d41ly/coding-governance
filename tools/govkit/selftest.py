@@ -933,7 +933,11 @@ def settle(t: pathlib.Path, msg: str = "fixture") -> None:
 
     Without this, twelve arms went red and two more passed VACUOUSLY: their re-apply refused,
     wrote nothing, and "the edit survived" was trivially true because nothing had run.
+
+    The seeded backlog mode is set to `builds` first, which is what lets the update of a target that holds the memory-tree kit
+    end: on shards it stops for its owner (DEPL-dShippedRelease-17 S6), whose own case is `kit_walk.py`'s `backlog-step`.
     """
+    set_backlog_moved(t)
     git(t, "add", "-A")
     git(t, "commit", "-qm", msg)
 
@@ -1015,7 +1019,7 @@ def write_vintage_receipt(govroot: pathlib.Path, target: pathlib.Path,
 
 
 sys.path.insert(0, str(HERE))
-from fixture_target import build_scratch_gov, build_target  # noqa: E402 — TOOL-dSafePassage-5 S12, -26 S19: the factories
+from fixture_target import build_scratch_gov, build_target, set_backlog_moved  # noqa: E402 — TOOL-dSafePassage-5 S12, -26 S19: the factories
 from fixture_target import INSTALL_ANSWERS, render_deploy_tail  # noqa: E402 — TOOL-dTotalRecall-21 S11
 
 # TOOL-dQuietDisk-11 S1/S2: one suite template cache per run, loaded by path from gov's lib dir.
@@ -1112,8 +1116,9 @@ def check_skill_home(tmp: pathlib.Path) -> None:
         t = tmp / "tables" / "target"
         d = G.load_toml(KIT_DIRS["lexicon"] / "kit.toml")
         ctx = G.target_context(t, G.load_deploy(t), "lexicon", d)
-        probes = [G.resolve_tokens(o["probe"]["must_exist"], ctx)[0] for o in d.get("outcome", [])
-                  if "must_exist" in (o.get("probe") or {})]
+        asked = [(o.get("probe") or {}).get("must_exist") or [] for o in d.get("outcome", [])]
+        probes = [G.resolve_tokens(p, ctx)[0] for paths in asked for p in (paths if isinstance(paths, list) else [paths])
+                  if "{skill_home}" in p]
     check("[dWellOiledMachine-14 AC4] under a fixture table the Skill and its lf_pin land under .agents/skills",
           p.returncode == 0 and "] .agents/skills/lexicon/SKILL.md " in p.stdout
           and ".gitattributes:.agents/skills/lexicon/SKILL.md" in p.stdout and ".claude/skills" not in p.stdout,
@@ -1170,6 +1175,32 @@ def check_kit_hooks() -> None:
     text = gk.render_attended_order("hook", ["python", "a b.py", "<id>"], "Why.")
     check("[dSR-20] AC3 an order is its kind, its reason and one line quoted for a shell",
           text == "# Run this in your own session: hook\n\nWhy.\n\n    python 'a b.py' '<id>'\n", text)
+
+
+def check_walk_routes() -> None:
+    """DEPL-dShippedRelease-17 AC1 and S9: the words an install and an update close on are the outcomes of their two items, each with a
+    route, and neither item has one more. `lock-reclaimed` is no outcome: it stands after the word of the run that took the lock over.
+    Red against a word with no route. And `then`, over the real descriptors: each row that has one is a word `selfcheck` takes, and a
+    `continue` stands beside the `ok` it needs."""
+    gk = govkit_module()
+    words = set(gk.load_sibling("kit_walk").KIT_WALK_OUTCOMES) - {"lock-reclaimed"}
+    items = {row["tag"]: row for row in gk.load_toml(gk.resolve_kit_dir("loop", "loop.toml", HERE) / "loop.toml")["item"]}
+
+    def derive_unrouted(tag, known) -> set:
+        """What `known` and the outcomes and routes of the item `tag` do not all hold."""
+        return (known | set(items[tag]["outcomes"]) | set(items[tag]["routes"])) - (known & set(items[tag]["outcomes"]) & set(items[tag]["routes"]))
+    for verb in ("install", "update"):
+        tag = f"item.kits.{verb}"
+        check(f"[dSR-17] AC1 each closing word of {verb} has a route of its item, and it has no other", not derive_unrouted(tag, words), derive_unrouted(tag, words))
+        check(f"[dSR-17] AC1 LIVENESS a word with no route is found at {verb}", derive_unrouted(tag, words | {"fx-word"}) == {"fx-word"})
+        check(f"[dSR-17] S9 `attended` of {verb} goes on to its owner's own item", items[tag]["routes"]["attended"] == f"{tag}-attended"
+              and items[f"{tag}-attended"]["actor"] == "owner", str(items[tag]["routes"]))
+    descs = gk.read_descriptors(GOV_ROOT, gk.load_registry(GOV_ROOT), gk.Report())
+    said = {(eid, row.get("means")): row["then"] for eid, (d, _p) in descs.items() for row in d.get("outcome", []) if "then" in row}
+    check("[dSR-17] S3 every `then` of the kits is one `selfcheck` takes, and both words are in use",
+          not gk.check_outcome_then(descs) and set(said.values()) == set(gk.OUTCOME_THEN), str(said))
+    check("[dSR-17] S3 no stop that only the owner answers reads as accepted where a check shares its exit",
+          not [k for k, (d, _p) in descs.items() for row in d.get("outcome", []) if row.get("then") == "attended" and row.get("ok") and row["code"] == 1])
 
 
 def check_retired_selection() -> None:
@@ -11043,6 +11074,7 @@ def main() -> int:
         check_skill_home(tmp / "sh")
         check_codex_targets()
         check_kit_hooks()
+        check_walk_routes()
         check_retired_selection()
         check_not_installable_selection()
         check_malformed_only_block()
@@ -15804,6 +15836,7 @@ user_skills = "/tmp/gk-fake-skills"
         check("[-12] RULING-A LIVENESS ...and left them STAGED, which is the state under test",
               bool(gout(_oa, "diff", "--cached", "--name-only", "HEAD").split()),
               gout(_oa, "diff", "--cached", "--name-only", "HEAD")[:300])
+        set_backlog_moved(_oa)   # no receipt row claims the conf, so this stages and dirties nothing the arm reads
         _poa2 = run("update", "--target", str(_oa), "--write")
         # ROUND 4's M5: this asserted an ABSENCE and never touched the return code, while its
         # negative twin below asserts `returncode == 2 and "DIRTY" in ...` -- a one-token asymmetry
@@ -21540,9 +21573,10 @@ user_skills = "/tmp/gk-fake-skills"
             # DEPL-aRepatriatedFork-13 S4. Prints one parity line per contract and, for a failing
             # probe, the argv TEMPLATE with `{own}` unresolved — never the argv it spawned.
             "measure_contract_parity": None,
-            # Its three callers, `apply` and `update` twice, print each argv once it has run and not
+            # Three of its callers, `apply` and `update` twice, print each argv once it has run and not
             # before. `update`'s announcement is gated on `_rerender_on`, which GOVKIT_RERENDER=0 and
-            # the offer mode turn off, so a needle for it would turn on an environment value.
+            # the offer mode turn off, so a needle for it would turn on an environment value. `attend`
+            # prints each before it, and is refused to a caller with no terminal, which this suite is.
             "run_target_argv": None,
             # TOOL-aMeteredSweep-1. `mint` prints a regenerate argv only when it FAILED, never the
             # one it is about to run, so there is no announcement for a needle to pin.
@@ -24817,8 +24851,9 @@ user_skills = "/tmp/gk-fake-skills"
               f"{_bad23} · run_target_argv {'found' if _fn23 is not None else 'absent'}")
         _calls23 = [n.lineno for n in _ast.walk(_tree23) if isinstance(n, _ast.Call)
                     and isinstance(n.func, _ast.Name) and n.func.id == "run_target_argv"]
-        check("[dRB-23] AC4 run_target_argv is called exactly three times: CONFIGURE, the "
-              "regenerate site and the gained loop", len(_calls23) == 3, str(_calls23))
+        # The fourth is the owner's own run, `attend` (DEPL-dShippedRelease-17 S5), whose output is the owner's to read and is not decoded.
+        check("[dRB-23] AC4 run_target_argv is called exactly four times: CONFIGURE, the "
+              "regenerate site, the gained loop and the owner's own run", len(_calls23) == 4, str(_calls23))
 
         # ========= DEPL-cMendedVintage-21 — THE ATOMIC WRITE IS ONE HELPER, AND OBSERVED =========
         # The mitigation above (`-13` S6) was implemented and UNGRADED. `-13` AC6 compares the

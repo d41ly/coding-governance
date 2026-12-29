@@ -1545,6 +1545,12 @@ kit's own README.
 
 ## Maintenance
 
+**One command does §2 to §5 on a repository with no kits yet.** `python <gov>/<prefix>/govkit/govkit.py install --target <project>
+--kits a,b,…` writes the descriptor, lands the kits and runs each one's set-up in one pass, then ends on `outcome: <word>`. What
+waits for the owner is one order under `.governance/outbox/`, and `govkit.py attend` runs the commands among it from the owner's own
+terminal. [help/install.md](help/install.md) says what each word asks for. Do not run `attend` for the owner: it refuses a caller
+that has no terminal.
+
 **You do not have to start an update yourself.** Where your project granted it, gov leaves the update of a release on the branch
 `gov/update-<release>` of your own remote, having run none of your code. The branch's `.governance/outbox/update-offer-<release>.md`
 lists what is left for you to run. [help/offers.md](help/offers.md) says how to finish one, and which rule your remote needs before

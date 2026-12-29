@@ -677,14 +677,32 @@ if [ "$MODE" = --render ]; then
   exit 0
 fi
 
+# A MEMORY ROOT THE DEPLOYER ALONE FILLED (DEPL-dShippedRelease-17 S8). An install lands its seed files, the
+# kickoff manifest under `guides/` among them, before any adopter runs, so on a first install the folder is there
+# with no marker and nobody's own file in it. It answers true only where the folder holds a file and each one is a
+# `seed` row of the install receipt: no receipt, an empty folder or one file more is somebody's tree, and refused.
+check_seed_only() {
+  "$_PY" -I -c '
+import json, pathlib, sys
+try:
+    rows = json.loads(pathlib.Path(".governance/install.json").read_text(encoding="utf-8")).get("files") or []
+except (OSError, ValueError, AttributeError):
+    sys.exit(1)
+seeds = {str(r.get("path")) for r in rows if isinstance(r, dict) and r.get("role") == "seed"}
+held = {f.as_posix() for f in pathlib.Path(sys.argv[1]).rglob("*") if f.is_symlink() or not f.is_dir()}
+sys.exit(0 if held and held <= seeds else 1)' "$1"
+}
+
 # Idempotent converge: a tree already scaffolded by this kit (marker present) is a clean no-op; a
 # foreign/half-scaffolded memory/ is refused with a recovery hint; otherwise fall through and scaffold.
 if [ -d "$M" ]; then
   if [ -f "$M/HYGIENE.md" ] && grep -q 'gov:kit memory-tree@' "$M/HYGIENE.md"; then
     echo "$M/ already scaffolded by memory-tree — nothing to do."; exit 0
   fi
-  echo "$M/ exists without a memory-tree marker — refusing to overwrite. If a prior scaffold crashed, 'rm -rf $M' and re-run; otherwise migrate manually (README: Adopting into an existing tree)." >&2
-  exit 1
+  if ! check_seed_only "$M"; then
+    echo "$M/ exists without a memory-tree marker — refusing to overwrite. If a prior scaffold crashed, 'rm -rf $M' and re-run; otherwise migrate manually (README: Adopting into an existing tree)." >&2
+    exit 1
+  fi
 fi
 
 # `project/` still needs creating even though it now holds only files: the registry printf

@@ -6760,5 +6760,44 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "kit walk selftest",
+    "tag": "leg.gov.kit-walk-selftest",
+    "tests": [
+      "feature.govkit"
+    ],
+    "purpose": "installs and updates planted repositories and reads how each run ends",
+    "argv": [
+      "python",
+      "{prefix}/govkit/kit_walk.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/govkit/",
+      "{prefix}/codebase-map/kit.toml",
+      "{prefix}/lexicon/kit.toml",
+      "{prefix}/loop/kit.toml",
+      "{prefix}/memory-tree/kit.toml",
+      "{prefix}/memory-tree/adopt-memory-tree.sh",
+      "{prefix}/memory-tree/backlog.py",
+      "{prefix}/playbook/kit.toml",
+      "{prefix}/process-monitor/kit.toml",
+      "{prefix}/process-monitor/census.py",
+      "{prefix}/roles/kit.toml",
+      "{prefix}/run-gates/check-receipt.py",
+      "{prefix}/runtime/harnesses/",
+      "{prefix}/unattended/kit.toml",
+      "{prefix}/workflows/kit.toml"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1200,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

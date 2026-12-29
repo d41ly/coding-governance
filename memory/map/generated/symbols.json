@@ -233,6 +233,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "DowngradeRefused",
+      "kind": "class",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "DrawContention",
       "kind": "class",
       "file": "tools/loop/budget.py"
@@ -1346,6 +1351,11 @@
       "id": "Walk",
       "kind": "class",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "WalkWorld",
+      "kind": "class",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "WatchedDraw",
@@ -3886,6 +3896,11 @@
       "id": "build_asks_disposed_overrides",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_attended",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "build_attr_fixture",
@@ -8428,9 +8443,34 @@
       "file": "tools/govkit/steps/conf_to_policy.py"
     },
     {
+      "id": "check_attend_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "check_attend_dies_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "check_attend_fails_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "check_attend_strange_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_attendance_rows",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_attended_done",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_attended_landing",
@@ -8441,6 +8481,11 @@
       "id": "check_attended_lost",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_attended_undone",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_attr_line",
@@ -8511,6 +8556,11 @@
       "id": "check_backfill_plant",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "check_backlog_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_backlog_mode_shift",
@@ -10083,6 +10133,11 @@
       "file": "tools/hooks/format-guard.test.sh"
     },
     {
+      "id": "check_empty_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_encoding",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
@@ -10618,6 +10673,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "check_foreign_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_foreign_merge",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -11118,6 +11178,11 @@
       "file": "tools/playbook/code_enrich.py"
     },
     {
+      "id": "check_held_down_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_held_out_frozen",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -11320,6 +11385,11 @@
     {
       "id": "check_hooks_case",
       "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "check_hooks_case",
+      "kind": "function",
       "file": "tools/govkit/offer.py"
     },
     {
@@ -11476,6 +11546,11 @@
       "id": "check_inside",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "check_install_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_install_from",
@@ -13013,6 +13088,11 @@
       "file": "tools/settings-merge.py"
     },
     {
+      "id": "check_outcome_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_outcome_matches",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -13031,6 +13111,11 @@
       "id": "check_outcome_states",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "check_outcome_then",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_outside_views_plant",
@@ -15563,6 +15648,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "check_scoped_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_scout_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -15591,6 +15681,11 @@
       "id": "check_sections",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_seed_only",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt-memory-tree.sh"
     },
     {
       "id": "check_seed_plant",
@@ -16930,6 +17025,11 @@
     {
       "id": "check_terminal_proof",
       "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_terminal_proof",
+      "kind": "function",
       "file": "tools/lib/guarded_write.py"
     },
     {
@@ -16966,6 +17066,11 @@
       "id": "check_tg",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "check_then_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_ticket_moved",
@@ -17508,6 +17613,11 @@
       "file": "tools/govkit/adopter_reading.py"
     },
     {
+      "id": "check_unrun_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_unset_image",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
@@ -17713,6 +17823,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "check_walk_routes",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_wants",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -17816,6 +17931,11 @@
       "id": "check_witness_sha",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_words_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_work",
@@ -18116,6 +18236,11 @@
       "id": "cmd_asks",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "cmd_attend",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "cmd_audit_pins",
@@ -18466,6 +18591,11 @@
       "id": "cmd_get",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "cmd_install",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "cmd_intake",
@@ -22078,6 +22208,11 @@
       "file": "tools/runtime/preflight.py"
     },
     {
+      "id": "derive_hook_id",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "derive_hook_purpose",
       "kind": "function",
       "file": "tools/runtime/purposes.py"
@@ -24868,6 +25003,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "derive_row_id",
+      "kind": "function",
+      "file": "tools/govkit/codex_targets.py"
+    },
+    {
       "id": "derive_row_identity",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -26178,6 +26318,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "derive_undone_phase",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "derive_unfit",
       "kind": "function",
       "file": "tools/improve/prove.py"
@@ -26406,6 +26551,16 @@
       "id": "derive_wake_name",
       "kind": "function",
       "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "derive_walk_outcome",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "derive_walk_words",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "derive_watched",
@@ -29608,6 +29763,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "load_trust",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "load_unit_id",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -29880,6 +30040,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/govkit/matrix.py"
     },
     {
@@ -29916,6 +30081,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_witness.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/backlog_shards_to_builds.py"
     },
     {
       "id": "main",
@@ -35063,6 +35233,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_walk_outcome",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "print_where",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
@@ -36423,6 +36598,16 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "read_attended_rows",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
+      "id": "read_attended_steps",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "read_attr_population",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -36511,6 +36696,11 @@
       "id": "read_backlog_mode",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_backlog_mode",
+      "kind": "function",
+      "file": "tools/govkit/steps/backlog_shards_to_builds.py"
     },
     {
       "id": "read_backlog_mode",
@@ -47158,6 +47348,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "read_targetless",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "read_task_gone",
       "kind": "function",
       "file": "tools/runtime/resume-tick.test.sh"
@@ -52068,6 +52263,11 @@
       "file": "tools/workflows/check-protocol-parity.test.sh"
     },
     {
+      "id": "render_kit_command",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "render_kit_path",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -52811,6 +53011,11 @@
       "id": "render_receipt",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "render_recipe",
+      "kind": "function",
+      "file": "tools/govkit/steps/backlog_shards_to_builds.py"
     },
     {
       "id": "render_recipe",
@@ -55888,6 +56093,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "resolve_migration",
+      "kind": "function",
+      "file": "tools/govkit/steps/backlog_shards_to_builds.py"
+    },
+    {
       "id": "resolve_model_equivalent",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -57411,6 +57621,11 @@
       "id": "resolve_step_argv",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "resolve_step_row",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "resolve_store",
@@ -66613,6 +66828,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_walk_cases",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "run_walk_fields",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
@@ -69388,6 +69608,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "set_backlog_moved",
+      "kind": "function",
+      "file": "tools/govkit/fixture_target.py"
+    },
+    {
       "id": "set_bar_env",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -69851,6 +70076,11 @@
       "id": "set_tool_root",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "set_trust_program",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "set_trusted_hooks",
@@ -73968,6 +74198,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "write_attended_row",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "write_audit_opt_in",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -75810,6 +76045,11 @@
     {
       "id": "write_guarded",
       "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "write_guarded",
+      "kind": "function",
       "file": "tools/lib/guarded_write.py"
     },
     {
@@ -75933,6 +76173,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "write_hook_orders",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "write_hook_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -75996,6 +76241,11 @@
       "id": "write_input_record",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "write_install_order",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "write_install_receipt",
@@ -78431,6 +78681,11 @@
       "id": "write_step_announce",
       "kind": "function",
       "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "write_step_item",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "write_step_record",

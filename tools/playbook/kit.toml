@@ -175,6 +175,15 @@ stage = 1
 [check]
 argv = ["bash", "{prefix}/playbook/adopt-playbook.sh", "--target", ".", "--check"]
 
+# NO CHARTER YET: the render refuses a repository with no commit, and one whose answers name no CI file
+# (DEPL-dShippedRelease-17 S3). Both are the owner's to give, so `govkit install`, the one reader of `then`, names the stop on
+# the order it leaves. With no `ok`, `apply` and the check above still fail on it.
+[[outcome]]
+code = 1
+probe = { must_not_exist = "AGENTS.md" }
+means = "no-charter"
+then = "attended"
+
 # GOV'S OWN ROW (DEPL-dShippedRelease-10 §8 F12), read by run-gates' `kit_wiring.py` where govkit sits in the
 # tree: the entry-files compare with gov's aliases, which no path of `apply` wires, so an adopter keeps the
 # argv above. Gov's charter compare is the leg `instruction render (one renderer of record)`.
