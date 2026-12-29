@@ -5283,7 +5283,7 @@ def check_roles_install(tmp: pathlib.Path, charter: bool = True, runner: bool = 
 # Every arm builds its own scratch gov: the engine and the step reader copied beside a registry and
 # descriptors written here, on a `main` branch with no remote, so the landed ref is the local `main`.
 STEPS_ENV = {k: v for k, v in os.environ.items() if k not in ("GOV_REMOTE", "GATE_PUSH_BASE")}
-STEPS_ENV.update(GOV_DEFAULT_BRANCH="main", GOVKIT_NO_REMOTE_PROBE="1")
+STEPS_ENV.update(GOV_DEFAULT_BRANCH="main", GOVKIT_NO_REMOTE_PROBE="1", GOVKIT_INSTALL_FROM="any-commit")
 
 
 def build_steps_gov(g: pathlib.Path, files: dict) -> str:
@@ -10411,7 +10411,7 @@ def check_public_remote(tmp: pathlib.Path) -> None:
 
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
-    (AC3, AC4, AC9 to AC13, AC15, AC16), each a scratch gov and target of its own; `check`'s reading of a planted
+    (AC3, AC4, AC9 to AC13, AC15, AC16, and DEPL-dShippedRelease-61 AC1 and AC2), each a scratch gov and target of its own; `check`'s reading of a planted
     receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
     rs5 = load_receipt_step()
@@ -10448,6 +10448,35 @@ def check_receipt_source(tmp: pathlib.Path) -> None:
                           "try:\n    govkit.load_sibling('no_such_sibling')\nexcept govkit.Refusal as e:\n    print(e)", str(HERE)],
                          capture_output=True, text=True, encoding="utf-8", cwd=str(lone)).stdout
     check("[dSR-25] an engine without a sibling it needs refuses naming it", "no no_such_sibling.py beside" in got, got)
+
+
+def check_install_override(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-61 — `GOVKIT_INSTALL_FROM` as this suite says it, and what `read_install_from` answers. A child of
+    each environment the suite spawns with is asked over a directory with no commit, which answers the catalogue's
+    `release-tag` once either assignment is cut: without it the suite's own installs are refused from the first release
+    tag on. The variable is then read over a target whose committed policy says the other value, in both directions."""
+    gk = govkit_module()
+    began = time.monotonic()
+    t = build_target(tmp, None, "io")
+    (t / ".governance").mkdir(exist_ok=True)
+    (t / ".governance" / "policy.toml").write_text('install.from = "any-commit"\n', encoding="utf-8", newline="\n")
+    git(t, "add", "-A")
+    git(t, "commit", "-qm", "the policy")
+    bare = tmp / "io-none"
+    bare.mkdir()
+    for name, env in (("this process", dict(os.environ)), ("STEPS_ENV", STEPS_ENV)):
+        p = subprocess.run([sys.executable, "-c", "import pathlib, sys\nsys.path.insert(0, sys.argv[1])\nimport govkit\n"
+                            "govkit.read_install_from(pathlib.Path(sys.argv[2]))", str(HERE), str(bare)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        check(f"[dSR-61] S2 a run spawned with the environment of {name} takes any commit",
+              p.stdout.splitlines() == ["install.from — any-commit by GOVKIT_INSTALL_FROM"], f"{p.returncode} {p.stdout}{p.stderr}")
+    for said, want in (("release-tag", "release-tag"), ("any-commit", "any-commit"), ("", "any-commit"), (None, "any-commit")):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), set_environ({"GOVKIT_INSTALL_FROM": said}):
+            got = gk.read_install_from(t)
+        check(f"[dSR-61] S1 GOVKIT_INSTALL_FROM {said!r} over a policy of any-commit reads {want}, " + ("said in one line" if said else "in silence"),
+              got == want and out.getvalue() == (f"install.from — {said} by GOVKIT_INSTALL_FROM\n" if said else ""), f"{got} · {out.getvalue()}")
+    print(f"install override: {time.monotonic() - began:.1f}s")
 
 
 def check_unreceived_entries(tmp: pathlib.Path) -> None:
@@ -10655,6 +10684,10 @@ def main() -> int:
     # blew the 600 s ceiling. Off for the whole suite; the probe's own arms drive the function
     # directly instead, so turning it off here costs no coverage.
     os.environ["GOVKIT_NO_REMOTE_PROBE"] = "1"
+    # DEPL-dShippedRelease-61 S2. This suite installs from the commit under test, which is no release, so once gov holds a
+    # release tag the default of `install.from` would refuse every `apply` below. Said here, for this process and what
+    # it spawns; `STEPS_ENV` says it too, since it was copied at import.
+    os.environ["GOVKIT_INSTALL_FROM"] = "any-commit"
 
     # DEPL-cMendedVintage-20. Source-level and fixture-free, so it runs before the scratch root
     # exists and costs one file read.
@@ -10840,6 +10873,7 @@ def main() -> int:
         check_receipt_schema(tmp / "drs")
         check_public_remote(tmp / "dpr")
         check_receipt_source(tmp / "drs5")
+        check_install_override(tmp / "dio")
         check_kit_attestations(tmp / "dka")
         check_blob_batch(tmp / "dbb")
         check_steps_recordable()

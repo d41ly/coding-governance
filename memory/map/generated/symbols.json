@@ -11298,6 +11298,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "check_install_override",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_install_targets",
       "kind": "function",
       "file": "tools/runtime/harness.py"
@@ -22746,6 +22751,11 @@
       "id": "derive_name",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "derive_name_texts",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "derive_named_paths",
@@ -65418,6 +65428,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "run_tagged_clone",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_tags",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -67841,6 +67856,11 @@
       "id": "scan_temp_tree",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_template_keys",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "scan_template_pairs",

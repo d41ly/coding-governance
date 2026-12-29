@@ -437,7 +437,8 @@ echo "== 8. TOOL-dWitnessedBar-45 — the leg factory where no govkit sits, as i
 # receives and no govkit. The deployer is found through the factory's own inline resolver, and the
 # target's kit dir through its own index, so no kit path is spelled. Staged red by removing the
 # factory row's `when` in this kit's descriptor and committing it, since apply lands committed bytes:
-# regen then runs the factory's check there and `--check` exits 1.
+# regen then runs the factory's check there and `--check` exits 1. The commit under test is no release, so
+# the apply is told to take any commit, on its own line and for that command alone (DEPL-dShippedRelease-61 S2).
 export PYTHONDONTWRITEBYTECODE=1
 KID=$(sed -n 's/^id = "\(.*\)"$/\1/p' "$KITDIR/kit.toml")
 GK=$( cd "$KITDIR" && "$PY" -c 'import leg_factory as f; print((f.resolve_kit_dir(f.GOVKIT_HOME, "govkit.py", f.HERE) / "govkit.py").as_posix())' 2>&1 ) || GK=""
@@ -446,7 +447,7 @@ mkdir -p "$T"
 ( cd "$T" && git init -q . && git config user.email e@x && git config user.name t && git commit -q --allow-empty -m init ) >/dev/null 2>&1
 out=$( [ -n "$GK" ] && "$PY" "$GK" intake --target "$T" --kits "$KID" 2>&1 \
   && ( cd "$T" && git add -A && git commit -qm intake ) >/dev/null 2>&1 \
-  && "$PY" "$GK" apply --target "$T" --kits "$KID" 2>&1 \
+  && GOVKIT_INSTALL_FROM=any-commit "$PY" "$GK" apply --target "$T" --kits "$KID" 2>&1 \
   && ( cd "$T" && git add -A && git commit -qm apply ) >/dev/null 2>&1 ); rc=$?
 TK=$( cd "$T" && git ls-files -- '*/leg_factory.py' ); TK=${TK%/leg_factory.py}
 if [ "$rc" = 0 ] && [ -n "$TK" ] && [ -z "$( cd "$T" && git ls-files -- '*/govkit.py' )" ]; then

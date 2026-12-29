@@ -621,6 +621,7 @@ def run_page_commands(root, rels: list[str]) -> tuple[dict, list[str]]:
     counts, found = {"pages": len(rels), "ran": 0, "marked": 0, "adopters": 0}, []
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GOV"] = root.as_posix()
+    env["GOVKIT_INSTALL_FROM"] = "any-commit"  # a page's `apply` installs this checkout, which is no release (DEPL-dShippedRelease-61 S2)
     for rel in rels:
         blocks = read_page_blocks(root / rel)
         runnable = []

@@ -183,7 +183,7 @@ def run_fixture(case) -> int:
             env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV"))}
             p = subprocess.run([sys.executable, str(g / prefix / HERE.name / "govkit.py"), verb, "--target", str(target), *args],
                                capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                               env={**env, "GOVKIT_NO_REMOTE_PROBE": "1", **put})
+                               env={**env, "GOVKIT_NO_REMOTE_PROBE": "1", "GOVKIT_INSTALL_FROM": "any-commit", **put})
             return p.returncode, p.stdout + p.stderr
 
         def build_target(name, harnesses, files=()):

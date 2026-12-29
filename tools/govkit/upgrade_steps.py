@@ -4052,9 +4052,10 @@ ROLLBACK_UPDATE_PLANTS = (("refused", "read-only", "descendant", "scoped", "no-b
 
 def build_fixture_env(**extra: str) -> dict[str, str]:
     """`build_tree_git_env` with a fixed commit identity: no `GIT_*` name of the caller's, no global
-    or system config, so every fixture repository is the same on every node."""
+    or system config, so every fixture repository is the same on every node, and any commit taken by an
+    install, since a fixture's gov is at no release (DEPL-dShippedRelease-61 S2)."""
     return {**build_tree_git_env(), "GIT_AUTHOR_NAME": "fx", "GIT_AUTHOR_EMAIL": "fx@e",
-            "GIT_COMMITTER_NAME": "fx", "GIT_COMMITTER_EMAIL": "fx@e", **extra}
+            "GIT_COMMITTER_NAME": "fx", "GIT_COMMITTER_EMAIL": "fx@e", "GOVKIT_INSTALL_FROM": "any-commit", **extra}
 
 
 def load_fixture_target():

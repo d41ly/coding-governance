@@ -4772,20 +4772,29 @@ def read_commit_release(root: pathlib.Path, commit: str | None) -> tuple[str | N
 
 
 def read_install_from(target: pathlib.Path) -> str:
-    """`install.from` as `target` committed it. A target with no commit yet holds no policy, so it reads the
+    """`GOVKIT_INSTALL_FROM` where a test harness set it for the runs it spawns, one line saying so on each read and a
+    value the key does not allow being a Refusal (DEPL-dShippedRelease-61 S1); empty reads as unset. Otherwise
+    `install.from` as `target` committed it. A target with no commit yet holds no policy, so it reads the
     catalogue's default and says so (DEPL-dShippedRelease-25 F8); any other read that fails is a Refusal."""
+    said = os.environ.get("GOVKIT_INSTALL_FROM")
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     born = subprocess.run(["git", "-C", str(target), "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
                           env=env, stdin=subprocess.DEVNULL).returncode == 0
     try:
-        if born:
+        if born and not said:
             return read_policy_value("install.from", target, rev="HEAD")[0]
         rows = load_toml(resolve_kit_dir("policy", "catalogue.toml", GOVKIT_DIR) / "catalogue.toml").get("key") or []
     except LookupError as exc:
         raise Refusal(f"install.from could not be read, so nothing was installed: {exc}") from None
-    value = next((r["default"] for r in rows if r.get("name") == "install.from"), None)
+    allowed, value = next(((r["allowed"], r["default"]) for r in rows if r.get("name") == "install.from"), ([], None))
     if value is None:
         raise Refusal("install.from has no row in the policy catalogue, so nothing was installed")
+    if said:
+        if said not in allowed:
+            raise Refusal(f"GOVKIT_INSTALL_FROM is set to {said!r}, and install.from allows {' or '.join(allowed)}: unset the "
+                          f"variable, or set it to one of these. Nothing was installed")
+        print(f"install.from — {said} by GOVKIT_INSTALL_FROM")
+        return said
     print(f"install.from — {value}, the default: this target has no commit yet, so it holds no policy")
     return value
 
@@ -4807,7 +4816,7 @@ def derive_install_source(root: pathlib.Path, target: pathlib.Path, commit: str,
         raise Refusal(f"install.from is release-tag for this target, and gov commit {commit[:8]} is no release. The "
                       f"newest is {newest}: check it out in the gov checkout and run this again, or set "
                       f"install.from = \"any-commit\" in the target's .governance/policy.toml and commit it. "
-                      f"Nothing was installed")
+                      f"A test harness sets GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed")
     return None, "any-commit"
 
 

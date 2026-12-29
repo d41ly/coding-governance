@@ -153,6 +153,7 @@ class CaseWorld:
     def __init__(self, tmp: pathlib.Path):
         self.tmp, self.gov, self.said, self.err = tmp, tmp / "gov", [], ""
         self.env = steps.build_fixture_env(GOVKIT_NO_REMOTE_PROBE="1")
+        self.env.pop("GOVKIT_INSTALL_FROM")  # a case reads the target's own `install.from`, or says the variable to `run`
         self.tools = self.gov / steps.FIXTURE_PREFIX
         self.kit = self.tools / govkit.GOVKIT_DIR.name
 
@@ -208,9 +209,9 @@ class CaseWorld:
             self.tmp, CASE_DEPLOY % ", ".join(f'"{k}"' for k in kits), name,
             {".governance/policy.toml": policy} if policy else None)
 
-    def run(self, *args: str) -> tuple[int, str]:
-        """The scratch gov's own `govkit.py` over `args`: (exit, what it printed)."""
-        return steps.run_fixture_govkit(self.gov, self.env, *args)
+    def run(self, *args: str, **put: str) -> tuple[int, str]:
+        """The scratch gov's own `govkit.py` over `args`, `put` set in its environment: (exit, what it printed)."""
+        return steps.run_fixture_govkit(self.gov, {**self.env, **put}, *args)
 
     def run_step(self, verb: str, target: pathlib.Path) -> int:
         """The scratch gov's own copy of this step, spawned as the walk spawns it; its exit, its stderr kept in `err`
@@ -363,6 +364,40 @@ def run_install_from(w: CaseWorld) -> None:
             rc == 2 and tag in out and "this target has no commit yet" in out, (rc, out[-400:]))
 
 
+def run_tagged_clone(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-61 AC1 and AC2: what a landing's prepared merge is, a clone of a gov that holds a release tag,
+    its HEAD one commit past it. The target's committed policy says `release-tag`, so a harness installs by the variable
+    alone."""
+    w.build_gov()
+    tag = "gov/v2026-01-02.1"
+    steps.run_fixture_git(w.gov, "tag", "-a", tag, "-m", "a release")
+    bare, clone = w.tmp / "origin.git", w.tmp / "clone"
+    steps.run_fixture_git(w.tmp, "clone", "-q", "--bare", w.gov.as_posix(), bare.as_posix())
+    steps.run_fixture_git(w.tmp, "clone", "-q", bare.as_posix(), clone.as_posix())
+    steps.run_fixture_git(clone, "commit", "-q", "--allow-empty", "-m", "a prepared merge, untagged")
+    w.gov = clone
+    t = w.build_target("t", policy='install.from = "release-tag"\n')
+
+    def read_left() -> str:
+        return steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
+
+    rc, out = w.run("apply", "--target", str(t))
+    left = read_left()
+    w.check("with GOVKIT_INSTALL_FROM unset, apply past the tag refuses, naming the tag and the variable, and writes nothing",
+            rc == 2 and f"The newest is {tag}:" in out and "GOVKIT_INSTALL_FROM=any-commit" in out
+            and "by GOVKIT_INSTALL_FROM" not in out and not left, (rc, left, out[-600:]))
+    rc, out = w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any")
+    left = read_left()
+    w.check("a value the key does not allow refuses, naming the variable and the values, and writes nothing",
+            rc == 2 and "GOVKIT_INSTALL_FROM is set to 'any', and install.from allows release-tag or any-commit: unset the variable, "
+            "or set it to one of these. Nothing was installed" in out and not left, (rc, left, out[-600:]))
+    rc, out = w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any-commit")
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("under GOVKIT_INSTALL_FROM=any-commit the same apply installs, says so once, and records any-commit with no release",
+            rc == 0 and out.splitlines().count("install.from — any-commit by GOVKIT_INSTALL_FROM") == 1
+            and (got["install_from"], got["release"]) == ("any-commit", None), (rc, out[-600:]))
+
+
 def run_source_receipt(w: CaseWorld) -> None:
     """AC11: the source-mode receipt gov writes over its own tree the first time."""
     w.build_gov(rows=SCHEMA_STEPS)
@@ -470,7 +505,7 @@ def run_killed_walk(w: CaseWorld) -> None:
 
 
 CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
-         "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
+         "tagged-clone": run_tagged_clone, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
          "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
 
 
