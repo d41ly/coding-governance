@@ -544,3 +544,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T12:27:37Z dispatch · item 33ea60a9 DEPL-dShippedRelease-18 · reason tools/govkit/upgrade_steps.py tools/govkit/govkit.py tools/govkit/kit_release.py tools/govkit/selftest.py tools/govkit/usage.toml help/upgrade-steps.md tools/improve/kit.toml tools/loop/kit.toml tools/run-gates/kit.toml tools/runtime/kit.toml tools/playbook/fixtures/update_report.py
 
 2026-12-29T12:27:38Z brief · item DEPL-dShippedRelease-18 · reason 1b9a68401a0c memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-build-brief.md
+
+2026-12-29T13:07:37Z dispatch · item 46b3a828 DEPL-dShippedRelease-24 · reason tools/settings-merge.py tools/check-wiring.sh tools/check-wiring.test.sh tools/runtime/dispatch.js tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/usage.toml tools/hooks/README.md tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt help/managed-guards.md help/README.md WIRE-INTO-PROJECT.md
+
+2026-12-29T13:07:40Z brief · item DEPL-dShippedRelease-24 · reason 19d5abf63809 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-24-build-brief.md
