@@ -94,7 +94,9 @@ python <gov>/<prefix>/govkit/govkit.py update --target <path> [--to <rev>] [--ro
 
 Moves an installed target forward to a newer gov commit. **Read-only by default**, because this
 verb's failure mode is silent data loss in a repository the operator owns and gov does not, so the
-muscle-memory invocation must not be the destructive one. `--write` performs what it printed.
+muscle-memory invocation must not be the destructive one. `--write` performs what it printed. It exits 0
+clean, 1 with findings, 2 refused, and 3 where a change of the adopter's is lost: a line that opens with
+`lost` names each one.
 
 **Deletion is opt-in.** When gov stops shipping a file, `update` prints the row `withdrawn` and
 writes an order under `<target>/.governance/outbox/` naming the file, its last gov commit and why

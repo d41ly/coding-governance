@@ -1792,8 +1792,11 @@ def resolve_selection(reg: dict, descs: dict[str, tuple[dict, str]], mode: str,
     return derive_install_order(sorted(dk), descs)
 
 
-#: PLAY-dOrderedCharter-34 S6: the state words of the composition's delta report, S22's six and `widening`.
-COMPOSITION_STATES = ("unchanged", "amended", "replaced", "excluded", "stale", "orphaned", "widening")
+#: PLAY-dOrderedCharter-34 S6: the words of the composition's report, S22's six states, then the four that DEPL-dShippedRelease-29
+#: S7 prints after them, in the order the tally counts them.
+COMPOSITION_STATES = ("unchanged", "amended", "replaced", "excluded", "stale", "orphaned", "repository", "widening", "review", "lost")
+#: The kit whose render prints that report.
+REPORT_KIT = "playbook-render"
 COMPOSITION_LINE_RE = re.compile(r"^  (" + "|".join(COMPOSITION_STATES) + r") +\[[^\]]*\] \S.*$")
 
 
@@ -1808,6 +1811,23 @@ def derive_delta_tag(line: str) -> str:
     """The tag a delta line names, the first word after its `[origin]` (PLAY-dOrderedCharter-49 S62): the
     unit drift's lines and a regenerate's composition lines share the shape, so one tag joins the two."""
     return line.partition("] ")[2].split(" ", 1)[0]
+
+
+def render_restored_line(leg: str) -> str:
+    """The line of a gov leg put back into a runner it was taken out of, in the report's shape and under its word for a change of the
+    adopter's that is gone (DEPL-dShippedRelease-29 S5)."""
+    return f"  {'lost':<18} [{'repository':<13}] restored leg '{leg}' — a gov leg leaves a repository only through instructions.exclude"
+
+
+def derive_lost_lines(lines: list[str]) -> list[str]:
+    """The lines of a report that say a change of the adopter's is gone."""
+    return [ln for ln in lines if ln.split()[:1] == ["lost"]]
+
+
+def derive_update_exit(status: int, lost: list[str]) -> int:
+    """`update`'s exit (DEPL-dShippedRelease-29 S6): 3 where a change of the adopter's is gone, whatever else the run found, and `status`,
+    0 clean or 1 with findings, otherwise. A refusal is 2 and never comes this far."""
+    return 3 if lost else status
 
 
 def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
@@ -5072,7 +5092,8 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                     orders: list[dict] | None = None,
                     carry_out_of_scope: bool = False,
                     refuse_bad_runner: bool = True,
-                    silenced: list[str] | None = None) -> tuple[list[dict], bool]:
+                    silenced: list[str] | None = None,
+                    restored: list[str] | None = None) -> tuple[list[dict], bool]:
     """Resolve the selected kits' gate legs and either write them into the target's runner or
     withhold them, returning `(emitted, legs_withheld)` for the caller's receipt
     (DEPL-cMendedVintage-13 S1).
@@ -5117,6 +5138,9 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
 
     `silenced` is `install`'s list (DEPL-dShippedRelease-17 §8 F8): a leg withheld because its argv names a path this target does not
     hold joins it, to be named on the order the owner is left, and is no problem of the run. With None each one is, as ever.
+
+    `restored` gets the line of each leg the receipt records and the target's manifest lacks, which this step puts back
+    (DEPL-dShippedRelease-29 S5). Both verbs print it; a leg that is new, and one whose manifest is withheld, is neither.
     """
     prior = list(((receipt or {}).get("gate_runner") or {}).get("emitted", []))
     emitted: list[dict] = []
@@ -5170,6 +5194,7 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                    f"history, or repair it by hand, and re-run")
             return prior, False
         owned = {e["name"] for e in prior}
+        _restored: list[str] = []
         by_name = {e.get("name"): i for i, e in enumerate(existing)}
         # S1/S2. THE BAR RUNS AFTER THE CALLER'S OWN WRITE STEP AND NOWHERE EARLIER, and the
         # placement is load-bearing rather than incidental: the index `have` carries already
@@ -5361,6 +5386,8 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                     existing[by_name[nm]] = row
                 else:
                     existing.append(row)
+                    if nm in owned:   # the receipt records it, and the target's manifest had it no more
+                        _restored.append(render_restored_line(nm))
                 # THE STAGE CLAIM TRAVELS like the ceiling, verbatim with no fallback and silent
                 # below STAGE_FLOOR_RUN_GATES, and is set on the placed row after the keep rule,
                 # which can append `ceiling`, so it stays the row's last key. TOOL-dDeclaredLoop-46.
@@ -5429,6 +5456,10 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
             subprocess.run(["git", "-C", str(target), "add", "--", gr["file"]],
                            capture_output=True, check=False)
             print(f"govkit {verb} — gate legs: emitted {len(emitted)} into {gr['file']}")
+            for _line in _restored:
+                print(_line)
+            if restored is not None:
+                restored += _restored
             # S4, AND IT IS THE LAST THING THAT HAPPENS TO THIS LIST, so the count printed above
             # stays "what this run built". Keyed on the KIT and not on the leg name: a row whose kit
             # is outside this run's scope is carried through untouched, while keying on the name
@@ -5736,7 +5767,7 @@ _OFFER_RUN: dict | None = None
 def set_offer_mode(on: bool) -> None:
     """Switch the offer mode of this process, which starts each run with an empty report."""
     global _OFFER_RUN
-    _OFFER_RUN = {"unrun": {k: [] for k in OFFER_KINDS}, "steps": {"applied": [], "attended": []}, "findings": []} if on else None
+    _OFFER_RUN = {"unrun": {k: [] for k in OFFER_KINDS}, "steps": {"applied": [], "attended": []}, "findings": [], "lost": []} if on else None
 
 
 def test_offer_mode() -> bool:
@@ -5792,8 +5823,8 @@ def cmd_update_offer(root: pathlib.Path, target: pathlib.Path, report: pathlib.P
 
 
 def write_offer_report(path: pathlib.Path, target: pathlib.Path, status: int) -> None:
-    """What this run in the mode left undone, as JSON at `path`: `unrun`, a list a kind, `steps`, the `findings` of the run, its
-    `exit`, and the `gov_commit` the target's receipt holds after it."""
+    """What this run in the mode left undone, as JSON at `path`: `unrun`, a list a kind, `steps`, the `findings` of the run, the
+    lines of each change of the adopter's that it took, `lost`, its `exit`, and the `gov_commit` the target's receipt holds after it."""
     receipt = json.loads((target / ".governance" / "install.json").read_text(encoding="utf-8"))
     path.write_text(json.dumps({**(_OFFER_RUN or {}), "exit": status, "gov_commit": receipt.get("gov_commit")}, indent=2) + "\n",
                     encoding="utf-8", newline="\n")
@@ -9722,7 +9753,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     step(STEP_LEGS, gr.get("kind", "absent"))
     emitted, _legs_withheld = write_gate_legs(
         "apply", target, deploy, gr, descs, selection, receipt, set(tracked(target)), r,
-        orders=orders, carry_out_of_scope=True, silenced=left_silenced if one_pass else None)
+        orders=orders, carry_out_of_scope=True, silenced=left_silenced if one_pass else None, restored=run.setdefault("lost", []))
     if gr.get("kind") == "manifest":
         # THE KIT-SUBJECT LEGS ARE HELD, and an adopter has to be told twice: once here, where
         # they can run them for the first time against the kit they just installed, and once as
@@ -11178,9 +11209,11 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     run = {} if run is None else run
     # DEPL-dShippedRelease-17 S1, what the closing word is read from: every finding of the run, those among them that a word says
     # already, the rows held for an edit of the target's, and, once each is known, `stale`, `walk` and `orders`.
-    run.update(findings=r.problems, explained=[], held=[])
+    # and `lost`, each line of the report that says a change of the adopter's is gone (DEPL-dShippedRelease-29 S6).
+    _lost: list[str] = []
+    run.update(findings=r.problems, explained=[], held=[], lost=_lost)
     if _OFFER_RUN is not None:
-        _OFFER_RUN["findings"] = r.problems   # the list itself, so the report holds whatever this run finds
+        _OFFER_RUN.update(findings=r.problems, lost=_lost)   # the lists themselves, so the report holds whatever this run finds
     reg = load_registry(root)
     descs = read_descriptors(root, reg, r)
     if r.problems:
@@ -12700,6 +12733,11 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # and the verify pass below would either skip it entirely or raise on a missing key.
     touched_kits = [e for e in claimed
                     if any(s["kit"] == e for s in snap_rows) or e in _landed_kits_pre]
+    # DEPL-dShippedRelease-29 S10. THE KIT WHOSE RENDER PRINTS THE REPORT IS TOUCHED BY EVERY RUN THAT TOUCHES ONE. The report covers
+    # the rows of every kit, and a release that moves another kit's rows alone would print none. Joined here, ahead of the baseline, so
+    # its check, its snapshot and its rollback cover the render, and no spawn is added.
+    if touched_kits and REPORT_KIT in claimed and REPORT_KIT not in touched_kits:
+        touched_kits = [e for e in claimed if e in touched_kits or e == REPORT_KIT]
     # DEPL-cMendedVintage-10 S2. SCOPED TO `table`, which is the only origin this line was ever
     # about: a RECEIPT row attributed to a kit the receipt's own `kits` list does not claim. The
     # synthesized attributes row is attributed to no kit at all, so without the filter it would
@@ -13923,12 +13961,16 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
               f"{len(_rr_declined)} declined")
         for _line in _rr_ran:
             print(f"govkit update —   ran {_line}")
-        _rr_relayed = [ln for ln in _rr_composition if derive_delta_tag(ln) not in _drift_tags]
+        # A lost change passes the filter: the drift's line about the same tag names no loss.
+        _lost += derive_lost_lines(_rr_composition)
+        _rr_relayed = [ln for ln in _rr_composition if derive_delta_tag(ln) not in _drift_tags or ln in _lost]
         print(f"govkit update — composition: {len(_rr_relayed)} line(s)"
               + (f", {len(_rr_composition) - len(_rr_relayed)} the unit drift already printed"
                  if len(_rr_relayed) != len(_rr_composition) else ""))
         for _line in _rr_relayed:
             print(_line)
+    else:
+        print(f"govkit update — composition: not read, since {_off}")
     # DEPL-cMendedVintage-1 S4 — THE DECLINES ARE NOT GATED, and this SUPERSEDES half of
     # DEPL-dRetiredFork-3's AC6, which asked for output byte-identical to the pre-change run while
     # the flag is off. That criterion bought a safe dark landing for a step that printed nothing and
@@ -14568,7 +14610,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         try:
             _legs_emitted, _legs_withheld = write_gate_legs(
                 "update", target, deploy, _legs_gr, descs, _legs_scope, receipt,
-                set(tracked(target)), r, carry_out_of_scope=True, refuse_bad_runner=False)
+                set(tracked(target)), r, carry_out_of_scope=True, refuse_bad_runner=False, restored=_lost)
             # THE RECEIPT'S OWN SHAPE, written the way `apply` writes it rather than patched in
             # place: a receipt from a vintage predating the field has no `gate_runner` key at all,
             # and an in-place edit of that is a KeyError inside a repository gov does not own.
@@ -14582,6 +14624,14 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             r.fail(f"the gate-leg step refused and no leg was emitted this run: {_legs_stop}. The "
                    f"bytes this run wrote are KEPT and the receipt is NOT re-stamped, so the next "
                    f"run reclassifies from the vintage these rows are actually at")
+
+    # DEPL-dShippedRelease-29 S7. THE REPORT'S TALLY, here because a leg put back is counted. Zeros print, and a run that read no report
+    # says so, so none of them reads as an answer. The report was made before the verify pass, so a rollback after it is named.
+    _tally_words = [ln.split()[0] for ln in _rr_composition + [ln for ln in _lost if ln not in _rr_composition]]
+    print("govkit update — composition — " + " · ".join(f"{w} {_tally_words.count(w)}" for w in COMPOSITION_STATES)
+          + ("" if _rr_composition else " · no report was read, so only a leg put back is counted")
+          + (f" · read before {', '.join(sorted(_rolled_kits))} went back, so run the update again to see what stands"
+             if _rr_composition and _rolled_kits else ""))
 
     # ---- TOOL-aWeldedTribunal-6. THE GAP SET: what gov SHIPS for a kit this target claims and this
     # ---- target does not hold. The classification loop above iterates the RECEIPT, so a file gov
@@ -14736,7 +14786,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
               f"{conflicts} conflict(s). The receipt is NOT re-stamped: this run had findings, and a "
               f"stamp would tell the next run that guards which fired here have already been passed")
         _write_rb_finish(f"not moved, this run had {len(r.problems)} finding(s)")
-        return r.emit()
+        return derive_update_exit(r.emit(), _lost)
 
     # TOOL-dSafePassage-3 S5: the re-stamp lifts a schema-1 or schema-2 receipt to 3 and never past
     # it, because schema 4 carries `steps` and only the step govkit/receipt-schema-4 writes that.
@@ -14776,7 +14826,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         _att = write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
         print(f"govkit update — attestations: {len(_att)} kit(s) attested at {to_commit[:8]}")
         _write_rb_finish(f"not moved, {ungraded} row(s) carry evidence unattributed")
-        return r.emit()
+        return derive_update_exit(r.emit(), _lost)
 
     receipt["gov_commit"] = to_commit
     if test_receipt_sourced(receipt):
@@ -14795,7 +14845,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
           f"deleted {len(deleted)}, withheld {withheld}, "
           f"{conflicts} conflict(s); receipt re-stamped at {to_commit[:8]}")
     _write_rb_finish(f"moved to {to_commit[:8]}")
-    return r.emit()
+    return derive_update_exit(r.emit(), _lost)
 
 
 
@@ -16297,7 +16347,8 @@ it grades the row, reads `<b>` off the remote, and writes nothing where either f
 `read` or `branch-push`; a `--remote` holding a password or a token is refused and never printed.
 `install` is `intake`, where the target has no descriptor yet, and `apply` in one pass: an adopter that stopped for a
 default is run again in it, and what waits for the owner is one order under `.governance/outbox/`, never a problem.
-`install` and `update --write` end on `outcome: <word>`. Where the word is `attended`, `attend` is the owner's own run of
+`update` exits 0 clean, 1 with findings, 2 refused, and 3 where a change of yours is gone: its line opens `lost`, and any findings still
+print. `install` and `update --write` end on `outcome: <word>`. Where the word is `attended`, `attend` is the owner's own run of
 what they left, from a terminal: it records each command that exits 0, and a run after a failure starts at that one.
 """
 

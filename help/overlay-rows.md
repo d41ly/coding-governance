@@ -18,8 +18,8 @@ its last commit and prints one JSON object: `rows`, the composed rows; `states`,
 `widens` or `narrows`; and `pins`, each gov row's eight-hex pin, the one an `amends` or `supersedes`
 names. It exits 1 with each line of a refusal, and 2 naming `unarmed` and the path where the kind is
 not registered with a schema, its schema file is absent, or your last commit holds no copy of the
-kind's gov rows yet, as right after a first install, before its commit. A render passes over such a kind
-and composes none of its rows.
+kind's gov rows yet, as right after a first install, before its commit. The report a render prints passes over
+a kind with no schema or no rows, and where you have staged something it reads what you staged.
 
 `compose --kind <kind> --rows -` also reads a JSON array of rows on standard input and adds them after
 your overlay's own rows, each as one of yours: the rows a scenario a build was placed under activates
@@ -154,5 +154,53 @@ Every patch operation the composition applies is classified `widens` or `narrows
 declared direction alone; a value equal to gov's is no operation. Where gov's own value sits outside
 the field's order, any listed value reads `widens`, and where it is no number on a `rises-only` field,
 any number does. The composition lists each widening with its row,
-field, operation and gov's value, the one list the update's delta report prints, so what your
-repository widened is never a guess.
+field, operation and gov's value, and the update's report prints each one, so what your repository widened
+is never a guess.
+
+## Reading the update's report
+
+`govkit update --write` renders your charter again, and that render reports on every row and unit you have, whichever kit
+the release moved. `update` prints it under `govkit update — composition: <n> line(s)`:
+
+```text
+  unchanged          [gov:item     ] item.build.pass
+  amended            [gov:item     ] item.build.review
+  repository         [repository   ] item.build.adopter.review-tuned · kind item · amends=item.build.review@1a2b3c4d
+  widening           [repository   ] item.build.adopter.review-tuned on item.build.review · needs remove item.build.lint (gov: item.build.lint)
+  review             [gov:item     ] item.build.new-gate · upstream of item.build.adopter.deploy-preview
+  lost               [repository   ] item.build.adopter.pass-tuned · patch orphaned, its gov row item.build.old ended
+```
+
+It reads what the update has just staged, so it is about the release you are taking, before you commit it.
+
+| Word | What the line says | What you do |
+|---|---|---|
+| `unchanged`, `amended`, `replaced`, `excluded`, `stale`, `orphaned` | the state of one of gov's rows, as above | a `stale` or `orphaned` one has an order in `.governance/outbox/` |
+| `repository` | a row of your own, with its kind and the edge it has | nothing |
+| `widening` | one value by which a patch of yours allows more than gov does | check that you still mean it |
+| `review` | a row that gov has added and that a row of yours needs, directly or through others | read the new row. Your own may now wait for it, or run after it |
+| `lost` | a change of yours that no longer applies | see below |
+
+One line after the update's gate legs counts every word, its zeros too. If it ends in `no report was read`, there was no
+report, and its zeros mean nothing. That is so under `GOVKIT_RERENDER=0`, in [an offer](offers.md), and where the render
+was refused.
+
+**A line `lost` is a change that this update took from you.** Each one prints once, at the update that took it:
+
+- `patch orphaned`: gov ended the row that your patch amends. The patch is held out. Point it at another row, or drop it.
+- `its row runs on its own`: gov ended the row that yours replaced. Yours still composes, in nobody's place.
+- `patch held`: gov's row no longer has a field that your patch names, so all of that patch is held out. Take the field out
+  of it, and pin it again.
+- `restored leg`: you had taken one of gov's checks out of your own list of legs, and the update put it back. Today every
+  update does, since no key holds a leg out yet: `instructions.exclude` does so once gate legs are a kind with a schema.
+
+**The exit code says it too.** `update` ends on one of four:
+
+| Exit | Meaning |
+|---|---|
+| 0 | clean |
+| 1 | it has findings, for instance a setting nobody filled in, and none of your changes is lost |
+| 2 | it was refused |
+| 3 | a change of yours is lost. Any findings print as well, so read them all |
+
+A script of yours that wraps `update` and takes 1 for "something is wrong" now meets exit 3 as well.

@@ -38,6 +38,12 @@ The file lists each command that belongs to an update and that gov did not run, 
 | Check your settings | whether a setting that a kit needs is filled in |
 | Check the files you own | whether your own version of a kit's file still offers what the kits use |
 
+If the update took back a change of yours, such as a check of gov's that you had deleted from your own list, the file has a heading
+`Changes of yours that are gone`, with a line for each one. Read it before you land the branch.
+
+No [report on your rows](overlay-rows.md#reading-the-updates-report) comes with an offer, since your own render prints it. The
+command for that render is under "Render again".
+
 At its end the file gives two commands that [no update runs for you](#what-the-offer-leaves-to-you).
 
 **Orders alone.** Gov could not finish the update: an edit of yours conflicts with it, or an upgrade step has to be run by you. The

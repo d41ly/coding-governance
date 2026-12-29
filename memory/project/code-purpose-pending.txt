@@ -3222,6 +3222,16 @@ tools/playbook/fixtures/row_kind.py::render_patch	none	1	a052fc6b1c3de8f630a8aa8
 tools/playbook/fixtures/row_kind.py::render_replace	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/fixtures/row_kind.py::render_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/fixtures/row_kind.py::write_files	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/fixtures/update_report.py::UpdateWorld.__init__	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_lost_once_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_lost_orphaned_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_lost_restored_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_refused_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_repository_rows_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_states_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_unrelated_hole_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::check_widenings_plant.derive_broken	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
+tools/playbook/fixtures/update_report.py::main	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/gov_code.py::check_callers	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_code.py::check_floor	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_code.py::check_map	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

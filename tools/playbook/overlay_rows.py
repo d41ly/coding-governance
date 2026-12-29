@@ -37,8 +37,9 @@ per-kind body: the schema, gov's rows read at HEAD from the kind's namespace `so
 (`read_leg_names`, TOOL-dBoundRoles-83) where an exclusion is set, and `derive_row_composition` under the
 stale mode `order`. It answers None, before any read grades, where the
 schema file is absent from `root`, so a target without the kit that ships it composes no row of the kind,
-and where HEAD is unborn or holds no blob at the `source`, so a first install's render, its rows staged and
-not committed, composes none either. `render_playbook.read_kind_rows` calls it per kind.
+and where HEAD is unborn or holds no blob at the `source`, so a first install, its rows staged and not
+committed, composes none either. `render_playbook.read_kind_rows` calls it per kind, over a commit of the
+index where one is staged (DEPL-dShippedRelease-29).
 
 THE SOURCE'S FORM (TOOL-dBoundRoles-81). `read_kind_source` reads a `source` holding no `*` or `?` as one
 blob and a glob as every blob HEAD holds one segment under its directory that it matches, a glob matching

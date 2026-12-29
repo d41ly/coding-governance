@@ -1556,6 +1556,19 @@ that has no terminal.
 lists what is left for you to run. [help/offers.md](help/offers.md) says how to finish one, and which rule your remote needs before
 you hand gov a grant.
 
+### What `update` exits with
+
+| Exit | Meaning |
+|---|---|
+| 0 | clean |
+| 1 | findings, each on a line of its own, and no change of the adopter's is lost |
+| 2 | refused |
+| 3 | a change of the adopter's is lost: a line that opens with `lost` names each one, and any findings still print |
+
+A lost change is a patch in `.governance/instructions.toml` whose gov row ended or no longer has the field it names, or a gov leg the
+adopter had deleted, put back. Tell the owner about each one before you commit the update: no later run names it again.
+[help/overlay-rows.md](help/overlay-rows.md#reading-the-updates-report) says what to do about each.
+
 ### The orders `update` leaves under `.governance/outbox/`
 
 **Your own bar counts them.** The leg `receipt sync (installed files match the receipt)`, which is `check-receipt.py` of the

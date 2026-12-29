@@ -252,8 +252,10 @@ def arm_delta(c, _a):
         lines = [f"refused: {exc}"]
     c.out += [f"{SAY}:   {ln}" for ln in lines]
     words = [ln.split()[0] for ln in lines]
-    c.check("one state line per S22 state and one widening line",
-            all(words.count(s) == 1 for s in rp.DELTA_STATES) and words.count(rp.WIDENING) == 1, " | ".join(lines))
+    c.check("one state line per S22 state, one widening line and one line per repository row",
+            all(words.count(s) == 1 for s in rp.DELTA_STATES) and words.count(rp.WIDENING) == 1
+            and words.count(rp.REPOSITORY) == 4, " | ".join(lines))
+    c.check("the release is landed, so no row is new and no change newly lost", rp.REVIEW not in words and rp.LOST not in words, " | ".join(lines))
     c.check("each line in update's verdict widths", bool(lines) and all(
         ln[:20] == f"  {ln.split()[0]:<18}" and ln[20:22] == " [" and ln[35] == "]" for ln in lines), " | ".join(lines))
 
@@ -268,6 +270,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="composition.py")
     ap.add_argument("--plant", required=True, choices=list(PLANTS))
     ap.add_argument("--enforce", default="warn", choices=("warn", "refuse"))
+    ap.add_argument("--fixture", action="store_true", help="what the kit's suite passes each plant it runs; nothing changes")
     a = ap.parse_args(argv)
     iu.load_memory_tree_path()
     from deviation_join import remove_tree, set_env_aside
