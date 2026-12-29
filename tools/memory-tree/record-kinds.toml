@@ -1155,7 +1155,7 @@ tag = "record.adopters"
 layer = "layer.distribution"
 home = "refs/gov/adopters/*"
 id-rule = "refs/gov/adopters/<key>"
-schema = { form = "header", fields = ["key", "release", "receipt-sha", "behind", "releases", "steps-pending", "reading", "route", "shim_calls", "why", "order"] }
+schema = { form = "header", fields = ["key", "release", "receipt-sha", "behind", "releases", "steps-pending", "orders_open", "reading", "route", "shim_calls", "why", "order"] }
 writer = "kits.adopters"
 readers = []
 readers-none = "written and read by kits.adopters, the program that watches the adopters, never filled into a work order"

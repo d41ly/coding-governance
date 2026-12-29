@@ -10873,6 +10873,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "check_graded_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_graders",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -11313,6 +11318,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_hooks_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_hooks_load",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -11726,6 +11736,11 @@
       "id": "check_kit_cites",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
+    },
+    {
+      "id": "check_kit_hooks",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_kit_markers",
@@ -12943,6 +12958,11 @@
       "file": "tools/improve/improve.py"
     },
     {
+      "id": "check_order_arms",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
+    },
+    {
       "id": "check_order_case",
       "kind": "function",
       "file": "tools/govkit/offer.py"
@@ -12956,6 +12976,16 @@
       "id": "check_order_verb",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_orders",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "check_orders_case",
+      "kind": "function",
+      "file": "tools/govkit/adopter_reading.py"
     },
     {
       "id": "check_orienting_arm",
@@ -15693,6 +15723,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "check_shape_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_shape_run",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -17026,6 +17061,11 @@
       "id": "check_tree",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "check_tree",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
     },
     {
       "id": "check_tree_claim",
@@ -23291,6 +23331,11 @@
       "id": "derive_one_line_rule_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_open_orders",
+      "kind": "function",
+      "file": "tools/govkit/adopter_reading.py"
     },
     {
       "id": "derive_open_overlaps",
@@ -40968,6 +41013,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "read_kit_hooks",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "read_kit_marker",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
@@ -51138,6 +51188,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "render_attended_order",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "render_backlog_text",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
@@ -52016,6 +52071,11 @@
       "id": "render_kit_path",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "render_label",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
     },
     {
       "id": "render_labels",

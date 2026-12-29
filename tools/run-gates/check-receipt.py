@@ -42,6 +42,12 @@ a password, a token or a user name, where an ssh address keeps its user. Any of 
 schema 5 the receipt says nothing of it, and one line says that nothing was graded. Whether the release exists, and
 whether the address answers, is not asked.
 
+THE ORDERS are graded too (DEPL-dShippedRelease-20): what the deployer left for this tree's owner to do, the receipt's
+`orders` rows and each `.md` under `.governance/outbox/`. `open` has its file here, `discharged` reads `state = "applied"`,
+`absent` has no file on this tree, as in a clone of an outbox nobody tracks, and `unrecorded` is a file no row names. One line
+counts them and one names each that is open or unrecorded. No count moves the exit status: an owner may have read an order and
+declined it. A row with no `path` is a `FAIL`. Whether an order was carried out is not asked.
+
 NO RECEIPT IS A SKIP, AND IT SAYS SO. A tree that never adopted anything has nothing to verify, and
 a skip that looks like a pass is indistinguishable from coverage. gov's own tree holds no receipt, or
 a SOURCE-mode one whose unhashed rows are the same named skip (`derive_source_rows`), so that is the
@@ -94,7 +100,7 @@ def build_scratch_dir(prefix=None):
 # <<< remove_tree_py
 
 
-RECEIPT = ".governance/install.json"
+RECEIPT, OUTBOX = ".governance/install.json", ".governance/outbox"
 # The environment `check_git_arms` sets for its whole body and restores exactly after it.
 WINDOW_KEYS = ("HOME", "XDG_CONFIG_HOME", "GIT_CONFIG_GLOBAL", "GIT_ATTR_NOSYSTEM",
                "GIT_CONFIG_NOSYSTEM", "GIT_DEFAULT_HASH")
@@ -230,6 +236,43 @@ def print_source(receipt) -> bool:
     return False
 
 
+def render_label(text):
+    """`text` on one line, a `?` for each character that does not print: an order's id and a file name in the outbox may hold any."""
+    return "".join(ch if ch.isprintable() else "?" for ch in str(text))[:300]
+
+
+def check_orders(tree, receipt) -> bool:
+    """The state of each order this tree holds, printed as the module docstring says; true where a row carries no `path`, which no
+    state can be given to. A row's command is never printed, and nothing is run."""
+    rows, box = receipt.get("orders") or [], tree / OUTBOX
+    counts, lines, bad, claimed = dict.fromkeys(("open", "discharged", "absent", "unrecorded"), 0), [], [], set()
+    for n, row in enumerate(rows if isinstance(rows, list) else [rows], 1):
+        held = row if isinstance(row, dict) else {}
+        path, who = held.get("path"), render_label(f"{held.get('kind') or 'no kind'} {held.get('id') or 'no id'}")
+        if not isinstance(path, str) or not path:
+            bad.append(f"MALFORMED  row {n} of the receipt's `orders` carries no `path` · {who}")
+            continue
+        rel, found = pathlib.PurePosixPath(path), tree / path
+        claimed.add(rel.as_posix())
+        here = ".." not in rel.parts and tree in found.parents and found.is_file()   # a path that leaves the tree is not on it
+        state = "discharged" if held.get("state") == "applied" else "open" if here else "absent"
+        counts[state] += 1
+        if state == "open":
+            lines.append(f"order open: {render_label(path)} · {who}")
+    for found in sorted(box.rglob("*.md")):
+        rel = found.relative_to(tree).as_posix()
+        if found.is_file() and rel not in claimed:
+            counts["unrecorded"] += 1
+            lines.append(f"order unrecorded: {render_label(rel)}")
+    said = " · ".join(f"{n} {state}" for state, n in counts.items())
+    if not box.is_dir():
+        said = "no outbox" + (f" · {said}" if any(counts.values()) else "")
+    elif not rows and not counts["unrecorded"]:
+        said = "none"
+    print("\n".join([f"orders: {said}", *lines, *bad, *([f"FAIL  {len(bad)} row(s) of the receipt's `orders` carry no `path`"] if bad else [])]))
+    return bool(bad)
+
+
 def print_unattributed(rows):
     """A NOTE naming how many rows `govkit update` will never grade, or silence when there are none.
 
@@ -354,6 +397,8 @@ def check_fixtures():
                         and sum(f.startswith("GIT       hash-object --stdin-paths not consulted")
                                 for f in findings) == 1))
 
+        results.extend(check_order_arms(base))
+
     results.extend(check_source_arms())
     results.extend(check_git_arms())
     for label, ok in results:
@@ -361,6 +406,58 @@ def check_fixtures():
     bad = [label for label, ok in results if not ok]
     print(f"fixtures: {len(results) - len(bad)}/{len(results)} arm(s) ok")
     return len(bad)
+
+
+def check_order_arms(base):
+    """The arms over the orders (DEPL-dShippedRelease-20 S4), each a tree of its own graded whole by `check_tree`: every line that
+    speaks of an order, and the exit status."""
+    results = []
+
+    def read_said(name, want, exit_wanted=0, orders=None, files=(), box=True, rows=None, mode=None):
+        """One tree with `orders` in its receipt and `files` in its outbox, whose lines have to be `want`."""
+        tree = write_fixture(base, name, [{"path": "a.txt", "sha256": None}] if rows is None else rows)
+        receipt = json.loads((tree / RECEIPT).read_text(encoding="utf-8"))
+        (tree / RECEIPT).write_text(json.dumps({**receipt, **({"mode": mode} if mode else {}), **({} if orders is None else {"orders": orders})}),
+                                    encoding="utf-8")
+        if box:
+            (tree / OUTBOX).mkdir()
+        for f in files:
+            (tree / OUTBOX / f).write_bytes(b"an order\n")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            got = check_tree(tree)
+        said = [ln for ln in buf.getvalue().splitlines() if "order" in ln]
+        ok = (got, said) == (exit_wanted, want)
+        results.append((f"orders: {name}" + ("" if ok else f" — got exit {got} and {said}"), ok))
+
+    def build_row(name, **more):
+        """A receipt's row for the order file `name`, `more` over it."""
+        return {"kind": "hole", "id": name, "path": f"{OUTBOX}/{name}.md", **more}
+    counted = "orders: 1 open · 1 discharged · 1 absent · 2 unrecorded"
+    lines = [counted, f"order open: {OUTBOX}/a.md · hole a", f"order unrecorded: {OUTBOX}/update-rollback-b.md",
+             f"order unrecorded: {OUTBOX}/update-rollback-c.md"]
+    mixed, files = [build_row("a"), build_row("gone"), build_row("done", state="applied")], ("a.md", "done.md", "update-rollback-b.md", "update-rollback-c.md")
+    lost = ["orders: 1 open · 0 discharged · 0 absent · 0 unrecorded", lines[1],
+            "MALFORMED  row 2 of the receipt's `orders` carries no `path` · hole lost", "FAIL  1 row(s) of the receipt's `orders` carry no `path`"]
+    read_said("each state once, and two files no row names", lines, orders=mixed, files=files)
+    read_said("a source receipt says them too", lines, orders=mixed, files=files, rows=[{"path": "a.txt"}], mode="source")
+    read_said("and a receipt with no engine row", lines, 1, orders=mixed, files=files, rows=[])
+    read_said("no outbox", ["orders: no outbox"], box=False)
+    read_said("a clone, whose outbox is not tracked", ["orders: no outbox · 0 open · 0 discharged · 1 absent · 0 unrecorded"],
+              orders=[build_row("a")], box=False)
+    read_said("an outbox with nothing in it", ["orders: none"], orders=[])
+    read_said("no row, and a file of the update's own", ["orders: 0 open · 0 discharged · 0 absent · 1 unrecorded", f"order unrecorded: {OUTBOX}/b.md"],
+              files=("b.md",))
+    read_said("a row with no path is no open one", lost, 1, orders=[build_row("a"), {"kind": "hole", "id": "lost"}], files=("a.md",))
+    read_said("orders that are no list", ["orders: 0 open · 0 discharged · 0 absent · 0 unrecorded",
+                                          "MALFORMED  row 1 of the receipt's `orders` carries no `path` · no kind no id", lost[3]], 1, orders="a")
+    read_said("a path that leaves the tree is not on it", ["orders: 0 open · 0 discharged · 2 absent · 0 unrecorded"],
+              orders=[build_row("a", path="../each state once, and two files no row names/a.txt"), build_row("b", path=str(pathlib.Path(__file__).resolve()))])
+    read_said("an id and a file name are one line each, and no command is printed", [
+        "orders: 1 open · 0 discharged · 0 absent · 1 unrecorded", f"order open: {OUTBOX}/a.md · hole a?FAIL  red?[2J",
+        f"order unrecorded: {OUTBOX}/b?.md"],
+        orders=[build_row("a", id="a\nFAIL  red\x1b[2J", argv=["order", "a secret"], command="an order")], files=("a.md", "b\u202e.md"))
+    return results
 
 
 def check_source_arms():
@@ -554,7 +651,11 @@ def main(argv):
                   "derived; pass one as the single positional argument")
             return 2
         tree = pathlib.Path(root)
+    return 1 if check_tree(tree) or bad else 0
 
+
+def check_tree(tree) -> int:
+    """`tree` graded, every line of it printed: 1 where its receipt does not parse, holds nothing to grade, or has a finding, else 0."""
     try:
         receipt = read_receipt(tree)
     except (ValueError, UnicodeDecodeError) as exc:
@@ -565,7 +666,7 @@ def main(argv):
         print(f"SKIP  no receipt at {(tree / RECEIPT).as_posix()} — the deployer installed nothing "
               f"into this tree, so there is nothing here to verify. Written as a skip and not as a "
               f"pass: a clean report over a tree this reader never examined is worth nothing.")
-        return 1 if bad else 0
+        return 0
 
     rows = receipt.get("files") or []
     graded_rows, unhashed = derive_source_rows(receipt)
@@ -576,11 +677,11 @@ def main(argv):
     findings, graded, eol_only = check_engine_rows(tree, graded_rows)
     print(f"receipt: schema {receipt.get('schema')} · {len(rows)} row(s) read · "
           f"{graded} engine row(s) graded · eol-only {eol_only}")
-    bad += print_source(receipt)
+    red = print_source(receipt) | check_orders(tree, receipt)
 
     if not graded and unhashed:
         print_unattributed(rows)
-        return 1 if bad else 0
+        return int(red)
     if not graded:
         print("DEAD PROBE  the receipt parsed and yielded ZERO gradeable engine rows, so a clean "
               "report here would describe nothing that was looked at. Refusing to call this tree "
@@ -595,8 +696,9 @@ def main(argv):
         print(f"FAIL  {n} of {graded} graded engine row(s) no longer match the receipt")
         return 1
     print(f"ok  {graded} engine row(s) match the receipt · eol-only {eol_only}")
-    return 1 if bad else 0
+    return int(red)
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")   # a file name this console cannot print moves no exit status
     sys.exit(main(sys.argv[1:]))

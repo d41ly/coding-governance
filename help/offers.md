@@ -38,9 +38,27 @@ The file lists each command that belongs to an update and that gov did not run, 
 | Check your settings | whether a setting that a kit needs is filled in |
 | Check the files you own | whether your own version of a kit's file still offers what the kits use |
 
+At its end the file gives two commands that [no update runs for you](#what-the-offer-leaves-to-you).
+
 **Orders alone.** Gov could not finish the update: an edit of yours conflicts with it, or an upgrade step has to be run by you. The
 branch then changes none of your kits. The file says what stopped gov and gives the one command that makes the update from
 [a gov checkout](upgrade-steps.md). Delete the branch when you have run it.
+
+## What the offer leaves to you
+
+Two programs of your kits belong to every update, and an update runs neither, whoever makes it. They write into your tree what only
+you can answer for, so the order file gives each one as a command, with the paths of your own install:
+
+| The hook | What you run | What it does |
+|---|---|---|
+| `test.seed` | the memory-tree kit's `legacy_ledger.py seed --all` | records what your tree already holds for each check that has no baseline yet, so only what you add later counts. Safe to run again. Commit what it writes |
+| `adopt` | the charter renderer's `core.py adopt declarations` | proposes the checks, roles and run settings you added by hand as rows of your overlay, for you to rule on once. See [adopt](adopt.md) |
+
+The second one asks for `--build` and `--unit`: put the build you opened for it and its unit in place of `<slug>` and `<id>`. If your
+install does not have the kit a command belongs to, the file says so and gives no command.
+
+If gov left orders alone, run the two after your own update. Your merge bar counts the orders that wait in your tree, in
+[its line `orders:`](../WIRE-INTO-PROJECT.md#the-orders-update-leaves-under-governanceoutbox).
 
 ## Its bar is not a landing's bar
 

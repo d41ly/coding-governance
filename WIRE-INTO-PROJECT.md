@@ -1552,6 +1552,25 @@ you hand gov a grant.
 
 ### The orders `update` leaves under `.governance/outbox/`
 
+**Your own bar counts them.** The leg `receipt sync (installed files match the receipt)`, which is `check-receipt.py` of the
+run-gates kit, prints one line and then one for each order that is `open` or `unrecorded`:
+
+```text
+orders: 1 open · 0 discharged · 2 absent · 5 unrecorded
+order open: .governance/outbox/map-extractors.md · hole map-extractors
+```
+
+| State | What it means |
+|---|---|
+| `open` | your install receipt has a row for the order, and its file is here |
+| `discharged` | the row reads `state = "applied"` |
+| `absent` | the row's file is not in this tree: you deleted it, or this is a clone and you do not track the folder |
+| `unrecorded` | a `.md` file here that no row names. Most of what `update` writes is one |
+
+It never fails your bar over an order, since you may have read one and decided against it. Delete a file you have dealt with, where
+it is `unrecorded`. Only a row that names no file fails, and the receipt is then damaged. `orders: none` says that there is nothing,
+and `orders: no outbox` that the folder is not there.
+
 `update-declined-red-<kit>.md` means that kit's own `[check]` went green-to-red across this run and
 the cause was a render step **this run declined**, not the bytes it wrote: nothing was rolled back,
 the writes stand, the receipt is not re-stamped, and its first sentence names the declined step to

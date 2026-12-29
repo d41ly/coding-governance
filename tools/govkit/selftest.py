@@ -1144,6 +1144,34 @@ def check_codex_targets() -> None:
               p.returncode == 0 and p.stdout.endswith(f"codex-targets: {case} · held\n"), p.stdout[-1500:] + p.stderr[-600:])
 
 
+def check_kit_hooks() -> None:
+    """DEPL-dShippedRelease-20 AC2 and AC3, over the real kits and in this process: each command of `KIT_HOOKS` is a program this
+    checkout holds at the place its kit lands it, a target's own prefix for one kit moves that kit's command alone, a kit the receipt
+    does not claim has a note in place of one, and an order is the one shape. That an offer runs none of them, and that the adopter's
+    tree runs each, is read by the cases `hooks-unrun` and `no-memory-tree` of `offer.py`, which its own leg runs."""
+    gk = govkit_module()
+    descs = gk.read_descriptors(GOV_ROOT, gk.load_registry(GOV_ROOT), gk.Report())
+    for hook, verbs, kit, argv, _why in gk.KIT_HOOKS:
+        ctx = gk.target_context(pathlib.Path(), {"prefix": PFX.rstrip("/")}, kit, {})
+        at = gk.resolve_tokens(argv[1], ctx)[0]
+        lands = {gk.resolve_tokens(d, ctx)[0] for rule in descs[kit][0]["files"] for d in gk.destinations_for(descs[kit][0], rule, at)}
+        check(f"[dSR-20] the command of {hook} at {'/'.join(verbs)} is a file its kit ships there",
+              (GOV_ROOT / at).is_file() and at in lands, f"{at} {sorted(lands)}")
+    kits = [row[2] for row in gk.KIT_HOOKS]
+    deploy = {"prefix": "gov", "kit": {kits[0]: {"prefix": "vendor"}}}
+    rows, notes = gk.read_kit_hooks("update", {"kits": kits}, deploy)
+    seeded, adopted = (next(argv for hook, argv, _why in rows if hook == name) for name in ("test.seed", "adopt"))
+    check("[dSR-20] AC2 each hook reads at its own kit's prefix, and what the owner fills in stays", not notes and len(rows) == 2
+          and seeded[1].startswith(f"vendor/{kits[0]}/") and adopted[1].startswith("gov/") and adopted[2:] == [
+              "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"], str(rows))
+    rows, notes = gk.read_kit_hooks("install", {"kits": kits[1:]}, deploy)
+    check("[dSR-20] AC2 a kit the receipt does not claim is one note, and an install names the census", [argv[3] for _h, argv, _w in rows] == ["census"]
+          and notes == [f"No command is given for `test.seed`: your install does not claim the kit `{kits[0]}`."], f"{rows} {notes}")
+    text = gk.render_attended_order("hook", ["python", "a b.py", "<id>"], "Why.")
+    check("[dSR-20] AC3 an order is its kind, its reason and one line quoted for a shell",
+          text == "# Run this in your own session: hook\n\nWhy.\n\n    python 'a b.py' '<id>'\n", text)
+
+
 def check_retired_selection() -> None:
     """PLAY-dOrderedCharter-31 AC16 (S10): a `[[retired]]` row's id in a target's `kits`, or in `--kits`,
     resolves to its successor, de-duplicated, and an id retired to `none` leaves the list; with the row
@@ -11014,6 +11042,7 @@ def main() -> int:
         check_playbook_hole_modes(tmp / "pb")
         check_skill_home(tmp / "sh")
         check_codex_targets()
+        check_kit_hooks()
         check_retired_selection()
         check_not_installable_selection()
         check_malformed_only_block()

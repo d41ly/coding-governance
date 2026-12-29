@@ -40,6 +40,7 @@ import os
 import pathlib
 import posixpath
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -10787,6 +10788,47 @@ def write_row_order(outbox: pathlib.Path, kind: str, key: str, text: str) -> pat
     order.parent.mkdir(parents=True, exist_ok=True)
     order.write_text(text, encoding="utf-8", newline="\n")
     return order
+
+
+def render_attended_order(kind: str, argv, why: str) -> str:
+    """THE ONE SHAPE of an order that a person runs in a session of their own (DEPL-dShippedRelease-20 S1): its `kind`, `why` it
+    waits for them, and `argv` as one line quoted for a shell. What the next run makes of it is for `why` to say, since an upgrade
+    step has a witness that is read again and a hook has none."""
+    return f"# Run this in your own session: {kind}\n\n{why}\n\n    {shlex.join(argv)}\n"
+
+
+#: The runs of the adopter's own that a verb leaves owed (DEPL-dShippedRelease-20 S2), a row each: the hook, the verbs that owe it,
+#: the kit it belongs to, its command and why it is owed. `{prefix}` and `{kit}` are that kit's own at the target, as in its
+#: descriptor; `<slug>` and `<id>` stay as they are, for the owner to fill in. `update` starts none of them, so `OFFER_MODE` has no row.
+KIT_HOOKS = (
+    ("test.seed", ("install", "update"), "memory-tree", ("python", "{kit}/legacy_ledger.py", "seed", "--all"),
+     "`test.seed` arms each check of the kits that has no baseline in your tree yet. It records what the tree already holds, so only "
+     "what you add later counts. A baseline that is there already is left alone, so a second run does no harm. Commit what it writes."),
+    ("adopt", ("install",), "playbook-render",
+     ("python", "{prefix}/playbook/core.py", "adopt", "census", "--build", "<slug>", "--unit", "<id>"),
+     "`adopt census` lists the practices your repository already has, for you to rule on, and runs once in a repository. Put the build "
+     "you opened for the adoption at `<slug>` and its unit at `<id>`."),
+    ("adopt", ("update",), "playbook-render",
+     ("python", "{prefix}/playbook/core.py", "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"),
+     "`adopt declarations` proposes each check, role and run setting that you added to the kits by hand as a row of your own overlay, "
+     "for you to rule on once. Put the build you opened for the adoption at `<slug>` and its unit at `<id>`."),
+)
+
+
+def read_kit_hooks(verb: str, receipt: dict, deploy: dict) -> tuple[list[tuple], list[str]]:
+    """`(each (hook, argv, why) of KIT_HOOKS that `verb`, `install` or `update`, leaves owed, the notes)` at a target, by its receipt
+    and its `deploy.toml`: each command at its own kit's prefix, by `target_context`, whose refusals this passes on. A kit the
+    receipt does not claim has no command here, and one note names it with its hooks."""
+    rows, lacking = [], {}
+    for hook, verbs, kit, argv, why in KIT_HOOKS:
+        if verb not in verbs:
+            continue
+        if kit not in (receipt.get("kits") or []):
+            lacking.setdefault(kit, []).append(f"`{hook}`")
+            continue
+        ctx = target_context(pathlib.Path(), deploy, kit, {})   # no path of the target goes into the context, only into a refusal
+        rows.append((hook, [resolve_tokens(a, ctx)[0] for a in argv], why))
+    return rows, [f"No command is given for {', '.join(hooks)}: your install does not claim the kit `{kit}`." for kit, hooks in lacking.items()]
 
 
 def render_row_order(kind: str, row: dict, to_commit: str, body: str) -> str:

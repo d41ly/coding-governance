@@ -134,7 +134,6 @@ import os
 import pathlib
 import posixpath
 import re
-import shlex
 import shutil
 import signal
 import socket
@@ -2281,22 +2280,22 @@ def write_attended_order(target, gov_root, row: StepRow, phase: str = "up",
                          to: str | None = None) -> pathlib.Path:
     """Write the outbox order an `attended` stop leaves (S5),
     `.governance/outbox/update-attended-step-<slug>.md`, the slug `render_order_slug` of the step id:
-    the step, its resolved `phase` argv, why it is attended, and what the next walk does. Returns
-    its path."""
+    the step, its resolved `phase` argv, why it is attended, and what the next walk does, in the one
+    shape of `render_attended_order` (DEPL-dShippedRelease-20 S1). Returns its path."""
     gk = load_govkit()
     argv = resolve_step_argv(getattr(row, phase), derive_step_context(
         row, target, gov_root, to if phase == "down" else None), row.id)
     # The order's kind is ATTENDED_ORDER_PREFIX's, so its readers glob what the one writer writes.
     kind = gk.ATTENDED_ORDER_PREFIX.removeprefix("update-").removesuffix("-")
-    return gk.write_row_order(
-        pathlib.Path(target) / ".governance" / "outbox", kind, row.id,
-        f"# An attended upgrade step: {row.id}\n\n"
-        f"`govkit update --write` stopped before this step's `{phase}`. Its row declares "
-        f"`needs-target = true`: its code needs the target's own code, which the isolation contract "
-        f"keeps from every step govkit spawns, so govkit runs none of it.\n\n"
-        f"Read it, then run it yourself:\n\n    {shlex.join(argv)}\n\n"
-        f"The next `govkit update --write` runs the step's witness first, skips the step once that "
-        f"witness holds, and walks the steps after it.\n")
+    verb, after = (("update --write", "The next `govkit update --write` runs the step's witness first, skips the step once that "
+                    "witness holds, and walks the steps after it.") if phase == "up" else
+                   ("update --rollback", "The next `govkit update --rollback` passes this step only where the receipt holds no record "
+                    "of it and its witness no longer holds. Where the receipt records it, that run stops here again."))
+    why = (f"`govkit {verb}` stopped before the `{phase}` of the upgrade step `{row.id}`. Its row declares `needs-target = true`: its "
+           f"code needs the target's own code, which the isolation contract keeps from every step govkit spawns, so govkit runs none "
+           f"of it.\n\nRead the command below, then run it yourself. {after}")
+    return gk.write_row_order(pathlib.Path(target) / ".governance" / "outbox", kind, row.id,
+                              gk.render_attended_order(kind.removeprefix("attended-"), argv, why))
 
 
 def write_step_record(receipt_path, receipt: dict, row: StepRow, state: str,
@@ -3086,7 +3085,7 @@ def load_govkit():
     """The deployer beside this file: the running module where it is the program, else imported by
     its path, for the names this module borrows, govkit's `update` state and deployer readers:
     `derive_tool_root`, `resolve_prefix_token`, `load_deploy`, `git_pathspec`, `write_row_order`,
-    `ATTENDED_ORDER_PREFIX`, `STAGING_JOURNAL_REL`, `RECLAIM_GUARD_SUFFIX`, `WRITE_LOCK_REL` and
+    `render_attended_order`, `ATTENDED_ORDER_PREFIX`, `STAGING_JOURNAL_REL`, `RECLAIM_GUARD_SUFFIX`, `WRITE_LOCK_REL` and
     `take_write_lock` (TOOL-dSafePassage-35 S24), and `read_policy_value` (TOOL-dWellOiledMachine-14 S6). The remote ladder, the landing base, the
     revision-blob reader, the atomic writer (TOOL-dSafePassage-26 S1, S4, S14, S15), argv
     resolution and the kit-dir resolver are this module's own."""
