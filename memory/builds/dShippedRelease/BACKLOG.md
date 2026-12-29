@@ -136,9 +136,9 @@
 - SEV · DEPL-dShippedRelease-168 · MED · it reds the closing bar of every build that touches the loop kit, and neither plant has shown a draw since
 - CLOSED · DEPL-dShippedRelease-168 · by 35fb275fd · the budget fixture's world blanks the cutoff it copied, so `driver-draws` and `driver-exhausted` reach their dispatch and hold, and each misses with the draw or the refusal taken out
 - SEV · DEPL-dShippedRelease-169 · LOW · a held suite nobody runs reds the day somebody does, and the first of the two is a true disagreement between two readers of one answer
-- KEEP · DEPL-dShippedRelease-169 · filed by an unattended run; inherited from main, and no leg of the closing bar
+- KEEP · DEPL-dShippedRelease-169 · filed by an unattended run; inherited from main, and no leg of the closing bar; a third misses there too, `fixtures/retired_edits.py --plant fragment-withdrawn`, whose install leaves its fragment unwired
 - SEV · DEPL-dShippedRelease-170 · MED · it can red the leg `policy fixtures` at the closing bar
-- KEEP · DEPL-dShippedRelease-170 · filed by an unattended run; to be built before the closing bar, whose leg it can red
+- CLOSED · DEPL-dShippedRelease-170 · by eebf8edfa · the reader-coverage arm fills a key template's holes with the literals its own file passes, so the three `release.env.<environment>` keys have their reader, and a planted fourth stays red
 - SEV · DEPL-dShippedRelease-171 · LOW · a wrong reason on one printed line; no answer is taken from it where the builder read it
 - KEEP · DEPL-dShippedRelease-171 · filed by an unattended run; the next unit that writes that module may take it
 - SEV · DEPL-dShippedRelease-172 · MED · a mistyped remote ships its secret into an adopter's committed receipt, and git itself refuses to use such an address
