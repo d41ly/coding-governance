@@ -10919,7 +10919,7 @@ KIT_HOOKS = (
      ("python", "{prefix}/playbook/core.py", "adopt", "census", "--build", "<slug>", "--unit", "<id>"),
      "`adopt census` lists the practices your repository already has, for you to rule on, and runs once in a repository. Put the build "
      "you opened for the adoption at `<slug>` and its unit at `<id>`."),
-    ("adopt", ("update",), "playbook-render",
+    ("adopt", ("install", "update"), "playbook-render",
      ("python", "{prefix}/playbook/core.py", "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"),
      "`adopt declarations` proposes each check, role and run setting that you added to the kits by hand as a row of your own overlay, "
      "for you to rule on once. Put the build you opened for the adoption at `<slug>` and its unit at `<id>`."),

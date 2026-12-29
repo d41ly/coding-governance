@@ -2572,6 +2572,21 @@ waits = ["captured"]
 deadline = "policy.run.owner-deadline"
 on-deadline = "kept"
 
+# DEPL-dShippedRelease-28: what an adopter changed in gov's flow and roles by hand, proposed as the overlay row or the policy
+# value it becomes. A scan ends the command; each proposal is the owner's own ruling, which a later run writes.
+[[item]]
+tag = "item.adopt.declarations"
+step = "none"
+actor = "command:adopt.declarations"
+needs = []
+inputs = ["layer.distribution:the manifest, the house file, the run conf and the role files"]
+allowance = "the overlay, the policy file and ruling records, each through its door"
+returns = "record-kind.ruling@1"
+outcomes = ["proposed", "ruled", "declined"]
+witness = { class = "history", by = "record-kind.ruling@1" }
+owner = "dShippedRelease"
+routes = { proposed = "end", ruled = "end", declined = "end" }
+
 # The kits' own release (DEPL-dShippedRelease-3 S9, S10), `govkit.py cut`, run by the cadence row `kits-cut` and by a person. It
 # belongs to no build, so each end routes to `end`. The review follows the tag and holds nothing: the cut's own check of its notes
 # is the gate, and a miss the role names is an ask.

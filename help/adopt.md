@@ -4,7 +4,8 @@
 own: it takes a census of them, asks the owner to rule on each, finds the decisions its documents hold and
 has two raters class them, where the codebase map is installed reconstructs dossiers for the code no
 dossier claims, and keeps its own harness instruction files as legacy blocks of the charter, for the owner
-to rule paragraph by paragraph. Every record it writes goes through the record door under the build and unit the owner opened
+to rule paragraph by paragraph. It also finds what you changed in gov's flow and roles by hand, and proposes each change as a
+row of your overlay or a value of your policy. Every record it writes goes through the record door under the build and unit the owner opened
 for the adoption, so it runs only with `--build <slug>` and `--unit <id>`, and refuses without them. It is
 not `govkit adopt`, which writes the install receipt.
 
@@ -18,10 +19,11 @@ python <prefix>/playbook/core.py adopt decisions   --build <slug> --unit <id> --
 python <prefix>/playbook/core.py adopt decisions   --build <slug> --unit <id> --ratify [<candidate id> ratified|declined --reason <text>]
 python <prefix>/playbook/core.py adopt reconstruct --build <slug> --unit <id> [--land <dossier> --reconstructed-from <sha> --source <path>...]
 python <prefix>/playbook/core.py adopt instructions --build <slug> --unit <id> [--rule <key> import|translate <tag>|retire --reason <text>]
+python <prefix>/playbook/core.py adopt declarations --build <slug> --unit <id> [--rule <key> accept|decline --reason <text> [--field <name>=<value>]...]
 ```
 
 `core.py` runs each verb through `adopt_program.py` in the memory-tree kit, and `adopt instructions`
-through `adopt_instructions.py` beside it in the playbook kit. A ruling, `--rule` or `--ratify <candidate id>`, is the owner's: `core.py`
+and `adopt declarations` through `adopt_instructions.py` and `adopt_declarations.py`, beside it in the playbook kit. A ruling, `--rule` or `--ratify <candidate id>`, is the owner's: `core.py`
 dispatches it only from an interactive terminal, the owner proof, and the program refuses it from a
 session holding the build lease.
 
@@ -145,6 +147,54 @@ its text. `adopt instructions` keeps the text instead:
 - **The strict case.** Under `instructions.legacy = "refuse"`, the strict preset's value, the charter's check
   reds every pair, so an install that carried a harness file of its own cannot land until every paragraph is
   ruled. The verb prints `legacy — refuse: <n> paragraph(s) to rule before the first landing`.
+
+### 6. `adopt declarations`
+
+Your own legs, roles and run vocabularies. You may have changed gov's flow before you had an overlay: a leg you added to the
+manifest by hand, a level in the roles kit's house file, a term in the run conf, a role file of your own. Some of those sit in
+files the next update writes over. This verb finds each one and proposes the row or the value that keeps it. An install and an
+update each leave you an order to run it.
+
+With no flag it only reads. Each proposal prints its key, the file it came from and exactly what it would write:
+
+| Source | What it finds | What it proposes |
+|---|---|---|
+| `manifest` | a leg you added to your leg manifest, and a gov leg whose `argv` or `ceiling` you changed | a `[[gate-leg]]` row of your overlay, or a patch of that one field |
+| `house` | a level in `house/policy.toml` of the roles kit that is not gov's own, and a leg you granted a role there | a `roles.effort.*` value of your policy, or a `[[role]]` patch |
+| `conf` | each term of `DOD_EXTRA`, `HALT_CODES_EXTRA`, `HOLD_CODES_EXTRA`, `PHASES_EXTRA` and `DIRECTIVES_EXTRA` in `.unattended.conf` | an `[[item]]` row of the step it belongs to |
+| `role` | a role file gov did not write, with the workflow entries that name it | a `[[role]]` row and its `[[workflow]]` rows |
+
+An input you do not have is one line, and a tree with nothing to propose ends with `none proposed`. An input that is there and
+does not read is named, and the run then exits 1. A table for one model family stays in the house file, since no policy key
+holds one.
+
+**Rule each key once**, from your own terminal:
+
+```text
+python <prefix>/playbook/core.py adopt declarations --build <slug> --unit <id> --rule '<key>' accept --reason <text>
+python <prefix>/playbook/core.py adopt declarations --build <slug> --unit <id> --rule '<key>' decline --reason <text>
+```
+
+- **`accept`** writes the row into `.governance/instructions.toml` and renders it, or sets the value in `.governance/policy.toml`.
+  For a value it shows you the change first and asks you to type `yes`, then prints the `Gov-Policy:` line your commit must
+  carry. Commit all that it wrote together.
+- **`decline`** writes the ruling and changes nothing. A declined term stays in your run conf, where the kits still read it.
+- A ruled key is never proposed again, whichever build ruled it. Ruling it a second time is refused, naming the first.
+- An agent, a script and a session that holds the build's lease are refused with exit 2, and nothing is written.
+- **If an accept is cut off halfway**, the scan says that the change is written with no ruling. Run the same accept again to
+  finish it.
+
+What a proposal can say besides:
+
+- **`below-floor`**: the level is under gov's floor, `medium`. You may still accept it, since the value is yours to set. That works
+  only while your policy has [`policy-file.guard`](policy.md) at `owner-only`. Under another value it prints `held:`, because an
+  agent could then write that file.
+- **`held:`**: nothing can land it yet, for the reason it gives. `accept` is refused and it is proposed again next time. You can
+  decline it. Every leg is held today, because the kits do not register your own legs as rows yet.
+- **`lacks:`**: your role file leaves out fields every role needs. Give each with the accept, as `--field <name>=<value>`.
+- **A role** also tells you to take its file out of the kit's folder in the same commit, and its entry out of the kit's workflow
+  table. The kit reads one role of a name. A row holds no text, so keep the file's body where you want it. See
+  [your own role](roles.md#adding-your-own-role-or-workflow).
 
 ## What `origin` means on a record
 

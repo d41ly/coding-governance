@@ -70,7 +70,7 @@ answer for:
 |---|---|---|
 | both | the memory-tree kit's `legacy_ledger.py seed --all` | records what your tree holds today, so each check counts only what you add later |
 | an install | the charter renderer's `core.py adopt census` | lists the practices your repository already has, for you to [rule on](adopt.md) |
-| an update | the charter renderer's `core.py adopt declarations` | proposes what you added to the kits by hand as rows of your own overlay |
+| both | the charter renderer's `core.py adopt declarations` | proposes what you [changed in the kits by hand](adopt.md#6-adopt-declarations) as rows of your own overlay |
 
 One command runs all that waits, from your own terminal: <!-- usage: verb:govkit.py:attend ede1e5f3 -->
 
@@ -91,5 +91,3 @@ Give it the build you opened for the adoption, and that build's unit.
 
 You can also run each command yourself, as its file under `.governance/outbox/` gives it. The row then stays open in your bar's line
 `orders:` until `attend` has run it.
-
-`adopt declarations` is not there yet in this version of the kits. `attend` stops at it until it is.
