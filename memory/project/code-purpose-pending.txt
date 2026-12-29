@@ -1651,6 +1651,9 @@ tools/govkit/steps/python_floor.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/govkit/steps/receipt_schema_4.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/receipt_schema_5.py::CaseWorld.__init__	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/govkit/steps/receipt_schema_5.py::CaseWorld.build_gov.write	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
+tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.run_back	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded
+tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.test_back	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded
+tools/govkit/steps/receipt_schema_5.py::run_rollback_prior.write_step_state	none	1	ae8e4b05f8b67ca5aeaab4fc1dd98d93a29fea77	seeded
 tools/govkit/steps/receipt_schema_5.py::run_step_modes.build_row	none	1	824ed6cf5154b183ab99cd7f54cd9a947d500fbf	seeded
 tools/govkit/steps/receipt_schema_5.py::run_tagged_clone.read_left	none	1	0ccd856ca387ddffbad02c5d8c12cb6bc21b1a0d	seeded
 tools/govkit/steps/registry_to_ledger.py::cmd_down	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

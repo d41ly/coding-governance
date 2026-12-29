@@ -222,7 +222,8 @@ If you see it, the person who installs should clone gov from an address you can 
 
 **Which gov you may be given.** The policy key `install.from`, in your `.governance/policy.toml`, decides. Under `release-tag`, the
 default, `apply`, `adopt --write` and `update` take a release alone. Any other commit is refused, exit 2, before
-anything is written, and the message names the newest release. For `update` the commit is the one `--to` names, and a preview
+anything is written, and the message names the newest release. For `update` the commit is the one `--to` names, or with no `--to`
+the one the gov checkout stands at, so check a release out there or name it with `--to`. A preview
 is refused as `--write` would be, so it never shows you a move you cannot make. Commit this to take any commit:
 
 ```toml
@@ -231,7 +232,11 @@ install.from = "any-commit"
 
 Gov cuts its first release some time after this key exists. Until then there is nothing to hold you to, so either value installs, the
 receipt reads `any-commit`, and the run prints `install.from — no release cut yet`. The first `update` after that release is
-the first one that can be refused. A rollback never is, or you could not leave a release you do not want.
+the first one that can be refused.
+
+A rollback is held to the key too, except to a commit this install ran: the receipt's `prior_commit`, or its own `gov_commit` after an
+`update` that stopped partway. So you can always take your last update back, whatever it replaced. To go further back,
+name a release, or commit `any-commit` first.
 
 The environment variable `GOVKIT_INSTALL_FROM` is for a test harness, not for you. A suite that installs gov into scratch repositories
 installs whatever commit it is testing, so it sets the variable to `any-commit` for the runs it starts, and the variable wins over the policy key.
@@ -353,7 +358,8 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
 
 - **When.** `<rev>` must be an ancestor of the receipt's `gov_commit`. A receipt with no
   `gov_commit`, a `<rev>` that is not an ancestor, `--rollback` with `--kits`, and a `<rev>` equal to
-  the receipt's commit with no step to undo are each refused, naming why. Without `--to`,
+  the receipt's commit with no step to undo are each refused, naming why. So is a `<rev>` that `install.from` does not
+  allow, unless this install ran it: see [where your install came from](#where-your-install-came-from). Without `--to`,
   `--rollback` does nothing. A receipt recording a step id a `[[retired]]` row names is refused
   only where that step was introduced after `<rev>`, since its down is owed and no row declares one.
 - **A retired counted pin's step.** Three steps were retired to `-2` successors:
