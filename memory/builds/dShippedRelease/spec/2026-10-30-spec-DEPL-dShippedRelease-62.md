@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-62 — the `release-tag` refusal runs before the first write, on `apply` and on `update`
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-62-deviation-1110.md](../build/2026-12-29-build-DEPL-dShippedRelease-62-deviation-1110.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-62-deviation-1111.md](../build/2026-12-29-build-DEPL-dShippedRelease-62-deviation-1111.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-62-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-62-1-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-62-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-62-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-62-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-62-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-62-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-62-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-62-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-62-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -33,16 +35,23 @@ and no sentence rules on an `update` from an untagged commit.
 
 ## 2. Scope (IN)
 
-- **S1** — The pass. `check_install_from(root, target, rev)` in `tools/govkit/govkit.py` runs in
-  `_cmd_apply`'s pre-write containment pass, beside `validate_gate_runner`, ahead of the BASELINE
-  and of any write. It raises `Refusal` under `release-tag` when no tag sits at `rev` and some
-  `gov/v*` tag exists, naming the newest. It reads the tag list first and the policy, through
-  DEPL-dShippedRelease-61's `read_install_from`, only where a tag exists and none sits at `rev`, so a gov
-  with no release cut reads no target policy at all, and a target with no commit reads the default
-  (DEPL-dShippedRelease-25 F8). Observed by AC1.
-- **S2** — `update`. `_cmd_update` runs the same check on the commit `--to` resolves to, before its first
-  write. Gov's own tree does not reach it: source mode (TOOL-dSafePassage-8) resolves its own `--to` and
-  returns from its branch above, the one `tools/govkit/govkit.py#test_source_target` opens. Observed by AC2.
+- **S1** — The check. `check_install_from(root, target, rev)` in `tools/govkit/govkit.py` holds the
+  refusal which DEPL-dShippedRelease-25 S3 landed in `derive_install_source`, and returns the answer the
+  writer records, so one read of the tags serves the refusal and the record. `derive_install_source` is
+  left the values alone. `_cmd_apply` asks the check where that unit put the question, ahead of
+  `demand_writable_target`, and so ahead of the write lock, the BASELINE and any write. `_cmd_adopt`
+  calls the new name with no other change. The check raises `Refusal` under `release-tag` when no tag
+  sits at `rev` and some `gov/v*` tag exists, naming the newest. It reads the tag list first and the
+  policy, through DEPL-dShippedRelease-61's `read_install_from`, only where a tag exists and none sits at
+  `rev`, so a gov with no release cut reads no target policy at all, and a target with no commit reads
+  the default (DEPL-dShippedRelease-25 F8). Observed by AC1.
+- **S2** — `update`. `_cmd_update` runs the same check on the commit `--to` resolves to, at the same
+  place as `apply`: ahead of `demand_writable_target`, and so before its first write. `update --rollback`
+  is not asked. It reads the tags, records what it finds and refuses nothing, since DEPL-dShippedRelease-25
+  S3 rules that a target must be able to leave a release; which rollbacks are asked is
+  DEPL-dShippedRelease-101 F1's to decide. Gov's own tree does not reach the check: source mode
+  (TOOL-dSafePassage-8) resolves its own `--to` and returns from its branch above, the one
+  `tools/govkit/govkit.py#test_source_target` opens. Observed by AC2.
 - **S3** — `derive_receipt_fields` keeps the values and holds no refusal, so a writer never decides
   after a write. Observed by AC1.
 
@@ -53,10 +62,10 @@ and no sentence rules on an `update` from an untagged commit.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-25` — S2's writers and S3's rule, which this unit moves ahead of them
+- **consumes-from** `DEPL-dShippedRelease-25` — S2's writers and S3's refusal, landed in `derive_install_source`, which this unit moves into `check_install_from`
 - **consumes-from** `DEPL-dShippedRelease-61` — `read_install_from`, the read this check calls
 - **hands-off** `DEPL-dShippedRelease-99` — S3's rule, which that unit keeps by recording `null` (review id 93)
-- **hands-off** `DEPL-dShippedRelease-101` — S2's exemption, which that unit keys on the target (review id 35)
+- **hands-off** `DEPL-dShippedRelease-101` — S2's exemption, which that unit keys on the target (review id 35), and which rollbacks are asked, its F1
 - **hands-off** `DEPL-dShippedRelease-104` — the verb list of S1 to S3, which that unit completes (review id 94)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 26, 42, 62, 77)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 19)
@@ -66,9 +75,9 @@ and no sentence rules on an `update` from an untagged commit.
 
 ### Evidence
 
-- `tools/govkit/govkit.py#_cmd_apply` records the hoist and its reason in the comment "CONTAINMENT, HOISTED", and calls `validate_gate_runner` just above it; its `finally` in `cmd_apply` releases the write lock a refusal there leaves.
+- `tools/govkit/govkit.py#_cmd_apply` records why a refusal fires before the first write in the comment "CONTAINMENT, HOISTED", and calls `validate_gate_runner` just above it. Both sit below `demand_writable_target`, which takes the write lock and so makes `.governance/outbox/`. The `finally` in `cmd_apply` releases the lock and leaves that directory, so a check beside `validate_gate_runner` would not leave the target as it found it: `--case refused-clean`, run over that place, reads the directory.
 - The envelope is written after the files land, under the receipt written ahead of CONFIGURE (report id 91).
-- No `gov/v*` tag exists at `04fefcde5c` and nothing reads `install.from`, so no run refuses today.
+- No `gov/v*` tag exists at `04fefcde5c`, and nothing there reads `install.from`. DEPL-dShippedRelease-25 was built after that base: its pass `bb7da1b35c` landed the refusal in `derive_install_source`, asked by `apply`, `adopt --write` and `update --write`, so this unit names and places a refusal that stood already.
 
 ### Inventory
 
@@ -82,6 +91,8 @@ and no sentence rules on an `update` from an untagged commit.
 - `tools/govkit/selftest.py`: the cases of §6
 - `tools/govkit/steps/receipt_schema_5.py`: the three `--case` rows, DEPL-dShippedRelease-25's fixture module
 - `help/upgrade-steps.md`: the sentence §5 names
+- `memory/map/generated/symbols.json`: the symbol map, regenerated for `check_install_from` and the case functions
+- the build's generated indexes, regenerated for the records of the pass
 
 ## 5. Production-readiness checklist
 
@@ -111,7 +122,7 @@ and no sentence rules on an `update` from an untagged commit.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the three cases, their failing case the check moved back to the writer · none
 
@@ -129,14 +140,16 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the three cases, thei
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-5 · 2026-12-26 · §1, §2 S1 and S2, §4, §5, §10 · re-grounded on HEAD `04fefcde5c`: the citations become symbols, source mode takes a `--to` and returns from its own branch of `_cmd_update`, so S2 states the place and not the flag, S1 reads the tag list before the policy, and `help/upgrade-steps.md` joins the write set, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-29 · §2 S1 and S2, §3 the edges to units 25 and 101, §4 Evidence and Files touched, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `9e5061bae4`: 2026-12-29-build-DEPL-dShippedRelease-62-deviation-1108 (unit 25 had landed the refusal, so this unit names it and leaves `derive_install_source` the values: S1, the edge to unit 25, Evidence, §10), 2026-12-29-build-DEPL-dShippedRelease-62-deviation-1109 (`apply` and `update` ask ahead of the write lock and not beside `validate_gate_runner`: S1, S2, Evidence, §10), 2026-12-29-build-DEPL-dShippedRelease-62-deviation-1110 (a rollback is not asked: S2, the edge to unit 101) and 2026-12-29-build-DEPL-dShippedRelease-62-deviation-1111 (the symbol map and the build's generated indexes, the map's guard adding the leg `recall floor`: Files touched, §7), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-62-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is DEPL-dShippedRelease-25's S3 read, at the pass `_cmd_apply` already hoists
-refusals to in `tools/govkit/govkit.py`. The scout's record,
-`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names no install refusal, no existing seam of
-that kind has landed at `04fefcde5c`, and `validate_gate_runner`'s sibling comment names the rule. The recall probe surfaced report items H6
-and H7, which agree with this reading.
+The seam extended is DEPL-dShippedRelease-25's S3 refusal, which that unit's pass landed in
+`tools/govkit/govkit.py#derive_install_source`, at the place `_cmd_apply` already asked it, ahead of
+`demand_writable_target`. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names no install refusal, and no existing seam of
+that kind had landed at `04fefcde5c`, the base this spec was grounded on. The recall probe
+surfaced report items H6 and H7, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "where does an install refusal sit so that no file is written first" --terms "install.from release-tag refusal pre-write containment apply update receipt tag untagged harness"`
