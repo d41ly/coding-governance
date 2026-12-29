@@ -305,3 +305,4 @@ memory/builds/aGoodNeighbour/README.md	bound	1	a030d58b0df7daac535555a8e1aa62ffe
 memory/builds/aProppedDoor/README.md	bound	1	bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f	seeded
 memory/builds/aNamedLanding/README.md	bound	1	f995d2c6ff7ac86718d895d33b4ef5f94141e27a	seeded
 memory/builds/aFullMint/README.md	bound	1	b917efc76fae87c494f6971e1c8de768f9bd03dc	seeded
+memory/builds/aParaphrasedWitness/README.md	bound	1	80db9c1edd9969584d7abfb2d7b89a0ffbf9398f	seeded

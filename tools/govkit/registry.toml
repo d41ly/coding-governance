@@ -253,6 +253,14 @@ id = "playbook/adopter-rules-to-overlay"
 successor = "playbook/adopter-rules-to-overlay-2"
 surfaces = []
 
+# TOOL-aParaphrasedWitness-1: the kickoff-facts step's landed witness held each moved fact to the words its
+# bullet had, so a fact reworded or added later read as the step un-applied. Its successor runs the frozen
+# up and down with the before-image at its own id, and its witness asks only that the facts were moved.
+[[retired]]
+id = "kickoff-manifest/facts-to-overlay"
+successor = "kickoff-manifest/facts-to-overlay-2"
+surfaces = []
+
 # TOOL-dWellOiledMachine-1019 S6: the spawn guard's step landed before a guard could be wired as a row of the
 # pack table, so its up failed against that table and its witness read a wired guard as missing. A landed row's
 # program is frozen, so the correction is a successor, whose row names the same program, edited.

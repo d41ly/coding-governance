@@ -7338,8 +7338,6 @@ STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-
     ("registry_to_ledger.py", "up"), ("registry_to_ledger.py", "down"), ("registry_to_ledger.py", "witness"),
     # check_memory_tree_steps runs these two programs' up, and their witness over gov's own root
     ("memory_journal_alias.py", "down"), ("memory_front_matter.py", "down"),
-    ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
-    ("kickoff_facts_to_overlay.py", "witness"),
     ("python_floor.py", "down"),
 ))
 
@@ -7605,6 +7603,364 @@ def check_kickoff_facts_step() -> None:
         check(f"[dPR-9] the step's fixture case {case} holds: exit 0 and no FAIL line",
               p.returncode == 0 and not _re.search(r"^FAIL ", p.stdout, _re.M) and " · 0 failed" in p.stdout,
               p.stdout + p.stderr)
+
+
+def check_kickoff_facts_moved(tmp: pathlib.Path) -> None:
+    """TOOL-aParaphrasedWitness-1 AC2 to AC6: `kickoff_facts_moved.py` over fixture targets of its predecessor's
+    own builder. First its witness, spawned as the runner spawns it: 1 before an up, 0 after it, 1 once §B
+    gains a bullet the up would move, 0 with no `manifest_path` answer. Then the real
+    `kickoff-manifest/facts-to-overlay-2` row through `run_step_walk`, a commit and `run_reverse_walk`, the
+    receipt in the target as `update` keeps it, over these targets. `fresh`; `moved`, the predecessor applied and its
+    facts since reworded, added and removed; `stopped` and `early`, the predecessor's up killed after its overlay
+    write and before it; `crlf`, as `stopped` over an adopter's own overlay with CRLF line ends; `edited`, as `moved`
+    with a bullet added to §B at a held tag; `added`, that bullet and no edited fact, then the bullet deleted, a walk
+    that passes, the rollback of it, and that rollback with the predecessor's image gone; `by-hand`, a held tag with no
+    image ever, and the facts then moved by hand. `early-kit`, `stopped-kit` and `own-kit`, a killed up of either step
+    and the playbook kit at another prefix since. `lost`, this step's up with its image gone.
+    The refused targets, each then led out by the refusal's own remedy, followed clause by clause: `touched` and
+    `torn`, as `stopped` with the overlay edited since and with it cut to nothing over another unit; `halted`, this
+    step's own up killed before its manifest write and the overlay edited; `reworded`, its own finished up unrecorded,
+    a fact edited and a bullet added; `pending`, the predecessor finished, a bullet added at a free tag, this step's up
+    killed inside its overlay write and the manifest edited elsewhere, and `pending-reworded` with that bullet edited;
+    `renamed`, its own finished up unrecorded, the manifest renamed and a bullet added, with the old path absent, at
+    its before bytes (`-back`) and as the up left it (`-copy`); `pending-renamed`, where both meet. `torn-loose`, as
+    `torn` beside a unit never committed, which only the image holds. And over a bullet the up refuses, which the
+    remedy leaves in §B, this step's own up killed before its manifest write: `halted-kept`, as `halted`;
+    `cut-kept`, its first overlay cut inside the last row; `renamed-kept`, the manifest renamed since.
+    Each opens with a liveness check that its fixture moved its facts.
+    Its failing cases, each a break of `kickoff_facts_moved.py` but where named: the text comparison put back in the
+    witness (`moved`); the module's `STEP_ID` left the predecessor's (`fresh`); `remove_stopped_up` not called
+    (`stopped`), its return over the predecessor's finished up taken out (`edited` and `added`), its refusal taken out
+    (the refused targets), the image's `before` not named in it (`torn-loose`), the facts bullet not printed in it (the
+    three `-kept` cases), that refusal without the manifest's own condition (`kept`) or without the answered path's
+    (`renamed-back`), its return over this step's finished up taken out (AC2's target), its undo skipped (the three
+    `-kit` cases), and the undo of a file that was there skipped or made a removal (`crlf`); `reverted` taken out of
+    the row, or the predecessor's image not asked for in `cmd_down` (`added`); `cmd_down` left the predecessor's, or
+    any other condition of it or of `check_up_recorded` taken out (`lost`); a kept bullet counted by the witness
+    (`kept`). WHAT IT DOES NOT CHECK: the predecessor's own up and down, which `check_kickoff_facts_step` holds, a
+    kill staged as a real one rather than by its bytes, a manifest the predecessor's killed up cut short, which the
+    program does not see, and gov's own tree, which the lander's gov-first walk reads."""
+    us = govkit_module().upgrade_steps
+    sys.path.insert(0, str(HERE / "steps"))
+    import kickoff_facts_to_overlay as old  # noqa: E402, PLC0415
+    program, step_id = HERE / "steps" / "kickoff_facts_moved.py", "kickoff-manifest/facts-to-overlay-2"
+    rows = [r for r in us.read_steps(GOV_ROOT, None, None) if r.id == step_id]
+    check(f"[aPW-1] LIVENESS read_steps holds {step_id} once", len(rows) == 1, f"{len(rows)} row(s)")
+    if len(rows) != 1:
+        return
+
+    def run_step(verb, t):
+        return subprocess.run([sys.executable, "-I", str(program), verb, str(t)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
+
+    def write_bullet(manifest, text):
+        """One more bullet after the last top-level one of the fixture's §B."""
+        lines, bullets = old.parse_fact_bullets(manifest.read_text(encoding="utf-8"))
+        lines.insert(bullets[-1][1], f"- {text}\n")
+        manifest.write_text("".join(lines), encoding="utf-8", newline="\n")
+
+    def read_units(t):
+        """`{fact: text}` of the overlay in the working tree, which `read_fx_units` reads at HEAD."""
+        text = (t / old.OVERLAY).read_text(encoding="utf-8")
+        return {u.tag[-3:]: u.text for u in old.load_overlay().iu.parse_unit_rows(text, old.OVERLAY)[0]}
+
+    moved = {f"f{n:02d}": b for n, b in enumerate(old.FX_BULLETS, 1)}
+    later, short = "A fact added later holds `n`.", "Each session writes 1 card."
+    t = old.build_fact_fixture(tmp / "witness")
+    before, up, after = run_step("witness", t), run_step("up", t), run_step("witness", t)
+    check("[aPW-1 AC2] LIVENESS the up over the witness's fixture moved the facts", up.returncode == 0
+          and read_units(t) == moved, up.stdout + up.stderr)
+    check("[aPW-1 AC2] the witness exits 1 before the up, saying §B carries no facts bullet, and 0 after it",
+          before.returncode == 1 and "carries no facts bullet: not applied" in before.stdout
+          and after.returncode == 0, before.stdout + before.stderr + after.stdout + after.stderr)
+    again, deploy = run_step("up", t), (t / old.DEPLOY).read_bytes()
+    (t / old.DEPLOY).write_bytes(b"[answers]\n")
+    unanswered = run_step("up", t)
+    (t / old.DEPLOY).write_bytes(deploy)
+    check("[aPW-1 H1] an up run again over its own finished one exits 0 with nothing to move, and so with the answer gone",
+          all(p.returncode == 0 and "nothing to move" in p.stdout for p in (again, unanswered)) and read_units(t) == moved,
+          again.stderr + unanswered.stderr)
+    write_bullet(t / old.FX_MANIFEST, later)
+    p = run_step("witness", t)
+    check("[aPW-1 AC2] it exits 1 over a bullet the up would still move, counting it",
+          p.returncode == 1 and "1 bullet(s) of ## §B would move: not applied" in p.stdout, p.stdout + p.stderr)
+    p = run_step("witness", old.build_fact_fixture(tmp / "no-answer", answer=False))
+    check("[aPW-1 AC2] it exits 0 over a target with no manifest_path answer, naming that",
+          p.returncode == 0 and "no [answers] manifest_path" in p.stdout, p.stdout + p.stderr)
+
+    mixed = (old.FX_BULLETS[0], old.FX_REFUSED, old.FX_BULLETS[2])
+    t = old.build_fact_fixture(tmp / "kept", mixed)
+    up, after, manifest = run_step("up", t), run_step("witness", t), t / old.FX_MANIFEST
+    check("[aPW-1 M4] LIVENESS the up over a bullet it refuses moved the other two and kept that one",
+          up.returncode == 0 and sorted(read_units(t)) == ["f01", "f03"]
+          and f"- {old.FX_REFUSED}\n" in manifest.read_text(encoding="utf-8"), up.stdout + up.stderr)
+    check("[aPW-1 M4] the witness exits 0 over a bullet the up keeps, counting it",
+          after.returncode == 0 and "1 bullet(s) kept as guide text" in after.stdout, after.stdout + after.stderr)
+    whole = manifest.read_bytes()
+    left = (t / old.OVERLAY).read_bytes()
+    (t / old.OVERLAY).unlink()
+    p = run_step("up", t)
+    check("[aPW-1 H1] an up over its own manifest with the overlay back as the image found it exits 1 naming both, and "
+          "writes nothing", p.returncode == 1 and f"{old.OVERLAY} is; nothing was written" in p.stderr
+          and manifest.read_bytes() == whole and not (t / old.OVERLAY).exists(), p.stdout + p.stderr)
+    (t / old.OVERLAY).write_bytes(left)
+    cut = whole[:whole.index(b"- " + old.FX_REFUSED.encode())]
+    manifest.write_bytes(cut)
+    p = run_step("up", t)
+    check("[aPW-1 H1] an up over its own manifest write cut short after the facts bullet exits 1 naming the manifest, "
+          "and writes nothing", p.returncode == 1 and f"{old.FX_MANIFEST} is neither as" in p.stderr
+          and manifest.read_bytes() == cut, p.stdout + p.stderr)
+    old.run_fx_git(t, "checkout", "--", old.FX_MANIFEST)
+    p = run_step("up", t)
+    check("[aPW-1 H1] with the manifest put back from git, as the refusal says, the next up starts fresh and keeps "
+          "every bullet", p.returncode == 0 and manifest.read_bytes() == whole
+          and sorted(read_units(t)) == ["f01", "f03"], p.stdout + p.stderr)
+
+    refused = ("touched", "torn", "halted", "reworded", "pending", "pending-reworded", "renamed", "renamed-back",
+               "renamed-copy", "pending-renamed", "torn-loose", "halted-kept", "cut-kept", "renamed-kept")
+    for case in ("fresh", "moved", "stopped", "early", "crlf", "edited", "added", "by-hand", *refused, "early-kit",
+                 "stopped-kit", "own-kit", "lost"):
+        pending, renamed, stays = case.startswith("pending"), "renamed" in case, case.endswith("-kept")
+        seeds = old.FX_BULLETS[:1] if pending else mixed if stays else old.FX_BULLETS
+        t = old.build_fact_fixture(tmp / case, seeds)
+        rp, extra, files = t / ".governance" / "install.json", {}, []
+        facts = {tag: b for tag, b in moved.items() if b in seeds}
+        manifest, overlay = t / old.FX_MANIFEST, t / old.OVERLAY
+        images = [us.derive_image_path(t, sid) for sid in (old.STEP_ID, step_id)]
+        listed = {old.FX_MANIFEST, old.OVERLAY, images[1].relative_to(t).as_posix()}
+        was, recorded = manifest.read_bytes(), []
+
+        def read_state():
+            """Both images', the manifest's and the overlay's bytes, and the status less the walk's own outbox and
+            receipt."""
+            return ([q.read_bytes() if q.is_file() else None for q in (*images, manifest, overlay)],
+                    {ln for ln in us.run_git(t, "status", "--porcelain").decode().splitlines()
+                     if not ln[3:].startswith((".governance/outbox/", ".governance/install.json"))})
+
+        def run_walk(fn):
+            with contextlib.redirect_stdout(io.StringIO()):
+                fn(GOV_ROOT, t, rp, json.loads(rp.read_text(encoding="utf-8")), rows)
+            state = us.read_step_states(json.loads(rp.read_text(encoding="utf-8")))
+            return next((r for r in state if r["id"] == step_id), {})
+
+        def check_row_removed():
+            """A rollback with no image of either step stops, and passes once this step's row is out of the receipt."""
+            kept, rec = read_state(), run_walk(us.run_reverse_walk)
+            doc = json.loads(rp.read_text(encoding="utf-8"))
+            doc["steps"] = [r for r in doc["steps"] if r["id"] != step_id]
+            rp.write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+            again = run_walk(us.run_reverse_walk)
+            check(f"[aPW-1 M1] {case}: with no image of either step the rollback stops naming the row to remove, and with "
+                  "it removed passes and leaves the facts", rec.get("failure", "").startswith("down exit 1: ")
+                  and f"remove the row of {step_id} from `steps`" in rec["failure"]
+                  and again.get("state") == "rolled-back" and read_state() == kept and read_units(t) == moved,
+                  f"{rec} · {again}")
+
+        if case in ("torn", "torn-loose", "crlf") or pending:
+            row = dict(old.derive_fx_rows(1, 60)[0], tag="repo.rule-01-own")
+            old.write_fx_units(t, [row])
+            if case == "crlf":
+                overlay.write_bytes(overlay.read_bytes().replace(b"\n", b"\r\n"))
+            old.write_fx_commit(t, "an overlay holding a unit of the adopter's own")
+            extra = {"own": row["text"]}
+            if case == "torn-loose":
+                row = dict(old.derive_fx_rows(2, 60)[1], tag="repo.rule-02-new")
+                old.write_fx_units(t, [row])
+                extra["new"] = row["text"]
+        if case == "by-hand":
+            old.write_fx_units(t, old.derive_fx_rows(1, 60))
+        if pending:
+            old.run_fx_step(t, "up")
+            write_bullet(manifest, later)
+            old.write_fx_commit(t, "the predecessor's move, and a bullet added since")
+            was, facts["f02"] = manifest.read_bytes(), later
+        own = overlay.read_bytes() if overlay.is_file() else None
+        by_own = case in ("halted", "reworded", "own-kit") or pending or renamed or stays
+        if case not in ("fresh", "lost", "by-hand"):
+            up = run_step("up", t) if by_own else old.run_fx_step(t, "up")
+            check(f"[aPW-1] LIVENESS {case}: the {'step' if by_own else 'predecessor'}'s up moved the facts and left its "
+                  f"image", up.returncode == 0 and images[by_own].is_file() and manifest.read_bytes() != was
+                  and read_units(t) == {**facts, **extra}, up.stdout + up.stderr)
+            recorded = [{"id": step_id if by_own else old.STEP_ID, "introduced": None, "state": "applied"}]
+        if case in ("stopped", "early", "crlf", *refused) or case.endswith("-kit"):
+            recorded[0].update(state="failed", failure="interrupted: no exit recorded")
+            if case != "reworded" and (pending or stays or not renamed):
+                manifest.write_bytes(was)  # an up writes the manifest last
+            if case in ("early", "early-kit"):
+                overlay.unlink()
+            if case in ("torn", "torn-loose"):
+                overlay.write_bytes(b"")
+            if pending or case == "cut-kept":
+                overlay.write_bytes(overlay.read_bytes()[:-60])
+            if case in ("touched", "halted", "halted-kept", "reworded"):
+                text, tag = overlay.read_text(encoding="utf-8"), "f03" if stays else "f02"
+                check(f"[aPW-1] LIVENESS {case}: the overlay holds the fact it rewords", moved[tag] in text, text)
+                overlay.write_text(text.replace(moved[tag], short), encoding="utf-8", newline="\n")
+                facts[tag] = short
+            if case in ("pending", "pending-reworded"):
+                facts["f02"] = later if case == "pending" else "A fact added later holds `m`."
+                text = manifest.read_text(encoding="utf-8").replace(later, facts["f02"])
+                manifest.write_text(text + "\nA line of the adopter's.\n", encoding="utf-8", newline="\n")
+            if renamed:
+                left, manifest = manifest, manifest.with_name("HOME.md")
+                after = left.read_bytes()
+                left.rename(manifest)
+                if case in ("renamed-back", "renamed-copy"):
+                    left.write_bytes(was if case == "renamed-back" else after)
+                deploy = (t / old.DEPLOY).read_text(encoding="utf-8")
+                (t / old.DEPLOY).write_text(deploy.replace("MANIFEST.md", "HOME.md"), encoding="utf-8", newline="\n")
+        if case.endswith("-kit"):
+            (t / "vendor").mkdir()  # no tool root: the receipt's file row is what resolves the kit there
+            (t / old.WRITE_HOME).rename(t / "vendor" / old.WRITE_HOME)
+            files = [dict.fromkeys(("path", "source"), f"vendor/{old.WRITE_HOME}/{old.WRITE_ANCHOR}")]
+            old.run_fx_git(t, "add", "-A", old.WRITE_HOME, "vendor")
+            old.run_fx_git(t, "commit", "-q", "--no-verify", "-m", "the playbook kit at another prefix")
+        if case in ("moved", "edited"):
+            text = overlay.read_text(encoding="utf-8")
+            for a, b in ((old.FX_BULLETS[1], short), ('f03"', 'f09"'),
+                         ("The remote is `origin`", "The remote is `upstream`")):
+                text = text.replace(a, b)
+            overlay.write_text(text, encoding="utf-8", newline="\n")
+            units = read_units(t)
+            check(f"[aPW-1] LIVENESS {case}: one fact is reworded, one gone and one new",
+                  units == {"f01": moved["f01"], "f02": short,
+                            "f09": "The remote is `upstream`, default branch `main`."}, str(units))
+        if case in ("edited", "added", "reworded") or renamed and not pending:
+            write_bullet(manifest, later)
+            facts["f04"] = later
+        if case in ("fresh", "moved", "edited", "added", "by-hand", "reworded", "lost") or renamed and not pending:
+            old.write_fx_commit(t, "the tree the walk meets")
+        rp.write_text(json.dumps({"schema": 4, "files": files, "steps": recorded}), encoding="utf-8", newline="\n")
+        start = read_state()
+        rec = run_walk(us.run_step_walk)
+        walked = read_state()
+        if case in ("edited", "added", "by-hand"):
+            check(f"[aPW-1 AC6] {case}: the walk stops with exit 2, `already holds`, and writes nothing, the "
+                  "predecessor's finished image not taken over",
+                  rec.get("state") == "failed" and rec.get("failure", "").startswith("exit 2: ")
+                  and "already holds" in rec["failure"] and walked == start, f"{rec} · {walked[1]}")
+            if case != "edited":
+                if case == "added":
+                    text = manifest.read_text(encoding="utf-8")
+                    manifest.write_text(text.replace(f"- {later}\n", ""), encoding="utf-8", newline="\n")
+                else:
+                    manifest.write_bytes(fresh[2])
+                    overlay.write_bytes(fresh[3])
+                old.write_fx_commit(t, "the bullet deleted, or the facts moved by hand")
+                rec, settled, passed = run_walk(us.run_step_walk), read_state(), rp.read_bytes()
+                check(f"[aPW-1 M2] {case}: with nothing left to move the walk records it applied, with no `via`",
+                      rec.get("state") == "applied" and "via" not in rec, str(rec))
+                if case == "added":
+                    rec = run_walk(us.run_reverse_walk)
+                    check("[aPW-1 M2] added: the rollback passes the step and leaves the predecessor's facts and image",
+                          rec.get("state") == "rolled-back" and read_state() == settled and settled[0][0] is not None
+                          and read_units(t) == moved, str(rec))
+                    images[0].unlink()
+                    old.write_fx_commit(t, "the predecessor's image gone")
+                    rp.write_bytes(passed)
+                check_row_removed()
+            continue
+        if case in refused:
+            names = [images[by_own].name, "Run the update again. Where it still stops here"]
+            names += [f"{old.OVERLAY} is neither as"] if not renamed or pending else []
+            if case in ("reworded", "renamed", "renamed-kept") or pending:
+                names.append(f"{old.FX_MANIFEST} is neither as")
+            names += ["`manifest_path` answers kickoff/HOME.md"] if renamed else []
+            check(f"[aPW-1 H1 H2 M3] {case}: the walk stops with exit 1 naming what differs, the image and the one remedy, "
+                  "and writes nothing", rec.get("state") == "failed" and rec["failure"].startswith("exit 1: ")
+                  and all(x in rec["failure"] for x in names) and walked == start, f"{rec} · {walked[1]}")
+            said = rec.get("failure", "")  # followed as printed: a source or a line it does not name is not used
+            if case == "torn-loose" and "with its `before` in that image" in said:
+                held = json.loads(images[by_own].read_text(encoding="utf-8"))["paths"][old.OVERLAY]["before"]
+                overlay.write_bytes(base64.b64decode(held))
+            elif case in ("torn", "torn-loose") or pending:
+                old.run_fx_git(t, "checkout", "--", old.OVERLAY)  # what is missing, put back from git
+            elif case == "cut-kept":
+                data = overlay.read_bytes()
+                overlay.write_bytes(data[:data.rindex(b"[[unit]]")])  # the row cut short, taken out
+            rec = run_walk(us.run_step_walk)
+            if case not in ("torn", "torn-loose"):
+                check(f"[aPW-1 H1 H2] {case}: an edit or a rename is kept, so the update run again still stops here",
+                      rec.get("state") == "failed" and rec["failure"].startswith("exit 1: "), str(rec))
+                lines, bullets = old.parse_fact_bullets(manifest.read_text(encoding="utf-8"))
+                bullets = [b for b in bullets if not b[2].startswith(old.FACTS_LEAD) and b[2] != old.FX_REFUSED]
+                holds = {*read_units(t).values(), *(moved[tag] for tag, b in facts.items() if b == short)}
+                old.write_fx_units(t, [dict(old.derive_fx_rows(1, 60)[0], tag=f"{old.TAG_HEAD}{n}", text=b[2])
+                                       for n, b in enumerate(bullets, 50) if b[2] not in holds])
+                for first, end, _text in reversed(bullets):
+                    del lines[first:end]
+                lines, bullets = old.parse_fact_bullets("".join(lines))
+                lead = _re.search(r"put `(- [^`]+)` in front of it", said)
+                if lead and bullets and not any(b[2].startswith(old.FACTS_LEAD) for b in bullets):
+                    lines.insert(bullets[0][0], f"{lead[1]}\n")
+                manifest.write_text("".join(lines), encoding="utf-8", newline="\n")
+                rec = run_walk(us.run_step_walk)
+            units = read_units(t)
+            check(f"[aPW-1 H1 H2] {case}: the refusal's remedy, followed, ends applied with every unit and fact kept",
+                  rec.get("state") == "applied" and sorted(units.values()) == sorted({**facts, **extra}.values())
+                  and stays == (f"- {old.FX_REFUSED}\n" in manifest.read_text(encoding="utf-8")),
+                  f"{rec} · {units}")
+            continue
+        had = {old.FX_MANIFEST, *([] if own is None else [old.OVERLAY])}
+        if case == "fresh":
+            fresh = walked[0]
+        if case == "moved":
+            check("[aPW-1 AC4] moved: the walk records it applied via its witness and writes nothing",
+                  rec.get("state") == "applied" and rec.get("via") == "witness" and walked == start and not walked[1],
+                  f"{rec} · {walked[1]}")
+        else:
+            check(f"[aPW-1 AC3 AC5] {case}: the walk records it applied, the image at the -2 id alone, and stages the "
+                  f"manifest, the overlay and that image with nothing left unstaged",
+                  rec.get("state") == "applied" and "via" not in rec and walked[0][0] is None
+                  and walked[0][1] is not None and walked[0][2] != was and overlay.is_file()
+                  and walked[1] == {f"{'M' if q in had else 'A'}  {q}" for q in listed}
+                  and read_units(t) == {**facts, **extra}, f"{rec} · {walked[1]}")
+            if files:
+                check(f"[aPW-1 L1] {case}: the manifest names the write command at the kit's new prefix",
+                      f"with {files[0]['path']}.".encode() in walked[0][2], walked[0][2].decode("utf-8", "replace"))
+        old.write_fx_commit(t, "the walk")
+        if case == "lost":
+            images[1].unlink(missing_ok=True)
+            rec = run_walk(us.run_reverse_walk)
+            check("[aPW-1 M2] lost: the rollback of a real up whose image is gone stops naming it, and restores nothing",
+                  rec.get("state") == "applied" and rec.get("failure", "").startswith("down exit 1: ")
+                  and f"{images[1].name} absent" in rec["failure"] and manifest.read_bytes() == walked[0][2], str(rec))
+            applied = json.loads(rp.read_text(encoding="utf-8"))
+            by_witness = {**applied, "steps": [{**r, "via": "witness"} for r in applied["steps"]]}
+            beside = {**by_witness, "steps": [{**r, "id": old.STEP_ID} for r in applied["steps"]] + by_witness["steps"]}
+            failed = {**applied, "steps": [{**r, "state": "failed", "failure": "exit 1: refused"} for r in applied["steps"]]}
+            left, deploy = walked[0][2], (t / old.DEPLOY).read_bytes()
+            for label, text, data in (("no receipt", None, left), ("a receipt that does not parse", "{", left),
+                                      ("a receipt that is no object", "[]", left),
+                                      ("a row applied by its witness", json.dumps(by_witness), left),
+                                      ("the predecessor's applied row beside it", json.dumps(beside), left),
+                                      ("this step's failed row", json.dumps(failed), left),
+                                      ("no manifest_path answer", json.dumps(applied), left),
+                                      ("no file at the answered manifest", json.dumps(applied), None),
+                                      ("a manifest already restored", json.dumps(applied), was)):
+                rp.unlink(missing_ok=True)
+                if text is not None:
+                    rp.write_text(text, encoding="utf-8", newline="\n")
+                manifest.unlink(missing_ok=True)
+                if data is not None:
+                    manifest.write_bytes(data)
+                (t / old.DEPLOY).write_bytes(b"[answers]\n" if label.startswith("no manifest_path") else deploy)
+                p = run_step("down", t)
+                check(f"[aPW-1 M2] lost: over {label} the down restores nothing and exits 0", p.returncode == 0
+                      and "restored nothing" in p.stdout and (manifest.read_bytes() if data else None) == data,
+                      p.stdout + p.stderr)
+            continue
+        rec = run_walk(us.run_reverse_walk)
+        back = read_state()
+        if case == "moved":
+            check("[aPW-1 AC4] moved: the rollback records it rolled-back and leaves the facts, the overlay and the "
+                  "predecessor's image as they were", rec.get("state") == "rolled-back" and back == start,
+                  f"{rec} · {back[1]}")
+        else:
+            check(f"[aPW-1 AC3 AC5] {case}: the rollback restores the manifest and the overlay byte for byte, or removes "
+                  f"what was not there, removes the image and stages all three", rec.get("state") == "rolled-back"
+                  and back[0] == [None, None, was, own]
+                  and back[1] == {f"{'M' if q in had else 'D'}  {q}" for q in listed}, f"{rec} · {back[1]}")
 
 
 def check_review_rounds_step(tmp: pathlib.Path) -> None:
@@ -10515,6 +10871,7 @@ def main() -> int:
         check_unattended_dissolve_steps(tmp / "dud")
         check_needs_kit_rows(tmp / "dnk")
         check_kickoff_facts_step()
+        check_kickoff_facts_moved(tmp / "dkm")
         check_review_rounds_step(tmp / "drr")
         check_routed_waivers_step(tmp / "drw")
         check_inherited_red_step(tmp / "dir")

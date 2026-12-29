@@ -316,6 +316,20 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   remedy is a `--to` at or after the commit that introduced the retired step. That rollback passes
   for this step, and the `-2` row's down there leaves the predecessor's work in place, as that
   commit's tree expects. A rollback further back stays refused, and your working tree never moves.
+- **The retired kickoff-facts step.** `kickoff-manifest/facts-to-overlay` was retired to
+  `kickoff-manifest/facts-to-overlay-2` in the same way. Where your receipt records the old step `applied` or
+  `failed`, a rollback to a commit older than the one that introduced it is refused with the same words,
+  and nothing is rolled back. The remedy is a `--to` at or after that commit. The `-2` down there restores
+  only what a `-2` up wrote, from `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`, so facts
+  the old step moved stay in the overlay with every edit you made to them. That holds too after a walk
+  that stopped at the `-2` step and passed once you deleted a bullet. The rollback stops at the step, with
+  `down exit 1` naming that before-image, where the receipt records the `-2` step `applied` with no `via`, neither
+  step's image is there, and §B still carries the bullet naming where the facts went. Two histories leave that, and
+  the line names a way out of each. Where a `-2` up ran and its image is lost, restore the image or undo the up's
+  writes by hand. Where a walk stopped at the `-2` step, wrote nothing and passed later, remove that step's row from
+  `steps` in `.governance/install.json`; the down then leaves the facts where they are. Then run the rollback again.
+  Where the receipt records the `-2` step `failed`, or the old step's image is still there, a lost `-2` image is not
+  noticed: the down restores nothing and passes.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
   `govkit/receipt-schema-4` comes last. A step whose `needs-kit` names a kit the receipt does not claim
@@ -338,7 +352,8 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   naming the image. Restore the image, or undo the up's writes by hand, then run the rollback
   again. A row whose witness reads something no down
   changes, such as the node's own interpreter, declares `reverted = "down-exit"`, so its down's exit
-  0 decides even where an image exists; `lib/python-floor-3.15` does. A row may instead declare
+  0 decides even where an image exists; `lib/python-floor-3.15` does, and so does
+  `kickoff-manifest/facts-to-overlay-2`, whose down makes the lost-image check itself. A row may instead declare
   `reverted` as a command, under the same rules as `up`, `down` and `witness`, whose exit 0 means
   the down took effect. A landed row's `reverted` is frozen, like its `down`.
 - **A stopped rollback.** A down that exits non-zero (`down exit <rc>: <its last stderr line>`, or
@@ -529,7 +544,8 @@ Seven moves reach an installed repository through `update`, each named here with
 behind.
 
 - **Your kickoff manifest's facts move into the overlay.** The step
-  `kickoff-manifest/facts-to-overlay` reads the manifest at your `manifest_path` answer and turns
+  `kickoff-manifest/facts-to-overlay-2`, the successor the `[[retired]]` row of
+  `kickoff-manifest/facts-to-overlay` names, reads the manifest at your `manifest_path` answer and turns
   each top-level `- ` bullet of its `## §B` section, the bullets above the first `###` sub-head, into
   one level-2 unit of `.governance/instructions.toml`, tagged `repo.kickoff.f<NN>` by the bullet's
   position and scoped to the orientation card, which prints them under `## pockets`
@@ -539,9 +555,40 @@ behind.
   carry no value, stays in §B as guide text, and the up names each one by position and why, and still
   exits 0. With no `manifest_path` answer, no manifest at it, no `## §B` heading or no playbook kit's
   write command in your tree, there is nothing to move and nothing is written. Its witness holds once
-  §B carries that bullet and only bullets the up would keep; its down puts the manifest and the
+  §B carries that bullet and only bullets the up would keep. It judges no fact, so one you reword, add
+  or remove in the overlay later still reads applied. Its down puts the manifest and the
   overlay back byte-for-byte. Commit the result, `.governance/steps/kickoff-manifest/` included, and
   regenerate the policy mirror, since the overlay changed.
+
+  Where the old step already ran, `update` records the successor `applied` through its witness and writes
+  nothing. Where the old step's up was killed before it wrote the manifest, the successor's up puts the overlay
+  back as that up found it, removes the old before-image and makes the move afresh. It does that only where
+  the overlay is as the old up found it or as it left it. Where the kill cut the overlay short, or you edited
+  it since, the up refuses instead, as below. Where the old up was killed after the manifest, the successor
+  reads applied, and you commit what the old up left in your tree. Where you added a bullet to §B after the
+  old step ran, the successor reads not applied and `update` moves that bullet, or stops with `already holds`
+  where a unit has the tag of the bullet's position. The remedy is to add the fact with the write command,
+  delete the bullet and run `update` again. Add every later fact with the write command too, never as a bullet of §B.
+
+  The successor's up stops with exit 1 and writes nothing where going on could lose what a file now holds: a file its
+  before-image, or a killed old up's, lists is neither as that up found it nor as it left it, or your `manifest_path`
+  answer names another manifest than the image does. The line names what differs and the image, and does not say
+  whether that up finished. Its one remedy keeps your facts either way:
+
+  1. Compare each named file with git and with its `before` in the image, under `paths`. That value is base64 of what
+     the file held when that up started, edits you had not committed included, and `null` where there was no file.
+     Put back what is missing that you did not remove, take out a row cut short, keep your own edits, and leave a
+     renamed file where it is.
+  2. Run `update` again.
+  3. Where it still stops there, take each bullet left in §B but the one saying where the facts went. Add it with the
+     write command under a free tag unless the overlay holds its fact, then delete it, or leave it where that command
+     refuses its text.
+  4. Where a bullet stays in §B and none says where the facts went, put the line the refusal prints for that in front
+     of it. A bullet left there without that line reads not applied, however often you run `update`.
+  5. Run `update` once more.
+
+  Leave the before-image where it is. A manifest that the old step's killed up cut short is not noticed, and one cut
+  short by either up can read applied, so after any kill read `git diff` of the manifest before you commit.
 
 - **Your adopter rules move into the overlay.** The step `playbook/adopter-rules-to-overlay-2`, the
   successor the `[[retired]]` row of `playbook/adopter-rules-to-overlay` names, turns
