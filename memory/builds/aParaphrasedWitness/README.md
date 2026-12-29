@@ -4,6 +4,7 @@ slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-29
 ids: TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitness-3
 authorized-by: prompt
+caused-by: 6b479739-1863-4042-94e3-1220e2837740
 ---
 
 # aParaphrasedWitness — a reworded kickoff fact no longer reads as an upgrade step that was never applied
@@ -53,7 +54,7 @@ ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitne
 | [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 37 bound to this build, across 4 record folder(s).
+Records: 39 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,6 +86,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 20 more under prompts/ |
 | reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8.md` and 7 more under build/ |
+| leg-tail | `2026-12-29-build-TOOL-aParaphrasedWitness-1-leg-tail-1.md` |
+| flake | `2026-12-29-build-TOOL-aParaphrasedWitness-1-flake-1.md` |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
 | logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 2 open |
