@@ -17,7 +17,7 @@ Cite ids, never line numbers.
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
 | [KICK-aFullMint-3](../builds/aFullMint/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | check 12 of the kickoff manifest check misses a CRLF line ending. On… |
-| [KICK-aFullMint-4](../builds/aFullMint/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | check 5 of the kickoff manifest check passes a merge that keeps a stale… |
+| [KICK-aFullMint-5](../builds/aFullMint/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | no arm of the kickoff manifest check's suite goes red if --topo-order… |
 | [KICK-aHonedRuleset-1](../builds/aHonedRuleset/BACKLOG.md) | OPEN | — | — | 2026-09-06 | charter §1's merge exception still names the merge-base otherwise while… |
 | [KICK-aKeptRoute-4](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | A REFUSED COMMIT'S LIST JUDGES A DIFFERENT TREE THAN THE ORIENTATION… |
 | [KICK-aKeptRoute-5](../builds/aKeptRoute/BACKLOG.md) | OPEN | MED | — | 2026-12-02 | A REPLAY'S RE-KEY LOSES THE CARD FILE'S TOOK-OVER LINE.… |
