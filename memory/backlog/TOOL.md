@@ -217,6 +217,8 @@ Cite ids, never line numbers.
 | [TOOL-aPacedTurnstile-13](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the fingerprint helper TOOL-aPacedTurnstile-5 S5 specifies is… |
 | [TOOL-aPacedTurnstile-15](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the unattended kit has no check that the PRIMARY tree is landable, and… |
 | [TOOL-aPairedSlots-10](../builds/aPairedSlots/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the health log's trim is a tail-and-mv copy-and-replace in the… |
+| [TOOL-aParaphrasedWitness-2](../builds/aParaphrasedWitness/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | THE ADOPTER-RULES SUCCESSOR KEEPS ITS BEFORE-IMAGE AT THE OLD STEP'S… |
+| [TOOL-aParaphrasedWitness-3](../builds/aParaphrasedWitness/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | A RETIRED STEP'S PROGRAM IS NO LONGER FROZEN, THOUGH ITS SUCCESSOR RUNS… |
 | [TOOL-aPooledSweep-4](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THREE HELD SUITES ARE RED AT HEAD AND THIS BUILD DID NOT CAUSE ANY OF… |
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
@@ -244,12 +246,9 @@ Cite ids, never line numbers.
 | [TOOL-aPromptedMandate-9](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | nothing in the driver's precondition chain has a timeout and the… |
 | [TOOL-aPromptedMandate-14](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-19 | marker-contract.test.sh gates the four readers of the generated… |
 | [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
-| [TOOL-aProppedDoor-10](../builds/aProppedDoor/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CARD STILL SAYS A BUILD WAITS FOR KICKOFF'S GO. The kickoff fact… |
 | [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
 | [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
-| [TOOL-aProppedDoor-15](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
-| [TOOL-aProppedDoor-16](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |

@@ -14,7 +14,7 @@
 - SEV · TOOL-aProppedDoor-9 · MED · a run that obeys the remedy kills a working builder
 - KEEP · TOOL-aProppedDoor-9 · outside this build's goal, so a later build of the audit takes it
 - SEV · TOOL-aProppedDoor-10 · LOW · the old fact speaks only of an attended build, and /build itself says what to do there
-- KEEP · TOOL-aProppedDoor-10 · the policy key instructions.edit withholds the write from every agent, so it waits for the owner
+- CLOSED · TOOL-aProppedDoor-10 · by TOOL-aProppedDoor-4 · the owner ran the edit in a terminal on 2026-12-29: `repo.kickoff.f08` says a code build opens as a run from kickoff's Step 5, and the change record carries the proof `tty-cli`
 - SEV · TOOL-aProppedDoor-11 · HIGH · a session that goes round a refusal lands a build its owner kept for themself
 - KEEP · TOOL-aProppedDoor-11 · the accepted brief rules a landing gate out of this build, so the owner decides whether one is built
 - SEV · TOOL-aProppedDoor-12 · MED · the owner is asked about a step or an act after it is done, though nothing lands early
@@ -24,6 +24,6 @@
 - SEV · TOOL-aProppedDoor-14 · HIGH · any session's bar can time out on an index another session deleted
 - KEEP · TOOL-aProppedDoor-14 · the code is another build's, and a fix here would not stop the worktrees still on the old kit, so its own unit takes it
 - SEV · TOOL-aProppedDoor-15 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-aProppedDoor-15 · filed by the close for the owner's review of a deviation; outside this build's goal
+- CLOSED · TOOL-aProppedDoor-15 · by TOOL-aProppedDoor-15 · the owner approved deviation 17 of TOOL-aProppedDoor-5 on 2026-12-29; the decision row TOOL-aProppedDoor-15 in DECISIONS.md records it, and the pass stays
 - SEV · TOOL-aProppedDoor-16 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-aProppedDoor-16 · filed by the close for the owner's review of a deviation; outside this build's goal
+- CLOSED · TOOL-aProppedDoor-16 · by TOOL-aProppedDoor-16 · the owner approved deviation 36 of TOOL-aProppedDoor-5 on 2026-12-29; the decision row TOOL-aProppedDoor-16 in DECISIONS.md records it, and the pass stays

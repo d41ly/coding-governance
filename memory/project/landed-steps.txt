@@ -56,3 +56,4 @@ review-harness/retire-prebuild	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	carrie
 memory-tree/routed-commit-waivers-retired	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	carried:TOOL-aLapsedWaiver-3
 govkit/receipt-schema-5	1	8abd22de8e42d9bd7d1cec6fcd06dbbb5f91ac53	carried:DEPL-dShippedRelease-25
 memory-tree/backlog-shards-to-builds	1	298cfa0fa8f525936e913b9cb7b1d4e2aec9f0ab	carried:DEPL-dShippedRelease-17
+kickoff-manifest/facts-to-overlay-2	1	aa8fd920a00c908c068b45f1d3a9b6a3282bdd42	carried:TOOL-aParaphrasedWitness-1
