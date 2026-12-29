@@ -24,6 +24,27 @@ scratch repositories only.
 - AC12 — `12 passed, 0 failed` — a new read, a live read, a TOML row and a line over the count are named, and a missing line is a stale row. Red over the base's gate, 7 of 12. The main loop then ran `check-remote-literals.sh` over the built tree at `a2ec29926f`: `remote-literals: clean`, exit 0. With the count of `tools/improve/prove.py` set one too high it fails, naming that row.
 - AC13 — `help/landing.md` — listed with the other three pages of S7, and its section says who can change the file.
 - AC14 — `F0 diff rc 0 · 107 lines` — output and exit codes of the commands of AC4 to AC10 with no declaration, base against built, in one directory with one tracked hook, the landing ticket's expiry time left out.
+- seen-red — `python resolver (behaviour + inline parity + idiom ban)` — red `b917efc76f` — green `dc24bb1bde` — the ladder with no hop, `--full-tree` dropped, and a failed read taken as no file, by the builder's direct run of the arm
+- seen-red — `python resolver (behaviour + inline parity + idiom ban)` — red `2569c1d0bf` — green `2274bab2a3` — the shell parser that dropped a NUL byte, by the builder's direct run of the arm
+- seen-red — `remote literals self-test` — red `b917efc76f` — green `dc24bb1bde` — the base's gate, which passes over the four new shapes, by the builder's direct run of the arm
+- seen-red — `pre-push self-test` — red `b917efc76f` — green `dc24bb1bde` — the base's hook, which takes the pointer's branch, by the builder's direct run of the arm
+- seen-red — `branch-guard self-test` — red `b917efc76f` — green `dc24bb1bde` — the base's hook, which falls back to the local main, by the builder's direct run of the arm
+- seen-red — `straggler-guard arms` — red `b917efc76f` — green `dc24bb1bde` — the base's guard, which reads the pointer, by the builder's direct run of the arm
+- seen-red — `check-wiring self-test` — red `b917efc76f` — green `dc24bb1bde` — the remote's HEAD read by itself; the skill-line arm was not seen red, by the builder's direct run of the arm
+- seen-red — `runlog selftest` — red `b917efc76f` — green `dc24bb1bde` — the base's `read_refs`, by the builder's direct run of the arm
+- seen-red — `branch-reconcile selftest` — red `b917efc76f` — green `dc24bb1bde` — the pointer's own target left out of the kept names, by the builder's direct run of the arm
+- seen-red — `routed-commits selftest` — red `b917efc76f` — green `dc24bb1bde` — the fallback to the local main kept, by the builder's direct run of the arm
+- seen-red — `improve selftest` — red `b917efc76f` — green `dc24bb1bde` — the base's `read_defaults`, which copies the pointer alone, by the builder's direct run of the arm
+- seen-red — `push-main self-test` — red `2569c1d0bf` — green `2274bab2a3` — the lander that asks the ladder once, before its fetch, by the builder's direct run of the arm
+- seen-red — `push-main self-test` — red `3308df2e81` — green `4736efa3db` — the stop that says nothing was merged after an earlier attempt merged, by the builder's direct run of the arm
+- seen-red — `annotations-read self-test` — red `2569c1d0bf` — green `2274bab2a3` — the cache key without the declared branch's ref, by the builder's direct run of the arm
+- seen-red — `loop claim fixtures` — red `2569c1d0bf` — green `2274bab2a3` — the refusal dropped and HEAD read in its place, by the builder's direct run of the arm
+- seen-red — `loop parent routes` — red `2569c1d0bf` — green `2274bab2a3` — the refusal read as no remote, by the builder's direct run of the arm
+- seen-red — `loop transition record` — red `2569c1d0bf` — green `2274bab2a3` — the refusal read as no remote, by the builder's direct run of the arm
+- seen-red — `runtime selftest` — red `2569c1d0bf` — green `2274bab2a3` — the refusal read as no remote in both readers, by the builder's direct run of the arm
+- seen-red — `runtime selftest` — red `3308df2e81` — green `4736efa3db` — the two callers that dropped the reason, by the builder's direct run of the arm
+- seen-red — `govkit selftest` — red `2569c1d0bf` — green `2274bab2a3` — the renderer's refusal branch removed, by the builder's direct run of the arm
+- seen-red — `pre-push run-log line` — red `2569c1d0bf` — green `2274bab2a3` — the table without the `default-branch` row, by the builder's direct run of the arm
 
 The arm of deviation 1 was run from its own lines over a scratch clone: held, and red with the `main` fallback kept.
 

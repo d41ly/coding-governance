@@ -17,6 +17,8 @@ from and not the spec's `47e25dabd9`, or over a staged break where one is named.
 - AC7 — `PM_STATE` — `present`, `absent` and `unreadable`, with `PM_RED` and `PM_WHY` byte-equal to those of the hook of `47e25dabd9`, over the three remotes, an empty URL and a host with no working `timeout`. Its second half, `bash tools/check-remote-literals.sh`, the main loop ran at `4af8cafad6`: clean, exit 0. Read by hand: the hook holds one such line outside the ladder block, and the row counts one.
 - AC8 — `grep -n 'landing-declaration' help/landing.md` — one line, the entry, with the file, the person and `--no-verify`. Over the base it prints nothing.
 - AC9 — `git push --force origin HEAD:refs/heads/main` — exit 0 and `main` moves, with the tracking ref and without it; the output is byte-equal to that of the hook of `47e25dabd9`, its own path aside, and the shim logs no `ls-remote`. Red with the tracking-ref test cut: both are refused after one question.
+- seen-red — `pre-push self-test` — red `374a6d4f55` — green `4af8cafad6` — the hook with no guard, and three staged breaks for the lines that hook cannot fail, by the builder's direct run of the arm
+- seen-red — `pre-push run-log line` — red `374a6d4f55` — green `4af8cafad6` — the table without the `landing-declaration` row, by the builder's direct run of the arm
 
 The row of `.githooks/pre-push.runlog.test.sh` was read through that suite's own table check. With the row the new exit is known;
 with it cut, the check names `write_refusal landing-declaration` as unknown. That check is red before and after this change for three
