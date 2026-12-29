@@ -225,8 +225,9 @@ region = "local"
 # The command adapters (TOOL-dWellOiledMachine-6 S8): the supervisor runs a command item only through its row here.
 # `commands` names the `command:<name>` actors the row serves; `run` and `probe` are argvs in which `{python}` is
 # the supervisor's interpreter, `{prefix}` the tool root this kit sits in, `{tool}` the file `anchor` of the kit
-# homed at `kit`, found by resolve_kit_dir, and `{slug}` the build the supervisor drives, since an item's answer names
-# none (DEPL-dShippedRelease-4 S14); the item's own `args` follow `run`. `python supervise.py
+# homed at `kit`, found by resolve_kit_dir, `{slug}` the build the supervisor drives, since an item's answer names
+# none (DEPL-dShippedRelease-4 S14), and `{landing}` the tracking ref of the branch the remote ladder says
+# builds land on; the item's own `args` follow `run`. `python supervise.py
 # --check-adapters` grades each row through `check_command_adapter_row`.
 [[point]]
 name = "point.command-adapters"
@@ -241,7 +242,7 @@ class = "reconcile"
 kit = "unattended"
 anchor = "unattended.sh"
 run = ["bash", "{tool}", "--deploy", "land", "{slug}"]   # the landing queue, then the lander (DEPL-dShippedRelease-58 S2)
-probe = ["git", "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/HEAD"]   # origin already holds the expected sha
+probe = ["git", "merge-base", "--is-ancestor", "HEAD", "{landing}"]   # the landing branch already holds the expected sha
 tenancy = "project"
 retention = "forever"
 region = "remote"

@@ -1,0 +1,8 @@
+# DEPL-dShippedRelease-54 widen 61 — shell-role widened
+
+**Serves:** widen DEPL-dShippedRelease-54
+
+- **Population:** shell-role
+- **Keys:** `tools/check-wiring.test.sh`
+- **Reason:** the lines both sides of the fourth merge of main added, each counted by its own landing
+- **Caused-by:** DEPL-dShippedRelease-54

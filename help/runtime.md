@@ -2525,7 +2525,8 @@ commit — 1a2b3c4d
 - **`show act-<12 hex>`** answers the session the act ran in where a binding on this machine names it.
   An act bound on another machine, its binding reading `node b`, answers `not-local: node b`; one whose
   binding is malformed, or that only an act record names, answers `not-local: node unknown`; and an id
-  nothing names answers `unresolved`, exit 1.
+  nothing names answers `unresolved`, exit 1. Where the remote declares a landing branch this clone cannot
+  follow, no binding was fetched, so an act not bound here is refused with that reason, exit 2.
 
 **The live inbox.** After `--mail post`, `--mail ack` or an answer writes its message, the ring reads the
 message's recipient and posts the one line `mail — <id> · <ref>` into each session on this machine bound

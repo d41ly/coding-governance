@@ -80,6 +80,25 @@ echo t3 > t3; git add t3
 git commit -q -m t3 2>/dev/null; ck "a tag named like the default branch does not refuse a commit on it" $? 0
 git tag -d main >/dev/null
 
+# ---- a declared landing branch, and a declaration the ladder refuses (TOOL-aNamedLanding-1 AC10) ----
+# The remote points at main, whose tracking ref holds the file. Every commit below is made ON main, which
+# the fallback names, so only a followed declaration or its refusal can refuse one.
+add_declaration() { # <printf format of the content> -> refs/remotes/incms/main holding .governance/landing-branch
+  local t; t=$(printf "$1" | git hash-object -w --stdin) && t=$(printf '100644 blob %s\tlanding-branch\n' "$t" | git mktree) \
+    && t=$(printf '040000 tree %s\t.governance\n' "$t" | git mktree) && t=$(git commit-tree -m d -p HEAD "$t") \
+    && git update-ref refs/remotes/incms/main "$t"
+}
+git remote add incms ../incms.git
+git symbolic-ref refs/remotes/incms/HEAD refs/remotes/incms/main; git update-ref refs/remotes/incms/land HEAD
+add_declaration 'land\n'; echo d1 > d1; git add d1
+out=$(GOV_DEFAULT_BRANCH= git commit -q -m d1 2>&1); ck "a declared landing branch: a commit on main is refused" $? 1
+[[ $out == *"(default: 'land')"* ]]; ck "...naming the declared branch as the default" $? 0
+add_declaration 'land\nmain\n'; echo d2 > d2; git add d2
+out=$(GOV_DEFAULT_BRANCH= git commit -q -m d1 2>&1); ck "a two-line declaration is refused, never read as main" $? 1
+[[ $out == *'.governance/landing-branch at refs/remotes/incms/main does not hold one line'* ]]; ck "...naming the file and the ref" $? 0
+GOV_DEFAULT_BRANCH=main git commit -q -m d1 2>/dev/null; ck "...and GOV_DEFAULT_BRANCH still decides over it" $? 0
+git remote remove incms
+
 # ---- this repository's sources the stand-ins below copy ------------------------------------------
 # The tracked resolver, found by name and never spelled at gov's prefix. The codebase-map leg's arms
 # that once followed here retired with the hand-named leg (TOOL-dWitnessedBar-10 S4): the leg is a

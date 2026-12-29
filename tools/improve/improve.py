@@ -407,12 +407,12 @@ def derive_answer(repo, slug, base="", anchor=""):
 # --- opening ------------------------------------------------------------------------------------------------------
 
 def derive_range(repo, base):
-    """Return (base, head) of the build's own commits: from the fork off the default branch, or from the named base."""
+    """Return (base, head) of the build's own commits: from the fork off the branch builds land on, or from the named base."""
     head = prove.read_git(repo, "rev-parse", "HEAD")
     named = prove.read_git(repo, "rev-parse", "--verify", f"{base}^{{commit}}") if base else ""
-    refs = prove.read_git(repo, "for-each-ref", "--format=%(refname)", "refs/remotes/*/HEAD").split()
-    if len(refs) == 1:
-        status, out = prove.run_git(repo, "merge-base", refs[0], "HEAD", check=False)
+    landing = list(dict(prove.read_defaults(repo)).values())  # one a remote: the last pair, which read_defaults followed
+    if len(landing) == 1:
+        status, out = prove.run_git(repo, "merge-base", landing[0], "HEAD", check=False)
         fork = "" if status else out.decode().strip()
         if fork and (not named or prove.run_git(repo, "merge-base", "--is-ancestor", named, fork, check=False)[0] == 0):
             return fork, head

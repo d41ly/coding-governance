@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py — the runlog kit's arms. gov:kit runlog@1.29
+"""selftest.py — the runlog kit's arms. gov:kit runlog@1.30
 
     python <this kit>/selftest.py
 
@@ -3621,6 +3621,37 @@ def build_model(repo, journals=None, store=None, run=None, projects=None):
 
 def read_kinds(model):
     return sorted(a["kind"] for a in model.anomalies)
+
+
+def test_read_refs_landing():
+    """TOOL-aNamedLanding-1 AC7 and AC10: `origin_head` is the tracking ref of the branch the remote's main declares
+    in `.governance/landing-branch`; a file of two lines raises the ladder's refusal, never a local main."""
+    repo = pathlib.Path(tempfile.mkdtemp(prefix="runlog-landing-"))
+    ident = ["-c", "user.name=t", "-c", "user.email=t@e", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + (repo / "none").as_posix()]
+    held = {k: os.environ.pop(k) for k in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH") if k in os.environ}
+    try:
+        run_git(["init", "-q", "--template=", "-b", "main"], repo)
+        run_git(["remote", "add", "incms", "../incms.git"], repo)
+        run_git(["symbolic-ref", "refs/remotes/incms/HEAD", "refs/remotes/incms/main"], repo)
+        (repo / ".governance").mkdir()
+        for text in ("land\n", "land\nmain\n"):
+            (repo / ".governance" / "landing-branch").write_bytes(text.encode("utf-8"))
+            run_git(["add", "-A"], repo)
+            run_git([*ident, "commit", "-q", "-m", "declare"], repo)
+            for name in ("main", "land"):
+                run_git(["update-ref", f"refs/remotes/incms/{name}", "HEAD"], repo)
+            try:
+                got = rl_model.read_refs(repo)["origin_head"]
+            except ValueError as exc:
+                got = str(exc)
+            if text == "land\n":
+                check("read_refs: origin_head is the declared landing branch's tracking ref", got, "refs/remotes/incms/land")
+            else:
+                check_true("read_refs: a two-line declaration raises, naming the file",
+                           ".governance/landing-branch at refs/remotes/incms/main does not hold one line" in str(got))
+    finally:
+        os.environ.update(held)
+        remove_tree(repo)
 
 
 def test_model_ac1_ac16_rotation():

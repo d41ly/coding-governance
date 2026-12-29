@@ -12,7 +12,8 @@
 // reads the facts once, through this kit's pyrun.sh running `act_binding.py facts <session> <act>`, and the first
 // rule that applies answers:
 //   1. no session binding, or one naming another act: deny no-binding;
-//   2. the act's binding `not-local` or `malformed`, or on another epoch than the node holds: deny stale-epoch;
+//   2. the act's binding `not-local` or `malformed`, or on another epoch than the node holds: deny stale-epoch,
+//      with the binding's `why` where it carries one;
 //   3. a call carrying `agent_id`, made inside the admitted call: allow;
 //   4. a main-loop Workflow call: allow once, when the named call's tool is Workflow, `scriptPath` resolves to its
 //      target, `args.act` is the act and the args hash to its `args-sha`; else deny unnamed-call naming each field.
@@ -120,7 +121,7 @@ function resolveActCall(payload, facts, env = process.env, readEnforce = readSha
     if (bound !== act) return buildDeny("no-binding", `no binding for this act: the session binding names ${bound}`);
   }
   const b = facts.binding || {};
-  if (b.source === "not-local" || b.source === "malformed") return buildDeny("stale-epoch", `stale epoch: the act's binding reads ${b.source}`);
+  if (b.source === "not-local" || b.source === "malformed") return buildDeny("stale-epoch", `stale epoch: the act's binding reads ${b.source}${b.why ? `: ${b.why}` : ""}`);
   if (String(b.epoch) !== String(facts["held-epoch"])) {
     return buildDeny("stale-epoch", `stale epoch: the binding holds ${b.epoch}, the node holds ${facts["held-epoch"]}`);
   }

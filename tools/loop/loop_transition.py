@@ -842,7 +842,8 @@ def check_parent_interfaces(root, slug, parent):
     here, one bounded `git fetch` of the claims remote; `derive_interface_listing` at it in a scratch file;
     then the driver's `check_interface_notice <slug> "interfaces <parent>" <file>`. 0 confirmed, its line;
     1 awaiting, the check's exit 1 or a witness of `-`; 2 unread, the check's exit 2, a read past
-    `MAIL_GUARD_SECONDS`, a commit still absent or a listing that does not derive, naming why."""
+    `MAIL_GUARD_SECONDS`, a commit still absent, a declared landing branch the ladder cannot follow or a
+    listing that does not derive, naming why."""
     import os
     import subprocess
     from breakpoints import ONE_STREAM, run_sourced   # it imports this module at its top, so here
@@ -864,7 +865,9 @@ def check_parent_interfaces(root, slug, parent):
     if not SHA.fullmatch(wit):
         return 2, "--lease show build %s printed %s" % (parent, wit)
     if read_git(root, "cat-file", "-e", "%s^{commit}" % wit)[0] != 0:
-        remote = resolve_remote(root)[0]
+        remote, _branch, _observed, refusal = resolve_remote(root)
+        if refusal.startswith(".governance/landing-branch at "):
+            return 2, refusal
         if remote:
             try:
                 subprocess.run(["git", "fetch", "-q", remote], cwd=str(root), capture_output=True,
@@ -2233,6 +2236,28 @@ def run_transition_fixture(case):
         remove_tree(top)
 
 
+def run_ladder_case(second):
+    """`check_parent_interfaces` where the witness is no commit here and the remote ladder refuses, the driver's one
+    read stood in: a second remote and none chosen, or a landing declaration of two lines (TOOL-aNamedLanding-1)."""
+    import breakpoints
+    from loop_parents import write_fixture_declaration
+    top, real = pathlib.Path(tempfile.mkdtemp(prefix="loop-transition-")).absolute(), breakpoints.run_sourced
+    try:
+        write_transition_plant(top, "default")
+        run_fixture_git(top, "remote", "add", "zq-one", "zq-one.git")
+        if second:
+            run_fixture_git(top, "remote", "add", "zq-two", "zq-two.git")
+        else:
+            write_fixture_declaration(top)
+        breakpoints.run_sourced = lambda *_args, **_kw: (0, "0123456789" * 4)
+        rc, line = check_parent_interfaces(top, FX_BUILD, FX_SENDER)
+        print(line)
+        return rc
+    finally:
+        breakpoints.run_sourced = real
+        remove_tree(top)
+
+
 def run_selftest():
     """The tree's own definition, then every plant's owed lines through `run_selftest_cases`, each plant
     run once and its output read by every case naming it."""
@@ -2250,6 +2275,8 @@ def run_selftest():
                         print("%s: transition · %s" % (SAY, why))
                     print("%s: transition definition · AGENTS.md · %s" % (SAY, "refused" if found else "held"))
                     rc = 1 if found else 0
+                elif key[0] == "ladder":
+                    rc = run_ladder_case(key[1] == "several")
                 else:
                     rc = main(argv)
             said[key] = (rc, out.getvalue())
@@ -2262,6 +2289,10 @@ def run_selftest():
     trailer = "%s: fixture · trailer planning -> designing · build=%s · item=item.plan.exit · sha=" % (SAY, FX_BUILD)
     check = "%s: transition check · %s" % (SAY, FX_BUILD)
     cases = [("definition", ["definition"], 0, "%s: transition definition · AGENTS.md · held" % SAY, ""),
+             ("interfaces declaration refused", ["ladder", "declared"], 2, ".governance/landing-branch at ",
+              "does not hold one line"),
+             ("interfaces several remotes", ["ladder", "several"], 2, "the witness 012345678901 of %s" % FX_SENDER,
+              "fetched or not"),
              ("default trailer", fx("default"), 0, trailer, " · stand-in=dRankedPlan"),
              ("default record", fx("default"), 0, "%s: fixture · records 1" % SAY, "transition-1 planning -> designing"),
              ("default read", fx("default"), 0, "%s: fixture · build_records read · exit 0" % SAY, ""),

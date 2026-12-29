@@ -631,7 +631,8 @@ def run_binding_fetch(repo, remote):
 def read_binding(repo, act, state=None):
     """S6: `{"source", "fields"}` for `act`'s binding. `local` where `refs/gov/bindings/<act>` resolves in
     this clone; `ref` where it resolves only after the one fetch from the ladder's remote; `not-local`
-    where the ref lacks it too; `malformed` where its message fails the grammar. `state` is the run's:
+    where the ref lacks it too, with the ladder's reason as `why` where a declared landing branch cannot be
+    followed and so nothing was fetched; `malformed` where its message fails the grammar. `state` is the run's:
     its `remote`, when the caller resolved it; `local`, the namespace as this clone held it before the
     run's fetch, so a binding that fetch brought reads `ref` on every later read; and `fetches`, the
     fetches made, at most one."""
@@ -651,12 +652,14 @@ def read_binding(repo, act, state=None):
             if remote is None:
                 remote, _branch, _observed, refusal = resolve_remote(repo)
                 remote = "" if refusal else remote
+                if refusal.startswith(".governance/landing-branch at "):
+                    state["why"] = refusal
             if remote:
                 state["fetches"] = 1
                 run_binding_fetch(repo, remote)
         source, text = "ref", read_binding_message(repo, ref)
         if text is None:
-            return {"source": "not-local", "fields": None}
+            return {"source": "not-local", "fields": None, **({"why": state["why"]} if "why" in state else {})}
     fields = read_binding_fields(text)
     if fields is None or fields["act"] != act:
         return {"source": "malformed", "fields": None}
@@ -715,8 +718,9 @@ def derive_act_verdict(repo, acts, who, state):
         return "no act", bad or "(empty)"
     if len(set(acts)) != 1 or who != acts[0]:
         return "unmarked", "trailer " + ("/".join(acts) or "-") + " · committer " + (who or "-")
-    got = read_binding(repo, acts[0], state)["source"]
-    return {"local": "bound local", "ref": "bound ref"}.get(got, got), acts[0]
+    read = read_binding(repo, acts[0], state)
+    got, why = read["source"], read.get("why")
+    return {"local": "bound local", "ref": "bound ref"}.get(got, got), acts[0] + (f" · {why}" if why else "")
 
 
 def check_bindings(repo, default_tip=None, state=None):
@@ -1029,7 +1033,8 @@ def run_bindings_cli(argv=None):
                 raise LookupError(f"{act!r} is not act-<12 hex>")
             ans = read_binding(repo, act)
             fields = ans["fields"] or {}
-            print(f"read — {act} · {ans['source']}" + "".join(f" · {k} {v}" for k, v in fields.items() if k != "act"))
+            print(f"read — {act} · {ans['source']}" + "".join(f" · {k} {v}" for k, v in fields.items() if k != "act")
+                  + (f" · {ans['why']}" if ans.get("why") else ""))
             return 0 if fields else 1
         lines, rc = check_bindings(repo, opts.get("--default-tip"))
         print("\n".join(lines))

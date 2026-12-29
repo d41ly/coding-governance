@@ -160,6 +160,7 @@ sys.path.insert(0, str(HERE))
 import act  # noqa: E402
 import admission  # noqa: E402
 from bindings import FX_REMOTE, remove_tree  # noqa: E402  the fixtures' remote, and the tree removal
+import facts  # noqa: E402 - the remote ladder, for an adapter row's {landing}
 import hosts  # noqa: E402
 import inflight  # noqa: E402
 import journal  # noqa: E402
@@ -294,14 +295,19 @@ def check_adapters(path) -> int:
     return 1 if refused else 0
 
 
-def render_adapter_argv(argv, row, here, slug=""):
-    """`argv` with `{python}`, `{prefix}`, `{tool}` and `{slug}` filled; LookupError where `{tool}`'s kit does not resolve,
-    or where it names a build and `slug` is none (DEPL-dShippedRelease-4 S14): an unfilled token is an item run on no build."""
+def render_adapter_argv(argv, row, here, repo, slug=""):
+    """`argv` with `{python}`, `{prefix}`, `{tool}`, `{landing}` and `{slug}` filled; LookupError where `{tool}`'s kit does not
+    resolve, or where it names a build and `slug` is none (DEPL-dShippedRelease-4 S14): an unfilled token is an item run on no
+    build. `{landing}` is the tracking ref of the branch the remote ladder observes in `repo`; where the ladder refuses or
+    observes none it is a ref git refuses, so a probe over it answers "not landed" (TOOL-aNamedLanding-1)."""
     subs = {"{python}": sys.executable, "{prefix}": str(pathlib.Path(here).parent), "{slug}": slug}
     if not slug and any("{slug}" in w for w in argv):
         raise LookupError(f"the row {row.get('name')} names a build and none was given")
     if any("{tool}" in w for w in argv):
         subs["{tool}"] = str(launch.resolve_kit_dir(row["kit"], row["anchor"], here) / row["anchor"])
+    if any("{landing}" in w for w in argv):
+        remote, _branch, observed, _refusal = facts.resolve_remote(repo)
+        subs["{landing}"] = f"refs/remotes/{remote}/{observed}"
     out = []
     for word in argv:
         for k, v in subs.items():
@@ -316,11 +322,11 @@ def run_command_item(row, here, repo, args=(), slug=""):
     if check_command_adapter_row(row):
         raise ValueError(f"{SAY} — refused · {POINT}/{row.get('name')} · {check_command_adapter_row(row)}")
     if row["class"] == "reconcile":
-        p = subprocess.run(render_adapter_argv(row["probe"], row, here, slug), cwd=str(repo), stdin=subprocess.DEVNULL,
+        p = subprocess.run(render_adapter_argv(row["probe"], row, here, repo, slug), cwd=str(repo), stdin=subprocess.DEVNULL,
                            capture_output=True, timeout=BOUND)
         if p.returncode == 0:
             return "witnessed", 0
-    argv = render_adapter_argv(row["run"], row, here, slug) + [str(a) for a in args]
+    argv = render_adapter_argv(row["run"], row, here, repo, slug) + [str(a) for a in args]
     if argv[0] == "bash":
         argv[0] = hosts.resolve_bash(argv[1] if len(argv) > 1 else "")
     p = subprocess.run(argv, cwd=str(repo), stdin=subprocess.DEVNULL, capture_output=True, timeout=COMMAND_BOUND)
@@ -1994,9 +2000,9 @@ def run_plant_adapters(fx):
     sup = fx.build_supervisor()
     got = sup.run_command({"item": "item.deploy.land", "key": "k"}, "deploy.land")
     row = next((r for r in read_adapter_rows() if "deploy.close" in r["commands"]), {"run": []})
-    argv = render_adapter_argv(row["run"], row, HERE, sup.slug)
+    argv = render_adapter_argv(row["run"], row, HERE, fx.clone, sup.slug)
     try:
-        bare = render_adapter_argv(row["run"], row, HERE)
+        bare = render_adapter_argv(row["run"], row, HERE, fx.clone)
     except LookupError as exc:
         bare = str(exc)
     return [("AC7 a row with no class and a reconcile row with no probe exit 1, naming both",
@@ -2006,6 +2012,35 @@ def run_plant_adapters(fx):
              got == ("witnessed", 0) and not marker.exists(), got),
             (f"DEPL-dShippedRelease-4 AC12 the adapter of deploy.close renders {' '.join(argv[2:])}, its build filled",
              argv[2:] == ["--deploy", "close", sup.slug] and "names a build" in bare, (argv, bare))]
+
+
+def run_plant_landing(fx):
+    """TOOL-aNamedLanding-1 AC8: the lander's shipped probe follows the remote ladder. The remote is not named as the
+    others' is, its main declares `land`, and HEAD is land's tip, one commit past main: witnessed, no lander. HEAD past
+    land's tip, or a declaration the ladder refuses, runs the lander, which gives its own reason. RED against a probe
+    that spells a remote, or that reads the remote's HEAD."""
+    marker = fx.top / "landed"
+    # the row runs the driver's landing queue (DEPL-dShippedRelease-58 S2), so the fixture's driver is what counts the runs
+    (fx.unattended / "unattended.sh").write_text(FX_DRIVER.replace(
+        "  *) echo", f'  --deploy) [ "$2 $3" = "land {FX_SLUG}" ] && echo ran >> "{marker.as_posix()}" ;;\n  *) echo'),
+        encoding="utf-8", newline="\n")
+    run_git(fx.clone, "remote", "rename", FX_REMOTE, "ladder")
+    declared = fx.clone / ".governance" / "landing-branch"
+    declared.parent.mkdir(exist_ok=True)
+    got = []
+    for text, tip in (("land\n", "refs/remotes/ladder/land"), (None, ""), ("land\nmain\n", "refs/remotes/ladder/main")):
+        if text:
+            declared.write_bytes(text.encode("utf-8"))
+            run_git(fx.clone, "add", "-f", ".governance/landing-branch")
+            run_git(fx.clone, "commit", "-q", "--no-verify", "-m", "declare")
+            run_git(fx.clone, "update-ref", "refs/remotes/ladder/main", "HEAD")
+        run_git(fx.clone, "commit", "-q", "--no-verify", "--allow-empty", "-m", "work")
+        if tip:
+            run_git(fx.clone, "update-ref", tip, "HEAD")
+        got.append((fx.build_supervisor().run_command({"item": "item.deploy.land", "key": "k"}, "deploy.land") or ("none",))[0])
+        got.append(marker.exists() and len(marker.read_text(encoding="utf-8").split()))
+    return [("NL1 AC8 HEAD at the declared landing branch's tip is witnessed; past it, and under a refused declaration, "
+             "the lander runs", got == ["witnessed", False, "ran", 1, "ran", 2], got)]
 
 
 def run_plant_shared_row(fx):
@@ -2578,6 +2613,7 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "stall-from-admission-newest": run_plant_stall_from_admission_newest,
           "reset-none-after-resume": run_plant_reset_none_after_resume,
           "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,
+          "landing": run_plant_landing,
           "shared-row": run_plant_shared_row, "double-tick": run_plant_double_tick,
           "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
           "stale-claim": run_plant_stale_claim, "msys-winpid": run_plant_msys_winpid,

@@ -1374,6 +1374,35 @@ def check_answers_parity(tmp: pathlib.Path) -> None:
           and want["kit.review-harness.memory_root"] == "docs/mem", f"engine {got!r} govkit {want!r}")
 
 
+def check_declared_default(tmp: pathlib.Path) -> None:
+    """TOOL-aNamedLanding-1. The renderer's `derive_default_branch` over a clone holding a local `main`, whose remote
+    points at a `main` that declares the landing branch: `land`, which is the answer, then a file of two lines, which
+    is no answer and is said. The local `main` is what the renderer would name if it read past that refusal."""
+    spec = importlib.util.spec_from_file_location(
+        "render_playbook_declared", KIT_DIRS["playbook"] / "render_playbook.py")
+    rp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rp)
+    (tmp / ".governance").mkdir(parents=True)
+    git(tmp, "init", "-q", "--template=", "-b", "main")
+    git(tmp, "remote", "add", "incms", "incms.git")
+    got = []
+    for text in ("land\n", "land\nmain\n"):
+        (tmp / ".governance" / "landing-branch").write_text(text, encoding="utf-8", newline="\n")
+        git(tmp, "add", "-A")
+        git(tmp, "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "commit", "-q", "--no-verify", "-m", "declare")
+        for name in ("main", "land"):
+            git(tmp, "update-ref", f"refs/remotes/incms/{name}", "HEAD")
+        git(tmp, "remote", "set-head", "incms", "main")
+        said = io.StringIO()
+        with set_environ({"GOV_REMOTE": None, "GOV_DEFAULT_BRANCH": None}), contextlib.redirect_stderr(said):
+            got.append((rp.derive_default_branch(tmp, {}), said.getvalue()))
+    check("[aNamedLanding-1] the renderer names the branch the remote's default branch declares",
+          got[0] == ("land", ""), repr(got[0]))
+    check("[aNamedLanding-1] a declaration of two lines renders no default branch, and says why",
+          got[1][0] == "" and got[1][1].startswith(
+              "render-playbook: .governance/landing-branch at refs/remotes/incms/main does not hold one line"), repr(got[1]))
+
+
 # TOOL-aGraftedHelix-46. The legal spellings of the spec's evidence table; `K=plain` doubles as the
 # sentinel. Bash is the reference because every kit adopter SOURCES its conf.
 CONF_PARITY_ROWS = (
@@ -11240,6 +11269,7 @@ def main() -> int:
         check_not_installable_selection()
         check_malformed_only_block()
         check_answers_parity(tmp / "ap")
+        check_declared_default(tmp / "dd")
         check_conf_reader_parity(tmp / "crp")
         check_shipped_verb(tmp)
         check_version_verb(tmp)

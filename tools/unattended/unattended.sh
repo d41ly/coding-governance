@@ -132,7 +132,7 @@ if [[ ${DRIVER_T0_US+${DRIVER_T0_US@a}} == *r* ]]; then :
 elif [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.168 # gov:kit unattended@1.168 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.169 # gov:kit unattended@1.169 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -1944,6 +1944,9 @@ read_derived_phase() { # run-state file -> sets DP_PHASE (the effective phase) a
 # through it would make a correct write exit 1. This returns a code and prints nothing; the reason is
 # ADVQ_WHY. ONCE PER PROCESS, and it takes an anchor this process already observed rather than asking
 # again. An advertised tip whose object this clone lacks is an unanswered observation, not a no.
+# A declared landing branch and its tip are the answer in the default branch's place, and one that cannot be
+# followed, or that could not be read, leaves the ref and sha EMPTY: `derive_refreshed_at` reads a filled pair as
+# observed.
 ADVQ_DONE=0; ADVQ_RC=1; ADVQ_REF=""; ADVQ_SHA=""; ADVQ_WHY=""
 read_advertised_tip() { # -> 0 with ADVQ_REF and ADVQ_SHA, or non-zero with ADVQ_WHY
   local _aq_rem _aq_f _aq_rc _aq_adv
@@ -1956,15 +1959,25 @@ read_advertised_tip() { # -> 0 with ADVQ_REF and ADVQ_SHA, or non-zero with ADVQ
   if [ -z "$_aq_rem" ]; then ADVQ_WHY="this clone declares no remote to observe"; return 1; fi
   _aq_f=$(mktemp) || { ADVQ_WHY="no scratch file could be created to capture the remote advertisement"; return 1; }
   observe_remote "$_aq_f" ls-remote --symref --exit-code "$_aq_rem" HEAD; _aq_rc=$?
-  _aq_adv=$(cat "$_aq_f" 2>/dev/null); rm -f "$_aq_f"
+  if [ "$_aq_rc" = 0 ]; then
+    _aq_adv=$(cat "$_aq_f" 2>/dev/null)
+    ADVQ_REF=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); print $1; exit }')
+    ADVQ_SHA=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }')
+    if [ -n "$ADVQ_REF" ] && [ -n "$ADVQ_SHA" ]; then
+      if ! read_declared_tip observe_remote "$_aq_f" "$_aq_rem" "$ADVQ_SHA" "refs/remotes/$_aq_rem/${ADVQ_REF#refs/heads/}" \
+         || [ "$LT_UNKNOWN" = 1 ]; then
+        rm -f "$_aq_f"; ADVQ_REF=""; ADVQ_SHA=""; ADVQ_WHY=$LT_WHY; return 1
+      fi
+      [ -z "$LT_REF" ] || { ADVQ_REF=$LT_REF; ADVQ_SHA=$LT_SHA; }
+    fi
+  fi
+  rm -f "$_aq_f"
   case "$_aq_rc" in
     0) ;;
     124) ADVQ_WHY="the remote observation was killed by this kit's own ${REMOTE_BOUND}s bound, so the tip is unknown"; return 1 ;;
     2) ADVQ_WHY="the remote answered and advertised no HEAD, so it names no default branch"; return 1 ;;
     *) ADVQ_WHY="the remote did not answer: $_aq_rem"; return 1 ;;
   esac
-  ADVQ_REF=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); print $1; exit }')
-  ADVQ_SHA=$(printf '%s\n' "$_aq_adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }')
   if [ -z "$ADVQ_REF" ] || [ -z "$ADVQ_SHA" ]; then
     ADVQ_WHY="the remote answered and advertised no HEAD symref, so it names no default branch"; return 1
   fi
@@ -2397,7 +2410,7 @@ _dr_answer=opt-in
 # leaves it blank, which the reader takes as unknown and never as an absent key.
 AUTH_CONF_AT=""
 observe_anchor() {
-  local v names rem uf up nrem levers adv rc aref asha envd
+  local v names rem uf up nrem levers adv rc aref asha envd _an _dw
   # ---- 22: git config supplied through the ENVIRONMENT. A check reading a config its own caller
   # ---- injected is reading the run's answer rather than the repo's.
   names=""
@@ -2460,7 +2473,23 @@ observe_anchor() {
   # truth is that this kit stopped waiting.
   local advf; advf=$(mktemp) || print_env_failure 27 "cannot create a scratch file to capture the remote advertisement, so the observation cannot be bounded and an unbounded one is what this refuses"
   observe_remote "$advf" ls-remote --symref --exit-code "$rem" HEAD && rc=0 || rc=$?
-  adv=$(cat "$advf" 2>/dev/null); rm -f "$advf"
+  adv=$(cat "$advf" 2>/dev/null)
+  aref=$(printf '%s\n' "$adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); print $1; exit }')
+  asha=$(printf '%s\n' "$adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }')
+  # THE DECLARED LANDING BRANCH STANDS FOR THE DEFAULT ONE (TOOL-aNamedLanding-2), and 27 to 30 judge both
+  # calls: a second one the remote did not answer is `rc`, and a declaration that cannot be followed is check
+  # 28's own words. Nothing falls back to the default branch.
+  _an="but advertised no HEAD symref, so it named no default branch of its own and this kit will not choose one for it"
+  _dw="advertise as its default"
+  if [ "$rc" = 0 ] && [ -n "$aref" ] && [ -n "$asha" ]; then
+    read_declared_tip observe_remote "$advf" "$rem" "$asha" && rc=0 || rc=$?
+    if [ "$rc" = 1 ]; then
+      rc=0; aref=""; _an="and its declared landing branch cannot be followed: $LT_WHY"
+    elif [ -n "$LT_REF" ]; then
+      aref=$LT_REF; asha=$LT_SHA; _dw="declare as its landing branch"
+    fi
+  fi
+  rm -f "$advf"
   if [ "$rc" = 124 ]; then
     fail 27 "the remote observation was KILLED by this kit's own wall-clock bound rather than answered, so nothing was learned about the endpoint and this is a timeout and not a refusal by the remote: $rem at $uf, bound ${REMOTE_BOUND}s, connect ${REMOTE_CONNECT_BOUND}s"
     return 1
@@ -2469,10 +2498,8 @@ observe_anchor() {
     fail 27 "the remote did not answer, and the anchor is an observation of it rather than of any local ref; a run that cannot reach the remote cannot land on it either: $rem at $uf"
     return 1
   fi
-  aref=$(printf '%s\n' "$adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); print $1; exit }')
-  asha=$(printf '%s\n' "$adv" | awk -F'\t' '{ sub(/\r$/,"",$2) } $2=="HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }')
   if [ -z "$aref" ] || [ -z "$asha" ]; then
-    fail 28 "the remote answered but advertised no HEAD symref, so it named no default branch of its own and this kit will not choose one for it: $rem at $uf"
+    fail 28 "the remote answered $_an: $rem at $uf"
     return 1
   fi
   # ---- 29: the override becomes a CROSS-CHECK that can only refuse. As an INPUT it was route 2 of
@@ -2480,7 +2507,7 @@ observe_anchor() {
   # ---- wrong value and agreed with it.
   envd=${GOV_DEFAULT_BRANCH:-}
   if [ -n "$envd" ] && [ "refs/heads/$envd" != "$aref" ]; then
-    fail 29 "GOV_DEFAULT_BRANCH names a branch the remote does not advertise as its default, and a branch the run can create with one push is not an anchor: env $envd against advertised $aref"
+    fail 29 "GOV_DEFAULT_BRANCH names a branch the remote does not $_dw, and a branch the run can create with one push is not an anchor: env $envd against advertised $aref"
     return 1
   fi
   # ---- 30: the advertised tip has to BE here before a merge-base against it means anything.
@@ -5284,8 +5311,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     echo "lease not written — $CL_WHY"; return 2
   fi
   if [ "$la" = acquire ]; then
-    hd=$(GIT symbolic-ref -q "refs/remotes/$CR_NAME/HEAD" 2>/dev/null) || hd=""
-    ASHA=""; [ -z "$hd" ] || ASHA=$(GIT rev-parse --verify --quiet "$hd^{commit}" 2>/dev/null) || ASHA=""
+    resolve_overlap_anchor "$CR_NAME"
     case "$kind" in run|request) check_cross_run_overlap "" acquire ;; *) check_cross_run_overlap "$name" acquire ;; esac \
       || { echo "lease refused — overlap · $tail · $OV_WHY"; remove_gov_queue_hold; return 1; }
   fi
@@ -7072,54 +7098,9 @@ write_request_text() { # content key -> 0 published or already published, 2 not 
   esac
 }
 
-# The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
-# named on its marker line and gated by the resolve-python self-test.
-# >>> remote_ladder_sh -- canonical copy: resolve-remote.sh in the gov lib dir (byte-identical; gated)
-# resolve_remote_sh -> RR_REMOTE RR_BRANCH RR_OBSERVED RR_WHY, rc 0; rc 1 with RR_WHY on a refusal.
-# The ladder, row for row, is resolve_remote.py in the gov lib dir: GOV_REMOTE, else the current
-# branch remote unless it is ".", else the ONLY remote; several and none chosen, or a name that is
-# no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
-# is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
-# RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
-resolve_remote_sh() {
-  local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
-  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_WHY=""
-  _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
-  _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
-  _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
-  [ -n "$_rr_list" ] || _rr_list=none
-  # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous.
-  _rr_cur=$("$_rr_git" symbolic-ref --quiet HEAD 2>/dev/null) || _rr_cur=""
-  case "$_rr_cur" in refs/heads/?*) _rr_cur=${_rr_cur#refs/heads/} ;; *) _rr_cur="" ;; esac
-  if [ -z "$RR_REMOTE" ] && [ -n "$_rr_cur" ]; then
-    RR_REMOTE=$("$_rr_git" config "branch.$_rr_cur.remote" 2>/dev/null) || RR_REMOTE=""
-    _rr_how="branch.$_rr_cur.remote"
-    [ "$RR_REMOTE" != . ] || RR_REMOTE=""
-  fi
-  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -eq 1 ]; then RR_REMOTE=$_rr_names; fi
-  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -gt 1 ]; then
-    _rr_where="a detached HEAD"; [ -z "$_rr_cur" ] || _rr_where="branch $_rr_cur"
-    RR_WHY="cannot choose a remote: GOV_REMOTE is unset, $_rr_where has no configured remote, and this repository has $_rr_n remotes ($_rr_list). Name it: export GOV_REMOTE=<remote>."
-    return 1
-  fi
-  # A name holding whitespace is no remote: `grep -F` would split it into several patterns.
-  case "$RR_REMOTE" in *[[:space:]]*) _rr_bad=1 ;; *) _rr_bad=0 ;; esac
-  if [ -n "$RR_REMOTE" ] && { [ "$_rr_bad" = 1 ] || ! printf "%s\n" "$_rr_names" | grep -qxF -- "$RR_REMOTE"; }; then
-    RR_WHY="$_rr_how names $RR_REMOTE, which is no remote of this repository ($_rr_list). Name one that is: export GOV_REMOTE=<remote>."
-    RR_REMOTE=""
-    return 1
-  fi
-  if [ -n "$RR_REMOTE" ]; then
-    _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
-    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
-  fi
-  RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
-  return 0
-}
-# <<< remote_ladder_sh
 # Kept ONLY for check_branch's "am I standing on the default branch" question, and sourced from the
 # observation whenever there is one. It is no longer on the authorization path.
-# The remote and its HEAD are the ladder's above (TOOL-dLadderedRemote-2), read through the pinned
+# The remote and its HEAD are the library's remote ladder's (TOOL-dLadderedRemote-2), read through the pinned
 # `GIT`: this read a literal remote name, so with no observation and no GOV_DEFAULT_BRANCH check 3
 # refused on a node whose remote is named after the project. A ladder refusal prints its reason on
 # stderr and returns 1, which check 3 reports.
@@ -8215,8 +8196,17 @@ print_design_overlaps() { # the default-branch tracking ref, or empty -> the blo
     END { for (i = 1; i <= n && i <= 2; i++) print "  " o[i] " · " p[o[i]] (i == 2 && n > 2 ? " · +" n - 2 " more pair(s)" : "") }' <<<"$_ovout"
   return 0
 }
+# THE PROBE'S OFFLINE ANCHOR, one for its two callers (TOOL-aNamedLanding-1): the LOCAL tracking ref of the
+# branch the remote ladder observes, so a declared landing branch is followed. A refusal is printed and leaves
+# ASHA empty, which the probe reports as UNAVAILABLE.
+resolve_overlap_anchor() { # remote -> ASHA, empty where no tip resolves; RR_OBSERVED and RR_WHY the ladder's; 0 always
+  ASHA=""
+  GOV_REMOTE=$1 RR_GIT=GIT resolve_remote_sh || { echo "unattended: $RR_WHY"; return 0; }
+  [ -z "$RR_OBSERVED" ] || ASHA=$(GIT rev-parse --verify --quiet "refs/remotes/$1/$RR_OBSERVED^{commit}" 2>/dev/null) || ASHA=""
+  return 0
+}
 # `--overlaps`: the probe above for a session that never preflights - the orientation card calls it
-# (KICK-aMendedFleet-2). The anchor is the LOCAL `refs/remotes/<remote>/HEAD` target, never
+# (KICK-aMendedFleet-2). The anchor is the offline one above, never
 # `observe_anchor`, so no ls-remote, no fetch and no network: the refs the probe joins are as of
 # the last fetch either way. No slug, so its own declared paths come from the specs its diff
 # changed. Other than one remote, or no symref, is one UNAVAILABLE line. Always returns 0.
@@ -8225,17 +8215,19 @@ print_overlaps() {
   local nrem rem ref
   nrem=$(GIT remote | grep -c . || true)
   rem=$(GIT remote | head -1); ref=""
-  [ "$nrem" != 1 ] || ref=$(GIT symbolic-ref -q "refs/remotes/$rem/HEAD" 2>/dev/null) || ref=""
+  if [ "$nrem" = 1 ]; then
+    resolve_overlap_anchor "$rem"
+    [ -z "$RR_OBSERVED" ] || ref="refs/remotes/$rem/$RR_OBSERVED"
+  fi
   print_design_overlaps "$ref"
   if [ "$nrem" != 1 ]; then
     echo "unattended: overlap probe UNAVAILABLE — this clone declares $nrem remotes, and the probe reads the tracking refs of exactly one"
     return 0
   fi
-  if [ -z "$ref" ]; then
+  if [ -z "$RR_OBSERVED$RR_WHY" ]; then
     echo "unattended: overlap probe UNAVAILABLE — refs/remotes/$rem/HEAD is unset in this clone, so no local default-branch tip anchors the probe"
     return 0
   fi
-  ASHA=$(GIT rev-parse --verify --quiet "$ref^{commit}" 2>/dev/null) || ASHA=""
   check_cross_run_overlap ""
   return 0
 }
@@ -22183,7 +22175,8 @@ declare -A WR_NEW=()                    # those of them no parent holds
 declare -A WR_OPENED=() WR_RUN=()       # per "<tree-ish> <slug>": the README's opened: date, and none|finished|live
 resolve_landed_tip() { # -> WR_DEF, the default branch, and WR_TIP, what this clone last saw land on it; each empty where it cannot tell
   WR_TIP=""; WR_DEF=${GOV_DEFAULT_BRANCH:-}
-  ! RR_GIT=GIT resolve_remote_sh || WR_DEF=$RR_BRANCH
+  if RR_GIT=GIT resolve_remote_sh; then WR_DEF=$RR_BRANCH
+  else case "$RR_WHY" in ".governance/landing-branch at "*) WR_DEF="" ;; esac; fi   # a branch declared and not followed is no tip, and never a local one
   [ -n "$WR_DEF" ] || return 0
   [ -z "$RR_REMOTE" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/remotes/$RR_REMOTE/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
   [ -n "$WR_TIP" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/heads/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""

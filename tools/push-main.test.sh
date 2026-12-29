@@ -319,9 +319,9 @@ fail=0
 # 222 = 223 - row 116, removed in the fix pass after the third round of that review; no suite ran in the pass.
 # 224 = 222 + the two rows of the other side, its 200 less the 198 both sides started from, added at the merge of
 # origin/main at 04fefcde5c; no suite ran in the pass.
-# 251 = 200, where both sides stood at f995d2c6ff, + this build's 27 and main's 24, joined at dShippedRelease's second merge
-# of main; the two sides number their rows 92 to 104 alike. Counted by adding; no suite ran.
-FLOOR_ASSERTIONS=251
+# 260 = 251, this build's count at its second merge of main, + the nine rows of TOOL-aNamedLanding-1, 117 to 124, joined at
+# dShippedRelease's fourth merge of main. Counted by adding; no suite ran.
+FLOOR_ASSERTIONS=260
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3784,6 +3784,66 @@ run_squash_check "policy loop" accept-loss 0 "squash — bbb · none" >/dev/null
   || bad "59 the loop kit was asked: $(<"$tmp/sq-seen")"
 [ "$(grep -cE '^ *(\[ -z "\$was" \] \|\| )?check_squash_landing "' "$HERE/push-main.sh")" = 2 ] && ok "59 both landings ask" \
   || bad "59 a landing does not call check_squash_landing"
+# 117 to 124 — THE LANDING BRANCH IS ASKED AGAIN AFTER THE FETCH (TOOL-aNamedLanding-1). The lander picks its branch from
+#      this clone's copy of the remote's main, and its own fetch can bring in the commit that declares another one. The
+#      hook asks after that fetch, so the push would be no landing to it and would land with no bar. RED over a lander
+#      that asks once: 117, 119, 120 and 121 land and 118 prepares. 122 and 123 are the controls, green on both: a
+#      declaration that has not moved lands, and with none there is one fetch and no line of the check. 124: the first
+#      attempt merges, a declaration pushed while its gate runs makes its push lose the race, and the second attempt
+#      stops with that merge on the branch. RED over a stop that says nothing was merged, which each row refuses.
+build_declared() { # <case> <the branch main declares, or -> -> in the clone, main and land fetched and its pointer on main; dr the remote, dp the person's clone
+  dr="$tmp/remote$1.git"; dp="$tmp/person$1"
+  git init -q --template= --bare -b main "$dr"; setup_repo "$tmp/work$1" origin "$dr"
+  [ "$2" = - ] || { mkdir .governance; echo "$2" > .governance/landing-branch; git add -A; git commit -q -m "names $2"; }
+  git branch land; git push -q --no-verify origin main land; git fetch -q origin; git remote set-head origin main
+  git clone -q --template= "$dr" "$dp"
+}
+write_declared() { # <printf format of the file, or empty to remove it> -> the person's commit on the remote's main
+  mkdir -p "$dp/.governance"; printf "$1" > "$dp/.governance/landing-branch"; [ -n "$1" ] || rm "$dp/.governance/landing-branch"
+  git -C "$dp" add -A; git -C "$dp" commit -q -m "a person's edit"; git -C "$dp" push -q --no-verify origin main
+}
+run_declared() { # [lander argument…] -> DO DC, its output and exit; DM DL, the remote's main and land; DH, HEAD
+  DO=$(unset GOV_DEFAULT_BRANCH; bash "$lander" "$@" 2>&1); DC=$?
+  DM=$(git -C "$dr" rev-parse -q --verify refs/heads/main); DL=$(git -C "$dr" rev-parse -q --verify refs/heads/land); DH=$(git rev-parse HEAD)
+}
+check_declared() { # <case and what it shows> <exit> <text> <main> <land> <HEAD> -> one row over the last run
+  case "$DC|$DM|$DL|$DH|$DO" in
+    *"Nothing was merged"*) bad "$1: the lander claims that nothing was merged, which it cannot know of an earlier attempt: $DO" ;;
+    "$2|$4|$5|$6|"*"$3"*) ok "$1" ;;
+    *) bad "$1: expected rc $2, '$3', main ${4:0:8} land ${5:0:8} HEAD ${6:0:8}, got rc $DC main ${DM:0:8} land ${DL:0:8} HEAD ${DH:0:8}: $DO" ;;
+  esac
+}
+for dn in 117 118; do
+  build_declared $dn -; dl=$(git rev-parse land); [ $dn = 117 ] || git checkout -q -b run
+  git commit -q --allow-empty -m "TOOL-tFix-$dn: work"; dh=$(git rev-parse HEAD)
+  write_declared 'land\n'; dm=$(git -C "$dr" rev-parse main)
+  case $dn in
+    117) run_declared; check_declared "117 a declaration the fetch brings in stops the attended landing before its merge" 2 "origin now names 'land', and this landing was for 'main'" "$dm" "$dl" "$dh" ;;
+    *) run_declared --prepare --slug tFix; check_declared "118 the same stops --prepare, the run branch unmoved" 3 "origin now names 'land', and this landing was for 'main'" "$dm" "$dl" "$dh" ;;
+  esac
+done
+for dn in 119 120 121 122; do
+  build_declared $dn land; git checkout -q land; dl=$(git rev-parse HEAD)
+  git commit -q --allow-empty -m "TOOL-tFix-$dn: work"; dh=$(git rev-parse HEAD)
+  case $dn in
+    119) write_declared ''; dw="origin now names 'main', and this landing was for 'land'"; dt="a declaration removed on the remote stops a landing on the branch it named" ;;
+    120) write_declared 'land\nmain\n'; dw=".governance/landing-branch at refs/remotes/origin/main does not hold one line"; dt="one nobody can follow stops it too, with the ladder's reason" ;;
+    121) git -C "$dr" update-ref -d refs/heads/main; dw="'git fetch origin main' failed, so whether land is still the branch builds land on is unknown"; dt="so does a remote that gives this clone no copy of the branch that declares it" ;;
+    *) dw="landed land on origin"; dt="one that has not moved lands on the branch it names"; dl=$dh ;;
+  esac
+  dm=$(git -C "$dr" rev-parse -q --verify refs/heads/main); run_declared
+  check_declared "$dn $dt" "$([ $dn = 122 ] && echo 0 || echo 2)" "$dw" "$dm" "$dl" "$dh"
+done
+build_declared 123 -; dl=$(git rev-parse land); git commit -q --allow-empty -m "TOOL-tFix-123: work"; dh=$(git rev-parse HEAD)
+export GIT_TRACE="$tmp/trace123"; run_declared; unset GIT_TRACE
+check_declared "123 with no declaration the landing goes through" 0 "landed main on origin" "$dh" "$dl" "$dh"
+[ "$(grep -c 'built-in: git fetch' "$tmp/trace123")" = 1 ] && ok "123b ...after one fetch" || bad "123b expected one fetch, got: $(grep 'built-in: git fetch' "$tmp/trace123")"
+build_declared 124 -; dl=$(git rev-parse land); git commit -q --allow-empty -m "TOOL-tFix-124: work"; dh=$(git rev-parse HEAD)
+git -C "$dp" commit -q --allow-empty -m "a person's work"; git -C "$dp" push -q --no-verify origin main
+{ declare -f write_declared; printf 'dp=%q\nwrite_declared "land\\n"\n' "$dp"; } > "$tmp/declare124.sh"
+GOV_GATE_CMD="bash $tmp/declare124.sh" run_declared
+check_declared "124 a stop on the second attempt says the first one's merge is still on the branch" 2 "Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch" "$(git -C "$dp" rev-parse HEAD)" "$dl" "$(git rev-list --merges -1 "$dh..HEAD")"
+cd "$SRC" || exit 2
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

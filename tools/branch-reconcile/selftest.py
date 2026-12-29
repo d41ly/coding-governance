@@ -1076,6 +1076,22 @@ def arm_default_names():
               ("main" in branches, "refs/heads/main" in remote), (True, True))
 
 
+def arm_landing_names():
+    """TOOL-aNamedLanding-1 AC11 — the remote's HEAD branch is kept, local and remote, when it declares another
+    branch as the landing branch and is merged into that one."""
+    repo = seed_repo(build_dir())
+    with seed_environ():
+        seed_commit(repo, ".governance/landing-branch", "land\n", "chore: declare the landing branch")
+        run_git(repo, "checkout", "-q", "-b", "land")
+        seed_commit(repo, "d.txt", "land\n", "feat: land")
+        run_git(repo, "push", "-q", "upstream", "main", "land")
+        run_git(repo, "fetch", "-q", "upstream")
+        rows = read_rows(run_cli(repo, "--fresh-hours", "0")[1])
+        check("landing-names: AC11 main and land read keep (the default branch), local and remote",
+              [rows.get(key, [""] * 8)[6] for key in (("local", "main"), ("remote", "upstream/main"), ("local", "land"),
+                                                      ("remote", "upstream/land"))], ["keep (the default branch)"] * 4)
+
+
 def arm_graded_sha():
     """TOOL-dSweptBranches-13 — a ref that moved after it was graded is not deleted."""
     base = build_dir()
@@ -1359,7 +1375,7 @@ def arm_old_render():
 ARMS = [arm_census, arm_patch, arm_landing, arm_records, arm_rotated, arm_noop, arm_lease,
         arm_content, arm_stash, arm_remover, arm_write, arm_keeps, arm_unread, arm_leased_workspace,
         arm_foreign, arm_patch_negative, arm_probe_negative, arm_row_edit, arm_default_names,
-        arm_graded_sha, arm_evil_merge, arm_submodule, arm_minor, arm_old_render]
+        arm_landing_names, arm_graded_sha, arm_evil_merge, arm_submodule, arm_minor, arm_old_render]
 
 
 def main():

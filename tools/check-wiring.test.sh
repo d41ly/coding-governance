@@ -116,6 +116,10 @@ newrepo() {   # [wired] -> cd (in THIS shell) into a fresh repo with a tracked .
   D=$(mktemp -d); cp -a "$NEWREPO_SEED/." "$D/" || exit 2; cd "$D" || exit 2
   [ "${1:-}" != wired ] || printf '%s' "$NEWREPO_WIRED_CONFIG" > .git/config || exit 2
 }
+write_landing_ref() { # <remote> <printf format of the content> -> the remote's tracking ref of main holding .governance/landing-branch alone
+  local t; t=$(printf "$2" | git hash-object -w --stdin) && t=$(printf '100644 blob %s\tlanding-branch\n' "$t" | git mktree) \
+    && t=$(printf '040000 tree %s\t.governance\n' "$t" | git mktree) && git update-ref "refs/remotes/$1/main" "$(git commit-tree -m d "$t")"
+}
 cleanup() { cd "$REPO"; [ -n "$D" ] && rm -rf "$D"; [ -n "$OOT" ] && rm -rf "$OOT"; D=""; OOT=""; }
 chk() { bash "$SCRIPT" "$@" 2>/dev/null; }   # run the checker, drop stderr noise
 # ...and the variant that KEEPS stderr. The resolver's refusals are written there, so an arm that
@@ -1607,6 +1611,12 @@ out=$(cd "$SKWT" && skill_run)
 case "$out" in "UNWIRED  skill"*"no single remote's HEAD resolves"*) r=1 ;; *) r=0 ;; esac
 ck "an engine-editing worktree with no remote HEAD -> UNWIRED" "$r"
 git remote set-head origin main >/dev/null 2>&1
+# ...and a landing declaration nobody can follow is that line's cause, in place of the pointer's
+# (TOOL-aNamedLanding-1); the fetch below puts the tracking ref back.
+write_landing_ref origin 'land\nmain\n'
+out=$(cd "$SKWT" && skill_run)
+case "$out" in *"set-head"*) r=0 ;; "UNWIRED  skill"*".governance/landing-branch at refs/remotes/origin/main does not hold one line"*) r=1 ;; *) r=0 ;; esac
+ck "NL1 an engine-editing worktree under a two-line landing declaration -> UNWIRED naming the file" "$r"
 # ...and a worktree branched from an origin/main whose engine edit the primary never took, with no
 # engine edit of its own, while the install matches the lagging primary: UNWIRED, naming the
 # fast-forward. RED with the branch-change condition cut: the lagging worktree read the note.
@@ -2815,6 +2825,21 @@ open(p,"w",encoding="utf-8",newline="\n").write(s)' "./${KP}$RT_KIT/$1" "$2" "$3
 else
   echo "skip SR2 AC1 the real composing packs — settings-merge.py or, in the runtime kit,${_missing:- nothing} is not beside this suite; no pass counted"
 fi
+
+# ---- TOOL-aNamedLanding-1 AC6: THE TRUSTED COPY COMES FROM THE DECLARED LANDING BRANCH -------------
+# The remote's main tracks no hook and declares `land`, which alone tracks one. Red with the remote's HEAD
+# read by itself, which reports that main tracks no file. A file naming two lines copies nothing and says so.
+newrepo
+git remote add proj ../proj.git; git symbolic-ref refs/remotes/proj/HEAD refs/remotes/proj/main
+git update-ref refs/remotes/proj/land HEAD; write_landing_ref proj 'land\n'; rm -rf .git/gov/hooks
+out=$(env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$SCRIPT" --fix 2>/dev/null)
+ck "NL1 AC6 --fix copies the hook of the declared landing branch" \
+   "$(cmp -s .git/gov/hooks/pre-commit .githooks/pre-commit && grep -q 'the hooks of refs/remotes/proj/land' <<<"$out" && echo 1 || echo 0)"
+write_landing_ref proj 'land\nmain\n'; rm -rf .git/gov/hooks
+out=$(env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$SCRIPT" --fix 2>/dev/null)
+ck "NL1 AC6 a two-line declaration copies nothing, and the note names the file" \
+   "$([ ! -e .git/gov/hooks/pre-commit ] && grep -qF 'NOT refreshed: .governance/landing-branch at refs/remotes/proj/main does not hold one line' <<<"$out" && echo 1 || echo 0)"
+cleanup
 
 # TOOL-dWellOiledMachine-12 AC2 — every SessionStart source reaches a pack: the runtime kit's shipped
 # session-binding fragment, merged into a fresh settings file, gives the SessionStart dispatcher entry a

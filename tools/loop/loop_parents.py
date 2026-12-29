@@ -117,7 +117,8 @@ def read_parent_run(slug, root, rev=None):
     """`slug`'s `RUN.md` text, None where there is none: at the tip of `refs/remotes/<remote>/<run-branch>`
     where that ref holds it, the remote by the loop kit's inline ladder and the branch the `run-branch:` fact
     of the copy at hand (TOOL-dDeclaredLoop-56 S39), else that copy: the one at the revision `rev` where one
-    is given and holds it, else the tree's."""
+    is given and holds it, else the tree's. ValueError with the ladder's reason on a declared landing branch it cannot
+    follow (TOOL-aNamedLanding-1)."""
     from claims import resolve_remote
     _policy, guard = read_policy_kit()
     rel = "%s/builds/%s/RUN.md" % (resolve_memory_root(root), slug)
@@ -126,7 +127,9 @@ def read_parent_run(slug, root, rev=None):
     if rc != 0:
         text = run.read_bytes().decode("utf-8", "replace") if run.is_file() else None
     branch = (guard.read_run_fact(text, "run-branch") or "").strip().removeprefix("refs/heads/") if text else ""
-    remote = resolve_remote(root)[0] if branch else ""
+    remote, _branch, _observed, refusal = resolve_remote(root) if branch else ("", "", "", "")
+    if refusal.startswith(".governance/landing-branch at "):
+        raise ValueError(refusal)
     if remote:
         rc, tip = read_git(root, "show", "refs/remotes/%s/%s:%s" % (remote, branch, rel))
         text = tip if rc == 0 else text
@@ -166,7 +169,8 @@ def read_withdrawn_parents(build, root):
     """`{parent slug: its run-state text, or None for no run record}` for each parent `read_parent_edges`
     names, in written order, that reads withdrawn by `check_parent_ended` over `read_parent_run` and
     `read_parent_move`, or has no run record. ValueError on an unreadable README, a slug naming no build
-    folder or a phase the map refuses; LookupError where the memory-tree or policy kit does not resolve."""
+    folder, a phase the map refuses or a declared landing branch the ladder cannot follow; LookupError where the memory-tree or
+    policy kit does not resolve."""
     builds = pathlib.Path(root) / resolve_memory_root(root) / "builds"
     out = {}
     for slug in [e["target"] for e in read_parent_edges(build, root)]:
@@ -266,6 +270,37 @@ def write_parent_plant(top, case, value):
     return FX_KEPT, run_fixture_git(top, "rev-parse", FX_KEPT)
 
 
+def write_fixture_declaration(top):
+    """The fixture `top`'s one remote declares its landing branch in two lines, which nobody can follow: the file
+    committed on `main`, and that commit the remote's fetched `main`, which its HEAD names (TOOL-aNamedLanding-1)."""
+    write_fixture_files(top, {".governance/landing-branch": "land\nmain\n"})
+    run_fixture_git(top, "add", "-A")
+    run_fixture_git(top, "commit", "-q", "-m", "a declaration of two lines")
+    fx = run_fixture_git(top, "remote")
+    run_fixture_git(top, "update-ref", "refs/remotes/%s/main" % fx, "main")
+    run_fixture_git(top, "remote", "set-head", fx, "main")
+
+
+def run_ladder_fixture(second):
+    """`read_withdrawn_parents` over the `aborted-on-run-branch` plant where the remote ladder refuses: a second
+    remote and none chosen, or the one remote's landing declaration of two lines. Called alone, because `route`
+    reads its policy key first, whose own ladder refuses there."""
+    top = pathlib.Path(tempfile.mkdtemp(prefix="loop-parents-"))
+    try:
+        write_parent_plant(top, "aborted-on-run-branch", None)
+        if second:
+            run_fixture_git(top, "remote", "add", "zq-second", "zq-second.git")
+        else:
+            write_fixture_declaration(top)
+        print("%s: withdrawn · %s" % (SAY, " ".join(read_withdrawn_parents("tChild", top)) or "none"))
+        return 0
+    except ValueError as e:
+        print("%s: unanswered · %s" % (SAY, e))
+        return 2
+    finally:
+        remove_tree(top)
+
+
 def run_fixture(case, value, state):
     """`route` over a scratch repository planted as `case`, the tree compared before and after."""
     top = pathlib.Path(tempfile.mkdtemp(prefix="loop-parents-"))
@@ -307,8 +342,14 @@ def run_selftest():
              ("default", fx + ["withdrawn-parent"], 0, move % "replan", ""),
              ("depends-on-parent", fx + ["depends-on-parent"], 0, move % "replan", ""),
              ("extra phase", fx + ["parent-in-extra-phase"], 0, "route none", ""),
-             ("bogus", fx + ["withdrawn-parent", "--value", "bogus"], 2, "%s: unanswered" % SAY, KEY)]
-    return run_selftest_cases(main, cases, "%s: parents selftest" % SAY)
+             ("bogus", fx + ["withdrawn-parent", "--value", "bogus"], 2, "%s: unanswered" % SAY, KEY),
+             # the parent's run branch says aborted and the tree's copy building: a declaration nobody can follow is
+             # said, and never read past, while remotes nobody chose between keep the tree's copy (TOOL-aNamedLanding-1)
+             ("declaration refused", ["ladder", "declared"], 2, "%s: unanswered · .governance/landing-branch at " % SAY,
+              "does not hold one line"),
+             ("several remotes", ["ladder", "several"], 0, "%s: withdrawn · none" % SAY, "")]
+    return run_selftest_cases(lambda a: run_ladder_fixture(a[1] == "several") if a[0] == "ladder" else main(a), cases,
+                              "%s: parents selftest" % SAY)
 
 
 def main(argv):

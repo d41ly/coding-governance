@@ -20,7 +20,8 @@ reader `bindings.read_commits`, as `runs-in` edges from commit to session.
 session a binding on this node names it in, by the binding's `act` or an act record's `Session`; else, where
 its I16 binding (`bindings.read_binding`, one fetch at most) reads bound, to `not-local: node <the binding's
 node>`; else, where its binding is malformed or an act record names it, `not-local: node unknown`; else
-`unresolved`. Exit 0 resolved or not-local, 1 `unresolved`, 2 refused.
+`unresolved`. A declared landing branch nobody can follow leaves the binding unfetched, so an act not found
+here is then refused with the remote ladder's reason. Exit 0 resolved or not-local, 1 `unresolved`, 2 refused.
 
 `ring` reads the message's `to:` from the commit on `<ref>`'s first-parent chain whose subject is
 `gov-mail <slug>/<id>`, read at `<ref>` or at this node's cache of it, `refs/gov/remote/<tail>`. It selects the
@@ -146,7 +147,8 @@ def resolve_session(repo, token):
 
 
 def resolve_act(repo, token):
-    """S3: `("node", the session's node)`, `("not-local", <node>|unknown)` or `("unresolved", None)`."""
+    """S3: `("node", the session's node)`, `("not-local", <node>|unknown)` or `("unresolved", None)`; Refused with
+    the reason `read_binding` gives for a fetch it did not make, since that fetch could have named the node."""
     if not ACT_RE.fullmatch(token):
         raise Refused(f"{token!r} is not an act id, act- and twelve hex digits")
     heads, records = read_session_headers(repo), read_act_records(repo)
@@ -158,6 +160,8 @@ def resolve_act(repo, token):
     held = bindings.read_binding(str(repo), token)
     if held["source"] in ("local", "ref"):
         return "not-local", held["fields"]["node"]
+    if held.get("why"):
+        raise Refused(held["why"])
     if held["source"] == "malformed" or any(a == token for a, _s in records):
         return "not-local", "unknown"
     return "unresolved", None

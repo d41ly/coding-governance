@@ -500,6 +500,26 @@ check_contains "$out" "the secret scan did NOT run" \
 git -C "$N.git" rev-parse --verify --quiet refs/heads/featn >/dev/null \
   || print_failure "AC7: the library-absent feature push did not reach the remote"; add_arm
 
+# ============================================ TOOL-aNamedLanding-1 AC9 — the declared landing branch ---
+# The remote's HEAD is main, whose file names `land`, and `land` alone declares the per-build backlog. The
+# guard is ready on land's tip; red with the remote's HEAD read by itself, where main's conf reads shards.
+# With no conf on `land`, a clone holding no local branch of that name falls back to it, never to main.
+G="$TMP/landing"
+mkdir -p "$G/.governance"; write_conf "$G" shards; printf 'land\n' > "$G/.governance/landing-branch"
+git init -q -b main "$G"
+git -C "$G" config user.email arms@example.invalid; git -C "$G" config user.name arms; git -C "$G" config core.autocrlf false
+git -C "$G" add -A >/dev/null 2>&1; git -C "$G" commit -q -m base
+git -C "$G" checkout -q -b land; write_conf "$G" builds; git -C "$G" commit -q -am "flip to builds"; land=$(git -C "$G" rev-parse HEAD)
+git init -q --bare -b main "$G.git"; git -C "$G" remote add incms "$G.git"
+git -C "$G" push -q --no-verify incms main land; git -C "$G" remote set-head incms main >/dev/null 2>&1; git -C "$G" checkout -q main
+read_guard() { ( cd "$1" && env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash -c '. "$1"; init_straggler_guard; echo "$? $STRAGGLER_DEF_REF $STRAGGLER_DEF_SHA"' _ "$HOOKDIR/straggler-guard.sh" 2>&1 ); }
+out=$(read_guard "$G")
+[ "$out" = "0 refs/remotes/incms/land $land" ] || print_failure "NL1 AC9: the guard does not stand on the declared landing branch's tip $land: $out"; add_arm
+git -C "$G" checkout -q land; git -C "$G" rm -q .memory-tree.conf; git -C "$G" commit -q -m "no conf"; git -C "$G" push -q --no-verify incms land
+git -C "$G" checkout -q main; write_conf "$G" builds; git -C "$G" commit -q -am "main flips"
+out=$(read_guard "$G")
+[ "$out" = "1  " ] || print_failure "NL1 AC9: with no conf on the declared branch the guard answered from main, or said something: $out"; add_arm
+
 # ================================================== AC14 — the topology helper is ONE definition ---
 T="$TMP/topo"
 init_repo "$T"
