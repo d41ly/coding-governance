@@ -92,6 +92,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 
 sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
@@ -380,9 +381,12 @@ REVIEW_DEFERRED = "deferred-platform"
 CELL_BREAKS = re.compile("[\r\n\x0b\x0c\x1c-\x1e\x85\u2028\u2029]+")
 #: The columns of the table that `write_reason_record` writes: the ones the reader of a report asks for, and the reason.
 REASON_COLUMNS = ("id", "lens", "ref", "verdict", "reason")
-#: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
+#: The backend `GATE_POST_MERGE=ci` reads, the one line its `read` prints, the line of a refusal, and how the refusal of a name
+#: that no descriptor declares opens.
 REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
+REMOTE_REFUSED = re.compile(r"verdict-backends: refused · (.*)")
+NO_BACKEND = "verdict = %s names no declared verdict backend"
 #: The driver's calls of the core item: one key of the gate-env file committed at a sha, by the driver's copy of the
 #: lander's parser; one field set on the landing record; and the claims and the landing records fetched into this node's
 #: caches.
@@ -407,6 +411,18 @@ ADAPTER_POINT = "point.command-adapters"
 #: The release slot (DEPL-dShippedRelease-15): the point a green core verdict opens, the kind of the rows run there, and where
 #: this node keeps what each run said, under the git common dir.
 RELEASE_POINT, RUNNER_KIND, RELEASE_DIR = "point.flow.release", "release-runner", "release"
+#: The runtime kit's point registry, beside its `points.py`, and the program that fills the tokens of one of its rows: the kit's
+#: folder and the repository are its words, the row its stdin, and it prints the argv or says why there is none.
+POINTS_FILE = "points.toml"
+RENDER_ARGV_PY = """import json, sys
+sys.path.insert(0, sys.argv[1])
+import supervise
+row = json.load(sys.stdin)
+try:
+    print(json.dumps(supervise.render_adapter_argv(row["run"], row, *sys.argv[1:])))
+except LookupError as e:
+    sys.exit(str(e))
+"""
 #: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
 #: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
@@ -2168,22 +2184,18 @@ def read_remote_core(sha, root):
     witnessed it, `running` where its run gave no verdict yet, `unread` where it held or did not answer, and `local` where a
     local run must decide: a green that is only a claim, or no such backend under `policy-file.on-missing-expansion =
     "fallback-reported"`. ValueError where the backends do not read, or under `refuse`."""
-    kit = resolve_kit_dir("run-gates", "verdict_backends.py", KIT)
-    if str(kit) not in sys.path:
-        sys.path.insert(0, str(kit))
-    import verdict_backends
-    try:
-        names = [row["name"] for row in verdict_backends.read_backends(verdict_backends.TOOL_ROOT)]
-    except verdict_backends.Refusal as e:
-        raise ValueError("the verdict backends do not read: %s" % e) from None
-    if REMOTE_BACKEND not in names:
+    resolve_kit_dir("run-gates", "verdict_backends.py", KIT)   # a kit that is not here is a refusal of its own
+    rc, said = run_kit_verb(root, "run-gates", "verdict_backends.py", "read", "--backend", REMOTE_BACKEND, "--sha", sha)
+    refused = REMOTE_REFUSED.fullmatch(said[-1]) if rc == EXIT_REFUSED else None
+    if refused and refused[1].startswith(NO_BACKEND % REMOTE_BACKEND):
         missing = read_policy_value("policy-file.on-missing-expansion", root)
         why = "GATE_POST_MERGE is ci and no %s backend is registered · policy-file.on-missing-expansion: %s" % (
             REMOTE_BACKEND, missing)
         if missing == "refuse":
             raise ValueError(why)
         return "local", why
-    _rc, said = run_kit_verb(root, "run-gates", "verdict_backends.py", "read", "--backend", REMOTE_BACKEND, "--sha", sha)
+    if refused:
+        raise ValueError("the verdict backends do not read: %s" % refused[1])
     answer = REMOTE_LINE.fullmatch(said[-1])
     if not answer:
         raise ValueError("the backend %s did not answer: %s" % (REMOTE_BACKEND, said[-1]))
@@ -2415,19 +2427,33 @@ def read_deploy_verbs(root):
     return {**dict.fromkeys(lists["slug"].split(), False), **dict.fromkeys(lists["sha"].split(), True)}
 
 
-def read_point_adapters(point):
-    """The adapter rows at `point`, by the runtime kit's own reader of its registry. LookupError where that kit does not
-    resolve."""
-    home = resolve_kit_dir("runtime", "points.py", KIT)
-    if str(home) not in sys.path:
-        sys.path.insert(0, str(home))
-    import points
-    return [row for row in points.read_points()[1] if row.get("point") == point]
+def read_point_adapters(point, path=None):
+    """The adapter rows at `point` of the registry at `path`, the runtime kit's own by default, read as TOML data and never
+    through that kit's module: whatever imports this file for one name would load that kit too. LookupError where the kit does
+    not resolve, ValueError where the registry does not read."""
+    path = path or resolve_kit_dir("runtime", "points.py", KIT) / POINTS_FILE
+    rows = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8")).get("adapter") or []
+    return [row for row in rows if isinstance(row, dict) and row.get("point") == point]
 
 
 def read_command_adapters():
     """The adapter rows at `ADAPTER_POINT`."""
     return read_point_adapters(ADAPTER_POINT)
+
+
+def render_runner_argv(row, root):
+    """The `run` argv of the adapter `row` for the repository `root`, each token filled by the runtime kit's supervisor in a
+    process of its own. LookupError with what that process said where the kit, or the one the row names, does not resolve, or
+    where it gave no argv."""
+    home = resolve_kit_dir("runtime", "points.py", KIT)
+    try:
+        p = subprocess.run([sys.executable, "-B", "-P", "-X", "utf8", "-c", RENDER_ARGV_PY, str(home), str(root)], input=json.dumps(row),
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=WAIT_BOUND_S)
+    except subprocess.TimeoutExpired:
+        raise LookupError("its argv was not rendered within %d s" % WAIT_BOUND_S) from None
+    if p.returncode != 0:
+        raise LookupError((p.stderr.strip() or "its argv was not rendered, exit %d" % p.returncode).splitlines()[-1])
+    return json.loads(p.stdout)
 
 
 def run_release_slot(sha, root):
@@ -2443,10 +2469,9 @@ def run_release_slot(sha, root):
         log = resolve_common_dir(root) / RELEASE_DIR / ("slot-%s.log" % sha[:8])
         if rows:
             log.parent.mkdir(parents=True, exist_ok=True)
-            import supervise   # the runtime kit's, on the path since the read above
         for row in rows:
             try:
-                argv = supervise.render_adapter_argv(row["run"], row, resolve_kit_dir("runtime", "points.py", KIT), root)
+                argv = render_runner_argv(row, root)
                 with open(log, "ab") as said:
                     subprocess.Popen(argv, cwd=str(root), stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT,
                                      env=read_clean_env(), **({"creationflags": subprocess.CREATE_NO_WINDOW |
@@ -2563,7 +2588,7 @@ def write_comparison(fields, root):
     return said[-1]
 
 
-def run_deploy_current(slug, root):
+def run_deploy_current(root):
     """`item.deploy.current`: whether a green verdict still stands for the tree about to land -> 0 `current`, 1 `stale`,
     whose route is back to Test. Under `verdict.tree` `prepared-merge` the commit compared is HEAD, which must be a merge
     onto the tip the remote advertises now; under `build-tip` it is that merge's own side, or HEAD where no merge is made,
@@ -3675,7 +3700,7 @@ def check_released(slug, sha, root):
     return bool(gap), gap or (PARKED_WORDS if answers and answers[-1]["answer"] == PARKED else closes)
 
 
-def check_core_settled(slug, sha, root):
+def check_core_settled(sha, root):
     """`(held, why)`: `read_core_settlement`'s answer on the landed commit's full bar, no rule added."""
     return read_core_settlement(sha, root)
 
@@ -3765,7 +3790,7 @@ def check_close_due(slug, sha, root, rev=None):
     after the leases, which the records landing asks while the lease is still live. `rev` is the commit the review's report is
     read in, the advertised tip where none is given: the landing that brings the report names its own HEAD, since no tip holds
     the report before that landing is pushed."""
-    for name, check in (("check_released", check_released), ("check_core_settled", check_core_settled),
+    for name, check in (("check_released", check_released), ("check_core_settled", lambda _slug, *landing: check_core_settled(*landing)),
                         ("check_landing_review", lambda *landing: check_landing_review(*landing, rev))):
         held, why = check(slug, sha, root)
         if not held:
@@ -5501,7 +5526,7 @@ def main(argv):
         if args.verb == "build-status":
             return print_build_status(args.slug, args.sha, root)
         if args.verb == "current":
-            return run_deploy_current(args.build, root)
+            return run_deploy_current(root)
         if args.verb == "mandate":
             return run_deploy_mandate(args.build, root)
         if args.verb == "notify":

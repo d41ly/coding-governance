@@ -180,7 +180,7 @@ def render_kit_command(target, eid, desc, argv) -> str:
     return shlex.join(govkit.resolve_tokens(word, ctx)[0] for word in argv)
 
 
-def write_install_order(root, target, descs, stops, renders, red, silenced) -> list[dict]:
+def write_install_order(target, descs, stops, renders, red, silenced) -> list[dict]:
     """S3: the one order for all an install stopped at, and its row, or neither where nothing is left: `stops`, `(kit, what stopped it, the
     adopter's own last words)`; `renders`, the files no adopter writes, by kit; `red`, the checks new here and red; `silenced`, those
     not added. An older install's order goes where nothing is left."""
@@ -303,7 +303,7 @@ def check_attended_done(root, target, row) -> bool:
     return not check_attended_undone(root, target, row)
 
 
-def write_attended_row(root, target, row) -> None:
+def write_attended_row(target, row) -> None:
     """Record that `row` ended: a step's state in the receipt's `steps`, its writes staged as the walk stages them, or an order's
     `state`. The receipt is read again first, since what ran may have written it, and written whole in one move."""
     path = pathlib.Path(target) / RECEIPT
@@ -391,9 +391,16 @@ import govkit, kit_walk, pathlib
 govkit.repo_root = lambda: pathlib.Path(%r)
 govkit.check_terminal_proof = lambda: "tty-cli"
 kept = kit_walk.write_attended_row
-kit_walk.write_attended_row = lambda root, target, row: os._exit(9) if row["id"] == %r else kept(root, target, row)
+kit_walk.write_attended_row = lambda target, row: os._exit(9) if row["id"] == %r else kept(target, row)
 sys.modules["kit_walk"] = kit_walk
 sys.exit(govkit.main(sys.argv[1:]))
+"""
+#: What prints the kits of a gov tree in install order, an id a line: the kit factory's folder, the tree and the ids are its words.
+FX_ORDER = """import pathlib, sys
+sys.path.insert(0, sys.argv[1])
+import kit_factory
+for row in kit_factory.read_kit_rows(pathlib.Path(sys.argv[2]), sys.argv[3:]):
+    print(row["id"])
 """
 
 
@@ -938,12 +945,13 @@ def check_empty_case(w):
 
 
 def read_order_rows(root, ids) -> list[str]:
-    """The ids of `read_kit_rows` over the gov tree at `root`, `ids` alone, in its order."""
-    home = str(govkit.resolve_kit_dir("playbook", "kit_factory.py", KIT))
-    if home not in sys.path:
-        sys.path.insert(0, home)
-    import kit_factory  # noqa: PLC0415  the kit factory, whose order a case compares the walk with
-    return [row["id"] for row in kit_factory.read_kit_rows(root, ids)]
+    """The ids of `read_kit_rows` over the gov tree at `root`, `ids` alone, in its order: the kit factory's, whose order a case compares
+    the walk with, asked in a process of its own, since its imports are most of three kits."""
+    p = subprocess.run([sys.executable, "-B", "-P", "-c", FX_ORDER, str(govkit.resolve_kit_dir("playbook", "kit_factory.py", KIT)),
+                        str(root), *ids], capture_output=True, encoding="utf-8", stdin=subprocess.DEVNULL, timeout=120)
+    if p.returncode:
+        raise ValueError(f"the kit factory gave no order: {p.stderr.strip()[-300:]}")
+    return p.stdout.split()
 
 
 def check_kits_lib_case(w):
