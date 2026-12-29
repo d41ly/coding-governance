@@ -2,7 +2,7 @@
 slug: aParaphrasedWitness
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-29
-ids: TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2
+ids: TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitness-3
 authorized-by: prompt
 ---
 
@@ -44,16 +44,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-29 · streams tooling
-ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-29 · streams tooling
+ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitness-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-29 |
+| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,10 +82,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 8 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 9 more under prompts/ |
+| reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1.md` |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
 | logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aParaphrasedWitness/card` |
 <!-- /gen:build-routes -->

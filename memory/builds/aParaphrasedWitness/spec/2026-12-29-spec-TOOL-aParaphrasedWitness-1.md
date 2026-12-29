@@ -1,6 +1,6 @@
 # TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved
 
-**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -18,8 +18,10 @@
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md) | journal | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round1.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round1.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md) | research | — |
+| [2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
