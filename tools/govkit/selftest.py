@@ -1472,9 +1472,17 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     `DELEGATES` line. A move of it alone owes `dk` a version, and a line the reader does not cover, or a
     gate it cannot read, is FAILED from both verbs over a range that moved nothing. Observed RED against
     the base govkit, which ignores the key and reads `dk` clean.
+
+    TOOL-aFullMint-1: `hk` ships a `note.sh` carrying `vk`'s marker and `ik` one carrying `hk`'s, so
+    raising `vk` alone moves `hk`, and raising `hk` moves `ik`. Two hops, because one extra pass would
+    satisfy a single hop. One run raises all three once each, over the default head and over `--head`
+    inside an uncommitted merge, whose tip never holds a raised value. A regenerate argv failing in the
+    second round fails the run, and a `broken` entry ends it before any write. DOES NOT run a
+    regenerate argv that succeeds.
     """
     fx = tmp / "mint-fx"
-    for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk", f"{PFX}dk"):
+    for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk", f"{PFX}dk",
+              f"{PFX}hk", f"{PFX}ik"):
         (fx / d).mkdir(parents=True, exist_ok=True)
     gk = fx / PFX / KIT_NAMES["govkit"] / "govkit.py"
     shutil.copy(GOVKIT, gk)
@@ -1484,9 +1492,11 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
         f"{PFX}{KIT_NAMES['govkit']}/registry.toml":
             '[[entry]]\nid = "vk"\ndescriptor = "{prefix}/govkit/entries/vk.kit.toml"\n\n'
             '[[entry]]\nid = "nk"\ndescriptor = "{prefix}/govkit/entries/nk.kit.toml"\n\n'
-            '[[entry]]\nid = "dk"\ndescriptor = "{prefix}/govkit/entries/dk.kit.toml"\n',
+            '[[entry]]\nid = "dk"\ndescriptor = "{prefix}/govkit/entries/dk.kit.toml"\n\n'
+            '[[entry]]\nid = "hk"\ndescriptor = "{prefix}/govkit/entries/hk.kit.toml"\n\n'
+            '[[entry]]\nid = "ik"\ndescriptor = "{prefix}/govkit/entries/ik.kit.toml"\n',
         f"{PFX}{KIT_NAMES['govkit']}/entries/vk.kit.toml":
-            'id = "vk"\nhome = "vk"\n'
+            'id = "vk"\nhome = "vk"\nmarker_carriers = ["{prefix}/hk/note.sh"]\n'
             'version_from = { file = "vk.sh", pattern = "^KIT_VK_VERSION=" }\n\n'
             '[[files]]\ninclude = ["vk.sh", "lib.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
         f"{PFX}{KIT_NAMES['govkit']}/entries/nk.kit.toml":
@@ -1496,6 +1506,18 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
             'id = "dk"\nhome = "dk"\n'
             'version_from = { file = "dk.sh", pattern = "^KIT_DK_VERSION=", delegates = "gate.sh" }\n\n'
             '[[files]]\ninclude = ["dk.sh", "gate.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
+        f"{PFX}{KIT_NAMES['govkit']}/entries/hk.kit.toml":
+            'id = "hk"\nhome = "hk"\nmarker_carriers = ["{prefix}/ik/note.sh"]\n'
+            'version_from = { file = "hk.sh", pattern = "^KIT_HK_VERSION=" }\n\n'
+            '[[files]]\ninclude = ["hk.sh", "note.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
+        f"{PFX}{KIT_NAMES['govkit']}/entries/ik.kit.toml":
+            'id = "ik"\nhome = "ik"\n'
+            'version_from = { file = "ik.sh", pattern = "^KIT_IK_VERSION=" }\n\n'
+            '[[files]]\ninclude = ["ik.sh", "note.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
+        f"{PFX}hk/hk.sh": "KIT_HK_VERSION=1.0   # gov:kit hk@1.0\n",
+        f"{PFX}hk/note.sh": "echo hk   # gov:kit vk@1.0\n",
+        f"{PFX}ik/ik.sh": "KIT_IK_VERSION=1.0   # gov:kit ik@1.0\n",
+        f"{PFX}ik/note.sh": "echo ik   # gov:kit hk@1.0\n",
         # Beside the delegate, one path no tree holds and one above the repository: both passed over.
         f"{PFX}dk/gate.sh": 'DELEGATES="${_kit}../side.py ${_kit}gone.py ${_kit}../../../out.py"\n',
         f"{PFX}dk/dk.sh": "KIT_DK_VERSION=1.0   # gov:kit dk@1.0\n",
@@ -1523,6 +1545,19 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
                               encoding="utf-8",
                               env={**env, "GATE_PUSH_BASE": push_base} if push_base else env)
 
+    def read_chain(out: str) -> tuple[dict[str, list[str]], dict[str, str]]:
+        """Each chained kit's own `mint:` lines, and the value on its constant line."""
+        return ({k: [ln for ln in out.splitlines() if ln.startswith(f"mint: {k} · ")]
+                 for k in ("vk", "hk", "ik")},
+                {k: (fx / PFX / k / f"{k}.sh").read_text(encoding="utf-8").split("=")[1].split()[0]
+                 for k in ("vk", "hk", "ik")})
+
+    def derive_chain_lines(old: str, new: str) -> dict[str, list[str]]:
+        """The one line each chained kit owes: the raise, and past `vk` the file that caused it."""
+        return {"vk": [f"mint: vk · {old} -> {new}"],
+                **{k: [f"mint: {k} · {old} -> {new} · moved by this mint: {PFX}{k}/note.sh"]
+                   for k in ("hk", "ik")}}
+
     (fx / PFX / "vk" / "lib.sh").write_text("echo two\n", encoding="utf-8", newline="\n")
     (fx / PFX / "nk" / "nk.sh").write_text("echo nk2\n", encoding="utf-8", newline="\n")
     settle(fx, "move, no bump")
@@ -1545,6 +1580,12 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
           p.returncode == 0 and "mint: vk · 1.0 -> 1.1" in p.stdout
           and "mint: nk · skip · no declared version" in p.stdout
           and vk == "KIT_VK_VERSION=1.1   # gov:kit vk@1.1\n", p.stdout + p.stderr + vk)
+    lines, values = read_chain(p.stdout)
+    check("[aFM-1 AC1] ...and one run raises both kits its own writes moved, each on one line naming the file",
+          lines == derive_chain_lines("1.0", "1.1") and set(values.values()) == {"1.1"},
+          f"{p.stdout}{p.stderr}{values}")
+    check("[aFM-1 S4] ...with `clean` printed last, for the one kit no round raised",
+          p.stdout.splitlines()[-1:] == ["mint: dk · clean"] and p.stdout.count(" · clean") == 1, p.stdout)
     settle(fx, "minted")
     p = run_gk("epoch", push_base=base)
     check("[aMF-65 S2] ...and the leg that grades reads the minted tree as clean",
@@ -1574,6 +1615,46 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     p = run_gk("epoch", push_base=base)
     check("[aDD-1 AC2] ...and `epoch` then reads it clean, exit 0",
           p.returncode == 0 and "epoch: dk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
+    # The prepared landing: the tip is merged and uncommitted, and never holds a raised value.
+    base = run_gov_git(fx, "rev-parse", "HEAD")
+    git(fx, "checkout", "-q", "-b", "side")
+    (fx / PFX / "vk" / "lib.sh").write_text("echo three\n", encoding="utf-8", newline="\n")
+    settle(fx, "move on a branch")
+    tip = run_gov_git(fx, "rev-parse", "HEAD")
+    git(fx, "checkout", "-q", "-")
+    git(fx, "merge", "-q", "--no-ff", "--no-commit", tip)
+    p = run_gk("mint", "--base", base, "--head", tip)
+    lines, values = read_chain(p.stdout)
+    check("[aFM-1 AC2] with `--head` in an uncommitted merge the three kits rise once each, none printed clean",
+          p.returncode == 0 and run_gov_git(fx, "rev-parse", "HEAD") == base
+          and run_gov_git(fx, "rev-parse", "MERGE_HEAD") == tip
+          and lines == derive_chain_lines("1.1", "1.2") and set(values.values()) == {"1.2"},
+          f"{p.stdout}{p.stderr}{values}")
+    settle(fx, "the prepared merge")
+
+    base = run_gov_git(fx, "rev-parse", "HEAD")
+    with open(gk.parent / "entries" / "hk.kit.toml", "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(f'\n[[regenerate]]\nargv = [{json.dumps(sys.executable)}, "-c", "raise SystemExit(3)"]\n')
+    (fx / PFX / "vk" / "lib.sh").write_text("echo four\n", encoding="utf-8", newline="\n")
+    settle(fx, "a regenerate that fails on the second round's kit")
+    gate = fx / PFX / "dk" / "gate.sh"
+    held = gate.read_bytes()
+    gate.write_text("echo gate\n", encoding="utf-8", newline="\n")
+    p = run_gk("mint", "--base", base)
+    lines, values = read_chain(p.stdout)
+    check("[aFM-1 AC4] a `broken` entry ends the run before any write, exit 1",
+          p.returncode == 1 and f"mint: dk · FAILED · delegates: {PFX}dk/gate.sh" in p.stdout
+          and not any(lines.values()) and set(values.values()) == {"1.2"}, f"{p.stdout}{p.stderr}{values}")
+    gate.write_bytes(held)
+    p = run_gk("mint", "--base", base)
+    lines, _values = read_chain(p.stdout)
+    want = derive_chain_lines("1.2", "1.3")
+    check("[aFM-1 AC4] a regenerate failing in the second round is FAILED, exit 1, with no kit printed clean",
+          p.returncode == 1 and lines["vk"] == want["vk"] and lines["hk"][:1] == want["hk"]
+          and len(lines["hk"]) == 2 and lines["hk"][1].startswith("mint: hk · FAILED · regenerate exited 3: ")
+          and not lines["ik"] and " · clean" not in p.stdout, p.stdout + p.stderr)
+    settle(fx, "what the failed mint left")
+
     base = run_gov_git(fx, "rev-parse", "HEAD")   # an empty range: no kit moved at all
     good = '"${_kit}../side.py"'
     for form, text in (("no DELEGATES line", "echo gate\n"),
