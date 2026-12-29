@@ -568,3 +568,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T18:46:13Z dispatch · item 99857fce DEPL-dShippedRelease-26 · reason tools/run-gates/platform_matrix.py tools/run-gates/held_halves.py tools/run-gates/run-held-wsl.sh tools/run-gates/kit.toml tools/run-gates/README.md tools/runtime/points.toml tools/integrations/ci/ci_emit.py tools/integrations/ci/gov-bar.template.yml tools/integrations/kit.toml tools/govkit/govkit.py tools/govkit/kit_release.py tools/govkit/selftest.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt tools/govkit/usage.toml tools/gate-legs.json help/platforms.md help/README.md
 
 2026-12-29T18:46:16Z brief · item DEPL-dShippedRelease-26 · reason 19bdf0985eb8 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-26-build-brief.md
+
+2026-12-29T19:57:16Z dispatch · item 9e59bd65 DEPL-dShippedRelease-87 · reason tools/integrations/ci/ci_emit.py tools/integrations/kit.toml
+
+2026-12-29T19:57:18Z brief · item DEPL-dShippedRelease-87 · reason aeb0558a1db5 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-87-build-brief.md
