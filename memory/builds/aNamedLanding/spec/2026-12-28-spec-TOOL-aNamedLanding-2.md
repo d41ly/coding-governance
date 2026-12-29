@@ -1,6 +1,6 @@
 # TOOL-aNamedLanding-2 — the unattended kit's live reads of the remote follow the declared landing branch
 
-**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams tooling · order 2
+**Status:** CLOSED · rev-3 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -28,6 +28,8 @@
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-4-builder.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-4-builder.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-6-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-6-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-fix-1.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-fix-1.md) | research | — |
 | [2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md) | diff-review | TOOL-aNamedLanding-1 TOOL-aNamedLanding-3 |
 
@@ -86,16 +88,17 @@ The driver, the gate and both history legs already source `lib-unattended.sh`, s
 moves there and the driver's copy is deleted. The number of copies stays the same.
 
 ```
-read_declared_tip <runner> <outfile> <remote> <sha of HEAD>
+read_declared_tip <runner> <outfile> <remote> <sha of HEAD> [tracking ref of HEAD's branch]
   0    LT_REF and LT_SHA hold the declared ref and its tip, or are both empty: nothing is declared,
-       or this clone lacks the commit, which each caller then refuses in its own words
+       or this clone lacks the commit. LT_UNKNOWN=1, with LT_WHY, marks the second where the
+       declaration went unread
   1    LT_WHY says why: the declaration is refused, or the remote holds no such branch
   5    the remote did not answer
   124  the runner's wall-clock bound fired
 ```
 
-It calls `read_landing_sh` with the sha and `RR_GIT=GIT`, so the read keeps the kit's object pins. It
-never reads a local ref, and the reason of every status but 0 goes into `LT_WHY`. When a branch is
+It calls `read_landing_sh` with the sha and `RR_GIT=GIT`, so the read keeps the kit's object pins. The
+reason of every status but 0 goes into `LT_WHY`. When a branch is
 declared it calls the runner once, with `ls-remote --exit-code <remote> refs/heads/<X>` and the caller's
 own scratch file. The runner takes `<outfile> <git args…>`, which is `observe_remote`'s shape in the
 driver and `GOVREF_RUNNER`'s in `tools/lib/gov-ref.sh`. The gate's runner makes no call, as said below.
@@ -105,20 +108,31 @@ the tail of a ref, so a pushed branch named `x/refs/heads/land` is listed beside
 in a scratch repository on 2026-12-28. Status 2, or no such row, is status 1 here: the reason names the
 file, the branch, and that the remote holds no such branch. Nothing falls back to the default branch.
 
+**An unread declaration is said and never taken as none.** Where the clone lacks the advertised commit,
+its file cannot be read. The step then looks at the tree of the tracking ref it was handed, the last
+fetched copy of HEAD's branch. Where that tree holds `.governance/landing-branch`, readable or not, the
+step still answers 0 with nothing declared, sets `LT_UNKNOWN=1`, and says in `LT_WHY` which commit is
+missing and which branch to fetch. The run can write a tracking ref, so the ref only ever withholds an
+answer: no branch name is read from it. Where that tree holds no such file, or no ref was handed over,
+`LT_UNKNOWN` stays 0 and each caller says what it says in a repository that declares nothing.
+
 ### The four readers
 
 Each asks for HEAD as today. Each follows the declaration only where the advertised commit is in this
-clone, since its file cannot be read otherwise.
+clone, since its file cannot be read otherwise. The last three hand the step the tracking ref of HEAD's
+branch, `refs/remotes/<remote>/<branch>`. `observe_anchor` hands over none, since checks 29 and 30 refuse
+there.
 
-| Reader | Where the commit is absent | Declared and followed | Refused or unanswered |
-|---|---|---|---|
-| `observe_anchor` | checks 29 and 30, as today | ref and sha replaced before check 29 | 1 is check 28; 5 and 124 are check 27 |
-| `read_advertised_tip` | today's reason, ref and sha kept | ref and sha replaced, then today's test that the tip is here | `ADVQ_WHY` says which, ref and sha emptied |
-| `read_advertised_head` | today's comparison, then today's reason | sha replaced, then compared with `GATE_PUSH_BASE`, then tested | `ADVH_WHY` says which, and the caller widens |
-| `check-unattended.sh` | `ADV_HEAD_OK` stays 0, as today | `ADV_HEAD` and `ADV_NAME` replaced before `ADV_HEAD_OK` is set | see below |
+| Reader | Commit absent, `LT_UNKNOWN` 0 | Commit absent, `LT_UNKNOWN` 1 | Declared and followed | Refused or unanswered |
+|---|---|---|---|---|
+| `observe_anchor` | checks 29 and 30, as today | never set: no ref is handed over | ref and sha replaced before check 29 | 1 is check 28; 5 and 124 are check 27 |
+| `read_advertised_tip` | today's reason, ref and sha kept | `ADVQ_WHY` says it, ref and sha emptied | ref and sha replaced, then today's test that the tip is here | `ADVQ_WHY` says which, ref and sha emptied |
+| `read_advertised_head` | today's comparison, then today's reason | `ADVH_WHY` says it, ahead of the comparison, and the caller widens | sha replaced, then compared with `GATE_PUSH_BASE`, then tested | `ADVH_WHY` says which, and the caller widens |
+| `check-unattended.sh` | `ADV_HEAD_OK` stays 0, as today | `ADV_HEAD_OK` stays 0 and `ADV_NAME` is emptied, see below | `ADV_HEAD` and `ADV_NAME` replaced before `ADV_HEAD_OK` is set | see below |
 
-`read_advertised_tip` empties the ref and sha on a refusal because `derive_refreshed_at` reads a filled
-pair as "observed, not in this clone".
+`read_advertised_tip` empties the ref and sha on a refusal and on an unread declaration because
+`derive_refreshed_at` reads a filled pair as "observed, not in this clone". With the pair empty it
+records `unobserved`, so `refreshed-at` names no tip of a branch runs may not land on.
 
 **`observe_anchor`** has no room for a new refusal: the driver stood at its ceiling, 352 of 352
 (PINNED, `REFUSAL_CEILINGS`, read 2026-12-28 at `47e25dabd9`). At `b917efc76f` the ceiling and the
@@ -145,6 +159,11 @@ empties `ADV_HEAD` and `ADV_NAME` and is one new check 9 refusal, printed once a
 per-record loop. The gate stood at 263 of 266 (PINNED, read 2026-12-28), so one site fitted. Without
 that refusal the arms that stay silent on an unknown tip would pass. Where the `--heads` call itself
 failed, both are emptied and today's check 9 message for that fault is printed.
+
+An unread declaration is no refusal. It empties `ADV_NAME` alone and prints the reason on the report
+channel. Check 19 then skips, where it would have excluded the local default branch in the landing
+branch's place. The local arm of check 15 does not run while the advertised tip is absent, so nothing
+changes there.
 
 ### Who uses the answer, and why none changes
 
@@ -178,8 +197,8 @@ branch". At `b917efc76f` the render measured 68302 bytes, 72 under its row of 68
 
 ### Inventory
 
-`read_declared_tip`, `run_history_remote`, `LT_REF`, `LT_SHA` and `LT_WHY` in the library, and
-`read_heads_status` in the gate; the lexicon's naming predicates grade the functions. No verb, flag, key
+`read_declared_tip`, `run_history_remote`, `LT_REF`, `LT_SHA`, `LT_WHY` and `LT_UNKNOWN` in the library,
+and `read_heads_status` in the gate; the lexicon's naming predicates grade the functions. No verb, flag, key
 or record fact is minted.
 
 ### Files touched (estimate)
@@ -195,7 +214,8 @@ or record fact is minted.
 - `tools/unattended/check-pass-order.test.sh`
 - `memory/project/shell-role.txt` and `memory/project/spawn-idiom-sites.txt`, the measured counts. Both
   ledgers only shrink and count per file, so the moved block owes a row on each side: the files that grew
-  through one widen record a ledger, and the driver's two rows lowered
+  through one widen record a ledger, and the driver's two rows lowered. The fix pass after the closing
+  review widens the shell-role rows of the six kit files it grew, the driver's among them, through one more
 - `memory/map/generated/symbols.json`, regenerated
 
 Two more are no part of the pass commit, and the driver commits them with the records:
@@ -215,7 +235,8 @@ new rows name the pass commit.
 - **A second copy of the block in the library.** The driver sources the library, so its own copy would
   only redefine the same functions.
 - **A new driver refusal with a raised ceiling.** The existing sites can say it.
-- **Reading `<remote>/HEAD` or a tracking ref for the declared branch.** The run can write both.
+- **Reading `<remote>/HEAD` or a tracking ref for the declared branch.** The run can write both. The one
+  tracking ref the step looks at can only withhold an answer.
 
 ## 5. Production-readiness checklist
 
@@ -223,10 +244,12 @@ new rows name the pass commit.
   branch cannot choose its anchor. The limit on an unprotected default branch is stated in the protocol.
 - perf / scale — one more bounded call per observation where a branch is declared, none otherwise, and
   none in the gate.
-- error / empty / loading states — a bad file, a missing branch, an unfetched tip, no answer and a fired
-  bound each have their own row in §4.
+- error / empty / loading states — a bad file, a missing branch, an unfetched tip, an unread declaration,
+  no answer and a fired bound are each told apart in §4.
 - observability — the preflight line and the record name the declared ref and sha.
-- risks — an unfetched default branch hides the declaration; F1 says what is printed then.
+- risks — an unfetched default branch hides the declaration. Three readers say so where its last fetched
+  copy holds the file. Where that copy holds none, each answers as if nothing were declared. F1 says what
+  the preflight prints.
 - testing — each criterion runs in a scratch repository, and the suites are owed by name.
 - migration — N/A — a record pins its own anchor and no recorded fact changes shape.
 - user docs — the protocol, S7. The help page is TOOL-aNamedLanding-1's.
@@ -251,7 +274,8 @@ a stub bar that records its environment, and a build README. The clone's pointer
   prints at base, times and process ids apart, and a `git` shim on `PATH` counts the same number of
   `ls-remote` calls. One difference is allowed: the line numbers that three lines of
   `check-unattended.sh` quote from `tools/unattended/unattended.sh`, which the ladder block left. They
-  are 13 lower (PINNED, 2026-12-28, over `47e25dabd9`).
+  are 11 lower (PINNED, 2026-12-29: the 13 measured over `47e25dabd9` on 2026-12-28, less the two lines
+  that commit `46379bd37a` adds above them).
   Red when: a message changed for a repository that declares nothing, or a second call is made.
 - **AC3** — When the branch of a run already opened commits a `.governance/landing-branch` naming itself
   and pushes it, `unattended.sh --preflight` answers with the anchor `refs/heads/land` again. A first
@@ -298,6 +322,18 @@ a stub bar that records its environment, and a build README. The clone's pointer
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · the parent's driver over the suite's in-place fixture with the declaration on the remote's `main`, where the preflight refuses · FLOOR_ASSERTIONS and FLOOR_SHARD_8
 New arm: tools/unattended/check-pass-order.test.sh · covers AC5 · the parent's library, whose range starts at the default branch · none
 New arm: tools/unattended/check-unattended.test.sh · covers AC6 · a two-line declaration, which the parent's gate does not read · FLOOR_ASSERTIONS and FLOOR_SHARD_1
+New arm: tools/unattended/unattended.test.sh · covers none · the kit of `da9b2a29dd` where the declaration went unread, one line or two, whose park records the default branch's tip as `unlisted` · FLOOR_ASSERTIONS and FLOOR_SHARD_8
+New arm: tools/unattended/unattended.test.sh · covers none · the rule on bounded remote reads, with the call in `read_declared_tip` changed to `GIT ls-remote` · FLOOR_ASSERTIONS and FLOOR_SHARD_3
+New arm: tools/unattended/check-pass-order.test.sh · covers none · the library of `da9b2a29dd` where the declaration went unread, which gives another reason for the whole range · none
+New arm: tools/unattended/check-unattended.test.sh · covers none · the gate of `da9b2a29dd` where the declaration went unread, whose check 19 excludes the local default branch · FLOOR_ASSERTIONS and FLOOR_SHARD_1
+
+The three arms of the unread declaration run over a default branch that moved inside the bare remote
+alone. Each has a control whose default branch declares nothing, green on both sides. Each floor named
+rises by the assertions added.
+
+The driver suite's rule on bounded remote reads covers the driver, the gate and
+`tools/unattended/lib-unattended.sh`. In the library it admits `run_history_remote` and the one line of
+`read_declared_tip` whose runner is its first argument.
 
 The pass-order arm stands on `seed_range_fixture`, which now seeds the memory-tree kit through
 `seed_fixture_kits`, as `mkfixture` of that suite does. Without it the leg exits 2 before it grades
@@ -306,8 +342,8 @@ anything, over the parent and over this change alike, so no arm on that fixture 
 The last seven legs are owed by their guards alone. The suites are held: each arm is seen red and green by running its own commands directly, and the
 suites are named owed.
 
-What these checks do not see: a remote that answers the two calls from different states, and a default
-branch that anyone may push to. The driver suite's arm lands by a push of its own, so only the fixture of
+What these checks do not see: a remote that answers the two calls from different states, a default
+branch that anyone may push to, and a caller that hands `read_declared_tip` a runner with no bound. The driver suite's arm lands by a push of its own, so only the fixture of
 §6 runs the real lander.
 
 ## 8. Open questions
@@ -335,6 +371,10 @@ branch that anyone may push to. The driver suite's arm lands by a push of its ow
   2026-12-28-build-TOOL-aNamedLanding-2-deviation-3, 2026-12-28-build-TOOL-aNamedLanding-2-deviation-4 and
   2026-12-28-build-TOOL-aNamedLanding-2-deviation-5; the base is b917efc7, over which the unit was laid
   again, and the protocol's sizes, the function names and the raised floors are as built.
+- rev-3 · 2026-12-29 · §4 · §5 · §6 · §7 · the fix pass after the closing review folded, from
+  2026-12-29-build-TOOL-aNamedLanding-2-deviation-6, 2026-12-29-build-TOOL-aNamedLanding-2-deviation-7 and
+  2026-12-29-build-TOOL-aNamedLanding-2-deviation-8: an unread declaration is said and three readers
+  withhold their answer, the rule on bounded reads covers the library, and AC2's figure follows the driver.
 
 ## 10. Reuse audit
 

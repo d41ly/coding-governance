@@ -1,6 +1,6 @@
 # TOOL-aNamedLanding-1 — the remote ladder and every offline reader follow the declared landing branch, and a gate stops a new direct read
 
-**Status:** CLOSED · rev-3 · 2026-12-28 · node a · Tier-2 · base b917efc7 · streams tooling · order 1
+**Status:** CLOSED · rev-4 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -34,6 +34,8 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 |
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-2-builder.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-2-builder.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-1-4-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-fix-1.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-fix-1.md) | research | — |
 | [2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md) | diff-review | TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 |
 
@@ -49,27 +51,31 @@ file names.
 ## 2. Scope (IN)
 
 - **S1** — Both ladder canonicals gain a parse function and one hop, §4 "The parse" and "The hop". The truth table
-  gains the rows of §4. Observed by AC1, AC2.
+  gains the rows of §4. The shell ladder also answers `RR_HEAD`, with which `tools/push-main.sh` asks for the landing
+  branch again after its fetch. Observed by AC1, AC2, and for the lander by its arm of §7.
 - **S2** — Every inline copy of the two blocks is the canonical's bytes again, and each block gains one carrier:
   `tools/check-wiring.sh` the shell block, `tools/improve/prove.py` the Python one. Observed by AC3.
 - **S3** — The direct readers of §4 "The readers" ask the ladder: `.githooks/pre-push`, `.githooks/straggler-guard.sh`,
   `tools/check-wiring.sh`, `tools/runlog/model.py`, the lander adapter's `probe`, two sites of
-  `tools/unattended/unattended.sh`, and `tools/improve/prove.py` with `tools/improve/improve.py`. Observed by AC4, AC5,
-  AC6, AC7, AC8, AC9, and for the improve kit by its arm of §7.
-- **S4** — The four readers that take a local `main` after a ladder refusal do not do so after a declaration's
-  refusal (F2). Observed by AC10, and for `tools/memory-tree/routed_commits.py` by its arm of §7.
+  `tools/unattended/unattended.sh`, and `tools/improve/prove.py` with `tools/improve/improve.py`. The cache key of
+  `tools/hooks/annotations-read.js` holds the declared branch. Observed by AC4, AC5, AC6, AC7, AC8, AC9, and for the
+  improve kit and the notes hook by their arms of §7.
+- **S4** — Ten readers answer from this clone's own data after a ladder refusal: four take a local `main` (F2), and six
+  are listed in §4 "The readers". None does so after a declaration's refusal, and each gives the reason. Observed by
+  AC10, and for `tools/memory-tree/routed_commits.py` and the six by their arms of §7.
 - **S5** — `tools/branch-reconcile/branch_reconcile.py` counts D beside X among the default's names, which its
   cleanup leaves alone (F3).
   Observed by AC11.
 - **S6** — `tools/check-remote-literals.sh` refuses a new direct read, §4 "The gate", and its table counts the one line
   `tools/improve/prove.py` keeps. Observed by AC12.
-- **S7** — The prose follows: a section of `help/landing.md` that says how to declare the branch and states the limit
-  of §5, the ladder paragraph of `WIRE-INTO-PROJECT.md`, `help/policy.md` where it defines the landed revision, the
-  docstring of `tools/loop/claim.py#derive_origin_sha`, and the default-branch step of
+- **S7** — The prose follows: a section of `help/landing.md` that says how to declare the branch, states the limit
+  of §5 and says that the lander asks again after its fetch, the ladder paragraph of `WIRE-INTO-PROJECT.md`,
+  `help/policy.md` where it defines the landed revision, the docstring of `tools/loop/claim.py#derive_origin_sha`, and the
+  default-branch step of
   `skills/session-kickoff/SKILL.md`. Observed by AC13, whose four pages are the Markdown files named so far. These
   follow too, a line or two each, and no criterion reads them: `tools/unattended/README.md`,
-  `tools/unattended/VERBS.template.md` with its render `memory/guides/UNATTENDED-VERBS.md`, `tools/drift-audit/README.md`
-  and `tools/improve/README.md`.
+  `tools/unattended/VERBS.template.md` with its render `memory/guides/UNATTENDED-VERBS.md`, `tools/drift-audit/README.md`,
+  `tools/improve/README.md` and `help/annotations.md`.
 - **S8** — With no declaration every tool prints what it prints at the base. Observed by AC14.
 
 ## 3. Non-goals (OUT)
@@ -105,6 +111,9 @@ One function in each block, above the ladder function, given a revision and neve
 - An entry that is no regular file is a refusal. So is a failed `ls-tree` or `cat-file`: a read that failed is never "no file".
 - Every CR and LF at the end is dropped. What is left must be one line that `git check-ref-format --branch` prints back
   unchanged. The comparison matters, because that command expands `@{-1}` to another branch and exits 0.
+- The shell counts the NUL bytes of the raw blob before it captures the text, because bash drops them from what it
+  captures. Where there is one, the text stays empty and the content refusal is the answer. Python gives the same
+  refusal without a count, because no argument can carry that byte.
 - Python reads bytes. Universal newlines and `strip()` would accept a leading space or a lone CR the shell refuses.
 - The shell function runs git through `RR_GIT`, as the ladder does. Neither block holds a single quote.
 
@@ -121,7 +130,12 @@ prints the content it refused. Both languages print the same text:
 
 Where the pointer names D, the ladder calls the parse at `refs/remotes/<r>/D`. A branch X becomes `RR_OBSERVED`, and
 `observed` in Python, once `refs/remotes/<r>/X` names a commit here; otherwise the third refusal above. X's own copy is
-not read. `RR_BRANCH` stays `GOV_DEFAULT_BRANCH`, else `RR_OBSERVED`. A refusal empties the other answers, as today.
+not read. `RR_BRANCH` stays `GOV_DEFAULT_BRANCH`, else `RR_OBSERVED`. A refusal empties the other answers, as today,
+`RR_HEAD` aside.
+
+`RR_HEAD` is the tracking ref `<r>/HEAD` names before any hop, a declaration there or not, and empty where the pointer is
+unset. Only the shell ladder answers it, for the lander, which fetches that branch: a direct read of the pointer there is
+what the gate of S6 refuses.
 
 The hop is skipped where `refs/remotes/<r>/D` names no commit in this clone, asked only after the parse refused: such a
 clone answers D today, and its readers say the ref is missing. `RR_LANDING` is cleared at the ladder's start, so after a
@@ -137,7 +151,7 @@ The new rows of the table in `tools/lib/resolve-python.test.sh`, each run throug
 | `land` carries a copy that names a third branch, pointer on D | observed `land` |
 | `GOV_DEFAULT_BRANCH=dev` beside the declaration | branch `dev`, observed `land` |
 | run from a subdirectory | observed `land` |
-| two lines; an empty file; `a..b`; `@{-1}`; a directory at that path | the content refusal, a row each |
+| two lines; an empty file; `a..b`; `@{-1}`; a NUL inside the name; a NUL at its end; a directory at that path | the content refusal, a row each |
 | no tracking ref for `land` | the no-tracking-ref refusal |
 | pointer on a D this clone never fetched | observed D, as at the base |
 
@@ -157,6 +171,23 @@ written once. With a configured remote passed in, only a declaration can refuse.
 | `tools/runtime/points.toml`, the lander's `probe` | ends in `{landing}`, not a spelled remote (F4) |
 | `tools/improve/prove.py#read_defaults` | asks the ladder of each remote whose pointer is set; where a branch is declared, its pair follows the default branch's, so a copy holds both branches and points at the declared one; a refusal is `prove.Refused` |
 | `tools/improve/improve.py#derive_range` | the fork is taken from the last branch `read_defaults` gives; its own HEAD lookup goes |
+| `tools/push-main.sh#check_landing_branch`, new, called after the fetch of the attended loop and of `read_tip_object` | fetches the branch `RR_HEAD` names where it is not the one being landed on, asks the ladder again, and stops before the merge on a refusal or another answer; where the branch landed on is a declared one, a failed fetch stops it too |
+| `tools/hooks/annotations-read.js#readLandingRefs`, new | names the tracking ref a declaration points at when the policy is read, none under `GOV_DEFAULT_BRANCH`; the kept item stores it as `landing` and its value joins the key, so an item with no `landing` is a miss |
+
+The lander asks twice because its own fetch can bring the declaration in. The hook asks after that fetch, sees no landing
+in a push of the old branch, and would run no bar over it. The notes hook reads the file itself, for its key alone, and
+judges nothing: the policy's own ladder refuses a bad file, and a refused read is not kept.
+
+Six readers beside the four of F2 test the refusal's opening too. Any other refusal keeps their local answer:
+
+| Site | After a declaration's refusal |
+|---|---|
+| `tools/loop/claim.py#derive_origin_sha` | raises `ClaimRefused` with the reason |
+| `tools/loop/loop_parents.py#read_withdrawn_parents` | raises `ValueError` with the reason |
+| `tools/loop/loop_transition.py#check_parent_interfaces` | returns 2 and the reason |
+| `tools/runtime/unit_holder.py#read_decision_registers` | lists no register and says the reason on stderr; it does not raise, because the merge it is read after already stands |
+| `tools/runtime/bindings.py#read_binding` | answers `not-local` with the reason as `why`; it does not raise, because `act_binding.py` calls it with no handler |
+| `tools/unattended/unattended.sh#resolve_landed_tip` | leaves the tip and the branch empty, a set `GOV_DEFAULT_BRANCH` too, so its note prints the reason |
 
 `{landing}` is a token `tools/runtime/supervise.py#render_adapter_argv` fills, given the item's repository as well:
 `refs/remotes/<remote>/<observed>` from `facts.resolve_remote`. Where the ladder refuses or observes nothing, the token is a ref
@@ -165,8 +196,8 @@ that names no commit, so the probe answers "not landed" and the lander runs and 
 The improver's clone has no remote, so `read_defaults` takes its pointer as it stands, with the branches beside it at its
 commit. The pointer was followed when the clone was made, and reading the clone's tree would be a second hop.
 
-These need no edit of their own: every caller of a ladder copy outside this table and S4, and the driver's
-`default_branch`. The sites that ask about the pointer itself also stay (F1).
+These need no edit of their own: every caller of a ladder copy outside these two tables and S4, and the
+driver's `default_branch`. The sites that ask about the pointer itself also stay (F1).
 
 ### The gate
 
@@ -204,8 +235,9 @@ would drop the limits of the other shapes.
 
 ### Inventory
 
-`read_landing_sh`, `read_landing` and `resolve_overlap_anchor`, function names under the lexicon's verb rule. `RR_LANDING`, a
-shell global of the ladder. `{landing}`, an adapter token.
+`read_landing_sh`, `read_landing`, `resolve_overlap_anchor`, `check_landing_branch` and `readLandingRefs`, function names under
+the lexicon's verb rule. `RR_LANDING` and `RR_HEAD`, shell globals of the ladder. `{landing}`, an adapter token. `landing`, a
+field of the notes hook's kept item, and `why`, one of the answer of `read_binding`.
 
 ### Files touched (estimate)
 
@@ -213,7 +245,8 @@ shell global of the ladder. `{landing}`, an adapter token.
 - shell copies: `.githooks/pre-commit`, `.githooks/pre-push`, `.githooks/straggler-guard.sh`,
   `tools/memory-tree/check-verdict-epoch.sh`, `tools/memory-tree/gov-claim.sh`, `tools/policy/policy-shim.sh`,
   `tools/push-main.sh`, `tools/run-gates/post-merge.sh`, `tools/run-gates/run-gates.sh`, `tools/run-gates/run-held-wsl.sh`,
-  `tools/unattended/unattended.sh`, `tools/check-wiring.sh`
+  `tools/check-wiring.sh`, and the driver's, laid in `tools/unattended/unattended.sh` and moved by TOOL-aNamedLanding-2 to
+  `tools/unattended/lib-unattended.sh`
 - Python copies: `tools/branch-reconcile/branch_reconcile.py`, `tools/drift-audit/drift_report.py`,
   `tools/gate-lint/coverage_join.py`, `tools/govkit/govkit.py`, `tools/govkit/upgrade_steps.py`, `tools/loop/claims.py`,
   `tools/improve/prove.py`, `tools/memory-tree/coverage_join.py`, `tools/memory-tree/migrate_backlog.py`,
@@ -222,13 +255,15 @@ shell global of the ladder. `{landing}`, an adapter token.
   `tools/runlog/model.py`, `tools/runtime/facts.py`
 - `tools/loop/claim.py`, `tools/runtime/supervise.py`, `tools/runtime/points.toml`, `tools/improve/improve.py`,
   `tools/memory-tree/routed_commits.py`
+- `tools/loop/loop_parents.py`, `tools/loop/loop_transition.py`, `tools/runtime/bindings.py`, `tools/runtime/unit_holder.py`,
+  `tools/hooks/annotations-read.js`
 - `tools/check-remote-literals.sh`, `tools/check-remote-literals.test.sh`
-- `help/landing.md`, `help/policy.md`, `WIRE-INTO-PROJECT.md`, `skills/session-kickoff/SKILL.md`
+- `help/landing.md`, `help/policy.md`, `help/annotations.md`, `WIRE-INTO-PROJECT.md`, `skills/session-kickoff/SKILL.md`
 - `tools/unattended/README.md`, `tools/unattended/VERBS.template.md`, `memory/guides/UNATTENDED-VERBS.md`,
   `tools/drift-audit/README.md`, `tools/improve/README.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamped, since `run-gates.sh` and the kickoff engine are watched
 - `memory/project/shell-role.txt`, the measured count of each shell file that grew, and
-  `memory/project/spawn-idiom-sites.txt`, the pipes the block brings to `tools/check-wiring.sh`, each through one widen
+  `memory/project/spawn-idiom-sites.txt`, the pipes the block brings to `tools/check-wiring.sh`, each through a widen
   record, since both ledgers only shrink otherwise; `memory/map/generated/symbols.json`, regenerated
 
 The suites named under §7 `New arm:` are touched as well.
@@ -252,11 +287,16 @@ The suites named under §7 `New arm:` are touched as well.
   states: where D is not protected on the remote, a holder of the push credential can change the file there, and only a
   local hook refuses it; an offline reader trusts tracking refs, which `git update-ref` moves; and where the pointer names
   X, X's copy is the one read.
-- perf / scale: one more git process a ladder call with no file, and four more with one.
+- perf / scale: one more git process a ladder call with no file. With one, four more in Python and five in the shell, which
+  runs `cat-file` twice. A landing asks the ladder once more, and fetches once more where `<r>/HEAD` names another branch
+  than the one landed on.
 - error / empty / loading states: the three refusals above; an unset pointer, no remote and an unfetched D answer as today.
-- observability: each refusal names the file, the ref and its remedy.
+- observability: each ladder refusal names the file, the ref and its remedy. The lander's stop names the landing branch now
+  and the one it was landing on.
 - risks: a bad file stops every ladder reader at once, which is the design; the remedy is one fetch or one edit.
-- testing: the table rows and the arms of §7. The shell drops a NUL byte Python refuses; no row covers it.
+  The lander does not see a declaration made after it asked again. Where it lands on D that push is no fast-forward and is
+  rejected; where it lands on X the landing still goes to X.
+- testing: the table rows and the arms of §7.
 - migration: none. An adopter that adds no file sees no change.
 - user docs: S7.
 
@@ -269,7 +309,7 @@ built tree's copy inside the scratch repository.
 - **AC1** — When `resolve_remote` and `resolve_remote_sh` run over the table of S1, each prints every row's answer,
   refusal text included.
   Red when: the hop is taken out of either canonical, which is the base's state.
-  figure: 25 rows is PINNED, the base's 12 and the 13 of §4; the suite compares it with the rows it read.
+  figure: 27 rows is PINNED, 2026-12-29, the base's 12 and the 15 of §4; the suite compares it with the rows it read.
 - **AC2** — When `read_landing(root, sha)` and `read_landing_sh <sha>` are given a commit's sha from a subdirectory of F, both
   answer `land`; over a sha of F0 both answer nothing with no refusal; over a sha the clone lacks both refuse.
   Red when: `--full-tree` is dropped, or a failed `git ls-tree` reads as no file.
@@ -315,9 +355,9 @@ built tree's copy inside the scratch repository.
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `remote literals (kit code names no remote)` · `remote literals self-test` · `lexicon naming predicates` · `govkit selfcheck` · `unattended kit gate` · `branch-guard self-test` · `pre-push self-test` · `check-wiring self-test` · `runlog selftest` · `runtime selftest` · `branch-reconcile selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `commit-keys selftest` · `drift-audit selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `improve selftest` · `manifest-check self-test` · `measure-legs selftest` · `policy fixtures` · `process-monitor census selftest` · `recall floor` · `recall floor arms` · `record door fixtures` · `run-gates gov canary` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `scratch-guard self-test` · `shell-hygiene selftest` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms`
+`python resolver (behaviour + inline parity + idiom ban)` · `remote literals (kit code names no remote)` · `remote literals self-test` · `lexicon naming predicates` · `govkit selfcheck` · `unattended kit gate` · `branch-guard self-test` · `pre-push self-test` · `check-wiring self-test` · `runlog selftest` · `runtime selftest` · `branch-reconcile selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `commit-keys selftest` · `drift-audit selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `improve selftest` · `manifest-check self-test` · `measure-legs selftest` · `policy fixtures` · `process-monitor census selftest` · `recall floor` · `recall floor arms` · `record door fixtures` · `run-gates gov canary` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `scratch-guard self-test` · `shell-hygiene selftest` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms` · `push-main self-test` · `annotations-read self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `loop claim fixtures` · `loop parent routes` · `loop transition record` · `routed-commits selftest` · `pre-push run-log line`
 
-New arm: tools/lib/resolve-python.test.sh · covers AC1 AC2 · the hop removed from one canonical, then `--full-tree` removed · the row count, 12 to 25
+New arm: tools/lib/resolve-python.test.sh · covers AC1 AC2 · the hop removed from one canonical, then `--full-tree` removed, then the shell's NUL count, as at 2569c1d0bf · the row count, 12 to 27
 New arm: tools/check-remote-literals.test.sh · covers AC12 · each half of the landing shape removed, and a count row one too high · FLOOR_ASSERTIONS
 New arm: .githooks/pre-push.test.sh · covers AC5 · the base's `obs` read over the declared fixture · none
 New arm: .githooks/pre-commit.test.sh · covers AC10 · a two-line file under the base's fallback · none
@@ -328,6 +368,17 @@ New arm: tools/runtime/supervise.py · covers AC8 · the probe spelling a remote
 New arm: tools/branch-reconcile/selftest.py · covers AC11 · D left out of the kept names · none
 New arm: tools/memory-tree/routed_commits.py · covers none · the base's `main` fallback over a two-line file · none
 New arm: tools/improve/selftest.py · covers none · the base's `read_defaults` and `derive_range` over the declared fixture · none
+New arm: tools/push-main.test.sh · covers none · the lander of 2569c1d0bf, which asks the ladder once, over a declaration its fetch brings in · FLOOR_ASSERTIONS
+New arm: tools/hooks/annotations-read.test.sh · covers none · the hook of 2569c1d0bf, whose key holds no declared branch · FLOOR_ASSERTIONS
+New arm: tools/loop/claim.py · covers none · the reader of 2569c1d0bf over a two-line file · none
+New arm: tools/loop/loop_parents.py · covers none · the reader of 2569c1d0bf over a two-line file · none
+New arm: tools/loop/loop_transition.py · covers none · the reader of 2569c1d0bf over a two-line file · none
+New arm: tools/runtime/selftest.py · covers none · `read_binding` and `read_decision_registers` of 2569c1d0bf over a two-line file · none
+New arm: tools/unattended/unattended.test.sh · covers none · `resolve_landed_tip` of 2569c1d0bf over a two-line file · FLOOR_ASSERTIONS and FLOOR_SHARD_4
+New arm: tools/unattended/unattended.test.sh · covers none · `--overlaps` and `--lease acquire` under a declaration, with the anchor read from the remote's HEAD · FLOOR_ASSERTIONS, FLOOR_SHARD_1 and FLOOR_SHARD_8
+New arm: tools/govkit/selftest.py · covers AC10 · the refusal branch taken out of `derive_default_branch` · none
+New arm: .githooks/pre-push.test.sh · covers none · two branches in one push, and a source holding a space, through the guard of TOOL-aNamedLanding-3; staged by every branch read at the first one's rows, by the guard ending after the first, and by the line split from the left · none
+New arm: .githooks/pre-push.runlog.test.sh · covers none · the table without the row of the exit for a refused declaration · none
 
 The suites run only on the owner's typed opt-in, so each arm is observed RED and then GREEN by a direct run of the arm. The
 kickoff engine sits close under its declared size ceiling, so S7 trims the same step rather than raising the ceiling.
@@ -372,6 +423,11 @@ kickoff engine sits close under its declared size ceiling, so S7 trims the same 
   2026-12-28-build-TOOL-aNamedLanding-1-deviation-3, 2026-12-28-build-TOOL-aNamedLanding-1-deviation-4 and
   2026-12-28-build-TOOL-aNamedLanding-1-deviation-5; the base is b917efc7, over which the unit was laid again, and §5 counts
   the git processes of a followed declaration as built.
+- rev-4 · 2026-12-29 · §2 · §4 · §5 · §6 · §7 · the departures of the fix pass 2274bab2a3 folded, from
+  2026-12-29-build-TOOL-aNamedLanding-1-deviation-6, 2026-12-29-build-TOOL-aNamedLanding-1-deviation-7,
+  2026-12-29-build-TOOL-aNamedLanding-1-deviation-8, 2026-12-29-build-TOOL-aNamedLanding-1-deviation-9 and
+  2026-12-29-build-TOOL-aNamedLanding-1-deviation-10; it answers H1, M1, M2, M4, M6, M7 and M8 of
+  2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.
 
 ## 10. Reuse audit
 
