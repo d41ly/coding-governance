@@ -10354,7 +10354,8 @@ PUBLIC_REMOTE_PLANTS = (
     ("dSR-96 S1", "ssh://user:{pw}@{pw}@{host}/g", "ssh://{host}/g", False),
     ("dSR-96 S2", "git+ssh://git:{pw}@{host}/g", "git+ssh://{host}/g", False),
     # A second address inside the first: the strip is of the first one's userinfo, so the whole is not recorded.
-    ("dSR-63 S1", "https://{host}/g?x=https://{pw}@{host}/g", None, False),
+    # The receipt step's case `remote-survives` runs the `apply` over it.
+    ("dSR-63 S1, dSR-99 AC1", "https://{host}/g?x=https://{pw}@{host}/g", None, False),
     # No credential: the address stands as it is, an `@` in its path with it.
     ("dSR-63 AC2", "ssh://git@{host}/g", "ssh://git@{host}/g", True),
     ("dSR-96 AC2", "git+ssh://git@{host}/g", "git+ssh://git@{host}/g", False),
@@ -10370,7 +10371,7 @@ PUBLIC_REMOTE_PLANTS = (
 
 
 def check_public_remote(tmp: pathlib.Path) -> None:
-    """DEPL-dShippedRelease-63, DEPL-dShippedRelease-96, and DEPL-dShippedRelease-25 AC5 — each row of
+    """DEPL-dShippedRelease-63, DEPL-dShippedRelease-96, DEPL-dShippedRelease-99 AC1 and DEPL-dShippedRelease-25 AC5 — each row of
     `PUBLIC_REMOTE_PLANTS`, planted as a scratch repository's one remote and read by `derive_public_remote` in this process;
     then the rows that say so planted at a scratch gov, whose own `apply` writes the receipt the address is read back from. A
     row whose secret is in the value, in what was printed or in any byte of the receipt fails, whatever address it recorded."""
@@ -10395,7 +10396,8 @@ def check_public_remote(tmp: pathlib.Path) -> None:
         said = [ln for ln in out.getvalue().splitlines() if ln.startswith("source_remote — not recorded · ")]
         check(f"[{tag}] the remote {plant} is recorded as {want}, no secret in it or in what is printed",
               got == want and pw not in f"{got}{out.getvalue()}" and len(said) == (want is None)
-              and any("has no remote" in ln for ln in said) == (url is None), f"{got} · {out.getvalue()}")
+              and any("has no remote" in ln for ln in said) == (url is None)
+              and (rs5.CASE_SURVIVED in said) == ("dSR-99" in tag), f"{got} · {out.getvalue()}")
     print(f"public remote: {len(rows)} address(es) read · {time.monotonic() - began:.1f}s")
 
     began, landed = time.monotonic(), [r for r in rows if r[4]]
@@ -10417,8 +10419,8 @@ def check_public_remote(tmp: pathlib.Path) -> None:
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
     (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, DEPL-dShippedRelease-62 AC1 to AC3,
-    DEPL-dShippedRelease-101 AC1 to AC3, and DEPL-dShippedRelease-104 AC1 and AC2), each a scratch gov and target of its
-    own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
+    DEPL-dShippedRelease-99 AC2, DEPL-dShippedRelease-101 AC1 to AC3, and DEPL-dShippedRelease-104 AC1 and AC2), each a
+    scratch gov and target of its own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
     rs5 = load_receipt_step()
     for name in rs5.CASES:

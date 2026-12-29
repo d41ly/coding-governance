@@ -149,6 +149,9 @@ CASE_REFUSAL = ('install.from is release-tag for this target, and gov commit %s 
                 'names --to, name a release there; where it names none, check one out in the gov checkout. Or set install.from = '
                 '"any-commit" in the target\'s .governance/policy.toml and commit it. A test harness sets '
                 'GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed')
+#: `derive_public_remote`'s line, whole, for an address that still holds a credential once its own userinfo is taken out.
+CASE_SURVIVED = ('source_remote — not recorded · a credential in the address of origin could not be taken out: give that remote '
+                 'an address that holds none')
 #: A gate runner of the target's own that leaves `CASE_MARK` behind when it runs, so a baseline that ran is seen.
 CASE_MARK = "baseline-ran"
 CASE_RUNNER = ('\n[gate_runner]\nkind = "manifest"\nfile = "legs.json"\ngrammar = "json-array"\ndedupe_key = "name"\n'
@@ -409,6 +412,25 @@ def run_tagged_clone(w: CaseWorld) -> None:
     w.check("under GOVKIT_INSTALL_FROM=any-commit the same apply installs, says so once, and records any-commit with no release",
             rc == 0 and out.splitlines().count("install.from — any-commit by GOVKIT_INSTALL_FROM") == 1
             and (got["install_from"], got["release"]) == ("any-commit", None), (rc, out[-600:]))
+
+
+def run_remote_survives(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-99 AC2: `apply` from a gov whose remote holds a second address, its credential inside it, where
+    the strip of the first one's userinfo does not reach. The secret is read for in pieces of four characters."""
+    w.build_gov()
+    secret = "Zq7x" + "Kv9w"  # joined here, so that no scanner of this file reads a userinfo in it
+    steps.run_fixture_git(w.gov, "remote", "add", "origin", f"https://example.invalid/g?x=https://{secret}@example.invalid/g")
+    t = w.build_target("t")
+    rc, out = w.run("apply", "--target", str(t))
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("a credential the strip leaves in the address: apply exits 0, records a null source_remote and says so in one line",
+            rc == 0 and test_shape(got) and got["source_remote"] is None and out.splitlines().count(CASE_SURVIVED) == 1,
+            (rc, got.get("source_remote"), out[-900:]))
+    tree = read_tree(t)
+    held = sorted({k for k, v in (*tree.items(), ("what apply printed", out))
+                   if any(secret[i:i + 4] in f"{k}{v}" for i in range(len(secret) - 3))})
+    w.check("no file of the target, the receipt among them, and nothing apply printed holds a piece of the secret",
+            RECEIPT in tree and out and not held, held)
 
 
 def run_refused_clean(w: CaseWorld) -> None:
@@ -723,8 +745,8 @@ def run_killed_walk(w: CaseWorld) -> None:
 
 
 CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
-         "tagged-clone": run_tagged_clone, "refused-clean": run_refused_clean, "update-untagged": run_update_untagged,
-         "adopt-untagged": run_adopt_untagged, "update-preview": run_update_preview,
+         "tagged-clone": run_tagged_clone, "remote-survives": run_remote_survives, "refused-clean": run_refused_clean,
+         "update-untagged": run_update_untagged, "adopt-untagged": run_adopt_untagged, "update-preview": run_update_preview,
          "update-no-to": run_update_no_to, "rollback-prior": run_rollback_prior, "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
          "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
 

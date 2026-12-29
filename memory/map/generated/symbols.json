@@ -64518,6 +64518,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "run_remote_survives",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_remove",
       "kind": "function",
       "file": "tools/memory-tree/door_fixture.py"
