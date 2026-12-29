@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded
 
-**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0430@25fe9858 whole
 
@@ -22,6 +22,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-20-deviation-1162.md](../build/2026-12-29-build-DEPL-dShippedRelease-20-deviation-1162.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-20-deviation-1163.md](../build/2026-12-29-build-DEPL-dShippedRelease-20-deviation-1163.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-29-prompt-DEPL-dShippedRelease-20-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-20-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-20-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-20-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-20-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-20-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-20-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-20-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -46,28 +48,34 @@ S1, -13 S8) and `tools/playbook/core.py#run_adopt` (TOOL-dLinkedLibrary-8 S3).
 - **S1** — One order writer, I18. `render_attended_order(kind, argv, why)` in
   `tools/govkit/govkit.py`, beside `#write_row_order` there, returns one order's text in one shape,
   §4 "The order". `write_attended_order`, TOOL-dSafePassage-2's writer, renders through it in place of the
-  text it spells today, its reason passed as `why`, so a step's order and a hook's order cannot differ in
-  shape. Each files through `write_row_order`, the one writer of a keyed order. Observed by AC3.
+  text it spells today, its reason, with what the next run does, passed as `why`, so a step's order and a
+  hook's order cannot differ in shape. A step's order files through `write_row_order`, the one writer of a
+  keyed order; a hook's is a section of the offer's order, S3. Observed by AC3.
 - **S2** — The hooks, declared once. `KIT_HOOKS` in `tools/govkit/govkit.py` holds one row per hook, §4
-  "The hooks", and `read_kit_hooks(verb, receipt, deploy)` returns the rows that apply to `install` or
-  `update`, each argv resolved by `#resolve_tokens` against the hook kit's `#target_context`, so a per-kit
-  prefix reads right, leaving out a hook whose kit the receipt
-  does not claim, with one note naming it. DEPL-dShippedRelease-17 walks these rows. Observed by AC2.
+  "The hooks", its reason among the values, and `read_kit_hooks(verb, receipt, deploy)` returns two lists. The
+  rows are the hook, argv and reason of each that applies to `install` or `update`, each argv resolved by
+  `#resolve_tokens` against the hook kit's `#target_context`, so a per-kit prefix or home reads right. A hook
+  whose kit the receipt does not claim has no row, and the notes hold one for that kit, naming it.
+  DEPL-dShippedRelease-17 walks these rows. Observed by AC2.
 - **S3** — The offer's order. `write_offer_order` (DEPL-dShippedRelease-16 S7) gains one
-  `render_attended_order("hook", argv, why)` section per `read_kit_hooks("update", …)` row. The offer
+  `render_attended_order("hook", argv, why)` section per row of `read_kit_hooks("update", …)`, then its notes. The offer
   runs neither: nothing in `update` spawns a hook, so the eighth kind has no site, and §4 "The hooks"
   says why that needs no `OFFER_MODE` row. `adopt` and `test.seed`
   are named in the order by their exact command, `<slug>` and `<id>` left for the owner, since
   `core.py adopt` needs the adoption's build and unit. Observed by AC1 and AC2.
-- **S4** — The grader, `check_orders(tree, receipt)` in `tools/run-gates/check-receipt.py`, run by
-  `main` on every tree holding a receipt, before its return for a source-mode receipt and before its
-  `DEAD PROBE` return, so an adopter's own bar reads it with no gov checkout and neither return hides it. Each row of the receipt's `orders` takes one state, and each `.md` under
-  `.governance/outbox/` no row claims is `unrecorded`, §4 "The states". It prints one line of counts
+- **S4** — The grader, `check_orders(tree, receipt)` in `tools/run-gates/check-receipt.py`. `check_tree(tree)`
+  there grades one tree and answers its exit status, and `main` keeps the fixture arms and the argument, then calls
+  it. `check_tree` runs the grader on every tree holding a receipt, before its return for a source-mode receipt and
+  before its `DEAD PROBE` return, so an adopter's own bar reads it with no gov checkout and neither return hides it. Each row of the receipt's `orders` takes one state, and each `.md` under
+  `.governance/outbox/` no row claims is `unrecorded`, §4 "The states". It prints one `orders:` line
   and one line per `open` or `unrecorded` order. It never moves the exit status, §8 F1; only a row with
-  no `path` is a `MALFORMED` finding, which reds as an engine row's does. Observed by AC4, AC5 and AC6.
+  no `path` to read, §4 "The states", is a `MALFORMED` finding, which reds as an engine row's does. Observed by AC4, AC5 and AC6.
 - **S5** — The count reaches gov. `read_adopter_reading` (DEPL-dShippedRelease-7 S7) gains
   `orders_open`, the `open` rows of the committed receipt, so gov's `adopters` record shows what an
-  adopter owes without a checkout. Observed by AC7.
+  adopter owes without a checkout. It is a dash, never a zero, where the receipt's `orders` is no list. The
+  reading's `load_committed_receipt` gives the grant's credential helper to its fetch alone, the one git call that asks the
+  remote, and its calls over the scratch repository run under `build_step_env`, which holds none, the rule
+  DEPL-dShippedRelease-76 set for the offer. Observed by AC7.
 - **S6** — `help/offers.md` gains a section "What the offer leaves to you", naming both hooks, and
   `WIRE-INTO-PROJECT.md`'s "The orders `update` leaves under `.governance/outbox/`" names the grader's line.
   Observed by AC8.
@@ -114,34 +122,42 @@ Read at `04fefcde5c`.
 ```markdown
 # Run this in your own session: <kind>
 
-<why, one sentence>
+<why>
 
     <argv, one line, shell-quoted>
-
-The next `update --write` reads the witness and records this done.
 ```
 
-`kind` is `step` or `hook`; the file is `.governance/outbox/update-attended-<kind>-<slug>.md`, slug from
-`render_order_slug`.
+The shape ends at the command. What the next run does is part of `why`, since it differs by order: a
+step's `up` says that the next `update --write` runs the witness first and skips the step once it holds; a
+step's `down` says that the next `update --rollback` stops here again where the receipt records the step. No
+run reads a witness for a hook, so a hook's `why` promises nothing of the next run.
+
+`kind` is `step` or `hook`. A step's file is `.governance/outbox/update-attended-step-<slug>.md`, slug from
+`render_order_slug`. A hook has no file of its own here: it is a section of the offer's order. When
+DEPL-dShippedRelease-17 files one, `write_row_order` names it from the kind `attended-hook`.
 
 ### The hooks
 
 ```python
 KIT_HOOKS = (
     ("test.seed", ("install", "update"), "memory-tree",
-     ["python", "{prefix}/memory-tree/legacy_ledger.py", "seed", "--all"]),
+     ("python", "{kit}/legacy_ledger.py", "seed", "--all"), "<why>"),
     ("adopt", ("install",), "playbook-render",
-     ["python", "{prefix}/playbook/core.py", "adopt", "census", "--build", "<slug>", "--unit", "<id>"]),
+     ("python", "{prefix}/playbook/core.py", "adopt", "census", "--build", "<slug>", "--unit", "<id>"), "<why>"),
     ("adopt", ("update",), "playbook-render",
-     ["python", "{prefix}/playbook/core.py", "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"]),
+     ("python", "{prefix}/playbook/core.py", "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"), "<why>"),
 )
 ```
+
+A row's last value is its reason, `<why>` above, the text `render_attended_order` takes: what the run does and why it is owed.
 
 An update's `adopt` run is `adopt declarations`, the one verb of the program that runs at update
 (the design's `kits.update` row keeps `adopt.census` for an install; `flow-steps.md`'s `[adopt]` rows give
 declarations both). `adopt declarations` is no verb of `tools/playbook/core.py#run_adopt` until
 DEPL-dShippedRelease-28 adds it, and an order naming it before then prints that program's refusal.
-`<slug>` and `<id>` stay literal in an order, never resolved, and `{prefix}` is the only token.
+`<slug>` and `<id>` stay literal in an order, never resolved. The tokens are `{prefix}` and `{kit}`, each the
+hook kit's own at the target. The memory-tree command reads `{kit}`, as that kit's own files land, since an
+install may set `kit.memory-tree.kit` and a path by `{prefix}` would then name no file.
 
 Why no `OFFER_MODE` row: a row is keyed by a spawn site, and at this unit nothing spawns a hook.
 `update` writes an order. DEPL-dShippedRelease-17's attended verb spawns one through `run_target_argv`,
@@ -156,16 +172,24 @@ already `refuse`, and refuses under the mode, so the eighth kind needs no row of
 | `absent` | a row whose file is not on this tree: untracked in a clone, or deleted by the operator |
 | `unrecorded` | a `.md` under the outbox no row names: `update`'s own orders and anything else there |
 
-The line: `orders: <o> open · <d> discharged · <a> absent · <u> unrecorded`, zeros included. An
-empty list prints `orders: none`, distinct from a tree with no outbox, `orders: no outbox`.
+The line: `orders: <o> open · <d> discharged · <a> absent · <u> unrecorded`, zeros included. The short
+words stand alone only where nothing is hidden by them:
+
+- `orders: none` — an outbox, no row, and no file. An empty list beside a file no row names prints the counts
+  and that file's line, as most installs hold.
+- `orders: no outbox` — no outbox and no row. Rows with no outbox, as in a clone, print those words and then
+  the counts on the same line.
+
+`orders` that is no list, and a row that is no table, hold no `path` to read, so each is the `MALFORMED`
+finding of S4.
 
 ### Inventory
 
-Minted: `render_attended_order`, `read_kit_hooks`, `check_orders`; `KIT_HOOKS`; the state words `open`,
+Minted: `render_attended_order`, `read_kit_hooks`, `check_orders`, `check_tree`; `KIT_HOOKS`; the state words `open`,
 `discharged`, `absent`, `unrecorded`; the row key `state` on an `orders` row; the field `orders_open` on
-an `adopters` record; the order file prefix `update-attended-hook-`. Naming cell `py.function`: each OK
-by `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at `04fefcde5c` (`grade_orders`
-was asked first and refused).
+an `adopters` record. No order file prefix is minted for a hook, "The order" above. Naming cell `py.function`: each OK
+by `python tools/lexicon/lexicon.py --suggest <name> --as py.function`, at `04fefcde5c` but for `check_tree`, asked at
+the fold (`grade_orders` was asked first and refused).
 
 ### Migration
 
@@ -179,11 +203,15 @@ The grader prints from the first bar after an adopter's update carries it, movin
 
 - `tools/govkit/govkit.py`: S1, S2
 - `tools/govkit/upgrade_steps.py`: `write_attended_order` renders through S1
-- `tools/govkit/offer.py`: S3
-- `tools/govkit/adopter_reading.py`: S5
-- `tools/govkit/selftest.py`: the shape and hook arms
+- `tools/govkit/offer.py`: S3, and each plant of AC1 to AC4 and AC6 as a case of its own leg
+- `tools/govkit/adopter_reading.py`: S5, the count and the environment of each git call
+- `tools/govkit/selftest.py`: `check_kit_hooks`, the table over the real kits
 - `tools/run-gates/check-receipt.py`: S4
 - `help/offers.md`, `WIRE-INTO-PROJECT.md`: S6
+- `tools/memory-tree/record-kinds.toml`: the `record.adopters` row lists `orders_open`
+- `tools/run-gates/README.md`: what the receipt leg grades of the orders
+- `help/currency.md`: `orders_open` among what gov keeps of an adopter
+- `memory/map/generated/symbols.json`: the symbol map, regenerated over the new functions
 
 ### Alternatives rejected
 
@@ -197,16 +225,18 @@ The grader prints from the first bar after an adopter's update carries it, movin
 ## 5. Production-readiness checklist
 
 - security — the grader reads JSON and a directory listing and spawns nothing. An order's argv is gov's
-  template with one `{prefix}`, validated by `target_context`'s `demand_safe_token`, and it is written
-  as text an owner reads, never run here.
+  template with one `{prefix}` or `{kit}`, each validated by `target_context`'s `demand_safe_token`, and it is
+  written as text an owner reads, never run here. The adopter reading's local git calls hold no grant, S5.
 - perf / scale — one listing per bar.
-- error / empty / loading states — `orders: none` and `orders: no outbox` are distinct lines; a
-  malformed row is named; no receipt keeps today's `SKIP`.
-- observability — the counts line prints on every receipt-holding tree; `adopters` records carry
+- error / empty / loading states — `orders: none` and `orders: no outbox` are distinct lines, and neither
+  hides a row or a file, §4 "The states"; a malformed row, or `orders` that is no list, is named; no receipt
+  keeps today's `SKIP`.
+- observability — the `orders:` line prints on every receipt-holding tree; `adopters` records carry
   `orders_open`.
 - risks — open orders never red, so an owner who ignores the line loses nothing but the visibility;
   §8 F1 prices that.
-- testing — the arms of §7, each a scratch tree.
+- testing — the arms of §7: each case of `offer.py` and each arm of `check-receipt.py` over a scratch tree, and
+  `check_kit_hooks` in process over the real kits.
 - migration — §4 "Migration".
 - user docs — `help/offers.md`, `WIRE-INTO-PROJECT.md`.
 
@@ -247,10 +277,11 @@ The grader prints from the first bar after an adopter's update carries it, movin
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `receipt sync (installed files match the receipt)` · `memory hygiene` · `offer selftest`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `receipt sync (installed files match the receipt)` · `memory hygiene` · `offer selftest` · `recall floor`
 
-New arm: tools/run-gates/check-receipt.py · covers AC4 AC5 AC6 · `check_fixtures` gains the orders trees, its failing case a tree with no outbox read as `orders: none` · none
-New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and the shape compare through `offer.py --fixture`, its failing case `--stub run-hooks` · none
+New arm: tools/run-gates/check-receipt.py · covers AC4 AC5 AC6 · `check_fixtures` gains `check_order_arms`, whose trees `check_tree` grades whole, so each arm reads the exit status too, its failing case a tree with no outbox read as `orders: none` · none
+New arm: tools/govkit/offer.py · covers AC1 AC2 AC3 AC4 AC6 · the cases `hooks-unrun`, `no-memory-tree`, `order-shape`, `orders-graded` and `orders-malformed` on the leg `offer selftest`, the failing case of the canaries `--stub run-hooks` · none
+New arm: tools/govkit/selftest.py · covers AC2 AC3 · `check_kit_hooks` calls the functions over the real kits: each command is a file its kit ships there, one kit's prefix moves its command alone, an unclaimed kit is one note, and an order is the one shape; its failing case a command that names no file of its kit · none
 
 ## 8. Open questions
 
@@ -278,6 +309,7 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 75); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S2, S4 and S6, §3, §4, §6 AC4, §8 F2 and F3, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed, so the one order writer renders a landed shape and files through the landed `write_row_order`, the list of orders `update` leaves is re-derived, S4 states the grader's place beside the checker's two early returns, and citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 S1 to S5, §4 The order, The hooks, The states, Inventory and Files touched, §5 security, error states, observability and testing, §7 the arm lines, and the leg line, which gains recall floor, whose guard the symbol map trips · the built unit's deviation records folded, each checked against the pass commit `5fa7b3c3f6`: 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1156 (an order ends at its command, and its reason says what the next run does), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1157 (a hook's row holds its reason, the memory-tree one reads `{kit}`, and `read_kit_hooks` answers rows and notes), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1158 (a hook is a section of the offer's order, with no file name minted), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1159 (the short words print alone only where they hide nothing, and unreadable `orders` are `MALFORMED`), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1160 (`check_tree` grades one tree), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1161 (the plants run on the offer's leg, and the suite reads the table over the real kits), 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1162 (the reading's local git calls hold no grant, and the count can be a dash) and 2026-12-29-build-DEPL-dShippedRelease-20-deviation-1163 (the files Files touched did not name), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-20-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
