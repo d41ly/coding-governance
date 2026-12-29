@@ -15903,6 +15903,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_version_only_diff",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "check_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -44858,6 +44863,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "read_version_only_parent",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "read_version_row",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -71551,6 +71561,16 @@
       "id": "write_map_read",
       "kind": "function",
       "file": "tools/runtime/map_reads.py"
+    },
+    {
+      "id": "write_marker_repo",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "write_markers",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "write_memory_fixture",

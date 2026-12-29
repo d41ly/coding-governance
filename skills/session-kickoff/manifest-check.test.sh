@@ -343,6 +343,121 @@ printf '\nunrelated trap note\n' >> "$R/SESSION-KICKOFF.md"     # manifest edit,
 git -C "$R" add -A
 run "staged watch + unrelated manifest edit → C5s" "$R" 1 "check 5 FAILED" --staged
 
+# >>> version-only arms
+# ---- KICK-aFullMint-2: a change that moved version markers alone owes no stamp, in C5 and in C5s. Each red arm
+# moves the markers too, so it reds on the one thing beside them.
+write_markers() { # repo · number -> both watched marker files at that number, every other byte the same
+  printf '#!/bin/sh\nKIT_X="%s"   # gov:kit x@%s of 3 kits\necho body\n' "$2" "$2" > "$1/kit.sh"
+  printf '<!-- gov:kit x@%s -->\n# doc\nbody\n' "$2" > "$1/doc.md"
+}
+mkrepo .markers; VO_BASE=$R
+write_markers "$R" 1.4; mkdir -p "$R/lib"; echo a > "$R/lib/a.txt"; echo b > "$R/lib/b.txt"; commit_all "$R" "kit at 1.4"
+write_manifest "$R" "$(head_sha "$R")" "kit.sh; doc.md; lib/" "docs/GOV.md"; commit_all "$R" manifest
+write_marker_repo() { R="$TMP/$1"; cp -r "$VO_BASE" "$R"; } # name -> R, a copy of the base above, stamped at 1.4
+C5_RED="check 5 FAILED"
+
+write_marker_repo vo-alone
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+run "markers alone moved → 0, no stamp owed" "$R" 0 -
+
+for vo_case in other-line other-text other-number uneven-value other-id cr newline line-added file-added file-removed mode; do
+  write_marker_repo "vo-$vo_case"
+  write_markers "$R" 1.5
+  case $vo_case in
+    other-line)   sed -i 's/^echo body/echo other/' "$R/kit.sh" ;;
+    other-text)   sed -i 's/of 3 kits/of 3 parts/' "$R/kit.sh" ;;
+    other-number) sed -i 's/of 3 kits/of 4 kits/' "$R/kit.sh" ;;
+    uneven-value) sed -i 's/^KIT_X="1\.5"/KIT_X="1.6"/' "$R/kit.sh" ;;
+    other-id)     sed -i 's/gov:kit x@/gov:kit y@/' "$R/kit.sh" ;;
+    cr)           sed -i 's/of 3 kits$/&\r/' "$R/kit.sh" ;;
+    newline)      printf '<!-- gov:kit x@1.5 -->\n# doc\nbody' > "$R/doc.md" ;;
+    line-added)   echo more >> "$R/kit.sh" ;;
+    file-added)   echo c > "$R/lib/c.txt" ;;
+    file-removed) rm "$R/lib/b.txt" ;;
+    mode)         chmod +x "$R/kit.sh"; git -C "$R" add kit.sh; git -C "$R" update-index --chmod=+x kit.sh ;;
+  esac
+  commit_all "$R" "version commit and $vo_case"
+  run "markers moved beside $vo_case → C5" "$R" 1 "$C5_RED"
+done
+
+write_marker_repo vo-below
+echo more >> "$R/doc.md"; commit_all "$R" "real change"
+write_markers "$R" 1.5; echo more >> "$R/doc.md"; commit_all "$R" "version commit"
+run "a real change below a version commit → C5" "$R" 1 "$C5_RED"
+
+write_marker_repo vo-between
+echo more >> "$R/doc.md"; commit_all "$R" "real change"
+restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp"
+write_markers "$R" 1.5; echo more >> "$R/doc.md"; commit_all "$R" "version commit"
+run "a stamp between the real change and the version commit → 0" "$R" 0 -
+
+# The merges. `side` holds a real watched change with its own stamp, or none; the merge folds the raised versions.
+write_marker_repo vo-merge1
+git -C "$R" checkout -qb side; echo s > "$R/side.txt"; commit_all "$R" "unwatched side work"
+git -C "$R" checkout -q main; echo m > "$R/main.txt"; commit_all "$R" "unwatched main work"
+git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.5; commit_all "$R" "prepared merge"
+run "a merge that folded the versions, against its first parent → 0" "$R" 0 -
+
+for vo_case in clean watched; do
+  write_marker_repo "vo-merge2-$vo_case"
+  git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "audited watched change"
+  git -C "$R" checkout -q main; echo m > "$R/main.txt"; commit_all "$R" "unwatched main work"
+  git -C "$R" merge -q --no-ff --no-commit side; write_markers "$R" 1.5; echo more >> "$R/doc.md"
+  if [ "$vo_case" = clean ]; then
+    commit_all "$R" "prepared merge"
+    run "a merge that folded the versions, against its second parent → 0" "$R" 0 -
+  else
+    sed -i 's/^echo body/echo other/' "$R/kit.sh"; commit_all "$R" "prepared merge and a watched line"
+    run "a merge that folded the versions and moved a watched line → C5" "$R" 1 "$C5_RED"
+  fi
+done
+
+write_marker_repo vo-both
+git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "audited change of doc.md"
+git -C "$R" checkout -q main; echo 'echo main' >> "$R/kit.sh"; commit_all "$R" "watched change of kit.sh"
+git -C "$R" merge -q --no-ff --no-commit side
+sed -i 's/1\.4/1.5/g' "$R/kit.sh" "$R/doc.md"; commit_all "$R" "prepared merge of both"
+run "a merge that joins a watched change of each side → C5" "$R" 1 "$C5_RED"
+
+# `old` forks below the stamped commit, so the merge that keeps its files drops an audited change.
+write_marker_repo vo-dropped
+git -C "$R" branch old; echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it"
+git -C "$R" checkout -q old
+git -C "$R" merge -q --no-ff --no-commit main; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
+run "a merge back to files below the stamp → C5" "$R" 1 "$C5_RED"
+
+write_marker_repo vo-staged
+write_markers "$R" 1.5; git -C "$R" add -A
+echo unstaged >> "$R/doc.md"      # the working tree is not what is staged
+run "staged markers alone → C5s owes no stamp" "$R" 0 - --staged
+git -C "$R" add -A; write_markers "$R" 1.5
+run "staged markers beside another line → C5s" "$R" 1 "staged changes touch watched files" --staged
+
+# The operator's diff settings reach neither answer, and a git call that fails is content.
+printf '#!/bin/sh\nexit 0\n' > "$TMP/vo-ext.sh"; chmod +x "$TMP/vo-ext.sh"
+for vo_case in alone other-line; do
+  write_marker_repo "vo-config-$vo_case"
+  echo '*.sh diff=vo' > "$R/.gitattributes"; commit_all "$R" "a diff driver"
+  git -C "$R" config color.ui always; git -C "$R" config diff.vo.command "$TMP/vo-ext.sh"
+  git -C "$R" config diff.vo.textconv "sed s/other/body/"
+  write_markers "$R" 1.5
+  if [ "$vo_case" = alone ]; then
+    commit_all "$R" "version commit"
+    GIT_EXTERNAL_DIFF="$TMP/vo-ext.sh" run "the operator's diff settings, markers alone → 0" "$R" 0 -
+  else
+    sed -i 's/^echo body/echo other/' "$R/kit.sh"; commit_all "$R" "version commit and a line"
+    GIT_EXTERNAL_DIFF="$TMP/vo-ext.sh" run "the operator's diff settings, another line → C5" "$R" 1 "$C5_RED"
+  fi
+done
+
+write_marker_repo vo-gitfail
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+mkdir -p "$TMP/vo-bin"
+printf '#!/bin/sh\n[ "$1" = diff-tree ] && exit 128\nexec "%s" "$@"\n' "$(command -v git)" > "$TMP/vo-bin/git"; chmod +x "$TMP/vo-bin/git"
+PATH="$(render_path_entry "$TMP/vo-bin"):$PATH" run "a diff-tree that fails → C5, never an empty change" "$R" 1 "$C5_RED"
+# <<< version-only arms
+
 # ---- KICK-aTrimmedHook-1: the staged leg's early exit and C6's one listing -----
 # The exit fires only when nothing staged touches the manifest, its watch list or its verify-paths;
 # a placeholder the leg would report proves the leg did not run. Arm 17 above (a staged watch with no
@@ -3202,7 +3317,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # +11: RAISED by TOOL-dSteadyHold-11 — the SH11 rows, three run_card and eight check_eq calls, counted off the
 # file; no suite ran in the pass, the same calls were probed over a scratch clone.
 # 539 and 519 joined over 508 at dFurnishedOrders' merge of main: disjoint rows, so both increments count.
-FLOOR_ASSERTIONS=550
+# +24: RAISED by KICK-aFullMint-2, the version-only block's `run` calls, its two loops counted per case; the
+# block was run alone from a scratch script, no suite ran in the pass.
+FLOOR_ASSERTIONS=574
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced
