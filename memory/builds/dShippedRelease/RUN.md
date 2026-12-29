@@ -528,3 +528,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T09:39:03Z dispatch · item 9e69d53c DEPL-dShippedRelease-75 · reason tools/govkit/codex_targets.py tools/govkit/govkit.py tools/govkit/kit_walk.py tools/govkit/selftest.py tools/govkit/usage.toml help/upgrade-steps.md help/runtime.md
 
 2026-12-29T09:39:05Z brief · item DEPL-dShippedRelease-75 · reason a847d4a19b87 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-75-build-brief.md
+
+2026-12-29T10:05:16Z dispatch · item c50b3462 DEPL-dShippedRelease-28 · reason tools/playbook/core.py tools/playbook/kit.toml tools/playbook/adopt_declarations.py tools/playbook/adopt-playbook.sh tools/govkit/govkit.py tools/loop/loop.toml help/adopt.md
+
+2026-12-29T10:05:18Z brief · item DEPL-dShippedRelease-28 · reason 6064b71b551a memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-28-build-brief.md
