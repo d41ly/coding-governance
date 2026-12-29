@@ -2632,6 +2632,11 @@ def run_reverse_walk(gov_root, target, receipt_path, receipt: dict, rows: list[S
     return out
 
 
+def derive_rollback_path(target, from_commit: str, to_commit: str) -> pathlib.Path:
+    """Where `write_rollback_record` keeps the record of a rollback of `target` from `from_commit` to `to_commit`."""
+    return pathlib.Path(target) / ".governance" / "outbox" / f"update-reverted-{from_commit[:8]}-{to_commit[:8]}.md"
+
+
 def write_rollback_record(target, from_commit: str, to_commit: str, started: str,
                           downs: list | None = None, files: tuple | None = None,
                           stamp: str | None = None) -> pathlib.Path:
@@ -2639,8 +2644,7 @@ def write_rollback_record(target, from_commit: str, to_commit: str, started: str
     --rollback` (TOOL-dSafePassage-4 S6): begun with `from`, `to` and the start, `not finished`;
     rewritten once `stamp` is known with each down's verdict, the file-row counts (`files`: wrote,
     moved, deleted, withheld, conflicts) and the stamp's fate. Returns its path."""
-    rec = (pathlib.Path(target) / ".governance" / "outbox"
-           / f"update-reverted-{from_commit[:8]}-{to_commit[:8]}.md")
+    rec = derive_rollback_path(target, from_commit, to_commit)
     rec.parent.mkdir(parents=True, exist_ok=True)
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     lines = [f"# update --rollback {from_commit[:8]} -> {to_commit[:8]}",

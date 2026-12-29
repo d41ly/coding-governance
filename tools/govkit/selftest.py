@@ -10416,8 +10416,9 @@ def check_public_remote(tmp: pathlib.Path) -> None:
 
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
-    (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, and DEPL-dShippedRelease-62 AC1 to AC3), each a
-    scratch gov and target of its own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
+    (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, DEPL-dShippedRelease-62 AC1 to AC3, and
+    DEPL-dShippedRelease-101 AC1 to AC3), each a scratch gov and target of its own; `check`'s reading of a planted
+    receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
     rs5 = load_receipt_step()
     for name in rs5.CASES:

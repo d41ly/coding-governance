@@ -144,6 +144,10 @@ CASE_KIT = 'id = "%s"\nhome = "%s"\n\n[[files]]\ninclude = "**"\nrole = "engine"
 #: The release tags a case cuts in its scratch gov, the older first, and the policy text that takes a release alone.
 CASE_TAGS = ("gov/v2026-01-02.1", "gov/v2026-01-03.1")
 CASE_RELEASE_ONLY = 'install.from = "release-tag"\n'
+#: `check_install_from`'s refusal, whole: the eight characters of the commit asked for, then the newest release.
+CASE_REFUSAL = ('install.from is release-tag for this target, and gov commit %s is no release. The newest is %s: check it out in the '
+                'gov checkout and run this again, or set install.from = "any-commit" in the target\'s .governance/policy.toml and '
+                'commit it. A test harness sets GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed')
 #: A gate runner of the target's own that leaves `CASE_MARK` behind when it runs, so a baseline that ran is seen.
 CASE_MARK = "baseline-ran"
 CASE_RUNNER = ('\n[gate_runner]\nkind = "manifest"\nfile = "legs.json"\ngrammar = "json-array"\ndedupe_key = "name"\n'
@@ -430,21 +434,40 @@ def run_refused_clean(w: CaseWorld) -> None:
             CASE_MARK in now and RECEIPT in now and now["git status"], sorted(now))
 
 
+def build_clean_install(w: CaseWorld) -> pathlib.Path:
+    """A target under `CASE_RELEASE_ONLY`, installed from the scratch gov's HEAD and committed, the orders of that run acted
+    on: a later run that takes the write lock leaves `.governance/outbox` behind, so `read_tree` sees it."""
+    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
+    rc, out = w.run("apply", "--target", str(t))
+    w.check("the scratch install", rc == 0, out[-600:])
+    w.write_target_commit(t)
+    steps.run_fixture_git(t, "rm", "-rq", ".governance/outbox")
+    steps.run_fixture_git(t, "commit", "-qm", "the orders acted on")
+    return t
+
+
+def write_kit_commit(w: CaseWorld, text: str) -> str:
+    """The scratch gov one commit on, its demo kit's file holding `text`; the sha."""
+    (w.tools / "demo" / "one.txt").write_text(f"{text}\n", encoding="utf-8", newline="\n")
+    return w.write_commit(text)
+
+
+def write_unwalked(w: CaseWorld, t: pathlib.Path) -> None:
+    """`t`'s receipt as gov wrote one before this step was declared, committed."""
+    rec = read_receipt(t)
+    write_receipt(t, {"schema": 4, "gov_source": str(w.gov), **{k: v for k, v in rec.items() if k not in (*FIELDS, "schema", "steps")},
+                      "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
+    w.write_target_commit(t)
+
+
 def run_update_untagged(w: CaseWorld) -> None:
     """DEPL-dShippedRelease-62 AC2: an install at one release asked to move to the commit between it and the next, then to
     the next. The checkout stands at the later release, so the answer is of `--to` and never of HEAD."""
     w.build_gov()
     steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
-    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
-    rc, out = w.run("apply", "--target", str(t))
-    w.check("the install at the first release", rc == 0 and read_receipt(t)["release"] == CASE_TAGS[0], out[-600:])
-    w.write_target_commit(t)
-    steps.run_fixture_git(t, "rm", "-rq", ".governance/outbox")  # its orders acted on, so a lock taken leaves the directory
-    steps.run_fixture_git(t, "commit", "-qm", "the orders acted on")
-    shas = []
-    for text in ("demo v2\n", "demo v3\n"):
-        (w.tools / "demo" / "one.txt").write_text(text, encoding="utf-8", newline="\n")
-        shas.append(w.write_commit(text.strip()))
+    t = build_clean_install(w)
+    w.check("the install is at the first release", read_receipt(t)["release"] == CASE_TAGS[0], read_receipt(t)["release"])
+    shas = [write_kit_commit(w, text) for text in ("demo v2", "demo v3")]
     steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[1], "-m", "the next release")
     was = read_tree(t)
     for write in ((), ("--write",)):
@@ -460,8 +483,86 @@ def run_update_untagged(w: CaseWorld) -> None:
             and (got["gov_commit"], got["install_from"], got["release"]) == (shas[1], "release-tag", CASE_TAGS[1]), (rc, out[-600:]))
 
 
+def run_update_no_to(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-101 AC1: `update` with no `--to`, over an install, a release after it and a HEAD after that. It
+    asks of the commit the gov checkout stands at, whatever branch or release is elsewhere, and `--to` alone changes that."""
+    w.build_gov()
+    t = build_clean_install(w)
+    released = write_kit_commit(w, "demo v2")
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    head = write_kit_commit(w, "demo v3")
+    was = read_tree(t)
+    rc, out = w.run("update", "--target", str(t), "--write")
+    left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+    w.check("with no --to, a HEAD past the release refuses naming that HEAD and the release, and leaves the target as it was",
+            rc == 2 and CASE_REFUSAL % (head[:8], CASE_TAGS[0]) in out and not left, (rc, left, out[-900:]))
+    rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[0])
+    w.check("with --to at the release, the same HEAD is not asked about", rc == 0 and "install.from" not in out, (rc, out[-600:]))
+    steps.run_fixture_git(w.gov, "checkout", "-q", CASE_TAGS[0])
+    rc, out = w.run("update", "--target", str(t), "--write")
+    got = read_receipt(t)
+    w.check("with no --to, a gov checked out at the release installs it, its branch being further on", rc == 0
+            and (got["gov_commit"], got["install_from"], got["release"]) == (released, "release-tag", CASE_TAGS[0]), (rc, out[-600:]))
+
+
+def run_rollback_prior(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-101 AC3: an install moved from an untagged commit to a release, and back. The one untagged commit
+    a rollback takes is one this install ran: `prior_commit`, or the receipt's own after a killed `update`. The step's down
+    takes `prior_commit` out, so a rollback killed past it resumes by the record it began."""
+    first = w.build_gov(rows=SCHEMA_STEPS[:1])
+    prior = write_kit_commit(w, "demo v2")
+    t = build_clean_install(w)
+    write_unwalked(w, t)
+    w.write_steps(SCHEMA_STEPS)
+    moved = write_kit_commit(w, "demo v3")
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+
+    def run_back(to: str) -> tuple[int, str]:
+        return w.run("update", "--target", str(t), "--rollback", "--to", to, "--write")
+
+    def test_back() -> bool:
+        got = read_receipt(t)
+        held = next(f["path"] for f in got["files"] if str(f.get("source")).endswith("/one.txt"))
+        return (got["schema"], got["gov_commit"]) == (4, prior) and (t / held).read_bytes() == b"demo v2\n"
+
+    def write_step_state(state: str, failure: str | None = None) -> None:
+        rec = read_receipt(t)
+        steps.set_step_state(rec, STEP_ID, None, state, failure)
+        write_receipt(t, rec)
+
+    was = w.run_step("up", t)
+    write_step_state("failed", "interrupted: started 2026-01-02T00:00:00Z, no exit recorded")
+    w.write_target_commit(t)
+    rc, out = run_back(prior)
+    w.check("an update killed in the step's up is taken back, to the untagged commit its receipt still names",
+            (was, rc) == (0, 0) and test_back(), (was, rc, out[-900:]))
+    w.write_target_commit(t)
+    rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[0], "--write")
+    w.check("the update to the release records the commit it left", rc == 0
+            and (read_receipt(t)["gov_commit"], read_receipt(t)["prior_commit"]) == (moved, prior), (rc, out[-900:]))
+    w.write_target_commit(t)
+    at_release, was = steps.run_fixture_git(t, "rev-parse", "HEAD"), read_tree(t)
+    rc, out = run_back(first)
+    left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+    w.check("a rollback to another untagged ancestor refuses naming it and the release, and leaves the target as it was",
+            rc == 2 and CASE_REFUSAL % (first[:8], CASE_TAGS[0]) in out and not left, (rc, left, out[-900:]))
+    rc, out = run_back(prior)
+    w.check("a rollback to prior_commit, untagged, installs it", rc == 0 and test_back(), (rc, out[-900:]))
+    steps.run_fixture_git(t, "reset", "-q", "--hard", at_release)
+    steps.run_fixture_git(t, "clean", "-fdq")
+    was = w.run_step("down", t)
+    write_step_state("rolled-back")
+    steps.write_rollback_record(t, moved, prior, "2026-01-02T00:00:00Z")
+    rc, out = run_back(first)
+    w.check("a rollback killed past the step's down holds no prior_commit, and another untagged ancestor still refuses",
+            (was, rc) == (0, 2) and "prior_commit" not in read_receipt(t) and CASE_REFUSAL % (first[:8], CASE_TAGS[0]) in out,
+            (was, rc, out[-900:]))
+    rc, out = run_back(prior)
+    w.check("the same rollback run again ends where it was going", rc == 0 and test_back(), (rc, out[-900:]))
+
+
 def run_source_update(w: CaseWorld) -> None:
-    """DEPL-dShippedRelease-62 AC3: gov's own `update`, as the lander runs it, one commit past a tag and under a committed
+    """DEPL-dShippedRelease-62 AC3 and DEPL-dShippedRelease-101 AC2: gov's own `update`, as the lander runs it, one commit past a tag and under a committed
     policy of `release-tag`: source mode returns ahead of the check, so nothing asks the policy."""
     w.build_gov(rows=SCHEMA_STEPS)
     steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
@@ -539,11 +640,7 @@ def run_walk_fields(w: CaseWorld) -> None:
     t = w.build_target("t")
     rc, out = w.run("apply", "--target", str(t))
     w.check("the scratch install at A", rc == 0, out[-600:])
-    rec = read_receipt(t)
-    old = {"schema": 4, "gov_source": str(w.gov)}
-    write_receipt(t, {**old, **{k: v for k, v in rec.items() if k not in (*FIELDS, "schema", "steps")},
-                      "steps": [{"id": SCHEMA_STEPS[0], "introduced": None, "state": "applied"}]})
-    w.write_target_commit(t)
+    write_unwalked(w, t)
     w.write_steps(SCHEMA_STEPS)
     (w.tools / "demo" / "one.txt").write_text("demo v2\n", encoding="utf-8", newline="\n")
     sha_b = w.write_commit("B")
@@ -582,7 +679,7 @@ def run_killed_walk(w: CaseWorld) -> None:
 
 CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
          "tagged-clone": run_tagged_clone, "refused-clean": run_refused_clean, "update-untagged": run_update_untagged,
-         "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
+         "update-no-to": run_update_no_to, "rollback-prior": run_rollback_prior, "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
          "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
 
 

@@ -4911,6 +4911,17 @@ def check_install_from(root: pathlib.Path, target: pathlib.Path, rev: str) -> tu
     return derive_install_source(release, newest)
 
 
+def test_vintage_run(target: pathlib.Path, receipt: dict, commit: str) -> bool:
+    """Whether `receipt` says `target` ran gov's `commit`, so that going back to it installs nothing new: the commit it was
+    moved from, `prior_commit`, or its own `gov_commit`, which an `update` stopped partway leaves unmoved. The down of
+    `govkit/receipt-schema-5` takes `prior_commit` out, so a rollback stopped past it is known by the record it began,
+    which only a rollback `check_install_from` let through writes."""
+    base = receipt.get("gov_commit")
+    if commit in (base, receipt.get("prior_commit")):
+        return True
+    return bool(base) and "prior_commit" not in receipt and upgrade_steps.derive_rollback_path(target, base, commit).is_file()
+
+
 def derive_public_remote(root: pathlib.Path) -> str | None:
     """The address of the remote `root`'s kits come from, as a receipt may carry it into another repository
     (DEPL-dShippedRelease-25 S4): the ladder's remote, `https`, `ssh` or the scp form alone, a credential in it
@@ -10881,9 +10892,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             )
 
     # DEPL-dShippedRelease-62 S2: `apply`'s check, on the commit `--to` resolves to and ahead of the lock, as there. A
-    # read-only run asks it too: a preview never promises a write that would refuse. A rollback is never refused, or a
-    # target could not leave a release. The stamp at the end of the run records this answer.
-    _came_from = (derive_install_source(*read_commit_release(root, to_commit)) if rollback
+    # read-only run asks it too: a preview never promises a write that would refuse. Never keyed on whether `--to` was
+    # given: gov's own tree returned above, and an adopter's default is the checkout's HEAD. The one run it is not asked of
+    # is a rollback to a commit this install ran, so a failed update can always be taken back (DEPL-dShippedRelease-101
+    # S1, F1). The stamp at the end of the run records this answer.
+    _came_from = (derive_install_source(*read_commit_release(root, to_commit))
+                  if rollback and test_vintage_run(target, receipt, to_commit)
                   else check_install_from(root, target, to_commit))
 
     # ---- THE WRITE PRECONDITIONS (DEPL-dCarriedReceipt-12), in the build's declared order.
