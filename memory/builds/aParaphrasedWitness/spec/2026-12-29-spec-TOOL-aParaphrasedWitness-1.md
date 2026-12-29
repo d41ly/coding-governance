@@ -1,6 +1,6 @@
 # TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved
 
-**Status:** INPROGRESS · rev-1 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,12 +9,16 @@
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1.md) | deviation | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md) | research | — |
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-5-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-5-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md) | journal | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -191,7 +195,8 @@ stays as the record of the old `up`. The kit's version move is the lander's mint
 ### The probe
 
 The criteria run this script, kept in the run's scratch. `check_kickoff_facts_moved` makes the same
-five cases and asserts what the criteria state.
+five cases and a sixth the script does not take, `added`: a finished `up`, no fact edited, and a bullet
+added to `## §B` at a held tag. It asserts what the criteria state.
 
 ```python
 # <scratch>/facts_probe.py <gov> <dir> fresh|moved|stopped|early|edited
@@ -343,7 +348,9 @@ scratch clone of the unit's tip. `<program>` is the file S1 adds, read from this
 - **AC6** — When `facts_probe.py <gov> <dir> edited` runs, over a finished old `up`, facts since edited
   and a bullet added at a position whose tag is held, the walk stops with `exit 2` and `already holds`,
   and the `start` and `walked` lines are the same but for their label, the old image still there.
-  Red when: the `up` takes over the image of an `up` that finished, which rewrites both files.
+  The arm's case `added`, that bullet over a finished `up` with no fact edited, stops the same way.
+  Red when: the `up` takes over the image of an `up` that finished, which rewrites both files. With
+  condition 2 of the take-over alone removed, `added` reds and `edited` stays green.
 - **AC7** — When `python tools/govkit/upgrade_steps.py list --ids` runs, it prints both
   `kickoff-manifest/facts-to-overlay` and `kickoff-manifest/facts-to-overlay-2`, and
   `grep -c '^kickoff-manifest/facts-to-overlay' memory/project/landed-steps.txt` prints 2.
@@ -371,8 +378,10 @@ scratch clone of the unit's tip. `<program>` is the file S1 adds, read from this
 
 New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, the take-over removed, and its manifest condition removed · floor none
 
-The arm's not-applied answers and its five cases each open with a liveness check that the fixture
-moved its facts, so none passes over a target with nothing to move.
+The arm's not-applied answers and its six cases each open with a liveness check that the fixture
+moved its facts, so none passes over a target with nothing to move. The sixth case, `added`, is the one
+that reds with the manifest condition removed. `edited` stays green there: its rewritten overlay holds
+neither its `before` bytes nor its `after` hash, so condition 3 stops the take-over by itself.
 
 ## 8. Open questions
 
@@ -381,6 +390,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-29 · initial draft.
+- rev-2 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1`: the arm's sixth case, `added`, in section 4 "The probe", AC6 and section 7.
 
 ## 10. Reuse audit
 

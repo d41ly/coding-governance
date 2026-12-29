@@ -1374,6 +1374,8 @@ tools/govkit/selftest.py::check_inherited_red_step.read_blocks	none	1	a052fc6b1c
 tools/govkit/selftest.py::check_inherited_red_step.read_hook_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_inherited_red_step.read_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_inherited_red_step.run_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_kickoff_facts_moved.run_step	none	1	a8126557e50e7da32ab3a5a54ae3803cf9fed15e	seeded
+tools/govkit/selftest.py::check_kickoff_facts_moved.run_walk	none	1	a8126557e50e7da32ab3a5a54ae3803cf9fed15e	seeded
 tools/govkit/selftest.py::check_kit_attestations.check_unattested	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_kit_attestations.read_demo_attestation	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_kit_attestations.write_moved_source	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
