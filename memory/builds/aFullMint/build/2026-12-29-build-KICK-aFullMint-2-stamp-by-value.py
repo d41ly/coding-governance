@@ -1,3 +1,8 @@
+"""Compare three rules for check 5 of the kickoff manifest check over the landed history.
+
+**Serves:** research KICK-aFullMint-2
+**Caused-by:** KICK-aFullMint-2
+"""
 import subprocess,re,sys,time
 MF='memory/guides/SESSION-KICKOFF.md'
 def run_git(*a):

@@ -11,8 +11,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · park · unlisted
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: db29e8ee1b1a35dea669a3c7df1580dcc7e8e639
-phase: REVIEWING
+witness: a4c9b43f435ad50c52173c13799bf1252d852831
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/sharp-villani-7553ef

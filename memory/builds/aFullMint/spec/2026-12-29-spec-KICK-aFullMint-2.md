@@ -20,6 +20,7 @@
 | [2026-12-29-build-KICK-aFullMint-2-red-fix-1.md](../build/2026-12-29-build-KICK-aFullMint-2-red-fix-1.md) | red-fix | — |
 | [2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv](../build/2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv) | log | TOOL-aFullMint-1 |
 | [2026-12-29-build-KICK-aFullMint-2-stamp-by-value.md](../build/2026-12-29-build-KICK-aFullMint-2-stamp-by-value.md) | research | — |
+| [2026-12-29-build-KICK-aFullMint-2-stamp-by-value.py](../build/2026-12-29-build-KICK-aFullMint-2-stamp-by-value.py) | research | — |
 | [2026-12-29-build-KICK-aFullMint-2-widen-1.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-1.md) | widen | — |
 | [2026-12-29-build-KICK-aFullMint-2-widen-2.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-2.md) | widen | — |
 | [2026-12-29-build-KICK-aFullMint-2-widen-3.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-3.md) | widen | — |
