@@ -8423,6 +8423,11 @@
       "file": "tools/improve/selftest.py"
     },
     {
+      "id": "check_apply",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "check_apply_owned",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -29596,6 +29601,11 @@
       "id": "load_deploy",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "load_deployer",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "load_descriptor",
@@ -59423,6 +59433,11 @@
       "file": "tools/improve/improve.py"
     },
     {
+      "id": "run_apply_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "run_arm",
       "kind": "function",
       "file": "tools/check-install-prefix.test.sh"
@@ -75825,6 +75840,11 @@
     {
       "id": "write_commit",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "write_commit",
+      "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
     },
     {
@@ -77356,6 +77376,11 @@
       "id": "write_install_receipt",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "write_install_target",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_installable_plant",
@@ -79636,6 +79661,11 @@
       "id": "write_so_commit",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_source",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_source_edit",
