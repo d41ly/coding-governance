@@ -540,3 +540,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T11:11:36Z dispatch · item b15c1091 DEPL-dShippedRelease-29 · reason tools/playbook/render_playbook.py tools/playbook/fixtures/composition.py tools/playbook/fixtures/update_report.py tools/playbook/adopt-playbook.sh tools/govkit/govkit.py tools/govkit/kit_walk.py tools/govkit/offer.py tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json tools/loop/loop.toml help/overlay-rows.md WIRE-INTO-PROJECT.md
 
 2026-12-29T11:11:47Z brief · item DEPL-dShippedRelease-29 · reason 52ad337320e4 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-29-build-brief.md
+
+2026-12-29T12:27:37Z dispatch · item 33ea60a9 DEPL-dShippedRelease-18 · reason tools/govkit/upgrade_steps.py tools/govkit/govkit.py tools/govkit/kit_release.py tools/govkit/selftest.py tools/govkit/usage.toml help/upgrade-steps.md tools/improve/kit.toml tools/loop/kit.toml tools/run-gates/kit.toml tools/runtime/kit.toml tools/playbook/fixtures/update_report.py
+
+2026-12-29T12:27:38Z brief · item DEPL-dShippedRelease-18 · reason 1b9a68401a0c memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-build-brief.md
