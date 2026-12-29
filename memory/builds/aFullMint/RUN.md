@@ -61,3 +61,5 @@ base: acef60b26a495389b13faf3334048689e32351dd
 2026-12-29T04:02:31Z draw · review-round · aFullMint · 4/8 · 20261229T040231Z-99d968
 
 2026-12-29T04:02:32Z review · item aFullMint · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 0
+
+2026-12-29T04:17:18Z brief · item TOOL-aFullMint-1 · reason 8024d8e120df memory/builds/aFullMint/prompts/2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md
