@@ -71688,6 +71688,16 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "test_remote_userinfo",
+      "kind": "function",
+      "file": "tools/lib/remote_userinfo.py"
+    },
+    {
+      "id": "test_remote_userinfo",
+      "kind": "function",
+      "file": "tools/run-gates/receipt_fields.py"
+    },
+    {
       "id": "test_render_stamp",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"

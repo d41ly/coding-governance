@@ -38,8 +38,9 @@ everyone who did not write it.
 WHERE THE INSTALL CAME FROM is graded beside the files (DEPL-dShippedRelease-25). From schema 5 on, a receipt names the
 release, the kind of source and the address it came from, and `receipt_fields.py` beside this file says why the three
 cannot all be true: a release-tag receipt that names no release, an address that is a path on somebody's disk or holds
-a password. Any of them is a `FAIL` and exit 1. Below schema 5 the receipt says nothing of it, and one line says that
-nothing was graded. Whether the release exists, and whether the address answers, is not asked.
+a password, a token or a user name, where an ssh address keeps its user. Any of them is a `FAIL` and exit 1. Below
+schema 5 the receipt says nothing of it, and one line says that nothing was graded. Whether the release exists, and
+whether the address answers, is not asked.
 
 NO RECEIPT IS A SKIP, AND IT SAYS SO. A tree that never adopted anything has nothing to verify, and
 a skip that looks like a pass is indistinguishable from coverage. gov's own tree holds no receipt, or
@@ -375,6 +376,8 @@ def check_source_arms():
         return red, buf.getvalue().strip()
 
     path = "FAIL  source_remote is no https, ssh or scp address, so it may be a path on somebody's disk"
+    user = "FAIL  source_remote holds a user name or a token ahead of a host"
+    recorded = "receipt source: any-commit · release none · its address recorded"
     for what, schema, release, remote, came_from, want in (
             ("a release-tag receipt that names its release", 5, tag, https, "release-tag",
              f"receipt source: release-tag · release {tag} · its address recorded"),
@@ -389,8 +392,14 @@ def check_source_arms():
             ("`.` on a receipt that is not the kits' own", 5, None, ".", "any-commit", path),
             ("an address with a password", 5, None, f"https://u:{secret}@example.invalid/g", "any-commit",
              "FAIL  source_remote holds a password"),
-            ("the scp form and a later schema", 6, None, "git@example.invalid:g.git", "any-commit",
-             "receipt source: any-commit · release none · its address recorded"),
+            ("an ssh address with a password", 5, None, f"ssh://u:{secret}@example.invalid/g", "any-commit",
+             "FAIL  source_remote holds a password"),
+            ("an address with a token as its user", 5, None, f"https://{secret}@example.invalid/g", "any-commit", user),
+            ("a token under a scheme in capitals", 5, None, f"HTTPS://{secret}@example.invalid:8443/g", "any-commit", user),
+            ("a second address with a token in it", 5, None, f"{https}?x=https://{secret}@example.invalid/g", "any-commit", user),
+            ("an ssh address with its user", 5, None, "ssh://git@example.invalid/g", "any-commit", recorded),
+            ("a clean address with an `@` in its path", 5, None, f"{https}@v1", "any-commit", recorded),
+            ("the scp form and a later schema", 6, None, "git@example.invalid:g.git", "any-commit", recorded),
             ("the kits' own receipt", 5, None, ".", "source", "receipt source: source · release none · its address recorded"),
             ("a schema-3 receipt", 3, None, None, None,
              "receipt source: not graded, a schema 3 receipt does not say where its install came from")):

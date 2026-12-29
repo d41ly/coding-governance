@@ -238,7 +238,8 @@ Each run that uses it prints `install.from — any-commit by GOVKIT_INSTALL_FROM
 In your own repository commit the policy key instead: it holds for everyone who installs, and a variable holds for one shell.
 
 **Check it.** `python <prefix>/run-gates/check-receipt.py`, which your own gate runs, prints one `receipt source:` line. It fails when <!-- usage: script:tools/run-gates/check-receipt.py 99e4a4a5 -->
-the fields cannot all be true: a `release-tag` receipt that names no release, or an address that is a path or holds a password. Under schema 5
+the fields cannot all be true: a `release-tag` receipt that names no release, or an address that is a path or holds a password,
+a token or a user name, though an ssh address keeps its user. Under schema 5
 it says that nothing was graded. It does not ask whether the release exists.
 
 **The step.** `govkit/receipt-schema-5` takes a schema-4 receipt to 5 in the next `update --write`, and a rollback past it puts schema 4 and
