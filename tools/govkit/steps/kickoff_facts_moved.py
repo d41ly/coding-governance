@@ -12,24 +12,27 @@ row that named that one is retired, so no gate holds its bytes: an edit of it ch
 
 THE UP is the predecessor's, run with its module's `STEP_ID` answering this step's id, so the before-image
 lands at `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`, the path the walk stages and
-the rollback reads. Before it, `remove_stopped_up` judges the image an earlier up left, this step's own or
-else the predecessor's. A re-run over an image writes both files whole, so none is ever run over one: an up
-stopped before its manifest write, which comes last, is undone and the image removed, and the up starts
-fresh. Where a listed file is neither as the image found it nor as its up left it, the up refuses and writes
-nothing. The predecessor's image with the manifest past its before bytes is left alone.
+the rollback reads. Before it, `remove_stopped_up` reads the image an earlier up left, this step's own or
+else the predecessor's. A re-run over an image writes both files whole, so none is ever run over one that a
+file has moved past. Only where the manifest, which an up writes last, holds its before bytes at the path
+`manifest_path` answers, and the overlay is as the image found it or as its up left it, is that up undone, the
+image removed and the up started fresh. The predecessor's image with the manifest past its before bytes is left
+alone, and so is this step's with every file as its up left it. Anything else is refused, exit 1, nothing
+written. The refusal names what differs and does not say whether that up finished, which the bytes cannot
+show; its one remedy keeps every fact either way.
 
 A KILL during the undo converges on the next run, since each file is put back by a rename and the image goes
-last. So does one after the up's new image, before or after its overlay write. One inside the overlay write
-cuts that file short, and the next up refuses, naming it. One inside the manifest write refuses the same way
-where the up is reached, and the witness may answer first: see below.
+last. So does one after the up's new image, before or after its overlay write. One inside this up's overlay or
+manifest write cuts that file short, and the next up, where it is reached, refuses naming it.
 
 THE DOWN restores what the `-2` image lists, as the predecessor's does over its own, and never restores from
 the predecessor's image. Its row declares `reverted = "down-exit"`, since the witness still holds over facts
-the predecessor moved, so its exit is the verdict. With no `-2` image it exits 1, naming that image, where
-`## §B` carries the facts bullet, the receipt records this step `applied` with no `via`, and no image of the
-predecessor is there to say that step made the move: an up of this step ran and its image is lost. Otherwise
-it restores nothing and exits 0. A receipt that is absent or does not parse is no evidence that an up of this
-step ran, so it answers 0 there too; a rollback cannot meet that, since its walk reads the receipt first.
+the predecessor moved, so its exit is the verdict. With no image of either step it exits 1 where `## §B`
+carries the facts bullet and the receipt records this step `applied` with no `via`. Two histories leave that:
+an up of this step ran and its image is lost, or a walk stopped at this step, wrote nothing and passed later.
+The refusal infers neither and names a way out of each. Otherwise it restores nothing and exits 0.
+A receipt that is absent or does not parse records nothing, so it answers 0 there too; a rollback cannot meet
+that, since its walk reads the receipt first.
 
 THE WITNESS exits 0 where there is nothing to move, as the predecessor reads it, and where the manifest's
 `## §B` carries the facts bullet and no bullet the up would still move. It prints how many `repo.kickoff.`
@@ -37,12 +40,13 @@ units the overlay holds and judges none of them.
 
 WHAT IT DOES NOT CHECK. A fact lost, reworded or invented after the move reads applied, and so does a `## §B`
 whose facts bullet was typed by hand over facts nobody moved, or a manifest a killed write cut before the first
-bullet of `## §B` or after the facts bullet: the walk then stages that cut manifest. An overlay the reader
-refuses counts the units that parse. An overlay the predecessor's killed up cut short is not seen once the
-manifest was edited too. The down answers 0 over a lost image where the receipt says `failed`, or the
-predecessor's image is still there. A predecessor's image that was committed before the undo leaves its
-removal unstaged. The swap of the predecessor's `STEP_ID` lasts the process: this program is a one-shot CLI
-with no other caller.
+bullet of `## §B` or after the facts bullet: the walk then stages that cut manifest. A manifest the
+predecessor's killed up cut short is not seen by the up either, which reads it as moved on, nor is an overlay
+that up cut short once the manifest was edited or renamed too. `git diff` of the manifest is the check after any
+kill. An overlay the reader refuses counts the units that parse. The down answers 0 over a lost image where the
+receipt says `failed`, or the predecessor's image is still there. A predecessor's image that was committed
+before the undo leaves its removal unstaged. The swap of the predecessor's `STEP_ID` lasts the process: this
+program is a one-shot CLI with no other caller.
 
 Exit 0 done or applied, 1 refused or not applied, naming why, 2 a usage error or the writer's
 duplicate-tag refusal.
@@ -68,20 +72,9 @@ def check_facts_bullet(data: bytes) -> bool:
     return parsed is not None and any(b[2].startswith(pre.FACTS_LEAD) for b in parsed[1])
 
 
-def check_up_finished(target: pathlib.Path, was: bytes, now: bytes | None) -> bool:
-    """Whether a manifest at neither recorded state is a finished up's, edited since: it carries the facts
-    bullet and is no cut-short copy of what the up writes over `was`."""
-    if now is None or not check_facts_bullet(now):
-        return False
-    lines, bullets = pre.parse_fact_bullets(was.decode("utf-8"))
-    kept = pre.derive_fact_plan(pre.load_overlay(), target, bullets)[1]
-    write = pre.derive_write_command(target) or pre.WRITE_ANCHOR
-    return not pre.render_manifest_facts(lines, bullets, kept, write).encode("utf-8").startswith(now)
-
-
 def remove_stopped_up(target: pathlib.Path) -> None:
     """Undo an earlier up stopped before its manifest write, and remove its before-image; else do nothing, or
-    refuse, writing nothing, where a re-run would lose what a listed file now holds."""
+    refuse, writing nothing, where a re-run could lose what a file now holds."""
     own, old = pre.STEPS.derive_image_path(target, STEP_ID), pre.STEPS.derive_image_path(target, OLD_ID)
     image, step = (own, STEP_ID) if own.is_file() else (old, OLD_ID)
     if not image.is_file():
@@ -93,24 +86,24 @@ def remove_stopped_up(target: pathlib.Path) -> None:
     now = {p: (target / p).read_bytes() if (target / p).is_file() else None for p in held}
     moved = [p for p in held if now[p] != before[p]]
     if step == OLD_ID and manifest in moved:
-        return  # the manifest is written last, so that up finished: its facts are the adopter's by now
+        return  # its facts are the adopter's by now
     lost = [p for p in moved if (None if now[p] is None else hashlib.sha256(now[p]).hexdigest()) != held[p]["after"]]
+    rel = pre.read_manifest_path(target)
+    if rel in (None, manifest) and len(moved) == len(held) and not lost:
+        return  # as this step's up left it
     name = image.relative_to(target).as_posix()
-    if lost:
-        finished = manifest in moved and (
-            manifest not in lost or check_up_finished(target, before[manifest], now[manifest]))
+    if lost or manifest in moved or rel != manifest:
+        why = [f"{p} is neither as {name} found it nor as its up left it" for p in lost]
+        if rel != manifest:
+            why.append(f"{name} lists the manifest {manifest}, and `manifest_path` answers {rel or 'none'}")
         write = pre.derive_write_command(target) or pre.WRITE_ANCHOR
-        remedy = (f"that up finished and the file was edited since, which a re-run would discard: add each new "
-                  f"fact with {write}, delete its bullet from {pre.SECTION} of {manifest}, and run the update "
-                  f"again" if finished else
-                  "that up was stopped part way, and the file was cut short by it or edited since: keep a copy of "
-                  "any edit, put the file back from git or from the base64 `before` the image holds for it, or "
-                  "remove it where that is null, and run the update again; the image stays, since without it the cut "
-                  "file would be recorded as yours")
-        raise pre.Refusal(f"{', '.join(lost)}: neither as {name} found it nor as its up left it, so nothing was "
-                          f"written; {remedy}")
-    if manifest in moved:
-        return  # this step's finished up, nothing edited since
+        raise pre.Refusal(
+            f"{'; '.join(why) or f'{manifest} is not as {name} found it, and {pre.OVERLAY} is'}; nothing was written. "
+            f"Compare each named file with git: put back what is missing that you did not remove yourself, take out "
+            f"a row cut short, keep your own edits, and leave a file you renamed where it is. Run the update again. "
+            f"Where it still stops here, take each bullet left in {pre.SECTION} of {rel or manifest} but the one "
+            f"saying where the facts went: add it with {write} under a free tag unless {pre.OVERLAY} holds its "
+            f"fact, then delete it, or leave it where that command refuses its text. Run the update once more")
     for p in moved:  # by a rename: a torn write here would read as an edit
         if before[p] is None:
             (target / p).unlink()
@@ -128,7 +121,8 @@ def cmd_up(target: pathlib.Path) -> int:
 
 
 def check_up_recorded(target: pathlib.Path) -> bool:
-    """Whether the target's receipt says an up of this step ran: `applied`, and not by its witness alone."""
+    """Whether the target's receipt records this step `applied` with no `via`: its up ran, or a walk stopped at it
+    and a later one passed."""
     try:
         rows = pre.STEPS.read_step_states(json.loads((target / RECEIPT).read_text(encoding="utf-8")))
     except (OSError, ValueError, AttributeError, pre.Refusal):  # AttributeError: JSON that is no object
@@ -137,15 +131,17 @@ def check_up_recorded(target: pathlib.Path) -> bool:
 
 
 def cmd_down(target: pathlib.Path) -> int:
-    """The predecessor's down, refused where an up of this step ran and its before-image is lost."""
+    """The predecessor's down, refused where an up of this step may have run and no before-image says so."""
     own, old = pre.STEPS.derive_image_path(target, STEP_ID), pre.STEPS.derive_image_path(target, OLD_ID)
     if not own.is_file() and not old.is_file() and check_up_recorded(target):
         rel = pre.read_manifest_path(target)
         if rel and (target / rel).is_file() and check_facts_bullet((target / rel).read_bytes()):
-            raise pre.Refusal(f"before-image {own.relative_to(target).as_posix()} absent, the receipt records an "
-                              f"up of this step, and {pre.SECTION} of {rel} still carries the facts bullet, so "
-                              f"nothing was restored; restore the image, or undo the up's writes by hand, then "
-                              f"run the rollback again")
+            raise pre.Refusal(
+                f"before-image {own.relative_to(target).as_posix()} absent, the receipt records this step applied, and "
+                f"{pre.SECTION} of {rel} carries the facts bullet, so nothing was restored. Where an up of this step "
+                f"ran, restore that image or undo the up's writes by hand. Where a walk stopped at this step, wrote "
+                f"nothing and passed later, remove the row of {STEP_ID} from `steps` in {RECEIPT}. Then run the "
+                f"rollback again")
     return pre.cmd_down(target)
 
 

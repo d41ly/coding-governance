@@ -323,10 +323,13 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   only what a `-2` up wrote, from `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`, so facts
   the old step moved stay in the overlay with every edit you made to them. That holds too after a walk
   that stopped at the `-2` step and passed once you deleted a bullet. The rollback stops at the step, with
-  `down exit 1` naming that before-image, where a `-2` up did run, its image is gone, the old step's image is
-  gone or never was, and §B still carries the bullet naming where the facts went. Restore the image, or undo
-  the up's writes by hand, then run the rollback again. Where the receipt records the `-2` step `failed`, or the
-  old step's image is still there, a lost `-2` image is not noticed: the down restores nothing and passes.
+  `down exit 1` naming that before-image, where the receipt records the `-2` step `applied` with no `via`, neither
+  step's image is there, and §B still carries the bullet naming where the facts went. Two histories leave that, and
+  the line names a way out of each. Where a `-2` up ran and its image is lost, restore the image or undo the up's
+  writes by hand. Where a walk stopped at the `-2` step, wrote nothing and passed later, remove that step's row from
+  `steps` in `.governance/install.json`; the down then leaves the facts where they are. Then run the rollback again.
+  Where the receipt records the `-2` step `failed`, or the old step's image is still there, a lost `-2` image is not
+  noticed: the down restores nothing and passes.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
   `govkit/receipt-schema-4` comes last. A step whose `needs-kit` names a kit the receipt does not claim
@@ -567,14 +570,20 @@ behind.
   where a unit has the tag of the bullet's position. The remedy is to add the fact with the write command,
   delete the bullet and run `update` again. Add every later fact with the write command too, never as a bullet of §B.
 
-  The successor's up stops with exit 1 and writes nothing where a file its before-image, or a killed old up's,
-  lists is neither as that up found it nor as it left it, since going on would lose what the file now holds.
-  The line names the file, the image and one of two remedies. `that up finished and the file was edited since`:
-  add each new fact with the write command, delete its bullet from §B and run `update` again. `that up was
-  stopped part way`: keep a copy of any edit of yours, put the named file back from git or from the base64
-  `before` the image holds for it, or remove it where that is `null`, then run `update` again. Do not remove
-  the image instead: the cut file would then be recorded as the one you wrote. After any kill, read `git diff`
-  of the manifest before you commit: one cut short while it was written can read applied.
+  The successor's up stops with exit 1 and writes nothing where going on could lose what a file now holds: a file its
+  before-image, or a killed old up's, lists is neither as that up found it nor as it left it, or your `manifest_path`
+  answer names another manifest than the image does. The line names what differs and the image, and does not say
+  whether that up finished. Its one remedy keeps your facts either way:
+
+  1. Compare each named file with git. Put back what is missing that you did not remove yourself, take out a row cut
+     short, keep your own edits, and leave a file you renamed where it is.
+  2. Run `update` again.
+  3. Where it still stops there, take each bullet left in §B but the one naming where the facts went. Add it with the
+     write command under a free tag unless the overlay holds its fact, then delete it, or leave it where that command
+     refuses its text. Run `update` once more.
+
+  Leave the before-image where it is. A manifest that the old step's killed up cut short is not noticed, and one cut
+  short by either up can read applied, so after any kill read `git diff` of the manifest before you commit.
 
 - **Your adopter rules move into the overlay.** The step `playbook/adopter-rules-to-overlay-2`, the
   successor the `[[retired]]` row of `playbook/adopter-rules-to-overlay` names, turns

@@ -15903,11 +15903,6 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
-      "id": "check_up_finished",
-      "kind": "function",
-      "file": "tools/govkit/steps/kickoff_facts_moved.py"
-    },
-    {
       "id": "check_up_recorded",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_moved.py"
