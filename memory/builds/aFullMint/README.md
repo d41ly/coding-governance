@@ -58,7 +58,7 @@ ids KICK-aFullMint-2 KICK-aFullMint-3 KICK-aFullMint-4 KICK-aFullMint-5 TOOL-aFu
 | [TOOL-aFullMint-1 — one `mint` run raises every kit its own writes moved](spec/2026-12-29-spec-TOOL-aFullMint-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 46 bound to this build, across 4 record folder(s).
+Records: 49 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -92,8 +92,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-29-build-KICK-aFullMint-2-deviation-9.md`, `2026-12-29-build-KICK-aFullMint-2-deviation-8.md` and 7 more under build/ |
 | red-fix | `2026-12-29-build-TOOL-aFullMint-1-red-fix-2.md`, `2026-12-29-build-KICK-aFullMint-2-red-fix-1.md` |
 | widen | `2026-12-29-build-KICK-aFullMint-2-widen-4.md`, `2026-12-29-build-KICK-aFullMint-2-widen-3.md` and 2 more under build/ |
-| leg-tail | `2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md` |
-| flake | `2026-12-29-build-TOOL-aFullMint-1-flake-1.md` |
+| leg-tail | `2026-12-29-build-TOOL-aFullMint-1-leg-tail-3.md`, `2026-12-29-build-TOOL-aFullMint-1-leg-tail-2.md` and 1 more under build/ |
+| flake | `2026-12-29-build-TOOL-aFullMint-1-flake-2.md`, `2026-12-29-build-TOOL-aFullMint-1-flake-1.md` |
 | research | `2026-12-29-build-KICK-aFullMint-2-stamp-by-value.py`, `2026-12-29-build-KICK-aFullMint-2-stamp-by-value.md` and 1 more under build/ |
 | logs | `2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md`, `2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv` and 2 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
