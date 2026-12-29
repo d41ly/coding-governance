@@ -4945,7 +4945,7 @@ def derive_public_remote(root: pathlib.Path) -> str | None:
             if not load_receipt_fields().test_public_remote(url):
                 why = f"the remote {remote} is no https, ssh or scp address"
             elif upgrade_steps.test_credential_bearing("source_remote", url):
-                why = f"a credential in the address of {remote} could not be taken out"
+                why = f"a credential in the address of {remote} could not be taken out: give that remote an address that holds none"
             else:
                 return url
         except LookupError as exc:

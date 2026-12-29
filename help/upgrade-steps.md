@@ -218,7 +218,8 @@ receipt held only a path on the disk of whoever ran the install, `gov_source`, a
 | `python_floor` | the oldest Python this gov supports |
 
 An address that is a path, or no remote at all, is recorded as `null`, and the run prints `source_remote — not recorded · <why>`.
-If you see it, the person who installs should clone gov from an address you can reach too.
+So is an address that still holds a password after its own is taken out, one inside a second address for example.
+If you see that line, the person who installs should clone gov from an address you can reach too, with no password in it.
 
 **Which gov you may be given.** The policy key `install.from`, in your `.governance/policy.toml`, decides. Under `release-tag`, the
 default, `apply`, `adopt` and `update` take a release alone. Any other commit is refused, exit 2, before
