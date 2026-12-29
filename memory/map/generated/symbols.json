@@ -14163,6 +14163,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_receipt_writers",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_recipient_bound",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
@@ -43963,6 +43968,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "read_receipt_writers",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "read_recipe",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -57868,6 +57878,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "run_adopt_untagged",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_adopter",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -66124,6 +66139,11 @@
     },
     {
       "id": "run_update_no_to",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_update_preview",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
     },

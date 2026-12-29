@@ -145,9 +145,10 @@ CASE_KIT = 'id = "%s"\nhome = "%s"\n\n[[files]]\ninclude = "**"\nrole = "engine"
 CASE_TAGS = ("gov/v2026-01-02.1", "gov/v2026-01-03.1")
 CASE_RELEASE_ONLY = 'install.from = "release-tag"\n'
 #: `check_install_from`'s refusal, whole: the eight characters of the commit asked for, then the newest release.
-CASE_REFUSAL = ('install.from is release-tag for this target, and gov commit %s is no release. The newest is %s: check it out in the '
-                'gov checkout and run this again, or set install.from = "any-commit" in the target\'s .governance/policy.toml and '
-                'commit it. A test harness sets GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed')
+CASE_REFUSAL = ('install.from is release-tag for this target, and gov commit %s is no release. The newest is %s. Where the command '
+                'names --to, name a release there; where it names none, check one out in the gov checkout. Or set install.from = '
+                '"any-commit" in the target\'s .governance/policy.toml and commit it. A test harness sets '
+                'GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed')
 #: A gate runner of the target's own that leaves `CASE_MARK` behind when it runs, so a baseline that ran is seen.
 CASE_MARK = "baseline-ran"
 CASE_RUNNER = ('\n[gate_runner]\nkind = "manifest"\nfile = "legs.json"\ngrammar = "json-array"\ndedupe_key = "name"\n'
@@ -363,9 +364,6 @@ def run_install_from(w: CaseWorld) -> None:
         rc, out = w.run("apply", "--target", str(t))
         left = steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
         w.check(f"{what}, release-tag refuses naming the tag, writing nothing", rc == 2 and tag in out and not left, (rc, left, out[-400:]))
-    t = w.tmp / "t-past"
-    rc, out = w.run("adopt", "--target", str(t), "--write")
-    w.check("adopt --write refuses it too, writing no receipt", rc == 2 and tag in out and not (t / RECEIPT).exists(), (rc, out[-400:]))
     t = w.build_target("t-any", policy=any_commit)
     rc, out = w.run("apply", "--target", str(t))
     got = read_receipt(t) if rc == 0 else {}
@@ -390,6 +388,7 @@ def run_tagged_clone(w: CaseWorld) -> None:
     steps.run_fixture_git(w.tmp, "clone", "-q", "--bare", w.gov.as_posix(), bare.as_posix())
     steps.run_fixture_git(w.tmp, "clone", "-q", bare.as_posix(), clone.as_posix())
     steps.run_fixture_git(clone, "commit", "-q", "--allow-empty", "-m", "a prepared merge, untagged")
+    head = steps.run_fixture_git(clone, "rev-parse", "HEAD")
     w.gov = clone
     t = w.build_target("t", policy='install.from = "release-tag"\n')
 
@@ -399,8 +398,7 @@ def run_tagged_clone(w: CaseWorld) -> None:
     rc, out = w.run("apply", "--target", str(t))
     left = read_left()
     w.check("with GOVKIT_INSTALL_FROM unset, apply past the tag refuses, naming the tag and the variable, and writes nothing",
-            rc == 2 and f"The newest is {tag}:" in out and "GOVKIT_INSTALL_FROM=any-commit" in out
-            and "by GOVKIT_INSTALL_FROM" not in out and not left, (rc, left, out[-600:]))
+            rc == 2 and CASE_REFUSAL % (head[:8], tag) in out and "by GOVKIT_INSTALL_FROM" not in out and not left, (rc, left, out[-900:]))
     rc, out = w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any")
     left = read_left()
     w.check("a value the key does not allow refuses, naming the variable and the values, and writes nothing",
@@ -419,6 +417,7 @@ def run_refused_clean(w: CaseWorld) -> None:
     w.build_gov()
     steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
     steps.run_fixture_git(w.gov, "commit", "-q", "--allow-empty", "-m", "past the tag")
+    head = steps.run_fixture_git(w.gov, "rev-parse", "HEAD")
     t = w.build_target("t", policy=CASE_RELEASE_ONLY)
     with (t / ".governance" / "deploy.toml").open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(CASE_RUNNER)
@@ -427,7 +426,7 @@ def run_refused_clean(w: CaseWorld) -> None:
     rc, out = w.run("apply", "--target", str(t))
     left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
     w.check("apply past the tag refuses naming the tag, and leaves no file, no directory and nothing staged",
-            rc == 2 and f"The newest is {CASE_TAGS[0]}:" in out and not left, (rc, left, out[-600:]))
+            rc == 2 and CASE_REFUSAL % (head[:8], CASE_TAGS[0]) in out and not left, (rc, left, out[-900:]))
     w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any-commit")
     now = read_tree(t)
     w.check("let through, the same apply runs that baseline and lands files, so the reading above could have seen both",
@@ -474,13 +473,59 @@ def run_update_untagged(w: CaseWorld) -> None:
         rc, out = w.run("update", "--target", str(t), "--to", shas[0], *write)
         left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
         w.check(f"{' '.join(('update', *write))} to an untagged commit refuses naming the newest tag, and leaves the target as it was",
-                rc == 2 and f"The newest is {CASE_TAGS[1]}:" in out and not left, (rc, left, out[-600:]))
+                rc == 2 and CASE_REFUSAL % (shas[0][:8], CASE_TAGS[1]) in out and not left, (rc, left, out[-900:]))
     rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[1])
     w.check("a preview to the next release exits 0 and writes nothing", rc == 0 and read_tree(t) == was, (rc, out[-600:]))
     rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[1], "--write")
     got = read_receipt(t)
     w.check("update to the next release moves the install and records the tag", rc == 0
             and (got["gov_commit"], got["install_from"], got["release"]) == (shas[1], "release-tag", CASE_TAGS[1]), (rc, out[-600:]))
+
+
+def run_adopt_untagged(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-104 AC1: `adopt`, which records an install somebody made by hand, one commit past a release and
+    then at it. It asks of the commit `--to` names, a preview too, ahead of the lock whose folder a refusal once left behind."""
+    w.build_gov()
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
+    landed = t / steps.FIXTURE_PREFIX / "demo" / "one.txt"
+    landed.parent.mkdir(parents=True)
+    landed.write_bytes((w.tools / "demo" / "one.txt").read_bytes())
+    w.write_target_commit(t)
+    head = write_kit_commit(w, "demo v2")
+    was = read_tree(t)
+    for write in ((), ("--write",)):
+        rc, out = w.run("adopt", "--target", str(t), *write)
+        left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+        w.check(f"{' '.join(('adopt', *write))} at an untagged commit refuses naming it and the release, and leaves the target as it was",
+                rc == 2 and CASE_REFUSAL % (head[:8], CASE_TAGS[0]) in out and not left, (rc, left, out[-900:]))
+    rc, out = w.run("adopt", "--target", str(t), "--to", CASE_TAGS[0])
+    w.check("a preview of adopt at the release exits 0 and writes nothing", rc == 0 and read_tree(t) == was, (rc, out[-600:]))
+    rc, out = w.run("adopt", "--target", str(t), "--to", CASE_TAGS[0], "--write")
+    got = read_receipt(t) if rc == 0 else {}
+    w.check("adopt --write at the release, the checkout still past it, records the tag", rc == 0
+            and (got["install_from"], got["release"], len(got["files"])) == ("release-tag", CASE_TAGS[0], 1), (rc, out[-600:]))
+
+
+def run_update_preview(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-104 AC2: three previews of `update` over a planted receipt at a release, one untagged commit
+    before it and one after. Each answers as its `--write` would, a rollback's too, and none writes."""
+    first = w.build_gov()
+    released = write_kit_commit(w, "demo v2")
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    head = write_kit_commit(w, "demo v3")
+    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
+    write_receipt(t, build_old_receipt(w.gov, released))
+    w.write_target_commit(t)
+    was = read_tree(t)
+    for what, to, back in (("a preview to an untagged commit", head, ()),
+                           ("a preview of a rollback to an untagged commit", first, ("--rollback",))):
+        rc, out = w.run("update", "--target", str(t), "--to", to, *back)
+        left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+        w.check(f"{what} refuses naming it and the release, and leaves the target as it was",
+                rc == 2 and CASE_REFUSAL % (to[:8], CASE_TAGS[0]) in out and not left, (rc, left, out[-900:]))
+    rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[0])
+    w.check("a preview to the release exits 0 and writes nothing", rc == 0 and read_tree(t) == was, (rc, out[-600:]))
 
 
 def run_update_no_to(w: CaseWorld) -> None:
@@ -679,6 +724,7 @@ def run_killed_walk(w: CaseWorld) -> None:
 
 CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
          "tagged-clone": run_tagged_clone, "refused-clean": run_refused_clean, "update-untagged": run_update_untagged,
+         "adopt-untagged": run_adopt_untagged, "update-preview": run_update_preview,
          "update-no-to": run_update_no_to, "rollback-prior": run_rollback_prior, "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
          "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
 

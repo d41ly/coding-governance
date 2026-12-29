@@ -4901,11 +4901,14 @@ def check_install_from(root: pathlib.Path, target: pathlib.Path, rev: str) -> tu
     """`derive_install_source`'s answer for gov's commit `rev`, once `target`'s `install.from` allows an install from it
     (DEPL-dShippedRelease-62 S1): `release-tag` with no release at `rev` and one cut elsewhere is a Refusal naming the
     newest. The tags are read first, and the policy only where one exists and none is at `rev`, so the first release is no
-    precondition of an install. A writer asks before its first write and records this answer, deciding nothing after it."""
+    precondition of an install. A writer asks before its first write and records this answer, deciding nothing after it; a
+    preview asks too (DEPL-dShippedRelease-104). The text serves `apply`, which installs the checkout's HEAD, and the verbs
+    whose `--to` may name another commit, where checking a release out changes nothing."""
     release, newest = read_commit_release(root, rev)
     if newest and not release and read_install_from(target) == "release-tag":
         raise Refusal(f"install.from is release-tag for this target, and gov commit {rev[:8]} is no release. The "
-                      f"newest is {newest}: check it out in the gov checkout and run this again, or set "
+                      f"newest is {newest}. Where the command names --to, name a release there; where it names none, "
+                      f"check one out in the gov checkout. Or set "
                       f"install.from = \"any-commit\" in the target's .governance/policy.toml and commit it. "
                       f"A test harness sets GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed")
     return derive_install_source(release, newest)
@@ -14539,6 +14542,14 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     if pathlib.Path(root).resolve() == target.resolve():
         raise Refusal("--target resolves to the gov checkout itself; adopting this repo into itself "
                       "is a stated non-goal and would be indistinguishable from a self-overwrite")
+    out = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", to_rev + "^{commit}"],
+                         capture_output=True, text=True, check=False)
+    if out.returncode != 0:
+        raise Refusal(f"--to '{to_rev}' does not resolve in this gov checkout")
+    commit = out.stdout.strip()
+    # DEPL-dShippedRelease-104 S1, S2: `apply`'s check, on the commit `--to` resolves to. Ahead of the lock, whose
+    # `.governance/outbox/` a refusal would leave behind, and on a read-only run too, as `update` asks it.
+    _came_from = check_install_from(root, target, commit)
     receipt_path = target / ".governance" / "install.json"
     # D5. THE LOCK IS TAKEN ON THE `--write` PATH ONLY, matching the rule a read-only run pays
     # nothing, and BEFORE the existence guard below -- so that guard stops being a check-then-mutate
@@ -14569,11 +14580,6 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # declared-list branch do the work, exactly as `plan` and `apply` do. The explicit
     # `"kits" if …` split it replaces was the only thing that made this path different.
     selection = resolve_selection(reg, descs, "default", [], deploy)
-    out = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", to_rev + "^{commit}"],
-                         capture_output=True, text=True, check=False)
-    if out.returncode != 0:
-        raise Refusal(f"--to '{to_rev}' does not resolve in this gov checkout")
-    commit = out.stdout.strip()
     # DEPL-aRepatriatedFork-13 S1. A malformed `[[own]]` row is a FINDING naming the row, exit 1,
     # before anything is measured: the declaration is the operator's, and it is wrong, not hostile.
     try:
@@ -14919,7 +14925,6 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # ---- `--re-adopt` they are CARRIED FORWARD verbatim from the receipt being replaced, which is
     # ---- D2 below. This sentence used to say they are "NOT written", four lines above the block
     # ---- that writes them.
-    _came_from = check_install_from(root, target, commit)  # DEPL-dShippedRelease-25 S3, ahead of the write
     (target / ".governance").mkdir(exist_ok=True)
     # `schema` is set by `derive_receipt_schema` below, once the prior receipt is read; the key is
     # opened here so it stays the envelope's first (TOOL-dSafePassage-3 S5).
