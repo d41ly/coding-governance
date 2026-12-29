@@ -375,7 +375,9 @@ def build_update_world(c):
     import kit_walk
     top = tempfile.mkdtemp(prefix="ur-")
     try:
-        with mock.patch.dict(os.environ, kit_walk.build_walk_env(), clear=True), contextlib.redirect_stdout(sys.stderr):
+        # Every gov here is past any release, so each install says it may come from any commit (DEPL-dShippedRelease-61 S2).
+        env = {**kit_walk.build_walk_env(), "GOVKIT_INSTALL_FROM": "any-commit"}
+        with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(sys.stderr):
             yield UpdateWorld(c, kit_walk, kit_walk.WalkWorld(top))
     finally:
         cp.remove_tree(top)
@@ -411,6 +413,7 @@ def check_lost_restored_plant(c):
 
 
 def check_unrelated_hole_plant(c):
+    """The holed kit's own render refuses, so this `update` has to re-render: no `GOVKIT_RERENDER=0` of the caller's reaches it."""
     with build_update_world(c) as w:
         if w is None:
             return 2

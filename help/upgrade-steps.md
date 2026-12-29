@@ -743,3 +743,27 @@ is absent at release-0, no step is declared, or a file under the leg's `govkit` 
 differs from HEAD, outside the leg's own files: the walk runs HEAD's committed engine, so commit or
 stash the edit first. The whole leg takes over an hour, so it is held: it runs on demand and in remote
 CI's self-test job, never on every push.
+
+**Gov takes every step first, and a release waits for it.** Each landing on gov runs `update` over gov's own tree, and commits what it
+did to gov's own receipt, `.governance/install.json`. A release is then cut only at a commit whose tree holds a green record: the
+receipt lists every step declared at that commit, and each one reads `applied`. To ask that of any commit: <!-- usage: script:tools/govkit/upgrade_steps.py#gov-first 9ea9e344 -->
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```sh
+python tools/govkit/upgrade_steps.py gov-first <sha>
+```
+
+It prints one line, `gov first — <sha8> · <state> · <why>`, read from that commit and never from your working tree. It exits 0 on
+`green`, 1 on the two states below, and 2 when `<sha>` names no commit or the step rows there do not read. At either of the two,
+[`govkit.py cut`](releases.md#cut-a-release) prints `cut refused — <sha8> has no green gov-first record`, makes no tag and asks you.
+What a commit says never changes, so cut at a later one and answer that question `decline`:
+
+- `absent` — the commit holds no source-mode receipt that reads, or one that lists no step. It is older than gov's own walk, or the
+  receipt was damaged. Cut at a later landing. If the newest one reads `absent` too, restore the receipt from the last commit that reads
+  `green`, and land that.
+- `red` — a step is not `applied`, is declared and not listed, or is listed and neither declared nor retired. The line names it. Such a
+  commit did not come through `push-main.sh`, or its receipt was edited by hand. Run
+  `python tools/govkit/govkit.py update --target . --write` in gov's checkout, repair the step it stops at, and land the receipt with
+  `push-main.sh`.
+
+It runs no witness again, and a commit that went round the lander reads `green` where its receipt still lists every step.

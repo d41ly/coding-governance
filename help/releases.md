@@ -58,6 +58,10 @@ remote refuses the tag for another reason, it exits 1, leaves no tag in your clo
 [owner item](runtime.md#owner-items-a-deadline-on-every-question-left-to-you-and-the-push-while-you-are-away) of the kind
 `kits-cut` that offers `retry` and `decline`.
 
+It also refuses a commit where gov did not take every [upgrade step](upgrade-steps.md#how-gov-proves-a-step-before-you-meet-it) first.
+It prints `cut refused — <sha8> has no green gov-first record` with the reason, exits 1, makes no tag, and asks you the same question.
+Here `decline` is recommended, since a retry at that commit reads the same record: land the repair, and cut at that landing.
+
 | Command | What it does |
 |---|---|
 | `python tools/govkit/govkit.py cut --tick` | cuts what `kits.cadence` says is due now, or says why nothing is |
@@ -91,7 +95,7 @@ Under `owner-cut` each question offers `cut` and `decline`. Answer from your own
 recommendation. A declined commit is not asked about again. The next landing opens a new question, and a release cut then covers
 the declined landings too. `cut` tags the commit you were asked about, even if more has landed since.
 
-Under every other cadence a release is cut without asking. To stop one commit whose tag the remote refused, answer `decline` to that
+Under every other cadence a release is cut without asking. To stop one commit that was refused, answer `decline` to that
 question. To stop them all, set `kits.cadence = "owner-cut"`.
 
 ## What a release decides for you

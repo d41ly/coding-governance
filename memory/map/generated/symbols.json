@@ -11013,6 +11013,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "check_gov_first_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_release.py"
+    },
+    {
       "id": "check_gov_units",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -16533,6 +16538,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_step_ids",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "check_step_isolation",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -18776,6 +18786,11 @@
       "id": "cmd_get",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "cmd_gov_first",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "cmd_install",
@@ -40331,6 +40346,11 @@
       "id": "read_gov_commits",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_gov_first",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "read_gov_namespace",

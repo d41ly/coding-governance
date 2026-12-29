@@ -24,13 +24,17 @@ answer and never this clone's. Where the tag it pushes exists by then, another c
 next one and writes its notes since that one, up to `flow.route-backs` times. Any other refusal, or one time more, raises
 the owner item `kits-cut`, and leaves no tag here.
 
+GOV FIRST (DEPL-dShippedRelease-18). A commit is cut only where its own tree says that gov took every upgrade step declared
+there, as `upgrade_steps.py#read_gov_first` reads it: no adopter is handed a release gov did not survive. Any other answer
+makes no notes and no tag, and raises the item, whose recommendation is `decline`, since what a commit's tree says never changes.
+
 THE CADENCE. `daily` and `weekly` cut once where no tag is dated in the period; `every-landing` makes one tag per landing,
 oldest first, each on its own commit; `owner-cut` raises one item for the newest landing, at most once in a
 `kits.watch-cadence` period, and cuts at that commit once it reads `cut`. A period with no landing cuts nothing. An item of the
 commit that reads `decline` stops every value, and one still open holds it. The witness is the tag or the item, both on the
 remote, so a second node needs no lease here.
 
-Exit 0 cut, or nothing to cut; 1 a `MISSING` line or a push refused; 2 refused: nothing was decided.
+Exit 0 cut, or nothing to cut; 1 a `MISSING` line, a push refused or no green gov-first record; 2 refused: nothing was decided.
 
 WHAT IT DOES NOT CHECK: a landing that left no record, which nothing here sees; that a line of the notes beyond the span is
 true, since `--check` asks what is missing alone and the role `gov-deployer` judges the rest; a landing's units and outcome,
@@ -43,6 +47,7 @@ import ast
 import contextlib
 import datetime
 import io
+import json
 import os
 import pathlib
 import re
@@ -417,6 +422,11 @@ def run_cut(root, tip=None, now=None) -> int:
         if not span["landings"]:
             print(f"{SAY} — nothing landed" + (f" since {prev['tag']}" if prev else ""))
             return 0
+        record, why = govkit.upgrade_steps.read_gov_first(root, head)
+        if record != "green":
+            print(f"{SAY} refused — {head[:8]} has no green gov-first record: {why}")
+            write_cut_item(root, ("retry", ITEM_STOP), ITEM_STOP, head)
+            return 1
         tag = derive_next_tag(now.strftime("%Y-%m-%d"), state["tags"])
         notes = derive_release_notes(prev and prev["sha"], head, root, tag, span)
         missing = check_release_notes(notes, prev and prev["sha"], head, root, span)
@@ -580,6 +590,12 @@ FX_EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 FX_CONF = "".join(f'{key}="{value}"\n' for key, value in (
     ("MEMORY_ROOT", "memory"), ("RUN_CLAIMS", "on"), ("RESUME_STALE_BOUND", "5400"), ("UNIT_STALL_BOUND", "1800"), ("GATE_CMD", "true"),
     ("GATE_BOUND", "3600"), ("GATE_WALL", "21600"), ("LANDER", "echo land"), ("LANDER_MODE", "primary"), ("BYPASS_BAN", "--no-verify")))
+#: The world's registry, the one step it declares for every install, and where they and gov's receipt lie in it.
+FX_REGISTRY = f'[[entry]]\nid = "{FX_KIT}"\ndescriptor = "{{prefix}}/{FX_KIT}/kit.toml"\n'
+FX_STEP_ID = "world/first"
+FX_STEP_ROW = '[[upgrade]]\nid = "%s"\nup = ["python", "-c", "0"]\ndown = ["python", "-c", "0"]\nwitness = ["python", "-c", "0"]\nsurfaces = []\nneeds-target = false\n'
+FX_REGISTRY_AT, FX_STEPS_AT = (f"{FX_PREFIX}/{KIT.name}/{name}" for name in (govkit.REGISTRY_NAME, govkit.upgrade_steps.STEPS_FILE))
+FX_RECEIPT_AT = govkit.upgrade_steps.GOV_RECEIPT
 #: A hook of the clone that, at its first push, makes the tag that push asks for on the remote: the number taken by another cut.
 FX_TAKER = """#!/bin/sh
 [ -e "%(mark)s" ] && exit 0
@@ -603,7 +619,7 @@ class ReleaseWorld:
         self.clone_hooks.mkdir()
         self.write_files({
             ".unattended.conf": FX_CONF,
-            f"{FX_PREFIX}/{KIT.name}/{govkit.REGISTRY_NAME}": f'[[entry]]\nid = "{FX_KIT}"\ndescriptor = "{{prefix}}/{FX_KIT}/kit.toml"\n',
+            FX_REGISTRY_AT: FX_REGISTRY,
             f"{FX_PREFIX}/{FX_KIT}/kit.toml": f'id = "{FX_KIT}"\nhome = "{FX_KIT}"\n'
                                               'version_from = { file = "demo.py", pattern = "^KIT_DEMO_VERSION = " }\n'})
         run_git(self.root, "remote", "add", FX_REMOTE, str(self.hub))
@@ -615,13 +631,22 @@ class ReleaseWorld:
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.root / rel).write_text(text, encoding="utf-8", newline="\n")
 
-    def write_commit(self, version="", policy=""):
-        """One commit on the default branch, pushed: the kit at `version`, `policy` the landed policy file where given -> its sha."""
+    def write_gov_first(self, *rows, declared=(FX_STEP_ID,), retired="", **fields):
+        """In the work tree alone: the steps the world declares, and gov's own receipt, in source mode where `fields` say nothing else, that
+        lists `rows`, each an id and its state. With no row it lists each declared step applied."""
+        listed = [{"id": sid, "introduced": None, "state": state, **({"failure": "up exited 1"} if state == "failed" else {})}
+                  for sid, state in rows or [(sid, "applied") for sid in declared]]
+        self.write_files({FX_STEPS_AT: "\n".join(FX_STEP_ROW % sid for sid in declared), FX_REGISTRY_AT: FX_REGISTRY + retired,
+                          FX_RECEIPT_AT: json.dumps({"schema": 4, "mode": "source", "steps": listed, **fields}) + "\n"})
+
+    def write_commit(self, version="", policy="", push=True):
+        """One commit on the default branch, pushed unless `push` says not yet: the kit at `version`, `policy` the landed policy file where given -> its sha."""
         self.write_files({**({f"{FX_PREFIX}/{FX_KIT}/demo.py": f'KIT_DEMO_VERSION = "{version}"\n'} if version else {}),
                           **({".governance/policy.toml": policy} if policy else {})})
         run_git(self.root, "add", "-A")
         run_git(self.root, "commit", "-q", "--allow-empty", "-m", "a commit")
-        run_git(self.root, "push", "-q", FX_REMOTE, "main")
+        if push:
+            run_git(self.root, "push", "-q", FX_REMOTE, "main")
         return run_git(self.root, "rev-parse", "HEAD")[1].strip()
 
     def write_landing(self, version="", build=FX_BUILD, units=FX_UNITS, sha=None):
@@ -892,6 +917,75 @@ def check_owner_case(w):
         w.check("a cadence outside its set refuses", w.run_caught(lambda: derive_cut_due("hourly", "daily", now, w.root))[0] == 2)
 
 
+def check_gov_first_case(w):
+    """DEPL-dShippedRelease-18 AC1 to AC6: what `gov-first` says of a commit, whole line and exit, while the work tree says the opposite;
+    then the cut of the commit with no record, of the red one and of the green tip."""
+    steps, receipt, first = govkit.upgrade_steps, w.root / FX_RECEIPT_AT, (FX_STEP_ID, "applied")
+    old = f'\n[[retired]]\nid = "world/old"\nsuccessor = "{FX_STEP_ID}"\nsurfaces = []\n'
+    unlisted, undeclared = "declared, and gov's receipt does not list it", "listed in gov's receipt, and no row declares it nor retires it"
+    done = "green · every step declared there is listed applied, 1 in all"
+    shas = {}
+    for label, plant, want in (
+            ("no receipt", None, f"absent · it holds no {FX_RECEIPT_AT}"),
+            ("a receipt that is no JSON", "none", f"absent · its {FX_RECEIPT_AT} does not parse: Expecting value: line 1 column 1 (char 0)"),
+            ("a receipt that is a list", "[]", f"absent · its {FX_RECEIPT_AT} is no source-mode receipt"),
+            ("an adopter's receipt", {"mode": None}, f"absent · its {FX_RECEIPT_AT} is no source-mode receipt"),
+            ("a receipt whose rows its reader refuses", {"steps": "none"}, f"absent · its {FX_RECEIPT_AT} does not read: a schema-4 receipt's "
+                                                                           "`steps` is str, and schema 4 requires a list"),
+            ("a receipt that lists no step", {"steps": []}, f"absent · its {FX_RECEIPT_AT} lists no step"),
+            ("a failed step", {"rows": [(FX_STEP_ID, "failed")]}, f"red · {FX_STEP_ID}: listed failed in gov's receipt, not applied"),
+            ("a declared step it does not list", {"declared": (FX_STEP_ID, "world/second"), "rows": [first]}, f"red · world/second: {unlisted}"),
+            ("a listed step nothing declares", {"rows": [first, ("world/old", "applied")]}, f"red · world/old: {undeclared}"),
+            ("that step, retired", {"rows": [first, ("world/old", "applied")], "retired": old}, done),
+            ("each declared step applied", {}, done)):
+        if isinstance(plant, dict):
+            w.write_gov_first(*plant.get("rows", ()), **{k: v for k, v in plant.items() if k != "rows"})
+        elif plant is None:
+            receipt.unlink()
+        else:
+            w.write_files({FX_RECEIPT_AT: plant})
+        shas[label] = sha = w.write_commit(push=False)
+        if want == done:
+            receipt.unlink()   # the work tree now says the opposite of the commit, one way or the other
+        else:
+            w.write_gov_first()
+        got = w.run_caught(lambda sha=sha: steps.cmd_gov_first(w.root, sha))
+        w.check(f"{label} reads {want.split()[0]}", got == (0 if want == done else 1, f"gov first — {sha[:8]} · {want}\n"), got)
+    w.write_gov_first()
+    w.write_files({FX_STEPS_AT: '[[upgrade]]\nid = "world/first"\nname = "x"\n'})
+    sha = w.write_commit(push=False)
+    w.write_gov_first()
+    got = w.run_caught(lambda: steps.cmd_gov_first(w.root, sha))
+    w.check("step rows that do not read there are refused by their reader", got == (2, f"{FX_STEPS_AT} [[upgrade]] row 1 key name: not a key of "
+            f"the step grammar ({', '.join(steps.STEP_KEYS)})\n"), got)
+    here = next(p for p in KIT.parents if (p / ".git").exists())
+    got = w.run_caught(lambda: steps.main(["gov-first", "HEAD"]))
+    w.check("the verb is the program's own", got == w.run_caught(lambda: steps.cmd_gov_first(here, "HEAD")) and got[1].count("\n") == 1, got)
+    got = w.run_caught(lambda: steps.main(["gov-first", "no-such-commit"]))
+    w.check("a name of no commit is refused", got == (2, f"upgrade-steps: 'no-such-commit' names no commit in {here.as_posix()}\n"), got)
+
+    w.write_binding()
+    absent, red, green = w.write_landing(sha=shas["no receipt"]), w.write_landing(sha=shas["a failed step"]), w.write_landing("1.1")
+    me, raised = sys.modules[__name__], []
+    line = "cut refused — %s has no green gov-first record: %s"
+    with mock.patch.object(me, "read_landing_record", w.read_planted_record):
+        with mock.patch.object(me, "derive_release_notes", side_effect=AssertionError("the notes were derived first")):
+            w.write_gov_first()
+            rc, said = w.run_command("--tip", absent)
+            items = read_cut_items(w.root)
+            w.check("a commit with no record is not cut", rc == 1 and said.splitlines()[0] == line % (absent[:8], f"it holds no {FX_RECEIPT_AT}"), (rc, said))
+            w.check("it leaves no tag, here or on the remote, and one owner item", read_release_tags(w.root) == [] and not w.read_hub_tags()
+                    and list(items) == [absent[:12]] and items[absent[:12]][1] is None, (said, items))
+            with mock.patch.object(me, "write_cut_item", lambda *call: raised.append(call[1:])):
+                rc, said = w.run_command("--tip", red)
+            w.check("nor is a red one", (rc, said) == (1, line % (red[:8], f"{FX_STEP_ID}: listed failed in gov's receipt, not applied") + "\n")
+                    and raised == [(("retry", "decline"), "decline", red)] and not w.read_hub_tags(), (rc, said, raised))
+        receipt.unlink()
+        rc, said = w.run_command()
+    w.check("the green tip is cut, whatever the work tree says", rc == 0 and list(w.read_hub_tags().values()) == [("tag", green)]
+            and [r["sha"] for r in read_release_tags(w.root)] == [green], (rc, said))
+
+
 def check_rows_case(w):
     """AC12: the rows of record read by their own programs over this tree, then the shipped cadence row run by a tick in an install
     at another prefix that holds no deployer."""
@@ -918,7 +1012,7 @@ CASES = {"tags": check_tags_case, "span-first": check_span_first_case, "span-non
          "notes": check_notes_case, "cut": check_cut_case, "tag-taken": check_tag_taken_case, "tag-refused": check_tag_refused_case,
          "cadence-daily": lambda w: check_cadence_case(w, "daily"), "cadence-weekly": lambda w: check_cadence_case(w, "weekly"),
          "cadence-every-landing": lambda w: check_cadence_case(w, "every-landing"), "cadence-owner": check_owner_case,
-         "cadence-declined": check_owner_case, "rows": check_rows_case}
+         "cadence-declined": check_owner_case, "gov-first": check_gov_first_case, "rows": check_rows_case}
 
 
 def run_release_case(case) -> int:
@@ -931,6 +1025,7 @@ def run_release_case(case) -> int:
     try:
         with mock.patch.dict(os.environ, env, clear=True):
             w = ReleaseWorld(case, top)
+            w.write_gov_first()   # in every commit from here on, so a case about something else cuts a commit that has its record
             CASES[case](w)
     finally:
         govkit.upgrade_steps.remove_tree(top)

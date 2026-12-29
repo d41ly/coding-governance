@@ -1156,6 +1156,13 @@ verb = "frozen"
 flags = ["--base="]
 
 [[usage]]
+id = "script:{prefix}/govkit/upgrade_steps.py#gov-first"
+shape = "verb"
+entry = "{prefix}/govkit/upgrade_steps.py"
+verb = "gov-first"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/govkit/upgrade_steps.py#fixture"
 shape = "verb"
 entry = "{prefix}/govkit/upgrade_steps.py"
