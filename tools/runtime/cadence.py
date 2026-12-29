@@ -367,7 +367,7 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
         return
     import supervise   # here, not at the top: this is its one use, and its imports are most of a tick with no row due
     try:
-        argv = supervise.render_adapter_argv(row["run"], row, HERE)
+        argv = supervise.render_adapter_argv(row["run"], row, HERE, ".")
     except (KeyError, LookupError) as exc:
         print(f"cadence — {name} · not installed · {exc}{dry}")
         return

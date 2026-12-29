@@ -207,7 +207,7 @@ def run_adapter_argv(row, field, words, root, bound=RUN_BOUND_S):
     and one that cannot start is `EXIT_NOT_STARTED`: neither is an answer of the adapter."""
     import supervise  # here and not at the top: its imports are most of what `--check` would take
     try:
-        argv = supervise.render_adapter_argv(row[field], row, RUNTIME) + [str(word) for word in words]
+        argv = supervise.render_adapter_argv(row[field], row, RUNTIME, root) + [str(word) for word in words]
         status, out, err = run_bounded(argv, str(root), bound, env={
             k: v for k, v in secret_scan.derive_child_env(row["grant"]["secret"]).items() if k in read_clean_env()})
     except (OSError, LookupError) as e:

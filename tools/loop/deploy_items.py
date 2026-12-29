@@ -2446,7 +2446,7 @@ def run_release_slot(sha, root):
             import supervise   # the runtime kit's, on the path since the read above
         for row in rows:
             try:
-                argv = supervise.render_adapter_argv(row["run"], row, resolve_kit_dir("runtime", "points.py", KIT))
+                argv = supervise.render_adapter_argv(row["run"], row, resolve_kit_dir("runtime", "points.py", KIT), root)
                 with open(log, "ab") as said:
                     subprocess.Popen(argv, cwd=str(root), stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT,
                                      env=read_clean_env(), **({"creationflags": subprocess.CREATE_NO_WINDOW |
