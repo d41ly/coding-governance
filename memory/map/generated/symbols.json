@@ -11838,6 +11838,11 @@
       "file": "tools/playbook/kit_factory.py"
     },
     {
+      "id": "check_kits_lib_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_knob_classes",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -13041,6 +13046,11 @@
       "id": "check_order_arms",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "check_order_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_order_case",
@@ -16986,6 +16996,11 @@
       "id": "check_target",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "check_target_kits_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "check_target_local_config",
@@ -42971,6 +42986,11 @@
       "id": "read_order_problems",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_order_rows",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "read_order_rows",
