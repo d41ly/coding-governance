@@ -548,3 +548,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T13:07:37Z dispatch · item 46b3a828 DEPL-dShippedRelease-24 · reason tools/settings-merge.py tools/check-wiring.sh tools/check-wiring.test.sh tools/runtime/dispatch.js tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/usage.toml tools/hooks/README.md tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt help/managed-guards.md help/README.md WIRE-INTO-PROJECT.md
 
 2026-12-29T13:07:40Z brief · item DEPL-dShippedRelease-24 · reason 19d5abf63809 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-24-build-brief.md
+
+2026-12-29T14:33:02Z dispatch · item 638b20b6 DEPL-dShippedRelease-8 · reason tools/integrations/ci/action-pins.toml tools/integrations/ci/ci_emit.py tools/integrations/ci/gov-bar.template.yml tools/integrations/kit.toml tools/gate-legs.json tools/run-gates/selftest-budgets.txt .github/workflows/remote-ci.yml tools/govkit/govkit.py tools/check-kit-placeholders.py tools/check-kit-placeholders.test.sh tools/check-wiring.sh tools/govkit/usage.toml help/emitted-ci.md help/README.md
+
+2026-12-29T14:33:03Z brief · item DEPL-dShippedRelease-8 · reason b31d8c5d7d3a memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-8-build-brief.md
