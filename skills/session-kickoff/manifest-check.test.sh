@@ -351,8 +351,8 @@ write_markers() { # repo · number -> both watched marker files at that number, 
   printf '<!-- gov:kit x@%s -->\n# doc\nbody\n' "$2" > "$1/doc.md"
 }
 mkrepo .markers; VO_BASE=$R
-write_markers "$R" 1.4; mkdir -p "$R/lib"; echo a > "$R/lib/a.txt"; echo b > "$R/lib/b.txt"; commit_all "$R" "kit at 1.4"
-write_manifest "$R" "$(head_sha "$R")" "kit.sh; doc.md; lib/" "docs/GOV.md"; commit_all "$R" manifest
+write_markers "$R" 1.4; mkdir -p "$R/watched"; echo a > "$R/watched/a.txt"; echo b > "$R/watched/b.txt"; commit_all "$R" "kit at 1.4"
+write_manifest "$R" "$(head_sha "$R")" "kit.sh; doc.md; watched/" "docs/GOV.md"; commit_all "$R" manifest
 write_marker_repo() { R="$TMP/$1"; cp -r "$VO_BASE" "$R"; } # name -> R, a copy of the base above, stamped at 1.4
 C5_RED="check 5 FAILED"
 
@@ -372,8 +372,8 @@ for vo_case in other-line other-text other-number uneven-value other-id cr newli
     cr)           sed -i 's/of 3 kits$/&\r/' "$R/kit.sh" ;;
     newline)      printf '<!-- gov:kit x@1.5 -->\n# doc\nbody' > "$R/doc.md" ;;
     line-added)   echo more >> "$R/kit.sh" ;;
-    file-added)   echo c > "$R/lib/c.txt" ;;
-    file-removed) rm "$R/lib/b.txt" ;;
+    file-added)   echo c > "$R/watched/c.txt" ;;
+    file-removed) rm "$R/watched/b.txt" ;;
     mode)         chmod +x "$R/kit.sh"; git -C "$R" add kit.sh; git -C "$R" update-index --chmod=+x kit.sh ;;
   esac
   commit_all "$R" "version commit and $vo_case"
