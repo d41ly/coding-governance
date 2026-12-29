@@ -29,7 +29,7 @@ refused too.
 ## Build-level rules
 
 - The program of a landed step is frozen. The old step is retired to a successor, as `playbook/adopter-rules-to-overlay` was.
-- The successor's up and down are the predecessor's program, unchanged. Only the witness is new.
+- The successor moves the facts with the predecessor's up, unchanged, and keeps its before-image at its own id. Its witness is new.
 - The witness still reads "not applied" on a target whose facts were never moved.
 - No other upgrade step changes.
 
@@ -52,7 +52,7 @@ ids TOOL-aParaphrasedWitness-1
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 1 record folder(s).
+Records: 7 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -76,6 +76,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md` and 4 more under prompts/ |
+| research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
 | card ref | `refs/gov/builds/aParaphrasedWitness/card` |
 <!-- /gen:build-routes -->
