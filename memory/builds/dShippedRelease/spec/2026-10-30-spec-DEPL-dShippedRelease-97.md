@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-97 — `test_remote_userinfo` ends the ssh exemption on a `:`, as the predicate does
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-97-1-acceptance-ledger.md](../build/2026-12-29-build-DEPL-dShippedRelease-97-1-acceptance-ledger.md) | log | — |
 | [2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112.md](../build/2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113.md](../build/2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-97-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-97-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-97-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -33,12 +35,25 @@ test, that check also stops failing a shape it failed before.
 - **S1** — The block. `test_remote_userinfo(url)` in `tools/lib/remote_userinfo.py` matches
   `<scheme>://<userinfo>@`, lowercases the scheme, and is true unless the scheme is one of `ssh`,
   `git+ssh` and `ssh+git` and the userinfo holds no `:`. Observed by AC1, AC2.
-- **S2** — The read. `check_release_field` fails a `source_remote` on which S1 is true, and that is the
-  whole of unit 25 S6's password test, so no shape it failed passes. Observed by AC1.
+- **S2** — The read. `check_release_field` asks S1 first and unit 25 S6's password test after it, and a
+  `source_remote` on which either is true fails with that test's own line:
+  `source_remote holds a user name, a token or a password ahead of a host`, or
+  ``source_remote holds a password behind a second `@` ``. The password test stays because it alone fails
+  a malformed address whose password stands behind an `@` that opens the userinfo,
+  `https://@u:tok@example.invalid/g`, or behind the first `@` of an ssh userinfo,
+  `ssh://u@corp:tok@example.invalid/g`: S1 and `test_credential_bearing` match the userinfo to its first
+  `@` and answer no for both. So no shape the password test failed passes. Observed by AC1,
+  and the malformed shapes by the arm of §7.
+- **S3** — The grammar. `tools/run-gates/receipt_fields.py#PUBLIC_REMOTE_RE` takes `git+ssh` and `ssh+git`
+  beside `https` and `ssh`, so an address under either name reaches S1 and is not failed as no public
+  address. The deployer grades by the same grammar, so `derive_public_remote` records such an address, any
+  password taken out, where it recorded `null`. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
-- The write: DEPL-dShippedRelease-96.
+- The strip the writer makes: DEPL-dShippedRelease-96. S3's grammar reaches the writer, and this unit
+  changes nothing else there.
+- The userinfo pattern: S1 keeps the predicate's, since a change to one end alone would part the two.
 - Importing the predicate: `tools/govkit/upgrade_steps.py` does not ship to an adopter's
   `tools/run-gates/`, the reason unit 64 carries a block.
 
@@ -55,17 +70,21 @@ test, that check also stops failing a shape it failed before.
 
 - Unit 64 S1: "true for a `<scheme>://` URL with userinfo on a non-ssh scheme"; report ids 33 and 48 read `ssh://u:tok@host/r` through it.
 - `tools/govkit/upgrade_steps.py#test_credential_bearing`, landed, reads the scheme lowercased and keeps `ssh://u:p@h/r` credential-bearing (TOOL-dSafePassage-44 S1, S2); `#CONFIG_USERINFO_RE` there is the pattern S1 matches.
+- At the pass commit `1ad2be6694` the block and that predicate both answer no for the malformed shapes of S2, and the password test fails each. `derive_public_remote` still records both as they stand, by the predicate's answer.
+- Before that commit `PUBLIC_REMOTE_RE` took no `git+ssh` or `ssh+git`, so `check_release_field` failed AC2's address as no https, ssh or scp address, ahead of S1.
 - Unit 64 §4: `tools/govkit/upgrade_steps.py` is the predicate's home and does not ship to an adopter.
 
 ### Supersedes
 
 - Unit 64 S1's "on a non-ssh scheme", and its title's scope.
+- Unit 64 S2's order, the password test first and the block second, and the line each prints.
+- Unit 25 S4's and S6's address grammar, `https`, `ssh` or the scp form, by S3's two names of ssh.
 - Unit 64 AC2 stands: `ssh://git@example.invalid/g` and `git@example.invalid:g` still exit 0.
 
 ### Files touched (estimate)
 
 - `tools/lib/remote_userinfo.py`: S1
-- `tools/run-gates/receipt_fields.py`: S1, the inlined block
+- `tools/run-gates/receipt_fields.py`: S1, the inlined block; S2, the order and the lines; S3, the grammar
 - `tools/run-gates/check-receipt.py`: its fixture arm
 
 ## 5. Production-readiness checklist
@@ -74,7 +93,7 @@ test, that check also stops failing a shape it failed before.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
+- risks — S2 is stricter and S3 loosens: an address under `git+ssh` or `ssh+git` that failed now passes and is recorded, unless S1 or the password test fails it. A token with no `:` behind an `@` that opens the userinfo still passes, as it did before. A wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -86,13 +105,13 @@ test, that check also stops failing a shape it failed before.
   it prints `FAIL` and exits 1 for each.
   Red when: a password on an ssh URL passes the adopter's integrity check.
 - **AC2** — When it reads `git+ssh://git@example.invalid/g`, it exits 0.
-  Red when: a bare ssh user fails, so the check reds a correct install.
+  Red when: a bare ssh user fails, or the address grammar takes no `git+ssh`, so the check reds a correct install.
 
 ## 7. Gates
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
-New arm: tools/run-gates/check-receipt.py · covers AC1 AC2 · the ssh shapes, their failing case the block true on non-ssh schemes alone · none
+New arm: tools/run-gates/check-receipt.py · covers AC1 AC2 · the ssh shapes, their failing case the block true on non-ssh schemes alone; the malformed shapes of S2, theirs the password test cut; the `git+ssh` and `ssh+git` addresses with a bare user, theirs the grammar without S3's names · none
 
 ## 8. Open questions
 
@@ -103,10 +122,11 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 33 (HIGH, item H7) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6, §10 · re-grounded on HEAD `04fefcde5c`: the predicate this block restates landed and is cited as a symbol, and the criteria state the plant's one gradeable row, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §2 S2 and the new S3, §3 the non-goals, §4 Evidence, Supersedes and Files touched, §5 risks, §6 AC2's red line, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `1ad2be6694`: 2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112 (the password test stays behind the block, since it alone fails the malformed shapes: S2, the userinfo-pattern non-goal, Evidence, Supersedes, risks, §7) and 2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113 (the address grammar takes the other names of ssh, at the check and at the writer: S3, the writer non-goal, Evidence, Supersedes, risks, AC2, §7, §10), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-97-fold.
 
 ## 10. Reuse audit
 
-The seam extended is unit 64's inline block and `check_release_field` (unit 25 S6), restated by TOOL-dSafePassage-44's exemption.
+The seam extended is unit 64's inline block, and `check_release_field` with its address grammar (unit 25 S6), restated by TOOL-dSafePassage-44's exemption.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the govkit predicate and no
 shipped copy, and none has landed at `04fefcde5c`, so no existing seam fits and the block stays the kit-boundary copy unit 64 chose. The recall probe
 surfaced unit 63 and report item H7.
