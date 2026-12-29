@@ -2465,7 +2465,8 @@ your environments, which outlives its build and holds no step: see [the release 
 that step, as `item.kits.version`, the lander's version mint, sits in `step.test`. The `kits` program is
 `item.kits.cut`, which cuts [a release of the kits](releases.md), `item.kits.notes-review`, the role `gov-deployer` reading its notes,
 and `item.kits.currency` and `item.kits.adopters`, the two programs that say [how far behind](currency.md) an install is, and `item.kits.offer`, which leaves [an update on a branch](offers.md) of a
-project that is. A census and a
+project that is, and `item.kits.install` and `item.kits.update`, which [put the kits into a repository or move them](install.md), each followed by its own `-attended`
+row, the owner's run of what it left. A census and a
 practice ruling route to the ledger seed's tool, `legacy_ledger.py`, which imports or translates each
 practice its ruling names. `item.adopt.practices` waits on you through its `pending` outcome, and
 `item.adopt.decisions` comes back to itself on `below-floor`, drawing `re-dispatch` on the build's

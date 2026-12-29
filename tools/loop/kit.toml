@@ -219,6 +219,15 @@ code = 0
 probe = { must_exist = "{kit}/loop.toml" }
 means = "adopted"
 
+# A REPOSITORY WITH NO COMMIT, which holds no policy to read, so the definition is refused (DEPL-dShippedRelease-17 S3). The
+# first commit writes the log the probe wants absent, so the row matches before it and never after. `then` is read by
+# `govkit install` alone; with no `ok`, `apply` and the kit's check still fail on it.
+[[outcome]]
+code = 1
+probe = { must_exist = ".git/HEAD", must_not_exist = ".git/logs/HEAD" }
+means = "no-commit"
+then = "attended"
+
 # THE DEFINITION LEG SHIPS. Its subject is the definition every reader in the target reads, so a
 # failure means the target's loop does not read, whoever changed it.
 [[gate_leg]]

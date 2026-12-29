@@ -2640,6 +2640,66 @@ witness = { class = "history", by = "the pushed ref on the adopter's remote, or 
 owner = "dShippedRelease"
 routes = { update = "end", order = "end", undeliverable = "end" }
 
+# The two commands that change the kits of the repository a person runs them on (DEPL-dShippedRelease-17 S9), and the owner's own
+# run of what each leaves. A run closes on one word, which is its outcome here; where it leaves a run of the repository's own
+# owed, it closes `attended`, and nothing starts that but `attend`, from the owner's terminal. The next `update --write` goes past
+# what was recorded, so an owner's run ends its program and routes back to no command.
+[[item]]
+tag = "item.kits.install"
+step = "none"
+actor = "command:kits.install"
+needs = []
+inputs = ["layer.distribution:the kit descriptors and the target's answers"]
+allowance = "the target's kit files, its receipt and its outbox"
+returns = "none"
+outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target"]
+witness = { class = "history", by = "the receipt and the wiring verdict" }
+owner = "dShippedRelease"
+routes = { applied = "end", attended = "item.kits.install-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end" }
+
+[[item]]
+tag = "item.kits.install-attended"
+step = "none"
+actor = "owner"
+needs = ["item.kits.install"]
+inputs = ["layer.distribution:the open orders of the target's receipt"]
+allowance = "what the target's own programs write, and the state of each order in its receipt"
+returns = "none"
+outcomes = ["applied", "failed"]
+witness = { class = "history", by = "the receipt, each attended step recorded applied" }
+owner = "dShippedRelease"
+routes = { applied = "end", failed = "end" }
+deadline = "policy.run.owner-deadline"
+on-deadline = "failed"
+
+[[item]]
+tag = "item.kits.update"
+step = "none"
+actor = "command:kits.update"
+needs = []
+inputs = ["layer.distribution:the receipt and the release"]
+allowance = "the target's kit files, its receipt and its outbox"
+returns = "none"
+outcomes = ["applied", "attended", "step-failed", "downgrade-refused", "held-edits", "stale-edge", "no-target"]
+witness = { class = "history", by = "the receipt and the wiring verdict" }
+owner = "dShippedRelease"
+routes = { applied = "end", attended = "item.kits.update-attended", step-failed = "end", downgrade-refused = "end", held-edits = "end", stale-edge = "end", no-target = "end" }
+
+[[item]]
+tag = "item.kits.update-attended"
+step = "none"
+actor = "owner"
+needs = ["item.kits.update"]
+inputs = ["layer.distribution:the open orders and the waiting step of the target's receipt"]
+allowance = "what the target's own programs write, and the state of each order and step in its receipt"
+returns = "none"
+outcomes = ["applied", "failed"]
+witness = { class = "history", by = "the receipt, each attended step recorded applied" }
+owner = "dShippedRelease"
+routes = { applied = "end", failed = "end" }
+deadline = "policy.run.owner-deadline"
+on-deadline = "failed"
+
 # The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
 # from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it
 # ends routes to `end`, and the next pass picks again. An item that waits for an owner or a judgment has no outcome yet: its

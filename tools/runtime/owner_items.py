@@ -115,7 +115,7 @@ SAY = "owner item"
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
                     "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
-                    "release-hold", "kits-cut", "currency-behind", "adopter-behind", "offer-undeliverable")
+                    "release-hold", "kits-cut", "currency-behind", "adopter-behind", "offer-undeliverable", "step-failed")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

@@ -132,6 +132,17 @@ text = "\n# upgrade-walk plant routed-waiver: an adopter's own note\nROUTED_COMM
 expect = "carried"
 contains = "# upgrade-walk plant routed-waiver: an adopter's own note"
 
+# DEPL-dShippedRelease-17 S6: a backlog that has moved, so the walk goes past `memory-tree/backlog-shards-to-builds`, whose up only a
+# person can make. On shards every walk would end there and grade no step after it. The [[condition]] below puts shards back.
+[[plant]]
+id = "backlog-moved"
+path = ".memory-tree.conf"
+edit = "replace"
+old = 'BACKLOG_MODE=""'
+new = 'BACKLOG_MODE="builds"'
+expect = "carried"
+contains = 'BACKLOG_MODE="builds"'
+
 [[gov_plant]]
 id = "withdraw-one"
 what = "the hooks README dropped from its descriptor's [[files]], so gov no longer ships an installed file"
@@ -149,6 +160,11 @@ id = "withdraw-one-source"
 what = "the hooks README's source removed with its rule, so no descriptor ships it"
 path = "{prefix}/hooks/README.md"
 edit = "remove"
+
+[[condition]]
+step = "memory-tree/backlog-shards-to-builds"
+id = "backlog-on-shards"
+plant = { id = "backlog-on-shards", path = ".memory-tree.conf", edit = "replace", old = 'BACKLOG_MODE="builds"', new = 'BACKLOG_MODE="shards"' }
 
 [[condition]]
 step = "lib/python-floor-3.15"

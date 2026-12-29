@@ -183,6 +183,9 @@ means = "seed-and-stop"
 # treating it as a failure made `apply` exit non-zero on all of them. `refused-foreign-tree` below
 # carries no `ok` and stays a failure, which is the distinction this flag exists to draw.
 ok = true
+# Read by `govkit install` alone: the example conf's own defaults are all this stop waits for, so that one pass runs
+# the adopter again. Everywhere else it is the stop above.
+then = "continue"
 
 [[outcome]]
 code = 1
@@ -1199,6 +1202,19 @@ down = ["python", "{gov}/govkit/steps/routed_waivers.py", "down", "{target}"]
 witness = ["python", "{gov}/govkit/steps/routed_waivers.py", "witness", "{target}"]
 surfaces = ["conf-key:.memory-tree.conf#ROUTED_COMMIT_WAIVED"]
 needs-target = false
+
+# DEPL-dShippedRelease-17 S6: the backlog's move from one shard a family to one file a build. Its answers are signed by a
+# person and it runs the target's own `migrate_backlog.py`, so it is attended wherever a tree is still on shards. Its `up`
+# starts nothing: it prints what to run, and the step's own check, which the walk runs first, passes a tree that has moved.
+# Its `down` names the commit to revert, since the migration's rows have no before-image. `{prefix}` is this kit's own at
+# the target.
+[[upgrade]]
+id = "memory-tree/backlog-shards-to-builds"
+up = ["python", "{gov}/govkit/steps/backlog_shards_to_builds.py", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/backlog_shards_to_builds.py", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/backlog_shards_to_builds.py", "witness", "{target}", "{prefix}"]
+surfaces = ["conf-key:.memory-tree.conf#BACKLOG_MODE"]
+needs-target = true
 
 # THE RATCHET PACK (TOOL-dWitnessedBar-14): one leg per row of retrofit's `[ratchet]` table, each a verb
 # of `ratchet.py`; `untouched quiet` and `merge` are plants of `ratchet selftest`, and the touch join is

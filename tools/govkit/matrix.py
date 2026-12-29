@@ -115,7 +115,7 @@ SCRATCH_EXPECT = {
 #: lives in `fixture_target.py` beside `build_target` since its second consumer, the deployer
 #: suite's recall closure (TOOL-dTotalRecall-21 S11).
 from fixture_target import (INSTALL_ANSWERS, derive_bullet_placeholders,  # noqa: E402,F401 — re-exported
-                            render_deploy_tail)
+                            render_deploy_tail, set_backlog_moved)
 
 
 def check(label: str, cond: bool, detail: str = "") -> None:
@@ -1019,6 +1019,7 @@ def main() -> int:
         git(tg, "add", "-A"); git(tg, "commit", "-qm", "base")
         p = run_in_gov(ga, "apply", "--target", str(tg))
         check("aged install: apply from the aged vintage completes", p.returncode == 0, p.stdout + p.stderr)
+        set_backlog_moved(tg)   # on shards the update below would stop for its owner ahead of what this shape reads
         git(tg, "add", "-A"); git(tg, "commit", "-qm", "the aged install")
         reg.write_bytes(reg_now)
         git(ga, "commit", "-qam", "gov ages forward: the default gains the write gate's entries")

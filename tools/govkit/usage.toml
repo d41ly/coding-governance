@@ -1466,3 +1466,24 @@ shape = "verb"
 entry = "{prefix}/playbook/writing_practice.py"
 verb = "check"
 flags = ["--explain", "--seed", "--shrink", "--list"]
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/backlog_shards_to_builds.py#up"
+shape = "verb"
+entry = "{prefix}/govkit/steps/backlog_shards_to_builds.py"
+verb = "up"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/backlog_shards_to_builds.py#down"
+shape = "verb"
+entry = "{prefix}/govkit/steps/backlog_shards_to_builds.py"
+verb = "down"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/backlog_shards_to_builds.py#witness"
+shape = "verb"
+entry = "{prefix}/govkit/steps/backlog_shards_to_builds.py"
+verb = "witness"
+flags = []

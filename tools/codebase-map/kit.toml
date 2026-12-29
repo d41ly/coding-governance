@@ -75,6 +75,8 @@ means = "seeded-conf"
 # inventory before extractors exist. The sibling outcome below is NOT marked, because its own name
 # admits it cannot tell a seed from a crash.
 ok = true
+# Read by `govkit install` alone, as memory-tree's: the seeded conf's defaults are all this stop waits for.
+then = "continue"
 
 [[outcome]]
 code = 1

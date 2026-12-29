@@ -1317,6 +1317,7 @@ tools/govkit/govkit.py::selfcheck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3351
 tools/govkit/govkit.py::selfcheck._check_exists_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows._read_quoted_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/govkit.py::write_guarded.write_target	none	1	74e5fee37af04e4a126165a012c8ea3d7532cd80	seeded
 tools/govkit/kit_release.py::ReleaseWorld.__init__	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/govkit/kit_release.py::ReleaseWorld.check	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/govkit/kit_release.py::ReleaseWorld.run_caught	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded

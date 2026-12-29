@@ -151,6 +151,23 @@ probe = { must_exist = "{skill_home}/lexicon/SKILL.md", must_not_exist = ".lexic
 means = "no-project-layer"
 ok = true
 
+# NO VERB TO DECLARE YET (DEPL-dShippedRelease-17 S3): the scaffold wrote the conf, found no verb of its canon in the
+# repository's own code, which a new repository has little of, and a Skill with an empty table is not rendered. The owner
+# writes the first rows. `then` is read by `govkit install` alone; with no `ok`, `apply` still fails on it.
+[[outcome]]
+code = 1
+probe = { must_exist = ".lexicon.conf", must_not_exist = "{skill_home}/lexicon/SKILL.md" }
+means = "no-verbs"
+then = "attended"
+
+# DECLARED ALREADY: the scaffold refuses to write over a curated table, so a second `govkit install`, which the first one's
+# order asks for, meets that refusal and names it there, and does not end on a finding. With no `ok`, `apply` still fails.
+[[outcome]]
+code = 1
+probe = { must_exist = [".lexicon.conf", "{skill_home}/lexicon/SKILL.md"] }
+means = "declared"
+then = "attended"
+
 # THE CONF IS A GUARD PATHSPEC, since TOOL-dDerivedDocket-21. govkit partitions every guard into
 # declared classes, and until then a root-level conf fell into none of them — memory-root-relative,
 # verbatim-repo-root, renamed, exempt, kit-relative — so declaring one redded `selfcheck` and was

@@ -297,8 +297,9 @@ re-renders, so a step meets the new files and the renders meet the moved ones:
   stay applied, no down runs, the run exits 1, and the receipt's `gov_commit` does not move.
 - **An attended step** (`needs-target = true`) stops the walk before its up, recorded `failed` with
   `attended: the step needs the target's code`, and writes
-  `.governance/outbox/update-attended-step-<slug>.md`, naming the step and the command to run. Run
-  it yourself; the next `update --write` skips the step once its witness holds.
+  `.governance/outbox/update-attended-step-<slug>.md`, naming the step, the command to run and what the
+  step's own check said. Run it yourself, or let [`attend`](install.md#run-what-was-left) run it from your
+  terminal; the next `update --write` skips the step once its witness holds.
 - **Read-only, and `--kits`.** Without `--write`, `update` prints `would walk <id>`
   for each pending step a write run would walk and runs none of them, witnesses included. A
   `--kits` run walks none and prints `steps: not walked` with the pending count; the next run without `--kits` walks them. A write run that
@@ -409,6 +410,12 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   exits non-zero (`reverted check exits <rc>`), stops the rollback with that step's state kept: no
   file moves, `gov_commit` does not move, and the run exits 1. Fix the cause and run the same
   command again; it resumes at that step.
+- **A down only you can run.** A step with `needs-target = true` stops the rollback too, and the order names its down.
+  The receipt then says `down held:` on that step. Run the command, then run the rollback again: it asks the step's
+  own check, records the step `rolled-back` where that says it is undone, and goes on. Where the down was not run, it
+  stops at the same step. A step that declares `reverted = "down-exit"` has no check that can tell, so let
+  [`attend`](install.md#run-what-was-left) run its down, which records it. A step that an update stopped at and nobody ran
+  holds nothing up: the rollback asks its check and goes past it.
 - **A before-image path outside the repository.** A path a before-image lists, or the image's own
   path, is refused where it climbs out (`..`, or a backslash climb such as `..\x`),
   holds a `..` segment even one that stays inside, is rooted, UNC or on a drive, holds a colon, or
@@ -508,6 +515,26 @@ python tools/govkit/steps/review_rounds.py down <repo>     # exit 1 if a file ch
 ```
 
 Then commit the result, `.governance/steps/unattended/` included.
+
+## Your backlog, from one file a family to one a build
+
+The kits now keep each build's open work in that build's own `BACKLOG.md`, where they kept one file for each id family. The step
+`memory-tree/backlog-shards-to-builds` asks you to move. An update cannot do it for you: two of its answers are records that you
+sign. So the first `update --write` on a repository that has not moved stops here, ends on `outcome: attended`, and leaves an order
+with the commands. Every later step waits behind it.
+
+From the root of your repository: <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#up d9e1bc13 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#witness abc1e020 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#down bf1003aa -->
+
+1. Plan it. This writes the records to sign into a build's folder:
+   `python <prefix>/memory-tree/migrate_backlog.py --plan --record <folder> --record-as <unit id>`.
+2. Read them, sign the same-id verdicts and the triage verdicts, and save each as a file.
+3. Make the move: `python <prefix>/memory-tree/migrate_backlog.py --write --as <slug> --signed same-id=<path> --signed triage=<path>`.
+   Add `--dry-run` to see what it would write.
+4. Commit it, then run the update again. The step reads `BACKLOG_MODE="builds"` in `.memory-tree.conf` and passes.
+
+A blank `BACKLOG_MODE` means `shards`, so a repository you have just installed into stops here too, at its first update.
+
+There is no way back but git: the step's down names the commit to revert.
 
 ## Where `ROUTED_COMMIT_WAIVED` went
 

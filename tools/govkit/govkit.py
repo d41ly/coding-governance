@@ -4,7 +4,7 @@
 Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/
 
 WHAT THIS FILE DOES TODAY, AND WHAT IT DOES NOT. The verbs are `selfcheck`, the read-only `shipped`, `plan`,
-`check`, `update` and `adopt`, the writing `apply` / `apply --resume`, and `intake`. THE COUNT IS
+`check`, `update` and `adopt`, the writing `apply` / `apply --resume`, `intake`, `install` and `attend`. THE COUNT IS
 NOT SPELLED HERE and the list is not a second source: `USAGE` and `main`'s dispatch tuple own it
 between them, a selftest arm joins the two, and the sentence that used to say "all five" was wrong
 from the commit that landed the sixth. What it does NOT do is stated on every run
@@ -1811,11 +1811,14 @@ def derive_delta_tag(line: str) -> str:
 
 
 def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
-                    ctx: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+                    ctx: dict[str, str] | None = None, attended: bool = False) -> subprocess.CompletedProcess:
     """Run a kit's resolved target-side argv in `target`, its output captured and decoded as UTF-8
     with every undecodable byte REPLACED (TOOL-dRedressedBar-23).
 
-    THREE CALLERS, ONE DECODE RULE: `apply`'s CONFIGURE spawn, `update`'s `[[regenerate]]` spawn
+    `attended` is the owner's own `attend` alone (DEPL-dShippedRelease-17 S5): the command has their terminal, since it may ask them
+    something or grade the caller by it, so nothing is captured and what it says is what they read.
+
+    ITS OTHER THREE CALLERS, ONE DECODE RULE: `apply`'s CONFIGURE spawn, `update`'s `[[regenerate]]` spawn
     and `update`'s gained-kit adopter spawn. Each spelled its own keywords, and the gained loop's
     lacked `errors="replace"`, so an adopter writing one non-UTF-8 byte to stderr made its refusal
     line claim it printed nothing on Windows, and raised `UnicodeDecodeError` out of `update` on
@@ -1828,6 +1831,8 @@ def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
         add_unrun("regenerate" if ctx is None else "adopter", argv[-1], argv)
         return subprocess.CompletedProcess(list(argv), 1, "", "the offer mode runs none of the target's code")
     env = {**os.environ, "GOV_SKILL_HOME": ctx["skill_home"]} if ctx and "skill_home" in ctx else None
+    if attended:
+        return subprocess.run(resolve_shell_argv(list(argv)), cwd=str(target), env=env)
     return subprocess.run(resolve_shell_argv(list(argv)), cwd=str(target), capture_output=True,
                           text=True, encoding="utf-8", errors="replace", env=env)
 
@@ -2389,6 +2394,30 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
     return found, graded
 
 
+#: What `install` does with an adopter's declared stop (DEPL-dShippedRelease-17 S3): run it again in the same pass, or name it on the
+#: order the owner is left. No other verb reads the key.
+OUTCOME_THEN = ("continue", "attended")
+
+
+def check_outcome_then(descs: dict[str, tuple[dict, str]]) -> list[str]:
+    """One finding per `[[outcome]]` row whose `then` would lie: a word outside `OUTCOME_THEN`, a `then` on exit 0, which is no stop,
+    and a `continue` with no `ok = true`, which would run a failed adopter a second time and call that a pass."""
+    found = []
+    for eid, (d, _p) in sorted(descs.items()):
+        for n, row in enumerate(d.get("outcome", []), 1):
+            if "then" not in row:
+                continue
+            at = f"entry '{eid}' [[outcome]] row {n} ({row.get('means')})"
+            if row["then"] not in OUTCOME_THEN:
+                found.append(f"{at}: then = {row['then']!r} is none of {', '.join(OUTCOME_THEN)}")
+            elif not row.get("code"):
+                found.append(f"{at}: then = {row['then']!r} on exit 0, and an adopter that exits 0 did not stop")
+            elif row["then"] == "continue" and row.get("ok") is not True:
+                found.append(f"{at}: then = 'continue' without ok = true, so a stop no verb accepts would be run again as if it were a "
+                             f"default to take")
+    return found
+
+
 def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
     reg = load_registry(root)
     if fix:
@@ -2636,6 +2665,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
            f"against {len(DESCRIPTOR_KEYS)} declared table(s); {len(_dk_absent)} reader(s) that no "
            f"descriptor here carries a key for and no registry row names, not graded"
            f"{': ' + ', '.join(_dk_absent) if _dk_absent else ''}")
+    for _then in check_outcome_then(descs):
+        r.fail(_then)
 
     # ---- 4: no two file rules across the whole registry write the SAME destination.
     #         One source reaching two destinations is legal; two sources contending for one is not.
@@ -4274,7 +4305,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
         "lf_pin": (("{prefix}/govkit/govkit.py", "pattern why"),),
         "optional": (("{prefix}/playbook/check_layers.py", "part point"),
                      (DOC_ONLY, "fallback")),
-        "outcome": (("{prefix}/govkit/govkit.py", "code means ok probe"),),
+        "outcome": (("{prefix}/govkit/govkit.py", "code means ok probe then"),),
         "outcome.probe": (("{prefix}/govkit/govkit.py", tuple(OUTCOME_PROBE_KEYS)),),
         "placeholder": (("{prefix}/playbook/render_playbook.py", "class default key kit legacy probe"),
                         (DOC_ONLY, "why")),
@@ -5040,7 +5071,8 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
                     receipt: dict | None, have: set[str], r: Report,
                     orders: list[dict] | None = None,
                     carry_out_of_scope: bool = False,
-                    refuse_bad_runner: bool = True) -> tuple[list[dict], bool]:
+                    refuse_bad_runner: bool = True,
+                    silenced: list[str] | None = None) -> tuple[list[dict], bool]:
     """Resolve the selected kits' gate legs and either write them into the target's runner or
     withhold them, returning `(emitted, legs_withheld)` for the caller's receipt
     (DEPL-cMendedVintage-13 S1).
@@ -5082,6 +5114,9 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
     `orders` is `apply`'s list and `update` passes None: the non-manifest branch writes the same
     order at the same path either way, and `update` maintains no `orders` list at BASE. Minting one
     here would put a second writer on a field `apply` owns.
+
+    `silenced` is `install`'s list (DEPL-dShippedRelease-17 §8 F8): a leg withheld because its argv names a path this target does not
+    hold joins it, to be named on the order the owner is left, and is no problem of the run. With None each one is, as ever.
     """
     prior = list(((receipt or {}).get("gate_runner") or {}).get("emitted", []))
     emitted: list[dict] = []
@@ -5486,8 +5521,11 @@ def write_gate_legs(verb: str, target: pathlib.Path, deploy: dict, gr: dict,
     # write-back deliberately: that write is guarded on the problem count, and failing inside the
     # loop suppressed the manifest for every leg — one defective leg silently taking the healthy
     # ones with it. The order branch has no such guard, but the findings belong in one place.
-    for _f in _silenced_found:
-        r.fail(_f)
+    if silenced is not None:
+        silenced.extend(_silenced_found)
+    else:
+        for _f in _silenced_found:
+            r.fail(_f)
     return emitted, _legs_withheld
 
 
@@ -8221,6 +8259,8 @@ ATTENDED_ORDER_PREFIX = "update-attended-step-"
 # The lock THIS process created, and nothing else. A run that REFUSED on somebody else's lock must
 # never unlink the file it just refused over, which is the one way a lock becomes an amplifier.
 _HELD_LOCK: pathlib.Path | None = None
+#: Whether the lock this process took last was a dead holder's (TOOL-dSafePassage-2 S7), which a closing word tells.
+_LOCK_RECLAIMED = False
 
 
 def git_path(target: pathlib.Path, name: str) -> pathlib.Path:
@@ -8610,7 +8650,8 @@ def take_write_lock(target: pathlib.Path, verb: str) -> dict[str, str | None] | 
     A live, unjudgeable or contended holder refuses, naming the holder. A fresh take returns None
     and clears a journal no lock stands beside, so no stale line can vouch for anything.
     """
-    global _HELD_LOCK
+    global _HELD_LOCK, _LOCK_RECLAIMED
+    _LOCK_RECLAIMED = False
     lock = target.joinpath(*WRITE_LOCK_REL.split("/"))
     journal_path = target.joinpath(*STAGING_JOURNAL_REL.split("/"))
     lock.parent.mkdir(parents=True, exist_ok=True)
@@ -8638,7 +8679,7 @@ def take_write_lock(target: pathlib.Path, verb: str) -> dict[str, str | None] | 
                 f"prevent, so `{verb}` is refusing rather than joining in: {verdict}, {why}. "
                 f"{remedy}") from None
         print(f"govkit {verb} — reclaimed {lock.as_posix()}: its holder, {held}, {why}")
-        _HELD_LOCK = lock
+        _HELD_LOCK, _LOCK_RECLAIMED = lock, True
         return upgrade_steps.read_staging_journal(target)
     with os.fdopen(fd, "w", newline="\n") as fh:
         fh.write(json.dumps(record, indent=2) + "\n")
@@ -8711,6 +8752,10 @@ def demand_writable_target(target: pathlib.Path, verb: str, receipt: dict | None
     demand_claimed_paths_clean(target, verb, receipt, journal)
 
 
+class DowngradeRefused(Refusal):
+    """`--to` is not forward of the receipt, and no rollback was asked for: the one refusal a closing word names."""
+
+
 def demand_forward_vintage(root: pathlib.Path, base_commit: str | None, to_commit: str) -> None:
     """S7. `--to` must be a DESCENDANT of the vintage the receipt records.
 
@@ -8724,7 +8769,7 @@ def demand_forward_vintage(root: pathlib.Path, base_commit: str | None, to_commi
     ok = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor",
                          base_commit, to_commit], capture_output=True).returncode == 0
     if not ok:
-        raise Refusal(
+        raise DowngradeRefused(
             f"--to resolves to {to_commit} and this target's receipt records {base_commit}, which "
             f"is not an ancestor of it. A DOWNGRADE IS NOT AN UPDATE: every clean row takes the raw "
             f"arm rather than the three-way, so it would be rewound to the older bytes, and the "
@@ -8773,9 +8818,42 @@ def demand_published_vintage(root: pathlib.Path, to_commit: str) -> None:
             f"be moved to a vintage some ref names. Point --to at a branch or tag containing it")
 
 
+def cmd_install(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str], answers: dict[str, str]) -> int:
+    """`install`, the command `kits.install` (DEPL-dShippedRelease-17 S2): `intake` where the target has no `deploy.toml`, then `apply`
+    in one pass, and the closing word. Its selection is `resolve_selection`'s, as `apply`'s is.
+
+    ONE PASS ENDS EVERY ADOPTER AT A STOP ITS DESCRIPTOR DECLARES. One that waited for a default is run again there and then, and one
+    that waits for what the owner alone holds is a line of the order they are left, as is a leg that is new here and red. Neither is a
+    problem of this verb. A stop no descriptor gives a `then` still is, so an install never reads clean over what it cannot name.
+
+    An answer goes into `deploy.toml` once. Where that file stands already, one that says something else is refused by its key."""
+    walk = load_sibling("kit_walk")   # before a byte is written: an engine without the file could not close
+    if test_source_target(root, target):
+        raise Refusal("install: --target is gov's own tree, which holds the kits at their sources")
+    held = target / ".governance" / "deploy.toml"
+    if held.is_file():
+        deploy = load_deploy(target)
+        said = {**(deploy.get("answers") or {}), "prefix": deploy.get("prefix") or "tools"}
+        moved = [k for k, v in answers.items() if said.get(k) != v]
+        if moved:
+            raise Refusal(f"install: {held.as_posix()} stands already and does not say so for {', '.join(moved)}: an answer is recorded "
+                          f"once. Edit that file, then run this again without the --answer")
+    else:
+        # ahead of the first byte, as `apply` asks it ahead of its own, so a refusal leaves no file behind
+        check_install_from(root, target, git(root, "rev-parse", "HEAD").strip())
+        status = cmd_intake(root, target, mode, kits, answers)
+        if status:
+            return status
+    run: dict = {}
+    status = cmd_apply(root, target, mode, kits, resume=False, one_pass=True, run=run)
+    walk.print_walk_outcome("install", target, run, status)
+    return status
+
+
 def cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str],
-              resume: bool) -> int:
+              resume: bool, one_pass: bool = False, run: dict | None = None) -> int:
     """The verb. Its BODY is `_cmd_apply`, and the split exists for the lock's release path.
+    `one_pass` and `run` are `install`'s: what its adopters' stops become, and the state its closing word is read from.
 
     S5 wants the lock released on EVERY exit — the clean return, each report emit, and every
     refusal — and a `finally` around the whole body is the only shape that also covers a
@@ -8783,14 +8861,15 @@ def cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[st
     success branch is the shape that leaves a stale lock behind after the first refusal.
     """
     try:
-        return _cmd_apply(root, target, mode, kits, resume)
+        return _cmd_apply(root, target, mode, kits, resume, one_pass, {} if run is None else run)
     finally:
         release_write_lock()
 
 
 def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str],
-               resume: bool) -> int:
+               resume: bool, one_pass: bool, run: dict) -> int:
     r = Report()
+    run["findings"] = r.problems   # the list itself, so the word is read off whatever this run finds
     reg = load_registry(root)
     descs = read_descriptors(root, reg, r)
     if r.problems:
@@ -9272,6 +9351,8 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     _carried_orders = [o for o in (receipt or {}).get("orders") or []
                        if isinstance(o, dict)
                        and (o.get("kit") in _carried_kits
+                            # DEPL-dShippedRelease-17 S4: what waits for the owner outlives an `apply`; an `install` writes its own again.
+                            or o.get("kind") == "attended" or (o.get("kind") == "install" and not one_pass)
                             or (o.get("kind") == "hole" and "kit" not in o
                                 and o.get("id") in {h.get("id") for k in _carried_kits
                                                     if k in descs
@@ -9304,6 +9385,12 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     configure_skipped: set[str] = set()
     stopped_ok: set[str] = set()   # kits whose adopter stopped at a DECLARED, accepted outcome
     inert_declined: set[str] = set()   # kits whose adopter was NOT RUN, by the target's own posture
+    # DEPL-dShippedRelease-17 S3, all of it empty but under `install`: what the owner is left, as `(kit, what stopped it, its own
+    # words)`, the rendered paths no adopter writes by kit, the legs new here and red, and the legs withheld.
+    left_stops: list[tuple[str, str, list[str]]] = []
+    left_renders: dict[str, list[str]] = {}
+    left_red: list[str] = []
+    left_silenced: list[str] = []
     inert = read_inert_kits(deploy)
     for eid in selection:
         d, _p = descs[eid]
@@ -9391,17 +9478,30 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         # receipt carrying the prior run's orders, `after` and gate runner, `install.sums` is not
         # rewritten, and the adopters after this kit never run: the interrupt the receipt comment
         # above says a re-run of `apply` recovers from.
-        _cfg_run = run_target_argv(resolved, target, ctx)
-        rc = _cfg_run.returncode
-        outcome = classify_outcome(target, d, ctx, rc)
-        means = outcome.get("means") if outcome else None
+        for _again in (one_pass, False):
+            _cfg_run = run_target_argv(resolved, target, ctx)
+            rc = _cfg_run.returncode
+            outcome = classify_outcome(target, d, ctx, rc)
+            means = outcome.get("means") if outcome else None
+            # DEPL-dShippedRelease-17 S3. `then` is read here alone and under `install` alone. A `continue` is taken once: the default
+            # it waited for is in the tree now, so a second stop there is one the owner has to answer.
+            then = str(outcome.get("then") or "") if one_pass and outcome and rc != 0 else ""
+            if not (_again and then == "continue"):
+                break
+            print(f"govkit apply — CONFIGURE {eid}: adopter exit {rc} — {means} [continued: what it waits for has a default, so it "
+                  f"runs again in this pass]")
+            run.setdefault("seeded", []).extend(filter(None, [(d.get("config") or {}).get("file")]))
         accepted = bool(outcome and outcome.get("ok"))
-        if accepted:
+        if accepted or then:
             stopped_ok.add(eid)
         print(f"govkit apply — CONFIGURE {eid}: adopter exit {rc}"
               + (f" — {means}" if means else "")
-              + (" [accepted stop]" if accepted and rc != 0 else ""))
-        if rc != 0 and accepted:
+              + (" [left for you]" if then else " [accepted stop]" if accepted and rc != 0 else ""))
+        if then:
+            # both streams: an adopter says what it waits for on the one it likes, and a note of its own may stand on the other
+            left_stops.append((eid, str(means), [ln.strip() for said in (_cfg_run.stdout, _cfg_run.stderr)
+                                                 for ln in [x for x in (said or "").splitlines() if x.strip()][-3:]]))
+        elif rc != 0 and accepted:
             # A DECLARED, ACCEPTED terminal state. `memory-tree` seeds `.memory-tree.conf` and stops
             # by design so a person edits it before anything renders; that is a correct first
             # install, and calling it a failure made `apply` exit non-zero on every one of them.
@@ -9459,10 +9559,16 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
                 # adopter did not run AT ALL, which is a different fact — folding the two would make
                 # one message name an accepted stop that never happened. What they share is that the
                 # absence is REPORTED and not failed, and that is the part worth writing once.
-                why = ("stopped at an accepted outcome" if row.get("kit") in stopped_ok
+                why = ("stopped, and what it waits for is on the order this install leaves you"
+                       if row.get("kit") in {k for k, _m, _w in left_stops} else
+                       "stopped at an accepted outcome" if row.get("kit") in stopped_ok
                        else "is held INERT by this target, so its adopter never ran")
                 print(f"govkit apply — OBSERVE {row['path']}: not rendered — "
                       f"'{row['kit']}' {why}")
+                continue
+            if one_pass and not resolve_adopter_argv(target, deploy, str(row.get("kit")), descs):
+                left_renders.setdefault(str(row["kit"]), []).append(row["path"])
+                print(f"govkit apply — OBSERVE {row['path']}: not rendered — '{row['kit']}' declares no adopter, so its render is left for you")
                 continue
             r.fail(f"'{row['path']}' is declared `rendered` by kit '{row['kit']}' and is absent "
                    f"after its adopter ran — the adopter owns those bytes and did not write them")
@@ -9619,7 +9725,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     step(STEP_LEGS, gr.get("kind", "absent"))
     emitted, _legs_withheld = write_gate_legs(
         "apply", target, deploy, gr, descs, selection, receipt, set(tracked(target)), r,
-        orders=orders, carry_out_of_scope=True)
+        orders=orders, carry_out_of_scope=True, silenced=left_silenced if one_pass else None)
     if gr.get("kind") == "manifest":
         # THE KIT-SUBJECT LEGS ARE HELD, and an adopter has to be told twice: once here, where
         # they can run them for the first time against the kit they just installed, and once as
@@ -9679,8 +9785,11 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             elif b == "green" and a2 is None:
                 r.fail(f"leg '{nm}' was green before this install and is gone after — a leg that "
                        f"vanished is not a leg that passed")
-            elif b is None and a2 == "red" and not exempt_leg(descs, selection, target, nm,
-                                                              configure_skipped, deploy):
+            elif b is None and a2 == "red" and not exempt_leg(
+                    descs, selection, target, nm, configure_skipped | {k for k, _m, _w in left_stops}, deploy):
+                if one_pass:
+                    left_red.append(nm)   # DEPL-dShippedRelease-17 §8 F8: most read files that no commit holds yet
+                    continue
                 r.fail(f"leg '{nm}' did not exist before this install and is red after")
 
     # ---- RECEIPT. Tool-written only, plus the flat sidecar a target verifies with bash alone.
@@ -9700,6 +9809,8 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # order of a carried kit, verbatim and in the prior receipt's order. Written from this run's
     # alone, a narrower apply dropped a carried kit's hole and machine orders while keeping its claim,
     # so `check` stopped reporting its machine destination and verifying its outbox files.
+    if one_pass:
+        orders += load_sibling("kit_walk").write_install_order(root, target, descs, left_stops, left_renders, left_red, left_silenced)
     _rcpt_doc.update({
         # TOOL-dQuietDisk-18 S4: `after` records a reused leg as `green`, so the receipt is the same
         # bytes whichever legs the runner's sample drew, and the same a `run` apply writes.
@@ -9707,6 +9818,9 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         "after": {n: derive_leg_state(v) for n, v in after_map.items()},
         "gate_runner": {"kind": gr.get("kind", "absent"), "file": gr.get("file"),
                         "emitted": emitted, "legs_withheld": _legs_withheld}})
+    if one_pass and not r.problems:
+        load_sibling("kit_walk").write_hook_orders(target, "install", _rcpt_doc)
+    run["orders"] = _rcpt_doc["orders"]
     # TOOL-dRedressedBar-19 S40: the sidecar first, the receipt last, each through `write_atomic`.
     _att = write_install_receipt(target, receipt_path, _rcpt_doc, attest=(root, commit))
     print(f"govkit apply — attestations: {len(_att)} kit(s) attested at {commit[:8]}")
@@ -10831,6 +10945,122 @@ def read_kit_hooks(verb: str, receipt: dict, deploy: dict) -> tuple[list[tuple],
     return rows, [f"No command is given for {', '.join(hooks)}: your install does not claim the kit `{kit}`." for kit, hooks in lacking.items()]
 
 
+# >>> guarded_write_py -- canonical copy: guarded_write.py in the gov lib dir (byte-identical; gated)
+#: The route a not-proven refusal ends with (TOOL-dDeclaredLoop-67 S18).
+TERMINAL_ROUTE = ("a mintty or other pipe-backed terminal is no console, so run the command under `winpty` "
+                  "or in a console window")
+
+
+def check_terminal_proof():
+    """The owner's proof `tty-cli` where standard error is an interactive terminal, else None: the one
+    stream dOrderedCharter-15 S5 tests, and the one an agent's shell lacks. A pty wrapper giving an agent
+    a terminal passes it, the threat the owner accepted (SA-1). On win32 `isatty` is true for `NUL`, a
+    character device, so there the stream's handle must also answer `GetConsoleMode`, which only a
+    console does (TOOL-dDeclaredLoop-56 S20); elsewhere `isatty` alone."""
+    if not sys.stderr.isatty():
+        return None
+    if sys.platform == "win32":
+        import ctypes
+        import msvcrt
+        try:
+            fd = sys.stderr.fileno()
+        except (OSError, ValueError):   # an in-process stream with no descriptor: its isatty answers alone
+            return "tty-cli"
+        mode = ctypes.c_uint32()
+        handle = ctypes.c_void_p(msvcrt.get_osfhandle(fd))
+        if not ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return None
+    return "tty-cli"
+
+
+def write_guarded(path, new_text, record):
+    """`new_text` written to `path` as UTF-8, or called with the path where it is a callable writing the
+    path itself, then `record()`, the caller's record writer, called and its record's path returned.
+    Where either step raises, the path's prior bytes are put back, the path removed where it did not
+    exist, and the error raised again: no write lands without its record.
+    Each write, the restore included, goes to a sibling temp `<name>.<random>.tmp` made by `mkstemp`
+    and is `os.replace`d over the path, so the path holds its prior bytes or the new ones, never a
+    part of either; a callable is handed that temp, already holding the prior bytes. No fsync."""
+    path = pathlib.Path(path)
+    held = path.read_bytes() if path.is_file() else None
+
+    def write_target(fill):
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(fill if isinstance(fill, bytes) else held or b"")
+            if callable(fill):
+                fill(pathlib.Path(tmp))
+            os.replace(tmp, path)
+        except BaseException:
+            pathlib.Path(tmp).unlink(missing_ok=True)
+            raise
+
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_target(new_text if callable(new_text) else new_text.encode("utf-8"))
+        return record()
+    except BaseException:
+        if held is None:
+            path.unlink(missing_ok=True)
+        elif path.is_file() and path.read_bytes() != held:
+            write_target(held)
+        raise
+# <<< guarded_write_py
+
+
+def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) -> int:
+    """`attend`, the owner's own run of what an install or an update left for them (DEPL-dShippedRelease-17 S5): the upgrade step that
+    waits for a person, then each open order of a hook and of a trust, in that order, through `run_target_argv`, and each that exits 0
+    is recorded as it ends. The first that does not stops the walk: what stands before it is recorded, it and the rest stay open, and
+    one owner item offers `rerun` or `rollback` under `build`. So a run that died, or one after a repair, starts where this one ended.
+
+    IT RUNS AN OWNER'S TERMINAL ALONE, which `check_terminal_proof` reads off standard error, and never under an offer. What it runs is
+    gov's own command for a row it knows, filled with `build` and `unit`: no word of a command is read from the receipt, which a person
+    can edit, so a row gov would not have written is named and left alone, and makes this exit 1."""
+    if test_offer_mode():
+        raise Refusal("attend: an offer runs nothing of the target's, and this is the owner's own run of it")
+    if check_terminal_proof() is None:
+        raise Refusal(f"attend: this runs your kits' own commands in your session, so it runs from your terminal alone, and standard error "
+                      f"here is no interactive terminal. {TERMINAL_ROUTE[0].upper()}{TERMINAL_ROUTE[1:]}. Nothing was run")
+    build, unit = (demand_safe_token(key, value, "attend") for key, value in (("--build", build), ("--unit", unit)))
+    if test_source_target(root, target):
+        raise Refusal("attend: --target is gov's own tree, which no install and no update leaves an order in")
+    if not (target / ".governance" / "install.json").is_file():
+        raise Refusal("attend: the target has no install receipt, so nothing was left for you here")
+    walk, failed = load_sibling("kit_walk"), None
+    take_write_lock(target, "attend")
+    try:
+        rows, strange = walk.read_attended_rows(root, target, build, unit)
+        for line in strange:
+            print(f"govkit attend — NOT run · {line}")
+        for n, row in enumerate(rows, 1):
+            why = ""
+            if walk.check_attended_done(root, target, row):
+                print(f"govkit attend — [{n}/{len(rows)}] {row['id']} · done already, by the step's own check")
+            else:
+                print(f"govkit attend — [{n}/{len(rows)}] {row['id']} · {shlex.join(row['argv'])}", flush=True)
+                try:
+                    status = run_target_argv(row["argv"], target, attended=True).returncode
+                    why = f"it exited {status}" if status else walk.check_attended_undone(root, target, row)
+                except OSError as exc:
+                    why = f"it did not start: {exc}"
+            if why:
+                failed = row["id"]
+                print(f"govkit attend — {failed} · failed · {why}. What stands before it is recorded, and it and what follows stay open: "
+                      f"put it right and run this again, which starts there")
+                break
+            walk.write_attended_row(root, target, row)
+            print(f"govkit attend — {row['id']} · recorded")
+    finally:
+        release_write_lock()
+    if failed:
+        walk.write_step_item(target, build, failed)
+    elif not rows:
+        print("govkit attend — nothing waits for you here")
+    return 1 if failed or strange else 0
+
+
 def render_row_order(kind: str, row: dict, to_commit: str, body: str) -> str:
     """The text of a row verdict's order (TOOL-dSafePassage-9 S4): its title, the row's source,
     commit and vintage lines, then `body`."""
@@ -10907,20 +11137,34 @@ def cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: boo
                rollback: bool = False) -> int:
     """The verb. Its BODY is `_cmd_update`; see `cmd_apply` for why the split exists. One gov blob
     handle serves every receipt-row read the run makes, and the `finally` that releases the lock
-    stops its process (TOOL-dQuietDisk-16 S3)."""
+    stops its process (TOOL-dQuietDisk-16 S3). A run that writes closes on one word of `kit_walk`'s (DEPL-dShippedRelease-17 S1), read
+    from the state `run` it leaves, once the lock is free. An offer's run prints none: the program that started it reads its report."""
     batch = upgrade_steps.build_blob_batch(root)
+    run: dict = {"rollback": rollback}
     try:
-        return _cmd_update(root, target, to_rev, write, write_withdrawals, kits, accept_role_moves,
-                           rollback, batch=batch)
+        status = _cmd_update(root, target, to_rev, write, write_withdrawals, kits, accept_role_moves,
+                             rollback, batch=batch, run=run)
+    except DowngradeRefused as exc:
+        if not write or test_offer_mode():
+            raise
+        run["downgrade"] = str(exc)
+        sys.stderr.write(f"govkit: {exc}\n")
+        status = 2
     finally:
         batch.remove_process()
         release_write_lock()
+    if write and not test_offer_mode():
+        try:
+            load_sibling("kit_walk").print_walk_outcome("update", target, run, status)
+        except Refusal as exc:
+            print(f"govkit update — no outcome: {exc}")
+    return status
 
 
 def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bool,
                 write_withdrawals: bool = False,
                 kits: list[str] | None = None, accept_role_moves: bool = False,
-                rollback: bool = False, *, batch=None) -> int:
+                rollback: bool = False, *, batch=None, run: dict | None = None) -> int:
     """Move an installed target forward to a newer gov commit. READ-ONLY unless `--write`.
 
     The default is read-only because this verb's failure mode is silent data loss in a repository the
@@ -10934,6 +11178,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         raise Refusal("--rollback moves the whole receipt back, every kit and every step with it, so "
                       "it takes no --kits; run it unscoped")
     r = Report()
+    run = {} if run is None else run
+    # DEPL-dShippedRelease-17 S1, what the closing word is read from: every finding of the run, those among them that a word says
+    # already, the rows held for an edit of the target's, and, once each is known, `stale`, `walk` and `orders`.
+    run.update(findings=r.problems, explained=[], held=[])
     if _OFFER_RUN is not None:
         _OFFER_RUN["findings"] = r.problems   # the list itself, so the report holds whatever this run finds
     reg = load_registry(root)
@@ -10987,9 +11235,11 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         _sw_walk = upgrade_steps.run_step_walk(root, target, receipt_path, receipt, _src_pending)
         print(f"govkit update — steps: {_sw_walk['pending']} pending · {_sw_walk['applied']} applied "
               f"· {_sw_walk['skipped']} skipped · stopped at {_sw_walk['stopped'] or 'none'}")
+        run.update(source=True, walk={"stopped": _sw_walk["stopped"], "failure": _sw_walk["failure"]})
         if _sw_walk["stopped"]:
             r.fail(f"the upgrade-step walk stopped at {_sw_walk['stopped']} on gov's own tree: "
                    f"{_sw_walk['failure']}")
+            run["explained"].append(r.problems[-1])
         _declared = upgrade_steps.read_steps(root, to_commit, None)
         for _miss in upgrade_steps.check_gov_first(receipt, _declared, target):
             r.fail(f"gov first: {_miss}")
@@ -12009,6 +12259,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # hold-exempt: `refuse` holds the whole update, which returns here before any write
         r.fail("instructions.stale = refuse holds this update: re-pin or re-point each edge held above "
                "through instructions.edit, then re-run. NOTHING was written")
+        run["stale"] = True
+        run["explained"].append(r.problems[-1])
         return r.emit()
     if tally.get("adopter-owned"):
         for _ln in derive_parity_lines(target, receipt, descs, r):
@@ -12271,10 +12523,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         print(f"govkit update — rollback: {len(_rb_rows)} step(s) to roll back · record "
               f"{_rb_record.relative_to(target).as_posix()}")
         _rb_walk = upgrade_steps.run_reverse_walk(root, target, receipt_path, receipt, _rb_rows, to_commit)
+        run["walk"] = {"stopped": _rb_walk["stopped"], "failure": _rb_walk["failure"]}
         if _rb_walk["stopped"]:
             r.fail(f"the rollback's reverse walk stopped at {_rb_walk['stopped']}: {_rb_walk['failure']}. "
                    f"No file row moved and gov_commit is unmoved; the next `update --rollback --to "
                    f"{to_commit[:8]} --write` resumes there")
+            run["explained"].append(r.problems[-1])
             upgrade_steps.write_rollback_record(
                 target, base_commit, to_commit, _rb_started, _rb_walk["downs"], (0, 0, 0, 0, 0),
                 f"not moved, the reverse walk stopped at {_rb_walk['stopped']}")
@@ -12586,6 +12840,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # target's copy is kept, `--write-withdrawals` included, and one order is written unless
         # `install.retired-edits = keep`. An edited render is always ordered, whatever the mode.
         if v in ORDERED_VERDICTS:
+            run["held"].append(row["path"])
             if v == "retired-edited" and _retired_mode is None:
                 try:
                     _retired_mode = read_retired_edits_mode(target)
@@ -13406,6 +13661,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     elif _sw_hold := derive_walk_hold(len(r.problems)):
         print(f"govkit update — steps: not walked — {_sw_hold} · {len(_sw_pending) + len(_sw_kept)} pending")
         _sw_kept = _sw_pending + _sw_kept
+        run["walk"] = {"hold": _sw_hold, "pending": len(_sw_kept)}
     else:
         # TOOL-dSafePassage-62 S1. THE ROWS THE WRITE LOOP STAMPED REACH THE DISK BEFORE THE FIRST
         # STEP, `gov_commit` unmoved. Below schema 4 the walk persists nothing (TOOL-dSafePassage-15
@@ -13416,10 +13672,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         _sw_walk = upgrade_steps.run_step_walk(root, target, receipt_path, receipt, _sw_pending)
         print(f"govkit update — steps: {_sw_walk['pending']} pending · {_sw_walk['applied']} applied "
               f"· {_sw_walk['skipped']} skipped · stopped at {_sw_walk['stopped'] or 'none'}")
+        run["walk"] = {"stopped": _sw_walk["stopped"], "failure": _sw_walk["failure"]}
         if _sw_walk["stopped"]:
             r.fail(f"the upgrade-step walk stopped at {_sw_walk['stopped']}: {_sw_walk['failure']}"
                    + (f" — {_sw_walk['order']} says what to run by hand" if _sw_walk["order"] else "")
                    + ". The steps before it stay applied; the next `update --write` resumes there")
+            run["explained"].append(r.problems[-1])
             _sw_kept = _sw_pending[[_s.id for _s in _sw_pending].index(_sw_walk["stopped"]):] + _sw_kept
         elif _sw_kept:
             r.fail(f"the upgrade-step walk stopped at {_sw_kept[0].id}: {upgrade_steps.ATTENDED_STOP}"
@@ -14068,6 +14326,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                    f"kit '{eid}' passed its own check before this run and fails it after: "
                    f"{exits}. Its writes were ROLLED BACK to their pre-run index entries and an "
                    f"order was written under .governance/outbox/")
+            if _held_v and set(_held_v) <= {a["row"]["path"] for a in acted if a["verdict"] == "render-edited"}:
+                run["explained"].append(r.problems[-1])   # the edited render alone held it, which `held-edits` says
             continue
 
         n_verified += 1
@@ -14456,6 +14716,16 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         _codex.print_trust_steps(_moved_hooks)
         if _moved_hooks:
             _codex.write_retrust_row(_moved_hooks, receipt, target, functools.partial(write_row_order, outbox))
+
+    # DEPL-dShippedRelease-17 S4. The adopter's own runs this update owes, an order and a receipt row each, where this run has no
+    # finding, or that one alone that a step waits for a person. A rollback owes none, and an offer's own order names them for itself.
+    _waits = run["walk"].get("failure") == upgrade_steps.ATTENDED_STOP
+    if not rollback and not test_offer_mode() and len(r.problems) == int(_waits) and read_kit_hooks("update", receipt, deploy)[0]:
+        try:
+            load_sibling("kit_walk").write_hook_orders(target, "update", receipt)
+        except Refusal as _ho_err:
+            print(f"govkit update — hooks owed: not written — {_ho_err}")
+    run["orders"] = receipt.get("orders") or []
 
     # The receipt is re-stamped ONLY on a clean run. Stamping it on a run that REFUSED rows is how a
     # schema-1 receipt whose role-distrust arm fired gets promoted to schema 2 — and the next run then
@@ -15986,6 +16256,8 @@ USAGE = """usage:
                    [--staged] [--suggest-pins]
   govkit.py intake --target <path> [--kits a,b | --all] [--answer key=value ...]
   govkit.py register --key <k> --name <brand> --remote <url> --branch <b> --grant <scope>
+  govkit.py install --target <path> [--kits a,b | --all] [--answer key=value ...]
+  govkit.py attend --target <path> --build <slug> --unit <id>
 
 `selfcheck --fix` writes every kit-version carrier `version` grades (markers, same-line constant
 copies, a harness `version:` field) from its entry's `version_from` constant, then grades as plain
@@ -16026,6 +16298,10 @@ nothing looks exactly like one that works, from the outside, and this unit exist
 of silence ships broken installs. `register` writes one row of gov's own adopter register, `adopters.toml`:
 it grades the row, reads `<b>` off the remote, and writes nothing where either fails. `<scope>` is
 `read` or `branch-push`; a `--remote` holding a password or a token is refused and never printed.
+`install` is `intake`, where the target has no descriptor yet, and `apply` in one pass: an adopter that stopped for a
+default is run again in it, and what waits for the owner is one order under `.governance/outbox/`, never a problem.
+`install` and `update --write` end on `outcome: <word>`. Where the word is `attended`, `attend` is the owner's own run of
+what they left, from a terminal: it records each command that exits 0, and a run after a failure starts at that one.
 """
 
 
@@ -16509,6 +16785,12 @@ def main(argv: list[str]) -> int:
                 raise Refusal(f"register needs each of {', '.join(want)} once, each with its value")
             given = dict(zip(argv[1::2], argv[2::2]))
             return cmd_register(repo_root(), *(given[f] for f in want))
+        if argv[0] == "attend":
+            want = ("--target", "--build", "--unit")
+            if len(argv) != 7 or sorted(argv[1::2]) != sorted(want):
+                raise Refusal(f"attend needs each of {', '.join(want)} once, each with its value")
+            given = dict(zip(argv[1::2], argv[2::2]))
+            return cmd_attend(repo_root(), pathlib.Path(given["--target"]).resolve(), given["--build"], given["--unit"])
         (verb, target, mode, kits, RESUME, ANSWERS, WRITE, TO_REV, WRITE_WD,
          PINS, RE_ADOPT, COVERAGE, EMIT_DECLINES, RUN_DISCHARGE, STAGED, ACCEPT_ROLE_MOVES,
          SUGGEST_PINS, ROLLBACK, OFFER, OFFER_REPORT) = parse_args(argv)
@@ -16518,7 +16800,7 @@ def main(argv: list[str]) -> int:
                 raise Refusal("contribute needs an explicit --target: the adopter tree to "
                               "read. It writes to neither tree")
             return cmd_contribute(root, target)
-        if verb in ("plan", "check", "apply", "intake", "update", "adopt"):
+        if verb in ("plan", "check", "apply", "install", "intake", "update", "adopt"):
             if target is None:
                 raise Refusal(
                     f"{verb} needs an explicit --target. Refusing to default it to the process cwd: "
@@ -16533,6 +16815,8 @@ def main(argv: list[str]) -> int:
                 return cmd_check(root, target, run_discharge=RUN_DISCHARGE)
             if verb == "intake":
                 return cmd_intake(root, target, mode, kits, ANSWERS)
+            if verb == "install":
+                return cmd_install(root, target, mode, kits, ANSWERS)
             if verb == "update":
                 # S5b (DEPL-dRetiredFork-2). `kits` REACHES the verb. It was parsed and then thrown
                 # away here, so `update --kits <one>` classified the WHOLE receipt -- measured

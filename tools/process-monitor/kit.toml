@@ -89,6 +89,15 @@ code = 0
 probe = { must_exist = ".process-monitor.conf" }
 means = "adopted"
 
+# PROCMON_ROOTS IS THE OWNER'S TO NAME (DEPL-dShippedRelease-17 §8 F6). `then` is read by `govkit install` alone, which
+# names this stop on the order it leaves. There is no `ok` because the check's failing exit is 1 too, and no file tells the
+# two apart: accepted, a broken fence would read as adopted in `check` and in `update`'s verify.
+[[outcome]]
+code = 1
+probe = { must_exist = ".process-monitor.conf" }
+means = "no-roots"
+then = "attended"
+
 # THE ONE HOLE, and it is an authoring hole rather than a measurement one: PROCMON_ROOTS is the
 # adopter's own paths and cannot be seeded from this tree. It BLOCKS the gate, because the failure
 # mode of leaving it blank is not silence — the fence matches nothing, every sweep reports a clean
