@@ -480,3 +480,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T02:56:52Z dispatch · item fdd9932f DEPL-dShippedRelease-102 · reason tools/govkit/harness_census.py tools/govkit/registry.toml tools/gate-legs.json tools/run-gates/ceiling-evidence.txt tools/govkit/subject-pins.tsv
 
 2026-12-29T02:56:53Z brief · item DEPL-dShippedRelease-102 · reason 8671f2c3c667 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-102-build-brief.md
+
+2026-12-29T02:58:34Z dispatch · item cd6b1bc6 DEPL-dShippedRelease-96 · reason tools/govkit/govkit.py tools/govkit/selftest.py
+
+2026-12-29T02:58:36Z brief · item DEPL-dShippedRelease-96 · reason a919fca42435 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-96-build-brief.md
