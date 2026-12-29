@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it
 
-**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -97,7 +97,7 @@ that holds only when the kit really reached its stop.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
+`govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `stop-kit-file-absent`, its failing case the row's `must_exist` cut out · none
 
@@ -115,6 +115,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `stop-kit-file-ab
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S4, §4, §10 · re-grounded on HEAD `04fefcde5c`: the acceptance rule, the outcome reader and the precedent row are cited by symbol, two further rules of `check_outcome_probes` are stated, neither met by this row, and the retired reuse lookup gives way to the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

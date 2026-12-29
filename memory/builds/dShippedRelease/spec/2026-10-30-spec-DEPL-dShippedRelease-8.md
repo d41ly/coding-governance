@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`
 
-**Status:** CLOSED · rev-8 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 27 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 27 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0418@0096c2c8 whole
 
@@ -20,6 +20,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-8-deviation-1212.md](../build/2026-12-29-build-DEPL-dShippedRelease-8-deviation-1212.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-8-widen-58.md](../build/2026-12-29-build-DEPL-dShippedRelease-8-widen-58.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-29-prompt-DEPL-dShippedRelease-8-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-8-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-8-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-8-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-8-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-8-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-8-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-8-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -53,18 +55,32 @@ row S1 carries. `tools/integrations/` is created by DEPL-dShippedRelease-15 and 
 - **S3** — The emitter, `python ci_emit.py render --target <root>`. It reads `[gate_runner.ci]` from the
   target's `.governance/deploy.toml`. With no such table it prints `ci emit — not declared` and exits 0,
   which is what "optional" means here. With `system = "github-actions"` it writes
-  `.github/workflows/gov-bar.yml`, each token filled from S1's rows as `<name>@<sha> # <tag>`, the first
-  line a marker `# gov:ci-emit`. It refuses, exit 2, a destination that exists without the marker, so an
-  adopter's own workflow is never overwritten. Observed by AC6.
+  `.github/workflows/gov-bar.yml`, the action token filled from S1's rows as `<name>@<sha> # <tag>`, the first
+  line a marker `# gov:ci-emit`. It refuses, exit 2 with nothing written:
+  - a destination that exists without the marker on its first line, so an adopter's own workflow is never
+    overwritten;
+  - a link at the destination or at a folder above it, a folder where the file goes, and a file where a folder
+    goes, since a write through a link lands in a file nobody named;
+  - a default branch or an install prefix outside a plain alphabet (§4, The render), since both are a project's
+    words in YAML that a runner executes;
+  - a project whose default branch is not known, or whose receipt states no prefix.
+
+  Observed by AC6, which reads the first refusal alone; the module's in-file arms drive the rest (§7), but for a file
+  in a folder's place.
 - **S4** — The check, `python ci_emit.py check [--root <path>] [--workflow <file>]`, which renders each
   template with placeholder values and reads the render and each `--workflow` file by line, with no YAML
   library:
   - every `uses:` names `<name>@<40 hex> # <tag>`, equal to a row of S1;
   - a top-level `permissions:` block exists in a template, every value in any `permissions:` block is
     `read` or `none`, and `write-all` and `read-all` are refused;
-  - every row of S1 is used by a template or a `--workflow` file, so a stale pin cannot sit unread.
+  - where a `--workflow` is given, every row of S1 is used by a template or a `--workflow` file, so a stale pin
+    cannot sit unread. With none given no row's use is graded, and the line
+    `row use — not graded · no --workflow` says so: a row that gov's workflow alone uses would red the shipped
+    leg at every project that holds the kit.
 
-  It prints one line per finding naming the file and line, then a count, and exits 1 on any finding.
+  It prints one line per finding naming the file and line, then a count, and exits 1 on any finding. AC7, and
+  the moved `tag` of AC3, each speak of what a run finds only beside a workflow, so each is observed with a
+  `--workflow` given.
   Observed by AC1, AC2, AC3, AC4, AC5 and AC7.
 - **S5** — The legs, each made by `leg_factory.py new`, with the `--subject`, `--purpose` and `--enforces` it
   requires, as a `[[gate_leg]]` row of `tools/integrations/kit.toml`: `emitted ci pins`, running S4, whose `[gate_leg.gov]` value adds
@@ -74,13 +90,18 @@ row S1 carries. `tools/integrations/` is created by DEPL-dShippedRelease-15 and 
   AC1.
 - **S6** — The kit's rows. `tools/integrations/kit.toml`, which DEPL-dShippedRelease-15 creates with no
   adopter, gains a `[[files]]` row of role `rendered` whose `to` is `.github/workflows/gov-bar.yml` with
-  the three placeholders, and `ci_emit.py render` as its `[adopt]` argv with a `[[regenerate]]` row. That
+  the three placeholders, and `ci_emit.py render` as its `[adopt]` argv with a `[[regenerate]]` row. It gains
+  two `[[outcome]]` rows for exit 0, each `ok`: `ci-not-declared`, whose probe is that the file does not exist,
+  and `ci-rendered`, whose probe is that it does. With neither, an install that asks for no workflow fails on the
+  absent file, and with the first alone `tools/govkit/govkit.py#outcome_accepted` refuses the update of a project
+  that has it. The `none` reason of its `[check]` table says that rendering again is what compares the
+  one render, and that the leg `emitted ci pins` grades its template. The `[adopt]`
   argv is the first a python script answers for a row with `placeholders`, and
   `tools/check-kit-placeholders.py#resolve_adopter` admits a `{kit}/<name>.sh` alone, so its `_SCRIPT_IN_ARGV`
   widens to a `.sh` or `.py` path under `{kit}/`, and `ci_emit.py` spells each `{{TOKEN}}` it fills (§8 F5).
   The comment on the `ci` key of `tools/govkit/govkit.py#UPDATE_ROLE`, naming a unit as the
   future emitter, is corrected to name this module, and `UPDATE_ROLE["ci"]` stays `report`. Observed by AC6
-  and AC11, the comment by neither.
+  and AC11, the comment, the outcome rows and the `[check]` reason by neither.
   **Readers:** by name: `tools/check-kit-placeholders.py`, in `resolve_adopter` · by value: each shipped
   descriptor whose rendered row names a `.sh` adopter, which the wider pattern reads as before.
 - **S7** — Gov's workflow reads the declaration by parity. `.github/workflows/remote-ci.yml` keeps its
@@ -138,12 +159,15 @@ The other two rows are `actions/upload-artifact`, `b7c566a772e6b6bfb58ed0dc25053
 ### Why a line reader
 
 The stdlib ships no YAML reader and M3's veto 2 refuses a dependency, the reason TOOL-dSafePassage-12 §8
-F1 gives. Only two shapes are read, and both are indentation-stable: a `uses:` line, with an optional
-`- `, and a `permissions:` key followed by deeper-indented `key: value` lines.
+F1 gives. The reader finds a key first and grades what follows it after, so a form it cannot read is a finding
+and no line passed over. §7 names the two spellings of a key it does not find.
 
-```python
-USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<ref>\S+)(?:\s+#\s*(?P<tag>\S+))?\s*$")
-```
+- **Found:** `scan_key` in `ci_emit.py` yields each `uses:` and `permissions:` key of a line that is no comment,
+  bare or quoted, after any `- `, and inside a flow mapping too.
+- **Taken:** two forms, both indentation-stable: a `uses:` whose text is `<name>@<40 hex> # <tag>`, the whole
+  comment equal to the row's `tag`, and a `permissions:` key followed by deeper-indented `key: value` lines.
+- **A finding:** anything else a found key holds, such as a tag pin whose comment is two words, a key in a flow
+  mapping, a `permissions:` with a value beside it on the one line, or one that names no value.
 
 A `uses:` of a local path, `./x`, has no `@` and is refused as well: an emitted template holds none and
 gov's workflow holds none.
@@ -153,7 +177,12 @@ gov's workflow holds none.
 `render` substitutes three tokens and nothing else, so GitHub's own `${{ }}` passes untouched, and it
 refuses any `{{[A-Z_]+}}` left in the result. `{{PREFIX}}` is the target's install prefix, from its
 receipt. `{{DEFAULT_BRANCH}}` comes from the remote ladder, the `remote_ladder_py` inline block, whose
-canonical copy is `resolve_remote.py` in gov's lib dir.
+canonical copy is `resolve_remote.py` in gov's lib dir. Where the ladder refuses or knows no branch, or the
+receipt states no prefix, the render refuses.
+
+Neither value goes in as it stands. Each has to match its pattern in `VALUE_TOKENS` whole: ASCII letters, digits, `.`,
+`_`, `-` and `/`, the branch opening on a letter, a digit or `_`, the prefix not opening on `-` or `/` and
+holding no `..` segment. So no quote, space, line break, comment sign or expression reaches the file.
 
 ### Inventory
 
@@ -189,6 +218,15 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 - `tools/govkit/usage.toml`: a `script:` usage row for each `ci_emit.py` verb the page shows
 - `help/emitted-ci.md`
 - `help/README.md`
+- `tools/integrations/README.md`, `WIRE-INTO-PROJECT.md`: what the kit holds, and what its install now runs
+- `tools/govkit/subject-pins.tsv`: a row for each of the two legs
+- `tools/memory-tree/marker-words.toml`: the row of the marker `ci-emit`
+- `memory/map/features/integrations.md`: the dossier's decision, legs, page and two seams
+- `memory/project/shell-role.txt`, `memory/builds/dShippedRelease/build/2026-12-29-build-DEPL-dShippedRelease-8-widen-58.md`:
+  the grown suite's row in the shell ledger, and the widen record it names
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's `last-audit` stamp
+- `tools/check-wiring.sh`: `check_guards`, of DEPL-dShippedRelease-24, reads the verb's lines from a file, and
+  prints what it printed
 
 ### Alternatives rejected
 
@@ -205,12 +243,15 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 
 - security: emitted workflows run on the repository's token, so `contents: read` is the one grant and a
   `write` value reds the leg. Each action is pinned by sha, so a moved tag cannot change what an adopter
-  runs. `render` writes one fixed path and refuses to overwrite a file it did not emit.
+  runs. `render` writes one fixed path, refuses to overwrite a file it did not emit or to write through a link,
+  and refuses a branch or a prefix that is more than plain text in YAML.
 - perf / scale: the leg reads a few files, seconds at most, and runs no network.
 - error / empty / loading states: a malformed row refuses naming it, an unresolved token refuses naming
-  it, and no `[gate_runner.ci]` is one line and exit 0.
+  it, a default branch or a prefix that is not known refuses saying which, and no `[gate_runner.ci]` is one line
+  and exit 0.
 - observability: one line per finding, with file and line, and a count of templates, `uses:` lines and
-  rows read, so an empty population cannot read green: zero `uses:` lines read is a finding.
+  rows read, so an empty population cannot read green: zero `uses:` lines read is a finding. A run that
+  grades no row's use says so in a line of its own (S4).
 - risks: a pin's tag comment is text, so a row's `tag` can lie about its `sha`. Nothing but the person
   editing the row checks that. An adopter who hand-edits the emitted file loses the edit at the next
   render, since it carries the marker.
@@ -263,14 +304,15 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest` · `emitted ci self-test` · `recall floor` · `straggler-guard arms` · `transition-audit arms`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC8 · planted templates and a planted workflow copy: a tag-pinned `uses:`, a sha with no comment, a wider `permissions:` value, an unused row and a malformed row; the leg `emitted ci self-test` runs it · none
+New arm: tools/integrations/ci/ci_emit.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC8 · planted templates and a planted workflow copy: a tag-pinned `uses:`, a sha with no comment, a wider `permissions:` value, an unused row and a malformed row, and what S3 has a render refuse, but for a file in a folder's place; the leg `emitted ci self-test` runs it · none
 New arm: tools/check-kit-placeholders.test.sh · covers AC11 · a fixture kit whose `[adopt]` argv names a `.py` two segments under `{kit}/`, its failing case a token that script never spells · none
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 · the leg `emitted ci pins`, whose failing case is AC2's plant on the tree itself · none
 
 What these do not check: that a pinned sha is the sha its tag names upstream, that the emitted job passes
-on a real runner, or anything in a workflow file other than its `uses:` and `permissions:` lines.
+on a real runner, whether each row is used where no `--workflow` is given, a key spelled with an escape or an
+anchor, or anything in a workflow file other than its `uses:` and `permissions:` lines.
 
 ## 8. Open questions
 
@@ -309,6 +351,7 @@ on a real runner, or anything in a workflow file other than its `uses:` and `per
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
+- rev-9 · 2026-12-29 · §2 S3, S4 and S6, §4 Why a line reader, The render and Files touched, §5 security, error and observability, §7 · the built unit's deviation records folded, each checked against the pass commit `dc04911e16`: 2026-12-29-build-DEPL-dShippedRelease-8-deviation-1208 (a row's use is graded only beside a `--workflow`, and S4 says how AC3 and AC7 are read), 2026-12-29-build-DEPL-dShippedRelease-8-deviation-1209 (two outcome rows for exit 0), 2026-12-29-build-DEPL-dShippedRelease-8-deviation-1210 (each key is found first, and a form the reader cannot read is a finding), 2026-12-29-build-DEPL-dShippedRelease-8-deviation-1211 (a render refuses a value that is more than text, a link and a project that does not answer) and 2026-12-29-build-DEPL-dShippedRelease-8-deviation-1212 (the registries and pages the change owed); the leg line gains the legs whose guards Files touched trips, as the spec-token checker named them; no criterion moved.
 
 ## 10. Reuse audit
 

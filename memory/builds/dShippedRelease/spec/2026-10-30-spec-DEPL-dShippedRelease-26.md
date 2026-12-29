@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor
 
-**Status:** DEFERRED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0436@57841d5d whole
 **Carries:** node:policy-key.platforms.supported
@@ -325,7 +325,7 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `routed-commits selftest` · `process-monitor census selftest` · `recall floor` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `routed-commits selftest` · `process-monitor census selftest` · `recall floor` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest` · `emitted ci self-test`
 
 New arm: tools/run-gates/platform_matrix.py · covers AC1 AC4 AC5 AC6 AC7 AC8 · each value of both keys planted, a planted `half`, a stub `launch`, saved rows naming each verdict state · none
 New arm: tools/run-gates/held_halves.py · covers AC2 AC3 · the partition compared with its base shape, and a one-half record · none
@@ -374,6 +374,7 @@ that a real Linux node passes; or that a recorded verdict was truly earned, sinc
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
