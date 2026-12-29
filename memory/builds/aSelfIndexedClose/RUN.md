@@ -1,0 +1,34 @@
+# aSelfIndexedClose - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+refreshed-at: 0ac52fdf9fb7a71608514b34cce5784739eff488 · park · 0 touching
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: ae71ccf857b576ed324d69780a9c84062dbc18e0
+phase: RUNNING
+may: none
+mode: slug
+run-branch: refs/heads/branch/aSelfIndexedClose
+anchor-kind: local
+cli-version: 2.1.357
+lease-utc: 2026-12-29T23:12:57Z
+pid-image: claude.exe
+host: desktop-v6fbsjd
+pid: 44176
+session: 81b2aa47-1a9a-4c2d-bf59-da971690c082
+keepalive: 20aa55f2
+anchor-url: https://github.com/d41ly/coding-governance.git
+anchor-sha: 0ac52fdf9fb7a71608514b34cce5784739eff488
+anchor-ref: refs/heads/main
+base: ae71ccf857b576ed324d69780a9c84062dbc18e0
+
+## Parked
+
+2026-12-29T23:13:32Z decision · item may this branch be merged into main and pushed · reason the owner's request says do not push or merge, report the branch and ask; their typed answer opened the run only · withheld permission
