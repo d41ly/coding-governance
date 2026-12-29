@@ -32,7 +32,7 @@ disposition: new
 build: aFullMint
 playbook: none
 reason: No live build owns this: aMendedFleet and aSmoothedDispatch, whose open asks name the two defects, are CLOSED, and live dShippedRelease edits cmd_mint but fixes neither. The request orders a build of its own: a feature, no patch.
-evidence: memory/builds/aFullMint/prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md:8-20; TOOL-aSmoothedDispatch-23; TOOL-aMendedFleet-108; tools/govkit/govkit.py:15067-15130; skills/session-kickoff/manifest-check.sh:4596-4605
+evidence: memory/builds/aFullMint/prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md:8-20; TOOL-aSmoothedDispatch-23; TOOL-aMendedFleet-108; tools/govkit/govkit.py@28bc87f7:15067-15130; skills/session-kickoff/manifest-check.sh@664af1fc:4596-4605
 observations: 2
 placer: agent
 scenarios: scenario.feature
@@ -80,7 +80,7 @@ The merge bar `bash tools/run-gates/run-gates.sh`, green at the push boundary th
 
 ### Reuse
 - `cmd_mint`, `derive_epoch_state`, `write_version_carriers` and `derive_regenerate_argvs` in `tools/govkit/govkit.py`; `check_mint_verb` in `tools/govkit/selftest.py`.
-- Checks 5 and 5s and `blockstamp` in `skills/session-kickoff/manifest-check.sh`, and the watch-drift arms of its test file.
+- Check 5, its staged form and `blockstamp` in `skills/session-kickoff/manifest-check.sh`, and the watch-drift arms of its test file.
 - TOOL-aMendedFleet-108, the open ask that names defect 2 and offers two remedies; its first is that a watched change that moves only marker lines owes no audit.
 - TOOL-aSmoothedDispatch-23, the open ask that names defect 1: accept one lander run that raises every kit whose bytes its own mint moved.
 - TOOL-aMendedFleet-65 §3, which left the stamp out because the lander cannot audit what the stamp claims.

@@ -17,7 +17,7 @@ writes, so an entry whose measured bytes they moved stays at its old version.
 - Three files are measured for one entry and carry another entry's marker today: `tools/workflows/spec-audit-optin.js`
   (review-harness ships it, agent-cap marks it), `tools/workflows/drift-audit-code.template.js` and
   `tools/workflows/drift-audit-state.template.js` (review-harness ships them, drift-audit marks them). No measured file belongs
-  to two entries: 556 files, none shared.
+  to two entries: 556 files, none shared (PINNED 2026-12-29).
 
 ## Why repeating the verb is not the fix
 

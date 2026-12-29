@@ -30,7 +30,7 @@ that changed the `last-audit` value. At 1c1da64da2 `W` is the mint commit, and t
     KIT_MEMORY_TREE_VERSION=2.217   # gov:kit memory-tree@2.217 — engine identity; ...
 
 Every watched file that carries a version keeps it on a line that also holds the marker: those two,
-`tools/run-gates/run-gates.sh:46` and `skills/session-kickoff/manifest-check.sh:72`, whose value is in quotes.
+`tools/run-gates/run-gates.sh@6f13c422:46` and `skills/session-kickoff/manifest-check.sh@664af1fc:72`, whose value is in quotes.
 
 ## The rule to specify
 
@@ -47,7 +47,7 @@ the same number of lines out and in. An added or removed line, file, mode change
   aside. A merge that combines real watched changes of both sides still owes a stamp, as today.
 - **A git call that fails must not read as an empty diff**, which would be green. The diff must ignore the user's settings
   for external diff tools, text conversion, colour, prefixes, renames and context.
-- **Check 5s**, the staged form, has the same fault for a version commit made by hand. Decide it by the same function.
+- **The staged form of check 5** has the same fault for a version commit made by hand. Decide it by the same function.
 - The kit ships to adopters: bash and the tools the file uses already, awk among them, CR and case safe on Windows.
 - Check 9 counts commits to watched files, a marker move included. It is outside this unit; file an ask if the count is at risk.
 
@@ -57,7 +57,7 @@ the same number of lines out and in. An added or removed line, file, mode change
   another line is red; a marker line whose other text or another number moved is red; a real change under a later marker-only
   commit is red; the merge form green, and the merge form with a real change red; the staged form both ways; a file added and removed.
   The suite is a slow one that only the owner's typed opt-in starts, so say how the arms are run alone and seen red.
-- The remedy texts of checks 5 and 5s and the file's header.
+- The remedy texts of check 5 and of its staged form, and the file's header.
 - The header of `tools/push-main.sh`: the sentence that says the mint does not re-stamp, so that a minted carrier still reds C5, is
   false after this unit. The same header says what `mint` raises; make it hold for TOOL-aFullMint-1 too, kits its own writes moved
   included. This unit alone edits that file, comments only.
