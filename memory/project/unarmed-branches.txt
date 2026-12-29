@@ -170,3 +170,4 @@ tools/memory-recall/adopt-memory-recall.sh	exit	/memory-recall/SKILL.md has DRIF
 tools/playbook/adopt-playbook.sh	exit	typed-edge site arm(s) failed	1	6eceed2a860334f04cd2eb320a9c06e6d9f02a4f	widened:2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14
 tools/playbook/adopt-playbook.sh	exit	number-arm arm(s) failed	1	5b8aca1627a75265cfc31f375135ab5b58ba282a	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-3
 tools/playbook/adopt-playbook.sh	exit	kit-factory arm(s) failed	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-3
+tools/playbook/adopt-playbook.sh	exit	arm(s) of the adopter's own changes failed	1	b15c1091cad5864c2a960e9faf0f066250e3029d	widened:2026-12-29-build-DEPL-dShippedRelease-28-widen-53
