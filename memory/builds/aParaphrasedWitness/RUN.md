@@ -46,3 +46,8 @@ base: ffd7631fd53b20d3199111aa68f31e7c3b7250ca
 2026-12-29T16:53:01Z dispatch · item bc9117b1 TOOL-aParaphrasedWitness-1 · reason tools/govkit/steps/kickoff_facts_moved.py tools/govkit/entries/kickoff-manifest.kit.toml tools/govkit/selftest.py help/upgrade-steps.md memory/map/generated/symbols.json memory/project/code-purpose-pending.txt
 
 2026-12-29T16:53:04Z brief · item TOOL-aParaphrasedWitness-1 · reason e75c2ad21ca2 memory/builds/aParaphrasedWitness/prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round2.md
+2026-12-29T17:32:47Z draw · fix-pass · TOOL-aParaphrasedWitness-1 · 3/6 · 20261229T173247Z-4f2aa9
+
+2026-12-29T17:32:47Z dispatch · item e688caee TOOL-aParaphrasedWitness-1 · reason tools/govkit/steps/kickoff_facts_moved.py tools/govkit/selftest.py help/upgrade-steps.md memory/map/generated/symbols.json memory/project/code-purpose-pending.txt
+
+2026-12-29T17:32:50Z brief · item TOOL-aParaphrasedWitness-1 · reason f537368d4dd0 memory/builds/aParaphrasedWitness/prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round3.md

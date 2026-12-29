@@ -1,6 +1,6 @@
 # TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved
 
-**Status:** INPROGRESS · rev-3 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
+**Status:** INPROGRESS · rev-4 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,7 @@
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md) | research | — |
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-10-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-10-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md) | log | — |
@@ -24,15 +25,19 @@
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-6-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-7-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-7-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-8-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-8-spec-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-9-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-9-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round1.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round1.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round2.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round2.md) | journal | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round3.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round3.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-2.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-2.md) | research | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-3.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-3.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md) | research | — |
 | [2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md) | diff-review | — |
 | [2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md](../reviews/2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md) | diff-review | — |
+| [2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round3.md](../reviews/2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -52,13 +57,16 @@ successor, `kickoff-manifest/facts-to-overlay-2`, with a witness of its own.
 - **S2** — The `up` and the `down` run the predecessor's own code with its step id answering the `-2`
   id, so the before-image lives, from its writing to its restore, at
   `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`. The `down` never restores
-  from the predecessor's image. It refuses where an `up` of this step ran and its image is lost, and its
-  exit decides a rollback. Observed by AC3 and AC4, and the refusal by the arm's case `lost`.
+  from the predecessor's image. It refuses where an `up` of this step may have run and neither step's
+  image is there, naming two histories and a way out of each, and its exit decides a rollback. Observed
+  by AC3 and AC4, and the refusal by the arm's cases `lost`, `added` and `by-hand`.
 - **S3** — An `up` that meets an earlier `up`, the predecessor's or its own, killed before its manifest
-  write undoes it and starts afresh, so the re-run converges. Where a file the earlier `up` listed is
-  neither as that `up` found it nor as it left it, the new one refuses and writes nothing. It leaves
-  alone the image of a predecessor's `up` that finished. Observed by AC5 and AC6, and the refusal by the
-  arm's cases `touched`, `torn`, `halted` and `reworded`.
+  write undoes it and starts afresh, so the re-run converges. It judges by the bytes and by the manifest
+  `manifest_path` answers, never by whether the earlier `up` finished. It leaves alone the image of a
+  predecessor's `up` whose manifest has moved on, and its own where every file is as its `up` left it.
+  Anything else it refuses, writing nothing, with one remedy that keeps every fact. Observed by AC5 and
+  AC6, and the refusal by the arm's cases `touched`, `torn`, `halted`, `reworded`, `pending`,
+  `pending-reworded`, `pending-renamed`, `renamed`, `renamed-back` and `renamed-copy`.
 - **S4** — A `[[retired]]` row in `tools/govkit/registry.toml` retires
   `kickoff-manifest/facts-to-overlay` to the successor, and the `[[upgrade]]` row in
   `tools/govkit/entries/kickoff-manifest.kit.toml` takes the `-2` id, the new program for all three
@@ -120,7 +128,7 @@ def cmd_up(target):
     return pre.cmd_up(target)              # its three helpers, its refusals and its exit codes
 
 def cmd_down(target):
-    ...                                    # refuses where an up of this step ran and its image is lost
+    ...                                    # refuses where an up may have run and neither image is there
     return pre.cmd_down(target)
 
 def main(argv):
@@ -144,61 +152,82 @@ there is no overlay.
 
 `cmd_down` exits 1 naming the absent `-2` image, and restores nothing, where all of these hold: neither
 that image nor the predecessor's is there; the target's receipt, `.governance/install.json`, records this
-step `applied` with no `via`; and `## §B` carries the facts bullet. An `up` of this step then ran and its
-image is lost. Every other `down` is `pre.cmd_down`. The row declares `reverted = "down-exit"`, so the
-`down`'s own exit is the verdict: the witness still holds over facts the predecessor moved, and judged by
-it a rollback after one stopped walk could not pass this step. Without the check, that key would certify
-a rollback over a lost image. A lost image is still not noticed where the receipt says `failed`, or where
-the predecessor's image is there.
+step `applied` with no `via`; and `## §B` carries the facts bullet. Two histories leave that, and the walk
+writes the same row in both, so the refusal infers neither and names a way out of each:
+
+- An `up` of this step ran and its image is lost. Restore the image, or undo the `up`'s writes by hand.
+- A walk stopped at this step, wrote nothing and passed later. Remove this step's row from `steps` in the
+  receipt; the `down` then leaves the facts where they are.
+
+Either way the rollback is then run again. Every other `down` is `pre.cmd_down`. The row declares
+`reverted = "down-exit"`, so the `down`'s own exit is the verdict: the witness still holds over facts the
+predecessor moved, and judged by it a rollback after one stopped walk could not pass this step. Without
+the check, that key would certify a rollback over a lost image. A lost image is still not noticed where
+the receipt says `failed`, or where the predecessor's image is there.
 
 ### Undoing a killed up
 
 `remove_stopped_up(target)` judges the before-image an earlier `up` left: the `-2` one, or else the one at
-`OLD_ID`. With neither it does nothing. The manifest is the path the image lists beside the overlay, not
-the one the `manifest_path` answer names, which may have moved since the kill. The first rule that
-matches decides:
+`OLD_ID`. With neither it does nothing. The manifest is the path the image lists beside the overlay, and
+the path `manifest_path` answers is asked beside it, since the manifest may have been renamed since. The
+first rule that matches decides:
 
-1. The image is the predecessor's and the manifest is past its `before` bytes: that `up` finished, and
-   its image is left alone.
-2. A listed path holds neither its `before` bytes nor its `after` hash: the `up` refuses, exit 1, and
-   writes nothing. The line names the path, the image and the remedy, which `check_up_finished` picks: one
-   for an `up` that finished and was edited since, one for an `up` stopped part way.
-3. The manifest is past its `before` bytes: this step's own `up` finished and nothing was edited since,
-   so there is nothing to undo.
+1. The image is the predecessor's and the manifest is past its `before` bytes: its facts are the adopter's
+   by now, and the image is left alone.
+2. Every listed path is past its `before` bytes and at its `after` hash, and `manifest_path` answers the
+   listed manifest or nothing: this step's own `up` left it so, and there is nothing to undo.
+3. A listed path holds neither its `before` bytes nor its `after` hash, or the manifest is past its
+   `before` bytes, or `manifest_path` answers another path or none: the `up` refuses, exit 1, and writes
+   nothing.
 4. Anything else is an `up` stopped before its manifest write. Each path that moved is put back by a
    rename, or removed where the image found none. The image is removed last, and one line names the `up`
    undone, the paths and the image.
 
+The refusal names what differs and the image. It does not say whether that `up` finished, which the bytes
+cannot show, and it prints one remedy that keeps every fact either way:
+
+- Compare each named file with git: put back what is missing that you did not remove yourself, take out a
+  row cut short, keep your own edits, and leave a file you renamed where it is. Run the update again.
+- Where it still stops there, take each bullet left in `## §B` but the facts bullet. Add it with the write
+  command under a free tag unless the overlay holds its fact, then delete it, or leave it where that
+  command refuses its text. Run the update once more.
+
 `pre.cmd_up` then runs, after rule 4 over the bytes put back. The image is read through
 `pre.STEPS.read_image_paths`, which refuses one that does not parse and names the remedy.
 
-Rules 1 and 2 are load-bearing. The predecessor writes the manifest last, which is what tells a killed
-`up` from a finished one. Its `up` over an image it already holds rewrites both files from the `before`
-bytes: run over a finished and since edited target, it exited 0 and lost a reworded fact and an added
-bullet. Rule 2 keeps that loss from either step's image, and keeps an overlay the kill cut short from
-being recorded as the adopter's own. Without rule 1, an adopter past the old step who edited a fact and
-then added a bullet would be refused over the old image.
+Rules 1 to 3 are load-bearing. The predecessor writes the manifest last, so only a manifest still at its
+`before` bytes marks an `up` that is safe to undo. Its `up` over an image it already holds rewrites both
+files from the `before` bytes: run over a finished and since edited target, it exited 0 and lost a reworded
+fact and an added bullet. Rule 3 keeps that loss from either step's image, and keeps an overlay the kill
+cut short from being recorded as the adopter's own. Its question of the answered path keeps a finished
+`up` from being undone once the manifest was renamed and the old path put back. Rule 2 asks that path too:
+the predecessor's `up` over an image that does not list the answered manifest would raise a `KeyError`.
+Without rule 1, an adopter past the old step who edited a fact and then added a bullet would be refused
+over the old image.
 
 A kill during the undo converges on the next run, and so does one after the new image, before or after
-the overlay write. A kill inside the overlay write cuts that file short, and the next `up` refuses, naming
-it. One inside the manifest write refuses the same way where the `up` is reached. Three kills are not
-caught, as the program's docstring says, and they are accepted:
+the overlay write. A kill inside this step's own overlay or manifest write cuts that file short, and the
+next `up`, where it is reached, refuses, naming it. These kills are not caught, as the program's docstring
+says, and they are accepted:
 
 - One that cuts the manifest before the first bullet of `## §B`. The witness finds nothing to move, so
   the step reads applied and the walk stages the cut manifest.
 - One that cuts the manifest after the facts bullet. The step reads applied and the walk stages it too.
-- One that cuts the overlay short in the predecessor's `up`, where the manifest was edited too. Rule 1
-  reads that `up` as finished, so the new one moves the facts over the cut overlay, and a unit the cut
-  took is not put back.
+- One that cuts the manifest short anywhere in the predecessor's `up`. Rule 1 reads that manifest as moved
+  on, so the new `up` does not see the cut and does not name it.
+- One that cuts the overlay short in the predecessor's `up`, where the manifest was edited or renamed too.
+  Rule 1 reads that manifest as moved on, so a unit the cut took is not put back.
 
 Each needs a kill inside one file write, and that write is the predecessor's code, which this unit leaves
-as it is. The bytes from before the `up` stay in its before-image.
+as it is. The bytes from before the `up` stay in its before-image, and `git diff` of the manifest is the
+check after any kill.
 
 ### What each adopter meets
 
-Each row was run on 2026-12-29 through `run_step_walk`, a commit and `run_reverse_walk`, over a
+Each row but the sixth was run on 2026-12-29 through `run_step_walk`, a commit and `run_reverse_walk`, over a
 fixture target, with a scratch draft of the three verbs. The two rows of an old `up` killed before the
-manifest was written were run so over the built program.
+manifest was written were run so over the built program. The sixth row is the arm's, run over the program
+as built through the walk alone.
 
 | The target | The walk | A rollback to a commit between the two landings |
 |---|---|---|
@@ -207,12 +236,16 @@ manifest was written were run so over the built program.
 | old `up` killed before the manifest was written | undoes it and moves the facts afresh, converges on the old `up`'s after-state, stages all three | restores the bytes from before the old `up` |
 | the same, the overlay cut short by the kill or edited since | runs the `up`; exit 1 naming the overlay and the old image, nothing written | nothing to restore |
 | old `up` killed after the manifest, before its writes were staged | applied via its witness; those writes stay unstaged | leaves them |
+| this step's own `up` killed, or finished unrecorded with a bullet added to `## §B`; since then a listed file cut short or edited, or the manifest renamed | runs the `up`; exit 1 naming what differs and the `-2` image, nothing written | not run |
 | old id `applied`, a bullet added to `## §B` since | runs the `up`; where the bullet's position is a tag already held, exit 2, `already holds`, nothing written | nothing to restore |
 
 The last row stops that adopter's `update` until the bullet leaves `## §B`: it is a fact outside the
 overlay, which the witness is there to find. The remedy is to add it with the write command and delete
-the bullet. The fifth row's unstaged writes are in the working tree, and the adopter commits them as
-after any `update`.
+the bullet. The next walk then records the step `applied` with no `via`, and a rollback leaves the facts
+alone while the old image is there. With that image gone it stops at the `down`'s refusal, and the way out
+is to remove this step's row from the receipt. The refusals of the fourth and sixth rows print the one
+remedy above, and following it ends `applied` with every unit and fact kept. The fifth row's unstaged
+writes are in the working tree, and the adopter commits them as after any `update`.
 
 A rollback to a commit older than the old step's own landing is refused where the receipt records the
 old id `applied` or `failed`: `derive_reverse_steps` finds a down owed and no row that declares one.
@@ -251,20 +284,35 @@ The criteria run this script, kept in the run's scratch. `check_kickoff_facts_mo
 five cases and these, which the script does not take:
 
 - `added` — a finished old `up`, no fact edited, and a bullet added to `## §B` at a held tag; then the
-  bullet deleted, a walk that passes and its rollback.
+  bullet deleted, a walk that passes and its rollback, and that rollback again with the old image gone.
+- `by-hand` — a bullet at a held tag with no image of either step ever there; then the facts moved by hand,
+  a walk that passes and its rollback.
+- `crlf` — as `stopped`, over the adopter's own overlay with CRLF line ends.
 - `touched` and `torn` — as `stopped`, with the overlay edited since, and with it cut to nothing over a
   unit of the adopter's own.
 - `halted` — this step's own `up` killed before its manifest write, and the overlay edited since.
 - `reworded` — this step's own finished `up` unrecorded, a fact edited and a bullet added.
-- `early-kit`, `stopped-kit` and `own-kit` — a killed `up` of either step, and the playbook kit at another
-  prefix since.
-- `lost` — this step's `up`, its image deleted, and the rollback.
-- `kept` — a target whose `up` keeps a bullet as guide text, read by the witness, and then its manifest
-  cut short after the facts bullet. No walk runs.
+- `pending` and `pending-reworded` — a finished old `up` beside a unit of the adopter's own, a bullet added
+  at a free tag, and this step's `up` killed inside its overlay write; then the manifest edited elsewhere,
+  and that bullet edited too.
+- `renamed`, `renamed-back` and `renamed-copy` — this step's own finished `up` unrecorded, the manifest
+  renamed and a bullet added, with the old path absent, at its `before` bytes, and as the `up` left it.
+- `pending-renamed` — as `pending`, with the manifest renamed in place of the edit.
+- `early-kit`, `stopped-kit` and `own-kit` — a killed `up` of either step, and the playbook kit moved to
+  `vendor` since, which is no tool root.
+- `lost` — this step's `up`, its image deleted, and the rollback; then the `down` alone over each receipt
+  or target that takes one of its conditions away.
+- `kept` — a target whose `up` keeps a bullet as guide text, read by the witness; then the `up` run by hand
+  with the overlay back as the image found it, and with the manifest cut short after the facts bullet. No
+  walk runs.
 
-It asserts what the criteria state, and for these cases what this section states. Each walk of the arm
-reads its receipt at `.governance/install.json` in the target, where the `down` reads it. The script keeps
-its receipt outside the target, since every `down` it runs finds an image and reads no receipt.
+Over the witness's own target the arm also runs the `up` again over its finished image, with the
+`manifest_path` answer and without it. It asserts what the criteria state, and for these cases what this
+section states. Each case from `touched` to `pending-renamed` asserts the one refusal, follows its remedy
+and ends `applied` with every unit and fact kept. The rollbacks of `added` and `by-hand` with no image of
+either step stop, then pass once this step's row is out of the receipt. Each walk of the arm reads its
+receipt at `.governance/install.json` in the target, where the `down` reads it. The script keeps its receipt
+outside the target, since every `down` it runs finds an image and reads no receipt.
 
 ```python
 # <scratch>/facts_probe.py <gov> <dir> fresh|moved|stopped|early|edited
@@ -326,7 +374,7 @@ show("rolled back")
 |---|---|---|---|
 | `kickoff-manifest/facts-to-overlay-2` | step id | the descriptor | the step reader's id shape |
 | `remove_stopped_up` | function | `tools/govkit/steps/kickoff_facts_moved.py` | lexicon cell `py.function snake`, verb `remove` |
-| `check_facts_bullet`, `check_up_finished`, `check_up_recorded` | functions | the same file | lexicon cell `py.function snake`, verb `check` |
+| `check_facts_bullet`, `check_up_recorded` | functions | the same file | lexicon cell `py.function snake`, verb `check` |
 | `cmd_up`, `cmd_down`, `cmd_witness`, `main` | functions | the same file | lexicon cell `py.function snake` |
 | `check_kickoff_facts_moved` | function | `tools/govkit/selftest.py` | lexicon cell `py.function snake`, verb `check` |
 
@@ -369,6 +417,9 @@ place, and one found after it is a `-3`.
   path at neither state, as rev-2 had it — lost to H1, H2 and L1 of
   `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1`: edits lost over this step's own image,
   a cut overlay recorded as the adopter's own, and a refusal once a kit prefix had moved.
+- A verdict on whether the earlier `up` finished, and a remedy for each answer, as rev-3 had it — lost to
+  H1 and H2 of `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2`: each verdict was wrong in
+  some state, and the remedy it picked then lost facts.
 - No undo at all — lost to the killed `up`: over an overlay already written, the `-2` `up` exits 2
   with `already holds` and the adopter is stuck.
 
@@ -378,9 +429,9 @@ place, and one found after it is a `-3`.
   image path from `derive_image_path`, and each path an image lists passes `check_contained` first.
 - perf / scale — N/A: three spawns per walk, as before, each reading two files.
 - error / empty / loading states — with no image an earlier `up` left, nothing to move exits 0 for every
-  verb and writes nothing. An image that does not parse is refused naming it, and so is a listed file at
-  neither recorded state. A `down` with no `-2` image restores nothing, and exits 0 unless an `up` of this
-  step ran and its image is lost, which exits 1.
+  verb and writes nothing. An image that does not parse is refused naming it, and so is every state that
+  rule 3 of the undo names. A `down` with no `-2` image restores nothing, and exits 0 unless the state
+  "The program" gives for its refusal holds, which exits 1.
 - observability — the `up` prints the killed `up` it undid, the paths it put back and the image it
   removed. The witness prints which answer it gave and the count of units it did not judge.
 - risks — a landed row is frozen, so a mistake costs a `-3`. The swap of the predecessor's `STEP_ID`
@@ -451,18 +502,22 @@ scratch clone of the unit's tip. `<program>` is the file S1 adds, read from this
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `step-rows-frozen` · `upgrade-walk` · `ratchet (both ways)` · `ratchet (key shape)` · `codebase-map coverage + freshness` · `docs` · `lexicon naming predicates` · `annotations` · `memory hygiene`
 
-New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, `remove_stopped_up` not called, its return over the predecessor's finished `up` taken out, its refusal taken out, its undo skipped, `reverted` taken out of the row, `cmd_down` left the predecessor's, each of its conditions taken out, a kept bullet counted by the witness, and a cut manifest read as edited · floor none
+New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, `remove_stopped_up` not called, its return over the predecessor's finished `up` taken out, its return over this step's taken out or not asking the answered path, its refusal taken out, that refusal without the manifest's own condition or without the answered path's, its undo skipped, the undo of a file that was there skipped or made a removal, `reverted` taken out of the row, `cmd_down` left the predecessor's, each condition of it and of `check_up_recorded` taken out, and a kept bullet counted by the witness · floor none
 
 The arm's not-applied answers, `kept` and each case that starts from an earlier `up` carry a liveness check
-that the `up` moved the facts. `fresh` and `lost` start from none, and their walk's own check reads the
-manifest moved. So none passes over a target with nothing to move.
+that the `up` moved the facts. `fresh`, `lost` and `by-hand` start from none. The walk's own check reads the
+manifest moved in the first two, and in `by-hand` it reads the stop with `already holds`. So none passes over
+a target with nothing to move.
 
 The text comparison reds `moved`, and the step id `fresh`. `remove_stopped_up` not called reds `stopped`. Its
-return over the predecessor's finished `up` taken out reds `edited` and `added`, its refusal taken out reds
-`touched`, `torn`, `halted` and `reworded`, and its undo skipped reds the three `-kit` cases. `reverted` taken
-out of the row reds `added`, and so does a `cmd_down` that does not ask for the predecessor's image. A
-`cmd_down` left the predecessor's, or without any other of its conditions, reds `lost`. The last two breaks
-red `kept`.
+return over the predecessor's finished `up` taken out reds `edited` and `added`. Its return over this step's
+finished `up` taken out reds the `up` run again over AC2's target, and that return without the answered path
+reds `renamed-copy`. Its refusal taken out reds every case from `touched` to `pending-renamed`; without the
+manifest's own condition it reds `kept`, and without the answered path's `renamed-back`. Its undo skipped reds
+the three `-kit` cases, and the undo of a file that was there, skipped or made a removal, reds `crlf`.
+`reverted` taken out of the row reds `added`, and so does a `cmd_down` that does not ask for the predecessor's
+image. A `cmd_down` left the predecessor's reds `lost`, `added` and `by-hand`, and one without any other
+condition, its own or `check_up_recorded`'s, reds `lost`. A kept bullet counted by the witness reds `kept`.
 
 ## 8. Open questions
 
@@ -473,6 +528,7 @@ none
 - rev-1 · 2026-12-29 · initial draft.
 - rev-2 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1`: the arm's sixth case, `added`, in section 4 "The probe", AC6 and section 7.
 - rev-3 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-2`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-3` and `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-4`: a killed `up` undone or refused, the `down` whose exit is the verdict, and the arm's added cases, in S2 to S4, sections 4 and 5, AC5, AC6, and sections 7 and 10.
+- rev-4 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-5`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-6` and `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-7`: an `up` that refuses on bytes alone with one remedy, a `down` whose refusal names two histories, and the arm's added cases and breaks, in S2 and S3, and sections 4, 5 and 7.
 
 ## 10. Reuse audit
 
