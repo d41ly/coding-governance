@@ -50,10 +50,10 @@ ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitne
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-29 |
+| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 19 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,8 +82,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 9 more under prompts/ |
-| reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 13 more under prompts/ |
+| reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-4.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-3.md` and 2 more under build/ |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |
 | logs | `2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-1-acceptance-ledger.md` |
