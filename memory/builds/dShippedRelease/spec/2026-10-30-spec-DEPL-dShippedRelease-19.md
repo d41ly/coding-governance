@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-19 — the integrations `import` of an adopter's CI jobs as legs: only a job ruled `import`, test jobs only, each through an adapter row
 
-**Status:** DEFERRED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0429@78bd7623 whole
 
@@ -271,7 +271,7 @@ TOOL-dWitnessedBar-28's schema lands.
 
 ## 7. Gates
 
-`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest`
+`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `run-gates adopter e2e`
 
 New arm: tools/integrations/ci_import.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC12 · planted census and ruling records, a workflow with each kind of job, a deleted row, saved conclusions of each state · none
 
@@ -313,6 +313,7 @@ anything, that a job's verdict covers the SHA being landed, or any host but GitH
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

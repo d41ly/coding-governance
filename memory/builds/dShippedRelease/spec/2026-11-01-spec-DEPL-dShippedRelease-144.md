@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched
 
-**Status:** DEFERRED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -250,7 +250,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest`
+`recall floor` · `recall floor arms` · `govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest` · `run-gates adopter e2e`
 
 New arm: tools/loop/deploy_fixture.py · covers AC4 AC5 AC8 AC12 AC19 AC20 AC22 AC24 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -298,6 +298,7 @@ New arm: tools/lib/resolve-python.test.sh · covers none · the `path_key_py` ro
 - rev-3 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
