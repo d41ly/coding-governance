@@ -580,3 +580,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T21:40:48Z dispatch · item 4d202848 DEPL-dShippedRelease-89 · reason tools/integrations/ci/ci_emit.py tools/integrations/kit.toml
 
 2026-12-29T21:40:50Z brief · item DEPL-dShippedRelease-89 · reason 1cb31cbcb9a1 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-89-build-brief.md
+
+2026-12-29T22:08:57Z dispatch · item d9bb02d5 DEPL-dShippedRelease-19 · reason tools/integrations/ci_import.py tools/integrations/adapters.py tools/integrations/kit.toml tools/integrations/README.md tools/runtime/points.toml tools/playbook/layers.toml tools/run-gates/remote_verdict.py tools/govkit/usage.toml tools/gate-legs.json help/ci-import.md help/README.md
+
+2026-12-29T22:09:07Z brief · item DEPL-dShippedRelease-19 · reason a7387a7233e4 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-19-build-brief.md
