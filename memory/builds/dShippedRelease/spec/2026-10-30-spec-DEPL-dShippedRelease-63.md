@@ -1,6 +1,6 @@
-# DEPL-dShippedRelease-63 — `derive_public_remote` strips the whole userinfo of a non-ssh remote
+# DEPL-dShippedRelease-63 — `derive_public_remote` strips the whole userinfo of a remote that bears a credential
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-63-deviation-1101.md](../build/2026-12-29-build-DEPL-dShippedRelease-63-deviation-1101.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-63-deviation-1102.md](../build/2026-12-29-build-DEPL-dShippedRelease-63-deviation-1102.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-63-deviation-1103.md](../build/2026-12-29-build-DEPL-dShippedRelease-63-deviation-1103.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-63-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-63-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-63-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-63-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-63-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-63-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-63-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-63-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -23,21 +25,30 @@
 ## 1. Goal
 
 Close finding id 46 of `reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md`,
-HIGH, which shares item H8 with id 92 (DEPL-dShippedRelease-64). Unit 25 S4 strips only the userinfo
-password, so `https://<token>@host/repo`, which has no password part, survives and ships in an
-adopter's committed `.governance/install.json`, against S4's own "no credential may survive it". A
-second rule for one fact sits beside `test_credential_bearing`, which already calls that shape
-credential-bearing.
+HIGH, which shares item H8 with id 92 (DEPL-dShippedRelease-64). As the audit read it, unit 25 S4 took
+out the password alone, so `https://<token>@host/repo`, which has no password part, would ship in an
+adopter's committed `.governance/install.json`, against S4's own "no credential may survive it", by a
+second rule beside `test_credential_bearing`, which already calls that shape credential-bearing.
+
+Unit 25 closed that gap in its own pass: the predicate decides, the whole userinfo goes, and an address
+that still reads as bearing a credential is recorded as `null`. What is left here is where the strip
+starts, and one table for the shapes of the address.
 
 ## 2. Scope (IN)
 
 - **S1** — The write. `derive_public_remote(root)` asks
   `test_credential_bearing("source_remote", url)` (TOOL-dSafePassage-38 S1), and on true strips the
-  whole userinfo of any non-ssh scheme, the span `tools/govkit/upgrade_steps.py#REDACT_USERINFO_RE`
-  matches at the value's start, to the last `@` before the first `/`. A bare user on an `ssh://` URL (TOOL-dSafePassage-44) and an
-  scp-shaped remote stand. Observed by AC1.
-- **S2** — Unit 25 §8 F6's "strip the password" and its AC5 plant are read as superseded by S1. AC1
-  here holds both shapes. Observed by AC1.
+  whole userinfo, the span `tools/govkit/upgrade_steps.py#REDACT_USERINFO_RE` matches at the value's
+  start, to the last `@` before the first `/` after the scheme. The predicate alone decides, on every
+  scheme, so the userinfo of an `ssh://` address goes when it holds a password. A bare user on an
+  `ssh://` URL (TOOL-dSafePassage-44) and an scp-shaped remote stand. Unit 25 S4 landed the predicate's
+  call, the strip and the `null`; this unit binds the strip to the start of the value. A second address
+  inside the first keeps its own userinfo, so a credential there makes the whole value `null`, by unit
+  25 S4's re-read, and nothing is rewritten inside a path or a query. Observed by AC1; the arm of §7
+  holds the ssh password and the second address.
+- **S2** — One strip and one table. Unit 25's S4 and §8 F6 state the strip S1 starts from, so no second
+  strip stands beside it, and the addresses that unit planted for its AC5 are rows of the table of §7.
+  AC1 here holds both `https` shapes. Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -46,11 +57,11 @@ credential-bearing.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-25` — `derive_public_remote`, S4's value, and the `source_remote` field
+- **consumes-from** `DEPL-dShippedRelease-25` — `derive_public_remote` with its strip and its `null`, S4's value, and the `source_remote` field
 - **hands-off** `DEPL-dShippedRelease-64` — the plant table `https://tok@example.invalid/g`, which that unit reads back at the receipt
-- **hands-off** `DEPL-dShippedRelease-96` — S1's scheme clause, which that unit supersedes (review id 22)
+- **hands-off** `DEPL-dShippedRelease-96` — S1's strip, which the predicate already decides on every scheme, so S1 holds no scheme clause for that unit to supersede (review id 22)
 - **hands-off** `DEPL-dShippedRelease-98` — the plant table, which that unit extends and drives (review id 48)
-- **hands-off** `DEPL-dShippedRelease-99` — S2's supersession, past which that unit re-reads the value (review id 93)
+- **hands-off** `DEPL-dShippedRelease-99` — S2's one strip, whose value the re-read that unit states already reads (review id 93)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 26, 63)
 
 ## 4. Design
@@ -60,21 +71,23 @@ credential-bearing.
 - `tools/govkit/upgrade_steps.py#test_credential_bearing`, landed (TOOL-dSafePassage-38 S1), returns true for a `<scheme>://` URL carrying userinfo before its host and keeps scp form out; DEPL-dShippedRelease-31 §5 uses the same predicate for its remote.
 - `#render_redacted_config` there writes `<redacted>` where this strip writes nothing, so it is no strip.
 - The ladder's reader is `tools/govkit/govkit.py#resolve_remote`; unit 25 S4 reads it with `GOV_REMOTE`, which names the target's remote, set aside, and it does not change.
+- DEPL-dShippedRelease-25 landed the strip ahead of this unit. At the parent of the pass commit `5747ddb2c1`, `derive_public_remote` asks the predicate, takes the userinfo out at every match in the value, and re-reads the result.
 
 ### Files touched (estimate)
 
-- `tools/govkit/govkit.py`: S1
-- `tools/govkit/selftest.py`: the shape table of §7
+- `tools/govkit/govkit.py`: S1, the strip's start
+- `tools/govkit/selftest.py`: `PUBLIC_REMOTE_PLANTS` and `check_public_remote`, the table and the arm of §7, with unit 25's AC5 plants moved in from `check_receipt_source`
 
 ## 5. Production-readiness checklist
 
 - security — this is the write boundary of a value that ships in an adopter's tree; the predicate is
   the parent's one rule, and the plant table holds each shape.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — the criteria of §6 name each refused and empty state.
-- observability — each state prints the line §2 names, on green and red.
+- error / empty / loading states — the `null` and its line are unit 25 S4's, and the table of §7 holds
+  the shapes that reach them.
+- observability — a value recorded as `null` prints unit 25 S4's line, which names no value.
 - risks — a remote whose user is meaningful loses it in the record only; the record's job is to name
-  the host.
+  the host. An address with a credential in a second address inside it loses the host too, being `null`.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -94,7 +107,7 @@ credential-bearing.
 
 `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
-New arm: tools/govkit/selftest.py · covers AC1 AC2 · a table of the four shapes, its failing case the password-only strip · none
+New arm: tools/govkit/selftest.py · covers AC1 AC2 · `check_public_remote` over the one table `PUBLIC_REMOTE_PLANTS`, which holds the four shapes of §6, those DEPL-dShippedRelease-25 planted for its AC5, a raw and an encoded `@` in the userinfo, a port, an `@` in the path and a second address, each read through the function, and one stripped and one kept read back from the receipt a real `apply` writes; its failing case the password-only strip · none
 
 ## 8. Open questions
 
@@ -105,14 +118,17 @@ none
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 46 (HIGH, item H8) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 96, 98, 99, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §4, §6, §10 · re-grounded on HEAD `04fefcde5c`: TOOL-dSafePassage-38 and -44 landed, so the predicate and its exemption are cited as symbols, the strip's span is the landed redactor's, and each criterion states the remote as a scratch repository's `origin`, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · title, §1, §2 S1 and S2, §3 Edges, §4 Evidence and Files touched, §5 error, observability and risks, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `5747ddb2c1`: 2026-12-29-build-DEPL-dShippedRelease-63-deviation-1101 (unit 25 had landed the strip and the `null`, and this unit binds the strip to the start of the value: §1, S1, S2, Edges, Evidence, §5, §10), 2026-12-29-build-DEPL-dShippedRelease-63-deviation-1102 (the predicate decides on every scheme, so an ssh address holding a password is stripped: title, S1, Edges) and 2026-12-29-build-DEPL-dShippedRelease-63-deviation-1103 (the one table and its arm: S2, Files touched, §7, §10), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-63-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
 The seam reused is TOOL-dSafePassage-38's `test_credential_bearing` with TOOL-dSafePassage-44's ssh
 exemption, both landed in `tools/govkit/upgrade_steps.py`, with `#REDACT_USERINFO_RE` there for the span. The
 scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the predicate as the likely
-reuse, and no strip of userinfo has landed at `04fefcde5c`, so no existing seam fits for the strip. The recall probe surfaced TOOL-dSafePassage-44 and report item
-H8, which agree with this reading.
+reuse. At `04fefcde5c` no strip of userinfo had landed, so no existing seam fits for the strip at that base;
+DEPL-dShippedRelease-25's pass then landed one inside `tools/govkit/govkit.py#derive_public_remote`, so that
+function is the seam the strip extends, and that unit's AC5 plants are the seam the table extends. The recall
+probe surfaced TOOL-dSafePassage-44 and report item H8, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "how is a credential bearing remote url classified and redacted before it reaches a receipt" --terms "test_credential_bearing render_redacted_config userinfo remote token bare user receipt source_remote"`
