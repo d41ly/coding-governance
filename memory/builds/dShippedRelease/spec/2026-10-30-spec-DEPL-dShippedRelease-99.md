@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-99 — `derive_public_remote` re-reads its own output, and a credential that survives records `null`
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-99-deviation-1134.md](../build/2026-12-29-build-DEPL-dShippedRelease-99-deviation-1134.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md](../build/2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md](../build/2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-99-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-99-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-99-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-99-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -25,18 +27,24 @@
 ## 1. Goal
 
 Close finding id 93 of `reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md`, HIGH, which shares item H7 with ids 22, 33 and 48
-(DEPL-dShippedRelease-96, -97, -98). Unit 63 S2 reads unit 25's strip as superseded and nothing reads
-the value after the strip, so any shape the strip misses ships in a committed receipt with the adopter's
-check green. `test_credential_bearing` tests every match in a text, and the strip changes one, so a URL
-holding a second userinfo survives it. Unit 25 S4 promises no credential survives. This unit checks
-that promise on the value written.
+(DEPL-dShippedRelease-96, -97, -98). As the finding read the specs, nothing read the value after the
+strip, so any shape the strip missed would ship in a committed receipt with the adopter's check green.
+`test_credential_bearing` tests every match in a text, and the strip changes one, so a URL holding a
+second userinfo survives it. Unit 25 S4 promises no credential survives.
+
+The re-read stood before this unit's pass: DEPL-dShippedRelease-25 landed it in `derive_public_remote`, and
+AC1 held at the dispatch commit. This unit adds no second one. It proves the promise on the value a real
+`apply` writes, and has the printed line say which remote to change and to what.
 
 ## 2. Scope (IN)
 
 - **S1** — The re-read. `derive_public_remote` asks `test_credential_bearing("source_remote", value)` on
-  its own stripped value. True returns `None`, and the writer records `source_remote: null`, printing
-  `source_remote — not recorded · a credential survived the strip`, the path unit 25 S4 gives a remote
-  it cannot record. The line names no value. Observed by AC1.
+  its own stripped value. True returns `None`, and the writer records `source_remote: null`, the path unit
+  25 S4 gives a remote it cannot record. DEPL-dShippedRelease-25 landed the check, and this unit leaves it as
+  it was. In that function it changes the words of one line, which now reads
+  `source_remote — not recorded · a credential in the address of origin could not be taken out: give that remote an address that holds none`,
+  where `origin` is the name of the remote that was read. The line holds no part of the address. Observed
+  by AC1.
 - **S2** — The order. S1 runs inside `derive_public_remote`, so the receipt writer needs no refusal and
   unit 62 S3's rule that a writer never decides after a write stands. Observed by AC2.
 
@@ -47,9 +55,9 @@ that promise on the value written.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-96` — the strip's output, which this unit re-reads
+- **consumes-from** `DEPL-dShippedRelease-96` — the strip's output, which the re-read of S1 grades
 - **consumes-from** `DEPL-dShippedRelease-63` — S2's reading that left no second strip
-- **consumes-from** `DEPL-dShippedRelease-25` — S4's `null` path and its promise
+- **consumes-from** `DEPL-dShippedRelease-25` — S4's `null` path, its promise, and the re-read it landed
 - **consumes-from** `DEPL-dShippedRelease-62` — S3's rule, which this unit keeps
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 16, 43); its pass writes `tools/govkit/steps/receipt_schema_5.py`, which its §4 omits
 
@@ -59,19 +67,23 @@ that promise on the value written.
 
 - `tools/govkit/upgrade_steps.py#test_credential_bearing`, landed, walks every match in the tested text and returns true on the first not exempt. At `04fefcde5c` it answers true over AC1's value before and after the strip DEPL-dShippedRelease-96 S1 states.
 - `memory/TEMPLATE-SPEC.md`, "Security boundaries": re-check caps after any transform that can grow content; the same rule applies to one that can miss.
-- Unit 25 S4: "A filesystem path or no remote writes `null` and prints that no remote can be recorded."
+- Unit 25 S4: "A filesystem path, no remote, or an address that still reads as bearing a credential writes `null` and prints why, naming no value."
+- `tools/govkit/govkit.py#derive_public_remote`: the check on the stripped value stood at `277dccb492^`, the parent of this unit's pass.
 - Unit 62 S3: "`derive_receipt_fields` keeps the values and holds no refusal".
 
 ### Supersedes
 
-- Unit 63 S2's reading stands, and this re-read takes the place the second strip held.
-- Unit 25 S4's `null` line gains this one case.
+- Unit 63 S2's reading stands: the re-read takes the place the second strip held.
+- Unit 25 S4's `null` line holds this case already, and this unit replaces its words with those of S1.
 
 ### Files touched (estimate)
 
 - `tools/govkit/govkit.py`: S1
 - `tools/govkit/selftest.py`: the case of §6
 - `tools/govkit/steps/receipt_schema_5.py`: `--case remote-survives`
+- `help/upgrade-steps.md`: what §5 names
+- `memory/map/generated/symbols.json`: the symbol map, rendered again for the new function
+- the build's generated indexes, rendered again for the records of the pass
 
 ## 5. Production-readiness checklist
 
@@ -82,7 +94,9 @@ that promise on the value written.
 - risks — an adopter with such a remote records `null` and loses the provenance line; the receipt's job here is to carry no secret.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — the section of `help/upgrade-steps.md` on where an install came from says that an address
+  still holding a password after its own is taken out is recorded as `null`, and its advice asks for an
+  address with no password in it.
 
 ## 6. Acceptance criteria
 
@@ -90,13 +104,16 @@ that promise on the value written.
   `https://example.invalid/g?x=https://tok@example.invalid/g`, it returns `None`, and the printed line
   holds `not recorded` and no `tok`.
   Red when: a credential the strip missed ships in a committed receipt.
-- **AC2** — When `python receipt_schema_5.py --fixture --case remote-survives` runs `apply` at that
-  remote, it exits 0, the receipt holds `source_remote: null`, and no file holds `tok`.
+- **AC2** — When `python receipt_schema_5.py --fixture --case remote-survives` runs `apply` from a gov
+  whose remote is AC1's address with a longer secret in the place of `tok`, it exits 0 and the receipt
+  holds `source_remote: null`. No run of characters of that secret, of the length
+  `run_remote_survives` in `tools/govkit/steps/receipt_schema_5.py` reads by, is in a file of the target, in the
+  name of one, or in what `apply` printed.
   Red when: the check refuses after LAND, or the value reaches a tree.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 · a remote holding a second userinfo, its failing case the re-read cut out · none
 
@@ -112,13 +129,15 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 · a remote holding a second
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 93 (HIGH, item H7) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the predicate landed and tests every match as this spec says, seen by a scratch probe over AC1's value, and the fixture module joins the write set, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §1, §2 S1, §3 Edges, §4 Evidence, Supersedes and Files touched, §5 user docs, §6 AC2, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `277dccb492`: 2026-12-29-build-DEPL-dShippedRelease-99-deviation-1133 (unit 25 had landed the re-read, so the pass changes one line's words and adds the case: §1, S1, Edges, Evidence, Supersedes, §10; its clause that the pass adds the AC1 row of the address table is not folded, since the row stood at `277dccb492^` and the pass only labels it and asserts the line whole), 2026-12-29-build-DEPL-dShippedRelease-99-deviation-1134 (the line names the remote and says what to do: S1, Supersedes), 2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135 (the case plants a longer secret and reads for each piece of it: AC2) and 2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136 (the help page, the symbol map and the build's generated indexes, the map's guard adding the leg `recall floor`: Files touched, §5, §7).
 
 ## 10. Reuse audit
 
-The seam extended is `derive_public_remote` (unit 25 S4), with
+The seam extended is `derive_public_remote` (unit 25 S4) and the re-read it already holds, with
 `tools/govkit/upgrade_steps.py#test_credential_bearing` the predicate. The scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names no post-transform check of a remote, and
-none has landed at `04fefcde5c`, so no existing seam fits for the re-read. The recall probe surfaced unit 63 and report item H7, which agree with this reading.
+none had landed at `04fefcde5c`; DEPL-dShippedRelease-25 landed one after it, so no existing seam fits
+outside `derive_public_remote`, and a second re-read beside its own would be a second answer to one question. The recall probe surfaced unit 63 and report item H7, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "what makes an ssh url with a password credential bearing" --terms "test_credential_bearing SSH_BARE_USER_SCHEMES userinfo ssh password source_remote receipt strip derive_public_remote"`
