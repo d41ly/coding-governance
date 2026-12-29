@@ -484,3 +484,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T02:58:34Z dispatch · item cd6b1bc6 DEPL-dShippedRelease-96 · reason tools/govkit/govkit.py tools/govkit/selftest.py
 
 2026-12-29T02:58:36Z brief · item DEPL-dShippedRelease-96 · reason a919fca42435 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-96-build-brief.md
+
+2026-12-29T03:29:51Z dispatch · item a3c415fc DEPL-dShippedRelease-101 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/steps/receipt_schema_5.py help/upgrade-steps.md
+
+2026-12-29T03:29:53Z brief · item DEPL-dShippedRelease-101 · reason 45dd35629d0c memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-101-build-brief.md
