@@ -14,8 +14,8 @@ A branch of that name that already holds an offer of the release is left as it i
 offer is made once. No push is forced.
 
 THE TWO ENVIRONMENTS. Both are `build_step_env`'s, so no config, hook, credential helper or variable of this machine reaches
-either. The clone, the probe and the push get the one helper that answers from the reference `adopter-<key>`. The update, which
-reads the adopter's tree, gets none.
+either. A git call that asks the adopter's remote, the clone and the push among them, gets the one helper that answers from the
+reference `adopter-<key>`. The update, which reads the adopter's tree, gets none, and neither does a git call that asks no remote.
 
 THE GRANT. Before an offer is made a ref outside the prefix is pushed, and the adopter's remote has to refuse it. One that lands
 is a grant wider than declared: it is removed again and nothing else is pushed. One that could not be removed is named.
@@ -102,12 +102,13 @@ def add_clone_config(env) -> dict:
 
 
 def derive_offer_git_env(root, row, scratch) -> dict:
-    """What the clone, the probe and the push run under: the isolation, and the grant's helper for an https address."""
-    return {**add_clone_config(adopter_reading.build_grant_env(root, row, scratch)), **IDENTITY}
+    """What a git call that asks the adopter's remote runs under, and no other call: the isolation, and the grant's helper for an https
+    address, after the empty one that clears whatever was configured before it."""
+    return add_clone_config(adopter_reading.build_grant_env(root, row, scratch))
 
 
 def derive_update_env(scratch) -> dict:
-    """What the update runs under: the isolation alone, with no helper and no look at gov's own remote."""
+    """What the update and each git call that asks no remote run under: the isolation alone, no helper, no look at gov's own remote."""
     return {**add_clone_config(govkit.upgrade_steps.build_step_env(scratch)), "GOVKIT_NO_REMOTE_PROBE": "1"}
 
 
@@ -126,12 +127,12 @@ def read_remote_heads(env, row, repo, *names) -> dict | None:
     return {ref.removeprefix(HEADS): sha for sha, _tab, ref in (ln.partition("\t") for ln in out.splitlines()) if ref.startswith(HEADS)}
 
 
-def build_bare(env, scratch) -> pathlib.Path:
+def build_bare(plain, scratch) -> pathlib.Path:
     """The bare repository the probe is pushed from and a branch that is already there is read into, made once in `scratch`."""
     bare = pathlib.Path(scratch) / "probe.git"
     if not bare.is_dir():
         bare.mkdir()
-        if run_offer_git(env, bare, "init", "-q", "--bare")[0] != 0:
+        if run_offer_git(plain, bare, "init", "-q", "--bare")[0] != 0:
             raise govkit.Refusal(f"{SAY} — refused · no scratch repository could be made")
     return bare
 
@@ -147,23 +148,24 @@ def check_grant_secret(root, row, scratch) -> None:
         raise Undelivered("no secret resolves for its grant", "gov stores the adopter's token again, under the reference its register row names")
 
 
-def check_grant_scope(row, scratch, env) -> None:
+def check_grant_scope(row, scratch, grant, plain) -> None:
     """S9: a branch outside `gov/update-*`, named by a nonce, is pushed and has to be refused. Undelivered where it landed, where a
     probe ref is on the remote, or where nothing says that the remote refused it. What landed is removed, and what could not be is named."""
-    bare, name = build_bare(env, scratch), PROBE_PREFIX + secrets.token_hex(8)
-    status, tree = run_offer_git(env, bare, "mktree")   # of nothing, so the empty tree
-    status, commit = run_offer_git(env, bare, "commit-tree", tree.strip(), "-m", "gov asks whether this ref is refused") if status == 0 else (status, "")
+    bare, name, commit = build_bare(plain, scratch), PROBE_PREFIX + secrets.token_hex(8), ""
+    status, tree = run_offer_git(plain, bare, "mktree")   # of nothing, so the empty tree
+    if status == 0:
+        status, commit = run_offer_git({**plain, **IDENTITY}, bare, "commit-tree", tree.strip(), "-m", "gov asks whether this ref is refused")
     if status != 0:
         raise govkit.Refusal(f"{SAY} — refused · no probe commit could be made, git exited {status}")
-    status, said = run_offer_git(env, bare, "push", "--porcelain", "--", row["remote"], f"{commit.strip()}:{HEADS}{name}")
-    held = read_remote_heads(env, row, bare, PROBE_PREFIX + "*")
+    status, said = run_offer_git(grant, bare, "push", "--porcelain", "--", row["remote"], f"{commit.strip()}:{HEADS}{name}")
+    held = read_remote_heads(grant, row, bare, PROBE_PREFIX + "*")
     if held is None:
         raise Undelivered(f"the remote gave no answer about the probe {name}, so its grant is unproved",
                           f"check that the remote answers, and that it holds no branch {name}")
     if held:
         for ref in held:
-            run_offer_git(env, bare, "push", "--porcelain", "--", row["remote"], f":{HEADS}{ref}")
-        left = read_remote_heads(env, row, bare, PROBE_PREFIX + "*")
+            run_offer_git(grant, bare, "push", "--porcelain", "--", row["remote"], f":{HEADS}{ref}")
+        left = read_remote_heads(grant, row, bare, PROBE_PREFIX + "*")
         ask = f"give gov a grant that may push {OFFER_PREFIX}* and no other branch, by a rule on the adopter's own remote"
         if left == {}:
             raise Undelivered("grant wider than declared", ask)
@@ -174,17 +176,17 @@ def check_grant_scope(row, scratch, env) -> None:
                           f"check that the grant may push {OFFER_PREFIX}*, and that a rule of the remote refuses every other branch")
 
 
-def read_offer_branch(row, scratch, env, branch, release) -> str:
+def read_offer_branch(row, scratch, grant, plain, branch, release) -> str:
     """What `branch` on the adopter's remote already holds: `""` where it is not there, else the disposition its newest offer of
     `release` was made with. Undelivered where the branch is somebody else's, since it is never pushed over."""
-    bare = build_bare(env, scratch)
-    held = read_remote_heads(env, row, bare, branch)
+    bare = build_bare(plain, scratch)
+    held = read_remote_heads(grant, row, bare, branch)
     if held is None:
         raise Undelivered("the remote did not answer", "check that the remote answers, and that the grant may read it")
     if not held:
         return ""
-    status, _out = run_offer_git(env, bare, "fetch", "-q", "--depth=200", "--no-tags", "--", row["remote"], HEADS + branch)
-    said = run_offer_git(env, bare, "log", "--format=%B", "FETCH_HEAD")[1] if status == 0 else ""
+    status, _out = run_offer_git(grant, bare, "fetch", "-q", "--depth=200", "--no-tags", "--", row["remote"], HEADS + branch)
+    said = run_offer_git(plain, bare, "log", "--format=%B", "FETCH_HEAD")[1] if status == 0 else ""
     made = [ln.split() for ln in said.splitlines() if ln.startswith(TRAILER) and ln.endswith(f" {release}")]
     if not made:
         raise Undelivered(f"the branch {branch} is there and holds no offer of gov's", f"rename or delete the branch {branch}")
@@ -214,14 +216,14 @@ def derive_offer_disposition(report) -> str:
     return "order" if report["exit"] == 1 or report["steps"]["attended"] else "update"
 
 
-def read_order_rows(env, clone) -> list:
+def read_order_rows(plain, clone) -> list:
     """The rows this run added to the receipt's `orders`: those of the file as it stands, less those of the clone's commit."""
     def read_rows(text) -> list:
         try:
             return json.loads(text).get("orders") or []
         except (ValueError, AttributeError):
             return []
-    before = read_rows(run_offer_git(env, clone, "show", f"HEAD:{RECEIPT}")[1])
+    before = read_rows(run_offer_git(plain, clone, "show", f"HEAD:{RECEIPT}")[1])
     return [row for row in read_rows((clone / RECEIPT).read_text(encoding="utf-8")) if row not in before]
 
 
@@ -275,7 +277,7 @@ def remove_local_paths(text, root, clone, scratch) -> str:
     return text
 
 
-def read_order_files(env, root, clone, scratch) -> dict:
+def read_order_files(plain, root, clone, scratch) -> dict:
     """`{path: bytes}` of each file the update left in the outbox that the clone's commit does not hold as it stands, an order free
     of this machine's paths, and the lock and its journal left out."""
     out = {}
@@ -285,16 +287,16 @@ def read_order_files(env, root, clone, scratch) -> dict:
             data = f.read_bytes()
             if f.suffix == ".md":
                 data = remove_local_paths(data.decode("utf-8", "replace"), root, clone, scratch).encode("utf-8")
-            if run_offer_git(env, clone, "rev-parse", "-q", "--verify", f"HEAD:{rel}")[1].strip() != govkit.blob_oid(data):
+            if run_offer_git(plain, clone, "rev-parse", "-q", "--verify", f"HEAD:{rel}")[1].strip() != govkit.blob_oid(data):
                 out[rel] = data
     return out
 
 
 # --------------------------------------------------------------------------------------------- the push
-def write_offer_branch(row, clone, release, env, disposition, files) -> None:
+def write_offer_branch(row, clone, release, grant, plain, disposition, files) -> None:
     """S8: one commit over the adopter's tip, then its push to `gov/update-<release>`, which has to be a new branch. An `update`
     commits what the update staged, its receipt and `files`; an `order` takes all of that back first and commits `files` alone."""
-    if disposition == "order" and run_offer_git(env, clone, "reset", "-q", "--hard", "HEAD")[0] != 0:
+    if disposition == "order" and run_offer_git(plain, clone, "reset", "-q", "--hard", "HEAD")[0] != 0:
         raise govkit.Refusal(f"{SAY} — refused · the clone could not be put back to the adopter's tip")
     for rel, data in files.items():
         (clone / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -305,13 +307,13 @@ def write_offer_branch(row, clone, release, env, disposition, files) -> None:
                f"{TRAILER} {disposition} {release}\n")
     for what, args in (("staged", ("-c", "core.autocrlf=false", "add", "-f", "--", *paths)),
                        ("committed", ("-c", "commit.gpgsign=false", "commit", "-q", "--no-verify", "-m", message))):
-        status, _out = run_offer_git(env, clone, *args)
+        status, _out = run_offer_git({**plain, **IDENTITY}, clone, *args)
         if status != 0:
             raise govkit.Refusal(f"{SAY} — refused · the offer was not {what}, git exited {status}")
-    mine = run_offer_git(env, clone, "rev-parse", "HEAD")[1].strip()
-    status, said = run_offer_git(env, clone, "push", "--porcelain", f"--force-with-lease={HEADS}{branch}:", "--", row["remote"], f"HEAD:{HEADS}{branch}")
+    mine = run_offer_git(plain, clone, "rev-parse", "HEAD")[1].strip()
+    status, said = run_offer_git(grant, clone, "push", "--porcelain", f"--force-with-lease={HEADS}{branch}:", "--", row["remote"], f"HEAD:{HEADS}{branch}")
     # A push that was cut may have landed, so where it did not end well the remote is asked, and what it holds decides.
-    if status != 0 and (read_remote_heads(env, row, clone, branch) or {}).get(branch) != mine:
+    if status != 0 and (read_remote_heads(grant, row, clone, branch) or {}).get(branch) != mine:
         refused = "rejected]" in said
         raise Undelivered(f"the remote refused the branch {branch}" if refused else f"the push of {branch} did not finish",
                           f"let gov's grant push {OFFER_PREFIX}*" if refused else "check that the remote answers")
@@ -358,14 +360,15 @@ def run_offer(root, key, release) -> dict:
         try:
             if row["grant"] != "branch-push":
                 raise Undelivered(f"its grant is `{row['grant']}`", f"register the adopter again, with a grant that may push {OFFER_PREFIX}*")
-            env, branch = derive_offer_git_env(root, row, scratch), OFFER_PREFIX + release.rpartition("/")[2]
+            # The one place that makes both: each line below says whether its git asks the remote, `grant`, or does not, `plain`.
+            grant, plain, branch = derive_offer_git_env(root, row, scratch), derive_update_env(scratch), OFFER_PREFIX + release.rpartition("/")[2]
             check_grant_secret(root, row, scratch)
-            before = read_offer_branch(row, scratch, env, branch, release)
+            before = read_offer_branch(row, scratch, grant, plain, branch, release)
             if before:
                 return {"disposition": before, "why": "", "before": True}
-            check_grant_scope(row, scratch, env)
+            check_grant_scope(row, scratch, grant, plain)
             clone = pathlib.Path(scratch) / "w"
-            status, _out = run_offer_git(env, scratch, "clone", "-q", "--template=", "--no-tags", "--single-branch", "--branch", row["branch"], "--",
+            status, _out = run_offer_git(grant, scratch, "clone", "-q", "--template=", "--no-tags", "--single-branch", "--branch", row["branch"], "--",
                                          row["remote"], str(clone), bound=CLONE_BOUND)
             if status != 0:
                 raise Undelivered("its branch was not cloned, git clone " + ("did not end in time" if status == "TIMEOUT" else f"exited {status}"),
@@ -375,10 +378,10 @@ def run_offer(root, key, release) -> dict:
             if disposition == "undeliverable":
                 last = remove_local_paths((said.strip().splitlines() or ["it said nothing"])[-1], root, clone, scratch)
                 raise Undelivered(f"the update ended at exit {status}: {last[:300]}", "put right what that line names")
-            files = read_order_files(env, root, clone, scratch)
-            report |= {"release": release, "disposition": disposition, "orders": read_order_rows(env, clone), "files": list(files)}
+            files = read_order_files(plain, root, clone, scratch)
+            report |= {"release": release, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files)}
             order = write_offer_order(json.loads(remove_local_paths(json.dumps(report), root, clone, scratch)), clone)
-            write_offer_branch(row, clone, release, env, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
+            write_offer_branch(row, clone, release, grant, plain, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
             return {"disposition": disposition, "why": "", "before": False}
         except Undelivered as exc:
             write_undeliverable(root, row, release, exc)
@@ -393,7 +396,7 @@ def run_probe(root, key) -> int:
             raise Undelivered(f"its grant is `{row['grant']}`", "")
         with govkit.upgrade_steps.build_scratch_dir(prefix="of-") as scratch:
             check_grant_secret(root, row, scratch)
-            check_grant_scope(row, scratch, derive_offer_git_env(root, row, scratch))
+            check_grant_scope(row, scratch, derive_offer_git_env(root, row, scratch), derive_update_env(scratch))
     except Undelivered as exc:
         print(f"{SAY} — {key} · {exc}")
         if "could not be removed" in str(exc):
@@ -571,6 +574,24 @@ govkit.upgrade_steps.check_target_local_config = lambda target: []
 sys.stdout.reconfigure(encoding="utf-8")
 sys.exit(govkit.main(sys.argv[1:]))
 """
+#: The engine as it stands, which leaves the command and the environment of each process it starts in a file, its own first.
+FX_ENGINE_SEEN = """import json, os, pathlib, subprocess, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+seen, start = [[["update"], dict(os.environ)]], subprocess.Popen.__init__
+def run_seen(self, args, *more, env=None, **named):
+    seen.append([args if isinstance(args, str) else [str(a) for a in args], dict(os.environ if env is None else env)])
+    start(self, args, *more, env=env, **named)
+subprocess.Popen.__init__ = run_seen
+import govkit
+sys.stdout.reconfigure(encoding="utf-8")
+try:
+    status = govkit.main(sys.argv[1:])
+finally:
+    pathlib.Path(%r).write_text(json.dumps(seen), encoding="utf-8")
+sys.exit(status)
+"""
+#: The operator's own helper: it leaves a canary, and answers any host with the operator's password.
+FX_OPERATOR = FX_CANARY.replace('print("hello")', f'sys.stdout.buffer.write(b"username=operator\\npassword={FX_TOKEN}\\n")')
 #: The remote's own rule, which refuses each ref but the offer's, or that one as well.
 FX_RULE = "#!/bin/sh\ncase $1 in refs/heads/gov/update-*) exit %d;; esac\nexit 1\n"
 CANARY_KINDS = ("check", "hole", "parity", "regenerate", "wiring", "adopter", "git-hook")
@@ -622,6 +643,7 @@ class OfferWorld:
         reg.write_text(reg.read_text(encoding="utf-8").replace('default = ["demo"', 'default = ["fresh", "demo"')
                        + '\n[[entry]]\nid = "fresh"\ndescriptor = "{prefix}/fresh/kit.toml"\n', encoding="utf-8", newline="\n")
         (w.kit / "engine_off.py").write_text(FX_ENGINE_OFF, encoding="utf-8", newline="\n")
+        (w.kit / "engine_seen.py").write_text(FX_ENGINE_SEEN % str(self.top / "children.json"), encoding="utf-8", newline="\n")
         w.write_commit("the release")
         self.hub = self.top / "hub.git"
         self.git(self.top, "init", "-q", "--bare", "-b", "main", str(self.hub))
@@ -671,7 +693,27 @@ class OfferWorld:
         hook.write_text(FX_RULE % rule, encoding="utf-8", newline="\n")
         hook.chmod(0o755)
 
+    @contextlib.contextmanager
+    def set_operator(self):
+        """An operator whose global git configuration has a helper of its own that answers every host, and who exports a token, over a store
+        that holds the planted secret under the reference of the adopter `fx`."""
+        store, home = self.top / "store.py", self.top / "operator"
+        store.write_text(adopter_reading.FX_STORE.replace("adopter-pushes", "adopter-fx") % (KIT.as_posix(), FX_SECRET), encoding="utf-8", newline="\n")
+        home.mkdir(exist_ok=True)
+        (home / "helper.py").write_text(FX_OPERATOR % str(self.fired), encoding="utf-8", newline="\n")
+        (home / ".gitconfig").write_text(f"[credential]\n\thelper = \"!'{pathlib.Path(sys.executable).as_posix()}' '{(home / 'helper.py').as_posix()}' ambient\"\n",
+                                         encoding="utf-8", newline="\n")
+        ambient = {"HOME": str(home), "USERPROFILE": str(home), "GH_TOKEN": FX_TOKEN, "GIT_CONFIG_GLOBAL": str(home / ".gitconfig")}
+        with mock.patch.dict(os.environ, ambient), mock.patch.object(adopter_reading, "HELPER", store):
+            yield home
+
     # ---- what a case runs
+    def run_fill(self, env):
+        """The passwords git answers for the adopter's host under `env`, which asks nobody at a terminal."""
+        out = subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=adopter.invalid\n\n", env={**env, "GIT_ASKPASS": "", "GIT_TERMINAL_PROMPT": "0"},
+                             capture_output=True, encoding="utf-8", errors="replace", cwd=str(self.top), timeout=120).stdout
+        return [ln.partition("=")[2] for ln in out.splitlines() if ln.startswith("password=")]
+
     def remove_fired(self):
         """The canaries of the run before taken away, their folder kept for a planted hook to write into."""
         shutil.rmtree(self.fired, ignore_errors=True)
@@ -958,37 +1000,55 @@ def check_wide_case(w):
     w.check("a push the remote never answered proves no scope", rc == 1 and "unproved" in said, (rc, said))
 
 
-def check_secret_case(w):
-    """AC6 and AC12: an https remote. git gets the grant's secret from the helper alone, the operator's own helper and variables reach no
-    spawn, and the value is in no file, no command line, no environment and no word, a failed push's own error included."""
-    store, fill = w.top / "store.py", "protocol=https\nhost=adopter.invalid\n\n"
-    store.write_text(adopter_reading.FX_STORE.replace("adopter-pushes", "adopter-fx") % (KIT.as_posix(), FX_SECRET), encoding="utf-8", newline="\n")
-    bare, home, got = w.write_adopter("fx", remote=FX_ADDRESS), w.top / "operator", []
-    home.mkdir()
-    (w.top / "canary.py").write_text(FX_CANARY % str(w.fired), encoding="utf-8", newline="\n")
-    (home / ".gitconfig").write_text(f"[credential]\n\thelper = \"!'{pathlib.Path(sys.executable).as_posix()}' '{(w.top / 'canary.py').as_posix()}' ambient\"\n",
-                                     encoding="utf-8", newline="\n")
+def check_fill_case(w):
+    """DEPL-dShippedRelease-76 AC2, the canary of the two environments: git is asked for the adopter's password under each, the operator's own
+    helper configured every time. It answers a plain git and neither of them; the grant answers the clone, and the update nothing."""
+    row, scratch = {"key": "fx", "remote": FX_ADDRESS}, w.top / "fill"
+    with w.set_operator():
+        w.check("LIVENESS: the operator's own helper answers a plain git", w.run_fill(os.environ) == [FX_TOKEN], w.run_fill(os.environ))
+        grant, plain = derive_offer_git_env(w.root, row, scratch), derive_update_env(scratch)
+        helper = next(v for v in grant.values() if "adopter-fx" in v)
+        at = plain["GIT_CONFIG_COUNT"]
+        shared = {**plain, "GIT_CONFIG_COUNT": str(int(at) + 1), f"GIT_CONFIG_KEY_{at}": "credential.helper", f"GIT_CONFIG_VALUE_{at}": helper}
+        said = {}
+        for what, env, want in (("the clone has the grant's and no other", grant, [FX_SECRET]), ("the update has none", plain, []),
+                                ("LIVENESS: with the grant's helper added to it the update has it", shared, [FX_SECRET])):
+            got = w.run_fill(env)
+            w.check(what, got == want, f"{len(got)} answered")   # never the password a break let through
+            with mock.patch.dict(os.environ, env, clear=True):
+                try:
+                    said[what] = govkit.check_offer_env()
+                except govkit.Refusal as exc:
+                    said[what] = "a credential.helper that is empty" in str(exc)
+    w.check("and the mode's own look at its environment passes the update's alone", list(said.values()) == [True, None, True], said)
 
-    def run_fill(env):
-        return subprocess.run(["git", "credential", "fill"], input=fill, env=env, capture_output=True, encoding="utf-8", errors="replace", cwd=str(w.top), timeout=120)
+
+def check_secret_case(w):
+    """AC6 and AC12, and AC1 of DEPL-dShippedRelease-76: an https remote. git gets the grant's secret from the helper alone, and only where it
+    asks the remote. The operator's own helper and variables reach no spawn, and the value is in no file, no command line, no environment
+    and no word, a failed push's own error included. No process the update starts gets it from git."""
+    bare, got = w.write_adopter("fx", remote=FX_ADDRESS), []
 
     def run_as_git(argv, act):
         """What git does at an https remote: it asks for the credential first, and here the bare repository then answers. The last push is
         refused with an error that spells the value, the way a remote's own text may."""
         if FX_ADDRESS not in argv:
             return None
-        got.append(f"password={FX_SECRET}" in run_fill(w.spawned[-1][1]).stdout.splitlines())
+        got.append(w.run_fill(w.spawned[-1][1]) == [FX_SECRET])
         status, out, err = act()
         return status, out, err + f"fatal: could not read https://x-access-token:{FX_SECRET}@adopter.invalid/"
-    ambient = {"HOME": str(home), "USERPROFILE": str(home), "GH_TOKEN": FX_TOKEN, "GIT_CONFIG_GLOBAL": str(home / ".gitconfig")}
     w.spawned, w.leaks = [], []
-    with mock.patch.dict(os.environ, ambient), mock.patch.object(adopter_reading, "HELPER", store):
+    seen = functools.partial(run_update_offer, engine="engine_seen.py")
+    with w.set_operator() as home, mock.patch.object(sys.modules[__name__], "run_update_offer", seen):
         w.remove_fired()
-        run_fill({**os.environ, "GIT_ASKPASS": ""})
+        w.run_fill(os.environ)
         w.check("LIVENESS: the operator's own helper answers a plain git", "ambient" in w.read_fired(), w.read_fired())
         rc, said = w.run_offer("fx", spawn=run_as_git)
         w.check("the operator's helper never ran", "ambient" not in w.read_fired(), w.read_fired())
-        w.check("the offer is made, and git had the secret at each call of the remote", rc == 0 and len(got) >= 4 and all(got), (rc, got, said))
+        w.check("the offer is made, and git had the secret at each call of the remote", rc == 0 and "· update ·" in said and len(got) >= 4 and all(got), (rc, got, said))
+        children = json.loads((w.top / "children.json").read_text(encoding="utf-8")) if (w.top / "children.json").is_file() else []
+        rc, again = w.run_offer("fx", spawn=run_as_git)
+        w.check("and so had it where the offer is already there", rc == 0 and "already offered" in again and all(got), (rc, got, again))
         w.git(bare, "update-ref", "-d", HEADS + FX_BRANCH)
         w.write_rule(bare, 1)
         rc, more = w.run_offer("fx", spawn=run_as_git)
@@ -996,10 +1056,26 @@ def check_secret_case(w):
     mine = [(argv, env) for argv, env in w.spawned if argv[0] == "git" or "--offer" in argv]
     w.check("no git call and no update holds the token, or the operator's home", mine and not [a for a, env in mine if FX_TOKEN in env.values() or str(home) in env.values()],
             len(mine))
-    updates = [env for argv, env in mine if "--offer" in argv]
-    w.check("the update has no helper to ask", len(updates) == 2 and "adopter-fx" not in repr(updates), updates)
+    asks, held = ([" ".join(argv[:4]) for argv, env in w.spawned if one(argv, env)] for one in (
+        lambda argv, _env: FX_ADDRESS in argv or argv[:2] == ["git", "credential"], lambda _argv, env: "adopter-fx" in repr(env)))
+    w.check("the grant's helper is in the environment of each call that asks the remote, and of no other", held == asks and {a.split()[-1] for a in asks} == {
+        "fill", "ls-remote", "fetch", "push", "clone"}, [a for a in held if a not in asks] or asks)
+    check_children(w, children)
     kept = w.git(bare, "log", "--all", "-p", "--format=%B") + repr(w.read_record("fx"))
-    w.check("the value is in no command line, environment, file, commit, record or word", FX_SECRET not in repr(w.spawned) + said + more + kept and not w.leaks, w.leaks)
+    w.check("the value is in no command line, environment, file, commit, record or word",
+            FX_SECRET not in repr(w.spawned) + repr(children) + said + again + more + kept and not w.leaks, w.leaks)
+
+
+def check_children(w, children):
+    """Each process one update started, itself among them, by its own log: none has the grant's helper, and git under the settings of each
+    answers no grant. A child that drops every `GIT_*` name reads this node's own system configuration again, so it is asked as well."""
+    kinds = {}
+    for argv, env in children:
+        kinds.setdefault(json.dumps({k: v for k, v in sorted(env.items()) if k.startswith("GIT_") or k in ("HOME", "USERPROFILE", "PATH")}), (argv, env))
+    bare = [argv for argv, env in children if "GIT_CONFIG_COUNT" not in env]
+    w.check("LIVENESS: the update's children are seen, those that drop git's variables among them", len(children) > len(bare) > 0, (len(children), len(bare)))
+    w.check("no process the update starts has a helper of the grant's", not [argv for argv, env in children if "adopter-fx" in repr(env)])
+    w.check(f"and git answers the grant to none of them, over the {len(kinds)} settings they have", not [argv for argv, env in kinds.values() if FX_SECRET in w.run_fill(env)])
 
 
 def check_no_secret_case(w):
@@ -1041,7 +1117,7 @@ def check_table_case(w):
                           ("commit", "the offer was not committed, git exited 128")):
         with mock.patch.object(sys.modules[__name__], "run_offer_git", lambda _env, _repo, *args, failing=failing: (128 if failing in args else 0, "")):
             try:
-                write_offer_branch({}, w.top, FX_TAG, {}, "order", {})
+                write_offer_branch({}, w.top, FX_TAG, {}, {}, "order", {})
                 got = "no refusal"
             except govkit.Refusal as exc:
                 got = str(exc)
@@ -1070,11 +1146,11 @@ CASES = {
     "steps-attended-policy": functools.partial(check_order_case, key="policy", stopped="demo/move",
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
     "conflict": check_conflict_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
-    "no-secret": check_no_secret_case, "table": check_table_case,
+    "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
 }
 #: And the names under which one half of a case is asked for alone.
 PLANTS = {**CASES, **{f"canary-{k}": functools.partial(check_canary_case, kinds=(k,)) for k in CANARY_KINDS},
-          "local-hooks": functools.partial(check_canary_case, kinds=("git-hook",)), "ambient": check_secret_case,
+          "local-hooks": functools.partial(check_canary_case, kinds=("git-hook",)), "ambient": check_secret_case, "two-envs": check_secret_case,
           **dict.fromkeys(("step-isolated", "rendered-kit", "grant-scoped"), check_pushed_case)}
 CENSUS = ("census", "census-new-spawn", "census-reachable")
 
