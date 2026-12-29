@@ -472,3 +472,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T01:37:42Z dispatch · item a0475cc6 DEPL-dShippedRelease-7 · reason tools/lib/remote_probe.py tools/lib/resolve-python.test.sh tools/lib/kit.toml tools/govkit/govkit.py tools/govkit/kit_release.py tools/govkit/adopter_reading.py tools/govkit/selftest.py tools/govkit/kit.toml tools/govkit/usage.toml tools/run-gates/check_currency.py tools/run-gates/kit.toml tools/run-gates/README.md tools/run-gates/ceiling-evidence.txt tools/run-gates/selftest-budgets.txt tools/gate-legs.json tools/runtime/points.toml tools/runtime/owner_items.py tools/runtime/README.md tools/loop/loop.toml tools/loop/README.md tools/memory-tree/record-kinds.toml tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md help/currency.md help/README.md help/runtime.md help/loop.md
 
 2026-12-29T01:37:45Z brief · item DEPL-dShippedRelease-7 · reason 66e98738fc04 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-7-build-brief.md
+
+2026-12-29T01:43:24Z dispatch · item fc706b48 DEPL-dShippedRelease-97 · reason tools/lib/remote_userinfo.py tools/run-gates/receipt_fields.py tools/run-gates/check-receipt.py
+
+2026-12-29T01:43:27Z brief · item DEPL-dShippedRelease-97 · reason b90bc8161dff memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md
