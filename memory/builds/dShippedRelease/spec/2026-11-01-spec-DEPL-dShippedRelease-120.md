@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-120-deviation-1251.md](../build/2026-12-30-build-DEPL-dShippedRelease-120-deviation-1251.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252.md](../build/2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-120-deviation-1253.md](../build/2026-12-30-build-DEPL-dShippedRelease-120-deviation-1253.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-120-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-120-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-120-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-120-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-120-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-120-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-120-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-120-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -25,26 +27,30 @@
 ## 1. Goal
 
 Close finding id 21 of `reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md`, HIGH, item H6, which stands
-beside id 36 in the minors batch. Unit 88 S1's row is `ok = true` with `must_not_exist` alone, and
-`tools/govkit/matrix.py#check_outcome_probes` fails any accepted stop with no `must_exist`, because
-an absence-only stop is satisfied by a run that died before writing. Built as written, the row reds at
-the close's full bar with the unit green on its two named legs. This unit gives the row a presence term
-that holds only when the kit really reached its stop.
+beside id 36 in the minors batch. As the audit read it, unit 88 S1's row was `ok = true` with `must_not_exist`
+alone, and `tools/govkit/matrix.py#check_outcome_probes` fails any accepted stop with no `must_exist`, because
+an absence-only stop is satisfied by a run that died before writing. The row had gained its presence term by
+the time this unit was built, from the units S1 names. This unit builds the case that shows the term at work:
+an install whose adopter exits as the declared stop, with the kit's file gone, fails.
 
 ## 2. Scope (IN)
 
 - **S1** — The row. `tools/integrations/kit.toml`'s `[[outcome]]` reads `code = 3`,
   `probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }`,
-  `means = "ci-not-declared"`, `ok = true`. Observed by AC1, AC2.
+  `means = "ci-not-declared"`, `ok = true`. It stood so before this unit's pass, which writes nothing there:
+  DEPL-dShippedRelease-74 gave it the presence, DEPL-dShippedRelease-87 its code and DEPL-dShippedRelease-89
+  its absence. What this unit builds is the case of S2. Observed by AC1, AC2.
 - **S2** — An exit 3 with the kit's file absent matches no row, so `outcome_accepted` refuses it, and
   `apply` reports a failure in place of `not rendered`. Observed by AC2.
 - **S3** — The leg. `govkit acceptance matrix` joins §7 here, and reads as joining §7 of units 74, 88 and 89,
   since its guard holds no path under `tools/integrations/` and the join owes it nowhere. NOT OBSERVED:
   a leg line, which the close's bar reads.
-- **S4** — The records. Unit 89 §3's "a gate of its own, which no clause of this build names" reads
-  corrected: `check_outcome_probes` is that gate, at every code. Unit 88 §4's third Evidence bullet reads
-  corrected: the `seed-and-stop` row of `tools/memory-tree/kit.toml` carries `must_exist`. NOT OBSERVED: a correction of two
-  records.
+- **S4** — The records. Two sentences of CLOSED specs are corrected here, and neither spec is edited. Unit 89
+  §3's first non-goal calls the rule "a gate of its own", one "which no clause of this build names": the gate is there,
+  `check_outcome_probes`, which refuses an accepted stop declared by an absence alone at every exit code. Unit
+  88 §4's third Evidence bullet cites the `seed-and-stop` row of `tools/memory-tree/kit.toml` as the grammar:
+  that row carries `must_exist` beside its `must_not_exist`, so the grammar has a presence in it. NOT OBSERVED:
+  a correction of two records.
 
 ## 3. Non-goals (OUT)
 
@@ -54,7 +60,7 @@ that holds only when the kit really reached its stop.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-88` — S1's row, which this unit supersedes
+- **consumes-from** `DEPL-dShippedRelease-88` — S1's row, whose presence and absence stood before this unit's pass
 - **consumes-from** `DEPL-dShippedRelease-89` — §3's claim, which this unit corrects
 - **consumes-from** `DEPL-dShippedRelease-74` — §7's leg line
 - **hands-off** `DEPL-dShippedRelease-122` — the row, which that unit's `mint` reads in gov's own root
@@ -65,21 +71,25 @@ that holds only when the kit really reached its stop.
 
 ### Evidence
 
-- `tools/govkit/matrix.py#check_outcome_probes` collects every `ok = true` block across the registry's descriptors, with no exit-code exemption, and the docstring's reason is a run that died before writing. It also refuses two accepted stops of one descriptor that disagree about a path, and a probe key outside `OUTCOME_PROBE_KEYS`; this row is the kit's one stop and carries two keys the engine reads.
+- `tools/govkit/matrix.py#check_outcome_probes` collects every `ok = true` block across the registry's descriptors, with no exit-code exemption, and the docstring's reason is a run that died before writing. It also refuses two accepted stops of one descriptor that disagree about a path, and a probe key outside `OUTCOME_PROBE_KEYS`; this row carries two keys the engine reads.
+- The kit has a second accepted stop, the row `ci-file-not-ours` at `code = 4`, which DEPL-dShippedRelease-89 added, so the rule on two stops reads the pair. Both name the emitter as present, and neither requires what the other forbids. The row at `code = 0` carries no `ok` and is no stop.
 - The `[[outcome]]` row of `tools/drift-audit/kit.toml` is the precedent, `must_exist = "{kit}/drift_signals.py"`, and `tools/govkit/govkit.py#classify_outcome` resolves each probe string through `resolve_tokens`.
 - `tools/gate-legs.json` gives `govkit acceptance matrix` no guard under `tools/integrations/`, so §7's join owes it to no spec touching this kit.
 - `tools/govkit/govkit.py#load_deploy`, called by `#_cmd_apply` there, refuses an `apply` with no `.governance/deploy.toml`, so a probe of that file cannot fail on any run the row reaches (report id 36).
 
 ### Supersedes
 
-- Unit 88 S1's `probe`, and §4's third Evidence bullet.
+- Unit 88 §4's third Evidence bullet, in the corrected reading of S4. Its S1's `probe` is changed by no act of
+  this unit, since the units S1 names above left the row as S1 states it.
 - Unit 88 AC1 and unit 74 AC1 stand as written, reached through this row.
 - Unit 89 §3's first non-goal, in the corrected reading of S4.
 
 ### Files touched (estimate)
 
-- `tools/integrations/kit.toml`: S1
-- `tools/integrations/ci/ci_emit.py`: the fixture of §6
+- `tools/integrations/ci/ci_emit.py`: the case of S2, `#check_absent_emitter`, and `#write_stub_emitter`, the
+  helper that emptied the emitter, which now takes the text of any stub
+
+The descriptor of S1 is read and not written.
 
 ## 5. Production-readiness checklist
 
@@ -98,9 +108,12 @@ that holds only when the kit really reached its stop.
   `accepted stop`, and `python -c` loading the kit's descriptor by `tomllib` reads `must_exist` on
   the `code = 3` row.
   Red when: the row declares an absence alone, so `accepted stops` reds at the close's full bar.
-- **AC2** — When `--case stop-kit-file-absent` stubs the adopter to exit 3 with the kit's `ci_emit.py` taken
-  out of the target, `apply` exits non-zero and prints no `not rendered`.
-  Red when: a run that died before writing reads as a declared stop.
+- **AC2** — When `--case stop-kit-file-absent` drives `apply` twice, each time by a stub of the adopter that
+  exits 3, the install whose stub stays in the project reads `accepted stop`. The one whose stub first takes
+  the kit's `ci_emit.py` out of the target exits non-zero, reads `unclassified`, names the workflow as absent
+  and prints no `not rendered`. The emitter's absence is the one difference between the two.
+  Red when: a run that died before writing reads as a declared stop, or the row no longer names the exit, so
+  the first install fails as well.
 
 ## 7. Gates
 
@@ -124,10 +137,12 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `stop-kit-file-ab
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-30 · §1, §2 S1 and S4, §3's edge to unit 88, §4 Evidence, Supersedes and Files touched, §6 AC2, §10 · the built unit's deviation records folded, each checked against the pass commit `7c5a63684f`: 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1250 (the row stood already and the descriptor is not written), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1251 (the kit has a second accepted stop, and the two agree about each path), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252 (the two corrections stand here and neither spec is edited) and 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1253 (the case installs once with the emitter there before it takes it away); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-120-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is the `[[outcome]]` grammar `tools/govkit/govkit.py#classify_outcome` reads, with the token of `tools/drift-audit/kit.toml`'s row.
+The row carried both before this unit's pass, so what the pass extends is the `apply` cases of `tools/integrations/ci/ci_emit.py#run_apply_plants`.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names
 that grammar and not `check_outcome_probes`, which the report's citation found and which holds at
 `04fefcde5c`, as the since-retired `reuse_lookup` probe missed it. The recall probe surfaced
