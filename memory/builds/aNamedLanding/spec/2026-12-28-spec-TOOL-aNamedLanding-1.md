@@ -37,7 +37,9 @@
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-3-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-4-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-1-fix-1.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-fix-1.md) | research | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-1-fix-2.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-fix-2.md) | research | — |
 | [2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md) | diff-review | TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 |
+| [2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round2.md](../reviews/2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round2.md) | diff-review | TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4 |
 
 <!-- /gen:spec-records -->
 
