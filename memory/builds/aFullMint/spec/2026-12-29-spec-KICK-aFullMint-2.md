@@ -20,6 +20,7 @@
 | [2026-12-29-build-KICK-aFullMint-2-widen-2.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-2.md) | widen | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-fix-brief-2.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief-2.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-prompt-KICK-aFullMint-2-fold.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md) | research | — |

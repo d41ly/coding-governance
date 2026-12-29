@@ -57,7 +57,7 @@ ids KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
 | [TOOL-aFullMint-1 — one `mint` run raises every kit its own writes moved](spec/2026-12-29-spec-TOOL-aFullMint-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 7 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 8 more under prompts/ |
 | reviews | `2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-KICK-aFullMint-2-deviation-6.md`, `2026-12-29-build-KICK-aFullMint-2-deviation-5.md` and 4 more under build/ |
 | red-fix | `2026-12-29-build-KICK-aFullMint-2-red-fix-1.md` |
