@@ -8438,11 +8438,6 @@
       "file": "tools/improve/selftest.py"
     },
     {
-      "id": "check_apply",
-      "kind": "function",
-      "file": "tools/integrations/ci/ci_emit.py"
-    },
-    {
       "id": "check_apply_owned",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -10006,6 +10001,11 @@
       "id": "check_deploy_shapes",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_deployed",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_deployer_spawn",
@@ -13291,6 +13291,16 @@
       "id": "check_opt_in",
       "kind": "function",
       "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "check_opted_install",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "check_opted_updates",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_order_arms",
