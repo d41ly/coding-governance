@@ -1,6 +1,6 @@
 # TOOL-aSelfIndexedClose-2 — the fold and revision instructions order a brief the renderer takes
 
-**Status:** SPECCED · rev-1 · 2026-12-29 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

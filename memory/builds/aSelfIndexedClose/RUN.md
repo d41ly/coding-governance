@@ -32,3 +32,7 @@ base: ae71ccf857b576ed324d69780a9c84062dbc18e0
 ## Parked
 
 2026-12-29T23:13:32Z decision · item may this branch be merged into main and pushed · reason the owner's request says do not push or merge, report the branch and ask; their typed answer opened the run only · withheld permission
+
+2026-12-29T23:17:49Z dispatch · item f4968a01 TOOL-aSelfIndexedClose-1 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md help/commit-render.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-29T23:18:04Z brief · item TOOL-aSelfIndexedClose-1 · reason 5c2ae75498d3 memory/builds/aSelfIndexedClose/prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md

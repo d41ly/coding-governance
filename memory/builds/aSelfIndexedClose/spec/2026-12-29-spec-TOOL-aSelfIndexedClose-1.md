@@ -1,6 +1,6 @@
 # TOOL-aSelfIndexedClose-1 — an unattended close renders and stages the views its records move before it commits
 
-**Status:** SPECCED · rev-1 · 2026-12-29 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
