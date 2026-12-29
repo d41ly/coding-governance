@@ -3748,6 +3748,7 @@ tools/push-main.test.sh::build_feat	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33
 tools/push-main.test.sh::build_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_own	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
 tools/push-main.test.sh::build_regen_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.test.sh::check_declared	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/push-main.test.sh::check_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/push-main.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::read_fence_tips	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3758,11 +3759,13 @@ tools/push-main.test.sh::read_refusal_token	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/push-main.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::resolve_kit_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::resolve_python	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.test.sh::run_declared	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/push-main.test.sh::run_fence_land	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/push-main.test.sh::run_lo_land	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_pm_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_wt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.test.sh::write_declared	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/push-main.test.sh::write_fence_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_fence_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_stale_index	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4999,6 +5002,7 @@ tools/runtime/selftest.py::test_check	none	1	2a8455a8a737cd33be6609fe7768b7b4505
 tools/runtime/selftest.py::test_conformance.read_rows	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_conformance.run_conf	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_conformance.write_lines	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/selftest.py::test_declaration_refused.read_both	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/runtime/selftest.py::test_decoder	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_facts.read_facts	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_facts.read_record	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5962,6 +5966,7 @@ tools/unattended/unattended.test.sh::write_cf_commit	none	1	a052fc6b1c3de8f630a8
 tools/unattended/unattended.test.sh::write_cf_deferred_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_chain_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_chain_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_da_commit	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/unattended/unattended.test.sh::write_di_landed	none	1	109836db82ad6473210b4ce7def82ee4a13cc2bd	seeded
 tools/unattended/unattended.test.sh::write_di_spec	none	1	109836db82ad6473210b4ce7def82ee4a13cc2bd	seeded
 tools/unattended/unattended.test.sh::write_dir_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
