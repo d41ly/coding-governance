@@ -376,7 +376,8 @@ def check_source_arms():
         return red, buf.getvalue().strip()
 
     path = "FAIL  source_remote is no https, ssh or scp address, so it may be a path on somebody's disk"
-    user = "FAIL  source_remote holds a user name or a token ahead of a host"
+    user = "FAIL  source_remote holds a user name, a token or a password ahead of a host"
+    behind = "FAIL  source_remote holds a password behind a second `@`"
     recorded = "receipt source: any-commit · release none · its address recorded"
     for what, schema, release, remote, came_from, want in (
             ("a release-tag receipt that names its release", 5, tag, https, "release-tag",
@@ -390,14 +391,19 @@ def check_source_arms():
             ("an address that is a path", 5, None, "/srv/gov.git", "any-commit", path),
             ("an address on a Windows drive", 5, None, "C:/gov", "any-commit", path),
             ("`.` on a receipt that is not the kits' own", 5, None, ".", "any-commit", path),
-            ("an address with a password", 5, None, f"https://u:{secret}@example.invalid/g", "any-commit",
-             "FAIL  source_remote holds a password"),
-            ("an ssh address with a password", 5, None, f"ssh://u:{secret}@example.invalid/g", "any-commit",
-             "FAIL  source_remote holds a password"),
+            ("an address with a password", 5, None, f"https://u:{secret}@example.invalid/g", "any-commit", user),
+            ("an ssh address with a password", 5, None, f"ssh://u:{secret}@example.invalid/g", "any-commit", user),
+            ("an ssh password under a scheme in capitals", 5, None, f"SSH://{secret}:x@example.invalid/g", "any-commit", user),
+            ("a second address with an ssh password in it", 5, None, f"{https}?x=ssh://u:{secret}@example.invalid/g", "any-commit", user),
+            ("a password behind an `@` that opens the userinfo", 5, None, f"https://@u:{secret}@example.invalid/g", "any-commit", behind),
+            ("a password behind the first `@` of an ssh userinfo", 5, None, f"ssh://u@corp:{secret}@example.invalid/g", "any-commit", behind),
             ("an address with a token as its user", 5, None, f"https://{secret}@example.invalid/g", "any-commit", user),
             ("a token under a scheme in capitals", 5, None, f"HTTPS://{secret}@example.invalid:8443/g", "any-commit", user),
             ("a second address with a token in it", 5, None, f"{https}?x=https://{secret}@example.invalid/g", "any-commit", user),
+            ("a `git+ssh` address with a password", 5, None, f"git+ssh://u:{secret}@example.invalid/g", "any-commit", user),
             ("an ssh address with its user", 5, None, "ssh://git@example.invalid/g", "any-commit", recorded),
+            ("a `git+ssh` address with its user", 5, None, "git+ssh://git@example.invalid/g", "any-commit", recorded),
+            ("an `ssh+git` address with its user", 5, None, "ssh+git://git@example.invalid/g", "any-commit", recorded),
             ("a clean address with an `@` in its path", 5, None, f"{https}@v1", "any-commit", recorded),
             ("the scp form and a later schema", 6, None, "git@example.invalid:g.git", "any-commit", recorded),
             ("the kits' own receipt", 5, None, ".", "source", "receipt source: source · release none · its address recorded"),
