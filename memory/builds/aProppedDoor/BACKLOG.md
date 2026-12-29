@@ -24,6 +24,6 @@
 - SEV · TOOL-aProppedDoor-14 · HIGH · any session's bar can time out on an index another session deleted
 - KEEP · TOOL-aProppedDoor-14 · the code is another build's, and a fix here would not stop the worktrees still on the old kit, so its own unit takes it
 - SEV · TOOL-aProppedDoor-15 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-aProppedDoor-15 · filed by the close for the owner's review of a deviation; outside this build's goal
+- CLOSED · TOOL-aProppedDoor-15 · by TOOL-aProppedDoor-15 · the owner approved deviation 17 of TOOL-aProppedDoor-5 on 2026-12-29; the decision row TOOL-aProppedDoor-15 in DECISIONS.md records it, and the pass stays
 - SEV · TOOL-aProppedDoor-16 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-aProppedDoor-16 · filed by the close for the owner's review of a deviation; outside this build's goal
+- CLOSED · TOOL-aProppedDoor-16 · by TOOL-aProppedDoor-16 · the owner approved deviation 36 of TOOL-aProppedDoor-5 on 2026-12-29; the decision row TOOL-aProppedDoor-16 in DECISIONS.md records it, and the pass stays
