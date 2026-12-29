@@ -34,3 +34,21 @@ which read the same functions, were called beside it and held.
 `print_overlaps` now hands the design index the same ref the probe stands on, or none after a refusal; read in the merge and
 seen in the clone with a declaration, the one without and the one with a declaration of two lines. `resolve_overlap_anchor`
 was driven through `--overlaps` alone. The lease acquire calls the same function, and no arm drives it under a declaration.
+
+**The fix pass after the closing review, 2026-12-29.** It repairs H1, M1, M2, M4, M6, M7 and M8 of the round 1 report and adds the
+missing exit to the table of the push hook's run-log suite; deviations 6 to 10 of this unit hold what the spec says otherwise. No bar,
+no suite and no gate but the naming lexicon ran. Each arm was run from its own lines, green over this change, and red as follows.
+H1: rows 117 to 121 of `tools/push-main.test.sh`, red over the lander of 2569c1d0bf, which landed or prepared each; 122, 123 and 123b
+are controls, green on both. M1: the last row of the declared-branch block of `tools/hooks/annotations-read.test.sh`, red over the hook
+of 2569c1d0bf, the kept answer standing after `land` moved. M2: one arm a reader, red with that reader's body put back to 2569c1d0bf's:
+`claim.py` recorded the unlanded commit as `origin-sha`, `loop_parents.py` answered `withdrawn · none`, `loop_transition.py` said
+`fetched or not`, `bindings.py` a bare `not-local`, `unit_holder.py` listed the clone's own register, and the driver answered `finished`
+from the local `main`; the arm with two remotes and no declaration is green on both sides for each. M4: the rows `nul-inside` and
+`nul-end` of `tools/lib/resolve-python.test.sh`, red in the shell half over 2569c1d0bf, which answered `land` for both. M6: three rows of
+`.githooks/pre-push.test.sh`: the build-first one red with `_ld_at=0` and with the guard ending after the first branch, the one whose
+source holds a space red with the line split from the left; the one with `main` first has no break of its own. M7: the `--overlaps` and
+`--lease acquire` blocks of `tools/unattended/unattended.test.sh`, red with the anchor read from the remote's HEAD: `src/landed.sh`
+shared, no refusal said, and the lease refused. M8: `check_declared_default` of `tools/govkit/selftest.py`, red with the refusal branch
+taken out of the renderer, which answered `main`. The exits row: `write_refusal default-branch "$why"; exit 1 ;;` is in the unknown list
+without it and gone with it; the two other unknown exits predate this build. With no declaration the lander's five landing forms print
+what they print at 2569c1d0bf, `diff` empty over the two outputs with shas and scratch names taken out.

@@ -34,15 +34,18 @@ USAGE="usage: bash <this kit>/policy-shim.sh landed | get <key>"
 read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
   # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
   # refusal never prints the content.
-  local _rl_git=${RR_GIT:-git} _rl_row _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_oid _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
   RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
   # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
   _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
   [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
   case "$_rl_row" in
     100*" blob "*)
-      _rl_row=${_rl_row#* blob }
-      _rl_text=$("$_rl_git" cat-file blob "${_rl_row%%[[:space:]]*}" 2>/dev/null) || return 1 ;;
+      _rl_oid=${_rl_row#* blob }; _rl_oid=${_rl_oid%%[[:space:]]*}; _rl_text=""
+      # Bash drops a NUL byte from what it captures, so one is counted first, and leaves the text empty to be refused.
+      if [ "$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null | tr -dc "\\0" | wc -c)" -eq 0 ]; then
+        _rl_text=$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null) || return 1
+      fi ;;
     *) _rl_text="" ;;
   esac
   printf -v _rl_eol "\r\n"
@@ -56,7 +59,7 @@ read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landi
 }
 resolve_remote_sh() {
   local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
-  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_LANDING=""; RR_WHY=""
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_HEAD=""; RR_LANDING=""; RR_WHY=""
   _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
   _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
   _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
@@ -84,7 +87,8 @@ resolve_remote_sh() {
   fi
   if [ -n "$RR_REMOTE" ]; then
     _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
-    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+    # RR_HEAD is the tracking ref <remote>/HEAD names, a declaration there or not, for a caller that fetches it.
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_HEAD=$_rr_head; RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
   fi
   # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
   # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.

@@ -312,7 +312,9 @@ fail=0
 # 222 = 223 - row 116, removed in the fix pass after the third round of that review; no suite ran in the pass.
 # 224 = 222 + the two rows of the other side, its 200 less the 198 both sides started from, added at the merge of
 # origin/main at 04fefcde5c; no suite ran in the pass.
-FLOOR_ASSERTIONS=224
+
+# 232 = 224 + TOOL-aNamedLanding-1's eight rows, 117 to 123b, counted by a direct run of the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=232
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3655,6 +3657,59 @@ if [ -n "$_rt_ck" ] && [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_rg_k" ] &
 else
   skipped=1; echo "  skip — 58 no runtime kit, govkit deployer, runlog kit, regen.py or python beside this lander, so the Gov-* trailer arms did not run"
 fi
+
+# 117 to 123 — THE LANDING BRANCH IS ASKED AGAIN AFTER THE FETCH (TOOL-aNamedLanding-1). The lander picks its branch from
+#      this clone's copy of the remote's main, and its own fetch can bring in the commit that declares another one. The
+#      hook asks after that fetch, so the push would be no landing to it and would land with no bar. RED over a lander
+#      that asks once: 117, 119, 120 and 121 land and 118 prepares. 122 and 123 are the controls, green on both: a
+#      declaration that has not moved lands, and with none there is one fetch and no line of the check.
+build_declared() { # <case> <the branch main declares, or -> -> in the clone, main and land fetched and its pointer on main; dr the remote, dp the person's clone
+  dr="$tmp/remote$1.git"; dp="$tmp/person$1"
+  git init -q --template= --bare -b main "$dr"; setup_repo "$tmp/work$1" origin "$dr"
+  [ "$2" = - ] || { mkdir .governance; echo "$2" > .governance/landing-branch; git add -A; git commit -q -m "names $2"; }
+  git branch land; git push -q --no-verify origin main land; git fetch -q origin; git remote set-head origin main
+  git clone -q --template= "$dr" "$dp"
+}
+write_declared() { # <printf format of the file, or empty to remove it> -> the person's commit on the remote's main
+  mkdir -p "$dp/.governance"; printf "$1" > "$dp/.governance/landing-branch"; [ -n "$1" ] || rm "$dp/.governance/landing-branch"
+  git -C "$dp" add -A; git -C "$dp" commit -q -m "a person's edit"; git -C "$dp" push -q --no-verify origin main
+}
+run_declared() { # [lander argument…] -> DO DC, its output and exit; DM DL, the remote's main and land; DH, HEAD
+  DO=$(unset GOV_DEFAULT_BRANCH; bash "$lander" "$@" 2>&1); DC=$?
+  DM=$(git -C "$dr" rev-parse -q --verify refs/heads/main); DL=$(git -C "$dr" rev-parse -q --verify refs/heads/land); DH=$(git rev-parse HEAD)
+}
+check_declared() { # <case and what it shows> <exit> <text> <main> <land> <HEAD> -> one row over the last run
+  case "$DC|$DM|$DL|$DH|$DO" in
+    "$2|$4|$5|$6|"*"$3"*) ok "$1" ;;
+    *) bad "$1: expected rc $2, '$3', main ${4:0:8} land ${5:0:8} HEAD ${6:0:8}, got rc $DC main ${DM:0:8} land ${DL:0:8} HEAD ${DH:0:8}: $DO" ;;
+  esac
+}
+for dn in 117 118; do
+  build_declared $dn -; dl=$(git rev-parse land); [ $dn = 117 ] || git checkout -q -b run
+  git commit -q --allow-empty -m "TOOL-tFix-$dn: work"; dh=$(git rev-parse HEAD)
+  write_declared 'land\n'; dm=$(git -C "$dr" rev-parse main)
+  case $dn in
+    117) run_declared; check_declared "117 a declaration the fetch brings in stops the attended landing before its merge" 2 "origin now names 'land', and this landing was for 'main'" "$dm" "$dl" "$dh" ;;
+    *) run_declared --prepare --slug tFix; check_declared "118 the same stops --prepare, the run branch unmoved" 3 "origin now names 'land', and this landing was for 'main'" "$dm" "$dl" "$dh" ;;
+  esac
+done
+for dn in 119 120 121 122; do
+  build_declared $dn land; git checkout -q land; dl=$(git rev-parse HEAD)
+  git commit -q --allow-empty -m "TOOL-tFix-$dn: work"; dh=$(git rev-parse HEAD)
+  case $dn in
+    119) write_declared ''; dw="origin now names 'main', and this landing was for 'land'"; dt="a declaration removed on the remote stops a landing on the branch it named" ;;
+    120) write_declared 'land\nmain\n'; dw=".governance/landing-branch at refs/remotes/origin/main does not hold one line"; dt="one nobody can follow stops it too, with the ladder's reason" ;;
+    121) git -C "$dr" update-ref -d refs/heads/main; dw="'git fetch origin main' failed, so whether land is still the branch builds land on is unknown"; dt="so does a remote that gives this clone no copy of the branch that declares it" ;;
+    *) dw="landed land on origin"; dt="one that has not moved lands on the branch it names"; dl=$dh ;;
+  esac
+  dm=$(git -C "$dr" rev-parse -q --verify refs/heads/main); run_declared
+  check_declared "$dn $dt" "$([ $dn = 122 ] && echo 0 || echo 2)" "$dw" "$dm" "$dl" "$dh"
+done
+build_declared 123 -; dl=$(git rev-parse land); git commit -q --allow-empty -m "TOOL-tFix-123: work"; dh=$(git rev-parse HEAD)
+export GIT_TRACE="$tmp/trace123"; run_declared; unset GIT_TRACE
+check_declared "123 with no declaration the landing goes through" 0 "landed main on origin" "$dh" "$dl" "$dh"
+[ "$(grep -c 'built-in: git fetch' "$tmp/trace123")" = 1 ] && ok "123b ...after one fetch" || bad "123b expected one fetch, got: $(grep 'built-in: git fetch' "$tmp/trace123")"
+cd "$SRC" || exit 2
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

@@ -21592,7 +21592,8 @@ declare -A WR_NEW=()                    # those of them no parent holds
 declare -A WR_OPENED=() WR_RUN=()       # per "<tree-ish> <slug>": the README's opened: date, and none|finished|live
 resolve_landed_tip() { # -> WR_DEF, the default branch, and WR_TIP, what this clone last saw land on it; each empty where it cannot tell
   WR_TIP=""; WR_DEF=${GOV_DEFAULT_BRANCH:-}
-  ! RR_GIT=GIT resolve_remote_sh || WR_DEF=$RR_BRANCH
+  if RR_GIT=GIT resolve_remote_sh; then WR_DEF=$RR_BRANCH
+  else case "$RR_WHY" in ".governance/landing-branch at "*) WR_DEF="" ;; esac; fi   # a branch declared and not followed is no tip, and never a local one
   [ -n "$WR_DEF" ] || return 0
   [ -z "$RR_REMOTE" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/remotes/$RR_REMOTE/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
   [ -n "$WR_TIP" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/heads/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""

@@ -144,9 +144,12 @@ def check_claim_slug(slug):
 
 def derive_origin_sha(root, origin):
     """The newest commit of the default branch touching `origin`'s build folder, or None. The default branch
-    is the loop kit's remote ladder's, a declared `.governance/landing-branch` followed; HEAD where the clone has none."""
+    is the loop kit's remote ladder's, a declared `.governance/landing-branch` followed; HEAD where the clone has none
+    or the ladder refuses for want of a remote. ClaimRefused with the ladder's reason where that file cannot be followed."""
     from claims import resolve_remote
     remote, branch, _observed, refusal = resolve_remote(str(root))
+    if refusal.startswith(".governance/landing-branch at "):
+        raise ClaimRefused("claim not written — %s" % refusal, 2)
     tip = "refs/remotes/%s/%s" % (remote, branch) if remote and branch and not refusal else "HEAD"
     rc, out = read_git(root, "log", "-1", "--format=%H", tip, "--", "%s/builds/%s/" % (resolve_memory_root(root), origin))
     return out if rc == 0 and re.fullmatch(r"[0-9a-f]{40}", out) else None
@@ -387,8 +390,9 @@ PLANTS = {"patch-owner-unratified": "a patch under patch.ratify = owner: the own
           "patch-owner-rejected": "the same patch, its owner's disposition record rejected: the resumed claim held "
                                   "for good, naming patch.ratify",
           "refusals": "a continue placement refused, --pieces on a patch refused, a stray staged path refusing the "
-                      "scaffold and the resumed claim committing it once unstaged, and an unreachable remote under "
-                      "leases.offline refuse refused offline",
+                      "scaffold and the resumed claim committing it once unstaged, an unreachable remote under "
+                      "leases.offline refuse refused offline, and a patch's body refused where the landing "
+                      "declaration cannot be followed, never where nobody chose between two remotes",
           "tombstone-warn": "a repeat whose build lease is a tombstone under leases warn: exit 1 naming tombstone, one "
                             "ask line, the lease ref unmoved",
           "claim-twice": "a repeat claimed twice by one claimant: the second skips the pre-check, exits 0 claimed by this "
@@ -555,6 +559,27 @@ def check_claim_plant(case, top, seen, bad):
         got = run_entry(the_slug="dElsewhereNow")
         origin = top / "origin.gone"
         check("offline refused", got, 1, "lease refused — offline · claims/dElsewhereNow")
+        # TOOL-aNamedLanding-1: HEAD holds a commit of the origin's folder that never landed. Two remotes and none
+        # chosen take it, as they always did; a landing declaration of two lines refuses, and nothing stands in for it.
+        from loop_parents import write_fixture_declaration
+        write_claim_placement(root, key, "patch", FX_DONE)
+        read_body = lambda: subprocess.run(  # noqa: E731
+            [sys.executable, str(KIT / "claim.py"), "body", "--request", key, "--slug", FX_PATCH, "--claimant", "z:s-fx"],
+            cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
+            env={k: v for k, v in env.items() if k not in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH")})
+        for case_name, rc in (("two remotes", 0), ("declaration", 2)):
+            if rc:
+                run_fixture_git(root, "remote", "remove", "zq-second")
+                write_fixture_declaration(root)
+            else:
+                run_fixture_git(root, "remote", "add", "zq-second", "zq-second.git")
+            write_fixture_files(root, {"memory/builds/%s/zq-unlanded-%d.md" % (FX_DONE, rc): "never landed\n"})
+            run_fixture_git(root, "add", "-A")
+            run_fixture_git(root, "commit", "-q", "-m", "an unlanded note")
+            p = read_body()
+            check(case_name, (p.returncode, (p.stdout + p.stderr).strip()), rc,
+                  "claim not written — .governance/landing-branch at " if rc
+                  else "origin-sha: %s" % run_fixture_git(root, "rev-parse", "HEAD"))
     elif case == "tombstone-warn":   # AC2
         write_foreign_lease(root, slug)
         lease = "refs/gov/leases/%s/build" % slug

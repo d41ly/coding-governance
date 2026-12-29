@@ -1409,6 +1409,29 @@ hit "$out" "unattended: design index — design.overlap index-only, so kickoff n
 miss "$out" "TOOL-tB-1"
 same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
 rm -rf "$di_d" "$di_o"
+# ---- TOOL-aNamedLanding-1: `--overlaps` UNDER A DECLARED LANDING BRANCH. The remote's HEAD is main, main names `land`,
+# ---- and land holds a commit main lacks, which this branch and an unmerged one both carry: measured from main it is a
+# ---- path the two share, and from land it is nobody's. Then main names two lines, which nobody can follow. Red with
+# ---- the anchor read from the remote's HEAD: the path is shared, and the refusal is not said.
+da_d=$(mktemp -d); da_o=$(mktemp -d)
+write_da_commit() { mkdir -p "$da_d/${1%/*}"; printf "$2" > "$da_d/$1"; git -C "$da_d" add -A; git -C "$da_d" commit -q -m "$1" --no-verify; }   # path · printf format
+run_da() { printf . >>"$DRV_PROC_TALLY"; ( cd "$da_d" && unset GOV_REMOTE GOV_DEFAULT_BRANCH && bash "$SCRIPT" --overlaps 2>&1 ); }
+git init -q --template= --bare "$da_o"; git init -q --template= -b main "$da_d"
+git -C "$da_d" config user.email t@t.test; git -C "$da_d" config user.name t; git -C "$da_d" config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$da_d/.unattended.conf"; printf 'MEMORY_ROOT=memory\n' > "$da_d/.memory-tree.conf"
+write_da_commit .governance/landing-branch 'land\n'
+git -C "$da_d" checkout -q -b land; write_da_commit src/landed.sh 'landed\n'
+git -C "$da_d" checkout -q -b side; write_da_commit src/side.sh 'theirs\n'
+git -C "$da_d" checkout -q -b work land; write_da_commit src/own.sh 'ours\n'
+git -C "$da_d" remote add origin "$da_o"; git -C "$da_d" push -q origin main land side; git -C "$da_d" fetch -q origin; git -C "$da_d" remote set-head origin main
+out=$(run_da); same "declared landing: --overlaps exits 0" "$?" "0"
+hit  "$out" "1 unmerged remote ref(s) read as of this clone's last fetch, 0 aged out past 14 days, 0 unreadable, no shared path"
+miss "$out" "src/landed.sh"
+git -C "$da_d" checkout -q main; write_da_commit .governance/landing-branch 'land\nmain\n'; git -C "$da_d" push -q origin main; git -C "$da_d" checkout -q work
+out=$(run_da); same "declared landing: --overlaps exits 0 where nobody can follow the file" "$?" "0"
+hit  "$out" "unattended: .governance/landing-branch at refs/remotes/origin/main does not hold one line naming one branch"
+hit  "$out" "unattended: overlap probe UNAVAILABLE"
+rm -rf "$da_d" "$da_o"
 # ---- TOOL-dIndexedDesign-6 AC7: the preflight walk cross-reads the build's specs with an unmerged ref's, over the
 # ---- memory kit's own `ref` plant, whose producer spec is in the commit it prints alone, pushed here as the branch
 # ---- `other`. The walk is called in process, as preflight calls it and as a lease acquisition does. Staged red at
@@ -11848,6 +11871,19 @@ same "TOOL-aProppedDoor-5 R1 with no default branch known the run is taken for l
 hit  "$_wr_out" "NOTE - whether the run of tLive has landed was not asked, and it was taken for a live one, $_wr_note"
 hit  "$(GOV_DEFAULT_BRANCH=gone run --check-commit "$_wr_m")" "it was taken for a live one, because this clone holds no ref for the default branch gone: git fetch origin"
 hit  "$(unset GOV_DEFAULT_BRANCH; GOV_REMOTE=nope run --check-commit "$_wr_m")" "it was taken for a live one, because GOV_REMOTE names nope, which is no remote of this repository (origin)"
+# TOOL-aNamedLanding-1: a landing declaration nobody can follow is no tip, though GOV_DEFAULT_BRANCH names a local branch
+# that holds the record. Two remotes and none chosen take that branch, as they always did. Red with the ladder's refusal
+# dropped: both answer `finished`, and nothing is said.
+git branch -qf main HEAD; git remote add spare nowhere
+_wr_out=$(unset GOV_REMOTE; GOV_DEFAULT_BRANCH=main run --check-commit "$_wr_m"); render_wr_answer "$?"
+same "TOOL-aNamedLanding-1 two remotes and none chosen are answered from the local default branch" "$_wr_got" "1 tLive, finished, $_wr_b/tLive/build/n.md: a new file under build/"
+git remote remove spare
+_wr_t=$(printf 'land\nmain\n' | git hash-object -w --stdin); _wr_t=$(printf '100644 blob %s\tlanding-branch\n' "$_wr_t" | git mktree); _wr_t=$(printf '040000 tree %s\t.governance\n' "$_wr_t" | git mktree)
+git update-ref refs/remotes/origin/main "$(git commit-tree "$_wr_t" -p HEAD -m "names two lines")"; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+_wr_out=$(unset GOV_REMOTE; GOV_DEFAULT_BRANCH=main run --check-commit "$_wr_m"); render_wr_answer "$?"
+same "TOOL-aNamedLanding-1 a declaration nobody can follow is never answered from a local branch" "$_wr_got" "0 none"
+hit  "$_wr_out" "it was taken for a live one, because .governance/landing-branch at refs/remotes/origin/main does not hold one line naming one branch"
+git symbolic-ref -d refs/remotes/origin/HEAD; git update-ref refs/remotes/origin/main HEAD; git branch -qf main "$_wr_2"
 fixture; _wr_out=$(git rev-parse HEAD | (unset GOV_DEFAULT_BRANCH; run --check-pushed)); render_wr_answer "$?"
 same "TOOL-aProppedDoor-5 R1 at the push that is no verdict" "$_wr_got" "2 none"
 set_wr_tree "$_wr_2"; git checkout -q -B side "$_wr_1"; echo 1 > src/side.sh; fixture; git checkout -q unit; git merge -q --no-commit --no-ff side >/dev/null 2>&1; echo 1 > src/slip.sh; git add -A
@@ -23109,6 +23145,20 @@ for cl_v in --quiesce --unlease; do
   same "WOM58 S7/S9 $cl_v outside its form exits 2" "$cl_rc" "2"; hit "$cl_out" "not done · the form is $cl_v <slug>"
 done
 same "WOM58 S7/S9 ...and the build lease s1 holds is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
+# ---- TOOL-aNamedLanding-1: the acquire's probe stands on the branch the remote's main declares. land holds a commit main
+# ---- lacks, and this clone's branch and an unmerged one were both cut from it, so under `refuse` an acquire measured from
+# ---- main is refused for that commit's path. Red with the anchor read from the remote's HEAD: exit 1, `lease refused`.
+( cd "$LF/c1" && git push -q origin --delete other two 2>/dev/null; git fetch -q --prune origin; git remote set-head origin main
+  git checkout -q main && mkdir -p .governance src && printf 'land\n' > .governance/landing-branch && printf 'leases = "refuse"\n' > .governance/policy.toml \
+    && git add -A && git commit -q -m "names land" --no-verify && git push -q origin main 2>/dev/null \
+    && git checkout -q -b land && echo landed > src/landed.sh && git add -A && git commit -q -m landed --no-verify \
+    && git checkout -q -b aside && echo theirs > src/aside.sh && git add -A && git commit -q -m aside --no-verify \
+    && git checkout -q -b mine land && echo ours > src/mine.sh && git add -A && git commit -q -m mine --no-verify \
+    && git push -q origin land aside 2>/dev/null && git fetch -q origin )
+la_out=$(unset GOV_REMOTE GOV_DEFAULT_BRANCH; run_lease_arm acquire build tF6); la_rc=$?
+same "TOOL-aNamedLanding-1 an acquire measured from the declared branch shares nothing and is admitted under refuse" "$la_rc" "0"
+hit  "$la_out" "1 unmerged remote ref(s) read"; miss "$la_out" "src/landed.sh"
+git -C "$LF/c1" checkout -q main
 # ---- AC19: CLAIM_MODES names `lease`; the GH19 arm above holds its eight cells typed.
 hit  "$gc_modes" "lease"
 rm -rf "$LF"
@@ -29502,7 +29552,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5335 -> 5381 by TOOL-aNamedLanding-2: its declared landing branch block on the in-place fixture, 46
 # region-eight assertions, every one unconditional. COUNTED by a direct run of the block alone, which read 45, and
 # one `hit` added after it; no suite ran.
-FLOOR_ASSERTIONS=5381
+
+# RAISED 5381 -> 5393 by the fix pass of TOOL-aNamedLanding-1: the overlap probe under a declaration, 6 region-one
+# assertions; the landed tip under one nobody can follow, 3 region-four; the lease acquire, 3 region-eight. COUNTED by a
+# direct run of each block alone; no suite ran.
+FLOOR_ASSERTIONS=5393
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -29667,7 +29721,8 @@ PROLOGUE_ARMS=20
 # RAISED 769 -> 772 by TOOL-aProppedDoor-5: the same 3 region-one parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 772 -> 786 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
 # RAISED 786 -> 791 by TOOL-dIndexedDesign-6: the same 5 region-one assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=791
+# RAISED 791 -> 797 by the fix pass of TOOL-aNamedLanding-1: the same 6 region-one declared-anchor assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=797
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -29811,7 +29866,8 @@ FLOOR_SHARD_3=804
 # RAISED 664 -> 674 by TOOL-dIndexedDesign-3: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 674 -> 686 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 686 -> 707 by TOOL-aHonedEdge-12: the same 21 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=707
+# RAISED 707 -> 710 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-four landed-tip assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=710
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 # RAISED 343 -> 349 by TOOL-aProppedDoor-3's fix pass: the same 6 region-five assertions, see FLOOR_ASSERTIONS.
@@ -29913,7 +29969,8 @@ FLOOR_SHARD_7=305
 # RAISED 1659 -> 1668 by TOOL-dRedeemedHarness-7: the same 8 region-eight assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 1668 -> 1672 by TOOL-dRedeemedHarness-3's fix pass: the same 4 region-eight h9c assertions, see FLOOR_ASSERTIONS.
 # RAISED 1672 -> 1718 by TOOL-aNamedLanding-2: the same 46 region-eight declared landing branch assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1718
+# RAISED 1718 -> 1721 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-eight declared-acquire assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1721
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

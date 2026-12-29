@@ -1271,6 +1271,7 @@ scan_exit_sites() { # file -> one TAB-separated row per shell exit
   printf '%s\t%s\t%s\n' 'refuse_wrong_shell || exit 2' 1 'exempt: the wrong-shell refusal, the first act of the hook, above the journal root and so unloggable by construction (TOOL-aMendedHold-23)'
   printf '%s\t%s\t%s\n' 'RUNLOG_CLEAN=1; exit 0' 1 'exempt: the --decide decision exit in print_decision, which runs with the run log switched off and no EXIT trap, so it writes no END (TOOL-aFrugalTurnstile-7 S6)'
   printf '%s\t%s\t%s\n' 'write_refusal default-branch "$why"; exit 1' 3 refuse-default-branch
+  printf '%s\t%s\t%s\n' 'write_refusal default-branch "$why"; exit 1 ;;' 1 refuse-default-branch   # in a case (TOOL-aNamedLanding-1)
   printf '%s\t%s\t%s\n' '[ -z "$main_local" ] && { RUNLOG_DECISION=skip-nondefault; RUNLOG_CLEAN=1; exit 0; }' 1 skip-nondefault
   printf '%s\t%s\t%s\n' '[ -z "${main_local//0/}" ] && { RUNLOG_DECISION=skip-delete; RUNLOG_CLEAN=1; exit 0; }' 1 skip-delete
   printf '%s\t%s\t%s\n' 'write_refusal manifest "$why"; RUNLOG_CLEAN=1; exit 1' 1 refuse-manifest

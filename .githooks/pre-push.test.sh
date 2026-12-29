@@ -2471,6 +2471,14 @@ run_ld_push "$ld_far" "$ld_land" --force "$ld_gone:refs/heads/main"; check_ld_re
 run_ld_push "$ld_far" - --force "$ld_land:refs/heads/main"; check_ld_refused "AC5 the same with no tracking ref, the pushed commit holding the file" "$ld_far" "Fetch first"
 run_ld_push "$ld_bare" "$ld_none" --force "$ld_gone:refs/heads/main"; check_ld_lands "AC9 a forced push over an unknown tip with no file" "$ld_gone" 0
 run_ld_push "$ld_bare" - --force "$ld_gone:refs/heads/main"; check_ld_lands "AC9 the same with no tracking ref" "$ld_gone" 0
+# TWO BRANCHES IN ONE PUSH, each with its own verdict. Git hands the hook its refs in name order, so build comes before main
+# and zbuild after it, and both are on the remote already, since the guard skips a branch that is not. Red with every
+# branch read at the first one's rows, or with the guard ending after the first. Then a source typed with a space in it,
+# which the hook is handed as typed: red with the line split from the left.
+git -C "$ld/remote.git" update-ref refs/heads/build "$ld_land"; git -C "$ld/remote.git" update-ref refs/heads/zbuild "$ld_none"
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/build" "$ld_other:refs/heads/main"; check_ld_refused "AC1 a change pushed after a build branch that leaves the file alone" "$ld_land" "changes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/zbuild" "$ld_gone:refs/heads/main"; check_ld_refused "AC1 a removal pushed before a build branch that gains the file" "$ld_land" "removes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "HEAD^{/names other}:refs/heads/main"; check_ld_refused "AC1 a change from a source holding a space" "$ld_land" "changes $ld_f on refs/heads/main"
 # AC2 — the clone's pointer on main itself: the ladder follows main's file to land, and the guard still asks the remote.
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 run_ld_push "$ld_land" "$ld_land" "$ld_other:refs/heads/main"; check_ld_refused "AC2 a change with the clone's pointer on main" "$ld_land" "changes $ld_f on refs/heads/main"

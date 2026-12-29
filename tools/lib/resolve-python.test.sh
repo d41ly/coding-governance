@@ -1174,7 +1174,8 @@ build_rr_fixture "$RR/tag" && add_rr_remote "$RR/tag" incms && add_rr_remote "$R
 build_rr_fixture "$RR/ambig" && add_rr_remote "$RR/ambig" incms && git -C "$RR/ambig" branch incms/main
 # TOOL-aNamedLanding-1: the declared landing branch. Each fixture's remote points at `main`, whose tracking ref
 # holds the file, unless its row is about the pointer; `land` is fetched unless its row is about that. The
-# checkout holds no such file, so a reader of the work tree answers `main` on every row that says `land`.
+# checkout holds no such file, so a reader of the work tree answers `main` on every row that says `land`. The two
+# NUL rows are a byte bash drops from what it captures, so a shell that does not count it answers `land`.
 add_rr_declaration() { # dir · branch · printf format of the content · [dir] -> the remote's tracking ref of that branch holding the file, or a directory of that name
   local t; t=$(printf "$3" | git -C "$1" hash-object -w --stdin) || return 1
   t=$(printf '100644 blob %s\tlanding-branch\n' "$t" | git -C "$1" mktree) || return 1
@@ -1193,6 +1194,8 @@ two-lines|land\nmain\n|
 empty||
 badname|a..b\n|
 previous|@{-1}\n|
+nul-inside|la\0nd\n|
+nul-end|land\0|
 dirpath|land\n|dir
 untracked|land\n|'
 mkdir -p "$RR/decl/sub"
@@ -1222,6 +1225,8 @@ two-lines|||||.governance/landing-branch at refs/remotes/incms/main does not hol
 empty|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
 badname|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
 previous|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+nul-inside|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
+nul-end|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
 dirpath|||||.governance/landing-branch at refs/remotes/incms/main does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches.
 untracked|||||.governance/landing-branch at refs/remotes/incms/main names land, and this clone holds no refs/remotes/incms/land. Fetch it: git fetch incms +refs/heads/land:refs/remotes/incms/land.
 unfetched||incms|main|main|"
@@ -1236,7 +1241,7 @@ while IFS='|' read -r fx envset want; do
   [ "$rr_py" = "$want" ] || bad "remote ladder row $rr_k ($fx ${envset:-no env}): Python printed '$rr_py', the table says '$want'"; ok
   [ "$rr_sh" = "$want" ] || bad "remote ladder row $rr_k ($fx ${envset:-no env}): shell printed '$rr_sh', the table says '$want'"; ok
 done <<<"$RR_ROWS"
-[ "$rr_k" = 25 ] || bad "the remote ladder table read as $rr_k rows, not 25"; ok
+[ "$rr_k" = 27 ] || bad "the remote ladder table read as $rr_k rows, not 27"; ok
 # The parse alone, given a commit's sha from a subdirectory: a commit that holds the file, one that holds none,
 # and one this clone lacks, which is never "no file" (TOOL-aNamedLanding-1).
 rl_none=$(git -C "$RR/decl" rev-parse HEAD); rl_held=$(git -C "$RR/decl" rev-parse refs/remotes/incms/main)

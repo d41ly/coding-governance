@@ -1628,6 +1628,56 @@ BP_TABLE = {"every-item": ["item-witness", "pass-commit", "landing"], "every-pas
 BP_STATES = "bound\t5400\n" + "".join(f"unit\t{u}\tREADY\n" for u in BP_IDS)
 
 
+def test_declaration_refused():
+    """TOOL-aNamedLanding-1: `bindings.read_binding` and `unit_holder.read_decision_registers` over a clone whose
+    remote declares its landing branch in two lines, which nobody can follow. Each gives the ladder's reason, where
+    each read this clone alone and said nothing before. With two remotes, none chosen and no declaration, each
+    answers from this clone as it always did."""
+    import contextlib
+    import io
+    import bindings
+    import unit_holder
+    kept = {k: os.environ.pop(k, None) for k in ("GOV_REMOTE", "GOV_DEFAULT_BRANCH")}
+    top, act = pathlib.Path(tempfile.mkdtemp(prefix="rtd")), "act-0a1b2c3d4e5f"
+    why = ".governance/landing-branch at refs/remotes/%s/main does not hold one line" % bindings.FX_REMOTE
+    try:
+        a = bindings.build_bindings_fixture(top)
+        register = bindings.run_fixture_git(a, "commit-tree", bindings.EMPTY_TREE, "-m", "gov-decision x\n\nsession: s-1")
+        bindings.run_fixture_git(a, "update-ref", "refs/gov/decisions/tFx/k1", register)
+
+        def read_both():
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                regs = unit_holder.read_decision_registers(a, "tFx")
+            return bindings.read_binding(a, act), regs, said.getvalue()
+        bindings.run_fixture_git(a, "checkout", "-q", "--detach")   # the branch of a clone names its remote
+        bindings.run_fixture_git(a, "remote", "add", "zq-second", "zq-second.git")
+        got = read_both()
+        check("ladder: two remotes and none chosen are answered from this clone",
+              got == ({"source": "not-local", "fields": None}, [("k1", "s-1")], ""), got)
+        bindings.run_fixture_git(a, "remote", "remove", "zq-second")
+        bindings.run_fixture_git(a, "checkout", "-q", "main")
+        (a / ".governance" / "landing-branch").write_text("land\nmain\n", encoding="utf-8", newline="\n")
+        bindings.run_fixture_git(a, "add", "-A")
+        bindings.run_fixture_git(a, "commit", "-q", "--no-verify", "-m", "a declaration of two lines")
+        bindings.run_fixture_git(a, "push", "-q", "--no-verify", bindings.FX_REMOTE, "main")
+        bind, regs, said = read_both()
+        check("declaration refused: a binding not here says why nothing was fetched",
+              bind["source"] == "not-local" and bind.get("why", "").startswith(why), bind)
+        verdict = bindings.derive_act_verdict(a, [act], act, {})
+        check("declaration refused: the verdict line of an act carries the reason",
+              verdict[0] == "not-local" and verdict[1].startswith(f"{act} · {why}"), verdict)
+        p = subprocess.run([sys.executable, str(HERE / "bindings.py"), "--read", act, "--repo", str(a)], env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        check("declaration refused: --read prints it", p.returncode == 1 and p.stdout.startswith(f"read — {act} · not-local · {why}"),
+              p.stdout + p.stderr)
+        check("declaration refused: the decision registers are not this clone's own, and the reason is said",
+              regs == [] and why in said, (regs, said))
+    finally:
+        os.environ.update({k: v for k, v in kept.items() if v is not None})
+        bindings.remove_tree(top)
+
+
 def write_bp_act(clone, n):
     """An act pending record bound to unit `TOOL-tFx-<n>`'s pass item, as `build_act_launch` writes one; -> its id."""
     import act
@@ -2358,7 +2408,7 @@ def main():
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
-                test_ratify, test_session_node,
+                test_ratify, test_session_node, test_declaration_refused,
                 test_build_push, test_lease_store,
                 test_queue_fence, test_breaker, test_spend, test_map_reads, test_hooks_load):
         arm()

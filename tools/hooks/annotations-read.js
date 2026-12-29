@@ -184,12 +184,12 @@ function checkAbsent(e) {
 }
 
 /** The refs that can name the landed revision, as sorted `[name, value]` pairs, loose or packed (TOOL-aSparedStart-2):
- * under every remote its `HEAD`, the branch that names, and `GOV_DEFAULT_BRANCH` or `main`; that local branch where
- * `local`; and `refs/replace` whole. The names match by suffix with letter case folded, because one ref too many
+ * under every remote its `HEAD`, the branch that names, and `GOV_DEFAULT_BRANCH` or `main`; `landing`, the refs
+ * `readLandingRefs` answered; that local branch where `local`; and `refs/replace` whole. The names match by suffix with letter case folded, because one ref too many
  * costs a read and one too few serves a stale answer. The loose files are read before `packed-refs`, so a
  * `git pack-refs` between the two leaves the value in one of them. It throws, which is no key, on a symbolic ref
  * other than a `HEAD`, and where no branch is held, bar a reftable clone, whose refs are in neither place. */
-function readLandedRefs(common, local) {
+function readLandedRefs(common, local, landing) {
   const branch = process.env.GOV_DEFAULT_BRANCH || 'main'
   /** A ref name with its letter case folded. */
   const deriveFoldedName = (name) => name.toLowerCase()
@@ -203,7 +203,7 @@ function readLandedRefs(common, local) {
   }
   const loose = [...readNames('refs/remotes'), ...readNames('refs/replace')]
   if (local) loose.push(`refs/heads/${branch}`)
-  const refs = new Map(), targets = new Set()
+  const refs = new Map(), targets = new Set(landing.map(deriveFoldedName))
   for (const name of loose.filter((n) => n.startsWith('refs/remotes/') && checkHead(n))) {
     const value = readText(name)
     if (value === null) continue
@@ -232,6 +232,24 @@ function readLandedRefs(common, local) {
   return [...refs].sort()
 }
 
+/** The tracking refs of the landing branches declared here: for each remote whose `HEAD` is a symbolic ref, the one
+ * `.governance/landing-branch` names at the branch it names, which the ladder reads the policy at (TOOL-aNamedLanding-1).
+ * None under `GOV_DEFAULT_BRANCH`, which the ladder takes first. The text is not judged: the ladder refuses a bad one,
+ * and a refused read is not kept. A throw where git does not run. */
+function readLandingRefs(top, common, local) {
+  if (process.env.GOV_DEFAULT_BRANCH) return []
+  const found = []
+  for (const [name, value] of readLandedRefs(common, local, [])) {
+    const target = /^ref:\s*(refs\/remotes\/.+)$/.exec(value)
+    if (!target) continue
+    const r = spawnSync('git', ['cat-file', 'blob', `${target[1]}:.governance/landing-branch`],
+      { cwd: top, env: GIT_ENV, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+    if (r.error || r.status === null) throw new Error('git gave no answer')
+    if (r.status === 0) found.push(name.slice(0, -'HEAD'.length) + r.stdout.trim())
+  }
+  return found
+}
+
 /** The variables of GRAMMAR_KEY_VARS this process carries, less git's location ones, as sorted `[NAME, value]` pairs:
  * a part of the kept answer's key, and of its file's name. */
 function readGrammarVars() {
@@ -240,10 +258,10 @@ function readGrammarVars() {
 }
 
 /** The sha1 of every input the landed `annotations.grammar` is read from, `files` and `local` being
- * `readConfigFiles`' answer: what chooses the landed commit, the refs that can name it, and the policy kit's own
+ * `readConfigFiles`' answer and `landing` `readLandingRefs`': what chooses the landed commit, the refs that can name it, and the policy kit's own
  * files. The commit's content cannot move under its sha, so it is no input. It throws, which is no key, where no
  * policy kit is installed, where an input cannot be read, and where `readLandedRefs` throws. */
-function deriveGrammarKey(hit, common, files, local) {
+function deriveGrammarKey(hit, common, files, local, landing) {
   const env = process.env
   const top = hit.toplevel
   const hash = crypto.createHash('sha1')
@@ -263,7 +281,7 @@ function deriveGrammarKey(hit, common, files, local) {
       else if (deep) addFolder(path.join(dir, e.name), deep)
     }
   }
-  hash.update(JSON.stringify([top, readGrammarVars(), files, local, readLandedRefs(common, local)]))
+  hash.update(JSON.stringify([top, readGrammarVars(), files, local, readLandedRefs(common, local, landing)]))
   const gitDir = hit.isFile ? path.resolve(top, /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))[1].trim()) : hit.gitPath
   // a config file git did not name, because it was absent at the read, is an input the day it is created
   const homes = [env.HOME, env.USERPROFILE].filter(Boolean).flatMap((h) => [`${h}/.gitconfig`, `${h}/.config/git/config`])
@@ -295,8 +313,8 @@ function writeGrammarItem(file, item) {
  * begun by another call: the answer kept in the common dir's `gov/` folder where its key still matches, else the
  * policy's own, then kept (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers. A started item
  * is written before the first process starts, so a run killed at its budget costs one call: one with a matching key
- * and under GRAMMAR_HOLD_MS old is silence (TOOL-aSparedStart-2), and its key leaves out the config files only git
- * can name. A torn, misshapen, foreign or expired item is a miss. A refused or absent read leaves its started item.
+ * and under GRAMMAR_HOLD_MS old is silence (TOOL-aSparedStart-2), and its key leaves out the config files and the
+ * landing refs only git can name. A torn, misshapen, foreign or expired item is a miss. A refused or absent read leaves its started item.
  * A sound value that cannot be kept, with no key, a moved key or a failed write, removes it, since that read is
  * over, but only while the file still holds that very item: another call may have put its own there since, and
  * `pid` tells two calls of one millisecond apart. One file per worktree, HEAD being an input, and per environment,
@@ -308,7 +326,7 @@ function readGrammar(hit, common) {
   const checkValue = (v) => typeof v === 'string' && v !== ''
   try {
     const kept = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (kept.files.every((f) => typeof f === 'string') && kept.key === deriveGrammarKey(hit, common, kept.files, kept.local)) {
+    if (kept.files.every((f) => typeof f === 'string') && kept.key === deriveGrammarKey(hit, common, kept.files, kept.local, kept.landing)) {
       if (checkValue(kept.value)) return kept.value
       const age = typeof kept.started === 'number' ? Date.now() - kept.started : -1
       if (age >= 0 && age < GRAMMAR_HOLD_MS) return undefined
@@ -316,15 +334,22 @@ function readGrammar(hit, common) {
   } catch { /* a miss: the policy answers */ }
   let begun = ''
   try {
-    begun = writeGrammarItem(file, { key: deriveGrammarKey(hit, common, [], true), files: [], local: true, pid: process.pid, started: Date.now() })
+    begun = writeGrammarItem(file, { key: deriveGrammarKey(hit, common, [], true, []), files: [], local: true, landing: [], pid: process.pid, started: Date.now() })
   } catch { /* no key, so no call can be told that this read began */ }
-  let config = null, key = ''
-  try { config = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, config.files, config.local) } catch { key = '' }
+  let config = null, bare = '', key = ''
+  /** The key of `config` over the landing refs `landing`. */
+  const deriveKey = (landing) => deriveGrammarKey(hit, common, config.files, config.local, landing)
+  try {
+    config = readConfigFiles(hit.toplevel)
+    bare = deriveKey([])   // taken before the declaration is read, so a default branch that moves under that read shows
+    config.landing = readLandingRefs(hit.toplevel, common, config.local)
+    key = deriveKey(config.landing)
+  } catch { key = '' }
   const value = readPolicyValue('annotations.grammar', hit.toplevel).value
   if (!checkValue(value)) return value
   let written = ''
   try {
-    if (key !== '' && deriveGrammarKey(hit, common, config.files, config.local) === key) written = writeGrammarItem(file, { key, ...config, value })
+    if (key !== '' && deriveKey([]) === bare && deriveKey(config.landing) === key) written = writeGrammarItem(file, { key, ...config, value })
   } catch { /* an input went unreadable during the read: nothing is kept */ }
   try { if (!written && begun && fs.readFileSync(file, 'utf8') === begun) fs.rmSync(file, { force: true }) } catch { /* gone, or held open by another call: then it stands until its hold ends */ }
   return value

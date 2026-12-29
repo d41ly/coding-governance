@@ -4093,6 +4093,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "build_declared",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "build_decoy",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -9273,6 +9278,11 @@
       "file": "tools/run-gates/leg_factory.py"
     },
     {
+      "id": "check_declared",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_declared_branch",
       "kind": "function",
       "file": "tools/improve/selftest.py"
@@ -9281,6 +9291,11 @@
       "id": "check_declared_class",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_declared_default",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_decline",
@@ -11051,6 +11066,11 @@
       "id": "check_lander_mode",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_landing_branch",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "check_landing_carry",
@@ -17936,6 +17956,11 @@
       "id": "deriveInputPrint",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "deriveKey",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "deriveKeyedPrompts",
@@ -33111,6 +33136,11 @@
       "id": "readLandedRevision",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "readLandingRefs",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readLimitRecord",
@@ -56253,6 +56283,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "run_da",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_dated_commit",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -56291,6 +56326,11 @@
       "id": "run_declaration_plant",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "run_declared",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "run_declared",
@@ -58341,6 +58381,16 @@
       "id": "run_kit_verb",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "run_ladder_case",
+      "kind": "function",
+      "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "run_ladder_fixture",
+      "kind": "function",
+      "file": "tools/loop/loop_parents.py"
     },
     {
       "id": "run_ladder_terms",
@@ -66363,6 +66413,11 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "test_declaration_refused",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_declared_empty",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -69998,6 +70053,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "write_da_commit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_debt_file",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -70016,6 +70076,11 @@
       "id": "write_declarations",
       "kind": "function",
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
+    },
+    {
+      "id": "write_declared",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_decompose_fixture",
@@ -70661,6 +70726,11 @@
       "id": "write_fixture_commit",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "write_fixture_declaration",
+      "kind": "function",
+      "file": "tools/loop/loop_parents.py"
     },
     {
       "id": "write_fixture_disposition",

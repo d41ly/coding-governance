@@ -87,6 +87,9 @@ file is read there, the hooks are copied from there, the lander lands there and 
 `GOV_DEFAULT_BRANCH`, where it is set, still wins wherever it won before. A copy of the file on another branch is not
 read. To go back, remove the file on the default branch and fetch.
 
+The lander reads the file again after its own fetch. Where that brings in another answer, it stops before it merges or
+pushes anything and says that the landing branch changed: run it again, an attended landing from the branch it names now.
+
 When a tool cannot follow the file, it refuses and names it. It never falls back to `main`:
 
 | The line says that `.governance/landing-branch at <ref>` | What to do |

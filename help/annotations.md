@@ -202,10 +202,11 @@ after each Read, Grep, Bash and PowerShell call: <!-- usage: hook:annotations-re
   files, the worktree's `HEAD`, the refs that can name the landed revision, the `GOV_*` and `GIT_*`
   variables, or a file of the policy kit. Those refs are each remote's `HEAD`, the branch it names, and
   the branch `GOV_DEFAULT_BRANCH` or else `main` names under each remote, or locally in a clone with no
-  remote; the replaced objects under `refs/replace` count too. A move of any other branch forces no read.
+  remote, and the branch a `.governance/landing-branch` declares; the replaced objects under `refs/replace`
+  count too. A move of any other branch forces no read.
   Before a read starts, the hook leaves a started item in the same file, so a read that is cut off or
-  refused is asked again after five minutes, or sooner where one of those refs moves, and not on every
-  call. Until then each call of that worktree and environment prints nothing, which under `pushed-at-read`
+  refused is asked again after five minutes, or sooner where one of those refs moves, the declared branch
+  aside, and not on every call. Until then each call of that worktree and environment prints nothing, which under `pushed-at-read`
   leaves out the notes of the files it read; a later read of the same file pushes them. Where no ref can
   name the landed revision, or the landed branch is a symbolic ref, nothing is kept and each call reads
   the policy. An example is a clone whose only branch is `trunk` and whose remote has no `HEAD`: run
