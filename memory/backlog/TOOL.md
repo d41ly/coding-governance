@@ -243,7 +243,6 @@ Cite ids, never line numbers.
 | [TOOL-aPromptedMandate-9](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | nothing in the driver's precondition chain has a timeout and the… |
 | [TOOL-aPromptedMandate-14](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-19 | marker-contract.test.sh gates the four readers of the generated… |
 | [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
-| [TOOL-aProppedDoor-10](../builds/aProppedDoor/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CARD STILL SAYS A BUILD WAITS FOR KICKOFF'S GO. The kickoff fact… |
 | [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
 | [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
