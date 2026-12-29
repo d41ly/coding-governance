@@ -20438,14 +20438,14 @@ for _w in $rv_asks; do [ -f "$rv_top/$_w" ] && { rv_gen=$_w; break; }; done
 rv_py=""
 if slice_fn resolve_python; then rv_py=$(resolve_python 2>/dev/null) || rv_py=""; fi
 if [ -z "$rv_gen" ] || [ -z "$rv_py" ]; then
-  n=$((n+41))
-  echo "  SKIP TOOL-dMendedRecall-2 — this repository declares no ASKS_CMD naming a generator file it tracks, or no python runs here, so the view-render arms have no generator to install; their 39 assertions are counted, not run"
+  n=$((n+69))
+  echo "  SKIP TOOL-dMendedRecall-2 — this repository declares no ASKS_CMD naming a generator file it tracks, or no python runs here, so the view-render arms have no generator to install; their 69 assertions are counted, not run"
 else
   rv_dir=$(mktemp -d); rv_oroot=$(mktemp -d); rv_out=$(mktemp -d)
   RVOVR="--override closing-review-recorded --reason fixture-has-no-review --override build-complete --reason fixture-unit-is-open"
   run_rv() { ( cd "$rv_dir" && env -u GATE_SELFTESTS GOV_DEFAULT_BRANCH=main STUB_PREPARED=0 STUB_CARRY=0 RVMAN="$TOOL_REL/gate-legs.json" bash "$KIT_REL/unattended.sh" "$@" 2>&1 ); }
   run_rv_git() { git -C "$rv_dir" "$@"; }
-  build_rv_fixture() { # LANDER_MODE -> a preflighted tree whose next --close files one ask through the real generator
+  build_rv_fixture() { # LANDER_MODE · green or nothing -> a preflighted tree whose next --close files one ask, or under green one flake record
     rm -rf "$rv_dir" "$rv_oroot"; mkdir -p "$rv_dir" "$rv_oroot" "$rv_out/hooks"
     (
       cd "$rv_dir" || exit 2
@@ -20482,6 +20482,26 @@ echo "GATE FAIL  x leg  (exit 1)"
 echo "GATE attr  x leg  INHERITED · stub"
 exit 1
 RVB
+      if [ "${2:-}" = green ]; then
+        mkdir -p "$TOOL_REL/run-gates"
+        cat > bin/bar.sh <<'RVB'
+#!/usr/bin/env bash
+d="$(git rev-parse --git-dir)/gate-run/$GATE_RUN_ID"; mkdir -p "$d"
+printf 'head\t%s\ntree_clean\tyes\n' "$(git rev-parse HEAD)" > "$d/header"
+printf 'verdict\tGREEN\nfailed\t0\ntree_moved\tno\n' > "$d/verdict"
+RVB
+        cat > "$TOOL_REL/run-gates/verdict_flow.py" <<'RVF'
+import pathlib, sys
+a = sys.argv
+if a[1] != "flakes":
+    sys.exit(print("laps  none"))
+b, u = a[a.index("--build") + 1], a[a.index("--unit") + 1]
+p = pathlib.Path(f"memory/builds/{b}/build/2026-08-02-build-{u}-flake-1.md")
+p.parent.mkdir(exist_ok=True)
+p.write_text(f"# Flake record\n\n**Serves:** log {u}\n", encoding="utf-8", newline="\n")
+print(f"verdict-flow: wrote {p.as_posix()} · 1 leg(s), 0 flake(s)")
+RVF
+      fi
       cat > .unattended.conf <<RVC
 MEMORY_ROOT=memory
 UNITS_REGION_CUTOFF="2026-08-19"
@@ -20640,6 +20660,66 @@ RVC
   out=$(run_rv --close tMend $RVOVR)
   hit  "$out" "a render would stage views derived from them: $rv_gen;"
   miss "$(run_rv_git diff --cached --name-only)" "memory/LIVE.md"
+
+  # ================ TOOL-aSelfIndexedClose-1: the close renders the views its own records move ==
+  # ---- A green bar that leaves a flake record files no ask, so `write_ask_views` never runs, and the
+  # ---- record moves the build README's generated region. Each arm finds that record in the commit or
+  # ---- in the stage, so none passes over a close that left nothing to render.
+  rv_fl=memory/builds/tMend/build/2026-08-02-build-ARCH-tMend-1-flake-1.md
+  rv_md=memory/builds/tMend/README.md
+  build_rv_fixture in-place green
+  out=$(run_rv --close tMend $RVOVR)
+  same "AC1 the in-place close exits 0 through the --check pre-commit" "$?" "0"
+  hit  "$out" "unattended: --close — re-rendered the generated views and staged 1 path(s): $rv_md"
+  same "AC1 the close committed its own record" "$(run_rv_git log -1 --format=%s)" "records(tMend): close — LANDING"
+  rv_names=$(run_rv_git show --name-only --format= HEAD)
+  hit  "$rv_names" "memory/builds/tMend/RUN.md"
+  hit  "$rv_names" "$rv_md"
+  hit  "$rv_names" "$rv_fl"
+  same "AC1 the close left a clean tree" "$(run_rv_git status --porcelain)" ""
+  hit  "$(check_rv_commit)" "build-index: clean"
+
+  # ---- AC2: under `primary` the views are in the stage of the commit the operator owes.
+  build_rv_fixture primary green
+  out=$(run_rv --close tMend $RVOVR)
+  same "AC2 the primary close exits 0" "$?" "0"
+  rv_cached=$(run_rv_git diff --cached --name-only)
+  hit  "$rv_cached" "memory/builds/tMend/RUN.md"
+  hit  "$rv_cached" "$rv_md"
+  hit  "$rv_cached" "$rv_fl"
+  run_rv_git commit -q -m "records(tMend): close — LANDING" >/dev/null 2>&1
+  same "AC2 the operator's records commit passes the --check pre-commit" "$?" "0"
+  hit  "$(check_rv_commit)" "build-index: clean"
+
+  # ---- AC3: an unstaged edit of an input stops the render and not the close.
+  build_rv_fixture primary green
+  printf 'an operator edit\n' >> "$rv_dir/memory/guides/BUILD-METHOD.md"
+  out=$(run_rv --close tMend $RVOVR)
+  same "AC3 the close over a dirty input exits 0" "$?" "0"
+  hit  "$out" "unattended: close OK"
+  hit  "$out" "unattended: --close — the generated views were not re-rendered and staged: the views' inputs carry changes the index does not hold, and a render would stage views derived from them: memory/guides/BUILD-METHOD.md; until they are"
+  hit  "$out" "repair: stage or discard those changes, then run the --write mode of "
+  hit  "$(run_rv_git diff --cached --name-only)" "$rv_fl"
+  miss "$(run_rv_git status --porcelain)" "$rv_md"
+  hit  "$(run_rv_git status --porcelain)" " M memory/guides/BUILD-METHOD.md"
+
+  # ---- AC4: a memory-tree kit without its generator, and no hook: the miss is named and the close commits.
+  build_rv_fixture in-place green
+  run_rv_git rm -qf "$rv_gen"; run_rv_git config core.hooksPath /none
+  run_rv_git commit -q --amend --no-edit
+  out=$(run_rv --close tMend $RVOVR)
+  same "AC4 the close without a generator exits 0" "$?" "0"
+  hit  "$out" "unattended: --close — the generated views were not re-rendered and staged: "
+  same "AC4 the close committed its own record" "$(run_rv_git log -1 --format=%s)" "records(tMend): close — LANDING"
+  hit  "$(run_rv_git show --name-only --format= HEAD)" "$rv_fl"
+
+  # ---- AC5: a record with no staged change renders nothing and commits nothing. The function is sliced.
+  rv_h=$(run_rv_git rev-parse HEAD)
+  out=$( cd "$rv_dir" && write_close_views() { echo RENDERED; } && LANDER=lander \
+    && slice_fn write_close_commit && write_close_commit tMend memory/builds/tMend/RUN.md )
+  hit  "$out" "nothing was committed"
+  miss "$out" "RENDERED"
+  same "AC5 a re-close over an unchanged record commits nothing" "$(run_rv_git rev-parse HEAD)" "$rv_h"
 
   cd "$TMP" || exit 2
   rm -rf "$rv_dir" "$rv_oroot" "$rv_out"
@@ -29591,7 +29671,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5393 -> 5402 by the fix pass of TOOL-aNamedLanding-2: the library's one line that takes its runner, 1 region-three
 # assertion, and a park over a declaration this clone could not read, 8 region-eight. COUNTED by a direct run of each
 # block alone; no suite ran.
-FLOOR_ASSERTIONS=5402
+# RAISED 5402 -> 5430 by TOOL-aSelfIndexedClose-1: the close renders its own views, 28 region-eight assertions in the
+# view-render block, counted either way by its skip branch. COUNTED by a direct run of the block alone; no suite ran.
+FLOOR_ASSERTIONS=5430
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -30007,7 +30089,8 @@ FLOOR_SHARD_7=305
 # RAISED 1672 -> 1718 by TOOL-aNamedLanding-2: the same 46 region-eight declared landing branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 1718 -> 1721 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-eight declared-acquire assertions, see FLOOR_ASSERTIONS.
 # RAISED 1721 -> 1729 by the fix pass of TOOL-aNamedLanding-2: the same 8 region-eight unread-declaration assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1729
+# RAISED 1729 -> 1757 by TOOL-aSelfIndexedClose-1: the same 28 region-eight view-render assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1757
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

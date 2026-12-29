@@ -69973,6 +69973,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_close_views",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_close_views",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_close_world",
       "kind": "function",
       "file": "tools/runtime/lifecycle_fixture.py"

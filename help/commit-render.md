@@ -78,6 +78,23 @@ in git's object store, and one line names each, which `git cat-file -p <id>` pri
 pre-commit: taking the render out of memory/LIVE.md; its bytes are kept as git blob <id>
 ```
 
+## An unattended close renders its own views
+
+An unattended close, `--close`, does not wait for this hook. It renders the build index itself and stages
+what moved, with `memory.staged-render` on or off, so the commit that carries its record carries the views
+too. Under `LANDER_MODE="in-place"` the close makes that commit; under `primary` you make it, from what the
+close staged.
+
+A render input with an unstaged change, a missing generator or one that fails stops the render and not the
+close. One line says why and gives the repair:
+
+```text
+unattended: --close — the generated views were not re-rendered and staged: <why>; until they are, the commit of this record meets a stale index — repair: <repair>
+```
+
+The hook still decides: where the views stayed stale, a hook that grades the index refuses the commit until
+you make that repair.
+
 ## What it does not do
 
 - A commit that the `commit-msg` hook refuses, or whose editor is closed empty, has already left this
