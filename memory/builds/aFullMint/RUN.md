@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: acef60b26a495389b13faf3334048689e32351dd
-phase: RUNNING
+witness: db29e8ee1b1a35dea669a3c7df1580dcc7e8e639
+phase: REVIEWING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/sharp-villani-7553ef
@@ -37,3 +37,9 @@ base: acef60b26a495389b13faf3334048689e32351dd
 2026-12-28T23:50:35Z brief · item TOOL-aFullMint-1 · reason 17a912ce4f56 memory/builds/aFullMint/prompts/2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md
 
 2026-12-28T23:50:38Z brief · item KICK-aFullMint-2 · reason d81cc63372eb memory/builds/aFullMint/prompts/2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md
+2026-12-29T00:55:22Z budget · frozen · 2 unit(s) · 8
+2026-12-29T00:55:22Z draw · fix-pass · KICK-aFullMint-2 · 1/8 · 20261229T005522Z-202a63
+
+2026-12-29T00:55:22Z dispatch · item db29e8ee KICK-aFullMint-2 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/govkit/selftest.py tools/run-gates/selftest-budgets.txt memory/guides/SESSION-KICKOFF.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-29T00:55:50Z brief · item KICK-aFullMint-2 · reason 8c954eb77a98 memory/builds/aFullMint/prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md

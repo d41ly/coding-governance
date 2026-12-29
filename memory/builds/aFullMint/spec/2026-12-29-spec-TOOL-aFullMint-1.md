@@ -9,10 +9,12 @@
 | [2026-12-29-build-KICK-aFullMint-2-agent-ledger.md](../build/2026-12-29-build-KICK-aFullMint-2-agent-ledger.md) | log | KICK-aFullMint-2 |
 | [2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv](../build/2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv) | log | KICK-aFullMint-2 |
 | [2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md) | research | KICK-aFullMint-2 |
 | [2026-12-29-prompt-TOOL-aFullMint-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aFullMint-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-2-orienter.md) | log | — |
 | [2026-12-29-prompt-TOOL-aFullMint-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md) | research | KICK-aFullMint-2 |
 | [2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md) | research | — |
+| [2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md](../reviews/2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md) | diff-review | KICK-aFullMint-2 |
 
 <!-- /gen:spec-records -->
 

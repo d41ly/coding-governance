@@ -1,6 +1,6 @@
 # KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit
 
-**Status:** CLOSED · rev-2 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams kickoff+tooling · order 1 · closes TOOL-aMendedFleet-108
+**Status:** INPROGRESS · rev-2 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams kickoff+tooling · order 1 · closes TOOL-aMendedFleet-108
 
 <!-- gen:spec-records -->
 
@@ -17,9 +17,11 @@
 | [2026-12-29-build-KICK-aFullMint-2-widen-1.md](../build/2026-12-29-build-KICK-aFullMint-2-widen-1.md) | widen | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-prompt-KICK-aFullMint-2-fold.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aFullMint-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md) | research | TOOL-aFullMint-1 |
+| [2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md](../reviews/2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md) | diff-review | TOOL-aFullMint-1 |
 
 <!-- /gen:spec-records -->
 

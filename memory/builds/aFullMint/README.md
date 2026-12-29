@@ -47,17 +47,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
+**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-29 · streams kickoff+tooling
 ids KICK-aFullMint-2 KICK-aFullMint-3 TOOL-aFullMint-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit](spec/2026-12-29-spec-KICK-aFullMint-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-29 |
+| [KICK-aFullMint-2 — a change that moved version markers alone owes no manifest audit](spec/2026-12-29-spec-KICK-aFullMint-2.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-29 |
 | [TOOL-aFullMint-1 — one `mint` run raises every kit its own writes moved](spec/2026-12-29-spec-TOOL-aFullMint-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 3 record folder(s).
+Records: 20 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 6 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aFullMint-1-unit-brief.md`, `2026-12-29-prompt-TOOL-aFullMint-1-brief.md` and 7 more under prompts/ |
+| reviews | `2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-KICK-aFullMint-2-deviation-4.md`, `2026-12-29-build-KICK-aFullMint-2-deviation-3.md` and 2 more under build/ |
 | red-fix | `2026-12-29-build-KICK-aFullMint-2-red-fix-1.md` |
 | widen | `2026-12-29-build-KICK-aFullMint-2-widen-1.md` |
