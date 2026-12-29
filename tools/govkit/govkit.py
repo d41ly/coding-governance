@@ -14901,12 +14901,24 @@ def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
     return sorted(paths), ""
 
 
+def derive_measured_paths(root: pathlib.Path, eid: str, desc: dict) -> tuple[list[str], list[str], str]:
+    """What the version-bump rule measures of one entry: `(shipped, delegates, why)`.
+
+    `shipped` is its survivors' sources in `EPOCH_ROLES`; `delegates` and `why` are `read_delegates`'
+    answer. `derive_epoch_state` grades these paths and `cmd_mint` compares their bytes, so the two
+    cannot measure different sets (TOOL-aFullMint-1).
+    """
+    shipped = sorted({row["src"] for row in resolve_entry(root, desc, canonical_ctx(eid))["survivors"]
+                      if row.get("src") and row["role"] in EPOCH_ROLES})
+    return shipped, *read_delegates(root, desc)
+
+
 def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
                        now: str | None = None) -> tuple[str, str, str, int]:
     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
 
-    The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the delegates its
-    descriptor declares, shipped or not (`read_delegates`, TOOL-aDatedDelegate-1).
+    The measured paths are `derive_measured_paths`': the shipped sources and the declared delegates,
+    those shipped or not (TOOL-aDatedDelegate-1).
     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
     `broken` (no source to measure, an unreadable version or delegate list). `text` is the line
     `epoch` prints after `epoch: <eid> · `. `now` is the value to grade as the head's; None reads it
@@ -14914,8 +14926,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
     that mints call this one function, so they cannot disagree about which entry owes a bump.
     """
     rng = f"{base}..{head}"
-    paths = sorted({row["src"] for row in resolve_entry(root, desc, canonical_ctx(eid))["survivors"]
-                    if row.get("src") and row["role"] in EPOCH_ROLES})
+    paths, delegates, why = derive_measured_paths(root, eid, desc)
     vf = desc.get("version_from") or {}
     if not paths:
         # PLAY-dOrderedCharter-80 S5: a fileless entry declaring no version has nothing to measure
@@ -14934,7 +14945,6 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
         now = resolve_version_value_at(root, desc, head)
     if now.startswith("("):
         return "broken", f"FAILED · version {now} at {where}", "", 0
-    delegates, why = read_delegates(root, desc)
     if why:
         return "broken", f"FAILED · delegates: {why}", "", 0
     paths = sorted({*paths, *delegates})
@@ -15000,8 +15010,9 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
     push-boundary range the base check above is what closes it.
 
     WHERE THE BUMP IS MADE (TOOL-aMendedFleet-65 S6). The lander mints it, `govkit.py mint`, into the
-    prepared merge or the attended landing's mint commit, so a branch owes none. The obligation
-    therefore binds at the PUSH BOUNDARY: `GATE_PUSH_BASE`, which `.githooks/pre-push` exports for a
+    prepared merge or the attended landing's mint commit, so a branch owes none. One mint raises each
+    kit its own writes move too, so what that commit moves it also dates. The obligation therefore
+    binds at the PUSH BOUNDARY: `GATE_PUSH_BASE`, which `.githooks/pre-push` exports for a
     default-branch push, is the base, and every FAILED line stands. An explicit `--base` grades the
     same way. With neither, a move no bump dates prints `owed at the lander` and does not fail, so
     an off-boundary run does NOT check that a branch bumped — only that nothing else is broken.
@@ -15028,20 +15039,68 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
     return 1 if failed else 0
 
 
-def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
-    """TOOL-aMendedFleet-65 S1 — the lander's half of the epoch rule: mint what `epoch` would fail.
+def read_measured_bytes(root: pathlib.Path, paths: list[str]) -> dict[str, bytes | None]:
+    """Each path's working-tree bytes, None where no file stands, so a removal compares as a move."""
+    return {p: (root / p).read_bytes() if (root / p).is_file() else None for p in paths}
 
-    For every entry declaring a version, the `derive_epoch_state` verdict over `<base>..<head>`, its
-    declared delegates measured beside its shipped sources, with the value read from the WORKING
-    TREE, which is the tree the lander is about to commit. A `moved`
-    entry gets its value's last dotted component plus one, written on its `version_from` line; then
-    `write_version_carriers` moves every other carrier and each minted entry's `[[regenerate]]`
-    argvs run from the repo root. `--head` defaults to `MERGE_HEAD` mid-merge, else `HEAD`.
+
+def write_next_version(root: pathlib.Path, desc: dict) -> tuple[bool, str]:
+    """Raise an entry's `version_from` constant by one in its last dotted component: `(wrote, text)`.
+
+    The value is read from the working tree. `text` is what `mint` prints after `mint: <id> · `:
+    `<old> -> <new>`, or a `FAILED` naming what stopped the write. It moves that one line and no
+    other carrier; `write_version_carriers` does the rest.
+    """
+    now = derive_version_value(desc, entry_version(root, desc))
+    if not re.fullmatch(r"\d+(?:\.\d+)+", now):
+        return False, f"FAILED · version {now} has no dotted number to move"
+    parts = now.split(".")
+    new = ".".join(parts[:-1] + [str(int(parts[-1]) + 1)])
+    vf = desc["version_from"]
+    home = (desc.get("home") or "").rstrip("/")
+    fp = root / (f"{home}/{vf['file']}" if home else vf["file"])
+    try:
+        with open(fp, encoding="utf-8", newline="") as fh:
+            lines = fh.read().split("\n")
+        rx = re.compile(vf["pattern"])
+        for i, ln in enumerate(lines):
+            m = rx.search(ln)
+            v = re.search(r"\d+(?:\.\d+)+", ln[m.end():]) if m else None
+            if v:
+                lines[i] = ln[:m.end() + v.start()] + new + ln[m.end() + v.end():]
+                with open(fp, "w", encoding="utf-8", newline="") as fh:
+                    fh.write("\n".join(lines))
+                return True, f"{now} -> {new}"
+    except (OSError, UnicodeDecodeError, re.error):
+        pass
+    return False, f"FAILED · could not write {new} on the version line of {fp.relative_to(root).as_posix()}"
+
+
+def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
+    """TOOL-aMendedFleet-65 S1 — the lander's half of the epoch rule: mint what `epoch` would fail,
+    and every kit the minting itself moves (TOOL-aFullMint-1).
+
+    THE FIRST ROUND. Every entry declaring a version gets the `derive_epoch_state` verdict over
+    `<base>..<head>`, its declared delegates measured beside its shipped sources, with the value read
+    from the WORKING TREE, which is the tree the lander is about to commit. A `broken` one ends the
+    run before any write. A `moved` one gets its value's last dotted component plus one, written on
+    its `version_from` line; then `write_version_carriers` moves every other carrier and each raised
+    entry's `[[regenerate]]` argvs run from the repo root. `--head` defaults to `MERGE_HEAD`
+    mid-merge, else `HEAD`.
+
+    THE LATER ROUNDS. A marker of one kit can sit in a file another ships, so those writes can move a
+    kit the range did not. An entry not yet raised whose measured bytes differ from those read before
+    the first write is raised the same way, its line naming the file, `moved by this mint: <file>`,
+    until a round moves none. BYTES decide it, never the range again: under `--prepare` the head
+    passed never holds the raised versions, so a second grading would raise the first kits twice. No
+    entry is raised twice, which bounds the rounds. `clean` prints last, for the entries no round raised.
 
     DOES NOT: choose a bump size, mint an entry with no declared version (announced `skip`), stage or
     commit anything — the lander does — or undo a partial write on failure; the lander discards the
-    tree when this exits non-zero. Exit 1 on an unresolvable base or head, a `broken` entry, a failed
-    write or a regenerate exiting non-zero; 2 on an unreadable registry; else 0.
+    tree when this exits non-zero. DOES NOT SEE a regenerate output of a kit raised in one round that
+    stamps the version of a kit raised in a later one: no argv is run again, and the lander's own
+    regeneration follows the mint. Exit 1 on an unresolvable base or head, a `broken` entry, a failed
+    write or a regenerate exiting non-zero, in any round; 2 on an unreadable registry; else 0.
     """
     r = Report()
     descs = read_descriptors(root, load_registry(root), r)
@@ -15062,7 +15121,8 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
             return 1
         shas.append(rv.stdout.strip())
     base, head = shas
-    minted: list[str] = []
+    graded: list[str] = []
+    owed: dict[str, str] = {}   # entry id -> what its raise line says after the values
     failed = 0
     for eid in sorted(descs):
         desc = descs[eid][0]
@@ -15070,63 +15130,56 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
         kind, text, _w, _n = derive_epoch_state(root, eid, desc, base, head, now=now)
         if kind == "skip":
             print(f"mint: {eid} · skip · no declared version")
-            continue
-        if kind == "clean":
-            print(f"mint: {eid} · clean")
-            continue
-        if kind == "broken":
+        elif kind == "broken":
             print(f"mint: {eid} · {text}")
             failed += 1
-            continue
-        if not re.fullmatch(r"\d+(?:\.\d+)+", now):
-            print(f"mint: {eid} · FAILED · version {now} has no dotted number to move")
-            failed += 1
-            continue
-        parts = now.split(".")
-        new = ".".join(parts[:-1] + [str(int(parts[-1]) + 1)])
-        vf = desc["version_from"]
-        home = (desc.get("home") or "").rstrip("/")
-        fp = root / (f"{home}/{vf['file']}" if home else vf["file"])
-        wrote = False
-        try:
-            with open(fp, encoding="utf-8", newline="") as fh:
-                lines = fh.read().split("\n")
-            rx = re.compile(vf["pattern"])
-            for i, ln in enumerate(lines):
-                m = rx.search(ln)
-                v = re.search(r"\d+(?:\.\d+)+", ln[m.end():]) if m else None
-                if v:
-                    lines[i] = ln[:m.end() + v.start()] + new + ln[m.end() + v.end():]
-                    with open(fp, "w", encoding="utf-8", newline="") as fh:
-                        fh.write("\n".join(lines))
-                    wrote = True
-                    break
-        except (OSError, UnicodeDecodeError, re.error):
-            pass
-        if not wrote:
-            print(f"mint: {eid} · FAILED · could not write {new} on the version line of {fp.relative_to(root).as_posix()}")
-            failed += 1
-            continue
-        print(f"mint: {eid} · {now} -> {new}")
-        minted.append(eid)
+        else:
+            graded.append(eid)
+            if kind == "moved":
+                owed[eid] = ""
     if failed:
         return 1
-    if not minted:
-        return 0
-    write_version_carriers(root, descs, derive_marker_basis(root, descs))
-    for eid in minted:
-        for argv in derive_regenerate_argvs(root, eid, descs[eid][0]):
-            try:
-                p = subprocess.run(resolve_shell_argv(argv), cwd=str(root), capture_output=True,
-                                   text=True, encoding="utf-8", errors="replace")
-                rc, tail = p.returncode, (p.stdout + p.stderr).strip().splitlines()[-5:]
-            except OSError as e:
-                rc, tail = 127, [str(e)]
-            if rc != 0:
-                print(f"mint: {eid} · FAILED · regenerate exited {rc}: {' '.join(argv)}")
-                for ln in tail:
-                    print(f"  {ln}")
-                return 1
+    before: dict[str, dict[str, bytes | None]] = {}
+    if owed:
+        basis = derive_marker_basis(root, descs)
+        for eid in graded:
+            shipped, delegates, _why = derive_measured_paths(root, eid, descs[eid][0])
+            before[eid] = read_measured_bytes(root, sorted({*shipped, *delegates}))
+    raised: set[str] = set()
+    while owed:
+        for eid, cause in owed.items():
+            wrote, text = write_next_version(root, descs[eid][0])
+            print(f"mint: {eid} · {text}{cause if wrote else ''}")
+            failed += not wrote
+        if failed:
+            return 1
+        raised.update(owed)
+        write_version_carriers(root, descs, basis)
+        for eid in owed:
+            for argv in derive_regenerate_argvs(root, eid, descs[eid][0]):
+                try:
+                    p = subprocess.run(resolve_shell_argv(argv), cwd=str(root), capture_output=True,
+                                       text=True, encoding="utf-8", errors="replace")
+                    rc, tail = p.returncode, (p.stdout + p.stderr).strip().splitlines()[-5:]
+                except OSError as e:
+                    rc, tail = 127, [str(e)]
+                if rc != 0:
+                    print(f"mint: {eid} · FAILED · regenerate exited {rc}: {' '.join(argv)}")
+                    for ln in tail:
+                        print(f"  {ln}")
+                    return 1
+        owed = {}
+        for eid in graded:
+            if eid in raised:
+                continue
+            after = read_measured_bytes(root, list(before[eid]))
+            moved = [p for p, was in before[eid].items() if after[p] != was]
+            if moved:
+                more = f" and {len(moved) - 1} more" if len(moved) > 1 else ""
+                owed[eid] = f" · moved by this mint: {moved[0]}{more}"
+    for eid in graded:
+        if eid not in raised:
+            print(f"mint: {eid} · clean")
     return 0
 
 
@@ -15150,7 +15203,8 @@ copies, a harness `version:` field) from its entry's `version_from` constant, th
 `epoch` with no `--base` and no `GATE_PUSH_BASE` reports a move no bump dates as `owed at the
 lander` and passes it: `mint`, which `push-main.sh` runs while it prepares a landing, writes the
 next value of every kit `epoch` would fail over `<base>..<head>` into the working tree, every
-carrier and `[[regenerate]]` argv included. It stages and commits nothing.
+carrier and `[[regenerate]]` argv included. A kit whose measured bytes those writes moved is raised
+too, once each, on a line naming the file that moved. It stages and commits nothing.
 `plan`, `check`, `update` and `adopt` are READ-ONLY and none writes a byte; `update --write` performs
 what `update` printed. `adopt` is the BOOTSTRAP: it writes the receipt an already-installed tree
 never had, by measuring that tree against gov's own history, and `--write` is what records it. It
