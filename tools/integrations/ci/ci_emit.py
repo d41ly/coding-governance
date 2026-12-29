@@ -32,8 +32,8 @@ that no table asked for, nothing written.
 
 WHAT IT DOES NOT CHECK: that a sha is the commit its tag names upstream, which takes a network read; that the rendered job passes
 on a runner, or that one is there to run it; an action or an image named by any other key than `uses:`; a key written with an
-escape or an anchor; any workflow of the project's own; and, by a case, an install whose render exits 0 and writes nothing, which the
-case `apply-render-lost` says more of.
+escape or an anchor; any workflow of the project's own; and, by a case, an install whose render exits 0 and writes nothing, which
+`run_apply_plants` says more of.
 """
 import argparse
 import contextlib
@@ -978,51 +978,84 @@ def write_install_target(root, name, declared):
     write_commit(root)
 
 
-def check_apply(label, deployer, source, target, want, holds, lacks):
-    """Run `apply` of `source` over `target`: AssertionError unless it exits `want`, and each of `holds`, the words of one line, stands on
-    a line while each of `lacks` stands on none."""
+def check_deployed(label, verb, deployer, source, target, want, holds, lacks):
+    """Run the deployer's `verb`, `apply` or `update`, of `source` over `target`: AssertionError unless it exits `want`, and each of
+    `holds`, the words of one line, stands on a line while each of `lacks` stands on none."""
     said = io.StringIO()
     with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
-        status = deployer.cmd_apply(source, target, "default", [], resume=False)
+        status = (deployer.cmd_update(source, target, "HEAD", True) if verb == "update" else
+                  deployer.cmd_apply(source, target, "default", [], resume=False))
     lines = said.getvalue().splitlines()
     unmet = [words for words in holds if not any(all(word in line for word in words) for line in lines)]
     found = [word for word in lacks if any(word in line for line in lines)]
     if status != want or unmet or found:
         raise AssertionError("%s · exit %d, not %d · on no line %s · on a line %s · %s" % (label, status, want, unmet, found, " | ".join(lines)))
-    print("%s: fixture · %s · apply %d" % (SAY, label, status))
+    print("%s: fixture · %s · %s %d" % (SAY, label, verb, status))
+
+
+def check_opted_install(deployer, source, root, name):
+    """Install the kit `name` of `source` into a project at `root` that asked for the workflow: AssertionError unless it reads as rendered
+    and the file is there with its jobs."""
+    write_install_target(root, name, True)
+    check_deployed("a table", "apply", deployer, source, root, 0, (("CONFIGURE %s: adopter exit 0 — ci-rendered" % name,),),
+                   ("%s: not rendered" % DEST, "problem(s)", "ci-not-declared", "landed-but-inert"))
+    if [job[2] for job in read_jobs(root)] != [FLOOR, FLOOR]:
+        raise AssertionError("the installed file does not take the floor its receipt records: %r" % read_jobs(root))
+
+
+def check_opted_updates(deployer, source, root, name):
+    """Two updates of the project at `root` that `check_opted_install` left. A pin that moved is rendered again and accepted. Then the file
+    is gone and the emitter is emptied, so that it exits 0 and writes nothing: that is refused, by the outcome row of exit 0 alone, since
+    `update` looks at no rendered file afterwards as `apply` does."""
+    ran, kit, moved = "ran %s: " % name, source / PREFIX / HERE.parent.name / HERE.name, "0" * 40
+    write_commit(root)
+    pins = (kit / PINS).read_text(encoding="utf-8")
+    (kit / PINS).write_text(pins.replace(read_action_pins(kit / PINS)["actions/checkout"][0], moved), encoding="utf-8", newline="\n")
+    write_commit(source)
+    check_deployed("a pin that moved", "update", deployer, source, root, 0, ((ran, "-> exit 0 (ci-rendered)"),),
+                   ("REFUSED", "problem(s)", "landed-but-inert"))
+    if "actions/checkout@%s " % moved not in (root / DEST).read_text(encoding="utf-8"):
+        raise AssertionError("the update left the pin it had")
+    (root / DEST).unlink()
+    write_commit(root)
+    (kit / pathlib.Path(__file__).name).write_text("", encoding="utf-8")
+    write_commit(source)
+    check_deployed("an exit of 0 and no file", "update", deployer, source, root, 1,
+                   ((ran, "-> exit 0  REFUSED"), ("'%s'" % name, "exited 0 and no declared outcome accepts that"), ("1 problem(s)",)),
+                   ("(ci-rendered)", "ci-not-declared"))
 
 
 def run_apply_plants(top, case):
     """An install of this kit by the deployer's own `apply`, its render run as a project's is. A project that asked for no workflow reads
-    an accepted stop. One that asked and got none fails by the path, and the same project gets its file where nothing is planted.
+    an accepted stop. One that asked gets its file, and an `update` renders it again. One that asked and got none fails by the path.
 
-    The planted loss is the emitter's own refusal. An emitter that exits 0 and writes nothing, an emptied file for one, fails by the path
-    too, since `ci-not-declared` answers an exit of 3 alone. It is not planted here: DEPL-dShippedRelease-89 plants it."""
+    The loss that `apply` is shown is the emitter's own refusal. An emitter that exits 0 and writes nothing fails by the path there too,
+    and DEPL-dShippedRelease-89 plants it. The case `apply-opting` plants it over `update`."""
     deployer = load_deployer()
     if deployer is None:
         print("%s: fixture · %s · NOT DRIVEN · no %s kit is in this tree, and it is what installs" % (SAY, case, DEPLOYER_KIT))
         return
     source = top / "source"
     name = write_source(source)
-    ends = ("CONFIGURE %s: adopter exit " % name, "%s: not rendered" % DEST, "problem(s)")
+    if case != "apply-not-declared":
+        check_opted_install(deployer, source, top / "table", name)
+    if case == "apply-opting":
+        check_opted_updates(deployer, source, top / "table", name)
+        return
+    ends = ("CONFIGURE %s: adopter exit " % name, "%s: not rendered" % DEST)
+    root = top / "none"
+    write_install_target(root, name, case != "apply-not-declared")
     if case == "apply-not-declared":
-        write_install_target(top / "none", name, False)
-        check_apply("no table", deployer, source, top / "none", 0, ((ends[0] + "3 — ci-not-declared [accepted stop]",), (ends[1], "accepted")), ends[2:])
-        if (top / "none" / ".github").exists():
+        check_deployed("no table", "apply", deployer, source, root, 0,
+                       ((ends[0] + "3 — ci-not-declared [accepted stop]",), (ends[1], "accepted")), ("problem(s)",))
+        if (root / ".github").exists():
             raise AssertionError("a project that did not opt in was given a file")
         return
-    for label in ("a table", "a table and no default branch"):
-        root = top / label.replace(" ", "-")
-        write_install_target(root, name, True)
-        if label == "a table":
-            check_apply(label, deployer, source, root, 0, ((ends[0] + "0 — ci-rendered",),), ends[1:])
-        else:
-            subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
-            check_apply(label, deployer, source, root, 1, ((ends[0] + "2",), ("'%s'" % DEST, "absent")), (ends[1], "ci-not-declared"))
-        if label == "a table" and [job[2] for job in read_jobs(root)] != [FLOOR, FLOOR]:
-            raise AssertionError("the installed file does not take the floor its receipt records: %r" % read_jobs(root))
-        if (root / DEST).exists() == (label != "a table"):
-            raise AssertionError("%s · the file is %s" % (label, "there" if (root / DEST).exists() else "not there"))
+    subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
+    check_deployed("a table and no default branch", "apply", deployer, source, root, 1, ((ends[0] + "2",), ("'%s'" % DEST, "absent")),
+                   (ends[1], "ci-not-declared"))
+    if (root / DEST).exists():
+        raise AssertionError("a refused render left a file")
 
 
 CASES = {
@@ -1035,6 +1068,7 @@ CASES = {
     "refusals": ("what a render leaves as it is", run_refusal_plants),
     "values": ("a branch and a path that are more than text", run_value_plants),
     "apply-not-declared": ("an install that asked for no workflow", run_apply_plants),
+    "apply-opting": ("an install that asked for one, and its updates", run_apply_plants),
     "apply-render-lost": ("an install that asked for one and got none", run_apply_plants),
     RED_CASE: ("a plant over a copy that was red before it", run_check_plants),
 }
