@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-57 — `ci_emit.py check`'s fixture states its green baseline, so unit 8's row criteria can fail
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-57-deviation-1218.md](../build/2026-12-29-build-DEPL-dShippedRelease-57-deviation-1218.md) | deviation | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-57-3-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-57-4-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-fold.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief.md) | journal | — |
@@ -29,18 +31,25 @@ Close finding id 7 of `reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-aud
 item H2, which stands beside id 57 (DEPL-dShippedRelease-54). Under `--root <scratch copy>` the
 unplanted state already exited 1, so the exit 1 of unit 8's AC2, AC3, AC4 and AC7 could not be told
 from the baseline. Once the row arm is scoped, AC7's stale row and AC3's first half need a
-`--workflow` to red at all. This unit makes every plant prove its own contrast.
+`--workflow` to red at all. DEPL-dShippedRelease-8 was told of this unit and built the baseline step,
+the plants that pass `--workflow` and the line that states both exits. This unit has each plant print
+the baseline that was read for it, sees that step fail in a case of its own, and repairs the legs of
+the closing bar that this build's own units left red.
 
 ## 2. Scope (IN)
 
-- **S1** — The baseline. `check_fixture_baseline(argv)` in `tools/integrations/ci/ci_emit.py`, the
-  in-file arms' first step per case, runs the case's command on the unplanted copy and fails the
-  case unless it exits 0. Observed by AC1.
-- **S2** — The row criteria. Unit 8 AC7's stale-row plant and AC3's first half pass
-  `--workflow <copy of gov's workflow>`, the only form under which `check_rows_used` runs. Observed
-  by AC2.
-- **S3** — Each case prints `baseline 0 · planted <n>`, so a red names the contrast it rests on.
-  Observed by AC3.
+- **S1** — The baseline. `check_fixture_baseline(argv)` in `tools/integrations/ci/ci_emit.py` stood
+  before this unit. It runs a command on the unplanted copy, before what a case plants there, and fails
+  the case unless it exits 0. Here it answers the exit it read. The plants `no-table` and `no-file` of
+  the case `render` had read no baseline, and `no default branch` of the case `refusals` stood on one
+  read before its project had changed; each now has the step run for it. Observed by AC1, and by the
+  cases `render` and `refusals` of the leg `emitted ci self-test`.
+- **S2** — The row criteria, of which nothing is written here. Unit 8 built AC7's stale-row plant and
+  AC3's first half with a `--workflow` that uses every row, the only form under which `check_rows_used`
+  runs. Observed by AC2, and by the cases `rows` and `pins` of the same leg.
+- **S3** — The line of a plant, `baseline <n> · planted <m>`, which unit 8 printed with a literal zero.
+  `check_planted` takes the exit S1 answered and prints that value, so a red names the contrast it rests
+  on. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -50,7 +59,7 @@ from the baseline. Once the row arm is scoped, AC7's stale row and AC3's first h
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-8` — the criteria and in-file arms this unit restates
+- **consumes-from** `DEPL-dShippedRelease-8` — the row criteria, and the in-file arms with the baseline step and the line of a plant, which this unit widens
 - **consumes-from** `DEPL-dShippedRelease-54` — `check_rows_used`, whose scope decides which plants pass `--workflow`
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 25)
 
@@ -65,11 +74,37 @@ from the baseline. Once the row arm is scoped, AC7's stale row and AC3's first h
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `check_fixture_baseline` | function, `tools/integrations/ci/ci_emit.py` | `py.function`, OK by `--suggest` at writing |
+| `baseline-red` | fixture case, `tools/integrations/ci/ci_emit.py` | none declared |
+| `render_runner_argv` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at rev-7 |
 
 ### Files touched (estimate)
 
-- `tools/integrations/ci/ci_emit.py`: S1, S3
+The unit's own:
+
+- `tools/integrations/ci/ci_emit.py`: S1, S3 and the case `baseline-red`
+
+The repairs of legs no pass runs, which the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-build-brief gives this unit:
+
+- `tools/loop/deploy_items.py`: importing it loads no other kit. The absence of a backend is read off the refusal of
+  `verdict_backends.py read`, the point registry is read as TOML data, and `render_runner_argv` has the runtime
+  kit's supervisor fill a runner's argv in a process of its own. Parameters no body read are gone
+- `tools/loop/deploy_fixture.py`: the backend stub of the case `core-ci` answers by its line alone, and parameters no
+  body read are gone
+- `tools/integrations/release_fixture.py`: the case `slot` plants a supervisor that fails and one that does not end
+- `tools/govkit/kit_walk.py`: a case asks the kit factory for its order in a process of its own, and parameters no
+  body read are gone
+- `tools/integrations/release.py`, `tools/govkit/govkit.py`, `tools/govkit/kit_release.py`, `tools/settings-merge.py`:
+  a parameter no body read is gone from its signature or its calls
+- `tools/govkit/registry.toml`: the guards of `offer selftest` and `kit walk selftest` gain the runtime kit's files that
+  `secret_scan.py` brings
+- `tools/gate-legs.json`: rendered from the descriptors and the registry
+- `tools/playbook/core-pending.txt`: the row of `practice.security`, which a leg enforces, is gone
+- `memory/project/unread-params.txt`: the stale row of `run_hole_probes` is gone
+
+What the commit owes beside them:
+
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's `last-audit` stamp
+- `memory/map/generated/symbols.json`: rendered by the commit hook, as are the build's own indexes
 
 ## 5. Production-readiness checklist
 
@@ -77,9 +112,11 @@ from the baseline. Once the row arm is scoped, AC7's stale row and AC3's first h
 - perf / scale — each case runs the check twice on a scratch copy, seconds in all.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
-- testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
+- risks — a wrong reading of the baseline reds at its own fixture. The repairs reach the deploy engine:
+  it reads the absence of a backend off a line of the run-gates kit, so a reworded refusal would be taken
+  for descriptors that do not read, and the case `core-ci` holds that line to the kit's own.
+- testing — the criteria of §6 and the arms of §7.
+- migration — N/A — no stored form changes, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
 
 ## 6. Acceptance criteria
@@ -90,15 +127,19 @@ from the baseline. Once the row arm is scoped, AC7's stale row and AC3's first h
 - **AC2** — When `python ci_emit.py check --root <scratch copy> --workflow <copy of gov's workflow>`
   runs with a row no file uses, it exits 1 naming the row; with that row taken back out it exits 0.
   Red when: the stale-row plant reds by baseline and not by its row.
-- **AC3** — When `python ci_emit.py --fixture` runs on the tree, every case line prints
-  `baseline 0`.
-  Red when: a case passes with no baseline read.
+- **AC3** — When `python ci_emit.py --fixture` runs on the tree, the line of every plant it drives prints
+  `baseline 0`, the exit the step read. `baseline-red` is exempt by name: it misses by its baseline, that
+  miss is what holds it in the whole set, and its line prints `baseline 1`.
+  Red when: a case passes with no baseline read, or `baseline-red` misses for any other reason, or for none,
+  and the set does not count it missed.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `run-gates adopter e2e`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `playbook render selftest` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `run-gates canary` · `run-gates adopter e2e` · `policy fixtures`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 AC3 · `baseline-red`, its failing case the baseline step cut out · none
+New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 AC3 · `baseline-red`, held in the whole set by the miss that exits 1 where it is named alone, its failing case the baseline step cut out; the leg `emitted ci self-test` runs it · none
+New arm: tools/loop/deploy_fixture.py · covers none · the case `core-ci`: the run-gates kit's own refusal of a backend no descriptor declares, held to the line the core item reads, and descriptors that do not read · none
+New arm: tools/integrations/release_fixture.py · covers none · the case `slot`: a supervisor that fails and one that does not end, each starting no runner · none
 
 ## 8. Open questions
 
@@ -112,10 +153,12 @@ none
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §1, §2 S1, S2 and S3, §3's edge to unit 8, §4 Inventory and Files touched, §5 risks, testing and migration, §6 AC3, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `0c50b0447f`: 2026-12-29-build-DEPL-dShippedRelease-57-deviation-1216 (`baseline-red` is held in the whole set by its own miss and is exempt from AC3 by name), 2026-12-29-build-DEPL-dShippedRelease-57-deviation-1217 (unit 8 built the baseline step, the plants with a `--workflow` and the line, and this unit widens the step and the line) and 2026-12-29-build-DEPL-dShippedRelease-57-deviation-1218 (the repairs of legs no pass runs, in Files touched, with the kickoff manifest's stamp that the commit holds beside them); the leg line gains the legs whose guards Files touched trips, as the spec-token checker named them; by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-fold. No status and no criterion's label moved.
 
 ## 10. Reuse audit
 
-The seam extended is DEPL-dShippedRelease-8's `ci_emit.py check`.
+The seams extended are DEPL-dShippedRelease-8's in-file arms of `ci_emit.py`: `check_fixture_baseline`, `check_planted` and
+the table of plants, whose stale-row plant `baseline-red` takes as it stands.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, finds no scanner of
 `uses:` lines, and at `04fefcde5c` none has landed and `tools/integrations/` does not exist, so no
 existing seam fits apart from that parent. The recall probe
