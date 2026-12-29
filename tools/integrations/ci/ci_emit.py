@@ -9,15 +9,16 @@ one, and the check of its pins (DEPL-dShippedRelease-8, DEPL-dShippedRelease-26)
 `action-pins.toml` beside this file is the one declaration of the actions a workflow may use, each by the full sha of a commit.
 `gov-bar.template.yml` is the one workflow this kit renders, and it names an action by a token alone.
 
-`render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and says
-`not declared` where it does not. What goes in: the pins; the default branch by the remote ladder below; the path of the bar's runner
-in that project, where its receipt says the kit sits (DEPL-dShippedRelease-54), and with no runner there nothing is written; the
-Python floor the receipt records as `python_floor`, or, in a tree that declares the floor itself as gov's does, that declaration; and
-the platforms. What stands below `jobs:` is one job, and it is rendered once for each platform `platforms.supported` names that has a
-runner row of `point.flow.platform-runners`, whose `runs-on` it takes. A platform with no row gets no job, and a line says so. Those
-values are an adopter's own words going into YAML that a runner executes, so each is held to an alphabet with no quote, no line break
-and no expression in it, and one outside it is refused. A file that is there
-already is replaced only where its FIRST line is `# gov:ci-emit`, and a render that changes nothing writes nothing.
+`render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and where it
+does not it says `not declared` and exits 3, so that no exit of 0 stands for a file that is missing. What goes in: the pins; the
+default branch by the remote ladder below; the path of the bar's runner in that project, where its receipt says the kit sits
+(DEPL-dShippedRelease-54), and with no runner there nothing is written; the Python floor the receipt records as `python_floor`, or,
+in a tree that declares the floor itself as gov's does, that declaration; and the platforms. What stands below `jobs:` is one job,
+and it is rendered once for each platform `platforms.supported` names that has a runner row of `point.flow.platform-runners`, whose
+`runs-on` it takes. A platform with no row gets no job, and a line says so. Those values are an adopter's own words going into YAML
+that a runner executes, so each is held to an alphabet with no quote, no line break and no expression in it, and one outside it is
+refused. A file that is there already is replaced only where its FIRST line is `# gov:ci-emit`, and a render that changes nothing
+writes nothing.
 
 `check` renders each template of the kit folder with placeholder values, and reads that and each `--workflow` file by line, since
 the standard library reads no YAML:
@@ -26,12 +27,13 @@ the standard library reads no YAML:
   - each row of the pins is used. That is asked only where a `--workflow` is given: a project that installed this kit holds no
     workflow of gov's, so a row that only gov uses is no finding there, and the line says that nothing was graded.
 
-Exit 0 written, unchanged, not declared, or a check with no finding; 1 a finding, or a case that missed; 2 refused, nothing written.
+Exit 0 written, unchanged, or a check with no finding; 1 a finding, or a case that missed; 2 refused, nothing written; 3 a render
+that no table asked for, nothing written.
 
 WHAT IT DOES NOT CHECK: that a sha is the commit its tag names upstream, which takes a network read; that the rendered job passes
 on a runner, or that one is there to run it; an action or an image named by any other key than `uses:`; a key written with an
-escape or an anchor; any workflow of the project's own; and an install whose render exits 0 and writes nothing, which the case
-`apply-render-lost` says more of.
+escape or an anchor; any workflow of the project's own; and, by a case, an install whose render exits 0 and writes nothing, which the
+case `apply-render-lost` says more of.
 """
 import argparse
 import contextlib
@@ -197,6 +199,8 @@ def resolve_kit_dir(home, anchor, here):
 
 
 SAY, SAY_PINS = "ci emit", "ci pins"
+#: The exit of a `render` that no table asked for. The descriptor of this kit accepts it by an outcome row of the same number.
+EXIT_NOT_DECLARED = 3
 PINS = "action-pins.toml"
 MARKER = "# gov:ci-emit"
 #: Where a target says that it wants the workflow, where its receipt is, and the one file a render writes.
@@ -505,12 +509,13 @@ def read_emitted(target):
 
 
 def write_workflow(target):
-    """`render`: the workflow of the project at `target`, written where it asked for one -> the line that says what happened, a line of
-    each supported platform that gets no job printed before it. ValueError where anything is refused, and then nothing was written."""
+    """`render`: the workflow of the project at `target`, written where it asked for one -> `(exit, the line that says what happened)`, a
+    line of each supported platform that gets no job printed before it. ValueError where anything is refused, and then nothing was
+    written."""
     if not target.is_dir():
         raise ValueError("%s is no folder" % target.as_posix())
     if read_ci_table(target) is None:
-        return "not declared"
+        return EXIT_NOT_DECLARED, "not declared"
     held = read_emitted(target)
     text = (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
     values = resolve_render_values(target)
@@ -519,10 +524,10 @@ def write_workflow(target):
     for name in lost:
         print("%s — %s · no runner row, so no job" % (SAY, name))
     if held is not None and held.replace(b"\r\n", b"\n") == new:   # a checkout may have given the committed file CRLF
-        return "unchanged · %s" % DEST
+        return 0, "unchanged · %s" % DEST
     (target / DEST).parent.mkdir(parents=True, exist_ok=True)
     (target / DEST).write_bytes(new)
-    return "wrote · %s" % DEST
+    return 0, "wrote · %s" % DEST
 
 
 # ----------------------------------------------------------------------------------------------------------- the cases
@@ -730,7 +735,7 @@ def run_render_plants(top, _case):
         (top / "in" / DEPLOY).unlink()
         if deploy:
             (top / "in" / DEPLOY).write_bytes(deploy)
-        check_planted(name, argv, 0, "ci emit — not declared", base)
+        check_planted(name, argv, 3, "ci emit — not declared", base)   # the number, not the constant: the outcome row states it too
         if (top / "in" / ".github").exists():
             raise AssertionError("%s · a project that did not opt in was given a file" % name)
 
@@ -991,9 +996,8 @@ def run_apply_plants(top, case):
     """An install of this kit by the deployer's own `apply`, its render run as a project's is. A project that asked for no workflow reads
     an accepted stop. One that asked and got none fails by the path, and the same project gets its file where nothing is planted.
 
-    The planted loss is the emitter's own refusal. An emitter that exits 0 and writes nothing, an emptied file for one, is not planted:
-    no probe of a descriptor reads the table, so `ci-not-declared` accepts it, until DEPL-dShippedRelease-87 gives that stop an exit of
-    its own and DEPL-dShippedRelease-89 plants the loss."""
+    The planted loss is the emitter's own refusal. An emitter that exits 0 and writes nothing, an emptied file for one, fails by the path
+    too, since `ci-not-declared` answers an exit of 3 alone. It is not planted here: DEPL-dShippedRelease-89 plants it."""
     deployer = load_deployer()
     if deployer is None:
         print("%s: fixture · %s · NOT DRIVEN · no %s kit is in this tree, and it is what installs" % (SAY, case, DEPLOYER_KIT))
@@ -1003,7 +1007,7 @@ def run_apply_plants(top, case):
     ends = ("CONFIGURE %s: adopter exit " % name, "%s: not rendered" % DEST, "problem(s)")
     if case == "apply-not-declared":
         write_install_target(top / "none", name, False)
-        check_apply("no table", deployer, source, top / "none", 0, ((ends[0] + "0 — ci-not-declared",), (ends[1], "accepted")), ends[2:])
+        check_apply("no table", deployer, source, top / "none", 0, ((ends[0] + "3 — ci-not-declared [accepted stop]",), (ends[1], "accepted")), ends[2:])
         if (top / "none" / ".github").exists():
             raise AssertionError("a project that did not opt in was given a file")
         return
@@ -1095,8 +1099,9 @@ def main(argv):
     try:
         if args.verb == "check":
             return print_check(pathlib.Path(args.root), args.workflow)
-        print("%s — %s" % (SAY, write_workflow(pathlib.Path(args.target))))
-        return 0
+        status, said = write_workflow(pathlib.Path(args.target))
+        print("%s — %s" % (SAY, said))
+        return status
     except (ValueError, OSError) as e:
         print("%s — refused · %s" % (SAY, e), file=sys.stderr)
         return 2

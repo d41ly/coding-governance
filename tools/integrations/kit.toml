@@ -38,12 +38,13 @@ placeholders = ["ACTION_CHECKOUT", "ACTION_SETUP_PYTHON", "BAR_RUNNER", "DEFAULT
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
 mutates_index = false
 
-# Exit 0 with no workflow there is a project that asked for none, which is an accepted stop and no lost render. It names the emitter
-# too, since an absence alone is what a run that died before it wrote leaves. The second row is owed beside it: an exit a descriptor
-# declares is accepted only under a row whose probe holds. It is no stop, so it carries no `ok`.
+# Exit 3 is a project that asked for no workflow, `EXIT_NOT_DECLARED` of the emitter: an accepted stop and no lost render. The number
+# says it alone, so the probe names the emitter, which an accepted stop owes, and not the workflow: a project may hold a file of that
+# name and have asked for nothing. DEPL-dShippedRelease-89 gives a file that is left behind its own line. Exit 0 is a render, and it is
+# no stop, so its row carries no `ok`. That row stands so that an `update` whose render exits 0 over no file is refused.
 [[outcome]]
-code = 0
-probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }
+code = 3
+probe = { must_exist = "{kit}/ci/ci_emit.py" }
 means = "ci-not-declared"
 ok = true
 
