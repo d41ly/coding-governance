@@ -613,6 +613,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "OfferWorld",
+      "kind": "class",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "Overlay",
       "kind": "class",
       "file": "tools/playbook/overlay.py"
@@ -1293,6 +1298,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "Undelivered",
+      "kind": "class",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "Unit",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
@@ -1501,6 +1511,11 @@
       "id": "add_claim_sighting",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "add_clone_config",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "add_contract_row",
@@ -2011,6 +2026,11 @@
       "id": "add_u7",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "add_unrun",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "add_violation",
@@ -3906,6 +3926,11 @@
       "id": "build_banned_index",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "build_bare",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "build_base_conf",
@@ -8788,6 +8813,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "check_canary_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_canary_keys",
       "kind": "function",
       "file": "tools/run-gates/run-gates.gov.test.sh"
@@ -9031,6 +9061,11 @@
       "id": "check_census",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "check_census_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_census_floor",
@@ -9378,6 +9413,16 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_config_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_conflict_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_conflicts",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
@@ -9561,6 +9606,11 @@
       "id": "check_cut_case",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_cut_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_cutoff_armed",
@@ -10081,6 +10131,11 @@
       "id": "check_entry_rows",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "check_env_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_env_skip",
@@ -10816,6 +10871,16 @@
       "id": "check_grant_absent",
       "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "check_grant_scope",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_grant_secret",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_grant_suite",
@@ -12063,6 +12128,11 @@
       "file": "tools/integrations/release.py"
     },
     {
+      "id": "check_link_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_link_target",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -12618,6 +12688,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_no_secret_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_no_spawn",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -12713,6 +12788,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "check_off_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_off_tree",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
@@ -12721,6 +12801,11 @@
       "id": "check_offer_case",
       "kind": "function",
       "file": "tools/govkit/adopter_reading.py"
+    },
+    {
+      "id": "check_offer_env",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_old_line",
@@ -12831,6 +12916,11 @@
       "id": "check_opt_in",
       "kind": "function",
       "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "check_order_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_order_fa12",
@@ -13898,6 +13988,11 @@
       "file": "tools/hooks/annotations-read.test.sh"
     },
     {
+      "id": "check_pushed_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_pushed_work",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -14446,6 +14541,11 @@
       "id": "check_refused35",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "check_refused_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_refused_fa3",
@@ -15048,6 +15148,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "check_root_program_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_root_shape",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
@@ -15416,6 +15521,11 @@
       "id": "check_seam_plant",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_secret_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_sections",
@@ -16645,6 +16755,11 @@
     {
       "id": "check_table_case",
       "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_table_case",
+      "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
@@ -17218,6 +17333,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "check_undelivered",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_under",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -17571,6 +17691,11 @@
       "id": "check_whole_conflict",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "check_wide_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_widen_admitted",
@@ -18859,6 +18984,11 @@
     },
     {
       "id": "cmd_update",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "cmd_update_offer",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
@@ -23108,6 +23238,21 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "derive_offer_census",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "derive_offer_disposition",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "derive_offer_git_env",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "derive_on_behind_route",
       "kind": "function",
       "file": "tools/run-gates/check_currency.py"
@@ -23811,6 +23956,11 @@
       "id": "derive_reach_units",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "derive_reached",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "derive_reached",
@@ -26046,6 +26196,11 @@
       "id": "derive_untracked_files",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_update_env",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "derive_update_range",
@@ -28538,6 +28693,11 @@
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
     },
     {
+      "id": "load_case_world",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "load_catalog_module",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -29651,6 +29811,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "main",
@@ -33741,6 +33906,11 @@
       "id": "print_carry_forward",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "print_census",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "print_chain_verdict",
@@ -39318,6 +39488,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "read_functions",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "read_fx_bullets",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -42403,6 +42578,16 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "read_offer_branch",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "read_offer_row",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "read_offer_tip",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -42498,6 +42683,11 @@
       "file": "tools/lexicon/selftest.py"
     },
     {
+      "id": "read_order_files",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "read_order_names",
       "kind": "function",
       "file": "tools/loop/composition.py"
@@ -42506,6 +42696,11 @@
       "id": "read_order_problems",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_order_rows",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "read_ordered_value",
@@ -44515,6 +44710,11 @@
     {
       "id": "read_remote_heads",
       "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "read_remote_heads",
+      "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
     },
     {
@@ -46216,6 +46416,11 @@
       "id": "read_spawn_now",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "read_spawn_sites",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "read_spec_arm_lines",
@@ -49283,6 +49488,11 @@
       "file": "tools/settings-merge.py"
     },
     {
+      "id": "remove_local_paths",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "remove_merge_attempt",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
@@ -52161,6 +52371,11 @@
       "id": "render_override_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_own_update",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "render_owner",
@@ -62593,6 +62808,11 @@
       "file": "tools/govkit/adopter_reading.py"
     },
     {
+      "id": "run_offer",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "run_offer_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -62601,6 +62821,16 @@
       "id": "run_offer_case",
       "kind": "function",
       "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "run_offer_cases",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "run_offer_git",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "run_on_invalid_classes",
@@ -63956,6 +64186,11 @@
       "id": "run_prior_resume",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_probe",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "run_probe",
@@ -66151,6 +66386,11 @@
       "id": "run_update_no_to",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_update_offer",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "run_update_preview",
@@ -69268,6 +69508,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "set_offer_mode",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "set_origin",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -70968,6 +71213,11 @@
       "file": "tools/codebase-map/test_codebase_map.py"
     },
     {
+      "id": "test_git_plumbing",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "test_glob_brackets_fail_loud_and_escape_works",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -71616,6 +71866,11 @@
       "id": "test_note_refs_not_evidence",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_offer_mode",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "test_one_edit_extracts_one_pair",
@@ -76378,6 +76633,21 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_offer_branch",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "write_offer_order",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "write_offer_report",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "write_opening_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -78261,6 +78531,11 @@
       "id": "write_unbound_rows",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_undeliverable",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "write_undisposed_records",

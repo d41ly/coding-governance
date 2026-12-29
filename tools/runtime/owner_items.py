@@ -110,11 +110,12 @@ SAY = "owner item"
 #: at a commit under `kits.cadence = "owner-cut"`, and what to do about a tag the remote refused (DEPL-dShippedRelease-3); and an
 #: install more releases behind than `currency.max-behind` (DEPL-dShippedRelease-7): `currency-behind`, which the run-gates
 #: kit's `check_currency.py` raises in the install itself, and `adopter-behind`, which the deployer's `adopter_reading.py`
-#: raises in gov for an adopter that is behind or that it could not read.
+#: raises in gov for an adopter that is behind or that it could not read; and `offer-undeliverable`, which the deployer's
+#: `offer.py` raises in gov for an update it could not put on an adopter's remote (DEPL-dShippedRelease-16).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
                     "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
-                    "release-hold", "kits-cut", "currency-behind", "adopter-behind")
+                    "release-hold", "kits-cut", "currency-behind", "adopter-behind", "offer-undeliverable")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

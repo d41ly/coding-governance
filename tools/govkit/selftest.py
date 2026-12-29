@@ -21097,63 +21097,12 @@ user_skills = "/tmp/gk-fake-skills"
         # M2, from ROUND 2. This walked `resolve_shell_argv` CALLS — six of roughly forty-five spawn
         # sites — while the declaration's header claimed EVERY PLACE. A guarantee narrower than the
         # sentence selling it is the false confidence that let the blocker ship. The population is
-        # now every `subprocess.run`/`Popen`, minus literal `git` plumbing — and `git hook run` is
-        # excluded from that allowlist BY NAME, because it wears a git argv and executes the
-        # target's own script. Run over the real tree before wiring, hits and near-misses both:
-        # eight hit functions, thirty-four allowlisted git calls across twenty-one functions.
-        def _git_plumbing1(call) -> bool:
-            """Is this spawn literal `git` plumbing, and therefore outside the census?
-
-            ROUND 4's M4. This read the argv's literal elements and asked whether `hook`/`run` were
-            among them, so `govkit.git`'s own `["git", "-C", str(root), *args]` presented as
-            `['git', '-C']` -- no subcommand at all -- and was allowlisted unconditionally. The
-            by-name exclusion of `git hook run` IS the guarantee the declaration's header sells, and
-            the module's own primary git wrapper defeated it: one future
-            `git(target, "hook", "run", "pre-commit")` would spawn target-authored hook code with
-            zero census rows and a green both-directions arm. No live exploit -- all callers pass
-            gov's own root with literal subcommands -- so it is a latent gate gap, and it is round
-            3's M2 shape (a guarantee narrower than the sentence selling it) reintroduced inside the
-            fix for it.
-
-            THE PROPERTY IS WHETHER THE SUBCOMMAND IS RESOLVABLE HERE, not whether every element is
-            a literal. Measured: rejecting any non-`Constant` element admits twenty legitimate
-            plumbing sites into the census, because `str(target)` is a `Call` and appears in almost
-            all of them. So `-C`/`-c` and their value are skipped, and the NEXT element must be a
-            string constant naming the subcommand. Starred, non-constant or absent means unknowable,
-            and an allowlist that cannot see what it is allowing is allowing everything.
-            """
-            _elts = getattr(call.args[0], "elts", None) if call.args else None
-            if not _elts:
-                return False
-            _first = _elts[0]
-            if not (isinstance(_first, _ast1.Constant) and _first.value == "git"):
-                return False
-            _i = 1
-            while _i < len(_elts):
-                _e = _elts[_i]
-                if isinstance(_e, _ast1.Constant) and _e.value in ("-C", "-c"):
-                    _i += 2                      # the flag and its value, whatever shape it is
-                    continue
-                break
-            if _i >= len(_elts):
-                return False                     # `git` with no subcommand -> census HIT
-            _sub = _elts[_i]
-            if isinstance(_sub, _ast1.Starred) or not isinstance(_sub, _ast1.Constant):
-                return False                     # unresolvable subcommand -> census HIT
-            if not isinstance(_sub.value, str):
-                return False
-            _words = [e.value for e in _elts
-                      if isinstance(e, _ast1.Constant) and isinstance(e.value, str)]
-            if "hook" in _words and "run" in _words:
-                return False                     # runs the TARGET's script; excluded BY NAME
-            return True
-        _exec_found = set()
-        for _n in _ast1.walk(_t1):
-            if isinstance(_n, _ast1.Call) and isinstance(_n.func, _ast1.Attribute) \
-                    and _n.func.attr in ("run", "Popen") \
-                    and isinstance(_n.func.value, _ast1.Name) \
-                    and _n.func.value.id == "subprocess" and not _git_plumbing1(_n):
-                _exec_found.add(_enclosing1(_n))
+        # now every spawn, minus literal `git` plumbing whose subcommand can be read off the call
+        # (ROUND 4's M4), and `git hook run` is no plumbing BY NAME, because it wears a git argv and
+        # executes the target's own script. The one reading of it is `offer.py`'s, which the census
+        # of the offer mode takes the same population from (DEPL-dShippedRelease-16 S3).
+        import offer as _off1
+        _exec_found = _off1.read_spawn_sites(_off1.read_functions(_t1))
         _declared = set(govkit_module().SHELL_EXEC_SITES)
         check("[-5] D1 LIVENESS the AST walk really finds shell-executing call sites",
               len(_exec_found) >= 4, str(sorted(_exec_found)))
@@ -21164,6 +21113,26 @@ user_skills = "/tmp/gk-fake-skills"
               "directions, so a stale row cannot widen the surface it was written to narrow",
               not (_declared - _exec_found),
               "declared but no longer spawning: " + ", ".join(sorted(_declared - _exec_found)))
+        # DEPL-dShippedRelease-16 AC5. THE OFFER MODE'S OWN CENSUS, over the engine as shipped and over copies with one break each:
+        # a spawn nobody declared, a site `update` reaches that is called unreachable, a refuse point that no longer asks the
+        # mode, a gov label on a site the target influences, and a row that names nothing `update` reaches.
+        _g5steps = (HERE / "upgrade_steps.py").read_text(encoding="utf-8")
+        _cen_lines, _cen_miss = _off1.derive_offer_census(_g5src, _g5steps)
+        check("[dSR-16] AC5 every site update can reach has its true row in OFFER_MODE, and the walk is live",
+              not _cen_miss and any("run_kit_check < _cmd_update" in ln for ln in _cen_lines), "; ".join(_cen_miss))
+        for _cw, _ca, _cb, _cf in (
+                ("a spawn with no row", "def cmd_plan(", "def run_planted(target):\n    subprocess.run([target])\n\n\ndef cmd_plan(",
+                 "run_planted starts a process and has no OFFER_MODE row"),
+                ("a reached site called unreachable", '"run_kit_check": "refuse"', '"run_kit_check": "unreachable"',
+                 "run_kit_check reads unreachable, and update reaches it: run_kit_check < _cmd_update"),
+                ("a refuse point that never asks", '        if test_offer_mode():\n            add_unrun("check"', '        if False:\n            add_unrun("check"',
+                 "run_kit_check reads refuse, and never asks test_offer_mode"),
+                ("a gov row over the target's own values", '"run_target_argv": "refuse"', '"run_target_argv": "gov"',
+                 "run_target_argv reads gov, and its SHELL_EXEC_SITES row says target"),
+                ("a refuse row nothing reaches", '"hook_probe": "unreachable"', '"hook_probe": "refuse"',
+                 "hook_probe reads refuse, and update does not reach it")):
+            _cen_got = _off1.derive_offer_census(_g5src.replace(_ca, _cb, 1), _g5steps)[1]
+            check(f"[dSR-16] AC5 {_cw} is a finding by name", _cf in _cen_got, str(_cen_got))
         # THE TRUST LABEL IS THE POINT. A site whose argv the TARGET authored owes two properties,
         # and the second is the one D1 violated: it must not be reachable from a verb that runs by
         # default. Asserted on the source of each such function rather than on a claim about it.
@@ -21177,10 +21146,13 @@ user_skills = "/tmp/gk-fake-skills"
         _code_sites = [k for k, v in govkit_module().SHELL_EXEC_SITES.items() if v == "target-code"]
         check("[-5] M2 LIVENESS the declaration really marks a target-CODE site",
               len(_code_sites) >= 1, str(_code_sites))
+        def _derive_callers1(name):
+            """The functions that call `name`; a helper no verb is named after, as `write_kit_restore`, gives way to its own callers."""
+            _got = {_enclosing1(_n) for _n in _ast1.walk(_t1) if isinstance(_n, _ast1.Call) and isinstance(_n.func, _ast1.Name)
+                    and _n.func.id == name}
+            return {c for g in _got for c in ({g} if g.startswith(("_cmd_", "cmd_")) or g == "(module)" else _derive_callers1(g) or {g})}
         for _cs in _code_sites:
-            _callers = {_enclosing1(_n) for _n in _ast1.walk(_t1)
-                        if isinstance(_n, _ast1.Call) and isinstance(_n.func, _ast1.Name)
-                        and _n.func.id == _cs}
+            _callers = _derive_callers1(_cs)
             check(f"[-5] M2 target-code site '{_cs}' is reached only from a writing verb",
                   _callers and all("apply" in c or "update" in c for c in _callers),
                   f"reached from: {sorted(_callers)}")
@@ -21498,27 +21470,15 @@ user_skills = "/tmp/gk-fake-skills"
             "run_hole_probes": None,     # check and update print per-hole verdicts, never the argv
             "run_probe_in_empty_dir": None,  # selfcheck 6b counts exits; never prints an argv
             "run_kit_check": None,       # silent; the `[check].argv` is bounded by demand_safe_token
-            "exempt_leg": None,          # silent; re-runs a hole probe to decide a leg exemption
-            "_cmd_apply": None,          # announces that a baseline WILL run, not which argv
+            "check_hole_open": None,     # silent; re-runs a hole probe to decide a leg exemption
             "read_gate_verdicts": None,  # silent at both spawns; apply prints before the first only
             # DEPL-aRepatriatedFork-13 S4. Prints one parity line per contract and, for a failing
             # probe, the argv TEMPLATE with `{own}` unresolved — never the argv it spawned.
             "measure_contract_parity": None,
-            # `_cmd_update` LEFT THIS MAP AND CAME BACK, one unit apart, and both moves were
-            # forced rather than chosen. DEPL-dRetiredFork-4 moved its `git rm ... + deleted`
-            # BinOp to `git_pathspec` and the row went stale; DEPL-dRetiredFork-3 gave the verb
-            # its first target-side execution and it spawns again. The map is asserted EQUAL to
-            # the declared sites, so neither move could be forgotten on one side only.
-            #
-            # `None`, AND THE REASON IS THE FEATURE ITSELF. The re-render step announces every
-            # argv it runs, and that announcement is gated on `_rerender_on` -- the step is ON
-            # unless GOVKIT_RERENDER=0 is exported (DEPL-cMendedVintage-7; before that flip the
-            # gate ran the other way and this entry read the same). A needle whose presence turns
-            # on an environment value is not a property this map can hold, so there is none HERE.
-            # The announcement is asserted by the `[-PV]` arms near the end of this suite, which
-            # pin the value in both directions; until build dPolishedVitrine this line said "the
-            # S6 arms below" did, and none of them sets it.
-            "_cmd_update": None,
+            # Its three callers, `apply` and `update` twice, print each argv once it has run and not
+            # before. `update`'s announcement is gated on `_rerender_on`, which GOVKIT_RERENDER=0 and
+            # the offer mode turn off, so a needle for it would turn on an environment value.
+            "run_target_argv": None,
             # TOOL-aMeteredSweep-1. `mint` prints a regenerate argv only when it FAILED, never the
             # one it is about to run, so there is no announcement for a needle to pin.
             "cmd_mint": None,

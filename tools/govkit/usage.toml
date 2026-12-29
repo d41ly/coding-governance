@@ -1416,6 +1416,20 @@ verb = "read"
 flags = ["--key="]
 
 [[usage]]
+id = "script:{prefix}/govkit/offer.py#run"
+shape = "verb"
+entry = "{prefix}/govkit/offer.py"
+verb = "run"
+flags = ["--release="]
+
+[[usage]]
+id = "script:{prefix}/govkit/offer.py#probe"
+shape = "verb"
+entry = "{prefix}/govkit/offer.py"
+verb = "probe"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/run-gates/check-receipt.py"
 shape = "verb"
 entry = "{prefix}/run-gates/check-receipt.py"

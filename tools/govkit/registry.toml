@@ -3544,3 +3544,24 @@ ceiling = 300
 subject = "repo"
 enforces = ["practice.gate"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "offer selftest"
+tag = "leg.gov.offer-selftest"
+why = "it runs `<prefix>/govkit/offer.py --selftest`, every planted case of the offer of an update to an adopter: a program of the adopter's tree at each site an update can start one, a grant that is too wide, a push that was cut, a secret and an operator's own credential helper. The deployer is a registry entry marked not installable that never travels into a target, so an adopter has nothing there to run. DEPL-dShippedRelease-16."
+tests = ["feature.govkit"]
+purpose = "offers updates to planted adopters and runs none of them"
+argv = ["python", "{prefix}/govkit/offer.py", "--selftest"]
+guard = [
+  "{prefix}/govkit/",
+  "{prefix}/policy/",
+  "{prefix}/lib/",
+  "{prefix}/run-gates/receipt_fields.py",
+  "{prefix}/process-monitor/census.py",
+  "{prefix}/memory-tree/gov_record.py",
+]
+chunk = "selftests"
+ceiling = 1000
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]

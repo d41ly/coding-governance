@@ -1545,6 +1545,11 @@ kit's own README.
 
 ## Maintenance
 
+**You do not have to start an update yourself.** Where your project granted it, gov leaves the update of a release on the branch
+`gov/update-<release>` of your own remote, having run none of your code. The branch's `.governance/outbox/update-offer-<release>.md`
+lists what is left for you to run. [help/offers.md](help/offers.md) says how to finish one, and which rule your remote needs before
+you hand gov a grant.
+
 ### The orders `update` leaves under `.governance/outbox/`
 
 `update-declined-red-<kit>.md` means that kit's own `[check]` went green-to-red across this run and

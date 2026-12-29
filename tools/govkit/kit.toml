@@ -40,3 +40,9 @@ terminal = true
 verb = "adopters"
 run = "adopter_reading.py"
 terminal = true
+
+# `gov offer` (DEPL-dShippedRelease-16 S11): an update of one adopter, left on a branch of its own remote, which names no next step.
+[[command]]
+verb = "offer"
+run = "offer.py"
+terminal = true

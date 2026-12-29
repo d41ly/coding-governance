@@ -19,7 +19,8 @@ the one before, so every node reads one answer. A reading equal to the last writ
 receipt is the same reading: `receipt-sha` is the first commit it was read at. `behind` counts, for each kit that
 moved, the releases between the install and the newest one that moved its version; `releases` counts them all.
 `shim_calls` always reads `unread`: that journal is under the adopter's own git directory, and no remote read reaches it.
-`reading` is `read`, `unverified` with its cause in `why`, or `unregistered`, a row that names no remote yet.
+`reading` is `read`, `unverified` with its cause in `why`, or `unregistered`, a row that names no remote yet. `order` is what
+the adopter has to do about an offer that could not be delivered, written by the offer program, and `-` where there is none.
 
 THE ROUTE is `deploy.currency`'s. `pull-and-watch` reports each row and raises the owner item `adopter-behind` for one that is
 over `currency.max-behind` or unverified, once per newest release; `push-branches` also starts the offer program, `offer.py run
@@ -58,7 +59,8 @@ SAY = "kits.adopters"
 RECEIPT = ".governance/install.json"
 ADOPTER_REFS, ADOPTER_CACHE = "refs/gov/adopters/", "refs/gov/remote/adopters/"
 #: The lines of a record, in order: the registry's `adopters` row lists the same.
-RECORD_FIELDS = ("key", "release", "receipt-sha", "behind", "releases", "steps-pending", "reading", "route", "shim_calls", "why")
+RECORD_FIELDS = ("key", "release", "receipt-sha", "behind", "releases", "steps-pending", "reading", "route", "shim_calls", "why",
+                 "order")
 ROUTES = ("pull-and-watch", "push-branches", "pull-only")
 #: What a key may be for a ref and a secret reference to be made of it.
 KEY_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
@@ -194,7 +196,7 @@ def read_adopter_reading(root, row, tags, scratch) -> dict:
     """S7: the record of one register row, but for its route. A row not registered yet is fetched by nobody; every read that
     failed is `unverified`, its counts `-`, and never a zero."""
     rec = {"key": row["key"], "release": tags[-1]["tag"] if tags else "-", "receipt-sha": "-", "behind": "-", "releases": "-",
-           "steps-pending": "-", "reading": "unregistered", "route": "recorded", "shim_calls": "unread", "why": "-"}
+           "steps-pending": "-", "reading": "unregistered", "route": "recorded", "shim_calls": "unread", "why": "-", "order": "-"}
     if not row["registered"]:
         return rec
     try:
@@ -236,16 +238,17 @@ def run_offer(root, key, release) -> str:
     return "" if status == 0 else f"kits.offer made none, exit {status}"
 
 
-def write_adopter_item(root, key, release) -> int:
-    """One owner item of the adopter `key` at the newest `release`; the mailbox opens none a second time -> 0, or 1 where it was
-    not raised."""
+def write_adopter_item(root, key, release, kind=ITEM_KIND, slug=ITEM_SLUG, options=("tell", "leave"), recommend="tell", say=SAY) -> int:
+    """One owner item of the adopter `key` at `release`, by default the reading's own; the mailbox opens none a second time -> 0,
+    or 1 where it was not raised, which a line of the program `say` tells."""
     try:
-        rc, out, err = kit_release.run_kit_verb(root, "runtime", "owner_items.py", "raise", ITEM_KIND, ITEM_SLUG, "--option", "tell",
-                                                "--option", "leave", "--recommend", "tell", "--key", f"{key} {release}")
+        rc, out, err = kit_release.run_kit_verb(root, "runtime", "owner_items.py", "raise", kind, slug,
+                                                *(word for option in options for word in ("--option", option)),
+                                                "--recommend", recommend, "--key", f"{key} {release}")
     except govkit.Refusal as exc:
         rc, out, err = 2, "", str(exc)
     said = (out.strip() or err.strip() or "it printed nothing").splitlines()
-    print("\n".join(said) if rc == 0 else f"{SAY} — {key} · owner item not raised, exit {rc}: {said[-1][:300]}")
+    print("\n".join(said) if rc == 0 else f"{say} — {key} · owner item not raised, exit {rc}: {said[-1][:300]}")
     return 0 if rc == 0 else 1
 
 
@@ -309,6 +312,11 @@ def run_adopter_row(root, remote, row, tags, value, bound, scratch) -> tuple[dic
         if why:
             rec |= {"route": "recorded", "why": why}
             failed = int(OFFER.is_file())
+        if failed:   # the offer recorded why it was not delivered and what the adopter has to do: this reading keeps both
+            read_adopter_tips(root, remote)
+            top = (read_adopter_records(root, row["key"])[1] or [{}])[0]
+            if top.get("release") == rec["release"] and top.get("order", "-") != "-":
+                rec |= {k: top[k] for k in ("why", "order")}
     if value == "push-branches" and raises and rec["reading"] == "read":
         rec["why"] = "read grant"
     if value != "pull-only" and rec["reading"] != "unregistered":
@@ -498,6 +506,18 @@ def check_offer_case(w):
     (w.stubs / "offer.exit").write_text("1", encoding="utf-8")
     rc, said = w.run_adopters()
     w.check("an offer that was not made is no clean run", rc == 1 and "kits.offer made none, exit 1 · recorded" in said, (rc, said))
+    remote = govkit.resolve_remote(w.root)[0]
+
+    def run_told(root, key, release):
+        """An offer that recorded why it was not delivered, as `offer.py` does."""
+        rec = {**dict.fromkeys(RECORD_FIELDS, "-"), "key": key, "release": release, "why": "grant wider than declared", "order": "narrow the grant"}
+        write_adopter_record(root, remote, key, rec)
+        return "kits.offer made none, exit 1"
+    with mock.patch.object(sys.modules[__name__], "run_offer", run_told):
+        rc, said = w.run_adopters()
+    top = w.read_hub_records()["pushes"][0]
+    w.check("what the offer recorded of itself stands in the reading", rc == 1 and (top["reading"], top["route"], top["why"], top["order"])
+            == ("read", "recorded", "grant wider than declared", "narrow the grant"), (rc, said, top))
     (w.stubs / "offer.exit").unlink()
     rc, said = w.run_adopters()
     w.check("and is asked for again", rc == 0 and w.read_hub_records()["pushes"][0]["route"] == "offered" and len(w.read_calls("offer")) == 2, (rc, said))
