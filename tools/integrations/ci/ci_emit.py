@@ -1057,9 +1057,9 @@ def write_moved_pin(source, sha):
     write_commit(source)
 
 
-def write_empty_emitter(source):
-    """Commit in the tree at `source` an emitter of no bytes: it exits 0 and writes nothing."""
-    (source / PREFIX / HERE.parent.name / HERE.name / pathlib.Path(__file__).name).write_text("", encoding="utf-8")
+def write_stub_emitter(source, text=""):
+    """Commit in the tree at `source` an emitter that is `text`. One of no bytes exits 0 and writes nothing."""
+    (source / PREFIX / HERE.parent.name / HERE.name / pathlib.Path(__file__).name).write_text(text, encoding="utf-8", newline="\n")
     write_commit(source)
 
 
@@ -1076,7 +1076,7 @@ def check_opted_updates(deployer, source, root, name):
         raise AssertionError("the update left the pin it had")
     (root / DEST).unlink()
     write_commit(root)
-    write_empty_emitter(source)
+    write_stub_emitter(source)
     check_deployed("an exit of 0 and no file", "update", deployer, source, root, 1,
                    ((ran, "-> exit 0  REFUSED"), ("'%s'" % name, "exited 0 and no declared outcome accepts that"), ("1 problem(s)",)),
                    ("(ci-rendered)", "ci-not-declared"))
@@ -1126,11 +1126,29 @@ def check_unmarked_file(deployer, source, root, name):
             raise AssertionError("%s changed the project's own file" % verb)
 
 
+def check_absent_emitter(deployer, source, top, name):
+    """Install the kit `name` twice into a project that asked for no workflow, by an emitter that says nothing and exits as the stop does. Where
+    it stays in the project that is the accepted stop. Where it takes itself out first, no row names that run: AssertionError unless it
+    fails there."""
+    ends, stub = "CONFIGURE %s: adopter exit %d" % (name, EXIT_NOT_DECLARED), "import os\nimport sys\n%s" + "sys.exit(%d)\n" % EXIT_NOT_DECLARED
+    lost = "'%s': its adopter exited %d — unclassified" % (name, EXIT_NOT_DECLARED)
+    for label, act, want, holds, lacks in (
+            ("an emitter that stays", "", 0, ((ends + " — ci-not-declared [accepted stop]",), (DEST, "not rendered")), ("problem(s)",)),
+            ("an emitter that is gone", "os.remove(__file__)\n", 1, ((ends,), (lost,), ("'%s'" % DEST, "absent")),
+             ("not rendered", "accepted", "ci-not-declared"))):
+        root = top / ("gone" if act else "stays")
+        write_stub_emitter(source, stub % act)
+        write_install_target(root, name, False)
+        check_deployed(label, "apply", deployer, source, root, want, holds, lacks)
+        if (root / PREFIX / HERE.parent.name / HERE.name / pathlib.Path(__file__).name).exists() is bool(act):
+            raise AssertionError("%s · the project holds the emitter where it should not, or lacks it where it should" % label)
+
+
 def run_apply_plants(top, case):
     """An install of this kit by the deployer's own `apply`, its render run as a project's is. A project that asked for no workflow reads
     an accepted stop. One that asked gets its file, and an `update` renders it again. One that asked and got none fails by the path, by
     the emitter's own refusal and by an emitter that exits 0 and writes nothing. A file that no table asks for fails where a render left
-    it, and is no failure where it is the project's."""
+    it, and is no failure where it is the project's. An exit of the stop with no emitter left in the project fails."""
     deployer = load_deployer()
     if deployer is None:
         print("%s: fixture · %s · NOT DRIVEN · no %s kit is in this tree, and it is what installs" % (SAY, case, DEPLOYER_KIT))
@@ -1139,6 +1157,9 @@ def run_apply_plants(top, case):
     name = write_source(source)
     if case == "apply-unmarked-file":
         check_unmarked_file(deployer, source, top / "own", name)
+        return
+    if case == "stop-kit-file-absent":
+        check_absent_emitter(deployer, source, top, name)
         return
     if case != "apply-not-declared":
         check_opted_install(deployer, source, top / "table", name)
@@ -1164,7 +1185,7 @@ def run_apply_plants(top, case):
         raise AssertionError("a refused render left a file")
     root = top / "emptied"
     write_install_target(root, name, True)
-    write_empty_emitter(source)
+    write_stub_emitter(source)
     check_deployed("a table and a render that writes nothing", "apply", deployer, source, root, 1, ((ends[0] + "0",), ("'%s'" % DEST, "absent")),
                    (ends[1], "ci-rendered", "ci-not-declared"))
 
@@ -1183,6 +1204,7 @@ CASES = {
     "apply-render-lost": ("an install that asked for one and got none", run_apply_plants),
     "apply-stale-file": ("a render whose table is gone", run_apply_plants),
     "apply-unmarked-file": ("a workflow of the project's own under that name", run_apply_plants),
+    "stop-kit-file-absent": ("an exit of the stop with the emitter gone", run_apply_plants),
     RED_CASE: ("a plant over a copy that was red before it", run_check_plants),
 }
 

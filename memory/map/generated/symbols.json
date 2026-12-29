@@ -8018,6 +8018,11 @@
       "file": "tools/hooks/format-guard.test.sh"
     },
     {
+      "id": "check_absent_emitter",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "check_absolute",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -76833,11 +76838,6 @@
       "file": "tools/push-main.sh"
     },
     {
-      "id": "write_empty_emitter",
-      "kind": "function",
-      "file": "tools/integrations/ci/ci_emit.py"
-    },
-    {
       "id": "write_empty_lists",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -80481,6 +80481,11 @@
       "id": "write_store",
       "kind": "function",
       "file": "tools/runtime/mirror_standin.py"
+    },
+    {
+      "id": "write_stub_emitter",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_su_aborted",
