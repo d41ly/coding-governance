@@ -768,6 +768,31 @@ if [ "$_tf" != 0 ]; then echo "FAIL — $_tf load-set arm(s) failed"; exit 1; fi
 echo "PASS — the load sets' plants"
 fi
 
+# THE ADOPTER'S OWN CHANGES (DEPL-dShippedRelease-28, its New arm line). Each row runs `adopt_declarations.py --fixture` over
+# one plant in a scratch adopter: every input proposed and landed, the legs held while no schema takes them, a house effort
+# above gov's and one below the floor, the run conf's terms, a role file, an accept that dies at each of its steps, and an
+# adopter with none of it, who is also refused a ruling from no terminal. `--stub terminal` stages the owner. The rows of
+# gov's it reads are the roles and loop kits', and a ruling goes through memory-tree and policy.
+_uk=; check_sibling_kit memory-tree gov_record.py || _uk=memory-tree
+check_sibling_kit policy policy.py || _uk=${_uk:-policy}
+check_sibling_kit roles roles_lib.py || _uk=${_uk:-roles}
+check_sibling_kit loop policy_edit.py || _uk=${_uk:-loop}
+if [ -n "$_uk" ]; then echo "UNARMED — the declarations' arms: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows "adopt declarations" "$HERE/adopt_declarations.py" <<'PLANTS'
+all-inputs --stub terminal|0|fixture · all-inputs · held|MISSED
+leg-kind-unregistered --stub terminal|0|fixture · leg-kind-unregistered · held|MISSED
+house-default --stub terminal|0|fixture · house-default · held|MISSED
+house-low --stub terminal|0|fixture · house-low · held|MISSED
+conf-vocab --stub terminal|0|fixture · conf-vocab · held|MISSED
+role-file --stub terminal|0|fixture · role-file · held|MISSED
+dies --stub terminal|0|fixture · dies · held|MISSED
+clean|0|fixture · clean · held|MISSED
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf arm(s) of the adopter's own changes failed"; exit 1; fi
+echo "PASS — the adopter's own changes' plants"
+fi
+
 # THE CODE RECORD'S ARMS (TOOL-dTotalRecall-8, its New arm line). `code_record.py --selftest` runs every fixture
 # of that spec's acceptance but the adopter-scale one over its own scratch repositories: definitions, calls,
 # mentions, the ambiguity test, invocations and registry edges, the neighbourhood, the cache, the ceiling, the

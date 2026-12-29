@@ -778,9 +778,10 @@ carry it too:
   exit by `gov_record.py new act`, TOOL-dWellOiledMachine-32) · `quiesce` (one `--quiesce` of a build,
   fields `Build`, `Request`, `Unit-leases` and `Ceiling-hours`, written by `gov_record.py new quiesce`
   and read by the record door's tombstone rule, TOOL-dWellOiledMachine-58) · `census` (one practice an adoption's census found, written by `core.py adopt
-  census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision or legacy
-  paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
-  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23) ·
+  census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision, legacy
+  paragraph or hand-made change to gov's flow, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
+  TOOL-dLinkedLibrary-8, `adopt instructions --rule`, TOOL-dLinkedLibrary-23, and `adopt declarations --rule`,
+  DEPL-dShippedRelease-28) ·
   `fork` (one resolved fork of a spec's open questions, its class, its resolver, its ranked options and its pick, written by
   hand) · `diff` (a feature's interface changes between two commits, one `Change` line each, and the level it re-enters at,
   written by `design_lib.py --reentry --write`) · `inventory` (a revised plan's verdict on each built unit, one `Verdict`
@@ -1018,7 +1019,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |
 | `annotation-index` | `record.annotation-index` | `memory/map/generated/annotations.json` | `generator:{prefix}/codebase-map/gen_map.py` | — | `gov-architect`, `gov-planner` | `codebase-map coverage + freshness` | gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole |
 | `census` | `record.census` | `memory/builds/*/build/*-build-*-census-*.md` | `gov_record.py new census` | `item.adopt.practices`, `item.adopt.reconstruct` | `gov-architect`, `gov-planner`, `item.adopt.census` | `memory hygiene` | one practice of an adopter's tree, written by adopt census |
-| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify`, `item.adopt.instructions` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
+| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify`, `item.adopt.instructions`, `item.adopt.declarations` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |

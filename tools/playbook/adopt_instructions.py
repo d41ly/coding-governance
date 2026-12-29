@@ -320,12 +320,13 @@ def run_capture(root, build, unit) -> int:
 
 
 def write_ruling(root, build, unit, key, src, ruling, tag, reason) -> str:
-    """The `ruling` record through the record door; -> its path. Refused with the door's exit."""
+    """The `ruling` record through the record door, imported from `src` where one is given; -> its path. Refused with
+    the door's exit. `adopt_declarations.py` writes its rulings here too (DEPL-dShippedRelease-28)."""
     door = resolve_kit_dir("memory-tree", "gov_record.py", KIT_DIR) / "gov_record.py"
     title = f"{ruling} {key}" + (f" as {tag}" if tag else "")
     argv = [sys.executable, str(door), "new", "ruling", "--build", build, "--unit", unit, "--title", title,
             "--caused-by", unit, "--field", f"Subject={key}", "--field", f"Ruling={ruling}", "--field",
-            "Ruled by=owner", "--field", f"Reason={reason}", "--imported-from", src]
+            "Ruled by=owner", "--field", f"Reason={reason}", *(["--imported-from", src] if src else [])]
     p = subprocess.run(argv, cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace",
                        stdin=subprocess.DEVNULL)
     said = (p.stdout + p.stderr).strip()

@@ -1172,7 +1172,7 @@ def check_kit_hooks() -> None:
           and seeded[1].startswith(f"vendor/{kits[0]}/") and adopted[1].startswith("gov/") and adopted[2:] == [
               "adopt", "declarations", "--build", "<slug>", "--unit", "<id>"], str(rows))
     rows, notes = gk.read_kit_hooks("install", {"kits": kits[1:]}, deploy)
-    check("[dSR-20] AC2 a kit the receipt does not claim is one note, and an install names the census", [argv[3] for _h, argv, _w in rows] == ["census"]
+    check("[dSR-20] AC2 a kit the receipt does not claim is one note, and an install names the census and the declarations", [argv[3] for _h, argv, _w in rows] == ["census", "declarations"]
           and notes == [f"No command is given for `test.seed`: your install does not claim the kit `{kits[0]}`."], f"{rows} {notes}")
     text = gk.render_attended_order("hook", ["python", "a b.py", "<id>"], "Why.")
     check("[dSR-20] AC3 an order is its kind, its reason and one line quoted for a shell",

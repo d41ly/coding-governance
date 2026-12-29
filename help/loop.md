@@ -2444,7 +2444,7 @@ question to the build and keeps that `witness`.
 ## The adopt program and its `end` target
 
 A repository adopting gov over practices of its own runs the adopt program, `core.py adopt <verb>`, whose
-verbs, flags and policy keys are on [the adopt program's page](adopt.md). Its six items, tagged
+verbs, flags and policy keys are on [the adopt program's page](adopt.md). Its seven items, tagged
 `item.adopt.<name>`, sit in no step, as the entry, review and probe programs' items do, and `--check`
 prints them as `loop: program adopt`.
 
@@ -2456,6 +2456,7 @@ prints them as `loop: program adopt`.
 | `item.adopt.decisions-ratify` | `owner` | `item.adopt.decisions` | your `ruling` on a `major` or `split` candidate |
 | `item.adopt.reconstruct` | `command:adopt.reconstruct` | `item.adopt.census` | the dossiers for the code no dossier claims |
 | `item.adopt.instructions` | `command:adopt.instructions` | none | your `ruling` on one paragraph |
+| `item.adopt.declarations` | `command:adopt.declarations` | none | your `ruling` on one change you made to gov's flow or roles |
 
 The program has no step and so no exit item, so its terminal outcomes route to `end`: a practice past
 your deadline, `defaulted`, a ratification and a reconstruction each end there. `end` is admitted on an
@@ -2472,6 +2473,7 @@ practice its ruling names. `item.adopt.practices` waits on you through its `pend
 `item.adopt.decisions` comes back to itself on `below-floor`, drawing `re-dispatch` on the build's
 rework budget each round. `item.adopt.instructions` waits on you through its `captured` outcome until
 every legacy paragraph is ruled, and a pair left past your deadline ends as `kept`, held shrink-only.
+`item.adopt.declarations` waits on nothing: each run ends, and what you have not ruled is proposed again the next time.
 
 ## Testing outside Test: the probe program
 

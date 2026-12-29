@@ -7,7 +7,8 @@
     python core.py exceptions            the exception register under `core.exceptions`
     python core.py fixture [--plant <case>]  the plants, each in a throwaway repository
     python core.py adopt <verb> --build <slug> --unit <id> ...  the adopt program, memory-tree's adopt_program.py
-                                                                and this kit's adopt_instructions.py
+                                                                and this kit's adopt_instructions.py and
+                                                                adopt_declarations.py
 
 THE REGISTRIES, beside this file: `principles.toml` (one `[[principle]]` row per design principle, fixed),
 `kinds.toml` (one `[[kind]]` row per extension kind: `tag`, `owner`, `binds`, `population`, `factory`, `gate`),
@@ -38,8 +39,9 @@ Both keys are read through `policy_value.read_policy_value`, the root's committe
 revision; a refused read is red naming the key, and no check runs on a guessed value.
 
 ADOPT (TOOL-dLinkedLibrary-8) is the program the core's own command runs where distribution is absent: `census`,
-`practices`, `decisions` and `reconstruct`, each a subprocess of memory-tree's `adopt_program.py`, and
-`instructions`, a subprocess of this kit's `adopt_instructions.py` (TOOL-dLinkedLibrary-23), under the build
+`practices`, `decisions` and `reconstruct`, each a subprocess of memory-tree's `adopt_program.py`, and the two
+verbs of `ADOPT_OWN`, `instructions` (TOOL-dLinkedLibrary-23) and `declarations` (DEPL-dShippedRelease-28), each
+a subprocess of this kit's own module, under the build
 and unit `--build` and `--unit` name, refused without them. A `--rule` or a `--ratify <candidate>` is the
 owner's, dispatched only where `instructions_edit.check_terminal_proof` answers a proof. Never `govkit adopt`,
 which writes the install receipt.
@@ -73,9 +75,10 @@ PENDING_KEYS = ("principle", "practice", "leg", "kind")
 SKILL_DESCRIPTION_MAX = 1024
 PRACTICE_LINE_MAX = 200
 OWN_FACTORY = re.compile(r"core\.py new (?P<kind>[a-z-]+)$")
-ADOPT_VERBS = ("census", "practices", "decisions", "reconstruct", "instructions")
-#: the verb this kit's own program runs, `adopt_instructions.py` beside this file (TOOL-dLinkedLibrary-23 S1)
-ADOPT_OWN = "instructions"
+ADOPT_VERBS = ("census", "practices", "decisions", "reconstruct", "instructions", "declarations")
+#: The verbs this kit's own modules run, each beside this file, and whether the module keeps the caller's terminal:
+#: `declarations` does, since the policy door it runs asks the owner to type a word (DEPL-dShippedRelease-28 S1).
+ADOPT_OWN = {"instructions": ("adopt_instructions.py", False), "declarations": ("adopt_declarations.py", True)}
 
 
 class CoreRefused(Exception):
@@ -995,9 +998,9 @@ def run_fixture(plant=None):
 def run_adopt(argv):
     """`adopt <verb> --build <slug> --unit <id> ...` (TOOL-dLinkedLibrary-8 S3, S5): `(lines, exit)`. The verb, one
     of `ADOPT_VERBS`, runs as a subprocess of memory-tree's `adopt_program.py`, found by `resolve_kit_dir`, so this
-    kit imports no sibling; `instructions`, `ADOPT_OWN`, runs `adopt_instructions.py` beside this file
-    (TOOL-dLinkedLibrary-23 S1), its standard error the caller's, so the instruction command it runs reads the
-    owner's terminal as its own proof. A write of the owner's, a `--rule` or a `--ratify` naming a candidate, is
+    kit imports no sibling; a verb of `ADOPT_OWN` runs its module beside this file (TOOL-dLinkedLibrary-23 S1), its
+    standard error the caller's, so the command it runs reads the owner's terminal as its own proof, and one that
+    keeps the terminal takes the caller's input and output too, no line of it returned. A write of the owner's, a `--rule` or a `--ratify` naming a candidate, is
     dispatched only where `check_terminal_proof` answers a proof: the owner proof is tested here, once. Exit 2
     for a usage refusal or a failed proof, else the program's."""
     verb, rest = (argv[0], argv[1:]) if argv else ("", [])
@@ -1014,9 +1017,13 @@ def run_adopt(argv):
         if check_terminal_proof() is None:
             return [f"{SAY}: refused · adopt {verb}: a ruling is the owner's, and this caller holds no owner proof "
                     f"(standard error is no interactive terminal)"], 2
-    if verb == ADOPT_OWN:
-        p = subprocess.run([sys.executable, str(KIT_DIR / "adopt_instructions.py"), verb, *rest], stdout=subprocess.PIPE,
-                           text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    if verb in ADOPT_OWN:
+        module, terminal = ADOPT_OWN[verb]
+        argv = [sys.executable, str(KIT_DIR / module), verb, *rest]
+        if terminal:
+            return [], subprocess.run(argv).returncode
+        p = subprocess.run(argv, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL)
         return p.stdout.splitlines(), p.returncode
     try:
         program = resolve_kit_dir("memory-tree", "adopt_program.py", KIT_DIR) / "adopt_program.py"

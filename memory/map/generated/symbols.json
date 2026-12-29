@@ -53,6 +53,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "Bench",
+      "kind": "class",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "BindingRefused",
       "kind": "class",
       "file": "tools/runtime/supervise.py"
@@ -738,6 +743,11 @@
       "file": "tools/runtime/progress_fixture.py"
     },
     {
+      "id": "Proposal",
+      "kind": "class",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "ROLE_STAMP",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -1283,6 +1293,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "Tree",
+      "kind": "class",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "TreeOracle",
       "kind": "class",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -1326,6 +1341,11 @@
       "id": "Unread",
       "kind": "class",
       "file": "tools/govkit/adopter_reading.py"
+    },
+    {
+      "id": "Unread",
+      "kind": "class",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "Unreadable",
@@ -2223,6 +2243,11 @@
       "file": "tools/playbook/fixtures/composition.py"
     },
     {
+      "id": "arm_all_inputs",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "arm_amends",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -2303,6 +2328,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "arm_clean",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "arm_cmd_source",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -2311,6 +2341,11 @@
       "id": "arm_command_for_all",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "arm_conf_vocab",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "arm_content",
@@ -2326,6 +2361,11 @@
       "id": "arm_delta",
       "kind": "function",
       "file": "tools/playbook/fixtures/composition.py"
+    },
+    {
+      "id": "arm_dies",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "arm_direction",
@@ -2533,6 +2573,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "arm_house_default",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
+      "id": "arm_house_low",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "arm_ignored_file",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
@@ -2581,6 +2631,11 @@
       "id": "arm_leased_workspace",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "arm_leg_kind",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "arm_legacy",
@@ -2951,6 +3006,11 @@
       "id": "arm_retired_rows",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "arm_role_file",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "arm_root_prefix",
@@ -4636,6 +4696,11 @@
       "id": "build_fixture_result",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "build_fixture_tree",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "build_fixtures",
@@ -9456,6 +9521,11 @@
       "id": "check_composed_run",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "check_composition",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "check_computed_witnesses",
@@ -15398,6 +15468,11 @@
       "file": "tools/playbook/row_checks.py"
     },
     {
+      "id": "check_row_held",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "check_row_on_default",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -18046,6 +18121,11 @@
       "id": "check_writes_intersect",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "check_written",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "check_written_asks",
@@ -20893,6 +20973,11 @@
       "file": "tools/run-gates/lib-attribute.sh"
     },
     {
+      "id": "derive_completed",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_composed_declaration",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -20926,6 +21011,11 @@
       "id": "derive_conf_openers",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_conf_proposals",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_conf_reads",
@@ -21341,6 +21431,11 @@
       "id": "derive_effort_index",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "derive_effort_key",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_effort_writes",
@@ -22068,6 +22163,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "derive_hash",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_head_names",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -22248,6 +22348,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "derive_house_proposals",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_house_rows",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -22261,6 +22366,11 @@
       "id": "derive_house_text",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "derive_house_text",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_hygiene_plant",
@@ -22536,6 +22646,11 @@
       "id": "derive_key",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "derive_key",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_key",
@@ -22871,6 +22986,11 @@
       "id": "derive_leg_profile",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_leg_proposals",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_leg_rows",
@@ -23581,6 +23701,11 @@
       "id": "derive_overlaps_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_overlay_text",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_overlay_text",
@@ -24948,6 +25073,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "derive_role_proposals",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_role_roster",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -24956,6 +25086,11 @@
       "id": "derive_role_set",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_role_text",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_roles_expected",
@@ -25998,6 +26133,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "derive_tag_segment",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_tails",
       "kind": "function",
       "file": "tools/improve/prove.py"
@@ -26308,6 +26448,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_tree_rel",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_trigger",
       "kind": "function",
       "file": "tools/run-gates/precommit.py"
@@ -26346,6 +26491,11 @@
       "id": "derive_unfit",
       "kind": "function",
       "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "derive_unique_tag",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_unit_class",
@@ -29538,6 +29688,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "load_roles_kit",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "load_roles_lib",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -30716,6 +30871,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "main",
@@ -38863,6 +39023,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_document",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "read_document_registry",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -40098,6 +40263,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "read_guard",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "read_guard_misses",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -40768,6 +40938,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "read_index_entry",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "read_index_eol",
       "kind": "function",
       "file": "tools/gate-lint/eol_class.py"
@@ -41061,6 +41236,11 @@
       "id": "read_key_of_file",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "read_key_rulings",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "read_key_table",
@@ -43846,6 +44026,11 @@
       "id": "read_policy_kit",
       "kind": "function",
       "file": "tools/loop/loop_parents.py"
+    },
+    {
+      "id": "read_policy_leaf",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "read_policy_members",
@@ -52273,6 +52458,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "render_kind_row",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "render_kit_cites",
       "kind": "function",
       "file": "tools/lib/render-doc.sh"
@@ -52960,6 +53150,11 @@
     {
       "id": "render_proposal",
       "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
+      "id": "render_proposal",
+      "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
     },
     {
@@ -53528,6 +53723,11 @@
       "file": "tools/govkit/shims.py"
     },
     {
+      "id": "render_shown",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "render_skill",
       "kind": "function",
       "file": "tools/branch-reconcile/adopt-branch-reconcile.sh"
@@ -53803,9 +54003,19 @@
       "file": "tools/runtime/shape.py"
     },
     {
+      "id": "render_toml_key",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "render_toml_scalar",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "render_toml_text",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "render_toml_value",
@@ -57783,6 +57993,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "resolve_tree_dir",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "resolve_tree_engine_dir",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -60901,6 +61116,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "run_fixture",
@@ -64383,6 +64603,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "run_policy_door",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "run_policy_key_arms",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -65491,6 +65716,11 @@
       "id": "run_scan",
       "kind": "function",
       "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "run_scan",
@@ -66750,6 +66980,11 @@
     {
       "id": "run_verb",
       "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
@@ -67921,6 +68156,11 @@
       "id": "scan_decisions",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "scan_declarations",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "scan_definition_carriers",
@@ -69628,6 +69868,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "set_authority",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "set_backend",
       "kind": "function",
       "file": "tools/runtime/spike.py"
@@ -69811,6 +70056,11 @@
       "id": "set_ih_tip",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_index_entry",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "set_landed",
@@ -70051,6 +70301,11 @@
       "id": "set_row_patch",
       "kind": "function",
       "file": "tools/playbook/overlay_rows.py"
+    },
+    {
+      "id": "set_ruling",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "set_ruling",
@@ -77063,9 +77318,19 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "write_overlay_row",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "write_overlay_rows",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "write_overlay_rows",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "write_overlay_unit",
@@ -78206,6 +78471,11 @@
       "id": "write_ru_legs",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_ruled_proposal",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "write_ruling",

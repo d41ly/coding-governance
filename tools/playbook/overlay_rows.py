@@ -210,11 +210,12 @@ def read_schema_file(root, rel, kind, field_keys, seat_owed=True) -> dict:
     return {"name": kind, "owner-seat": seat, "fields": fields, "decl": decl, "fixed-rows": fixed_rows, "path": rel}
 
 
-def read_overlay_rows(root) -> dict:
-    """S1: `{kind: [row]}` of the overlay's row tables at HEAD, each row's `origin` the repository."""
+def read_overlay_rows(root, candidate=None) -> dict:
+    """S1: `{kind: [row]}` of the overlay's row tables at HEAD, or of `candidate`'s text in its place
+    (DEPL-dShippedRelease-28), each row's `origin` the repository."""
     kinds = {r["tag"].partition(".")[2] for r in pins.read_row_kinds(root) if isinstance(r.get("tag"), str)}
     out, reds = {}, []
-    for name, value in ov.read_overlay(root).tables.items():
+    for name, value in ov.read_overlay(root, candidate).tables.items():
         if name not in kinds:
             reds.append(f"{SAY}: red · {iu.OVERLAY} · [[{name}]] · names no kind the kinds register lists with "
                         f"a `schema` · remedy: register the kind's schema, or drop the table")
@@ -469,12 +470,13 @@ def read_leg_names(root) -> dict:
             if isinstance(r, dict) and isinstance(r.get("name"), str) and isinstance(r.get("tag"), str)}
 
 
-def derive_kind_composition(root, kind, exclude, records, extra=None):
+def derive_kind_composition(root, kind, exclude, records, extra=None, candidate=None):
     """What `derive_row_composition` returns for `kind` composed at HEAD under `root`, or None where the
     kind's schema file is absent from `root`, or HEAD is unborn or holds no blob at its namespace `source`
     (TOOL-dDeclaredLoop-24 S3, section 8 F9), or its namespace reader answers None (TOOL-dBoundRoles-81). The overlay and the exclusions are read at HEAD as well.
     `extra`, rows a placed scenario activates, joins after the overlay's own rows and meets every refusal
-    an overlay row meets (TOOL-dDeclaredLoop-27 S6)."""
+    an overlay row meets (TOOL-dDeclaredLoop-27 S6). `candidate`, the text a write is about to leave as the
+    overlay, is composed in place of the overlay at HEAD (DEPL-dShippedRelease-28)."""
     from policy_value import read_tag_policy
     _schema_rel, _source_rel, gov, _why = read_kind_source(root, kind)
     if gov is None:
@@ -482,7 +484,7 @@ def derive_kind_composition(root, kind, exclude, records, extra=None):
     schema = read_kind_schema(root, kind)
     policy = read_tag_policy(root, "HEAD") if exclude else {}
     legs = read_leg_names(root) if exclude else {}
-    return derive_row_composition(kind, schema, gov, read_overlay_rows(root).get(kind, []) + list(extra or []),
+    return derive_row_composition(kind, schema, gov, read_overlay_rows(root, candidate).get(kind, []) + list(extra or []),
                                   exclude, "order", records, policy, legs=legs)
 
 
