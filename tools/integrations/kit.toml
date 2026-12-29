@@ -37,11 +37,12 @@ placeholders = ["ACTION_CHECKOUT", "BAR_RUNNER", "DEFAULT_BRANCH"]
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
 mutates_index = false
 
-# Exit 0 with no workflow there is a project that asked for none, which is an accepted stop and no lost render. The second row is
-# owed beside it: an exit a descriptor declares is accepted only under a row whose probe holds.
+# Exit 0 with no workflow there is a project that asked for none, which is an accepted stop and no lost render. It names the emitter
+# too, since an absence alone is what a run that died before it wrote leaves. The second row is owed beside it: an exit a descriptor
+# declares is accepted only under a row whose probe holds. It is no stop, so it carries no `ok`.
 [[outcome]]
 code = 0
-probe = { must_not_exist = ".github/workflows/gov-bar.yml" }
+probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }
 means = "ci-not-declared"
 ok = true
 
@@ -49,7 +50,6 @@ ok = true
 code = 0
 probe = { must_exist = ".github/workflows/gov-bar.yml" }
 means = "ci-rendered"
-ok = true
 
 [[regenerate]]
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]

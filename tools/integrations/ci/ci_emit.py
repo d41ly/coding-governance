@@ -27,10 +27,12 @@ Exit 0 written, unchanged, not declared, or a check with no finding; 1 a finding
 
 WHAT IT DOES NOT CHECK: that a sha is the commit its tag names upstream, which takes a network read; that the rendered job passes
 on a runner, or that one is there to run it; an action or an image named by any other key than `uses:`; a key written with an
-escape or an anchor; and any workflow of the project's own.
+escape or an anchor; any workflow of the project's own; and an install whose render exits 0 and writes nothing, which the case
+`apply-render-lost` says more of.
 """
 import argparse
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -749,6 +751,103 @@ def run_value_plants(top, _case):
         raise AssertionError("a refused value moved the file")
 
 
+#: The kit that installs the others, and its engine. It is installed nowhere, so a project's own copy of this file drives no install.
+DEPLOYER_KIT, DEPLOYER = "govkit", "govkit.py"
+
+
+def load_deployer():
+    """The deployer's engine as a module, or None where the tree holds none."""
+    try:
+        engine = resolve_kit_dir(DEPLOYER_KIT, DEPLOYER, HERE.parent.parent) / DEPLOYER
+    except LookupError:
+        return None
+    spec = importlib.util.spec_from_file_location(DEPLOYER_KIT, engine)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[DEPLOYER_KIT] = module   # by the name its own siblings import
+    spec.loader.exec_module(module)
+    return module
+
+
+def write_commit(root):
+    """Everything under `root`, committed in a repository there."""
+    for words in (("init", "-q"), ("add", "-A"), ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")):
+        subprocess.run(["git", "-C", str(root), *words], check=True, capture_output=True)
+
+
+def write_source(root):
+    """A tree at `root` that ships this kit alone, as it stands beside this file, and the kit's id. The kits it requires are taken out
+    of the copy's descriptor: each asks a project for answers of its own, and none has a part in the render."""
+    kit = root / PREFIX / HERE.parent.name
+    shutil.copytree(HERE.parent, kit, ignore=shutil.ignore_patterns("__pycache__"))
+    text, cut = re.subn(r"(?m)^requires = \[.*\]$", "requires = []", (kit / "kit.toml").read_text(encoding="utf-8"))
+    if cut != 1:
+        raise AssertionError("the descriptor holds %d line(s) of the kits it requires" % cut)
+    (kit / "kit.toml").write_text(text, encoding="utf-8", newline="\n")
+    name = tomllib.loads(text)["id"]
+    registry = root / PREFIX / DEPLOYER_KIT / "registry.toml"
+    registry.parent.mkdir()
+    registry.write_text("[[entry]]\nid = \"%s\"\ndescriptor = \"{prefix}/%s/kit.toml\"\n" % (name, kit.name), encoding="utf-8", newline="\n")
+    write_commit(root)
+    return name
+
+
+def write_install_target(root, name, declared):
+    """A project at `root` that selected the kit `name` and has installed nothing, with everything a render reads: it holds the table of
+    `write_target` where `declared`."""
+    write_target(root)
+    (root / RECEIPT).unlink()
+    table = (root / DEPLOY).read_text(encoding="utf-8") if declared else ""
+    (root / DEPLOY).write_text("prefix = \"%s\"\nkits = [\"%s\"]\n[gate_runner]\nkind = \"none\"\n%s" % (PREFIX, name, table),
+                               encoding="utf-8", newline="\n")
+    write_commit(root)
+
+
+def check_apply(label, deployer, source, target, want, holds, lacks):
+    """Run `apply` of `source` over `target`: AssertionError unless it exits `want`, and each of `holds`, the words of one line, stands on
+    a line while each of `lacks` stands on none."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+        status = deployer.cmd_apply(source, target, "default", [], resume=False)
+    lines = said.getvalue().splitlines()
+    unmet = [words for words in holds if not any(all(word in line for word in words) for line in lines)]
+    found = [word for word in lacks if any(word in line for line in lines)]
+    if status != want or unmet or found:
+        raise AssertionError("%s · exit %d, not %d · on no line %s · on a line %s · %s" % (label, status, want, unmet, found, " | ".join(lines)))
+    print("%s: fixture · %s · apply %d" % (SAY, label, status))
+
+
+def run_apply_plants(top, case):
+    """An install of this kit by the deployer's own `apply`, its render run as a project's is. A project that asked for no workflow reads
+    an accepted stop. One that asked and got none fails by the path, and the same project gets its file where nothing is planted.
+
+    The planted loss is the emitter's own refusal. An emitter that exits 0 and writes nothing, an emptied file for one, is not planted:
+    no probe of a descriptor reads the table, so `ci-not-declared` accepts it, until DEPL-dShippedRelease-87 gives that stop an exit of
+    its own and DEPL-dShippedRelease-89 plants the loss."""
+    deployer = load_deployer()
+    if deployer is None:
+        print("%s: fixture · %s · NOT DRIVEN · no %s kit is in this tree, and it is what installs" % (SAY, case, DEPLOYER_KIT))
+        return
+    source = top / "source"
+    name = write_source(source)
+    ends = ("CONFIGURE %s: adopter exit " % name, "%s: not rendered" % DEST, "problem(s)")
+    if case == "apply-not-declared":
+        write_install_target(top / "none", name, False)
+        check_apply("no table", deployer, source, top / "none", 0, ((ends[0] + "0 — ci-not-declared",), (ends[1], "accepted")), ends[2:])
+        if (top / "none" / ".github").exists():
+            raise AssertionError("a project that did not opt in was given a file")
+        return
+    for label in ("a table", "a table and no default branch"):
+        root = top / label.replace(" ", "-")
+        write_install_target(root, name, True)
+        if label == "a table":
+            check_apply(label, deployer, source, root, 0, ((ends[0] + "0 — ci-rendered",),), ends[1:])
+        else:
+            subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
+            check_apply(label, deployer, source, root, 1, ((ends[0] + "2",), ("'%s'" % DEST, "absent")), (ends[1], "ci-not-declared"))
+        if (root / DEST).exists() == (label != "a table"):
+            raise AssertionError("%s · the file is %s" % (label, "there" if (root / DEST).exists() else "not there"))
+
+
 CASES = {
     "pins": ("a uses: that is not its row", run_check_plants),
     "permissions": ("a token wider than read", run_check_plants),
@@ -757,6 +856,8 @@ CASES = {
     "render": ("a project that opted in, and two that did not", run_render_plants),
     "refusals": ("what a render leaves as it is", run_refusal_plants),
     "values": ("a branch and a path that are more than text", run_value_plants),
+    "apply-not-declared": ("an install that asked for no workflow", run_apply_plants),
+    "apply-render-lost": ("an install that asked for one and got none", run_apply_plants),
     RED_CASE: ("a plant over a copy that was red before it", run_check_plants),
 }
 
