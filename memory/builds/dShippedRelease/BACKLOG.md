@@ -142,4 +142,4 @@
 - SEV · DEPL-dShippedRelease-171 · LOW · a wrong reason on one printed line; no answer is taken from it where the builder read it
 - KEEP · DEPL-dShippedRelease-171 · filed by an unattended run; the next unit that writes that module may take it
 - SEV · DEPL-dShippedRelease-172 · MED · a mistyped remote ships its secret into an adopter's committed receipt, and git itself refuses to use such an address
-- KEEP · DEPL-dShippedRelease-172 · filed by an unattended run; DEPL-dShippedRelease-98 extends that table in the same run and takes it; a fourth shape, `ssh://u@corp:<secret>@host/g`, is recorded with its secret too and fails the receipt check, seen at `1ad2be6694`
+- CLOSED · DEPL-dShippedRelease-172 · by 2cd6644a4 · the predicate, the strip and the block see a password behind an opening `@`, behind a bare ssh user, with a raw slash in it and in the scp form, so each reads null or loses its secret at the write and reds at the read, all four over `PUBLIC_REMOTE_PLANTS`

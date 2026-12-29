@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -200,7 +200,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant](spec/2026-10-30-spec-DEPL-dShippedRelease-16.md) | 20 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-96 — `derive_public_remote` strips the whole userinfo whenever the predicate says credential-bearing](spec/2026-10-30-spec-DEPL-dShippedRelease-96.md) | 20 | 2 | CLOSED | rev-3 | 2026-12-29 |
 | [DEPL-dShippedRelease-97 — `test_remote_userinfo` ends the ssh exemption on a `:`, as the predicate does](spec/2026-10-30-spec-DEPL-dShippedRelease-97.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-98 — One table of remote shapes drives the predicate, the strip and the block, and fails on a disagreement](spec/2026-10-30-spec-DEPL-dShippedRelease-98.md) | 20 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
+| [DEPL-dShippedRelease-98 — One table of remote shapes drives the predicate, the strip and the block, and fails on a disagreement](spec/2026-10-30-spec-DEPL-dShippedRelease-98.md) | 20 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-99 — `derive_public_remote` re-reads its own output, and a credential that survives records `null`](spec/2026-10-30-spec-DEPL-dShippedRelease-99.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-119 — the census states its predicate for a list argv, so a subprocess spawn is read and a non-spawn is not](spec/2026-11-01-spec-DEPL-dShippedRelease-119.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-121 — a fixture case grading `install.from` runs its child with no inherited override](spec/2026-11-01-spec-DEPL-dShippedRelease-121.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 1034 bound to this build, across 4 record folder(s).
+Records: 1035 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,13 +360,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 433 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 434 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md`, `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md` and 424 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
 | widen | `2026-12-29-build-DEPL-dShippedRelease-30-widen-50.md`, `2026-12-28-build-DEPL-dShippedRelease-95-widen-36.md` and 49 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-29-build-DEPL-dShippedRelease-99-1-acceptance-ledger.md`, `2026-12-29-build-DEPL-dShippedRelease-98-1-acceptance-ledger.md` and 92 more under build/ |
-| open asks | `BACKLOG.md`, 18 open |
+| open asks | `BACKLOG.md`, 17 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->
