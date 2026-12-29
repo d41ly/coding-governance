@@ -12,6 +12,7 @@
 | [2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-29-build-TOOL-aFullMint-1-flake-1.md](../build/2026-12-29-build-TOOL-aFullMint-1-flake-1.md) | flake | — |
 | [2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md](../build/2026-12-29-build-TOOL-aFullMint-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-29-build-TOOL-aFullMint-1-red-fix-2.md](../build/2026-12-29-build-TOOL-aFullMint-1-red-fix-2.md) | red-fix | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md) | research | KICK-aFullMint-2 |
 | [2026-12-29-prompt-KICK-aFullMint-2-scout-question.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-scout-question.md) | research | KICK-aFullMint-2 |
 | [2026-12-29-prompt-TOOL-aFullMint-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-1-prompt-writer.md) | log | — |
