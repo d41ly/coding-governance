@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-7 — the adopter register read and the currency watch: `kits.currency` in each adopter, `kits.adopters` in gov
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0417@3e86117a whole
 **Carries:** node:item.kits.currency
@@ -34,6 +34,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-7-deviation-1122.md](../build/2026-12-29-build-DEPL-dShippedRelease-7-deviation-1122.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-7-deviation-1123.md](../build/2026-12-29-build-DEPL-dShippedRelease-7-deviation-1123.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-29-prompt-DEPL-dShippedRelease-7-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-7-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-7-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-7-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-7-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-7-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-7-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-7-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -71,8 +73,10 @@ sibling units its Edges name are unbuilt and ordered before it.
   so `[reuse]` extracts it. It is carried inline between `# >>> remote_probe_py -- canonical copy:
   remote_probe.py in the gov lib dir (byte-identical; gated)` and `# <<< remote_probe_py`, the shape of
   `remote_ladder_py` there, in `tools/govkit/govkit.py`, `tools/govkit/kit_release.py` and
-  `tools/run-gates/check_currency.py`, under one new `PARITY_ROWS` row of
-  `tools/lib/resolve-python.test.sh`. `resolve_measurer_currency`
+  `tools/run-gates/check_currency.py`. Its parity row is one `[[inline]]` table of `tools/lib/kit.toml`, which
+  `tools/lib/resolve-python.test.sh` reads its rows from, and that suite gains the comment that names the block. The
+  engine, `tools/govkit/govkit.py`, also carries `run_tree_kill_py` and `run_bounded_py`, so a remote that hangs
+  cannot outlast the bound. `resolve_measurer_currency`
   and `read_remote_tip` (DEPL-dShippedRelease-31 S3, factored from the same read) go through it, the
   first keeping every verdict word and its memo. Observed by AC12.
 - **S2** — `kits.currency`, the verb `python check_currency.py measure [--now <utc>]` in the new
@@ -82,8 +86,9 @@ sibling units its Edges name are unbuilt and ordered before it.
   `read_remote_refs(source_remote, "refs/tags/gov/v*")`, orders them with `derive_release_rows`, the
   adopter's form of `read_release_tags` (DEPL-dShippedRelease-3 S1), which needs a gov checkout, and
   derives one verdict of §4 "The verdicts". Under
-  `release-tag` the figure is the tags newer than `release`; under `any-commit`, the tags dated after
-  the installed commit, by §8 F5. Observed by AC1, AC2, AC4, AC5 and AC6.
+  `release-tag` the figure is the tags newer than `release`; under `any-commit`, the tags dated after the
+  UTC day of the commit that last changed the receipt, and `unverified` where the clone is shallow and that
+  commit is its cut, by §8 F5. Observed by AC1, AC2, AC4, AC5 and AC6.
 - **S3** — The currency record (`record-kind.currency`), `write_currency_record(root, rec)`: one JSON
   file `<git-common-dir>/govkit/currency/<HEAD sha>.json`, keyed by HEAD SHA, shape in §4 "Data
   model", written atomically, never in the working tree and never committed (§8 F1). A row in
@@ -93,25 +98,29 @@ sibling units its Edges name are unbuilt and ordered before it.
   `<git-common-dir>/govkit/currency/*.json`, a form TOOL-dTotalRecall-18 S1 admits. The leg is declared first,
   since the factory refuses a check no leg carries. Observed by AC1
   and AC13.
-- **S4** — The action past the bound, `derive_on_behind_route(verdict, behind, root)`: within
-  `currency.max-behind` it does nothing further; over it, as `currency.on-behind` says, each read by the kit's
-  landed `tools/run-gates/verdict_backends.py#read_policy_value` through a module constant holding the key's
+- **S4** — The action past the bound. `derive_on_behind_route(verdict, root)` answers the route and acts on
+  nothing: `none` within `currency.max-behind` and where the count is not known, and over it the value of
+  `currency.on-behind`, each read by the kit's landed `tools/run-gates/verdict_backends.py#read_policy_value` through a module constant holding the key's
   name: `note` prints
-  one line; `owner-item` raises one owner item of the new kind `currency-behind` through `python
+  one line; `owner-item` has `write_behind_item(root, newest)` raise one owner item of the new kind `currency-behind` through `python
   owner_items.py raise currency-behind kitsCurrency --option update --option wait --recommend update
   --key <newest tag>`, found through `resolve_kit_dir("runtime", "owner_items.py", here)`, so a second
   run at the same newest tag is the mailbox's duplicate, the slug in letters alone (§8 F7); `red` raises nothing and leaves the record
-  for S5's leg. An absent runtime kit prints `currency — owner item not raised: no runtime kit` and
-  exits 0. Observed by AC2 and AC3.
+  for S5's leg. A raise that failed names its cause and exits 1, so the cadence asks again and an owner nobody
+  asked never reads as a clean run; an absent runtime kit prints `currency — owner item not raised: no runtime
+  kit` and exits 0. Observed by AC2 and AC3.
 - **S5** — The leg. `check_currency_leg(root)`, `python check_currency.py --leg`, reads the record for
   HEAD, else the nearest ancestor's, offline. It runs only under `currency.on-behind = "red"`, printing
-  `currency — not armed: currency.on-behind is <value>` and exiting 0 otherwise. Armed, it reds on a
-  record over `currency.max-behind`, passes a `source` record as "source, 0 behind", and reds on no
+  `currency — not armed: currency.on-behind is <value>` and exiting 0 under any other value it read, and it reds
+  as a dead probe where `currency.on-behind` does not read, since a gate whose arming is unread has not
+  passed. Armed, it grades the record's count against `currency.max-behind` as it is now, not the verdict of the
+  day it was measured, and reds over it, passes a `source` record as "source, 0 behind", and reds on no
   record or an `unverified` one as a dead probe. A receipt-free tree prints `not installed: no receipt,
   currency unmeasured` and exits 0. A `[[gate_leg]]` row `currency (releases behind gov)` in
   `tools/run-gates/kit.toml`, through `leg_factory.py new --kit run-gates`, with the `--purpose`, `--tests`,
-  `--enforces` and `--stage` it demands, rendered into `tools/gate-legs.json`,
-  `subject = "repo"`, `guard = []`. Observed by AC3 and AC7.
+  `--enforces` and `--stage` it demands, `subject = "repo"`, `guard = []`. An adopter's row runs `--leg`. Gov's
+  own count is always none, so `--leg` there would grade nothing: gov's row, rendered into
+  `tools/gate-legs.json`, runs `--selftest`, the planted cases, by the row's `[gate_leg.gov]` sub-table. Observed by AC3 and AC7.
 - **S6** — What only the adopter can read. `measure` counts the journal where the forwarders write it,
   `git rev-parse --git-path govkit/shim-calls.jsonl`, the working tree's own git directory and not the common
   one, through `read_shim_calls(root)` into the record's `shim_calls`, and the receipt's `steps` rows not
@@ -123,20 +132,25 @@ sibling units its Edges name are unbuilt and ordered before it.
   `tools/govkit/adopter_reading.py`. For each row of `read_adopter_rows(root)` (DEPL-dShippedRelease-31
   S2, I6's `adopter_rows`), `read_adopter_reading(row, tags, scratch)` reads the committed receipt at
   the row's `remote` and `branch` through `load_committed_receipt` (§4 "The remote read"), and fills
-  the record's fields, §4 "Data model": `behind` per kit through `resolve_entry_version_at`
-  (`tools/govkit/govkit.py`) over the span of `read_release_tags()`, `steps-pending` through
-  `derive_pending_steps`, and `reading`. A row whose `registered` is false reads `unregistered` and
-  fetches nothing; a remote or a receipt it cannot read reads `unverified`. Observed by AC8 and AC10.
+  the record's fields, §4 "Data model". The `tags` are `read_published_tags` after `read_remote_state`, both of
+  `tools/govkit/kit_release.py`: gov's releases as its remote has them, since a clone that did not fetch lists
+  too few and an adopter that is behind would read level, and a dead remote of gov refuses the run. `behind`
+  per kit is `derive_kit_deltas`, of the same file, of each step of the span, which calls
+  `resolve_entry_version_at` (`tools/govkit/govkit.py`) at both ends; the span under `any-commit` is §8 F5's.
+  `steps-pending` is the first of the pair `derive_pending_steps` returns. A row whose `registered` is false has
+  the `reading` `unregistered` and fetches nothing; a remote or a receipt it cannot read reads `unverified`. Observed by AC8 and AC10.
 - **S8** — The route, `derive_adopter_route(reading, value, row)`, as `deploy.currency` says, §4 "The
   route": `pull-and-watch` reports, `push-branches` runs `kits.offer` for the row, `pull-only` records
-  only. The value is one gov policy value read with `read_policy_value("deploy.currency", root)` of
+  only. With no offer program the route is recorded and the record's `why` says that it is not installed. The
+  value is one gov policy value read with `read_policy_value("deploy.currency", root)` of
   `tools/govkit/govkit.py`, its first element, and
   `push-branches` offers only a row whose `grant` reads `branch-push`, so an adopter consents by its row
-  (§8 F2). `write_adopter_record(key, rec)` writes each reading on the ref `refs/gov/adopters/<key>`
+  (§8 F2). `write_adopter_record(key, rec)` keeps the readings on the ref `refs/gov/adopters/<key>`
   (DEPL-dShippedRelease-31 S4) through `write_gov_ref` and `build_gov_commit` (TOOL-dPlacedRequest-11 S1,
   S2), run in a bash child that sources `tools/lib/gov-ref.sh` and `tools/lib/gov-feed.sh`, which gov's tree
   holds as this kit's does, with `GOVREF_DOOR` naming the memory-tree kit's `gov_record.py door`, since the writer
-  refuses a ref with no door wired, parented on the tip, one commit per (key, release), so a second node reads it. A report raises
+  refuses a ref with no door wired, parented on the tip, so a second node reads it. A reading equal to the tip's,
+  its `receipt-sha` aside, writes no commit, and a changed one writes one over it. A report raises
   one owner item of the new kind `adopter-behind` over `currency.max-behind`, posted under `kitsAdopters` and keyed
   `<key> <newest tag>`. Observed by AC10.
 - **S9** — The cadence. Two `[[adapter]]` rows at `point.cadence-items` in `tools/runtime/points.toml`:
@@ -180,7 +194,7 @@ sibling units its Edges name are unbuilt and ordered before it.
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-31` — `read_adopter_rows`, I6's `adopter_rows`, the one register reader S7 walks, with `registered`, the rows' `remote`, `branch` and `grant`, and the `adopters` record's home
-- **consumes-from** `DEPL-dShippedRelease-3` — `read_release_tags`, the tag list and order S2 and S7 count over, and `session-start`, the default host S9 reads
+- **consumes-from** `DEPL-dShippedRelease-3` — `read_release_tags`, whose order S2 counts in and whose rows S7 counts over through `read_remote_state` and `read_published_tags`, and `session-start`, the default host S9 reads
 - **consumes-from** `DEPL-dShippedRelease-10` — S13's `kits` program segment, which holds `item.kits.currency` and `item.kits.adopters` at `step = "none"` and admits their route target `end`
 - **consumes-from** `DEPL-dShippedRelease-25` — `read_receipt_release`, the receipt's `release`, `source_remote` and `install_from`, without which "releases behind" is undefined
 - **hands-off** `DEPL-dShippedRelease-16` — `adopter_reading.py`, whose route runs `kits.offer` for one row and whose `load_committed_receipt` credential path S4 of that unit reuses
@@ -227,18 +241,19 @@ Read at `04fefcde5c`.
 The `adopters` record holds DEPL-dShippedRelease-31 §4's six fields, `key`, `release`, `receipt-sha`,
 `behind`, `steps-pending` and `reading`, with `behind` a map of kit to the releases in the span that
 moved its version, and adds `releases` (the span's length, which the route and `currency.max-behind`
-read), `route` and `shim_calls`, always `unread`. DEPL-dShippedRelease-16 and -20 add `offer`, `order`
+read), `route`, `why`, the cause of an `unverified` reading or of a route not taken, and `shim_calls`, always
+`unread`. DEPL-dShippedRelease-16 and -20 add `offer`, `order`
 and `orders_open`.
 
 ### The verdicts
 
 | Verdict | When | Green at the leg |
 |---|---|---|
-| `source` | `read_receipt_release` answers `install_from` `source` (DI-1), read with no remote call | yes, "source, 0 behind" |
+| `source` | `read_receipt_release` answers `install_from` `source` (DI-1), or the receipt's `mode` is `source`, read with no remote call | yes, "source, 0 behind" |
 | `level` | `behind` is 0 | yes |
 | `within` | `behind` is at or under `currency.max-behind` | yes |
 | `over` | `behind` is above it | no |
-| `unverified` | no receipt field to count from, the remote did not answer, it lists no release tag, or the receipt's `release` is not in its list | no, a dead probe |
+| `unverified` | no receipt field to count from, the remote did not answer, it lists no release tag, the receipt's `release` is not in its list, or, under `any-commit`, the clone is shallow and the commit that last changed the receipt is its cut | no, a dead probe |
 
 An empty tag list is `unverified`, never `level`: zero tags and zero behind cannot be told apart
 (`[gate]`). While no tag exists, every adopter reads `unverified` with that reason, which is the truth.
@@ -250,25 +265,28 @@ An empty tag list is `unverified`, never `level`: zero tags and zero behind cann
 `FETCH_HEAD:.governance/install.json` with the fetched SHA. A shallow fetch is the one read every host
 serves; `git archive --remote` is not (§4 "Alternatives rejected"). `build_step_env` empties the
 environment and the credential helper. A register row holds a scope and never a value
-(DEPL-dShippedRelease-31 S1), so the secret's reference is derived, `adopter-<key>`. Where
-`read_secret_ref` resolves it, the row gets one helper back, `credential.helper=!<python> <this file>
-credential adopter-<key>`, set through `GIT_CONFIG_COUNT`, so the value crosses to git over the helper's
-stdout and never by argv, environment or file: `read_secret_ref` runs inside that helper process. An
-unresolved reference reads anonymously, which a public remote serves and a private one refuses as
-`unverified`.
+(DEPL-dShippedRelease-31 S1), so the secret's reference is derived, `adopter-<key>`. Every `https` row gets
+one helper back, `credential.helper=!<python> -I <this file> credential adopter-<key> <secret home> <host>`,
+the home `runtime.secret-home`'s value and the host the row's own, set through `GIT_CONFIG_COUNT`. It is
+attached whether or not the reference resolves, since only the helper may ask that. It answers for that host
+over `https` alone: git asks a helper for the host it was redirected to, so an unbound one could hand an
+adopter's secret to another host. The value crosses to git over the helper's stdout and never by argv,
+environment or file: `read_secret_ref` runs inside that helper process. Under a home of `env-injected` it
+answers nothing, the emptied environment holding no secret. An unresolved reference reads anonymously, which
+a public remote serves and a private one refuses as `unverified`.
 
 ### The route
 
 | `deploy.currency` | `level`, `within` | `over` | `unverified` |
 |---|---|---|---|
 | `pull-and-watch` (default) | reported | reported, one `adopter-behind` item | reported, one item |
-| `push-branches`, `grant` is `branch-push` | reported | `kits.offer`, once per (key, newest tag) | reported, one item, never offered |
+| `push-branches`, `grant` is `branch-push` | reported | `kits.offer`, once per release over the whole ref; recorded, with its `why`, where it is not installed | reported, one item, never offered |
 | `push-branches`, `grant` is `read` | reported | reported, one item, reason `read grant` | reported, one item |
 | `pull-only` | recorded | recorded | recorded |
 
-An `unregistered` row is recorded under every value and raises nothing. "Reported" is one line on the tick's output and `route = reported` on the record. An already-recorded
-(key, newest tag) with `route = offered` on the ref's tip is not offered again, so a daily tick does
-not re-push.
+An `unregistered` row is recorded under every value and raises nothing. "Reported" is one line on the tick's output and `route = reported` on the record. An offer
+of the release on any record of the ref, not on its tip alone, stops a second, so neither a daily tick nor
+one failed read after an offer pushes the branch again.
 
 ### The cadence
 
@@ -297,7 +315,8 @@ routes = { within = "end", over = "end", unverified = "end" }
 `item.kits.adopters` has the same shape: actor `command:kits.adopters`, `returns =
 "record-kind.adopters"`, `outcomes = ["reported", "offered", "recorded", "unverified"]`, `offered =
 "stand-in:{prefix}/govkit/adopter_reading.py"` until DEPL-dShippedRelease-16 declares `item.kits.offer` and
-re-points it (§8 F8), and the rest `end`, witness "the adopter record, per release". `step = "none"`
+re-points it (§8 F8), and the rest `end`, witness "the adopter record, per release", the row's own words, a record being
+written where the reading changed (S8). `step = "none"`
 and the target `end` are §8 F6's: the `kits` segment that holds a step-less `item.kits.*` row is
 DEPL-dShippedRelease-10 S13's, and the target `end` is TOOL-dLinkedLibrary-8 S13's `ROUTE_END`.
 
@@ -306,7 +325,7 @@ DEPL-dShippedRelease-10 S13's, and the target `end` is TOOL-dLinkedLibrary-8 S13
 Minted: `tools/lib/remote_probe.py` with `read_remote_refs`, `derive_release_rows` and `RELEASE_TAG_RE`;
 the parity marker `remote_probe_py`;
 `tools/run-gates/check_currency.py` with `measure_currency`, `write_currency_record`,
-`read_currency_record`, `derive_on_behind_route`, `check_currency_leg` and `read_shim_calls`, its verbs `measure`, `tick`, `adopters`, `--leg`, `--fixture`, `--plant`;
+`read_currency_record`, `derive_on_behind_route`, `check_currency_leg` and `read_shim_calls`, its verbs `measure`, `tick`, `adopters`, `--leg`, `--selftest`, `--fixture`, `--plant`;
 `tools/govkit/adopter_reading.py` with `read_adopter_reading`, `load_committed_receipt`,
 `derive_adopter_route`, `write_adopter_record`, its verbs `read`, `credential`, `--fixture`, `--plant`;
 the owner-item kinds `currency-behind`, `adopter-behind` and the program slugs `kitsCurrency`, `kitsAdopters`
@@ -318,17 +337,19 @@ are the ones the lexicon admits.
 ### Migration
 
 Additive. A receipt below schema 5 has no `source_remote`, so `measure` reads `unverified` with that
-reason until DEPL-dShippedRelease-25's step runs. No conf or receipt field changes here.
+reason until DEPL-dShippedRelease-25's step runs, unless its `mode` is `source` (Rollout). No conf or receipt field changes here.
 
 ### Rollout
 
 Landing arms nothing until a `session-start` host row exists and a release tag does. Gov's own receipt
-is source mode, so gov's tick reads `source`.
+is in source mode and below schema 5, where `read_receipt_release` answers `any-commit` and no address. So
+both programs read `source` on `install_from` `source` or on `mode` `source`, the test `check_currency.py`
+holds as `test_source_receipt`, and gov's tick reads `source`.
 
 ### Files touched (estimate)
 
-- `tools/lib/remote_probe.py` (new), `tools/lib/resolve-python.test.sh`: S1
-- `tools/govkit/govkit.py`: S1, the inline block and the re-point
+- `tools/lib/remote_probe.py` (new), `tools/lib/kit.toml`, `tools/lib/resolve-python.test.sh`: S1
+- `tools/govkit/govkit.py`: S1, the inline blocks and the re-point
 - `tools/run-gates/check_currency.py` (new), `tools/run-gates/kit.toml`: S2 to S6, S9, S10
 - `tools/gate-legs.json`: rendered by `tools/run-gates/leg_factory.py` from the declaration
 - `tools/run-gates/ceiling-evidence.txt`: the new leg's first clean reading
@@ -341,6 +362,11 @@ is source mode, so gov's tick reads `source`.
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `help/reference/policy.md`,
   `memory/project/docs-undocumented.txt`: S11
 - `tools/run-gates/README.md`, `help/currency.md` (new), `help/README.md`: S12
+- `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S3, the record kind's row
+- `tools/govkit/subject-pins.tsv`, `memory/map/features/run-gates.md`: S5, the leg's pin and the dossier's claim
+- `tools/govkit/usage.toml`: the usage rows of the two programs
+- `help/runtime.md`, `help/loop.md`, `tools/runtime/README.md`, `tools/loop/README.md`: S9, S10, the lists of
+  cadence rows and of `kits` items this unit made false
 
 ### Alternatives rejected
 
@@ -359,7 +385,7 @@ is source mode, so gov's tick reads `source`.
 
 - security — `measure` makes one anonymous read of a public advertisement and writes only under the
   git directory. `adopter_reading.py` reads under an emptied environment, a secret crossing only through
-  the helper's pipe. `source_remote` is a value from a committed receipt, passed as one argv element, so
+  the helper's pipe, for the row's own host over `https` and no other. `source_remote` is a value from a committed receipt, passed as one argv element, so
   a shell never sees it; a value starting `-` or naming a local path is `unverified`.
 - perf / scale — one `ls-remote` per tick per adopter tree; one shallow fetch per register row per tick.
 - error / empty / loading states — no receipt is an announced skip; no tag, a dead remote and an unknown
@@ -370,7 +396,7 @@ is source mode, so gov's tick reads `source`.
   nothing compares them.
 - testing — the arms of §7, each a scratch repository with a bare remote and planted tags.
 - migration — §4 "Migration".
-- user docs — `help/currency.md`.
+- user docs — `help/currency.md`, and the lists of `help/runtime.md` and `help/loop.md`.
 
 ## 6. Acceptance criteria
 
@@ -401,23 +427,28 @@ is source mode, so gov's tick reads `source`.
   Red when: every tag counts, or the plant reads `unverified`.
 - **AC7** — When `python check_currency.py --leg` runs under `red` with no record on the tree, it exits 1
   naming the dead probe; with the record on HEAD's parent only, it grades that record.
-  Red when: an absent record passes, or the leg spawns `git ls-remote` (the plant's `PATH` shim for `git`
-  logs each spawn, and a spawn reds).
+  Red when: an absent record passes, or the leg spawns `git ls-remote` (the plants `leg` and `source-mode` run
+  under `GIT_TRACE` and read it: the local reads are in it and `ls-remote` is not. On Windows a process starts
+  `git.exe` and never a script of that name on `PATH`, so a shim would log nothing and pass).
 - **AC8** — When `python check_currency.py --fixture --plant watch-daily`, `watch-weekly` and
-  `watch-every-session` run `cadence.py tick` over the `kits-currency` row, `measure` runs twice over
+  `watch-every-session` run the real `cadence.py tick` over the shipped `kits-currency` row, its lease reads and
+  writes held in one file, `measure` runs twice over
   two days under `daily`, once over two days of one ISO week under `weekly`, and twice in a day under
   `every-session`, once for each of two planted `GOV_SESSION_ID` values, the record's `watch` naming
   the value.
   Red when: `weekly` runs daily, or `every-session` reads as `daily`.
   fixture: the tick runs with `--now` and `GOV_TICK_HOST=session-start`, the policy file committed; the row's
-  period and witness are TOOL-dWellOiledMachine-59 S8's and -13's.
-- **AC9** — When `--plant host-session-start`, `host-os-scheduler`, `host-cloud-routine` and
-  `host-registered` each commit that `kits.host` value and run `tick`, the record's `host` carries it;
-  and when `python cadence.py tick --dry-run` runs under `host-cloud-routine` with no such host row, it
+  period and witness are TOOL-dWellOiledMachine-59 S8's and -13's. What a lease does is graded by the cadence
+  program's own plants; these ran once over real leases on a bare remote in the build pass.
+- **AC9** — When `--plant host-session-start`, `host-os-scheduler` and `host-cloud-routine` each commit that
+  `kits.host` value and run `tick`, the record's `host` carries it; when `--plant host-registered` commits
+  another registered host, the catalogue refuses the value by name, so the run says so and the record's `host`
+  is the default, and with the policy reader stood in for the record carries the value; and when `python cadence.py tick --dry-run` runs under `host-cloud-routine` with no such host row, it
   prints `not ready` for `kits-currency` and runs nothing.
-  Red when: a record carries another value, or an unregistered host runs the row.
+  Red when: a record carries another value than the policy reader answers, a refused value takes the default
+  unsaid, or an unregistered host runs the row.
   fixture: `cadence.py` and `hosts.py` as TOOL-dWellOiledMachine-59 landed them and DEPL-dShippedRelease-3 S7
-  and S8 leave them.
+  and S8 leave them. The key's `registry` is words and no point tag, and S11 keeps its `allowed` as written.
 - **AC10** — When `python adopter_reading.py --fixture --plant currency-<v>` runs for `pull-and-watch`,
   `push-branches` and `pull-only` over a register of four rows (one `over` with `branch-push`, one `over`
   with `read`, one whose remote is gone, one unregistered), the `pull-and-watch` run reports three and
@@ -452,7 +483,7 @@ is source mode, so gov's tick reads `source`.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `policy check` · `policy fixtures` · `memory hygiene` · `recall floor` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `integrations release`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `policy check` · `policy fixtures` · `memory hygiene` · `recall floor` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `integrations release` · `kit/dogfood doc parity`
 
 New arm: tools/run-gates/check_currency.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC11 · `--selftest` over every plant, its failing case the `no-tags` plant read `level` · none
 New arm: tools/govkit/selftest.py · covers AC10 · `adopter_reading.py --fixture` under each `deploy.currency` value, its failing case a dead remote offered · none
@@ -496,10 +527,14 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
   `period-key`, and (b)'s `session` line is not built. widens: none · relaxes: none
 - **F5 — What `any-commit` counts from.** layer-expansions:458 says tags dated after the installed
   commit, and an adopter holds no gov object to date it. Options: (a) fetch `gov_commit` to date it; (b)
-  the date of the adopter commit that last changed `.governance/install.json`, `git log -1 --format=%cs`;
+  the date of the adopter commit that last changed `.governance/install.json`;
   (c) a new receipt date field. (a) writes gov's objects here and (c) is DEPL-dShippedRelease-25's list,
   which holds none. (b) is at or after the installed commit, so it can undercount by the landing's lag
-  and never overcounts. RESOLVED (agent, 2026-10-30, delegated): (b), rung 3. widens: none · relaxes: none
+  and never overcounts. RESOLVED (agent, 2026-10-30, delegated): (b), rung 3.
+  As built, (b) is the install's count alone, its date read in UTC. It reads `unverified` where the clone is
+  shallow and that commit is its cut, since the oldest commit of a shallow clone seems to write every file and
+  its date would hide releases and read `level`. Gov holds the history and needs no date: it counts the
+  releases that the receipt's `gov_commit` does not hold, by ancestry. widens: none · relaxes: none
 - **F6 — The ask this unit's rows need.** `item.kits.*` names no step, and `check_program` admits a
   route only to a declared item, `transition` or `stand-in`. RESOLVED (agent, 2026-10-30, delegated):
   a `kits` program and route target `end`, as TOOL-dLinkedLibrary-8 §8 F2 and F5 ask for `adopt`, rung
@@ -531,6 +566,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
 - rev-3 · 2026-12-04 · §2 S9 · §3 Non-goals, Edges · §4 Data model, The cadence, The items, Inventory, Files touched · §6 AC8 · §8 F4, F6 · both asks of F6 are withdrawn: the rows sit in DEPL-dShippedRelease-10 S13's `kits` segment at `step = "none"` and route to TOOL-dLinkedLibrary-8 S13's `end`, and S9's rows take `period-key = "kits.watch-cadence"` over TOOL-dWellOiledMachine-13 S8's `every-session` and -59 S8's field, the `session` verb and its hook line no longer built and the record gaining `watch`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 6, 7.
 - rev-4 · 2026-12-26 · §2 preconditions, S1, S3 to S6 and S8 to S11, §3, §4, §6 AC8, AC9, AC12 and AC14, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the mailbox refuses a slug with a hyphen (F7), the run-gates kit holds a policy read of its own, the shim journal sits in the working tree's git directory, a cadence row carries `kit`, `anchor` and an argv of tokens, the ref writer needs a door, a command row's verb is one segment, `routes` is inline and the offer route stands in until unit 16 (F8), the documented keys leave the docs ledger, the leg line gains the legs `tools/runtime/owner_items.py` trips, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-29 · §2 S1, S2, S4, S5, S7 and S8, §3 Edges, §4 Data model, The verdicts, The remote read, The route, The items, Inventory, Migration, Rollout and Files touched, §5 security and user docs, §6 AC7, AC8 and AC9, §7, §8 F5 · the built unit's deviation records folded, each checked against the pass commit `50c65c6344`: 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1112 (the block's row is an `[[inline]]` table of `tools/lib/kit.toml`, and the engine carries the bounded runner; Files touched follows), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1113 (a receipt in source mode below schema 5 reads `source`; The verdicts and Migration follow), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1114 (the install's day is read in UTC, a shallow clone's cut reads `unverified`, and gov counts by ancestry; S2, S7 and The verdicts follow), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1115 (the route is a pure answer, `write_behind_item` raises, and a failed raise exits 1), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1116 (gov's row of the leg runs `--selftest`, an unread `currency.on-behind` reds, and the bound is the one that stands now; Inventory follows), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1117 (the helper answers for the row's host over `https` alone and sits on every such row; §5 follows), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1118 (gov's tags are its remote's, and `behind` goes through `derive_kit_deltas`; Edges follows), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1119 (a commit is written where the reading changed, an offer is looked for on the whole ref, and an absent offer program is recorded in `why`; Data model, The route and The items follow), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1120 (git's own trace says that no remote was asked), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1121 (the lease store of the watch plants is one file), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1122 (the policy reader refuses another registered host today, so that plant stands in for it), 2026-12-29-build-DEPL-dShippedRelease-7-deviation-1123 (the further homes of the leg, the record kind and the commands; §5 follows, and the leg line of §7 gains the leg that `memory/HYGIENE.md` trips); no status, no criterion's label and no other criterion moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-7-fold.
 
 ## 10. Reuse audit
 
