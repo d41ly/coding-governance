@@ -9168,6 +9168,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "check_children",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_ci_census_plant",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -10486,6 +10491,11 @@
       "id": "check_filing_home",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_fill_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_first_deploy",
