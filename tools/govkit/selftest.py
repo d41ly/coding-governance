@@ -10416,9 +10416,9 @@ def check_public_remote(tmp: pathlib.Path) -> None:
 
 def check_receipt_source(tmp: pathlib.Path) -> None:
     """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
-    (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, DEPL-dShippedRelease-62 AC1 to AC3, and
-    DEPL-dShippedRelease-101 AC1 to AC3), each a scratch gov and target of its own; `check`'s reading of a planted
-    receipt (S6); and the tag glob `govkit.py` asks first."""
+    (AC3, AC4, AC9 to AC13, AC15, AC16, DEPL-dShippedRelease-61 AC1 and AC2, DEPL-dShippedRelease-62 AC1 to AC3,
+    DEPL-dShippedRelease-101 AC1 to AC3, and DEPL-dShippedRelease-104 AC1 and AC2), each a scratch gov and target of its
+    own; `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
     gk = govkit_module()
     rs5 = load_receipt_step()
     for name in rs5.CASES:
@@ -10454,6 +10454,51 @@ def check_receipt_source(tmp: pathlib.Path) -> None:
                           "try:\n    govkit.load_sibling('no_such_sibling')\nexcept govkit.Refusal as e:\n    print(e)", str(HERE)],
                          capture_output=True, text=True, encoding="utf-8", cwd=str(lone)).stdout
     check("[dSR-25] an engine without a sibling it needs refuses naming it", "no no_such_sibling.py beside" in got, got)
+
+
+def read_receipt_writers(source: str) -> dict[str, bool]:
+    """Each function of the module text `source` that writes an install's receipt, and whether its body calls
+    `check_install_from` (DEPL-dShippedRelease-104 S3). Three signs make a writer: it builds the envelope, a dict literal
+    holding both `gov_commit` and `kits`; it stores a `gov_commit` into one; or it calls the pair's one writer,
+    `write_install_receipt`. It reads that the check is called, and never that the call comes ahead of the first write or on
+    every path: the receipt step's cases observe that, verb by verb."""
+    found = {}
+    for fn in _ast.walk(_ast.parse(source)):
+        if not isinstance(fn, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
+            continue
+        nodes = list(_ast.walk(fn))
+        calls = {n.func.id for n in nodes if isinstance(n, _ast.Call) and isinstance(n.func, _ast.Name)}
+        built = any({"gov_commit", "kits"} <= {k.value for k in n.keys if isinstance(k, _ast.Constant)}
+                    for n in nodes if isinstance(n, _ast.Dict))
+        moved = any(isinstance(n.ctx, _ast.Store) and isinstance(n.slice, _ast.Constant) and n.slice.value == "gov_commit"
+                    for n in nodes if isinstance(n, _ast.Subscript))
+        if built or moved or "write_install_receipt" in calls:
+            found[fn.name] = "check_install_from" in calls
+    return found
+
+
+def check_receipt_writers() -> None:
+    """DEPL-dShippedRelease-104 AC3 — every function of `govkit.py` that writes a receipt asks `install.from`. The writers are
+    read off the module, so a verb added later is graded the day it lands; the plants are the module's own text with one call
+    cut, and a verb of each sign on its own, which spares the bar a parse of the whole module apiece."""
+    began = time.monotonic()
+    src = (HERE / "govkit.py").read_text(encoding="utf-8")
+    writers = read_receipt_writers(src)
+    check("[dSR-104 AC3] the writers read off the engine hold the three verbs that write a receipt, and no attestation row's builder",
+          {"_cmd_apply", "_cmd_update", "_cmd_adopt"} <= set(writers) and "derive_kit_attestations" not in writers, str(writers))
+    silent = [name for name, asks in writers.items() if not asks]
+    check("[dSR-104 AC3] each function that writes a receipt calls check_install_from", not silent, f"never asks: {silent}")
+    head, verb, tail = src.partition("def _cmd_adopt(")
+    cut = read_receipt_writers(head + verb + tail.replace("check_install_from(root, target, ", "print("))
+    check("[dSR-104 AC3] with the call cut from `_cmd_adopt`, it alone is named", cut == {**writers, "_cmd_adopt": False}, str(cut))
+    planted, asking = "def _cmd_planted(root, target, commit, receipt):\n", "    check_install_from(root, target, commit)\n"
+    for what, body in (("builds the envelope", '    write_atomic(target, json.dumps({"schema": 5, "gov_commit": commit, "kits": []}))\n'),
+                       ("moves a receipt's commit", '    receipt["gov_commit"] = commit\n'),
+                       ("hands a receipt to the one writer", "    write_install_receipt(target, target, receipt)\n")):
+        got = [read_receipt_writers(planted + told + body) for told in ("", asking)]
+        check(f"[dSR-104 AC3] a verb that {what} is counted, and is named unless it asks",
+              got == [{"_cmd_planted": False}, {"_cmd_planted": True}], str(got))
+    print(f"receipt writers: {len(writers)} read · {time.monotonic() - began:.1f}s")
 
 
 def check_install_override(tmp: pathlib.Path) -> None:
@@ -10879,6 +10924,7 @@ def main() -> int:
         check_receipt_schema(tmp / "drs")
         check_public_remote(tmp / "dpr")
         check_receipt_source(tmp / "drs5")
+        check_receipt_writers()
         check_install_override(tmp / "dio")
         check_kit_attestations(tmp / "dka")
         check_blob_batch(tmp / "dbb")

@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 1010 bound to this build, across 4 record folder(s).
+Records: 1014 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -362,11 +362,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-29-prompt-DEPL-dShippedRelease-97-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-97-build-brief.md` and 425 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
-| deviation | `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113.md`, `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112.md` and 411 more under build/ |
+| deviation | `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1113.md`, `2026-12-29-build-DEPL-dShippedRelease-97-deviation-1112.md` and 414 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
 | widen | `2026-12-29-build-DEPL-dShippedRelease-30-widen-50.md`, `2026-12-28-build-DEPL-dShippedRelease-95-widen-36.md` and 49 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
-| logs | `2026-12-29-build-DEPL-dShippedRelease-97-1-acceptance-ledger.md`, `2026-12-29-build-DEPL-dShippedRelease-96-1-acceptance-ledger.md` and 89 more under build/ |
+| logs | `2026-12-29-build-DEPL-dShippedRelease-97-1-acceptance-ledger.md`, `2026-12-29-build-DEPL-dShippedRelease-96-1-acceptance-ledger.md` and 90 more under build/ |
 | open asks | `BACKLOG.md`, 18 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->

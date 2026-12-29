@@ -1193,10 +1193,11 @@ closed wherever the two identities differ.
 receipt. It preserves nothing the old one recorded — not the commit, not the rung, not the role,
 which is re-read from the descriptor on every run anyway.
 
-**The three refusals**, so you can tell them apart from a bug: `--target` resolving to the gov
-checkout itself; an existing `install.json` without `--re-adopt`; and a target index that differs
-from HEAD. That last one is the INDEX only — an unstaged edit in your own worktree does not block,
-because `adopt` reads identities out of the index and writes nothing you could lose.
+**The four refusals**, so you can tell them apart from a bug: `--target` resolving to the gov
+checkout itself; a gov commit that is no release, where the target's `install.from` takes a release
+alone, on the read-only run too; an existing `install.json` without `--re-adopt`; and a target index
+that differs from HEAD. That last one is the INDEX only — an unstaged edit in your own worktree does
+not block, because `adopt` reads identities out of the index and writes nothing you could lose.
 
 **The receipt's `attestations` key says which kits gov's own self-tests proved.** Every receipt
 `apply`, `update --write` and `adopt --write` writes carries a top-level `attestations` list, one

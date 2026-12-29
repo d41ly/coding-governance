@@ -221,9 +221,10 @@ An address that is a path, or no remote at all, is recorded as `null`, and the r
 If you see it, the person who installs should clone gov from an address you can reach too.
 
 **Which gov you may be given.** The policy key `install.from`, in your `.governance/policy.toml`, decides. Under `release-tag`, the
-default, `apply`, `adopt --write` and `update` take a release alone. Any other commit is refused, exit 2, before
-anything is written, and the message names the newest release. For `update` the commit is the one `--to` names, or with no `--to`
-the one the gov checkout stands at, so check a release out there or name it with `--to`. A preview
+default, `apply`, `adopt` and `update` take a release alone. Any other commit is refused, exit 2, before
+anything is written, and the message names the newest release and what to change. For `update` and `adopt` the commit is the one
+`--to` names, or with no `--to` the one the gov checkout stands at, so name a release with `--to` or check it out there. `apply`
+installs what the gov checkout stands at, so check the release out. A preview, `update` or `adopt` without `--write`,
 is refused as `--write` would be, so it never shows you a move you cannot make. Commit this to take any commit:
 
 ```toml
