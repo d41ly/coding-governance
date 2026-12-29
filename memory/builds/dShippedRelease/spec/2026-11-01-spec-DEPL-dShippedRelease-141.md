@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -101,7 +101,7 @@ step. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippe
 
 ## 7. Gates
 
-`govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
 ## 8. Open questions
 
@@ -111,6 +111,7 @@ none
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 29 (HIGH, item H3) of the round-5 spec audit.
 - rev-2 · 2026-12-26 · §1, §2 S1 and S3, §4, §6 AC1 and AC3, §7, §10 · re-grounded on HEAD `04fefcde5c`: the `deploy items` row is an `[[exempt_leg]]` row of the registry (unit 1 F5), where an unguarded row holds no `guard` key, unit 138's list has grown past four paths, the trip rule is cited where it lives, line citations become symbols, the leg line gains the legs `tools/govkit/registry.toml` trips, and the retired reuse lookup gives way to the registry's own shape, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

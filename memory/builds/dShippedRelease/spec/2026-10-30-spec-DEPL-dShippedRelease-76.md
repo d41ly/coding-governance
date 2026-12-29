@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-76 — the offer spells two environments: the grant for clone and push, and none for `update`
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -89,7 +89,7 @@ process reading a hostile adopter's tree can obtain the secret.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
 New arm: tools/govkit/offer.py · covers AC1 AC2 · `canary-fill`, its failing case one shared environment · none
 
@@ -101,6 +101,7 @@ none
 
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 86 (HIGH, item H20) of the round-1 spec audit.
 - rev-2 · 2026-12-26 · §2 S1 and S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: `build_step_env` landed and spells its isolation through `GIT_CONFIG_COUNT`, so the helper is one more pair after the empty one, and §4 states what the update's children keep of that environment, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

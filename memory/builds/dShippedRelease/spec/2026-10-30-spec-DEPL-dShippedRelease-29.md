@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 24 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 24 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0439@1aecad6a whole
 
@@ -250,7 +250,7 @@ Live at the first `update` after the landing. The tally prints zeros on a tree w
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene`
+`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 · the playbook-render selftest runs `update_report.py` under every plant, its failing case `drop-add` · none
 New arm: tools/govkit/selftest.py · covers AC5 AC6 · `update`'s four exits over scratch targets, staged by a planted `lost` line with a hole beside it · none
@@ -297,6 +297,7 @@ New arm: tools/govkit/selftest.py · covers AC5 AC6 · `update`'s four exits ove
   scout D's unit 29 row and the brief's I19.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S3 to S5, S7 and new S9 and S10, §3, §4, §5, §6 AC2, AC3 and AC5, §8 F5 to F7, §10 · re-grounded on HEAD `04fefcde5c`: the report, the relay, the composition and the classifier are landed under other names and returns, every read of the composition is at `HEAD`, which an update never moves, so S9 composes the index (F5), a release outside the playbook kit prints no report at all, so S10 widens the touched set (F6), the unit that names a restored leg is DEFERRED, so S5 prints it (F7), and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

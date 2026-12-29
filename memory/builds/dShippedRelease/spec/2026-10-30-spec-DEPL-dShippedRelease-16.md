@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0426@a52a5e6d whole
 **Carries:** node:item.kits.offer
@@ -24,6 +24,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-16-deviation-1150.md](../build/2026-12-29-build-DEPL-dShippedRelease-16-deviation-1150.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-16-deviation-1151.md](../build/2026-12-29-build-DEPL-dShippedRelease-16-deviation-1151.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-29-prompt-DEPL-dShippedRelease-16-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-16-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-16-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-16-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-16-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-16-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-16-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-16-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -43,7 +45,7 @@ left unrun.
 
 ## 2. Scope (IN)
 
-Landed seams this unit calls and does not build: in `tools/govkit/upgrade_steps.py`, `#build_step_env`,
+Landed seams this unit calls and does not build, save the one variable S1 adds to `build_step_env`: in `tools/govkit/upgrade_steps.py`, `#build_step_env`,
 `#run_step_isolated`, `#write_target_plants` and `#read_plant_canaries` (TOOL-dSafePassage-7 S1, S3, S4),
 `#check_target_local_config` with `STEP_REFUSED_KEYS` (TOOL-dSafePassage-24 S2, -29 S1) and `#run_step_walk`
 (TOOL-dSafePassage-2 S2, S4); `tools/runtime/secret_scan.py#read_secret_ref` (TOOL-dWellOiledMachine-17 S4);
@@ -53,74 +55,101 @@ Landed seams this unit calls and does not build: in `tools/govkit/upgrade_steps.
 - **S1** — The mode. `update --offer` is a flag of `tools/govkit/govkit.py#parse_args` and of `USAGE`
   there, only with `--write`. `test_offer_mode()` answers it from a module flag `main` sets, one
   predicate every refuse point reads. `_rerender_on` in `#_cmd_update` becomes `os.environ.get("GOVKIT_RERENDER")
-  != "0" and not test_offer_mode()`, so each site that reads it already declines: a withdrawn fragment's
-  unwiring, the regenerates, the wiring and the gained adopters. Each line there naming
+  != "0" and not test_offer_mode()`, so the regenerates and the gained adopters, which read it, already
+  decline. The wiring and a withdrawn fragment's unwiring are called in the mode all the same, and refuse
+  inside their own functions (S2). Each line there naming
   `GOVKIT_RERENDER=0` as the cause names the mode instead under it. Before any write,
   `check_offer_env()` refuses, exit 2, unless the process carries `build_step_env`'s isolation
   (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL` the null device, `core.hooksPath` an empty directory,
-  `credential.helper` empty), and `check_target_local_config(target)` refuses a target whose local
+  `credential.helper` empty, and `NoDefaultCurrentDirectoryInExePath` set, which this unit adds to
+  `build_step_env`: with it unset, a `git.exe` in the root of the target ran in place of git on Windows
+  where the policy reader stood there), and `check_target_local_config(target)` refuses a target whose local
   config names a key git would run, which `core.hooksPath` alone does not cover (scout D disagreement
   3). Observed by AC3 and AC4.
 - **S2** — The refuse points. Under the mode each of these returns its unrun answer and spawns
-  nothing, and each adds its subject to the run's `unrun` report (§4 "The kinds"): in
+  nothing, and each adds its subject, with the command that runs it, to the run's `unrun` report (§4 "The kinds"): in
   `tools/govkit/govkit.py`, `#derive_parity_lines`, `#run_kit_check`, before the write and in the verify pass,
   `#run_hole_probes`, before a render and after it, `#run_target_argv` for regenerate and for gained
-  adopters, `#run_fragment_merges` and `#remove_wired_fragments`. `run_kit_check` returns the state `unrun`,
+  adopters, `#run_fragment_merges` and `#remove_wired_fragments`. `update` calls `run_fragment_merges`,
+  `remove_wired_fragments` and `run_hole_probes` in the mode, since a call declined before the function would
+  leave its subject and its command off the report. The callers of `run_target_argv` in `update` decline first; to one that
+  did not, it answers a refusal at exit 1. `run_kit_check` returns the state `unrun`,
   which joins the verify pass's `landed-unmeasured` exit, so no kit rolls back on a check nobody ran, and
-  `run_hole_probes` returns the verdict `unrun`, which its two callers print and act on as no finding. Every
+  `run_hole_probes` returns the verdict `unrun`, which `update` prints as not probed and takes as no finding. Every
   git write of `_cmd_update`, `#land_through_index`, `#write_gate_legs` and the walk's
   `tools/govkit/upgrade_steps.py#write_step_staged` fires no hook, because the whole
-  process runs under S4's environment (§8 F3). Observed by AC1 and AC2.
+  process runs under S4's `derive_update_env` (§8 F3). Observed by AC1 and AC2.
 - **S3** — `OFFER_MODE` (I17), a table beside `tools/govkit/govkit.py#SHELL_EXEC_SITES` with the same keys and one
-  value of `refuse`, `unreachable`, `step` or `gov`, §4 "The census". A selftest arm joins the two key
+  value of `refuse`, `unreachable`, `step` or `gov`, §4 "The census". `derive_offer_census(engine, steps)` in
+  `tools/govkit/offer.py` is the one reading of it, which the plants of AC5 and the selftest arm both call. It joins the two key
   sets both ways, save the one `step` row, whose function sits in `upgrade_steps.py`, which that census does
   not read, derives the functions `_cmd_update` reaches by the AST, and reds a reachable site
   marked `unreachable`, a `refuse` site whose body does not read `test_offer_mode`, and any new spawn
-  with no row. `SHELL_EXEC_SITES` first gains the rows it lacks, `run_target_argv`, `read_policy_value` and
-  `read_unit_drift`, and its rows `_cmd_update`, `_cmd_apply` and `check_runs`, which hold no census hit at
-  HEAD, leave it (§4 "Evidence").
-  **Readers:** by name: `tools/govkit/selftest.py`, its D1 and M2 arms and its H1 derivation · by value: `tools/govkit/selftest.py`, those arms, which compare each row's label and its presence; no code
-  outside the suite reads the table. Observed by AC5.
+  with no row. The D1 arm of `tools/govkit/selftest.py` takes its spawns from the same reader, `read_spawn_sites`
+  there. `SHELL_EXEC_SITES` first gains the rows it lacks, `run_target_argv`, `read_policy_value` and
+  `read_unit_drift`; `check_hole_open`, which holds that spawn now, takes the place of `exempt_leg`; and its rows
+  `_cmd_update`, `_cmd_apply` and `check_runs`, which hold no census hit at
+  HEAD, leave it (§4 "Evidence"). The D1 arm's own map loses its three stale rows, `_cmd_update`, `_cmd_apply` and
+  `exempt_leg`, and the two M2 arms that were red over `write_kit_restore` follow a helper to its own callers.
+  **Readers:** by name: `tools/govkit/selftest.py`, its D1 and M2 arms and its H1 derivation, and `tools/govkit/offer.py`, its census · by value: `tools/govkit/selftest.py`, those arms, which compare each row's label and its presence, and `derive_offer_census`, which holds a `gov` row to its label; no other
+  code reads the table. Observed by AC5.
 - **S4** — The run, `run_offer(root, key, release)` in the new `tools/govkit/offer.py`, `python offer.py
-  run <key> --release <tag>`, §4 "The offer". It takes the row from `read_adopter_rows(root)`, clones
-  `remote` at `branch` into a fresh scratch with `git clone --template= --no-tags --single-branch`,
-  under `build_step_env(scratch)` and the credential helper `load_committed_receipt` uses for the
+  run <key> --release <tag>`, §4 "The offer". It takes the row from `read_adopter_rows(root)`, asks that the grant's secret resolves
+  (`check_grant_secret`), looks for the offer's branch on the remote (`read_offer_branch`) and proves the
+  grant (S9), and only then clones
+  `remote` at `branch` into a fresh scratch with `git clone --template= --no-tags --single-branch`. It holds
+  two environments, each `build_step_env(scratch)` with `CLONE_CONFIG` over it, whose `core.symlinks` false keeps
+  a symbolic link of the tree from taking a write out of the clone and whose `core.longpaths` true admits a long
+  path. The clone, the probe and the push run under `derive_offer_git_env`, which adds the credential helper
+  `load_committed_receipt` uses for the
   derived reference `adopter-<key>` (DEPL-dShippedRelease-7 §4), so no ambient credential is reachable. It
   makes the `home`, `tmp` and `STEP_HOOKS_DIR` directories that environment names, as `run_step_isolated`
   does. It
   then spawns `govkit.py update --target <clone> --to <release> --write --offer --offer-report <file>`
-  with the same environment and `GOVKIT_NO_REMOTE_PROBE=1`, the whole process isolated. Observed by
+  under `derive_update_env`, which adds `GOVKIT_NO_REMOTE_PROBE=1` and holds no helper, the whole process
+  isolated, so S1's empty `credential.helper` holds and the update cannot ask git for the secret. Observed by
   AC6, AC8 and AC12.
 - **S5** — The steps. `run_step_isolated` is the one step spawn (TOOL-dSafePassage-7 S3) and its site
   is `step` in `OFFER_MODE`: the ninth kind runs only under that contract. As `install.steps` says,
   through `derive_step_modes(rows, target)` (DEPL-dShippedRelease-25 S10), `offer` runs each pending step
-  that needs no target code and `attended` runs none; a `needs-target` step stops the walk with its order
-  either way. Observed by AC7.
+  that needs no target code and `attended` runs none. The walk stops at the first step held for a person, by
+  that value or by its own `needs-target`: neither it nor a later one is started, its witness included, since
+  the walk's first move over a step is to run its witness, and the offer's order names each. No attended order is
+  written, since its command names paths of gov's own machine. A walk held by the receipt's schema
+  names its pending steps the same way, so it reads `order` as well. Observed by AC7.
 - **S6** — The disposition, `derive_offer_disposition(report)`, §4 "The disposition": `update` lands
   the update and its order on the branch, `order` lands an order-only branch, `undeliverable` lands
-  nothing on the adopter. A kit whose `[[regenerate]]` the mode refused keeps the `update` disposition,
+  nothing on the adopter, and an update whose exit is past 1 or that left no report is `undeliverable`. A kit whose `[[regenerate]]` the mode refused keeps the `update` disposition,
   its rendered rows stale on the branch and its argv on the order, §8 F2. Observed by AC7 and AC9.
 - **S7** — The order, `write_offer_order(report, clone)`:
-  `.governance/outbox/update-offer-<release>.md` on the branch, naming each kind left unrun and what
-  runs it, and every row the run added to the receipt's `orders`. It is committed on the pushed branch,
+  `.governance/outbox/update-offer-<release>.md` on the branch. Over a finished update it names each kind left
+  unrun and what runs it. Over an unfinished one, whose branch holds no kit of the release to run a command of, it
+  gives the one command that makes the update, what stopped gov, from the report's findings, the steps held for the
+  adopter, and the kinds that command starts. Either way it names every row the run added to the receipt's
+  `orders`, and the branch carries the update's own order files beside it, this machine's paths taken out. It is committed on the pushed branch,
   because an uncommitted outbox file would never reach the adopter. DEPL-dShippedRelease-20 adds the
   two hook lines. Observed by AC7.
-- **S8** — The push, `write_offer_branch(row, clone, release)`: one commit under the fixed identity
+- **S8** — The push, `write_offer_branch(row, clone, release, env, disposition, files)`: one commit under the fixed identity
   `gov-offer`, `commit.gpgsign` off, then `git push <remote> HEAD:refs/heads/gov/update-<release>`,
-  `<release>` the tag's last segment, under the same environment. It is a step of its own, after
+  `<release>` the tag's last segment, under `derive_offer_git_env` and with a lease that the branch is new, so no
+  push lands over a commit of the adopter's. It is a step of its own, after
   `update` exits, so the update process never holds the grant (scout D fork 10). The adopter's default
   branch is never a push target. Observed by AC8.
-- **S9** — The grant's scope, `check_grant_scope(row, scratch)`, run before the first push to a row at
-  a release: it pushes a probe ref outside the prefix, `refs/heads/gov-probe-<nonce>`, which must be
+- **S9** — The grant's scope, `check_grant_scope(row, scratch, env)`, run before the clone of each offer
+  that is not already there, so a grant that is too wide costs no clone and no update: it pushes a probe ref outside the prefix, `refs/heads/gov-probe-<nonce>`, which must be
   refused. A push that lands means the grant is wider than declared: the probe ref goes again, the
   offer is `undeliverable` with reason `grant wider than declared`, and nothing else is pushed. A token's
   write scope is not per ref, so the rule that refuses sits on the adopter's remote, as the design's `kits.offer` row says.
   `python offer.py probe <key>` runs it alone. DEPL-dShippedRelease-31 §8 F4 leaves this proof to the
   first offer, which this is. Observed by AC10.
 - **S10** — An undeliverable offer has no destination in the adopter's tree (scout D disagreement 12),
-  so its order is the `order` field of gov's `adopters` record and one owner item of the new kind
+  so its order is the `order` field of gov's `adopters` record, which this unit adds to
+  `tools/govkit/adopter_reading.py#RECORD_FIELDS` and to the `record.adopters` row of
+  `tools/memory-tree/record-kinds.toml`, and one owner item of the new kind
   `offer-undeliverable`, raised through `owner_items.py raise offer-undeliverable kitsOffer` with the options
-  `retry` and `leave`, `leave` recommended, and `--key "<key> <release>"` (§8 F1, F6). Observed by AC9.
+  `retry` and `leave`, `leave` recommended, and `--key "<key> <release>"` (§8 F1, F6). That call is `adopter_reading.py`'s
+  `write_adopter_item`, which now takes the kind, the options and the program it speaks for. The reading of
+  `kits.adopters` that started the offer keeps the `why` and the `order` a failed one recorded of itself. Observed by AC9.
 - **S11** — The rows: `[[item]]` `item.kits.offer` in `tools/loop/loop.toml`, §4 "The item", to which it
   re-points the `offered` route of `item.kits.adopters`, a stand-in until now (DEPL-dShippedRelease-7 F8), and a
   `[[command]]` row in the govkit descriptor (DEPL-dShippedRelease-21) by `core.py new command offer --kit
@@ -147,7 +176,7 @@ Landed seams this unit calls and does not build: in `tools/govkit/upgrade_steps.
 - **hands-off** `DEPL-dShippedRelease-20` — `OFFER_MODE`, the census the hook kind is read against, and `write_offer_order`, whose order gains the two runs
 - **consumes-from** external — TOOL-dSafePassage-2, -7, -24 and -29, TOOL-dWellOiledMachine-17 and -48, TOOL-dDeclaredLoop-12, each landed at HEAD `04fefcde5c`, and DEPL-dShippedRelease-10 S13's `kits` program
   segment and DEPL-dShippedRelease-31's `read_adopter_rows`, reached through DEPL-dShippedRelease-7
-- **hands-off** `DEPL-dShippedRelease-76` — `run_offer` and `check_offer_env`, whose environments that unit separates (review id 86)
+- **hands-off** `DEPL-dShippedRelease-76` — `run_offer` and `check_offer_env`, whose two environments S4 already separates, for that unit to hold against its own scope (review id 86)
 - **hands-off** `DEPL-dShippedRelease-78` — the offer's helper, disposition, probe and census, which the minors batch repairs (review ids 11, 22, 36, 87, 88, 89, 90, 97, 103)
 
 ## 4. Design
@@ -162,7 +191,7 @@ Read at `04fefcde5c`.
 - `.governance/outbox/` is ordinarily untracked, as `tools/govkit/govkit.py#_cmd_update` says where it reaps
   an order, which is why S7 commits the order on the branch.
 - `update` holds the walk where the run already has a finding, under `--kits`, and below receipt schema 3
-  (`derive_walk_hold` there), and exits 1 on a finding, so each reads `order` in §4 "The disposition".
+  (`derive_walk_hold` there), and exits 1 on a finding; S5 names the steps a held walk left, so each reads `order` in §4 "The disposition".
 - `build_step_env` reads the parent's effective `core.autocrlf` and `core.eol` and carries them as pairs
   beside the isolation (TOOL-dSafePassage-26 S13). `#read_policy_value`, `#read_unit_drift` and
   `tools/govkit/upgrade_steps.py#resolve_skill_home` drop every `GIT_*` name for their child, so gov's
@@ -174,7 +203,8 @@ Read at `04fefcde5c`.
   spawning: _cmd_apply, _cmd_update, check_runs`. The spawns moved into `run_target_argv` at
   TOOL-dRedressedBar-23, the bash probe moved to `upgrade_steps.py`, and the table kept the old keys. I17's "so a new spawn reds" therefore holds only after S3 repairs the rows, and the same
   observation names a red in `govkit selftest` at HEAD that nothing above this unit owns. PINNED at
-  `04fefcde5c`; S3's arm re-derives it.
+  `04fefcde5c`; S3's arm re-derives it. By this unit's pass, `7614cecde6`, the spawn of `exempt_leg` had
+  moved to `check_hole_open` as well, so S3 repairs that row with them.
 
 ### The kinds
 
@@ -183,12 +213,12 @@ Read at `04fefcde5c`.
 | 1 `[[regenerate]]` argvs | `run_target_argv`, the re-render loop | declined by `_rerender_on` | `regenerate` with the argv |
 | 2 gained kits' adopters | `run_target_argv`, the gained loop | declined by `_rerender_on` | `adopter` with the argv |
 | 3 each kit's `[check]`, before and after | `run_kit_check` | returns `unrun` | `check` with the kit |
-| 4 hook-fragment wiring, and a withdrawn fragment's unwiring | `run_fragment_merges`, `remove_wired_fragments` | declined by `_rerender_on` | `wiring` with the fragment |
-| 5 `[[hole]]` discharge probes | `run_hole_probes` | returns no verdict | `hole` with the id |
+| 4 hook-fragment wiring, and a withdrawn fragment's unwiring | `run_fragment_merges`, `remove_wired_fragments` | called, and each refuses there | `wiring` with the fragment and the argv |
+| 5 `[[hole]]` discharge probes | `run_hole_probes` | called, and returns `unrun` | `hole` with the id and the argv |
 | 6 `[[contract]]` parity probes | `derive_parity_lines` | returns no line | `parity` with the row |
 | 7 the target's git hooks | every git write | the env's empty `core.hooksPath` | none: nothing was owed |
 | 8 the hooks calling `adopt` and `test.seed` | none here | never run by `update` | DEPL-dShippedRelease-20 |
-| 9 upgrade-step processes | `run_step_isolated` | only under the contract | `step` with the id, when attended |
+| 9 upgrade-step processes | `run_step_isolated` | only under the contract, and none from the first step held for a person on | `step` with the id of each one held |
 
 A rollback's `--unwire` runs only after wiring ran, so it never fires here. `decline_findings`' discharge
 runs only with `run_discharge`, which `update` never passes, and `_cmd_update` still reaches the function,
@@ -200,15 +230,16 @@ so its row reads `refuse`.
 OFFER_MODE = {
     "run_target_argv": "refuse", "run_kit_check": "refuse", "run_hole_probes": "refuse",
     "measure_contract_parity": "refuse", "run_fragment_merges": "refuse",
-    "remove_wired_fragments": "refuse", "hook_probe": "unreachable", "exempt_leg": "unreachable",
+    "remove_wired_fragments": "refuse", "hook_probe": "unreachable", "check_hole_open": "unreachable",
     "read_gate_verdicts": "unreachable", "decline_findings": "refuse",
     "run_probe_in_empty_dir": "unreachable", "cmd_mint": "unreachable",
-    "read_policy_value": "gov", "read_unit_drift": "gov", "git_pathspec": "gov", "read": "gov", "git": "gov", "_names": "gov", "run_step_isolated": "step",
+    "read_policy_value": "gov", "read_unit_drift": "gov", "git_pathspec": "gov", "read": "gov", "git": "gov", "_names": "gov",
+    "run_bounded": "gov", "run_tree_kill": "gov", "run_step_isolated": "step",
 }
 ```
 
-The values agree with an AST walk from `_cmd_update` over `govkit.py` and `upgrade_steps.py` at `04fefcde5c`;
-the arm derives each and reds a wrong one. A sibling table, not a column: the suite's D1, M2 and H1 arms
+The values agree with `derive_offer_census`'s AST walk from `_cmd_update` over `govkit.py` and `upgrade_steps.py` at
+`7614cecde6`; the plants and the suite's arm call that one function, which derives each and reds a wrong one. A sibling table, not a column: the suite's D1, M2 and H1 arms
 take `SHELL_EXEC_SITES`' values as labels (`tools/govkit/selftest.py`), so a
 tuple value would rewrite them for nothing the join needs. I17's spelling is kept; this is the refinement.
 
@@ -217,26 +248,32 @@ tuple value would rewrite them for nothing the join needs. I17's spelling is kep
 ```
 run_offer(root, key, release):
   row = adopter row; refuse an unknown key
-  scratch = fresh temp dir; env = build_step_env(scratch) + the grant's helper
-  git clone --template= --no-tags --single-branch --branch <branch> <remote> <scratch>/w
-  check_target_local_config(<scratch>/w)
-  spawn govkit.py update --target <scratch>/w --to <release> --write --offer --offer-report <report>
+  scratch = fresh temp dir; env = derive_offer_git_env(root, row, scratch), the one that holds the grant's helper
+  check_grant_secret(root, row, scratch)
+  read_offer_branch(...): an offer of the release is there -> already offered, and nothing below runs
+  check_grant_scope(row, scratch, env)
+  git clone --template= --no-tags --single-branch --branch <branch> <remote> <scratch>/w, under env
+  spawn govkit.py update --target <scratch>/w --to <release> --write --offer --offer-report <report>,
+    under derive_update_env(scratch), which holds none; it runs check_target_local_config(<scratch>/w) first
   disposition = derive_offer_disposition(report)
   write_offer_order(report, <scratch>/w)
-  check_grant_scope(row, scratch), then write_offer_branch(row, <scratch>/w, release)
+  write_offer_branch(row, <scratch>/w, release, env, disposition, files), its lease that the branch is new
   return the disposition to the caller's record; clear scratch
 ```
 
-A failed clone is `undeliverable`. `--offer-report` writes JSON: `unrun` (one list per kind),
-`steps` (`applied`, `attended`), `exit` and `gov_commit`. It exists only with `--offer`.
+A failed clone is `undeliverable`. So is a branch `gov/update-<release>` that gov did not make, which is never
+pushed over. A branch that holds an offer of the release is left as it is, whatever was committed on it since, and the
+run answers `already offered` with the disposition that offer was made with. `--offer-report` writes JSON: `unrun` (one list per kind),
+`steps` (`applied`, `attended`), `findings`, `exit` and `gov_commit`. It exists only with `--offer`.
 
 ### The disposition
 
 | Case | Disposition | On `gov/update-<release>` |
 |---|---|---|
-| `update` exits 0, no attended stop | `update` | the update, and the order naming every `unrun` row |
-| `update` exits 1, a walk stopped attended, or a conflict order written | `order` | the orders alone, on the default tip |
-| clone refused, grant wider, `grant` not `branch-push`, no resolved secret, or the push refused | `undeliverable` | nothing |
+| `update` exits 0, no attended stop | `update` | the update, its own order files, and the order naming every `unrun` row with its command |
+| `update` exits 1, a walk stopped attended or held with a step pending, or a conflict order written | `order` | the orders alone, on the default tip: the one command that makes the update, and the update's own order files |
+| `update` exits past 1, or leaves no report | `undeliverable` | nothing |
+| clone refused, grant wider, `grant` not `branch-push`, no resolved secret, a branch of that name gov did not make, or the push refused | `undeliverable` | nothing |
 
 ### The item
 
@@ -266,11 +303,15 @@ in `tools/govkit/govkit.py` `test_offer_mode`, `check_offer_env`, `OFFER_MODE` a
 `--offer-report`; the state `unrun`; the owner-item kind `offer-undeliverable`; the ref prefix
 `refs/heads/gov-probe-`. Naming cell `py.function`: each OK by `python tools/lexicon/lexicon.py
 --suggest <name> --as py.function` at `04fefcde5c` (`push_offer_branch` and `probe_grant_scope` were
-asked first and refused).
+asked first and refused). The pass added, in `offer.py`, `derive_offer_git_env`, `derive_update_env`, `check_grant_secret`,
+`read_offer_branch`, `derive_offer_census`, `read_spawn_sites` and `CLONE_CONFIG`; the field `order` of the `adopters` record; and
+the leg `offer selftest`.
 
 ### Migration
 
-Additive: `update` without `--offer` runs as it does today, save that `SHELL_EXEC_SITES`' rows are true.
+Additive: `update` without `--offer` runs as it does today, save that `SHELL_EXEC_SITES`' rows are true and
+that every process under `build_step_env` carries `NoDefaultCurrentDirectoryInExePath`. The `adopters` record gains one line, and
+an older record that lacks it reads as `-`.
 
 ### Rollout
 
@@ -281,7 +322,9 @@ re-render must name `GOVKIT_RERENDER` in the same sentence.
 ### Files touched (estimate)
 
 - `tools/govkit/govkit.py`: S1, S2, S3
-- `tools/govkit/offer.py` (new): S4 to S10
+- `tools/govkit/offer.py` (new): S4 to S10, and the census of S3
+- `tools/govkit/upgrade_steps.py`: the variable S1 adds to `build_step_env`
+- `tools/govkit/adopter_reading.py`, `tools/memory-tree/record-kinds.toml`: the `order` field of S10
 - `tools/govkit/selftest.py`: the census arm of S3
 - `tools/runtime/owner_items.py`: S10
 - `tools/loop/loop.toml`: S11
@@ -289,6 +332,14 @@ re-render must name `GOVKIT_RERENDER` in the same sentence.
 - `help/offers.md` (new), `help/README.md`, `WIRE-INTO-PROJECT.md`: S12
 - `help/upgrade-steps.md`: the `usage:` anchor of `verb:govkit.py:update`, whose fingerprint the two new flags
   move and the `docs` leg reads
+- `tools/gate-legs.json`: the leg `offer selftest`, which runs every plant
+- `tools/govkit/registry.toml`, `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt`,
+  `tools/run-gates/selftest-budgets.txt`, `memory/map/features/govkit.md`, `memory/guides/SESSION-KICKOFF.md`: what a new
+  leg moves, its registry row, its pin, its two evidence rows, the map dossier and the kickoff stamp
+- `memory/map/generated/CARDS.md`, `memory/map/generated/MAP.md`, `memory/map/generated/inventories.json`,
+  `memory/map/generated/symbols.json`: the map rendered again over the leg and the new symbols
+- `tools/govkit/usage.toml`, `help/currency.md`, `help/loop.md`, `tools/loop/README.md`,
+  `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: the new command, field and item
 
 ### Alternatives rejected
 
@@ -318,7 +369,7 @@ re-render must name `GOVKIT_RERENDER` in the same sentence.
   isolation carries; `update` compares blobs, and the order lands LF.
 - testing — the arms of §7, each a scratch gov and a bare adopter remote with a `pre-receive` rule.
 - migration — none.
-- user docs — `help/offers.md`.
+- user docs — `help/offers.md`, which `help/currency.md` and `help/loop.md` point at.
 
 ## 6. Acceptance criteria
 
@@ -379,10 +430,10 @@ re-render must name `GOVKIT_RERENDER` in the same sentence.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene` · `integrations release`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene` · `integrations release` · `offer selftest` · `recall floor` · `kit/dogfood doc parity` · `adopt instructions selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest`
 
-New arm: tools/govkit/offer.py · covers AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 AC10 AC12 · `--selftest` over every plant, its failing case a canary written under `--stub mode-off` · none
-New arm: tools/govkit/selftest.py · covers AC5 · the census join and its two planted breaks, staged by a spawn added to a scratch copy of the engine · none
+New arm: tools/govkit/offer.py · covers AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 AC10 AC12 · `--selftest` over every plant, which the leg `offer selftest` runs, its failing case a canary written under `--stub mode-off` · none
+New arm: tools/govkit/selftest.py · covers AC5 · the census join, by `derive_offer_census`, and its planted breaks, staged by a spawn added to a scratch copy of the engine · none
 
 ## 8. Open questions
 
@@ -432,6 +483,7 @@ New arm: tools/govkit/selftest.py · covers AC5 · the census join and its two p
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 76, 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S1 to S5 and S8 to S11, §3, §4, §5, §6 AC5 and AC9, §7, §8 F3, F6 and F7, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed and are cited as symbols, the spawn census disagrees with its table at three functions and three rows more, so `OFFER_MODE` is re-derived, the isolation carries the parent's line endings and three child reads drop it, the item row takes `step = "none"` and inline routes, the owner item names a build the driver admits (F6) and the command row a verb of one segment (F7), and the leg line gains the legs `owner_items.py` trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 the seams line and S1 to S10, §3 Edges, §4, §5 user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `7614cecde6`: 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1143 (two environments, and the update holds the one with no helper: S2, S4, S8, S9, Edges, The offer), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1144 (the secret, the offer's branch and the grant are asked before the clone, and the push takes a lease that the branch is new: S4, S8, S9, The offer, The disposition), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1145 (the census as the pass derived it, and the one function the plants and the suite call: S3, Evidence, The census, §7), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1146 (the `order` field and what `write_adopter_item` takes: S10, Migration), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1147 (the Windows variable, and the git settings both environments of the offer carry: the seams line, S1, S4, Migration), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1148 (the wiring, the unwiring and the hole probes are called and refuse there: S1, S2, The kinds), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1149 (nothing of a held step is started, its witness included, and no attended order is written: S5, Evidence, The kinds, The disposition), 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1150 (an exit past 1 and a run with no report are `undeliverable`, the report holds the findings, and an unfinished update's order gives one command: S6, S7, The offer, The disposition) and 2026-12-29-build-DEPL-dShippedRelease-16-deviation-1151 (the leg `offer selftest` and the files that follow it, whose guards add legs to the leg line: Inventory, Files touched, §5, §7), by the brief 2026-12-29-prompt-DEPL-dShippedRelease-16-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 

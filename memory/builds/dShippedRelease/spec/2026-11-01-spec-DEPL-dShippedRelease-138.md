@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch
 
-**Status:** DEFERRED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -282,7 +282,7 @@ Read at `04fefcde5c`.
 
 ## 7. Gates
 
-`check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `unattended skill size` · `review-replay selftest` · `remote literals (kit code names no remote)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `adopt instructions selftest` · `integrations adapters` · `integrations release` · `runtime selftest`
+`check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `unattended skill size` · `review-replay selftest` · `remote literals (kit code names no remote)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `adopt instructions selftest` · `integrations adapters` · `integrations release` · `runtime selftest` · `offer selftest`
 
 New arm: tools/loop/deploy_fixture.py · covers AC2 AC3 AC7 AC9 AC11 AC14 AC20 AC22 AC23 AC28 AC29 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -330,6 +330,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC5 AC31 · the sites and
 - rev-4 · 2026-12-26 · §2 S4, S8, S11, S12, S23 to S27, S39, S45, S48 to S50, §4, §6 AC4, AC15, AC17, AC24 and AC31, §7, §10 · re-grounded on HEAD `04fefcde5c`: the lock family landed as `write_dir_lock`, which already takes a stale test, so S25 narrows to the call and S26 says why the default test does not serve, the lease read is the landed `--lease status`, unit 125 now makes S45's correction and half of S48's, the `deploy items` guard sits on a registry row and gains `replay_scorer.py`, where the door's reads moved, the Skill sits on its budget, so S50's sentence loses two bytes, `rollback-prior` joins the grading cases, fixture slugs are ones the driver admits, line citations become symbols, the leg line gains the leg `tools/govkit/registry.toml` trips, and the retired reuse lookup gives way to the scouts' records, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-28 · §7 · the leg line gains runtime selftest, whose guard Files touched trips since the merge of main, as the spec-token checker named it at 2231daf887, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-138-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

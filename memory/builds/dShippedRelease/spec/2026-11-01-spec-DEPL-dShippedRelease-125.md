@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** DEFERRED · rev-8 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -301,7 +301,7 @@ Read at `04fefcde5c`.
 
 ## 7. Gates
 
-`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest`
+`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest` · `offer selftest`
 
 New arm: tools/loop/deploy_fixture.py · covers AC3 AC12 AC14 AC16 AC20 AC21 AC22 AC23 AC24 AC26 AC31 AC32 AC33 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -356,6 +356,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-28 · §7 · the leg line gains runtime selftest, whose guard Files touched trips since the merge of main, as the spec-token checker named it at 2231daf887, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-138-spec-legs-brief; nothing else moved.
+- rev-9 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

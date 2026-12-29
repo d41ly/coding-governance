@@ -197,50 +197,50 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-101 — `update` runs the install check on the resolved commit, exempt by source target alone](spec/2026-10-30-spec-DEPL-dShippedRelease-101.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-102 — A harness census runs on the real tree as a leg, so a harness added later is seen before the first tag](spec/2026-10-30-spec-DEPL-dShippedRelease-102.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-104 — Every receipt-writing verb runs `check_install_from`, a preview included](spec/2026-10-30-spec-DEPL-dShippedRelease-104.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant](spec/2026-10-30-spec-DEPL-dShippedRelease-16.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant](spec/2026-10-30-spec-DEPL-dShippedRelease-16.md) | 20 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-96 — `derive_public_remote` strips the whole userinfo whenever the predicate says credential-bearing](spec/2026-10-30-spec-DEPL-dShippedRelease-96.md) | 20 | 2 | CLOSED | rev-3 | 2026-12-29 |
 | [DEPL-dShippedRelease-97 — `test_remote_userinfo` ends the ssh exemption on a `:`, as the predicate does](spec/2026-10-30-spec-DEPL-dShippedRelease-97.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-98 — One table of remote shapes drives the predicate, the strip and the block, and fails on a disagreement](spec/2026-10-30-spec-DEPL-dShippedRelease-98.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-99 — `derive_public_remote` re-reads its own output, and a credential that survives records `null`](spec/2026-10-30-spec-DEPL-dShippedRelease-99.md) | 20 | 2 | CLOSED | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-119 — the census states its predicate for a list argv, so a subprocess spawn is read and a non-spawn is not](spec/2026-11-01-spec-DEPL-dShippedRelease-119.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-121 — a fixture case grading `install.from` runs its child with no inherited override](spec/2026-11-01-spec-DEPL-dShippedRelease-121.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded](spec/2026-10-30-spec-DEPL-dShippedRelease-20.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-76 — the offer spells two environments: the grant for clone and push, and none for `update`](spec/2026-10-30-spec-DEPL-dShippedRelease-76.md) | 21 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass](spec/2026-10-30-spec-DEPL-dShippedRelease-17.md) | 22 | 2 | DEFERRED | rev-6 | 2026-12-27 |
-| [DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume](spec/2026-10-30-spec-DEPL-dShippedRelease-75.md) | 22 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once](spec/2026-10-30-spec-DEPL-dShippedRelease-28.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole](spec/2026-10-30-spec-DEPL-dShippedRelease-29.md) | 24 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, or in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | DEFERRED | rev-4 | 2026-12-26 |
-| [DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`](spec/2026-10-30-spec-DEPL-dShippedRelease-8.md) | 27 | 2 | DEFERRED | rev-6 | 2026-12-27 |
-| [DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor](spec/2026-10-30-spec-DEPL-dShippedRelease-26.md) | 28 | 2 | DEFERRED | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-119 — the census states its predicate for a list argv, so a subprocess spawn is read and a non-spawn is not](spec/2026-11-01-spec-DEPL-dShippedRelease-119.md) | 21 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-121 — a fixture case grading `install.from` runs its child with no inherited override](spec/2026-11-01-spec-DEPL-dShippedRelease-121.md) | 21 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded](spec/2026-10-30-spec-DEPL-dShippedRelease-20.md) | 21 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-76 — the offer spells two environments: the grant for clone and push, and none for `update`](spec/2026-10-30-spec-DEPL-dShippedRelease-76.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass](spec/2026-10-30-spec-DEPL-dShippedRelease-17.md) | 22 | 2 | DEFERRED | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume](spec/2026-10-30-spec-DEPL-dShippedRelease-75.md) | 22 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once](spec/2026-10-30-spec-DEPL-dShippedRelease-28.md) | 23 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole](spec/2026-10-30-spec-DEPL-dShippedRelease-29.md) | 24 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | DEFERRED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, or in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | DEFERRED | rev-5 | 2026-12-29 |
+| [DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`](spec/2026-10-30-spec-DEPL-dShippedRelease-8.md) | 27 | 2 | DEFERRED | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor](spec/2026-10-30-spec-DEPL-dShippedRelease-26.md) | 28 | 2 | DEFERRED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-54 — `emitted ci pins` grades row use only over a `--workflow`, so an adopter's base argv is green](spec/2026-10-30-spec-DEPL-dShippedRelease-54.md) | 28 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-57 — `ci_emit.py check`'s fixture states its green baseline, so unit 8's row criteria can fail](spec/2026-10-30-spec-DEPL-dShippedRelease-57.md) | 28 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-74 — a non-opting install of the integrations kit reads an accepted stop, not a missing render](spec/2026-10-30-spec-DEPL-dShippedRelease-74.md) | 28 | 2 | DEFERRED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-19 — the integrations `import` of an adopter's CI jobs as legs: only a job ruled `import`, test jobs only, each through an adapter row](spec/2026-10-30-spec-DEPL-dShippedRelease-19.md) | 29 | 2 | DEFERRED | rev-5 | 2026-12-28 |
+| [DEPL-dShippedRelease-19 — the integrations `import` of an adopter's CI jobs as legs: only a job ruled `import`, test jobs only, each through an adapter row](spec/2026-10-30-spec-DEPL-dShippedRelease-19.md) | 29 | 2 | DEFERRED | rev-6 | 2026-12-29 |
 | [DEPL-dShippedRelease-87 — `ci_emit.py render` exits a reserved code when no table is declared](spec/2026-10-30-spec-DEPL-dShippedRelease-87.md) | 29 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-88 — The `ci-not-declared` row keys on the reserved code, so exit 0 is a render again](spec/2026-10-30-spec-DEPL-dShippedRelease-88.md) | 29 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-89 — A render that writes nothing fails `apply`, and a stale workflow says so](spec/2026-10-30-spec-DEPL-dShippedRelease-89.md) | 29 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it](spec/2026-11-01-spec-DEPL-dShippedRelease-120.md) | 30 | 2 | DEFERRED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands](spec/2026-11-01-spec-DEPL-dShippedRelease-122.md) | 30 | 2 | DEFERRED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects](spec/2026-10-30-spec-DEPL-dShippedRelease-22.md) | 30 | 2 | DEFERRED | rev-6 | 2026-12-28 |
-| [DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv](spec/2026-11-01-spec-DEPL-dShippedRelease-126.md) | 31 | 2 | DEFERRED | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands](spec/2026-11-01-spec-DEPL-dShippedRelease-122.md) | 30 | 2 | DEFERRED | rev-6 | 2026-12-29 |
+| [DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects](spec/2026-10-30-spec-DEPL-dShippedRelease-22.md) | 30 | 2 | DEFERRED | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv](spec/2026-11-01-spec-DEPL-dShippedRelease-126.md) | 31 | 2 | DEFERRED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`](spec/2026-11-01-spec-DEPL-dShippedRelease-127.md) | 31 | 2 | DEFERRED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-128 — every kit with a `[[regenerate]]` row reads accepted, and a token outside the context reds](spec/2026-11-01-spec-DEPL-dShippedRelease-128.md) | 31 | 2 | DEFERRED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity](spec/2026-10-30-spec-DEPL-dShippedRelease-9.md) | 31 | 2 | DEFERRED | rev-5 | 2026-12-26 |
-| [DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file](spec/2026-11-01-spec-DEPL-dShippedRelease-140.md) | 32 | 2 | DEFERRED | rev-3 | 2026-12-27 |
-| [DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it](spec/2026-11-01-spec-DEPL-dShippedRelease-145.md) | 32 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing](spec/2026-10-30-spec-DEPL-dShippedRelease-78.md) | 32 | 2 | DEFERRED | rev-9 | 2026-12-28 |
-| [DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam](spec/2026-10-30-spec-DEPL-dShippedRelease-106.md) | 33 | 2 | DEFERRED | rev-9 | 2026-12-28 |
-| [DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-125.md) | 34 | 2 | DEFERRED | rev-8 | 2026-12-28 |
+| [DEPL-dShippedRelease-128 — every kit with a `[[regenerate]]` row reads accepted, and a token outside the context reds](spec/2026-11-01-spec-DEPL-dShippedRelease-128.md) | 31 | 2 | DEFERRED | rev-5 | 2026-12-29 |
+| [DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity](spec/2026-10-30-spec-DEPL-dShippedRelease-9.md) | 31 | 2 | DEFERRED | rev-6 | 2026-12-29 |
+| [DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file](spec/2026-11-01-spec-DEPL-dShippedRelease-140.md) | 32 | 2 | DEFERRED | rev-4 | 2026-12-29 |
+| [DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it](spec/2026-11-01-spec-DEPL-dShippedRelease-145.md) | 32 | 2 | DEFERRED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing](spec/2026-10-30-spec-DEPL-dShippedRelease-78.md) | 32 | 2 | DEFERRED | rev-10 | 2026-12-29 |
+| [DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam](spec/2026-10-30-spec-DEPL-dShippedRelease-106.md) | 33 | 2 | DEFERRED | rev-10 | 2026-12-29 |
+| [DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-125.md) | 34 | 2 | DEFERRED | rev-9 | 2026-12-29 |
 | [DEPL-dShippedRelease-131 — a refused pin has one way out, and `dispose-landing` admits it](spec/2026-11-01-spec-DEPL-dShippedRelease-131.md) | 35 | 2 | DEFERRED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-138.md) | 36 | 2 | DEFERRED | rev-6 | 2026-12-28 |
-| [DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green](spec/2026-11-01-spec-DEPL-dShippedRelease-141.md) | 37 | 2 | DEFERRED | rev-2 | 2026-12-26 |
-| [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
+| [DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-138.md) | 36 | 2 | DEFERRED | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green](spec/2026-11-01-spec-DEPL-dShippedRelease-141.md) | 37 | 2 | DEFERRED | rev-3 | 2026-12-29 |
+| [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 1049 bound to this build, across 4 record folder(s).
+Records: 1054 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 438 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-99-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-99-build-brief.md` and 443 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1136.md`, `2026-12-29-build-DEPL-dShippedRelease-99-deviation-1135.md` and 433 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |

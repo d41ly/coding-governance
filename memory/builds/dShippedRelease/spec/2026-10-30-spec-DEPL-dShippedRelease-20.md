@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0430@25fe9858 whole
 
@@ -236,7 +236,7 @@ The grader prints from the first bar after an adopter's update carries it, movin
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `receipt sync (installed files match the receipt)` · `memory hygiene`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `receipt sync (installed files match the receipt)` · `memory hygiene` · `offer selftest`
 
 New arm: tools/run-gates/check-receipt.py · covers AC4 AC5 AC6 · `check_fixtures` gains the orders trees, its failing case a tree with no outbox read as `orders: none` · none
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and the shape compare through `offer.py --fixture`, its failing case `--stub run-hooks` · none
@@ -266,6 +266,7 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and
   scout D's unit 20 row and the brief's I17 and I18.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 75); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S2, S4 and S6, §3, §4, §6 AC4, §8 F2 and F3, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed, so the one order writer renders a landed shape and files through the landed `write_row_order`, the list of orders `update` leaves is re-derived, S4 states the grader's place beside the checker's two early returns, and citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

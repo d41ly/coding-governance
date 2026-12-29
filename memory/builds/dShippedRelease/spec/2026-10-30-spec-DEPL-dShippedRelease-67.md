@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -88,7 +88,7 @@ a default install would red on install day, and two selections disagree in one p
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
 New arm: tools/govkit/kit_walk.py · covers AC1 AC2 AC3 AC4 · the four plants, their failing case a second selection in `cmd_install` · none
 
@@ -100,6 +100,7 @@ none
 
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 45 (HIGH, item H11) of the round-1 spec audit.
 - rev-2 · 2026-12-26 · §1, §2 S3, §4, §6 AC1 and AC4, §10 · re-grounded on HEAD `04fefcde5c`: AC1 reads the receipt's `kits`, because no conditional kit names an adopter and so none ever prints a `CONFIGURE` line, AC4 compares the kits that do in their relative order, `resolve_selection` now also resolves a retired id, units 9 and 21 are cited by heading, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

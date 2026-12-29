@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam
 
-**Status:** DEFERRED · rev-9 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 33 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-10 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 33 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -426,7 +426,7 @@ Each scope item names the unit it lands on and the sentence it restates, and uni
 
 ## 7. Gates
 
-`codebase-map coverage + freshness` · `govkit selfcheck` · `kit/dogfood doc parity` · `govkit runbook parity` · `dead-path carriers (deleted files still named)` · `unattended protocol size` · `unattended kit gate` · `push-main self-test` · `build-index selftest` · `memory-hygiene self-test` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `policy fixtures` · `policy check` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `lexicon naming predicates` · `playbook render selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `hook destinations self-test` · `record door fixtures` · `adopt instructions selftest` · `docs` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest`
+`codebase-map coverage + freshness` · `govkit selfcheck` · `kit/dogfood doc parity` · `govkit runbook parity` · `dead-path carriers (deleted files still named)` · `unattended protocol size` · `unattended kit gate` · `push-main self-test` · `build-index selftest` · `memory-hygiene self-test` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `policy fixtures` · `policy check` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `lexicon naming predicates` · `playbook render selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `hook destinations self-test` · `record door fixtures` · `adopt instructions selftest` · `docs` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest` · `offer selftest`
 
 New arm: tools/loop/deploy_fixture.py · covers AC6 AC12 AC14 AC18 AC25 AC26 AC27 AC30 AC31 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -483,6 +483,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 · a DEFERRED spec flippe
 - rev-7 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
 - rev-9 · 2026-12-28 · §7 · the leg line gains runtime selftest, whose guard Files touched trips since the merge of main, as the spec-token checker named it at 2231daf887, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-138-spec-legs-brief; nothing else moved.
+- rev-10 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 25 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 25 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0428@e9fcd4a6 whole
 
@@ -206,7 +206,7 @@ which never cuts.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `offer selftest`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · planted fixture commits with no receipt, a failed row, an undeclared id, a non-source receipt and an empty steps list, each seen refused, and a green receipt seen tagged · none
 
@@ -236,6 +236,7 @@ still holds at the tag, or that a tag pushed by hand passed this refusal.
 
 - rev-1 · 2026-10-30 · initial draft.
 - rev-2 · 2026-12-26 · §1, §2 S2, S3 and S5, §3, §4, §6 AC2 and AC7, §10 · re-grounded on HEAD `04fefcde5c`: TOOL-dSafePassage-1, -2, -3, -7 and -8 are landed, so the preconditions narrow to unit 3's cut, `check_step_ids` takes the old ids because the landed check reads them at the working tree, the record at that SHA was read and is green, a verb a page shows owes a usage row, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

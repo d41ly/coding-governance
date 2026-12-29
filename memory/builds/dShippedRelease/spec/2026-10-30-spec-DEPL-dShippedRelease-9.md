@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0419@c78ef1a4 whole
 
@@ -304,7 +304,7 @@ that changes a descriptor column after this lands owes one re-render, which the 
 
 ## 7. Gates
 
-`govkit runbook parity` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `policy fixtures` · `playbook parity` · `install-prefix (shipped surface)` · `dead-path carriers (deleted files still named)` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `instruction render (one renderer of record)`
+`govkit runbook parity` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `policy fixtures` · `playbook parity` · `install-prefix (shipped surface)` · `dead-path carriers (deleted files still named)` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `instruction render (one renderer of record)` · `offer selftest`
 
 New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC5 AC8 AC10 · the `runbook-*` fixture cases of S9 and S10, each failing case staged by its plant · none
 New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding a copy of `check_runbook_parity.py`, its failing case a rendered row deleted · none
@@ -387,6 +387,7 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
 - rev-3 · 2026-11-01 · §1 · the header's verb on DEPL-dShippedRelease-32 becomes `advances` and §1 stops calling this the last unit in build order, because the audit rounds put units after it (owner's stop ruling, `memory/builds/dShippedRelease/prompts/2026-11-01-prompt-DEPL-dShippedRelease-1-owner-stop-chain.md`); no scope, design or criterion moved.
 - rev-4 · 2026-12-04 · §2 S10 · §4 Inventory · §6 AC10 · §7 · §8 F5 · the ask for a lock exemption is withdrawn and S10 has the region scope write no lock row, observed by AC10; §8 F8's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 8.
 - rev-5 · 2026-12-26 · §1, §2 opening and preconditions, S2, S3 and S5 to S9, §3, §4, §5, §6 AC5, AC6 and AC8, §7, §8 F9, §10 · re-grounded on HEAD `04fefcde5c`: the renderer table, the scopes, the render leg and the region factory are landed, its writer being `set_region`, the order helper is `derive_needs_order` and the schema reader unit 10's `read_schema_file`, `check_renderers` reds a row outside the instruction population, so a `region` row is graded apart (F9), the policy kit's argv holds `{preset}` and the agent-cap entry adopts by `via`, so the table renders both, the pin reads 17, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

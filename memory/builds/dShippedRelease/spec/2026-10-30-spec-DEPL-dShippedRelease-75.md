@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-75 — the `codex-retrust` orders row carries the shape its readers consume
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -102,7 +102,7 @@ the row's order file needs unit 20's writer.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 · a Codex fixture target, its failing case the row with no `path` · none
 
@@ -115,6 +115,7 @@ none
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 85 (HIGH, item H19) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: the order file goes through the landed `write_row_order`, the one writer of a keyed order, with unit 20's text, `cmd_check` is cited by symbol and still reads `path` with no default, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

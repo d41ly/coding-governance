@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0438@088c545a whole
 **Carries:** node:item.adopt.declarations
@@ -271,7 +271,7 @@ own seed and its conf's vocabularies are as the census left them.
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene`
+`playbook render selftest` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `memory hygiene` · `offer selftest`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · the playbook-render selftest runs `adopt_declarations.py --fixture` under every plant, its failing case `house-default` reading no `roles.effort.default` proposal · none
 
@@ -318,6 +318,7 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · t
   items 17 and 18, scout D's unit 28 row and its fork 7.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2, S1 to S5, S7 and S8, §3, §4, §5, §6 AC1, AC2 and AC6, §8 F4 to F6, §10 · re-grounded on HEAD `04fefcde5c`: every parent but TOOL-dWitnessedBar-28 is landed, so a leg proposal is held until `kind.gate-leg` registers a schema (F4), the instruction command writes units alone, so S4 gains its own row door (F5), the `ruling` kind closes its words, so an accept records `ratified` (F6), the house file is read past the reader that refuses a level below the floor, the policy door reads a typed confirmation, so the dispatcher hands the terminal on, the item row takes `step = "none"` and inline routes, the fixture's build is one the record door can name, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

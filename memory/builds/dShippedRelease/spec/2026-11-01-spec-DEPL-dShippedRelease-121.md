@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-121 — a fixture case grading `install.from` runs its child with no inherited override
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -103,7 +103,7 @@ units 62, 101, 104 and 106 go red for the wrong reason. This unit states one rul
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 · `source-update` under the harness's own assignment, its failing case the check called above `_cmd_update`'s source-mode branch · none
 
@@ -116,6 +116,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 39 (HIGH, item H7) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2, §4, §6 AC1, §7, §10 · re-grounded on HEAD `04fefcde5c`: source mode's exemption is a branch that returns before the check, so the failing case is the check called above it, and `rollback-prior`, DEPL-dShippedRelease-101's new case, joins the population, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
