@@ -3,8 +3,8 @@
 **Serves:** research TOOL-dIndexedDesign-14
 **Caused-by:** TOOL-dIndexedDesign-14
 
-The pilot was fixed at 6ab508bab6 before its run. Run wf_4a4f7002-5f6: 48 agents at medium effort, three at a time, 14
-minutes, 2,764,477 tokens, 48 of 48 answers valid. `python <the pilot's .py> score` prints the first table again.
+The pilot was fixed at 6ab508bab6 before its run. Run wf_4a4f7002-5f6, 48 agents at medium effort, three at a time: 14 minutes,
+2,764,477 tokens (PINNED, that run's own usage line), 48 of 48 answers valid. `python <the pilot's .py> score` prints the first table again.
 
 ## What was measured
 
@@ -46,7 +46,7 @@ The two designs with no agent, over the 174 cases the pilot did not use:
 
 - Its baseline is the anchor ranking, which a plain count beats three to one, so an agent step could arm and still be
   worse than the count.
-- 14 of its 198 cases hand an agent more than 1 MB of specs. One answer that does not parse unarms the whole replay.
+- 14 of its 198 cases hand an agent more than 1 MB of specs (PINNED at 6ab508bab6, the sizes of each case's `spec`). One answer that does not parse unarms the whole replay.
 - By simulation, 47 cases with two runs arm a design of 25% true precision nine times in ten, so 198 buys little.
 
 ## Recommendation
