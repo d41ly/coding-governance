@@ -504,3 +504,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T05:36:33Z dispatch · item f810b92d DEPL-dShippedRelease-16 · reason tools/govkit/govkit.py tools/govkit/offer.py tools/govkit/selftest.py tools/govkit/kit.toml tools/gate-legs.json tools/runtime/owner_items.py tools/loop/loop.toml help/offers.md help/README.md help/upgrade-steps.md WIRE-INTO-PROJECT.md
 
 2026-12-29T05:36:34Z brief · item DEPL-dShippedRelease-16 · reason 60be6eaa753a memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-16-build-brief.md
+
+2026-12-29T07:00:52Z dispatch · item 8832ef1d DEPL-dShippedRelease-76 · reason tools/govkit/offer.py
+
+2026-12-29T07:00:54Z brief · item DEPL-dShippedRelease-76 · reason c423a9354e6e memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-76-build-brief.md
