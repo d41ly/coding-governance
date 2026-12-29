@@ -30,6 +30,8 @@ default is `off`. In the same run a fold brief written as the unit harness order
 - No spec audit is declared for this build.
 - Every test runs in a scratch repository. `C:/projects/sdr` is read and never written.
 - The merge into main and the push wait for the owner. No slow suite runs without the owner's typed opt-in.
+- On 2026-12-30 the owner typed "Open the run", to a question that offered a run ending at a hand-off, with no merge and no
+  branch push. The run ends at `--handoff`, never at a landing.
 
 ## Parked decisions
 
