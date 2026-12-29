@@ -1,0 +1,658 @@
+#!/usr/bin/env python3
+"""ci_emit.py — the merge bar as a GitHub Actions workflow, for a project that asks for one, and the check of its pins
+(DEPL-dShippedRelease-8).
+
+    python ci_emit.py render --target <root>
+    python ci_emit.py check [--root <kit folder>] [--workflow <file>]...
+    python ci_emit.py --fixture [--case <name>]
+
+`action-pins.toml` beside this file is the one declaration of the actions a workflow may use, each by the full sha of a commit.
+`gov-bar.template.yml` is the one workflow this kit renders, and it names an action by a token alone.
+
+`render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and says
+`not declared` where it does not. Three things go in: the pins, the default branch by the remote ladder below, and the install
+prefix its receipt states. A branch and a prefix are an adopter's own words going into YAML that a runner executes, so each is
+held to an alphabet with no quote, no line break and no expression in it, and one outside it is refused. A file that is there
+already is replaced only where its FIRST line is `# gov:ci-emit`, and a render that changes nothing writes nothing.
+
+`check` renders each template of the kit folder with placeholder values, and reads that and each `--workflow` file by line, since
+the standard library reads no YAML:
+  - each `uses:` is `<name>@<sha> # <tag>`, equal to a row of the pins;
+  - a template holds a `permissions:` block at the top, and every value of every such block is `read` or `none`;
+  - each row of the pins is used. That is asked only where a `--workflow` is given: a project that installed this kit holds no
+    workflow of gov's, so a row that only gov uses is no finding there, and the line says that nothing was graded.
+
+Exit 0 written, unchanged, not declared, or a check with no finding; 1 a finding, or a case that missed; 2 refused, nothing written.
+
+WHAT IT DOES NOT CHECK: that a sha is the commit its tag names upstream, which takes a network read; that the rendered job passes
+on a runner, or that one is there to run it; an action or an image named by any other key than `uses:`; a key written with an
+escape or an anchor; and any workflow of the project's own.
+"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+import traceback
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).absolute().parent
+
+
+# >>> remote_ladder_py -- canonical copy: resolve_remote.py in the gov lib dir (byte-identical; gated)
+def resolve_remote(root):
+    """-> (remote, branch, observed, refusal) for the repository at <root>. Fetches nothing.
+
+    remote    GOV_REMOTE, else branch.<current>.remote unless it is ".", else the ONLY remote.
+              Several remotes and none chosen, or a chosen name that is not a remote here, is a
+              REFUSAL naming GOV_REMOTE. No remote at all is remote "" and NO refusal: the caller
+              keeps its own no-remote fallback.
+    observed  the branch refs/remotes/<remote>/HEAD names, or "". A caller whose GOV_DEFAULT_BRANCH
+              only CROSS-CHECKS the observation reads this one.
+    branch    GOV_DEFAULT_BRANCH, else observed, else "".
+    A refusal empties the other three, so no caller can pick a remote the ladder refused.
+    """
+    import os
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+        return p.stdout.strip() if p.returncode == 0 else ""
+
+    names = read("remote").split()
+    listed = " ".join(names) or "none"
+    # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous
+    # (`heads/x`, `remotes/r/x`), and the prefix is stripped exactly instead.
+    cur = read("symbolic-ref", "--quiet", "HEAD")
+    cur = cur[len("refs/heads/"):] if cur.startswith("refs/heads/") else ""
+    remote, how = os.environ.get("GOV_REMOTE") or "", "GOV_REMOTE"
+    if not remote and cur:
+        remote, how = read("config", "branch." + cur + ".remote"), "branch." + cur + ".remote"
+        if remote == ".":
+            remote = ""
+    if not remote and len(names) == 1:
+        remote = names[0]
+    if not remote and len(names) > 1:
+        where = "branch " + cur if cur else "a detached HEAD"
+        return "", "", "", ("cannot choose a remote: GOV_REMOTE is unset, %s has no configured remote, "
+                            "and this repository has %d remotes (%s). Name it: export GOV_REMOTE=<remote>."
+                            % (where, len(names), listed))
+    if remote and remote not in names:
+        return "", "", "", ("%s names %s, which is no remote of this repository (%s). Name one that is: "
+                            "export GOV_REMOTE=<remote>." % (how, remote, listed))
+    observed = ""
+    if remote:
+        pre = "refs/remotes/" + remote + "/"
+        head = read("symbolic-ref", "--quiet", pre + "HEAD")
+        if head.startswith(pre) and len(head) > len(pre):
+            observed = head[len(pre):]
+    return remote, os.environ.get("GOV_DEFAULT_BRANCH") or observed, observed, ""
+# <<< remote_ladder_py
+
+
+SAY, SAY_PINS = "ci emit", "ci pins"
+PINS = "action-pins.toml"
+MARKER = "# gov:ci-emit"
+#: Where a target says that it wants the workflow, where its receipt is, and the one file a render writes.
+DEPLOY, RECEIPT, DEST = ".governance/deploy.toml", ".governance/install.json", ".github/workflows/gov-bar.yml"
+#: The tokens a template may hold: each action's by the name of its row, and each value's by the alphabet it is held to.
+ACTION_TOKENS = {"{{ACTION_CHECKOUT}}": "actions/checkout"}
+VALUE_TOKENS = {"{{DEFAULT_BRANCH}}": re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*"),
+                "{{PREFIX}}": re.compile(r"(?!-)(?!(?:.*/)?\.\.(?:/|\Z))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")}
+#: What `check` renders a template with: words of the right shape, and no project's.
+CHECK_VALUES = {"{{DEFAULT_BRANCH}}": "branch", "{{PREFIX}}": "prefix"}
+TOKEN = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
+SHA = re.compile(r"[0-9a-f]{40}")
+#: The shapes a pin's name and tag may have. Both go into a workflow as they stand.
+PIN_SHAPES = {"name": re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+"), "tag": re.compile(r"[A-Za-z0-9_.+/-]+")}
+GRANT = re.compile(r"""\s+(["']?)[A-Za-z-]+\1\s*:\s+(["']?)(?:read|none)\2\s*""")
+
+
+# --------------------------------------------------------------------------------------------- the pins and the template
+def read_action_pins(path):
+    """`{name: (sha, tag)}` of the declaration at `path`, in its order. ValueError naming the row that is refused."""
+    try:
+        with open(path, "rb") as f:
+            table = tomllib.load(f).get("action")
+    except tomllib.TOMLDecodeError as e:
+        raise ValueError("%s does not read: %s" % (PINS, e)) from None
+    if not isinstance(table, list) or not table:
+        raise ValueError("%s holds no [[action]] row" % PINS)
+    rows = {}
+    for at, row in enumerate(table, 1):
+        name, sha, tag = (row.get(key) if isinstance(row, dict) else None for key in ("name", "sha", "tag"))
+        if not (isinstance(name, str) and PIN_SHAPES["name"].fullmatch(name)):
+            raise ValueError("%s · row %d · the name %r is no <owner>/<action>" % (PINS, at, name))
+        if name in rows:
+            raise ValueError("%s · %s · the name is on two rows" % (PINS, name))
+        if not (isinstance(sha, str) and SHA.fullmatch(sha)):
+            raise ValueError("%s · %s · the sha %r is not 40 lowercase hex digits" % (PINS, name, sha))
+        if not (isinstance(tag, str) and PIN_SHAPES["tag"].fullmatch(tag)):
+            raise ValueError("%s · %s · the tag %r is empty or no single word" % (PINS, name, tag))
+        rows[name] = (sha, tag)
+    return rows
+
+
+def render_template(text, rows, values):
+    """`text` with each action token filled from the pins `rows` and each value token from `values`. ValueError where a value is
+    outside its alphabet, a token has no value, or the first line is not the marker a later render looks for."""
+    filled = {}
+    for token, name in ACTION_TOKENS.items():
+        if name not in rows:
+            raise ValueError("%s holds no row %s, which %s names" % (PINS, name, token))
+        filled[token] = "%s@%s # %s" % (name, *rows[name])
+    for token, shape in VALUE_TOKENS.items():
+        value = values.get(token)
+        if not (isinstance(value, str) and shape.fullmatch(value)):
+            raise ValueError("%s would be %s, which holds more than a workflow can take as plain text" % (token, json.dumps(value)))
+        filled[token] = value
+    unknown = sorted(set(TOKEN.findall(text)) - set(filled))
+    if unknown:
+        raise ValueError("the template holds %s, which nothing fills" % ", ".join(unknown))
+    if text.split("\n", 1)[0] != MARKER:
+        raise ValueError("the first line of the template is not %s" % MARKER)
+    return TOKEN.sub(lambda m: filled[m.group()], text)
+
+
+# --------------------------------------------------------------------------------------------------------- the check
+def scan_key(text, key):
+    """Each `<key>:` of the YAML `text`, as `(line number, indent, the text after it)`. The last is None where the key sits in a
+    flow mapping, which this reader does not take apart."""
+    head = re.compile(r"""(\s*)(?:-\s+)*(["']?)%s\2\s*:(.*)""" % key)
+    flow = re.compile(r"""[{,]\s*(["']?)%s\1\s*:""" % key)
+    for at, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        m = head.fullmatch(line)
+        if m:
+            yield at, len(m.group(1)), m.group(3)
+        elif flow.search(derive_code(line)):
+            yield at, 0, None
+
+
+def derive_code(line):
+    """`line` with its comment taken off."""
+    return re.split(r"(?:^|\s)#", line, maxsplit=1)[0]
+
+
+def check_uses(rest, rows):
+    """`(name, why)` of one `uses:` whose text after the colon is `rest`: the action it names, or None, and why it is refused, or
+    None where it equals its row."""
+    m = re.fullmatch(r"\s+([^\s@#]+)@([^\s#]+)(?:\s+#\s*(.*?))?\s*", rest or "")
+    if not m:
+        return None, "a uses: of another form than <name>@<sha> # <tag>"
+    name, sha, tag = m.groups()
+    if not SHA.fullmatch(sha):
+        return name, "%s is pinned by %s, which is no full commit sha" % (name, sha)
+    if name not in rows:
+        return name, "%s has no row in %s" % (name, PINS)
+    if sha != rows[name][0]:
+        return name, "%s is at another sha than its row in %s" % (name, PINS)
+    if tag != rows[name][1]:
+        return name, "%s carries %s, and its row in %s says %s" % (
+            name, "the comment %r" % tag if tag else "no tag comment", PINS, rows[name][1])
+    return name, None
+
+
+def check_permissions(text, template):
+    """`(line number, why)` for each `permissions:` of `text` that is no block of `read` and `none` values, and for a `template`
+    with none at the top, whose job would take the repository's default token."""
+    found, top, lines = [], False, text.splitlines()
+    for at, indent, rest in scan_key(text, "permissions"):
+        top = top or (indent == 0 and rest is not None)
+        if rest is None or derive_code(rest).strip():
+            found.append((at, "a permissions: that is no block, one value on each line"))
+            continue
+        held = 0
+        for below, line in enumerate(lines[at:], at + 1):
+            code = derive_code(line)
+            if not code.strip():
+                continue
+            if len(code) - len(code.lstrip()) <= indent:
+                break
+            held += 1
+            if not GRANT.fullmatch(code):
+                found.append((below, "%s in a permissions: block, where read and none alone may stand" % code.strip()))
+        if not held:
+            found.append((at, "a permissions: that names no value"))
+    if template and not top:
+        found.append((1, "no permissions: at the top, so its job takes the default token of the repository"))
+    return found
+
+
+def check_emitted(text, rows, template=False):
+    """`(findings, names)` over one workflow's `text`: each finding `(line number, why)`, and the action each `uses:` line read
+    names, None among them where one could not be told."""
+    found, names = [], []
+    for at, _indent, rest in scan_key(text, "uses"):
+        name, why = check_uses(rest, rows)
+        names.append(name)
+        if why:
+            found.append((at, why))
+    return sorted(found + check_permissions(text, template)), names
+
+
+def check_rows_used(rows, names):
+    """The rows of the pins that no name in `names` uses."""
+    return [name for name in rows if name not in names]
+
+
+def print_check(root, workflows):
+    """`check`: a line for each finding over the templates under `root` and the `workflows`, then the counts -> 0, or 1."""
+    folder, count = root / HERE.name, 0
+    rows, names = read_action_pins(folder / PINS), []
+    templates = sorted(folder.glob("*.template.yml"))
+    subjects = [(path.relative_to(root).as_posix(), render_template(path.read_text(encoding="utf-8"), rows, CHECK_VALUES), True)
+                for path in templates]
+    subjects += [(path, pathlib.Path(path).read_text(encoding="utf-8"), False) for path in workflows]
+    for where, text, template in subjects:
+        found, used = check_emitted(text, rows, template)
+        names += used
+        count += len(found)
+        for at, why in found:
+            print("%s — %s:%d · %s" % (SAY_PINS, where, at, why))
+    if workflows:
+        for name in check_rows_used(rows, names):
+            count += 1
+            print("%s — %s/%s · %s · no uses: line names the row" % (SAY_PINS, HERE.name, PINS, name))
+    else:
+        print("row use — not graded · no --workflow")
+    for what, held in (("template", templates), ("uses: line", names)):
+        if not held:
+            count += 1
+            print("%s — no %s was read, so nothing was graded" % (SAY_PINS, what))
+    print("%s — %d template(s) · %d workflow(s) · %d uses: line(s) · %d row(s) · %d finding(s)" % (
+        SAY_PINS, len(templates), len(workflows), len(names), len(rows), count))
+    return 1 if count else 0
+
+
+# --------------------------------------------------------------------------------------------------------- the render
+def read_ci_table(target):
+    """The `[gate_runner.ci]` table the project at `target` declares, or None. ValueError where its file does not read, or the
+    table asks for a system this kit has no template for."""
+    path = target / DEPLOY
+    if not path.exists():
+        return None
+    try:
+        runner = tomllib.loads(path.read_text(encoding="utf-8")).get("gate_runner", {})
+    except ValueError as e:   # tomllib.TOMLDecodeError and UnicodeDecodeError are ValueErrors
+        raise ValueError("%s does not read: %s" % (DEPLOY, e)) from None
+    table = runner.get("ci") if isinstance(runner, dict) else runner
+    if table is None:
+        return None
+    system = table.get("system") if isinstance(table, dict) else None
+    if system != "github-actions":
+        raise ValueError("[gate_runner.ci].system in %s is %r, and github-actions is the one system rendered here" % (DEPLOY, system))
+    return table
+
+
+def resolve_render_values(target):
+    """The value of each value token for the project at `target`. ValueError where one is not known there."""
+    remote, branch, _observed, refusal = resolve_remote(target)
+    if refusal:
+        raise ValueError(refusal)
+    if not branch:
+        raise ValueError("the default branch is not known here: run git remote set-head %s --auto, or export "
+                         "GOV_DEFAULT_BRANCH=<branch>" % (remote or "<remote>"))
+    try:
+        receipt = json.loads((target / RECEIPT).read_text(encoding="utf-8"))
+        prefix = receipt["prefix"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise ValueError("%s states no install prefix (%s)" % (RECEIPT, type(e).__name__)) from None
+    return {"{{DEFAULT_BRANCH}}": branch, "{{PREFIX}}": prefix}
+
+
+def read_emitted(target):
+    """The bytes of the workflow an earlier render left at `target`, or None where nothing is there. ValueError where what is there
+    is not this kit's to replace: a file without the marker on its first line, a folder, or a link on the way."""
+    parts = DEST.split("/")
+    for depth in range(1, len(parts) + 1):
+        rel = "/".join(parts[:depth])
+        path = target / rel
+        if os.path.islink(path) or os.path.isjunction(path):
+            raise ValueError("%s is a link, and a render writes through none" % rel)
+        if path.exists() and not (path.is_file() if depth == len(parts) else path.is_dir()):
+            raise ValueError("%s is no %s" % (rel, "file" if depth == len(parts) else "folder"))
+    if not (target / DEST).exists():
+        return None
+    held = (target / DEST).read_bytes()
+    if held.split(b"\n", 1)[0].rstrip(b"\r") != MARKER.encode():
+        raise ValueError("%s is there and its first line is not %s, so it is the project's own and stays as it is" % (DEST, MARKER))
+    return held
+
+
+def write_workflow(target):
+    """`render`: the workflow of the project at `target`, written where it asked for one -> the line that says what happened.
+    ValueError where anything is refused, and then nothing was written."""
+    if not target.is_dir():
+        raise ValueError("%s is no folder" % target.as_posix())
+    if read_ci_table(target) is None:
+        return "not declared"
+    held = read_emitted(target)
+    text = (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
+    new = render_template(text, read_action_pins(HERE / PINS), resolve_render_values(target)).encode("utf-8")
+    if held is not None and held.replace(b"\r\n", b"\n") == new:   # a checkout may have given the committed file CRLF
+        return "unchanged · %s" % DEST
+    (target / DEST).parent.mkdir(parents=True, exist_ok=True)
+    (target / DEST).write_bytes(new)
+    return "wrote · %s" % DEST
+
+
+# ----------------------------------------------------------------------------------------------------------- the cases
+def run_captured(argv):
+    """`(exit, lines)` of this program run with `argv` in this process, what it says on both streams in `lines`."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+        status = main([str(word) for word in argv])
+    return status, said.getvalue().splitlines()
+
+
+def check_fixture_baseline(argv):
+    """Run `argv` before anything is planted. AssertionError unless it exits 0: a plant over a red baseline shows nothing."""
+    status, said = run_captured(argv)
+    if status:
+        raise AssertionError("baseline %d · %s" % (status, " | ".join(said)))
+
+
+def check_planted(label, argv, want, line):
+    """Run `argv` over what a case planted: AssertionError unless it exits `want` and says `line` whole."""
+    status, said = run_captured(argv)
+    if status != want or line not in said:
+        raise AssertionError("%s · exit %d, not %d with the line %r · %s" % (label, status, want, line, " | ".join(said)))
+    print("%s: fixture · %s · baseline 0 · planted %d" % (SAY, label, status))
+
+
+#: What a plant of `check` edits: a file, the text taken out and the text put in, whether the run takes the workflow, its exit, and
+#: the line it says, `{at}` the line of the file where the new text starts.
+CHECK_PLANTS = {
+    "pins": (
+        ("a tag for a sha", "template", "{{ACTION_CHECKOUT}}", "actions/checkout@v6", False, 1,
+         "ci pins — {file}:{at} · actions/checkout is pinned by v6, which is no full commit sha"),
+        ("a sha with no comment", "template", "{{ACTION_CHECKOUT}}", "actions/checkout@{sha}", False, 1,
+         "ci pins — {file}:{at} · actions/checkout carries no tag comment, and its row in action-pins.toml says {tag}"),
+        ("two words in the comment", "template", "{{ACTION_CHECKOUT}}", "actions/checkout@v6 # v6 and more", False, 1,
+         "ci pins — {file}:{at} · actions/checkout is pinned by v6, which is no full commit sha"),
+        ("an action of the repository's own", "template", "{{ACTION_CHECKOUT}}", "./checkout", False, 1,
+         "ci pins — {file}:{at} · a uses: of another form than <name>@<sha> # <tag>"),
+        ("a quoted key", "template", "uses: {{ACTION_CHECKOUT}}", "\"uses\": other/action@{sha} # v1", False, 1,
+         "ci pins — {file}:{at} · other/action has no row in action-pins.toml"),
+        ("a flow mapping", "template", "- name: the merge bar", "- { name: x, uses: actions/checkout@v6 }\n      - name: the merge bar", False, 1,
+         "ci pins — {file}:{at} · a uses: of another form than <name>@<sha> # <tag>"),
+        ("a tag moved in the row alone", "pins", "tag = \"{tag}\"", "tag = \"v0.0.1\"", True, 1,
+         "ci pins — {workflow}:8 · actions/checkout carries the comment '{tag}', and its row in action-pins.toml says v0.0.1"),
+        ("another sha in the workflow", "workflow", "actions/checkout@{sha}", "actions/checkout@" + "0" * 40, True, 1,
+         "ci pins — {workflow}:{at} · actions/checkout is at another sha than its row in action-pins.toml"),
+    ),
+    "permissions": (
+        ("a write", "template", "  contents: read", "  contents: write", False, 1,
+         "ci pins — {file}:{at} · contents: write in a permissions: block, where read and none alone may stand"),
+        ("no block", "template", "permissions:\n  contents: read\n", "", False, 1,
+         "ci pins — {file}:1 · no permissions: at the top, so its job takes the default token of the repository"),
+        ("write-all", "template", "permissions:\n  contents: read", "permissions: write-all", False, 1,
+         "ci pins — {file}:{at} · a permissions: that is no block, one value on each line"),
+        ("read-all", "template", "permissions:\n  contents: read", "permissions: read-all", False, 1,
+         "ci pins — {file}:{at} · a permissions: that is no block, one value on each line"),
+        ("an empty block", "template", "permissions:\n  contents: read", "permissions:", False, 1,
+         "ci pins — {file}:{at} · a permissions: that names no value"),
+        ("a write of the job's own", "template", "    runs-on:", "    permissions:\n      id-token: write\n    runs-on:", False, 1,
+         "ci pins — {file}:{below} · id-token: write in a permissions: block, where read and none alone may stand"),
+    ),
+    "rows": (
+        ("a row nothing uses", "pins", "[[action]]", "[[action]]\nname = \"actions/cache\"\nsha = \"{sha}\"\ntag = \"v1\"\n\n[[action]]",
+         True, 1, "ci pins — {folder}/action-pins.toml · actions/cache · no uses: line names the row"),
+        ("a row nothing uses and no workflow", "pins", "[[action]]",
+         "[[action]]\nname = \"actions/cache\"\nsha = \"{sha}\"\ntag = \"v1\"\n\n[[action]]", False, 0,
+         "row use — not graded · no --workflow"),
+        ("no uses: line", "template", "uses: {{ACTION_CHECKOUT}}", "run: git init", False, 1,
+         "ci pins — no uses: line was read, so nothing was graded"),
+    ),
+    "malformed": (
+        ("a sha one digit short", "pins", "{sha}", "{short}", False, 2,
+         "ci emit — refused · action-pins.toml · actions/checkout · the sha '{short}' is not 40 lowercase hex digits"),
+        ("a name twice", "pins", "actions/setup-python", "actions/checkout", False, 2,
+         "ci emit — refused · action-pins.toml · actions/checkout · the name is on two rows"),
+        ("no tag", "pins", "\"{tag}\"", "\"\"", False, 2,
+         "ci emit — refused · action-pins.toml · actions/checkout · the tag '' is empty or no single word"),
+        ("a name that is no action", "pins", "\"actions/checkout\"", "\"checkout\"", False, 2,
+         "ci emit — refused · action-pins.toml · row 1 · the name 'checkout' is no <owner>/<action>"),
+        ("a token nothing fills", "template", "{{ACTION_CHECKOUT}}", "{{ACTION_OTHER}}", False, 2,
+         "ci emit — refused · the template holds {{ACTION_OTHER}}, which nothing fills"),
+        ("no marker", "template", "# gov:ci-emit\n", "", False, 2,
+         "ci emit — refused · the first line of the template is not # gov:ci-emit"),
+    ),
+}
+
+
+def run_check_plants(top, case):
+    """The plants of `case`, each over a fresh copy of this folder and a workflow that uses every row."""
+    rows = read_action_pins(HERE / PINS)
+    sha, tag = rows["actions/checkout"]
+    for n, (label, kind, old, new, whole, want, line) in enumerate(CHECK_PLANTS[case]):
+        root = top / str(n)
+        files = {"template": root / HERE.name / "gov-bar.template.yml", "pins": root / HERE.name / PINS, "workflow": root / "own.yml"}
+        files["pins"].parent.mkdir(parents=True)
+        for kind_held in ("template", "pins"):
+            files[kind_held].write_text((HERE / files[kind_held].name).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        files["workflow"].write_text("name: own\npermissions:\n  contents: read\njobs:\n  own:\n    steps:\n      # the rows\n" + "".join(
+            "      - uses: %s@%s # %s\n" % (name, *rows[name]) for name in rows), encoding="utf-8", newline="\n")
+        argv = ["check", "--root", root, *(["--workflow", files["workflow"].as_posix()] if whole else [])]
+        check_fixture_baseline(argv)
+        words = {"sha": sha, "tag": tag, "short": sha[:-1], "folder": HERE.name, "workflow": files["workflow"].as_posix(),
+                 "file": files["template"].relative_to(root).as_posix()}
+        old, new = (re.sub(r"\{(sha|tag|short)\}", lambda m: words[m.group(1)], text) for text in (old, new))
+        text = files[kind].read_text(encoding="utf-8")
+        if old not in text:
+            raise AssertionError("%s · %r is not in the copy, so nothing was planted" % (label, old))
+        at = text[:text.index(old)].count("\n") + 1
+        files[kind].write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+        words.update(at=str(at), below=str(at + 1))
+        check_planted(label, argv, want, re.sub(r"\{([a-z]+)\}", lambda m: words[m.group(1)], line))
+
+
+#: The one remote of a scratch project.
+REMOTE = "hub"
+
+
+def write_target(root, deploy="[gate_runner.ci]\nsystem = \"github-actions\"\n", prefix="kits/gov"):
+    """A project at `root` that opted in: a repository whose remote names its default branch, a receipt and the table."""
+    (root / ".governance").mkdir(parents=True)
+    (root / DEPLOY).write_text(deploy, encoding="utf-8", newline="\n")
+    (root / RECEIPT).write_text(json.dumps({"prefix": prefix}), encoding="utf-8", newline="\n")
+    for words in (("init", "-q"), ("remote", "add", REMOTE, "https://example.invalid/a.git"),
+                  ("symbolic-ref", "refs/remotes/%s/HEAD" % REMOTE, "refs/remotes/%s/trunk" % REMOTE)):
+        subprocess.run(["git", "-C", str(root), *words], check=True, capture_output=True)
+    return ["render", "--target", root]
+
+
+def run_render_plants(top, _case):
+    """A render into a project that opted in, twice, and one into projects that did not."""
+    argv, dest = write_target(top / "in"), top / "in" / DEST
+    check_fixture_baseline(argv)
+    rows, held = read_action_pins(HERE / PINS), dest.read_bytes()
+    lines = held.decode("utf-8").split("\n")
+    uses = [line.split("uses: ", 1)[1] for line in lines if "uses: " in line]
+    if (lines[0], uses) != (MARKER, ["%s@%s # %s" % (name, *rows[name]) for name in ACTION_TOKENS.values()]):
+        raise AssertionError("the file opens %r and uses %r" % (lines[0], uses))
+    for text in ("    branches: ['trunk']", "permissions:", "        run: GATE_FULL=1 bash kits/gov/"):
+        if not any(line.startswith(text) for line in lines):
+            raise AssertionError("the file holds no line that starts %r" % text)
+    check_planted("a second render", argv, 0, "ci emit — unchanged · %s" % DEST)
+    dest.write_bytes(held.replace(b"\n", b"\r\n"))
+    check_planted("a second render over CRLF", argv, 0, "ci emit — unchanged · %s" % DEST)
+    if dest.read_bytes().replace(b"\r\n", b"\n") != held:
+        raise AssertionError("a render that changed nothing moved a byte")
+    dest.write_bytes(held + b"# an edit\n")
+    check_planted("an edit under the marker", argv, 0, "ci emit — wrote · %s" % DEST)
+    if dest.read_bytes() != held:
+        raise AssertionError("the edit was not replaced")
+    for name, deploy in (("no-table", "[gate_runner]\nkind = \"none\"\n"), ("no-file", None)):
+        root = top / name
+        root.mkdir()
+        if deploy:
+            (root / ".governance").mkdir()
+            (root / DEPLOY).write_text(deploy, encoding="utf-8", newline="\n")
+        check_planted(name, ["render", "--target", root], 0, "ci emit — not declared")
+        if (root / ".github").exists():
+            raise AssertionError("%s · a project that did not opt in was given a file" % name)
+
+
+def build_link(path, to, folder):
+    """A link at `path` to `to`, a junction for a folder on Windows, which asks for no right -> whether this host made one."""
+    try:
+        if folder and os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(to), str(path))
+        else:
+            path.symlink_to(to, target_is_directory=folder)
+        return True
+    except OSError:
+        return False
+
+
+def run_refusal_plants(top, _case):
+    """What a render refuses: a workflow that is the project's own, a path that is no file of its own, and a project that does not
+    say what goes in. Each leaves what was there."""
+    argv, dest = write_target(top / "own"), top / "own" / DEST
+    own = "ci emit — refused · %s is there and its first line is not %s, so it is the project's own and stays as it is" % (DEST, MARKER)
+    check_fixture_baseline(argv)
+    for label, held in (("no marker", b"name: mine\n"), ("the marker on a later line", b"name: mine\n# gov:ci-emit\n"),
+                        ("a longer first line", b"# gov:ci-emit and more\n"), ("an empty file", b"")):
+        dest.write_bytes(held)
+        check_planted(label, argv, 2, own)
+        if dest.read_bytes() != held:
+            raise AssertionError("%s · the file was changed" % label)
+    dest.unlink()
+    dest.mkdir()
+    check_planted("a folder of that name", argv, 2, "ci emit — refused · %s is no file" % DEST)
+    dest.rmdir()
+    away = top / "away.yml"
+    away.write_bytes(b"# gov:ci-emit\n")
+    if build_link(dest, away, False):
+        check_planted("a link of that name", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % DEST)
+        dest.unlink()
+    else:
+        print("%s: fixture · a link of that name · NOT DRIVEN · this host makes no file link for this user" % SAY)
+    if away.read_bytes() != b"# gov:ci-emit\n":
+        raise AssertionError("a render wrote through a link")
+    folder = DEST.rsplit("/", 1)[0]
+    dest.parent.rmdir()
+    (top / "elsewhere").mkdir()
+    if not build_link(dest.parent, top / "elsewhere", True):
+        raise AssertionError("this host makes no link to a folder")
+    check_planted("a link above it", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % folder)
+    if list((top / "elsewhere").iterdir()):
+        raise AssertionError("a render wrote through a link")
+    for label, path, text, line in (
+            ("another system", DEPLOY, "[gate_runner.ci]\nsystem = \"jenkins\"\n",
+             "[gate_runner.ci].system in %s is 'jenkins', and github-actions is the one system rendered here" % DEPLOY),
+            ("no prefix", RECEIPT, "{}", "%s states no install prefix (KeyError)" % RECEIPT)):
+        root = top / label.replace(" ", "-")
+        argv = write_target(root)
+        check_fixture_baseline(argv)
+        (root / path).write_text(text, encoding="utf-8", newline="\n")
+        check_planted(label, argv, 2, "ci emit — refused · %s" % line)
+    subprocess.run(["git", "-C", str(root), "symbolic-ref", "--delete", "refs/remotes/%s/HEAD" % REMOTE], check=True, capture_output=True)
+    check_planted("no default branch", argv, 2, "ci emit — refused · the default branch is not known here: run git remote set-head "
+                  "%s --auto, or export GOV_DEFAULT_BRANCH=<branch>" % REMOTE)
+
+
+def run_value_plants(top, _case):
+    """A branch name and a prefix that would be more than text in the workflow: each is refused, and nothing is written."""
+    from unittest import mock
+    root = top / "values"
+    argv = write_target(root)
+    check_fixture_baseline(argv)
+    held = (root / DEST).read_bytes()
+    line = "ci emit — refused · {{%s}} would be %s, which holds more than a workflow can take as plain text"
+    hostile = ("a'b", "a\"b", "a\nb", "a\n", "a: b", "a #b", "${{github.token}}", "$(id)", "`id`", "a;id", "main*", "!main", "-a", "../a", "")
+    for value in hostile:
+        if value:   # an empty variable is an unset one, by the ladder's own rule
+            with mock.patch.dict(os.environ, GOV_DEFAULT_BRANCH=value):
+                check_planted("a branch %s" % json.dumps(value), argv, 2, line % ("DEFAULT_BRANCH", json.dumps(value)))
+        (root / RECEIPT).write_text(json.dumps({"prefix": value}), encoding="utf-8", newline="\n")
+        check_planted("a prefix %s" % json.dumps(value), argv, 2, line % ("PREFIX", json.dumps(value)))
+        (root / RECEIPT).write_text(json.dumps({"prefix": "kits/gov"}), encoding="utf-8", newline="\n")
+    (root / RECEIPT).write_text(json.dumps({"prefix": "a/../b"}), encoding="utf-8", newline="\n")
+    check_planted("a prefix that climbs", argv, 2, line % ("PREFIX", "\"a/../b\""))
+    if (root / DEST).read_bytes() != held:
+        raise AssertionError("a refused value moved the file")
+
+
+CASES = {
+    "pins": ("a uses: that is not its row", run_check_plants),
+    "permissions": ("a token wider than read", run_check_plants),
+    "rows": ("a row nothing uses, and a check that read nothing", run_check_plants),
+    "malformed": ("a declaration or a template that does not hold", run_check_plants),
+    "render": ("a project that opted in, and two that did not", run_render_plants),
+    "refusals": ("what a render leaves as it is", run_refusal_plants),
+    "values": ("a branch and a prefix that are more than text", run_value_plants),
+}
+
+
+def run_case(case):
+    """The case in a scratch folder of its own, with no git setting of this machine -> 0 held, 1 missed, its reason printed."""
+    from unittest import mock
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    text, run = CASES[case]
+    try:
+        with tempfile.TemporaryDirectory(prefix="ce-") as top, mock.patch.dict(os.environ, env, clear=True):
+            run(pathlib.Path(top).resolve(), case)
+    except Exception as e:   # one broken case must not hide the ones after it
+        if isinstance(e, AssertionError):
+            print("%s: fixture · %s · MISSED · %s" % (SAY, case, e))
+        else:
+            traceback.print_exc(file=sys.stdout)
+            print("%s: fixture · %s · MISSED" % (SAY, case))
+        return 1
+    print("%s: fixture · %s · held · %s" % (SAY, case, text), flush=True)
+    return 0
+
+
+def run_fixture(argv):
+    """`--fixture`: one case or every one -> 0 where each held, else 1."""
+    ap = argparse.ArgumentParser(prog="ci_emit.py --fixture", description="Run the cases of the render and the check.")
+    ap.add_argument("--case", choices=list(CASES))
+    case = ap.parse_args(argv).case
+    names = [case] if case else list(CASES)
+    missed = [name for name in names if run_case(name)]
+    print("%s: fixture · %d case(s) · %d missed%s" % (SAY, len(names), len(missed), "".join(" " + name for name in missed)))
+    return 1 if missed else 0
+
+
+def main(argv):
+    """The command line -> the exit."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):   # a case runs a verb under a captured stream
+            stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    if argv[:1] == ["--fixture"]:
+        return run_fixture(argv[1:])
+    ap = argparse.ArgumentParser(prog="ci_emit.py", description="Render the merge bar as a workflow, or check what one uses.")
+    sub = ap.add_subparsers(dest="verb", required=True)
+    sub.add_parser("render", help="write the workflow of a project that declares one").add_argument("--target", required=True)
+    pc = sub.add_parser("check", help="hold each uses: and each permissions: to the declaration")
+    pc.add_argument("--root", default=str(HERE.parent), help="the kit folder, this one by default")
+    pc.add_argument("--workflow", action="append", default=[], help="a workflow file to read too")
+    args = ap.parse_args(argv)
+    try:
+        if args.verb == "check":
+            return print_check(pathlib.Path(args.root), args.workflow)
+        print("%s — %s" % (SAY, write_workflow(pathlib.Path(args.target))))
+        return 0
+    except (ValueError, OSError) as e:
+        print("%s — refused · %s" % (SAY, e), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

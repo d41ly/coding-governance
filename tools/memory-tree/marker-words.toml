@@ -273,3 +273,10 @@ reader = "{prefix}/runtime/secret_scan.py"
 reads = "the Windows credential target `gov:<secret name>` the scan composes, whose name `node_salt` the word scan reads up to its underscore"
 kind = "label"
 owner = "TOOL-dWellOiledMachine-1010"
+
+[[marker]]
+word = "ci-emit"
+reader = "{prefix}/integrations/ci/ci_emit.py"
+reads = "MARKER: the first line of the workflow a render wrote, without which the file is the project's own"
+kind = "marker"
+owner = "DEPL-dShippedRelease-8"

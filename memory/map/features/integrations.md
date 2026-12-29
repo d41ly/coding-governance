@@ -5,12 +5,12 @@ feature = "integrations"
 title = "The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a project's environments behind a lease and the engine's compare-and-swap"
 status = "shipped"
 streams = ["deployer"]
-decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-15"]
+decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-8", "DEPL-dShippedRelease-15"]
 
 stage = ["step.deploy"]
 
 [claims]
-gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures"]
+gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures", "emitted ci pins", "emitted ci self-test"]
 kits = ["integrations"]
 git-hooks = []
 harness-hooks = []
@@ -22,7 +22,7 @@ guides = []
 backlog-shards = []
 lexicon-verbs = []
 [paths]
-globs = ["tools/integrations/**", "help/release.md"]
+globs = ["tools/integrations/**", "help/release.md", "help/emitted-ci.md"]
 ```
 
 ## Reuse affordance
@@ -41,3 +41,9 @@ a host in one step; extend via a verb of the host script beside it, never a seco
 
 seam: `tools/integrations/release.py#write_release` — reuse for any record of a landed commit released somewhere, an
 artifact's address in place of an environment among them; extend via `RELEASE_FIELDS` and the `release` record kind.
+
+seam: `tools/integrations/ci/ci_emit.py#read_action_pins` — reuse for any reading of a pinned action; extend via a row of
+`tools/integrations/ci/action-pins.toml`, never a sha typed beside it.
+
+seam: `tools/integrations/ci/ci_emit.py#check_emitted` — reuse for holding a workflow file to the pins and to a read-only token;
+extend via the leg's `--workflow`, never a second reader of `uses:` lines.

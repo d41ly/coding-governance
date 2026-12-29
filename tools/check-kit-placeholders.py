@@ -82,8 +82,9 @@ def derive_kit_glob(root):
         rel = cands.pop() if len(cands) == 1 else "."
     return "*/kit.toml" if rel == "." else f"{rel}/*/kit.toml"
 
-# `{kit}` is the descriptor's own spelling for its kit directory.
-_SCRIPT_IN_ARGV = re.compile(r"^\{kit\}/(?P<name>[A-Za-z0-9._-]+\.sh)$")
+# `{kit}` is the descriptor's own spelling for its kit directory. The adopter is a shell or a python script anywhere
+# under it, and no segment climbs out (DEPL-dShippedRelease-8 S6).
+_SCRIPT_IN_ARGV = re.compile(r"^\{kit\}/(?P<name>(?:(?!\.\.?/)[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:sh|py))$")
 
 
 def load_descriptor(path):

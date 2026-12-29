@@ -825,8 +825,10 @@ landed commit through your environments. `help/release.md` is its page. It requi
 unattended kits, so `govkit` refuses a selection naming `integrations` without them.
 
 1. A selection other than the default adds `integrations` to `kits` in `.governance/deploy.toml`.
-2. **What the install runs.** Nothing: the kit renders nothing and seeds nothing. The leg
-   `integrations adapters` then grades the header of each adapter in your point registry.
+2. **What the install runs.** `ci/ci_emit.py render`, which writes your merge bar as a GitHub Actions workflow
+   where `.governance/deploy.toml` holds `[gate_runner.ci]`, and nothing where it does not. `help/emitted-ci.md`
+   is its page. The leg `integrations adapters` then grades the header of each adapter in your point registry,
+   and `emitted ci pins` each action the template of that workflow uses.
 3. **It is off until you turn it on.** `release.environments` is empty by default, and
    `python <prefix>/integrations/release.py tick` then prints `release — no environments` and exits 0.
 4. **Without it.** A build closes at its landing. The release slot prints

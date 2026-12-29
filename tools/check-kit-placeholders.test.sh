@@ -33,7 +33,7 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # The shrink-only assertion floor. A suite that stops running arms must RED rather than report a
 # smaller success: `check-testsuite-counts.sh` reads this pin, the printed count, and the comparison
 # between them, because a pin nothing reads is the same nothing as no pin.
-FLOOR_ASSERTIONS=14
+FLOOR_ASSERTIONS=17
 GATE="$(cd "$(dirname "$0")" && pwd)/check-kit-placeholders.py"
 # The launcher is RESOLVED by running it; `PY=` overrides. A bare default here was the
 # parameter-default shape the resolver ban now catches. TOOL-aRepatriatedFork-46: the resolver is
@@ -339,7 +339,21 @@ sed -i '/^installable = false$/d' "$T8/${PFX}held/kit.toml"
 o11=$(run "$T8"); rc11=$?
 arm "...and the same kit without the mark is graded, and REDS" 1 "$rc11" "$o11" "held declares GONE"
 
-rm -rf "$T" "$T2" "$T3" "$T4" "$T5" "$T6" "$T7" "$T8"
+# ---- DEPL-dShippedRelease-8 AC11: a PYTHON adopter under a folder of its kit is read as a shell one is. The kit's
+# ---- shell script substitutes nothing here, so a reading of any other file cannot pass the first arm.
+T9=$(mktemp -d); scratch "$T9" '"KIT_DIR"' none 'argv = ["python", "{kit}/ci/render.py", "render"]'
+mkdir -p "$T9/${PFX}demo/ci"; printf 'TOKENS = {"{{KIT_DIR}}": 1}\n' > "$T9/${PFX}demo/ci/render.py"
+o12=$(run "$T9" --list); rc12=$?
+arm "a python adopter one folder down is the adopter --list names" 0 "$rc12" "$o12" "adopter ${PFX}demo/ci/render.py"
+printf 'TOKENS = {}\n' > "$T9/${PFX}demo/ci/render.py"
+o13=$(run "$T9"); rc13=$?
+arm "...and a token it never spells REDS, naming it" 1 "$rc13" "$o13" "{{KIT_DIR}} and its own adopter ${PFX}demo/ci/render.py never"
+# ...and a path that climbs out of the kit is no adopter of it.
+sed -i 's#{kit}/ci/render.py#{kit}/../demo/ci/render.py#' "$T9/${PFX}demo/kit.toml"
+o14=$(run "$T9"); rc14=$?
+arm "...and a script outside the kit is no adopter of it" 1 "$rc14" "$o14" "names no resolvable"
+
+rm -rf "$T" "$T2" "$T3" "$T4" "$T5" "$T6" "$T7" "$T8" "$T9"
 total=$((pass+fail))
 if [ "$total" -lt "$FLOOR_ASSERTIONS" ]; then
   echo "check-kit-placeholders: $total assertion(s) executed, below the declared floor of $FLOOR_ASSERTIONS —"

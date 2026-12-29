@@ -642,6 +642,20 @@ verb = "read"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/integrations/ci/ci_emit.py#render"
+shape = "verb"
+entry = "{prefix}/integrations/ci/ci_emit.py"
+verb = "render"
+flags = ["--target="]
+
+[[usage]]
+id = "script:{prefix}/integrations/ci/ci_emit.py#check"
+shape = "verb"
+entry = "{prefix}/integrations/ci/ci_emit.py"
+verb = "check"
+flags = ["--root=", "--workflow="]
+
+[[usage]]
 id = "script:{prefix}/loop/deploy_items.py"
 shape = "verb"
 entry = "{prefix}/loop/deploy_items.py"

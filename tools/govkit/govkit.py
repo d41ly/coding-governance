@@ -10227,7 +10227,8 @@ UPDATE_ROLE = {
     # is what the dirty-path guard's own header read to argue this row out of its population.
     "attributes": "pins",       # recompute, compare, report; REWRITE or WITHDRAW under --write
     "gate-leg": "report",       # DEPL-dCarriedReceipt-2: one row each, tallied, no r.fail
-    "ci": "report",             # DEPL-dCarriedReceipt-2: ditto -- `-6` owns emitting them
+    "ci": "report",             # DEPL-dCarriedReceipt-2: ditto. The one CI file that ships is a `rendered` row, by the
+                                # integrations kit's `ci_emit.py` (DEPL-dShippedRelease-8), so no receipt row holds this role
     # DEPL-dCarriedReceipt-10 S4, the `report` disposition's SECOND consumer. A forked row prints
     # one counted line and is written in NEITHER direction: gov's copy is a derivative of the
     # target's, so sending gov's bytes over the target's is the destruction this role exists to

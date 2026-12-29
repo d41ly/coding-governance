@@ -5283,6 +5283,11 @@
       "file": "tools/govkit/steps/conf_to_policy.py"
     },
     {
+      "id": "build_link",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "build_live_backlog_rows",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -10225,6 +10230,11 @@
     {
       "id": "check_emitted",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "check_emitted",
+      "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
@@ -10691,6 +10701,11 @@
       "id": "check_fixed_sources",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "check_fixture_baseline",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_fixture_plant",
@@ -13633,6 +13648,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "check_permissions",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "check_phase_declared",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -13881,6 +13901,11 @@
       "id": "check_plant_walk",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "check_planted",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_planted_policy",
@@ -15616,6 +15641,11 @@
       "id": "check_rows_case",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_rows_used",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_rs32",
@@ -17886,6 +17916,11 @@
       "id": "check_user_clash",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_uses",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "check_utc_stamp",
@@ -21026,6 +21061,11 @@
       "id": "derive_closure_version",
       "kind": "function",
       "file": "tools/memory-tree/import_walk.py"
+    },
+    {
+      "id": "derive_code",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "derive_code_corpus",
@@ -30645,6 +30685,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
@@ -34563,6 +34608,11 @@
       "file": "tools/runtime/owner_items.py"
     },
     {
+      "id": "print_check",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "print_check_refusal",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -36578,6 +36628,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "read_action_pins",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "read_activatable_kinds",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -38208,6 +38263,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "read_ci_table",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "read_cited_ids",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -39386,6 +39446,11 @@
       "id": "read_emit_problems",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "read_emitted",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "read_end_line",
@@ -54260,6 +54325,11 @@
     {
       "id": "render_template",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "render_template",
+      "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
@@ -57655,6 +57725,11 @@
     {
       "id": "resolve_remote",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "resolve_remote",
+      "kind": "function",
       "file": "tools/lib/resolve_remote.py"
     },
     {
@@ -57756,6 +57831,11 @@
       "id": "resolve_render_stamp",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "resolve_render_values",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "resolve_repair_sides",
@@ -59510,6 +59590,11 @@
     {
       "id": "run_captured",
       "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "run_captured",
+      "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
@@ -59576,6 +59661,11 @@
       "id": "run_case",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_case",
@@ -60346,6 +60436,11 @@
       "id": "run_check_commands",
       "kind": "function",
       "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "run_check_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_check_render",
@@ -61281,6 +61376,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_fixture",
@@ -65468,6 +65568,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "run_refusal_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "run_refused_clean",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_5.py"
@@ -65661,6 +65766,11 @@
       "id": "run_render_helper",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_render_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_render_probe",
@@ -67283,6 +67393,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "run_value_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "run_verb",
       "kind": "function",
       "file": "tools/memory-tree/plan_streams.py"
@@ -68736,6 +68851,11 @@
       "id": "scan_js_sites",
       "kind": "function",
       "file": "tools/lib/region.py"
+    },
+    {
+      "id": "scan_key",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "scan_keys",
@@ -79403,6 +79523,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "write_target",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "write_target_files",
       "kind": "function",
       "file": "tools/govkit/fixture_target.py"
@@ -79676,6 +79801,11 @@
       "id": "write_work_owner",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "write_workflow",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "write_workflow",

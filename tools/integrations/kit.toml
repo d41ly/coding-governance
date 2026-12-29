@@ -25,13 +25,37 @@ policies = [
 include = "**"
 role = "engine"
 
+# THE EMITTED WORKFLOW (DEPL-dShippedRelease-8). Rendered, since the default branch and the install prefix are the project's,
+# and only for a project whose deploy.toml holds `[gate_runner.ci]`. The rule above still ships the template.
+[[files]]
+include = ["ci/gov-bar.template.yml"]
+role = "rendered"
+to = ".github/workflows/gov-bar.yml"
+placeholders = ["ACTION_CHECKOUT", "DEFAULT_BRANCH", "PREFIX"]
+
 [adopt]
-argv = []
+argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
 mutates_index = false
-why_no_adopter = "installation is a copy: nothing is configured and nothing is rendered"
+
+# Exit 0 with no workflow there is a project that asked for none, which is an accepted stop and no lost render. The second row is
+# owed beside it: an exit a descriptor declares is accepted only under a row whose probe holds.
+[[outcome]]
+code = 0
+probe = { must_not_exist = ".github/workflows/gov-bar.yml" }
+means = "ci-not-declared"
+ok = true
+
+[[outcome]]
+code = 0
+probe = { must_exist = ".github/workflows/gov-bar.yml" }
+means = "ci-rendered"
+ok = true
+
+[[regenerate]]
+argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
 
 [check]
-none = "the kit renders nothing, so there is no installed output to compare"
+none = "the one render is a workflow that few projects ask for, and rendering it again is what compares it; the leg emitted ci pins grades its template"
 
 # THE HEADERS' LEG SHIPS: its subject is the target's own point registry, so a red means an adapter there cannot be trusted
 # to say when it failed.
@@ -78,6 +102,42 @@ purpose = "drives the compose-systemd engine over stub daemons, past each way a 
 argv = ["python", "{kit}/engines/compose_systemd.py", "--fixture", "--all"]
 guard = ["{kit}/engines/", "{kit}/adapters.py"]
 ceiling = 900
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+
+# THE PINS' LEG SHIPS: its subject is the template an install renders from. Gov's run reads gov's own workflow too, a file no
+# other tree holds, and grades there whether each row of the pins is used. It carries no guard there: a guard names one of the
+# deployer's own path classes, and a workflow file is in none, so a guard without it would skip the one edit it is for.
+[[gate_leg]]
+name = "emitted ci pins"
+tag = "leg.integrations.emitted-ci-pins"
+tests = ["feature.integrations"]
+purpose = "holds each action of the emitted workflow to its pin"
+argv = ["python", "{kit}/ci/ci_emit.py", "check"]
+guard = ["{kit}/ci/"]
+ceiling = 60
+subject = "repo"
+enforces = ["practice.security", "practice.one-fact"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+argv = ["python", "{kit}/ci/ci_emit.py", "check", "--workflow", ".github/workflows/remote-ci.yml"]
+guard = []
+chunk = "declarations"
+
+# THE RENDER'S CASES, held as the engine's are: a scratch copy of this folder and scratch projects.
+[[gate_leg]]
+name = "emitted ci self-test"
+tag = "leg.integrations.emitted-ci-self-test"
+tests = ["feature.integrations"]
+purpose = "drives the emitted workflow past each thing it refuses"
+argv = ["python", "{kit}/ci/ci_emit.py", "--fixture"]
+guard = ["{kit}/ci/"]
+ceiling = 120
+subject = "kit"
+enforces = ["practice.gate"]
 stage = ["step.test"]
 
 [gate_leg.gov]

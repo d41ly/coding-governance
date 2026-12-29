@@ -1328,15 +1328,17 @@ check_guards() {
     echo "note     guards    — $SMERGE is older than its --check-guards verb, so install.guards was not read"
     return
   fi
-  out=$("$PY" "$SMERGE" --check-guards 2>&1); rc=$?
-  while IFS= read -r line; do
+  # By a file and not by a here-string: a loop fed by a substitution waits for the last holder of its pipe, and the
+  # exit has to be read after it. With no file nothing ran, and the exit given then says so.
+  out=$(mktemp) && { "$PY" "$SMERGE" --check-guards >"$out" 2>&1; rc=$?; } || rc=2
+  while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     case $line in
       "ok   "*|"note  "*) printf '%s\n' "$line" ;;
       "UNWIRED  "*)       printf '%s\n' "$line"; unwired=$((unwired+1)) ;;
       "settings-merge: "*) printf 'note     guards    — %s\n' "${line#settings-merge: }" ;;
     esac
-  done <<<"$out"
+  done <"${out:-/dev/null}"; rm -f "$out"
   if [ "$rc" -gt 1 ]; then
     echo "UNWIRED  guards    — settings-merge.py --check-guards exited $rc, so the managed guards were NOT graded"
     unwired=$((unwired+1))
