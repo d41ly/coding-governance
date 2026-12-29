@@ -26,6 +26,8 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-5-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-2-4-builder.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-4-builder.md) | log | — |
 | [2026-12-29-prompt-TOOL-aNamedLanding-2-fix-1.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-2-fix-1.md) | research | — |
 | [2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md) | diff-review | TOOL-aNamedLanding-1 TOOL-aNamedLanding-3 |
 

@@ -5428,6 +5428,7 @@ tools/unattended/check-unattended.test.sh::set_fold_conf	none	1	a052fc6b1c3de8f6
 tools/unattended/check-unattended.test.sh::wline	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::wreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_c42_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::write_front	none	1	46379bd37acda7af11346efa7fc55b2a3dd4e96e	seeded
 tools/unattended/check-unattended.test.sh::write_lg_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_lg_filler	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_lg_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -1,7 +1,7 @@
 ---
 slug: aNamedLanding
 opened: 2026-12-28
-ids: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
+ids: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4
 ---
 
 # aNamedLanding — a repository names the branch its builds land on, and every reader follows it
@@ -30,9 +30,10 @@ guarding the landing branch. The owner approved a declaration held on the defaul
 - No spec audit is declared for this build.
 - Every test runs in a scratch repository. `C:/projects/sdr` is read and never written.
 - The push of this repository waits for the owner. No slow suite runs without the owner's typed opt-in.
-- Units build in id order: 2 and 3 use the block unit 1 lands.
-- The work lands on local main, which has diverged from origin/main. The reconcile is not this build's, and each unit is checked to
-  merge into both.
+- Units build in id order: 2 and 3 use the block unit 1 lands. Unit 4 stands alone.
+- Unit 4 is no part of the declaration. It was found in the same adopter while this build ran: the naming tool reads no PHP file whose
+  class is `final` or `readonly`. It joins this build and is reviewed with the fixes of the closing review.
+- The work lands on local main, which origin/main has held whole since 2026-12-28.
 
 ## Parked decisions
 
@@ -43,7 +44,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-28 · streams tooling
-ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
+ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3 TOOL-aNamedLanding-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -53,7 +54,7 @@ ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
 | [TOOL-aNamedLanding-3 — the pre-push hook refuses a push that changes the landing declaration on the remote's default branch](spec/2026-12-28-spec-TOOL-aNamedLanding-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 59 bound to this build, across 4 record folder(s).
+Records: 62 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,7 +85,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aNamedLanding-3-4-spec-writer.md`, `2026-12-29-prompt-TOOL-aNamedLanding-3-3-prompt-writer.md` and 25 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aNamedLanding-4-brief.md`, `2026-12-29-prompt-TOOL-aNamedLanding-3-4-spec-writer.md` and 28 more under prompts/ |
 | reviews | `2026-12-29-review-TOOL-aNamedLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-29-build-TOOL-aNamedLanding-3-deviation-1.md`, `2026-12-29-build-TOOL-aNamedLanding-2-deviation-8.md` and 17 more under build/ |
 | red-fix | `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-2.md`, `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-1.md` |
