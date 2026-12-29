@@ -271,7 +271,7 @@ def write_offer_order(report, clone) -> pathlib.Path:
         lines += ["", *report["notes"]]
     if report["orders"]:
         lines += ["", "## Left by the update", "", "Each file says what it needs of you.", ""]
-        lines += [f"- `{o.get('path')}`" + (f": `{o['command']}`" if o.get("command") else "") for o in report["orders"]]
+        lines += [f"- `{o.get('path')}`" + (f": `{shlex.join(o['argv'])}`" if o.get("argv") else "") for o in report["orders"]]
     others = [rel for rel in sorted(report["files"]) if rel.endswith(".md")]
     if others:
         lines += ["", "## The update's own notes", "", *(f"- `{rel}`" for rel in others)]
@@ -1197,7 +1197,7 @@ def check_table_case(w):
     w.check("each end of an update has its disposition", got == [want for _r, want in rows], got)
     made = {"release": FX_TAG, "disposition": "update", "findings": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
             "unrun": {"wiring": [{"subject": "a.json", "argv": ["python", "m.py", "s.json", "--unwire", "--fragment", "a.json"]}], "check": [{"subject": "demo", "argv": []}]},
-            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "command": "codex /hooks"}], "hooks": [], "notes": []}
+            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "argv": ["codex", "/hooks"]}], "hooks": [], "notes": []}
     text = write_offer_order(made, w.top).read_text(encoding="utf-8")
     w.check("an order names a hook to take out, a kit with no command, a row the receipt gained and the update's own note", all(ln in text.splitlines() for ln in (
         "- `a.json`: `python m.py s.json --unwire --fragment a.json`", "- `demo`", f"- `{OUTBOX}/retrust.md`: `codex /hooks`", f"- `{OUTBOX}/gate-legs.md`"))

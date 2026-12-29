@@ -21,11 +21,13 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import importlib
 import io
 import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -34,10 +36,12 @@ from unittest import mock
 HERE = pathlib.Path(__file__).resolve().parent
 #: The harness, the file its adapter table names for `settings`, the pack table, and the program that asks its user to trust a hook.
 CODEX, HOOKS_FILE, PACK_TABLE, TRUST_COMMAND = "codex", ".codex/hooks.json", ".claude/hook-packs.json", "codex"
+#: That program as an order's row holds it, split. `attend` runs it, and no row that holds another.
+TRUST_ARGV = shlex.split(TRUST_COMMAND)
 #: The dispatcher's script, which reads the pack table, and what stands for the target's root in a wired command.
 DISPATCHER, ROOT_VAR = "dispatch.js", "${CLAUDE_PROJECT_DIR}/"
-#: The kind of an `orders` row of the receipt, and of its order file.
-ROW_KIND, ORDER_KIND = "codex-retrust", "attended-codex-retrust"
+#: The kind of an `orders` row of the receipt, that of its order file, and the folder of those files.
+ROW_KIND, ORDER_KIND, OUTBOX = "codex-retrust", "attended-codex-retrust", ".governance/outbox"
 
 
 def read_hook_commands(path) -> list[str]:
@@ -97,13 +101,12 @@ def print_trust_steps(hooks) -> None:
         print(f"codex — trust step · {len(hooks)} hook(s) · {TRUST_COMMAND} · {hook}")
 
 
-def render_retrust_order(hooks) -> str:
-    """The text of the order that a moved hook leaves: which hooks, and what the owner does."""
-    return (f"# Codex has to be told to trust {len(hooks)} hook(s) again\n\n"
-            "This update changed them, and Codex runs no changed hook until you trust it. Until then these do nothing under Codex:\n\n"
-            + "".join(f"- `{hook}`\n" for hook in hooks) +
-            f"\nIn this repository, run `{TRUST_COMMAND}`. It lists the hooks that need a review. Read them, then trust them there.\n\n"
-            "Keep this file: the install receipt names it, and `govkit check` looks for it.\n")
+def render_retrust_reason(hooks) -> str:
+    """Why the order that a moved hook leaves waits for the owner: which hooks, what they do there, and why the file stays."""
+    return (f"Codex has to be told to trust {len(hooks)} hook(s) again. This update changed them, and Codex runs no changed hook until you "
+            "trust it. Until then these do nothing under Codex:\n\n" + "".join(f"- `{hook}`\n" for hook in hooks) +
+            "\nRun the command below in this repository. It lists the hooks that need a review. Read them, then trust them there.\n\n"
+            "Keep this file: the install receipt names it, and `govkit check` looks for it.")
 
 
 def derive_row_id(hooks) -> str:
@@ -111,15 +114,16 @@ def derive_row_id(hooks) -> str:
     return f"{ROW_KIND}/{hashlib.sha256(chr(10).join(hooks).encode('utf-8')).hexdigest()[:12]}"
 
 
-def write_retrust_row(hooks, receipt, target, write_order) -> str:
-    """The one `orders` row that these `hooks` leave in `receipt`, its order file written by `write_order(kind, key, text)`, which
-    answers its path -> that path, from the root of `target`. A row for the same hooks gives way to it, so a second move of them
-    leaves one step and not two."""
-    key = derive_row_id(hooks)
-    path = write_order(ORDER_KIND, key, render_retrust_order(hooks)).relative_to(target).as_posix()
-    receipt["orders"] = [row for row in receipt.get("orders") or [] if row.get("id") != key] + [
-        {"kind": ROW_KIND, "id": key, "path": path, "command": TRUST_COMMAND, "hooks": hooks}]
-    return path
+def write_retrust_order(target, hooks, receipt) -> dict:
+    """The one `open` row that these `hooks` leave in the `orders` of `receipt`, and its order file in `target`, of the one shape every
+    order has (DEPL-dShippedRelease-75) -> that row. A row for the same hooks gives way to it, so a second move of them leaves one
+    step and not two, open again. The caller writes the receipt, and nothing is started."""
+    import govkit  # noqa: PLC0415  the engine beside this file, which has loaded this module
+    target, key = pathlib.Path(target), derive_row_id(hooks)
+    path = govkit.write_row_order(target / OUTBOX, ORDER_KIND, key, govkit.render_attended_order(ROW_KIND, TRUST_ARGV, render_retrust_reason(hooks)))
+    made = {"kind": ROW_KIND, "id": key, "path": path.relative_to(target).as_posix(), "argv": list(TRUST_ARGV), "hooks": hooks, "state": "open"}
+    receipt["orders"] = [row for row in receipt.get("orders") or [] if row.get("id") != key] + [made]
+    return made
 
 
 # ------------------------------------------------------------------------------------------------ the fixture
@@ -233,12 +237,13 @@ def run_fixture(case) -> int:
                 merge = next(t.rglob("settings-merge.py"))
                 merge.write_text(FX_RAN, encoding="utf-8", newline="\n")
                 ft.run_git(t, "commit", "-qam", "a merge that says it ran")
-                quiet = {"GOVKIT_RERENDER": "0"}
+                (top / "alone" / gk.upgrade_steps.STEP_HOOKS_DIR).mkdir(parents=True)
+                quiet = gk.upgrade_steps.build_step_env(top / "alone", t)
             moved = g / hook if case != "trust-unchanged" else g / prefix / "demo/notes.txt"
             moved.write_text(FX_HOOK % 2, encoding="utf-8", newline="\n")
             ft.run_git(g, "add", "-A")
             ft.run_git(g, "commit", "-qm", "B")
-            rc, said = run_verb("update", t, "--write", **quiet)
+            rc, said = run_verb("update", t, "--write", *(["--offer"] if quiet else []), **quiet)
             orders = [o for o in json.loads(read_wired(t, ".governance/install.json")).get("orders") or [] if o.get("kind") == ROW_KIND]
             landed = (t / moved.relative_to(g)).is_file() and read_wired(t, moved.relative_to(g)) == FX_HOOK % 2
             if case == "trust-unchanged":
@@ -247,8 +252,19 @@ def run_fixture(case) -> int:
             else:
                 check("AC12: an update that moves a hook names it and leaves one step", rc == 0 and landed and read_steps(said) == [
                     "codex — trust step · 1 hook(s) · codex · " + hook] and [o["hooks"] for o in orders] == [[hook]], (rc, orders, said[-900:]))
-                check("its order file is there, names the hook, and check finds it", bool(orders) and hook in read_wired(t, orders[0]["path"]) and
-                      "it is not on disk" not in run_verb("check", t)[1], orders)
+                key = derive_row_id([hook])
+                at = f"{OUTBOX}/{gk.render_row_order_key(ORDER_KIND, key)}.md"
+                check("the row holds the shape its readers need", orders == [{"kind": ROW_KIND, "id": key, "path": at, "argv": ["codex"], "hooks": [hook],
+                                                                              "state": "open"}], orders)
+                text = read_wired(t, at)
+                check("its order is the one shape, and says which hook, the command and why the file stays", text == gk.render_attended_order(
+                    ROW_KIND, ["codex"], render_retrust_reason([hook])) and all(part in text for part in (f"\n- `{hook}`\n", "\n\n    codex\n", "Keep this file: ")), text)
+                # The adopter's own grader, over the whole tree, in this process: its program runs its own arms before it reads one.
+                sys.path.append(str(gk.resolve_kit_dir("run-gates", "check-receipt.py", HERE)))
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    importlib.import_module("check-receipt").check_tree(t)
+                check("the adopter's own bar counts it open", f"order open: {at} · {ROW_KIND} {key}\n" in out.getvalue() and
+                      "MALFORMED" not in out.getvalue(), out.getvalue())
             if case == "trust-offer":
                 check("AC12: and the target's own merge, planted to leave a file where it runs, did not", FX_RAN == merge.read_text(
                     encoding="utf-8") and not (t / "merge-ran").exists(), said[-300:])
@@ -257,9 +273,16 @@ def run_fixture(case) -> int:
                     again = derive_retrust({}, read_hook_hashes(t, receipt))
                 check("AC12: the check itself starts no process", again == sorted((hook, dispatcher)), again)
             if case == "trust-changed":
+                rc, said = run_verb("check", t)
+                check("govkit check passes over it", rc == 0, (rc, said[-900:]))
                 receipt = {"orders": [dict(o) for o in orders]}
-                write_retrust_row([hook], receipt, t, lambda kind, key, text: gk.write_row_order(t / ".governance/outbox", kind, key, text))
-                check("a second move of the same hook leaves one row", len(receipt["orders"]) == 1, receipt)
+                receipt["orders"][0]["state"] = "applied"
+                write_retrust_order(t, [hook], receipt)
+                check("a second move of the same hook leaves one row, open again", receipt["orders"] == orders, receipt)
+                (t / at).unlink(missing_ok=True)
+                rc, said = run_verb("check", t)
+                check("with the order's file gone govkit check fails and names it", rc == 1 and
+                      f"the receipt records order '{at}' and it is not on disk" in said, (rc, said[-900:]))
                 (t / HOOKS_FILE).write_text("{", encoding="utf-8")
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     none = derive_codex_hooks(t)

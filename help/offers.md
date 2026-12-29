@@ -57,6 +57,9 @@ you can answer for, so the order file gives each one as a command, with the path
 The second one asks for `--build` and `--unit`: put the build you opened for it and its unit in place of `<slug>` and `<id>`. If your
 install does not have the kit a command belongs to, the file says so and gives no command.
 
+If you use Codex and the update changed a hook, the file names one more order, with its command `codex`: Codex skips that hook until
+you [trust it again](runtime.md#harness-adapters-capability-tables-runtimeharnesses-and-install-targets).
+
 If gov left orders alone, run the two after your own update. Your merge bar counts the orders that wait in your tree, in
 [its line `orders:`](../WIRE-INTO-PROJECT.md#the-orders-update-leaves-under-governanceoutbox).
 

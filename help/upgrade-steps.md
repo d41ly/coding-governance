@@ -523,7 +523,7 @@ The kits now keep each build's open work in that build's own `BACKLOG.md`, where
 sign. So the first `update --write` on a repository that has not moved stops here, ends on `outcome: attended`, and leaves an order
 with the commands. Every later step waits behind it.
 
-From the root of your repository: <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#up d9e1bc13 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#witness abc1e020 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#down bf1003aa -->
+From the root of your repository: <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#up d9e1bc13 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#witness abc1e020 --> <!-- usage: script:tools/govkit/steps/backlog_shards_to_builds.py#down bf1003aa --> <!-- usage: script:tools/memory-tree/migrate_backlog.py 411263d0 -->
 
 1. Plan it. This writes the records to sign into a build's folder:
    `python <prefix>/memory-tree/migrate_backlog.py --plan --record <folder> --record-as <unit id>`.

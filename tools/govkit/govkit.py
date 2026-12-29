@@ -7346,10 +7346,7 @@ def load_codex_targets(target: pathlib.Path):
     where `runtime.harnesses` does not name that harness, so a target without it never needs the file."""
     if "codex" not in dict(derive_settings_targets(target)[0]):
         return None
-    spec = importlib.util.spec_from_file_location("codex_targets", GOVKIT_DIR / "codex_targets.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return load_sibling("codex_targets")
 
 
 def read_gate_verdicts(target: pathlib.Path, gr: dict, reuse: bool = False) -> dict[str, str]:
@@ -14715,7 +14712,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         _moved_hooks = _codex.derive_retrust(_codex_before, _codex.read_hook_hashes(target, receipt))
         _codex.print_trust_steps(_moved_hooks)
         if _moved_hooks:
-            _codex.write_retrust_row(_moved_hooks, receipt, target, functools.partial(write_row_order, outbox))
+            _codex.write_retrust_order(target, _moved_hooks, receipt)
 
     # DEPL-dShippedRelease-17 S4. The adopter's own runs this update owes, an order and a receipt row each, where this run has no
     # finding, or that one alone that a step waits for a person. A rollback owes none, and an offer's own order names them for itself.
