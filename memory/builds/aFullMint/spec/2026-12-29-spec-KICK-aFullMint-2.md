@@ -18,6 +18,7 @@
 | [2026-12-29-build-KICK-aFullMint-2-deviation-8.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-8.md) | deviation | — |
 | [2026-12-29-build-KICK-aFullMint-2-deviation-9.md](../build/2026-12-29-build-KICK-aFullMint-2-deviation-9.md) | deviation | — |
 | [2026-12-29-build-KICK-aFullMint-2-red-fix-1.md](../build/2026-12-29-build-KICK-aFullMint-2-red-fix-1.md) | red-fix | — |
+| [2026-12-29-build-KICK-aFullMint-2-reuse-scout.md](../build/2026-12-29-build-KICK-aFullMint-2-reuse-scout.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv](../build/2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv) | log | TOOL-aFullMint-1 |
 | [2026-12-29-build-KICK-aFullMint-2-stamp-by-value.md](../build/2026-12-29-build-KICK-aFullMint-2-stamp-by-value.md) | research | — |
 | [2026-12-29-build-KICK-aFullMint-2-stamp-by-value.py](../build/2026-12-29-build-KICK-aFullMint-2-stamp-by-value.py) | research | — |
@@ -31,12 +32,15 @@
 | [2026-12-29-prompt-KICK-aFullMint-2-4-spec-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-5-prompt-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-5-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-6-spec-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-6-spec-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-7-prompt-writer.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-7-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-8-reuse-scout.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-8-reuse-scout.md) | log | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fix-brief-2.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief-2.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fix-brief-3.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief-3.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fix-brief.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-prompt-KICK-aFullMint-2-fold-2.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold-2.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fold-3.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold-3.md) | research | — |
 | [2026-12-29-prompt-KICK-aFullMint-2-fold.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-fold.md) | research | — |
+| [2026-12-29-prompt-KICK-aFullMint-2-scout-question.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-scout-question.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md](../prompts/2026-12-29-prompt-KICK-aFullMint-2-unit-brief.md) | research | — |
 | [2026-12-29-prompt-TOOL-aFullMint-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aFullMint-1-brief.md) | research | TOOL-aFullMint-1 |
 | [2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md](../reviews/2026-12-29-review-KICK-aFullMint-2-diff-review-round1.md) | diff-review | TOOL-aFullMint-1 |
