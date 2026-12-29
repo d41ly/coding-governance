@@ -9093,6 +9093,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_census_plants",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
+    },
+    {
       "id": "check_census_root",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
@@ -39971,6 +39976,11 @@
       "id": "read_harness_scripts",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_harness_source",
+      "kind": "function",
+      "file": "tools/govkit/harness_census.py"
     },
     {
       "id": "read_harness_verdicts",
