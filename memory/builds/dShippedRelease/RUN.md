@@ -576,3 +576,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T20:56:57Z dispatch · item fd7fc6f7 DEPL-dShippedRelease-88 · reason tools/integrations/kit.toml tools/integrations/ci/ci_emit.py
 
 2026-12-29T20:56:59Z brief · item DEPL-dShippedRelease-88 · reason 342b17e0ea5f memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-88-build-brief.md
+
+2026-12-29T21:40:48Z dispatch · item 4d202848 DEPL-dShippedRelease-89 · reason tools/integrations/ci/ci_emit.py tools/integrations/kit.toml
+
+2026-12-29T21:40:50Z brief · item DEPL-dShippedRelease-89 · reason 1cb31cbcb9a1 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-89-build-brief.md
