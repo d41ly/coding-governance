@@ -7768,6 +7768,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkRowHeld",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "checkRowsSchema",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
@@ -11078,6 +11083,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_guard_arms",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "check_guard_lines",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -11106,6 +11116,11 @@
       "id": "check_guarded",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "check_guards",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
     },
     {
       "id": "check_gui_image",
@@ -12506,6 +12521,11 @@
       "id": "check_malformed_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_managed_guards",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "check_manifest",
@@ -21418,6 +21438,11 @@
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
     },
     {
+      "id": "derive_dispatcher_rel",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "derive_dispositions",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -22216,6 +22241,21 @@
       "id": "derive_guard_misses",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "derive_guard_packs",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "derive_guard_program",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "derive_guard_rows",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "derive_guardable_reads",
@@ -23311,6 +23351,21 @@
       "id": "derive_main_transcripts",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_managed_conflicts",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "derive_managed_dir",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "derive_managed_pair",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "derive_mandate_key",
@@ -25836,6 +25891,11 @@
       "id": "derive_settings",
       "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
+    },
+    {
+      "id": "derive_settings_target",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "derive_settings_targets",
@@ -34738,6 +34798,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "print_guard_state",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "print_handover_epoch",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -35868,6 +35933,11 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "readEventPacks",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "readFact",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
@@ -36076,6 +36146,11 @@
       "id": "readMailNotice",
       "kind": "function",
       "file": "tools/runtime/mail-notice.js"
+    },
+    {
+      "id": "readManagedRows",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "readMarkerRegion",
@@ -39113,6 +39188,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_dispatch_commands",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "read_disposed",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -40423,6 +40503,11 @@
       "file": "tools/playbook/adopt_declarations.py"
     },
     {
+      "id": "read_guard_fragments",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "read_guard_misses",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -40446,6 +40531,11 @@
       "id": "read_guarded_paths",
       "kind": "function",
       "file": "tools/policy/guard.py"
+    },
+    {
+      "id": "read_guards",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "read_gw_record",
@@ -55483,6 +55573,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "resolve_guard_table",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "resolve_guarded_path",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -58096,6 +58191,11 @@
       "id": "resolve_target",
       "kind": "function",
       "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "resolve_target_merger",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "resolve_template",
@@ -62386,6 +62486,11 @@
       "id": "run_guard_run_policy",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_guard_verb",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "run_guards",
@@ -77321,6 +77426,11 @@
       "id": "write_main_commit",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "write_managed_guards",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "write_manifest",

@@ -24,6 +24,14 @@
 // pays no policy read. Unset in every source, the pack's own `failure` field decides; no helper, or a
 // read that throws, is `closed`, the catalogue default, journalled naming why.
 //
+// THE MANAGED GUARDS (DEPL-dShippedRelease-24 S9): `gov-guard-packs.json` in the platform's managed directory, a
+// path fixed here, holds the core guards' rows as an operator installed them, and `GOV_GUARD_PACKS` names a second
+// such table, for a fixture. Each table's rows for the event run ahead of the project's and take the place of its
+// rows of their names, the fixed path's ahead of and over the named one's, so neither a project nor a variable
+// takes a managed guard out or gets a pack in before it. A row whose hook file this project does not hold is
+// passed over, and a table that cannot be read is left out, each with one line on stderr: the project's own rows
+// stand, and no session is locked out by a file it cannot repair. An absent table changes nothing.
+//
 // PermissionRequest (S8) is the gated tools' only allow path: a pack's `allow` or `deny` is the answer;
 // with none, an act session (GOV_SESSION_KIND=act) is denied, and any other session is judged by
 // `runtime.attended-judge`: `allowance` allows a call inside `runtime.attended-allowance`, and nothing else
@@ -49,6 +57,11 @@ const fs = require("fs");
 const path = require("path");
 
 const TABLE_REL = path.join(".claude", "hook-packs.json");
+// The directory of each first path of preflight.py's MANAGED_SETTINGS, and settings-merge.py's GUARD_TABLE: copies,
+// held equal by that script's selftest.
+const MANAGED_DIRS = { win32: "C:\\Program Files\\ClaudeCode", darwin: "/Library/Application Support/ClaudeCode",
+  linux: "/etc/claude-code" };
+const GUARD_TABLE = "gov-guard-packs.json";
 // The decision table's rows past PreToolUse, Stop, SubagentStop and PermissionRequest (TOOL-dWellOiledMachine-79
 // S46): UserPromptSubmit is refused by exit 2 or `{"decision":"block"}`, emitted unchanged, its context joined;
 // PostToolUse records and joins context; StopFailure and SessionEnd only record. A refusal on an event in
@@ -73,6 +86,46 @@ function readPackTable(root, file = path.join(root, TABLE_REL)) {
   const doc = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!doc || typeof doc.events !== "object" || doc.events === null) throw new Error("it holds no events map");
   return doc.events;
+}
+
+/** One event's rows of a pack table, [] where it names none; throws where the table or the event's list cannot be read. */
+function readEventPacks(root, event, file) {
+  const rows = readPackTable(root, file)[event] || [];
+  if (!Array.isArray(rows)) throw new Error(`its ${event} is no list`);
+  return rows;
+}
+
+/** True when this project holds the hook file a row's command names, and the program its first argument names beside it. */
+function checkRowHeld(row, root) {
+  const m = COMMAND_RE.exec((row && row.command) || "");
+  if (!m) return false;
+  const script = path.join(root, m[2]), first = m[3].trim().split(" ")[0];
+  return fs.existsSync(script) && (!/^[\w.-]+\.(py|js|sh)$/.test(first) || fs.existsSync(path.join(path.dirname(script), first)));
+}
+
+/** S9: `packs`, the project's rows for the event, with the guard tables' rows ahead of them and over their names. */
+function readManagedRows(event, packs, root) {
+  let out = packs;
+  for (const file of [process.env.GOV_GUARD_PACKS, path.join(MANAGED_DIRS[process.platform] || MANAGED_DIRS.linux, GUARD_TABLE)]) {
+    if (!file) continue;
+    let rows;
+    try {
+      rows = readEventPacks(root, event, file);
+    } catch (e) {
+      if (!e || e.code !== "ENOENT") {
+        process.stderr.write(`dispatch: the guard table ${file} is left out · ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`);
+      }
+      continue;
+    }
+    const held = rows.filter((r) => {
+      if (checkRowHeld(r, root)) return true;
+      process.stderr.write(`dispatch: managed guard ${r && r.name} passed over · this project holds no hook file for ${r && r.command}\n`);
+      return false;
+    });
+    const names = new Set(held.map((r) => r.name));
+    out = [...held, ...out.filter((p) => !p || !names.has(p.name))];
+  }
+  return out;
 }
 
 /** True when a pack's matcher takes `subject`: `*` or empty takes all, else the anchored alternation. */
@@ -419,7 +472,7 @@ function main(argv) {
   try { payload = JSON.parse(payloadText) || {}; } catch { payload = {}; }
   let packs;
   try {
-    packs = readPackTable(root)[event] || [];
+    packs = readEventPacks(root, event);
   } catch (e) {
     const why = `the pack table ${TABLE_REL} is unreadable: ${String((e && e.message) || e).split(/\r?\n/)[0]}`;
     if (resolveFailureMode({}, root, payload.session_id || "unknown") === "closed") {
@@ -429,13 +482,13 @@ function main(argv) {
     writeHookFailure(root, { session: payload.session_id || "unknown", event, pack: "(table)", why });
     packs = [];
   }
-  const out = runPacks(event, packs, payload, payloadText, root);
+  const out = runPacks(event, readManagedRows(event, packs, root), payload, payloadText, root);
   if (out.stdout) process.stdout.write(out.stdout);
   if (out.stderr) process.stderr.write(out.stderr);
   return out.code;
 }
 
 module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand, readPolicyKey,
-  runRemedyProbe };
+  runRemedyProbe, readManagedRows, main, MANAGED_DIRS, GUARD_TABLE };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

@@ -5670,6 +5670,7 @@ SHELL_EXEC_SITES = {
     # and reached only from `apply` and `update` — the `hook_probe` shape.
     "run_fragment_merges": "target-code",
     "remove_wired_fragments": "target-code",
+    "print_guard_state": "target-code",  # the same program, its read-only `--check-guards`
     # DEPL-aRepatriatedFork-13 S4. A `[[contract]]` probe: gov's argv, the TARGET's program, and one
     # target value — the receipt row's `path`, re-graded strictly every run — substituted into it.
     # `target` and not `target-code`, because it is reached from the read-only `check` too.
@@ -5751,7 +5752,7 @@ SHELL_EXEC_LABELS = ("gov", "target", "target-code")
 OFFER_MODE = {
     "run_target_argv": "refuse", "run_kit_check": "refuse", "run_hole_probes": "refuse",
     "measure_contract_parity": "refuse", "run_fragment_merges": "refuse", "remove_wired_fragments": "refuse",
-    "decline_findings": "refuse",
+    "print_guard_state": "refuse", "decline_findings": "refuse",
     "hook_probe": "unreachable", "check_hole_open": "unreachable", "read_gate_verdicts": "unreachable",
     "run_probe_in_empty_dir": "unreachable", "cmd_mint": "unreachable",
     "read_policy_value": "gov", "read_unit_drift": "gov", "git_pathspec": "gov", "read": "gov", "git": "gov", "_names": "gov",
@@ -7189,6 +7190,12 @@ def derive_settings_targets(target: pathlib.Path) -> tuple[list[tuple[str, str]]
         return [], str(exc)
 
 
+def resolve_target_merger(rows: list[dict]) -> str | None:
+    """The target's installed `settings-merge.py`, as its receipt row names it, or None where no row does."""
+    return next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
+                 and str(f.get("path", "")).endswith("settings-merge.py")), None)
+
+
 def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str],
                         skip: set[str], verb: str) -> dict[str, list[str]]:
     """TOOL-aRepatriatedFork-11 S3: wire every hook fragment this run landed, BEFORE verify.
@@ -7217,8 +7224,7 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     frags = sorted((str(f["path"]), str(f.get("kit"))) for f in rows
                    if str(f.get("path", "")).endswith(".fragment.json")
                    and f.get("path") in landed and f.get("kit") not in skip)
-    sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
-               and str(f.get("path", "")).endswith("settings-merge.py")), None)
+    sm = resolve_target_merger(rows)
     # TOOL-dWellOiledMachine-94 S17: the table is the target root's `.claude/hook-packs.json` whatever
     # the settings path, the one place settings-merge writes it and the dispatcher reads it.
     table = target / ".claude" / "hook-packs.json"
@@ -7326,6 +7332,29 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     return added
 
 
+def print_guard_state(target: pathlib.Path, rows: list[dict], verb: str) -> None:
+    """DEPL-dShippedRelease-24 S7: one line where the target asks for its core guards in managed settings and this
+    machine does not hold them as it renders them, naming the command its operator runs. Read through the target's
+    installed `settings-merge.py --check-guards`; nothing is printed where that is content, where the target holds
+    no settings-merge, or where the one it holds is older than the verb. A function of its own and not a tail of
+    `run_fragment_merges`, which returns early where the run landed no fragment."""
+    sm = resolve_target_merger(rows)
+    if not sm or not (target / sm).is_file():
+        return
+    if test_offer_mode():
+        print(f"govkit {verb} — guards: not read — the offer mode is on")
+        return
+    out = subprocess.run([sys.executable, sm, "--check-guards"], cwd=str(target), capture_output=True,
+                         text=True, encoding="utf-8", errors="replace")
+    owed = [ln for ln in out.stdout.splitlines() if ln.strip() and not ln.startswith("ok ")]
+    if owed:
+        print(f"govkit {verb} — guards: {len(owed)} core guard(s) are not in this machine's managed settings as "
+              f"install.guards asks; its operator runs `python {sm} --install-guards` in {target}")
+    elif out.returncode not in (0, 1) and "unrecognized arguments" not in out.stderr:
+        why = (out.stderr.strip().splitlines() or ["no output"])[-1]
+        print(f"govkit {verb} — guards: not read (exit {out.returncode}): {why}")
+
+
 def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[str], verb: str,
                            cause: str = "rollback") -> list[str]:
     """TOOL-aRepatriatedFork-11 S4: a rolled-back kit takes back out exactly the settings entries
@@ -7337,8 +7366,7 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
     a fragment gov no longer ships, before any deletion. Each settings file `derive_settings_targets`
     answers and the target holds is rendered again (DEPL-dShippedRelease-27 S8), none is made, and a
     fragment counts as unwired where no render failed. Returns the fragments it unwired."""
-    sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
-               and str(f.get("path", "")).endswith("settings-merge.py")), None)
+    sm = resolve_target_merger(rows)
     targets, _unread = derive_settings_targets(target)
     if test_offer_mode():
         for p in frags:
@@ -9563,6 +9591,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
         run_fragment_merges(target, rows, {str(f.get("path")) for f in rows},
                             configure_skipped | {str(f.get("kit")) for f in rows
                                                  if f.get("kit") not in selection}, "apply")
+        print_guard_state(target, rows, "apply")
     # DEPL-dShippedRelease-27 S9: Codex runs no hook before its user trusts it, so each one it is wired to is named here.
     if _codex := load_codex_targets(target):
         _codex.print_trust_steps(_codex.derive_codex_hooks(target))
@@ -14019,6 +14048,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         if _rerender_on or test_offer_mode():   # the mode's own refusal is that function's
             _wired_new = run_fragment_merges(target, receipt.get("files") or [], _fr_landed,
                                              _fr_skip, "update")
+            print_guard_state(target, receipt.get("files") or [], "update")
         else:
             for _fp in sorted(p for p in _fr_landed if p.endswith(".fragment.json")):
                 print(f"govkit update — hooks: {_fp} landed UNWIRED — GOVKIT_RERENDER=0 is exported, "

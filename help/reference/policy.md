@@ -473,6 +473,9 @@ Which commits of the kits an install or an update may take: a release's alone, a
 install.from = "any-commit"
 ```
 
+## `install.guards`
+Documented on [help/managed-guards.md](../managed-guards.md).
+
 ## `build.closes`
 <!-- usage: policy:build.closes 9f971a9a -->
 When a build closes: once its commit has landed; or once a release that carries that commit was verified, read off the release's exit record; or at the landing, with what breaks afterwards left to Maintain. The value is read when the landing is recorded, so a later change does not move a build that has landed.
@@ -870,7 +873,7 @@ Documented on [help/improve.md](../improve.md).
 ## `improve.gates`
 Documented on [help/improve.md](../improve.md).
 
-## Not yet summarised (166)
+## Not yet summarised (165)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -975,7 +978,6 @@ Documented on [help/improve.md](../improve.md).
 - `build.push`
 - `build.unit-holders`
 - `build.spend-cap`
-- `install.guards`
 - `integrations.tracker`
 - `maintain.host`
 - `maintain.cadence`

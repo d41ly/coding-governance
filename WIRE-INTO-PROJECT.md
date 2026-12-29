@@ -1040,6 +1040,9 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
   they land through your own `settings-merge.py`, before any kit's check runs, and print one line
   per fragment (`wired`, `already wired`, or why not); a rolled-back kit's new entries are removed
   with it. The commands above are for a hand copy, or a run with `GOVKIT_RERENDER=0` exported.
+  **To hold the guards where the project cannot edit them**, set `install.guards = "managed"` and run
+  `python <prefix>/settings-merge.py --install-guards` as an administrator on each machine: read
+  [`help/managed-guards.md`](help/managed-guards.md) first, since that file counts for every project there.
 - Add `bash <prefix>/check-wiring.test.sh` as a gate-runner leg. Do NOT run `check-wiring.sh --check` itself
   as a merge-bar leg — it would false-fail in CI, where `core.hooksPath` is correctly never set.
 - **Land the default branch via `<prefix>/push-main.sh`** (TOOL-aLeasedGauntlet-1): it fetch-reconciles

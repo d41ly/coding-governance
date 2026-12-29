@@ -1455,6 +1455,27 @@ entry = "{prefix}/settings-merge.py"
 flags = ["--fragment=", "--hook-path=", "--check", "--unwire", "--resolve-fragment=", "--resolve-pack=", "--resolve-foreign", "--resolve-hook=", "--selftest"]
 
 [[usage]]
+id = "script:{prefix}/settings-merge.py#--resolve-target"
+shape = "verb"
+entry = "{prefix}/settings-merge.py"
+verb = "--resolve-target"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/settings-merge.py#--install-guards"
+shape = "verb"
+entry = "{prefix}/settings-merge.py"
+verb = "--install-guards"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/settings-merge.py#--check-guards"
+shape = "verb"
+entry = "{prefix}/settings-merge.py"
+verb = "--check-guards"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/check-wiring.sh"
 shape = "verb"
 entry = "{prefix}/check-wiring.sh"

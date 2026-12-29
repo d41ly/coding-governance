@@ -752,7 +752,7 @@ resolve_kit_file() { # <kit-home> <file> -> <repo-relative kit dir>/<file>, or n
 }
 # EVERY `<home> <file>` PAIR AN ARM PASSES `resolve_kit_file`, declared, one line: the self-test
 # compares it with the literal pairs this file's call sites spell, so it cannot drift without a red.
-KIT_FILE_PAIRS=(runtime witnesses.toml runtime baseline.settings.json runtime harness.py roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
+KIT_FILE_PAIRS=(runtime witnesses.toml runtime baseline.settings.json runtime harness.py roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml policy policy.py)
 _KF_KEYS=(); _KF_DIRS=()
 # ONE python start for every declared pair, run once after the print verb's exit. Its answers reach
 # the arrays by parameter expansion, one line per pair: no loop fed by a substitution, and no IFS
@@ -1313,6 +1313,34 @@ PYEOF
     unwired=$((unwired+1))
   fi
   unwired=$((unwired + $(grep -c '^UNWIRED' <<<"$out" || true)))
+}
+
+# DEPL-dShippedRelease-24 S7: the core guards in this machine's managed settings, which `settings-merge.py
+# --check-guards` alone reads and grades: nothing under `install.guards = "project"`, and under `managed` one line
+# per guard, whose `UNWIRED` ones count here. What that verb says beside its lines, a read it could not make among
+# it, is a `note`. An install with no policy kit has no such key to set, so nothing is asked of it.
+check_guards() {
+  local out rc line
+  [ -n "${PY_OK:-}" ] && [ -f "$SMERGE" ] || return 0   # the `packs` arm says what is missing
+  resolve_kit_file policy policy.py >/dev/null
+  [ -n "$_kit_file" ] || return 0
+  if ! grep -q -e '--check-guards' "$SMERGE"; then
+    echo "note     guards    — $SMERGE is older than its --check-guards verb, so install.guards was not read"
+    return
+  fi
+  out=$("$PY" "$SMERGE" --check-guards 2>&1); rc=$?
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    case $line in
+      "ok   "*|"note  "*) printf '%s\n' "$line" ;;
+      "UNWIRED  "*)       printf '%s\n' "$line"; unwired=$((unwired+1)) ;;
+      "settings-merge: "*) printf 'note     guards    — %s\n' "${line#settings-merge: }" ;;
+    esac
+  done <<<"$out"
+  if [ "$rc" -gt 1 ]; then
+    echo "UNWIRED  guards    — settings-merge.py --check-guards exited $rc, so the managed guards were NOT graded"
+    unwired=$((unwired+1))
+  fi
 }
 
 # S2 runs ONCE, before any arm, so the resolved path and its scope are on the record BEFORE any
@@ -2577,6 +2605,7 @@ check_scratch_guard
 check_spec_audit_optin
 check_recall_opened
 check_card
+check_guards
 check_routed
 check_roles
 check_merge_rows
