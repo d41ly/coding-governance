@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-19 — the integrations `import` of an adopter's CI jobs as legs: only a job ruled `import`, test jobs only, each through an adapter row
 
-**Status:** CLOSED · rev-8 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0429@78bd7623 whole
 
@@ -23,6 +23,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-19-deviation-1248.md](../build/2026-12-30-build-DEPL-dShippedRelease-19-deviation-1248.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-19-deviation-1249.md](../build/2026-12-30-build-DEPL-dShippedRelease-19-deviation-1249.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-30-prompt-DEPL-dShippedRelease-19-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-19-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-19-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-19-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-19-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-19-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-19-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-19-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -49,17 +51,24 @@ the overlay's door for a row of a kind, DEPL-dShippedRelease-28 S4's `write_over
 unit; and `kind.gate-leg`'s `schema`, TOOL-dWitnessedBar-28's, DEFERRED, without which `import` holds (§8 F5).
 
 - **S1** — The ruling read. `read_job_ruling(root, job)` in `tools/integrations/ci_import.py` returns the
-  `Ruling` value of the `ruling` record whose `Subject` is the file stem of that job's `census` record of
-  class `ci-job`, or `None`. The census names a job `<workflow path>#<job>` in `Practice`. It reads records
+  `Ruling` value of the `ruling` records whose `Subject` is the file stem of any `census` record of that job
+  of class `ci-job`, or `None`. A census at another commit files a second record of the same job, so it reads
+  over every one of them, and where two builds ruled the job differently the ruling that is not `import`
+  stands. The census names a job `<workflow path>#<job>` in `Practice`. It reads records
   through `adopt_program.py#read_build_records`, once per build folder, never by parsing their prose here.
   Observed by AC1 and AC2.
-- **S2** — The plan. `python ci_import.py plan` prints one line per `ci-job` census record, in rank order,
-  `import` or `skipped · <why>`, and writes nothing. A job is `import` only when all four hold, tested in
-  this order: `read_ci_jobs` over its file at HEAD gives it no refusing reason, and its census `State` is
-  `importable`; its ruling is `import`; `check_test_job(lines)` holds; and its file is a GitHub workflow. The
-  first is wider than the patterns: that reader also refuses a write grant, a secret other than the job's own
-  token, and a job whose workflow states no `permissions:`, and its reason is the `<why>` printed. Observed by
-  AC1, AC2, AC3, AC4, AC9 and AC10.
+- **S2** — The plan. `python ci_import.py plan` prints one line per CI job of the census, by its newest `ci-job`
+  record and in that record's rank order, `import` or `skipped · <why>`, and writes nothing. A job is `import`
+  only when all five hold, tested by `derive_skip` in this order: `read_ci_jobs` over its file at HEAD gives it
+  no refusing reason, and its newest census `State` is `importable`; its ruling is `import`; its file is a
+  GitHub workflow; `check_test_job(lines)` holds; and its name is no expression. The first is wider than the
+  patterns: that reader also refuses a write grant, a secret other than the job's own token, and a job whose
+  workflow states no `permissions:`, and its reason is the `<why>` printed. The host stands before the test
+  table because the text of a GitLab or Azure job is no block of a GitHub workflow, so `read_job_lines` gives
+  it no line and it would read `not a test job`. The last holds because GitHub's answer names a job by its
+  shown name and never by its id: a job whose `name:` holds a `${{ }}` expression reads `skipped · its name is
+  an expression, so no run of it can be found`. Observed by AC1, AC2, AC3, AC4, AC9 and AC10; no criterion of
+  §6 names the last test or the second census record, which the module's case `plan` observes.
 - **S3** — The test-job predicate. `check_test_job(lines)` holds when at least one line of the job's `run`
   steps matches `CI_TEST_PATTERNS`, a closed table of test runners in this module. `read_job_lines(text, job)`
   returns those lines, one GitHub job's block under `jobs:` read by indentation, since `read_ci_jobs` returns
@@ -68,30 +77,44 @@ unit; and `kind.gate-leg`'s `schema`, TOOL-dWitnessedBar-28's, DEFERRED, without
 - **S4** — The adapter row. Each imported job is one `[[adapter]]` row of `.governance/ci-imports.toml`,
   `point = "point.flow.ci-imports"`, with the header `check_adapter_header` grades: `kind = "ci-job"`, its
   `grant` with the `secret` reference and, because its `scopes` are not empty, the scope `probe`
-  `check_adapter_grant` demands nested in it, `witness-source`, the header's own `probe` and `fallback`, and
-  two fields of its own, `workflow` and `job`. `ci-job` joins `ADAPTER_KINDS` in `tools/integrations/adapters.py`,
-  whose list DEPL-dShippedRelease-15 S2 leaves to each later kind. The `[[point]]` row, its `purpose` one
+  `check_adapter_grant` demands nested in it, `witness-source`, the header's own `run`, `probe` and `fallback`,
+  `kit` and `anchor`, and two fields of its own, `workflow` and `job`. `run` and `probe` name the program
+  `{tool}`, which the runtime kit fills from `kit` and `anchor`, so the row holds where a project moved the
+  kit; the scope probe nested in `grant` is the repository's own path, as written. The row's `name` is
+  `derive_import_name(job)`: the job's id in lower case, each run of other characters one hyphen, since an id
+  may hold capitals and underscores, which neither a tag segment nor an adapter's name may.
+  `ci-job` joins `ADAPTER_KINDS` in `tools/integrations/adapters.py`, whose list DEPL-dShippedRelease-15 S2 leaves to each later kind. The `[[point]]` row, its `purpose` one
   line of at most 120 bytes, PINNED there, as `tools/runtime/points.py#check_points` demands, goes in
   `tools/runtime/points.toml`, and the word joins `declares` of `layer.flow` and `uses` of
   `layer.integrations` in `tools/playbook/layers.toml`. An adopter's rows stay in the adopter's file
   because `update` overwrites `points.toml` and shipped files name no adopter. Observed by AC5.
-- **S5** — The import. `python ci_import.py import <job>` refuses unless the plan reads `import`. It writes
+- **S5** — The import. `python ci_import.py import <job>` refuses unless the plan reads `import`. `<job>` is
+  the job's id, and an id that several workflows hold is asked for whole, as `<workflow path>#<id>`. It writes
   S4's row, runs `check_adapter_header` and `check_adapter_grant` on it, and writes the leg as an overlay
-  `[[gate-leg]]` row with `pack = "adopter"`, tag `leg.adopter.ci-<job>` and argv `python
-  {prefix}/integrations/ci_import.py leg <job>`, through `write_overlay_row` (DEPL-dShippedRelease-28 S4), the
+  `[[gate-leg]]` row with `pack = "adopter"`, tag `leg.adopter.ci-<name>` and argv `python
+  {prefix}/integrations/ci_import.py leg <name>`, `<name>` being S4's folded name, which for an id that is a
+  tag segment already, as AC5's is, is the id itself. Two jobs that fold to one name are refused at the second
+  import, which names the first. The leg goes through `write_overlay_row` (DEPL-dShippedRelease-28 S4), the
   playbook kit found by `resolve_kit_dir`. A refused row leaves neither file changed. While the kinds register
   gives `kind.gate-leg` no `schema` it writes nothing and exits 2, printing `held: kind.gate-leg registers no
   schema`. Observed by AC5 and AC12.
-- **S6** — The leg. `python ci_import.py leg <job>` reads the job's remote conclusion through
-  `read_job_conclusion(row, sha)`, over `remote_verdict.py#read_api`, at HEAD and then at each first-parent ancestor up to `JOB_WALK`, stopping
-  at the first SHA holding a run. It maps the read to `GREEN`, `RED`, `NONE` or `DEAD PROBE`, the secret
-  resolved into this process alone by `read_secret_ref`, and exits 0 only on `GREEN`, naming the SHA and how
-  far behind it sits. It runs nothing of the job's. `--rows <dir>` reads saved responses in place of the
+- **S6** — The leg. `python ci_import.py leg <name>` reads the job's remote conclusion through
+  `read_job_conclusion(row, sha, host)`, `host` being what it asks, over `remote_verdict.py#read_api`, at HEAD
+  and then at each first-parent ancestor up to `JOB_WALK`, stopping at the first SHA where the job itself ran.
+  The job is found by the name it shows in the workflow at that SHA. A run counts only where its event is one
+  of `RUN_EVENTS`, which run the file of that very commit: a pull request's run judges a merge commit, and a
+  skipped job judged nothing, so either is no run and the walk goes on. It maps the read to `GREEN`, `RED`,
+  `NONE` or `DEAD PROBE`: a matrix is green where each of its jobs is, any conclusion but `success` is `RED`,
+  and a job that has not ended is `NONE`, as is a walk that finds no run. The secret is
+  resolved into this process alone by `read_secret_ref`. The leg exits 0 only on `GREEN`, naming the SHA and
+  how far behind it sits. It runs nothing of the job's. `--rows <dir>` reads saved responses in place of the
   network, the directory `read_api` already takes as `responses`. Observed by AC7.
 - **S7** — The registration check, `python ci_import.py check`, the leg `ci import registration` of
-  `tools/integrations/kit.toml`. It reds, both ways: a planted deploy job, meaning an imported job whose
-  steps at HEAD now match a refuse pattern; an imported leg with no adapter row; a row with no grant; a row
-  whose job no `import` ruling names; and a row with no leg. Observed by AC6 and AC8.
+  `tools/integrations/kit.toml`. The plan is the one reader of what may be imported, so the check keeps no
+  list of its own. It reds, both ways: each row whose job the plan no longer reads `import`, for any of S2's
+  reasons, a planted deploy job among them; each row whose header is refused, one with no grant among them;
+  each fault `tools/runtime/points.py#check_points` finds in the rows; each imported leg with no row; and each
+  row whose leg is missing or runs another argv. Observed by AC6 and AC8.
 - **S8** — The docs. `help/ci-import.md`, with its row in `help/README.md`, states the order: census, ruling,
   `plan`, `import`, and what a leg reads. Observed by AC11.
 
@@ -122,7 +145,7 @@ adopt.census → census record, State importable | refused: <why>
 adopt.practices (owner) → ruling record: import | translate | alongside | ...
 ci_import.py plan → import | skipped · <why>
 ci_import.py import <job> → .governance/ci-imports.toml row + overlay [[gate-leg]] row
-the bar → ci_import.py leg <job> → the job's remote conclusion
+the bar → ci_import.py leg <name> → the job's remote conclusion
 ci_import.py check → the two files, the rulings and HEAD's steps agree, both ways
 ```
 
@@ -132,7 +155,7 @@ A leg reads the conclusion the job already reached on the host. `read_held_runs`
 are the shape: a bounded GET, keyed by SHA, whose failed read is a dead probe and never green. The grant
 and the secret reference exist for exactly this read, and the header's `witness-source` and `probe` have
 no meaning on a local re-run. The cost is timing: a prepared merge has no run yet, so the leg walks back to
-the nearest SHA that has one and names how far. A job red on the default branch therefore holds a landing,
+the nearest SHA where the job ran and names how far. A job red on the default branch therefore holds a landing,
 and a job's verdict on the SHA being landed arrives after it, as `deploy.core` reads a post-landing verdict.
 
 `read_api` sends no credential, which its module's docstring states (TOOL-dWitnessedBar-6). The build adds a
@@ -149,20 +172,25 @@ gives it the two switches and this unit the reads under it.
 point = "point.flow.ci-imports"
 name = "unit-tests"
 kind = "ci-job"
+kit = "integrations"
+anchor = "ci_import.py"
 tenancy = "project"
 retention = "none"
 region = "local"
 grant = { service = "github", scopes = ["actions:read"], secret = "ci-read", probe = ["python", "tools/integrations/ci_import.py", "probe", "unit-tests"] }
 witness-source = "github-actions run by head_sha, the workflow and job below"
-probe = ["python", "{prefix}/integrations/ci_import.py", "probe", "unit-tests"]
+run = ["{python}", "{tool}", "leg", "unit-tests"]
+probe = ["{python}", "{tool}", "probe", "unit-tests"]
 fallback = "the job stays in CI, alongside"
 workflow = ".github/workflows/test.yml"
 job = "unit-tests"
 ```
 
 `tools/runtime/grants.py#run_scope_probe` fills `{kit}` alone, with the registry file's directory, so
-`render_import_row` writes `grant.probe` with the target's own prefix resolved, here `tools`. The `probe` verb
-makes the one read the leg makes and prints `actions:read` when the host answers it, one scope per line, the
+`render_import_row` writes `grant.probe` with the target's own prefix resolved, here `tools`. The row's own `run`
+and `probe` are filled by `tools/runtime/supervise.py#render_adapter_argv`, `{tool}` from `kit` and `anchor`.
+`check_adapter_header` refuses a row with no `run`, since DEPL-dShippedRelease-15 landed. The `probe` verb
+makes the first read the leg makes and prints `actions:read` when the host answers it, one scope per line, the
 form that function reads; it exits 1 on any other answer, a dead probe there.
 
 ### The test table
@@ -177,15 +205,21 @@ beside the import that uses it rather than in the census, which classes practice
 
 | Minted | Kind | Home |
 |---|---|---|
-| `ci_import.py`, `plan`, `import`, `leg`, `probe`, `check` | module and verbs | `tools/integrations/` |
+| `ci_import.py`, `plan`, `import`, `leg`, `probe`, `check`, `--fixture` | module, verbs and its cases | `tools/integrations/` |
 | `read_job_ruling`, `read_job_lines`, `check_test_job`, `read_job_conclusion`, `check_import_registration`, `render_import_row` | functions | `ci_import.py` |
-| `CI_TEST_PATTERNS`, `JOB_WALK` | constants | `ci_import.py` |
+| `derive_skip`, `derive_import_name` | functions | `ci_import.py` |
+| `CI_TEST_PATTERNS`, `JOB_WALK`, `RUN_EVENTS` | constants | `ci_import.py` |
 | `.governance/ci-imports.toml` | adopter-owned file | an adopter's tree |
 | `point.flow.ci-imports`, kind `ci-job` | point and adapter kind | `tools/runtime/points.toml`, `ci_import.py` |
-| `ci import registration` | gate leg | `tools/integrations/kit.toml` |
+| `ci import registration` | gate leg, on every bar | `tools/integrations/kit.toml` |
+| `ci import fixtures` | gate leg, held as the kit's other suites are | `tools/integrations/kit.toml` |
 
-`lexicon.py --suggest <name> --as py.function` printed OK for the six functions at `04fefcde5c`. `JOB_WALK` is 32
-commits, PINNED here as a design choice.
+`ci import fixtures` runs the module's cases, which no leg would grade after the close otherwise. It carries an
+`unguarded_why` in place of a guard: the runner's own reader of guards asks for every kit the module reaches, and
+a guard that wide would be named by most specs. Its budget is its row of `tools/run-gates/selftest-budgets.txt`.
+
+`lexicon.py --suggest <name> --as py.function` printed OK at `04fefcde5c` for the functions of the row that starts
+with `read_job_ruling`, and at rev-9 for `derive_skip` and `derive_import_name`. `JOB_WALK` is 32 commits, PINNED here as a design choice.
 
 ### Migration
 
@@ -200,8 +234,10 @@ TOOL-dWitnessedBar-28's schema lands.
 ### Files touched (estimate)
 
 - `tools/integrations/ci_import.py`
-- `tools/integrations/adapters.py`
+- `tools/integrations/adapters.py`, the kind `ci-job`, and the declared points as an argument of
+  `write_adapter_row`: the project's file holds adapter rows alone, so a row's point is read from the registry
 - `tools/integrations/kit.toml`
+- `tools/integrations/README.md`
 - `tools/runtime/points.toml`
 - `tools/playbook/layers.toml`
 - `tools/run-gates/remote_verdict.py`, the `token` keyword of `read_api`
@@ -209,6 +245,10 @@ TOOL-dWitnessedBar-28's schema lands.
 - `tools/gate-legs.json`, rendered from the kit's `[[gate_leg]]` rows by `leg_factory.py --write`
 - `help/ci-import.md`
 - `help/README.md`
+- `tools/govkit/subject-pins.tsv`, the pin each of the two legs owes
+- `tools/run-gates/selftest-budgets.txt`, the budget of `ci import fixtures`
+- `memory/map/features/integrations.md`, the dossier's claim of the two legs, with the map rendered from it
+- `memory/guides/SESSION-KICKOFF.md`, the manifest's stamp, which a changed leg manifest owes
 
 ### Alternatives rejected
 
@@ -223,12 +263,14 @@ TOOL-dWitnessedBar-28's schema lands.
 
 ## 5. Production-readiness checklist
 
-- security: denied by default at four points, re-checked at HEAD by a leg. The secret is a reference, resolved
+- security: denied by default at each test of S2, re-checked at HEAD by a leg. The secret is a reference, resolved
   into one process, sent only to the fixed API host under `read_api`'s no-redirect GET, and never logged. The
   grant is read-only. An import writes one adopter file and one overlay row through its door.
-- perf / scale: one bounded GET per SHA walked, at most `JOB_WALK`, per imported leg per bar.
+- perf / scale: per imported leg per bar, at most `JOB_WALK` SHAs walked, each one bounded GET for its runs and one
+  more for the jobs of each run that counts, up to the one where the job ran.
 - error / empty / loading states: no census is `0 ci-job census records` and no leg. A failed read is `DEAD
-  PROBE`, a red leg, never green. A walk finding no run is `NONE` and red, naming the walk.
+  PROBE`, a red leg, never green. A walk finding no run is `NONE` and red, naming the walk, and so is a run that
+  has not ended, naming the run.
 - observability: `plan`'s one line per job with its reason, and the leg's line naming the state, SHA and distance.
 - risks: an imported leg depends on a host being up, so an outage reds the adopter's bar until it clears. That
   is the owner's trade at the ruling, stated on the help page. The leg's verdict lags the SHA being landed.
@@ -283,13 +325,14 @@ TOOL-dWitnessedBar-28's schema lands.
 
 ## 7. Gates
 
-`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `run-gates adopter e2e` · `emitted ci self-test`
+`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `run-gates adopter e2e` · `emitted ci self-test` · `recall floor`
 
-New arm: tools/integrations/ci_import.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC12 · planted census and ruling records, a workflow with each kind of job, a deleted row, saved conclusions of each state · none
+New arm: tools/integrations/ci_import.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC12 · planted census and ruling records, a workflow with each kind of job, a deleted row, saved conclusions of each state; the leg `ci import fixtures` runs them · none
 
-The leg `ci import registration` is new and is named here rather than on the leg line above, which reads names
-the manifest already holds. What these do not check: that a test runner's name in a step means it tests
-anything, that a job's verdict covers the SHA being landed, or any host but GitHub.
+The legs `ci import registration` and `ci import fixtures` are new, and are named here rather than on the leg line
+above, which reads names the manifest held before the unit. The second is held and carries no guard, so it runs
+when the self-tests are asked for and on no ordinary bar. What these do not check: that a test runner's name in a
+step means it tests anything, that a job's verdict covers the SHA being landed, or any host but GitHub.
 
 ## 8. Open questions
 
@@ -327,6 +370,7 @@ anything, that a job's verdict covers the SHA being landed, or any host but GitH
 - rev-6 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-26 widened it, as the spec-token checker named it at 86d666a40e, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-spec-legs-brief; nothing else moved.
+- rev-9 · 2026-12-30 · §2 S1, S2 and S4 to S7, §4 One job's path, Why a remote conclusion, Data model, Inventory and Files touched, §5 security, perf and error states, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `a48fd3295a`: 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1241 (the host is tested before the test table), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1242 (a job whose name is an expression is skipped), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1243 (one line a job by its newest census record, and a ruling that is not `import` stands), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1244 (the row carries `run`, `kit` and `anchor`, its `run` and `probe` spelled with `{tool}`), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1245 (the row and the leg are named by the folded id, S5 saying how AC5's tag is read), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1246 (a SHA counts where the job itself ran by an event of `RUN_EVENTS`, and the reader takes its host), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1247 (the check reds whatever the plan no longer imports, and a leg of another argv), 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1248 (the held leg `ci import fixtures`) and 2026-12-30-build-DEPL-dShippedRelease-19-deviation-1249 (the further paths, and the declared points of `write_adapter_row`); the leg line gains `recall floor`, whose guard the added paths trip, as the spec-token checker named it; no status, criterion label or number moved. By the brief 2026-12-30-prompt-DEPL-dShippedRelease-19-fold.
 
 ## 10. Reuse audit
 
@@ -337,7 +381,7 @@ and finds nothing else for this: `tools/govkit/census.py` answers a different qu
 landed that imports a job, so no existing seam fits for the import itself. Scout
 C's disagreement 10 is §8 F1, and the retrofit record it cites, `2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md`,
 reads true: an imported leg with no grant row reds, which AC8 observes. The scout's `read_job_ruling(census_record, job)` is
-spelled `read_job_ruling(root, job)` here, because the census record is what it finds. Candidates rejected and their
+spelled `read_job_ruling(root, job)` here, because the job's census records are what it finds. Candidates rejected and their
 tests are under §4 "### Alternatives rejected".
 
 Recall terms used: `python tools/memory-recall/query.py "how are an adopter's CI jobs imported as gate legs" --terms "ci-job census ruling import legs grant secret refused deploy publish push registration check"`
