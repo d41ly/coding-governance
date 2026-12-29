@@ -33,8 +33,13 @@ def read_git(*argv, stdin=None):
     return subprocess.run(["git", "-C", str(REPO), *argv], input=stdin, capture_output=True, encoding="utf-8", check=True).stdout
 
 
+def read_record(path):
+    """The JSON of a record that opens with `//` head lines."""
+    return json.loads("".join(line for line in pathlib.Path(path).open(encoding="utf-8") if not line.startswith("//")))
+
+
 def read_cases():
-    return json.loads("".join(line for line in CASES.open(encoding="utf-8") if not line.startswith("//")))
+    return read_record(CASES)
 
 
 def derive_prior(cases, before):
@@ -73,7 +78,7 @@ def print_history(before):
 def print_scores(path):
     cases = read_cases()
     part = derive_slice(cases)
-    results = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    results = read_record(path)
     picks = {"anchor ranking (today)": {c["id"]: c["anchor"] for c in part}, "most confirmed so far": {}}
     for c in part:
         seen = measure_confirmed(derive_prior(cases, c["before"]))
