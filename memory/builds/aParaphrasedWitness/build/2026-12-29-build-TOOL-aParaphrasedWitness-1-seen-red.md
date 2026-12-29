@@ -14,4 +14,6 @@ called by its own function, and no suite and no merge bar ran. Each break was pu
 - That condition weakened to the hash test the other paths take: no case fails. A finished up whose files nobody touched since would then be
   taken over, and the re-run writes the bytes those files already hold.
 
+**Evidences:** TOOL-aParaphrasedWitness-1
+
 - seen-red — `govkit selftest` — red `a780879c` — green `a780879c` — in `tools/govkit/steps/kickoff_facts_moved.py`, one at a time: the text comparison back in the witness, the predecessor's step id kept, the take-over not called, its manifest condition removed
