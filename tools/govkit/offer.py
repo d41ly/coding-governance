@@ -4,7 +4,7 @@
 
     python offer.py run <key> --release <tag>    make the offer of one release to the adopter `key` of the register
     python offer.py probe <key>                  whether that adopter's grant reaches `gov/update-*` alone
-    python offer.py --fixture --plant <case> [--stub mode-off]
+    python offer.py --fixture --plant <case> [--stub mode-off|run-hooks]
     python offer.py --selftest                   every case, over bare repositories of its own
 
 THE RUN. The adopter's branch is cloned into a scratch folder that is removed, and `govkit.py update --write --offer` moves it to
@@ -19,6 +19,9 @@ reference `adopter-<key>`. The update, which reads the adopter's tree, gets none
 
 THE GRANT. Before an offer is made a ref outside the prefix is pushed, and the adopter's remote has to refuse it. One that lands
 is a grant wider than declared: it is removed again and nothing else is pushed. One that could not be removed is named.
+
+THE HOOKS. An update owes the adopter two runs of its own programs, `test.seed` and `adopt` (`KIT_HOOKS` in the engine). Nothing here
+starts either: the order gives each command at that kit's own prefix, and says which kit the install does not claim.
 
 THE DISPOSITION. `update`: the branch holds the update and an order that names each thing left unrun. `order`: the update did not
 come through, so the branch holds its orders alone, on the adopter's own tip. `undeliverable`: nothing was put on the adopter's
@@ -37,10 +40,12 @@ import argparse
 import ast
 import contextlib
 import functools
+import hashlib
 import io
 import json
 import os
 import pathlib
+import re
 import secrets
 import shlex
 import shutil
@@ -233,8 +238,9 @@ def render_own_update(release) -> str:
 
 
 def write_offer_order(report, clone) -> pathlib.Path:
-    """S7: `update-offer-<release>.md` in the clone's outbox, from `report` with its `release`, its `disposition` and the receipt's
-    new `orders` beside what the update wrote: what the branch holds, then each kind left unrun and what runs it, then those rows."""
+    """S7: `update-offer-<release>.md` in the clone's outbox, from `report` with its `release`, its `disposition`, the receipt's new
+    `orders` and `read_kit_hooks`' answer, `hooks` and `notes`, beside what the update wrote: what the branch holds, then each kind left
+    unrun and what runs it, then each hook an update owes and no run of gov's starts (DEPL-dShippedRelease-20 S3), then those rows."""
     release, made = report["release"], report["disposition"] == "update"
     lines = [f"# Your kits, at {release}", ""]
     if made:
@@ -257,6 +263,12 @@ def write_offer_order(report, clone) -> pathlib.Path:
         title, why = ORDER_KINDS[kind]
         lines += ["", f"## {title}", "", why, ""]
         lines += [f"- `{r['subject']}`" + (f": `{shlex.join(r['argv'])}`" if r["argv"] else "") for r in rows]
+    if not made and report["hooks"]:
+        lines += ["", "Once your own run has made the update, what follows is still yours to do. No update does it for you."]
+    for _hook, argv, why in report["hooks"]:
+        lines += ["", "#" + govkit.render_attended_order("hook", argv, why).rstrip("\n")]   # one level down, a section of this order
+    if report["notes"]:
+        lines += ["", *report["notes"]]
     if report["orders"]:
         lines += ["", "## Left by the update", "", "Each file says what it needs of you.", ""]
         lines += [f"- `{o.get('path')}`" + (f": `{o['command']}`" if o.get("command") else "") for o in report["orders"]]
@@ -379,7 +391,9 @@ def run_offer(root, key, release) -> dict:
                 last = remove_local_paths((said.strip().splitlines() or ["it said nothing"])[-1], root, clone, scratch)
                 raise Undelivered(f"the update ended at exit {status}: {last[:300]}", "put right what that line names")
             files = read_order_files(plain, root, clone, scratch)
-            report |= {"release": release, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files)}
+            hooks, notes = govkit.read_kit_hooks("update", json.loads((clone / RECEIPT).read_text(encoding="utf-8")), govkit.load_deploy(clone))
+            report |= {"release": release, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files),
+                       "hooks": hooks, "notes": notes}
             order = write_offer_order(json.loads(remove_local_paths(json.dumps(report), root, clone, scratch)), clone)
             write_offer_branch(row, clone, release, grant, plain, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
             return {"disposition": disposition, "why": "", "before": False}
@@ -590,6 +604,10 @@ finally:
     pathlib.Path(%r).write_text(json.dumps(seen), encoding="utf-8")
 sys.exit(status)
 """
+#: What each hook's program is in a case: the canary, and a file where it stands.
+FX_HOOK = FX_CANARY + 'pathlib.Path(sys.argv[1] + ".ran").write_text("ran", encoding="utf-8")\n'
+#: The kits that hold a hook, and a prefix of its own for the first of them.
+FX_HOOK_KITS, FX_HOOK_PREFIX = ("memory-tree", "playbook-render"), "vendor"
 #: The operator's own helper: it leaves a canary, and answers any host with the operator's password.
 FX_OPERATOR = FX_CANARY.replace('print("hello")', f'sys.stdout.buffer.write(b"username=operator\\npassword={FX_TOKEN}\\n")')
 #: The remote's own rule, which refuses each ref but the offer's, or that one as well.
@@ -615,21 +633,27 @@ class OfferWorld:
 
     def __init__(self, top):
         self.top, self.misses, self.said, self.rows, self.spawned, self.leaks = pathlib.Path(top).resolve(), [], "", [], [], []
-        self.stub, self.scratch, self.fired = "", None, self.top / "fired"
+        self.stub, self.scratch, self.fired, self.ran = "", None, self.top / "fired", []
         self.hooks = govkit.upgrade_steps.load_fixture_target().GIT_HOOKS_DIR
         steps, w = govkit.upgrade_steps, load_case_world()(self.top)
-        self.case, self.root, self.kits, self.git = w, w.gov, ("demo", "settings-merge", "heavy"), steps.run_fixture_git
+        self.case, self.root, self.kits, self.git = w, w.gov, ("demo", "settings-merge", *FX_HOOK_KITS, "heavy"), steps.run_fixture_git
         w.build_gov(kits=self.kits)
         program = FX_CANARY % str(self.fired)
         self.write_kit("demo", FX_SITES, {"run.py": program, "own.py": "# gov's own\n"})
         self.write_kit("settings-merge", "", {"settings-merge.py": program})
+        renderer = govkit.resolve_kit_dir("playbook", "core.py", KIT).name   # this kit lands under its folder's name, not its id
+        self.write_kit(FX_HOOK_KITS[0], "", {"legacy_ledger.py": FX_HOOK % str(self.fired)})
+        self.write_kit(FX_HOOK_KITS[1], "", {"core.py": FX_HOOK % str(self.fired)}, to=f"{{prefix}}/{renderer}/{{relpath}}")
+        self.owed = {"seed": f"python {FX_HOOK_PREFIX}/{FX_HOOK_KITS[0]}/legacy_ledger.py seed --all",
+                     "adopt": f"python {steps.FIXTURE_PREFIX}/{renderer}/core.py adopt declarations --build '<slug>' --unit '<id>'"}
         self.write_text(".unattended.conf", kit_release.FX_CONF)
         w.write_commit("the sites")
         self.owned = f"{steps.FIXTURE_PREFIX}/demo/own.py"   # the target's own program where gov ships one
         own = f'\n[[own]]\npath = "{self.owned}"\nimplements = "demo:own.py"\nwhy = "the target wrote its own"\n'
         self.installs = {}
-        for name, kits in (("plain", self.kits[:2]), ("heavy", self.kits)):
-            deploy = f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = {json.dumps(list(kits))}\n{own}'
+        for name, kits in (("plain", self.kits[:-1]), ("heavy", [k for k in self.kits if k != FX_HOOK_KITS[0]])):   # which lacks one
+            deploy = (f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = {json.dumps(list(kits))}\n{own}'
+                      f'\n[kit.{FX_HOOK_KITS[0]}]\nprefix = "{FX_HOOK_PREFIX}"\n')
             t = steps.load_fixture_target().build_target(self.top, deploy, name, {self.owned: program})
             rc, out = w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any-commit")   # an install made here, before any release
             self.check(f"the install {name} is made", rc == 0, out[-1500:])
@@ -657,9 +681,9 @@ class OfferWorld:
         (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
         (self.root / rel).write_text(text, encoding="utf-8", newline="\n")
 
-    def write_kit(self, name, tail, files, adopt="argv = []"):
-        """The kit `name` of the scratch gov: its descriptor, with `tail` after it, and `files`."""
-        desc = (f'id = "{name}"\nhome = "{name}"\n\n[[files]]\ninclude = "**"\nrole = "engine"\n\n'
+    def write_kit(self, name, tail, files, adopt="argv = []", to="{kit}/{relpath}"):
+        """The kit `name` of the scratch gov: its descriptor, with `tail` after it, and `files`, which land at `to`."""
+        desc = (f'id = "{name}"\nhome = "{name}"\n\n[[files]]\ninclude = "**"\nrole = "engine"\nto = "{to}"\n\n'
                 f'[adopt]\n{adopt}\nmutates_index = false\n{tail}')
         for rel, text in {**files, "kit.toml": desc}.items():
             self.write_text(f"{govkit.upgrade_steps.FIXTURE_PREFIX}/{name}/{rel}", text)
@@ -714,6 +738,11 @@ class OfferWorld:
                              capture_output=True, encoding="utf-8", errors="replace", cwd=str(self.top), timeout=120).stdout
         return [ln.partition("=")[2] for ln in out.splitlines() if ln.startswith("password=")]
 
+    def run_hooks(self, tree, hooks):
+        """Each command line of `hooks` run in `tree`, as its owner would run it."""
+        for line in hooks:
+            subprocess.run([sys.executable, *shlex.split(line)[1:]], cwd=str(tree), capture_output=True, timeout=120)
+
     def remove_fired(self):
         """The canaries of the run before taken away, their folder kept for a planted hook to write into."""
         shutil.rmtree(self.fired, ignore_errors=True)
@@ -729,7 +758,8 @@ class OfferWorld:
 
     def run_command(self, *argv, spawn=None):
         """`(exit, what it said)` of this program over the scratch gov. Each spawn is logged, `spawn` answers one in its place, the https
-        address of a case is the bare repository beside it, and the scratch folder is searched for the planted secret before it goes."""
+        address of a case is the bare repository beside it, and the scratch folder is searched for the planted secret, and for what a
+        hook leaves where it runs, before it goes."""
         real_run, real_scratch, real_kit, said = govkit.run_bounded, govkit.upgrade_steps.build_scratch_dir, govkit.resolve_kit_dir, io.StringIO()
         self.remove_fired()
         here = {FX_ADDRESS: (self.top / "fx.git").as_posix()}
@@ -747,7 +777,9 @@ class OfferWorld:
             with real_scratch(prefix) as made:
                 self.scratch = pathlib.Path(made)
                 yield made
-                self.leaks += [f.name for f in self.scratch.rglob("*") if f.is_file() and FX_SECRET.encode() in f.read_bytes()]
+                files = [f for f in self.scratch.rglob("*") if f.is_file()]
+                self.leaks += [f.name for f in files if FX_SECRET.encode() in f.read_bytes()]
+                self.ran = sorted(f.name for f in files if f.suffix == ".ran")
 
         def resolve_stub(home, anchor, start):
             return self.top if anchor == "owner_items.py" else real_kit(home, anchor, start)
@@ -900,6 +932,74 @@ def check_pushed_case(w):
     w.git(bare, "update-ref", HEADS + FX_BRANCH, own)
     rc, said = w.run_offer("pushed")
     w.check("nor does one over a commit of the adopter's", rc == 0 and w.read_heads(bare)[FX_BRANCH] == own, (rc, said))
+
+
+def check_hooks_case(w, key, install, hooks, lines, word):
+    """DEPL-dShippedRelease-20 AC1 and AC2: no hook an update owes runs in an offer, in the clone or outside it, and the order gives each
+    of `hooks`, names of `owed`, as a line of its own, at its kit's prefix, and `lines` beside them. Under `--stub run-hooks` the case runs the same
+    commands in the clone as soon as it is updated, and each canary is there."""
+    bare, names, hooks = w.write_adopter(key, install), set(hooks), [w.owed[name] for name in hooks]
+
+    def run_with_hooks(argv, act):
+        """The update, and under the stub each hook in the clone right after it."""
+        if w.stub != "run-hooks" or "--offer" not in argv:
+            return None
+        got = act()
+        w.run_hooks(argv[argv.index("--target") + 1], hooks)
+        return got
+    rc, said = w.run_offer(key, spawn=run_with_hooks)
+    w.check(f"the offer lands as {word}", rc == 0 and f"· {word} ·" in said, (rc, said))
+    w.check("no hook ran, by what it leaves outside the clone and in it", not w.read_fired() & set(w.owed) and not w.ran, (w.read_fired(), w.ran))
+    order = w.read_file(bare, FX_ORDER).splitlines()
+    given = [ln.strip() for ln in order if ln.startswith("    python ") and "<gov>" not in ln]
+    w.check("the order gives each hook the install owes, at its kit's prefix, and no other", given == hooks, order)
+    w.check("and says what is not given", all(ln in order for ln in lines) and sum("No command is given" in ln for ln in order) == len(lines), order)
+    tree = w.top / f"{key}-tree"
+    w.remove_fired()
+    w.run_hooks(tree, hooks)
+    w.check("LIVENESS: each command the order gives runs in the adopter's own tree", w.read_fired() == names and {f.stem for f in tree.glob("*.ran")} == names,
+            (w.read_fired(), hooks))
+
+
+def check_shape_case(w):
+    """DEPL-dShippedRelease-20 AC3: a step's order, as its up and as its down leave it, and a hook's are one text but for the kind, the
+    command and the reason, and a step's still says which step, why gov held it, and what the next run does."""
+    row = next(r for r in govkit.upgrade_steps.read_steps(w.root, FX_TAG, "") if r.id == "heavy/by-hand")
+    tree, shape = w.top / "shape", re.compile(r"# Run this in your own session: (\S+)\n\n(.+)\n\n    (\S[^\n]*)\n", re.DOTALL)
+    texts = [govkit.upgrade_steps.write_attended_order(tree, w.root, row, *phase).read_text(encoding="utf-8") for phase in (("up",), ("down", FX_TAG))]
+    hooks, _notes = govkit.read_kit_hooks("update", {"kits": list(FX_HOOK_KITS)}, {})
+    texts += [govkit.render_attended_order("hook", argv, why) for _hook, argv, why in hooks]
+    held = [shape.fullmatch(text) for text in texts]
+    w.check("every order has the one shape", all(held), texts)
+    w.check("and its own kind and command", [m and m[1] for m in held] == ["step", "step", "hook", "hook"] and len({m and m[3] for m in held}) == 4, texts)
+    for text, phase, after in zip(texts, ("up", "down"), ("`govkit update --write` runs the step's witness first",
+                                                          "`govkit update --rollback` passes this step only")):
+        w.check(f"a step held at its {phase} is named, with why and what comes next", f"before the `{phase}` of the upgrade step `heavy/by-hand`" in text
+                and "`needs-target = true`" in text and f"step.py {phase} " in text and after in text, text)
+
+
+def check_graded_case(w, plant):
+    """DEPL-dShippedRelease-20 AC4 and AC6, by the program an adopter's own bar runs, over a tree that holds an install receipt and an
+    outbox. Its own fixture arms hold every other shape."""
+    program = pathlib.Path(govkit.resolve_kit_dir("run-gates", "check-receipt.py", KIT)) / "check-receipt.py"
+    tree, engine = w.top / plant, b"engine\n"
+    held = [{"kind": "hole", "id": "fx-hole", "path": f"{OUTBOX}/fx-hole.md"}, {"kind": "hole", "id": "fx-gone", "path": f"{OUTBOX}/fx-gone.md"},
+            {"kind": "attended", "id": "hook/adopt", "path": f"{OUTBOX}/done.md", "state": "applied"}]
+    if plant == "orders-malformed":
+        held.append({"kind": "hole", "id": "fx-lost"})
+    (tree / OUTBOX).mkdir(parents=True)
+    for rel in ("engine.txt", f"{OUTBOX}/fx-hole.md", f"{OUTBOX}/update-rollback-a.md", f"{OUTBOX}/update-rollback-b.md"):
+        (tree / rel).write_bytes(engine)
+    (tree / RECEIPT).write_text(json.dumps({"schema": 3, "files": [{"path": "engine.txt", "sha256": hashlib.sha256(engine).hexdigest()}], "orders": held}),
+                                encoding="utf-8", newline="\n")
+    p = subprocess.run([sys.executable, str(program), str(tree)], capture_output=True, env={**os.environ, "PYTHONUTF8": "1"}, timeout=300)
+    said = [ln for ln in p.stdout.decode("utf-8", "replace").splitlines() if "order" in ln and not ln.startswith("ARM ")]
+    want = ["orders: 1 open · 1 discharged · 1 absent · 2 unrecorded", f"order open: {OUTBOX}/fx-hole.md · hole fx-hole",
+            f"order unrecorded: {OUTBOX}/update-rollback-a.md", f"order unrecorded: {OUTBOX}/update-rollback-b.md"]
+    if plant == "orders-malformed":
+        want += ["MALFORMED  row 4 of the receipt's `orders` carries no `path` · hole fx-lost", "FAIL  1 row(s) of the receipt's `orders` carry no `path`"]
+    w.check("each order has its one state and its line", said == want, said)
+    w.check("and the exit is moved by a row with no path alone", p.returncode == (plant == "orders-malformed"), (p.returncode, p.stderr[-600:]))
 
 
 def check_cut_case(w):
@@ -1097,7 +1197,7 @@ def check_table_case(w):
     w.check("each end of an update has its disposition", got == [want for _r, want in rows], got)
     made = {"release": FX_TAG, "disposition": "update", "findings": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
             "unrun": {"wiring": [{"subject": "a.json", "argv": ["python", "m.py", "s.json", "--unwire", "--fragment", "a.json"]}], "check": [{"subject": "demo", "argv": []}]},
-            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "command": "codex /hooks"}]}
+            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "command": "codex /hooks"}], "hooks": [], "notes": []}
     text = write_offer_order(made, w.top).read_text(encoding="utf-8")
     w.check("an order names a hook to take out, a kit with no command, a row the receipt gained and the update's own note", all(ln in text.splitlines() for ln in (
         "- `a.json`: `python m.py s.json --unwire --fragment a.json`", "- `demo`", f"- `{OUTBOX}/retrust.md`: `codex /hooks`", f"- `{OUTBOX}/gate-legs.md`"))
@@ -1147,6 +1247,11 @@ CASES = {
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
     "conflict": check_conflict_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
     "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
+    "hooks-unrun": functools.partial(check_hooks_case, key="hooks", install="plain", word="update", hooks=("seed", "adopt"), lines=()),
+    "no-memory-tree": functools.partial(check_hooks_case, key="lacks", install="heavy", word="order", hooks=("adopt",),
+                                        lines=(f"No command is given for `test.seed`: your install does not claim the kit `{FX_HOOK_KITS[0]}`.",)),
+    "order-shape": check_shape_case, "orders-graded": functools.partial(check_graded_case, plant="orders-graded"),
+    "orders-malformed": functools.partial(check_graded_case, plant="orders-malformed"),
 }
 #: And the names under which one half of a case is asked for alone.
 PLANTS = {**CASES, **{f"canary-{k}": functools.partial(check_canary_case, kinds=(k,)) for k in CANARY_KINDS},
@@ -1182,7 +1287,8 @@ def main(argv) -> int:
     ap = argparse.ArgumentParser(prog="offer.py", description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("--fixture", action="store_true", help="with --plant, one planted case")
     ap.add_argument("--plant", choices=(*PLANTS, *CENSUS))
-    ap.add_argument("--stub", choices=("mode-off",), help="take the mode out of the update a canary case runs")
+    ap.add_argument("--stub", choices=("mode-off", "run-hooks"),
+                    help="take the mode out of the update a canary case runs, or run in the clone what an update owes")
     ap.add_argument("--selftest", action="store_true", help="every case, over one world of their own")
     sub = ap.add_subparsers(dest="verb")
     run = sub.add_parser("run", help="make the offer of one release to one adopter")

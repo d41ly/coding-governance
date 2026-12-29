@@ -97,7 +97,9 @@ kits.adopters — 3 row(s) against gov/v2026-10-22.1 · 1 not registered
 
 It reads each project of [the adopter register](kits.md) by its neutral key: how many releases it is behind, and which
 [upgrade steps](upgrade-steps.md) wait for it. A project nobody registered yet is not read. Every reading is kept on gov's
-remote, on `refs/gov/adopters/<key>`, with the releases that moved each kit; a reading equal to the last adds nothing. `--key <key>` reads one.
+remote, on `refs/gov/adopters/<key>`, with the releases that moved each kit and `orders_open`, how many
+[orders](../WIRE-INTO-PROJECT.md#the-orders-update-leaves-under-governanceoutbox) in its install receipt nobody has marked as
+done. A reading equal to the last adds nothing. `--key <key>` reads one.
 
 [`deploy.currency`](reference/policy.md#deploycurrency) says what gov does about it:
 

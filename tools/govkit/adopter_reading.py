@@ -9,7 +9,7 @@ adopter committed (DEPL-dShippedRelease-7).
 
 THE READ. A registered row's branch is fetched, one commit deep, into a bare repository of its own under a scratch folder that
 is removed. It runs under `build_step_env`: no config, credential helper or hook of this machine reaches it. Where the
-address is https, git gets one helper back, this file's `credential`, which answers from the reference `adopter-<key>` of
+address is https, the fetch alone gets one helper back, this file's `credential`, which answers from the reference `adopter-<key>` of
 `runtime.secret-home`, for the host the row names and no other. The value crosses on that helper's stdout alone, never on a
 command line, in an environment or in a file, so a home of `env-injected`, which the emptied environment does not hold,
 answers nothing. A reference that resolves to nothing leaves the read anonymous: a public remote answers it.
@@ -17,7 +17,8 @@ answers nothing. A reference that resolves to nothing leaves the read anonymous:
 THE RECORD is one commit on `refs/gov/adopters/<key>`, its message a `key: value` line for each of `RECORD_FIELDS`, parented on
 the one before, so every node reads one answer. A reading equal to the last writes none, and a branch that moved under one
 receipt is the same reading: `receipt-sha` is the first commit it was read at. `behind` counts, for each kit that
-moved, the releases between the install and the newest one that moved its version; `releases` counts them all.
+moved, the releases between the install and the newest one that moved its version; `releases` counts them all. `orders_open`
+counts the rows of that receipt's `orders` that nobody has marked `applied`: what the adopter still owes, by its own record.
 `shim_calls` always reads `unread`: that journal is under the adopter's own git directory, and no remote read reaches it.
 `reading` is `read`, `unverified` with its cause in `why`, or `unregistered`, a row that names no remote yet. `order` is what
 the adopter has to do about an offer that could not be delivered, written by the offer program, and `-` where there is none.
@@ -59,8 +60,8 @@ SAY = "kits.adopters"
 RECEIPT = ".governance/install.json"
 ADOPTER_REFS, ADOPTER_CACHE = "refs/gov/adopters/", "refs/gov/remote/adopters/"
 #: The lines of a record, in order: the registry's `adopters` row lists the same.
-RECORD_FIELDS = ("key", "release", "receipt-sha", "behind", "releases", "steps-pending", "reading", "route", "shim_calls", "why",
-                 "order")
+RECORD_FIELDS = ("key", "release", "receipt-sha", "behind", "releases", "steps-pending", "orders_open", "reading", "route", "shim_calls",
+                 "why", "order")
 ROUTES = ("pull-and-watch", "push-branches", "pull-only")
 #: What a key may be for a ref and a secret reference to be made of it.
 KEY_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
@@ -133,16 +134,18 @@ def load_committed_receipt(root, row, scratch) -> tuple[dict, str]:
     """`(the receipt at the row's branch, the commit it was read at)`, by one shallow fetch into a bare repository under
     `scratch`. Unread where the remote or the receipt gives no answer; what git said is never passed on, since it may spell
     the address."""
-    env, at = build_grant_env(root, row, scratch), pathlib.Path(scratch) / f"{row['key']}.git"
+    # The fetch alone asks the remote, so it alone holds the grant's helper: the calls over the scratch repository have none.
+    grant, at = build_grant_env(root, row, scratch), pathlib.Path(scratch) / f"{row['key']}.git"
+    plain = govkit.upgrade_steps.build_step_env(scratch)
 
-    def run_read(*args):
+    def run_read(*args, env=plain):
         status, out, _err = govkit.run_bounded(["git", "-C", str(at), *args], str(scratch), FETCH_BOUND, env=env)
         return status, out
     at.mkdir()
     if run_read("init", "-q", "--bare")[0] != 0:
         raise Unread("no scratch repository could be made to read it in")
     for _attempt in (1, 2):
-        status, _out = run_read("fetch", "-q", "--depth=1", "--no-tags", "--", row["remote"], f"refs/heads/{row['branch']}")
+        status, _out = run_read("fetch", "-q", "--depth=1", "--no-tags", "--", row["remote"], f"refs/heads/{row['branch']}", env=grant)
         if status in (0, 128, "TIMEOUT"):   # git's own answers; any other exit is a git that crashed, seen under load, and is asked once more
             break
     if status != 0:
@@ -192,11 +195,18 @@ def derive_moved_kits(root, base, head) -> frozenset:
     return frozenset(kit for kit, _old, _new in kit_release.derive_kit_deltas(base, head, root))
 
 
+def derive_open_orders(receipt) -> int | str:
+    """How many rows of the receipt's `orders` name their file and read no `state` of `applied`, and `-`, never a zero, where that
+    is no list. Whether the file is there is not asked: an outbox is seldom committed."""
+    rows = receipt.get("orders") or []
+    return "-" if not isinstance(rows, list) else sum(isinstance(row, dict) and bool(row.get("path")) and row.get("state") != "applied" for row in rows)
+
+
 def read_adopter_reading(root, row, tags, scratch) -> dict:
     """S7: the record of one register row, but for its route. A row not registered yet is fetched by nobody; every read that
     failed is `unverified`, its counts `-`, and never a zero."""
     rec = {"key": row["key"], "release": tags[-1]["tag"] if tags else "-", "receipt-sha": "-", "behind": "-", "releases": "-",
-           "steps-pending": "-", "reading": "unregistered", "route": "recorded", "shim_calls": "unread", "why": "-", "order": "-"}
+           "steps-pending": "-", "orders_open": "-", "reading": "unregistered", "route": "recorded", "shim_calls": "unread", "why": "-", "order": "-"}
     if not row["registered"]:
         return rec
     try:
@@ -209,7 +219,7 @@ def read_adopter_reading(root, row, tags, scratch) -> dict:
         moved = [kit for old, new in zip(ends, ends[1:]) for kit in derive_moved_kits(root, old, new)]
         steps = govkit.upgrade_steps.derive_pending_steps(root, receipt, tags[-1]["sha"])[0]
         rec |= {"behind": {k: moved.count(k) for k in sorted(set(moved)) if isinstance(kits, list) and k in kits},
-                "releases": len(span), "steps-pending": len(steps), "reading": "read"}
+                "releases": len(span), "steps-pending": len(steps), "orders_open": derive_open_orders(receipt), "reading": "read"}
     except (Unread, govkit.Refusal) as exc:
         rec |= {"reading": "unverified", "why": " ".join(str(exc).split())[:300]}
     return rec
@@ -554,6 +564,34 @@ def check_reading_case(w):
     w.check("an adopter that updated is a second commit over the first, though the first fetch of it crashed", crashed and rc == 0 and [r["releases"] for r in chain] == ["0", "4"], (rc, chain))
 
 
+def check_orders_case(w):
+    """DEPL-dShippedRelease-20 AC7: the orders an adopter's committed receipt holds and nobody marked `applied`, read over an https
+    address, whose fetch alone holds the grant's helper; and a receipt whose `orders` is no list has no count of them."""
+    address, real, seen = "https://adopter.invalid/their/tree.git", govkit.run_bounded, []
+    rows = [{"kind": "hole", "id": "a", "path": ".governance/outbox/a.md"},
+            {"kind": "attended", "id": "b", "path": ".governance/outbox/b.md", "state": "open"},
+            {"kind": "attended", "id": "c", "path": ".governance/outbox/c.md", "state": "applied"}, {"kind": "hole", "id": "lost"}]
+    bare = w.write_adopter("pushes", orders=rows)
+    w.registered[-1]["remote"] = address
+    w.write_adopter("torn", orders="two")
+    w.write_register()
+
+    def run_seen(argv, cwd, bound, env=None, **more):
+        """The real call, the bare repository standing in for the https address, and which command of git's held the helper."""
+        if argv[0] == "git" and pathlib.Path(argv[2]).name == bare.name:
+            seen.append((argv[3], "credential adopter-pushes" in repr(env)))
+        return real([bare.as_posix() if a == address else a for a in argv], cwd, bound, env=env, **more)
+    with mock.patch.object(govkit, "run_bounded", run_seen):
+        rc, said = w.run_adopters()
+    top = {k: v[0] for k, v in w.read_hub_records().items()}
+    w.check("two rows are open, and the applied one and the one with no path are not", rc == 0 and top["pushes"]["reading"] == "read"
+            and top["pushes"]["orders_open"] == "2", (rc, said, top))
+    w.check("a receipt whose orders are no list has no count of them, and keeps the others",
+            (top["torn"]["releases"], top["torn"]["orders_open"]) == ("3", "-"), top["torn"])
+    w.check("the fetch holds the grant's helper, and no other call over the scratch repository does", seen == [
+        ("init", False), ("fetch", True), ("rev-parse", False), ("cat-file", False)], seen)
+
+
 def check_unread_case(w):
     """A row nothing can be counted for is `unverified` with its cause, and neither an address nor a secret is printed or kept."""
     for key, text, fields, why in (
@@ -652,7 +690,10 @@ def check_credential_case(w):
 
 
 CASES = {**{f"currency-{v}": (lambda w, v=v: check_route_case(w, v)) for v in ROUTES}, "offer": check_offer_case, "reading": check_reading_case,
-         "unread": check_unread_case, "unreleased": check_unreleased_case, "race": check_race_case, "credential": check_credential_case}
+         "unread": check_unread_case, "unreleased": check_unreleased_case, "race": check_race_case,
+         "credential": lambda w: (check_credential_case(w), check_orders_case(w))}
+#: And the name under which one half of a case is asked for alone.
+PLANTS = {**CASES, "orders-open": check_orders_case}
 
 
 def run_adopter_case(case) -> int:
@@ -665,7 +706,7 @@ def run_adopter_case(case) -> int:
     try:
         with mock.patch.dict(os.environ, env, clear=True):
             w = AdopterWorld(case, top)
-            CASES[case](w)
+            PLANTS[case](w)
             w.check("no line holds the planted secret", FX_SECRET not in w.said, w.said)
     finally:
         govkit.upgrade_steps.remove_tree(top)
@@ -676,7 +717,7 @@ def run_adopter_case(case) -> int:
 def main(argv) -> int:
     ap = argparse.ArgumentParser(prog="adopter_reading.py", description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("--fixture", action="store_true", help="with --plant, one planted case, or --all of them")
-    ap.add_argument("--plant", choices=CASES)
+    ap.add_argument("--plant", choices=PLANTS)
     ap.add_argument("--all", action="store_true")
     sub = ap.add_subparsers(dest="verb")
     sub.add_parser("read", help="read the register's adopters").add_argument("--key", help="the one row to read")
