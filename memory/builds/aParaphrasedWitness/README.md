@@ -44,16 +44,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-29 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-29 · streams tooling
 ids TOOL-aParaphrasedWitness-1 TOOL-aParaphrasedWitness-2 TOOL-aParaphrasedWitness-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-12-29 |
+| [TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved](spec/2026-12-29-spec-TOOL-aParaphrasedWitness-1.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 4 record folder(s).
+Records: 37 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 17 more under prompts/ |
+| briefs | `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md`, `2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md` and 20 more under prompts/ |
 | reviews | `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9.md`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8.md` and 7 more under build/ |
 | research | `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md` |

@@ -1,6 +1,6 @@
 # TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved
 
-**Status:** INPROGRESS · rev-4 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
+**Status:** CLOSED · rev-5 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -20,6 +20,8 @@
 | [2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-seen-red.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-10-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-10-spec-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-11-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-11-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-12-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-12-spec-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md) | log | — |
@@ -35,6 +37,7 @@
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round3.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fix-round3.md) | journal | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-2.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-2.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-3.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-3.md) | research | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-4.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold-4.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-fold.md) | research | — |
 | [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md) | research | — |
 | [2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md](../reviews/2026-12-29-review-TOOL-aParaphrasedWitness-1-diff-review-round1.md) | diff-review | — |
@@ -68,7 +71,8 @@ successor, `kickoff-manifest/facts-to-overlay-2`, with a witness of its own.
   predecessor's `up` whose manifest has moved on, and its own where every file is as its `up` left it.
   Anything else it refuses, writing nothing, with one remedy that keeps every fact. Observed by AC5 and
   AC6, and the refusal by the arm's cases `touched`, `torn`, `halted`, `reworded`, `pending`,
-  `pending-reworded`, `pending-renamed`, `renamed`, `renamed-back` and `renamed-copy`.
+  `pending-reworded`, `pending-renamed`, `renamed`, `renamed-back`, `renamed-copy`, `torn-loose`,
+  `halted-kept`, `cut-kept` and `renamed-kept`.
 - **S4** — A `[[retired]]` row in `tools/govkit/registry.toml` retires
   `kickoff-manifest/facts-to-overlay` to the successor, and the `[[upgrade]]` row in
   `tools/govkit/entries/kickoff-manifest.kit.toml` takes the `-2` id, the new program for all three
@@ -188,11 +192,13 @@ first rule that matches decides:
 The refusal names what differs and the image. It does not say whether that `up` finished, which the bytes
 cannot show, and it prints one remedy that keeps every fact either way:
 
-- Compare each named file with git: put back what is missing that you did not remove yourself, take out a
-  row cut short, keep your own edits, and leave a file you renamed where it is. Run the update again.
-- Where it still stops there, take each bullet left in `## §B` but the facts bullet. Add it with the write
-  command under a free tag unless the overlay holds its fact, then delete it, or leave it where that
-  command refuses its text. Run the update once more.
+- Compare each named file with git and with its `before` in that image, which is base64 of what the file
+  held when that `up` started, uncommitted edits too. Put back what is missing that you did not remove, take
+  out a row cut short, keep your own edits, and leave a renamed file where it is. Run the update again.
+- Where it still stops there, take each bullet left in `## §B` but the one saying where the facts went. Add
+  it with the write command under a free tag unless the overlay holds its fact, then delete it, or leave it
+  where that command refuses its text. Where a bullet stays and none says where the facts went, put the facts
+  bullet, which the refusal prints in full, in front of it. Run the update once more.
 
 `pre.cmd_up` then runs, after rule 4 over the bytes put back. The image is read through
 `pre.STEPS.read_image_paths`, which refuses one that does not parse and names the remedy.
@@ -300,6 +306,10 @@ five cases and these, which the script does not take:
 - `renamed`, `renamed-back` and `renamed-copy` — this step's own finished `up` unrecorded, the manifest
   renamed and a bullet added, with the old path absent, at its `before` bytes, and as the `up` left it.
 - `pending-renamed` — as `pending`, with the manifest renamed in place of the edit.
+- `torn-loose` — as `torn`, beside a second unit never committed, which only the image holds.
+- `halted-kept`, `cut-kept` and `renamed-kept` — this step's own `up` killed before its manifest write, over a
+  target holding a bullet the write command refuses; then the overlay edited, the first overlay cut inside its
+  last row, and the manifest renamed and a bullet added.
 - `early-kit`, `stopped-kit` and `own-kit` — a killed `up` of either step, and the playbook kit moved to
   `vendor` since, which is no tool root.
 - `lost` — this step's `up`, its image deleted, and the rollback; then the `down` alone over each receipt
@@ -310,11 +320,14 @@ five cases and these, which the script does not take:
 
 Over the witness's own target the arm also runs the `up` again over its finished image, with the
 `manifest_path` answer and without it. It asserts what the criteria state, and for these cases what this
-section states. Each case from `touched` to `pending-renamed` asserts the one refusal, follows its remedy
-and ends `applied` with every unit and fact kept. The rollbacks of `added` and `by-hand` with no image of
-either step stop, then pass once this step's row is out of the receipt. Each walk of the arm reads its
-receipt at `.governance/install.json` in the target, where the `down` reads it. The script keeps its receipt
-outside the target, since every `down` it runs finds an image and reads no receipt.
+section states. Each case from `touched` to `renamed-kept` asserts the one refusal, follows its remedy and
+ends `applied` with every unit and fact kept, and in the three `-kept` cases with the refused bullet still in
+`## §B`. The arm takes two things from the printed refusal alone: `torn-loose` restores from the image only
+where the refusal names its `before`, and else from git, and the line put in front of a bullet that stays is
+the one the refusal prints. The rollbacks of `added` and `by-hand` with no image of either step stop, then
+pass once this step's row is out of the receipt. Each walk of the arm reads its receipt at
+`.governance/install.json` in the target, where the `down` reads it. The script keeps its receipt outside the
+target, since every `down` it runs finds an image and reads no receipt.
 
 ```python
 # <scratch>/facts_probe.py <gov> <dir> fresh|moved|stopped|early|edited
@@ -504,7 +517,7 @@ scratch clone of the unit's tip. `<program>` is the file S1 adds, read from this
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `step-rows-frozen` · `upgrade-walk` · `ratchet (both ways)` · `ratchet (key shape)` · `codebase-map coverage + freshness` · `docs` · `lexicon naming predicates` · `annotations` · `memory hygiene`
 
-New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, `remove_stopped_up` not called, its return over the predecessor's finished `up` taken out, its return over this step's taken out or not asking the answered path, its refusal taken out, that refusal without the manifest's own condition or without the answered path's, its undo skipped, the undo of a file that was there skipped or made a removal, `reverted` taken out of the row, `cmd_down` left the predecessor's, each condition of it and of `check_up_recorded` taken out, and a kept bullet counted by the witness · floor none
+New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, `remove_stopped_up` not called, its return over the predecessor's finished `up` taken out, its return over this step's taken out or not asking the answered path, its refusal taken out, the image's `before` not named in that refusal, the facts bullet not printed in it, that refusal without the manifest's own condition or without the answered path's, its undo skipped, the undo of a file that was there skipped or made a removal, `reverted` taken out of the row, `cmd_down` left the predecessor's, each condition of it and of `check_up_recorded` taken out, and a kept bullet counted by the witness · floor none
 
 The arm's not-applied answers, `kept` and each case that starts from an earlier `up` carry a liveness check
 that the `up` moved the facts. `fresh`, `lost` and `by-hand` start from none. The walk's own check reads the
@@ -514,12 +527,14 @@ a target with nothing to move.
 The text comparison reds `moved`, and the step id `fresh`. `remove_stopped_up` not called reds `stopped`. Its
 return over the predecessor's finished `up` taken out reds `edited` and `added`. Its return over this step's
 finished `up` taken out reds the `up` run again over AC2's target, and that return without the answered path
-reds `renamed-copy`. Its refusal taken out reds every case from `touched` to `pending-renamed`; without the
-manifest's own condition it reds `kept`, and without the answered path's `renamed-back`. Its undo skipped reds
-the three `-kit` cases, and the undo of a file that was there, skipped or made a removal, reds `crlf`.
-`reverted` taken out of the row reds `added`, and so does a `cmd_down` that does not ask for the predecessor's
-image. A `cmd_down` left the predecessor's reds `lost`, `added` and `by-hand`, and one without any other
-condition, its own or `check_up_recorded`'s, reds `lost`. A kept bullet counted by the witness reds `kept`.
+reds `renamed-copy`. Its refusal taken out reds every case from `touched` to `renamed-kept`. The image's
+`before` not named in it reds `torn-loose`, and the facts bullet not printed in it the three `-kept` cases.
+Without the manifest's own condition it reds `kept`, and without the answered path's `renamed-back`. Its undo
+skipped reds the three `-kit` cases, and the undo of a file that was there, skipped or made a removal, reds
+`crlf`. `reverted` taken out of the row reds `added`, and so does a `cmd_down` that does not ask for the
+predecessor's image. A `cmd_down` left the predecessor's reds `lost`, `added` and `by-hand`, and one without
+any other condition, its own or `check_up_recorded`'s, reds `lost`. A kept bullet counted by the
+witness reds `kept`.
 
 ## 8. Open questions
 
@@ -531,6 +546,7 @@ none
 - rev-2 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-1`: the arm's sixth case, `added`, in section 4 "The probe", AC6 and section 7.
 - rev-3 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-2`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-3` and `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-4`: a killed `up` undone or refused, the `down` whose exit is the verdict, and the arm's added cases, in S2 to S4, sections 4 and 5, AC5, AC6, and sections 7 and 10.
 - rev-4 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-5`, `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-6` and `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-7`: an `up` that refuses on bytes alone with one remedy, a `down` whose refusal names two histories, and the arm's added cases and breaks, in S2 and S3, and sections 4, 5 and 7.
+- rev-5 · 2026-12-29 · folds `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-8` and `2026-12-29-build-TOOL-aParaphrasedWitness-1-deviation-9`: a remedy that names the image's `before` beside git and prints the facts bullet for a bullet that stays, and the arm's four added cases and two breaks, in S3, and sections 4 and 7.
 
 ## 10. Reuse audit
 
