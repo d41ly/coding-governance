@@ -460,3 +460,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-29T00:06:55Z dispatch · item 6a2d070f DEPL-dShippedRelease-64 · reason tools/lib/remote_userinfo.py tools/lib/kit.toml tools/run-gates/receipt_fields.py tools/run-gates/check-receipt.py
 
 2026-12-29T00:06:58Z brief · item DEPL-dShippedRelease-64 · reason e55b3a05c56e memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-64-build-brief.md
+
+2026-12-29T00:09:56Z dispatch · item 9a08331f DEPL-dShippedRelease-61 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/matrix.py tools/policy/check_policy.py tools/govkit/upgrade_steps.py tools/govkit/upgrade_walk.py tools/govkit/fixtures/retired_edits.py tools/govkit/fixtures/stale_edges.py tools/govkit/docs_leg.py tools/run-gates/adopt-run-gates.test.sh tools/govkit/steps/receipt_schema_5.py help/upgrade-steps.md
+
+2026-12-29T00:10:10Z brief · item DEPL-dShippedRelease-61 · reason a022c03b4655 memory/builds/dShippedRelease/prompts/2026-12-29-prompt-DEPL-dShippedRelease-61-build-brief.md
