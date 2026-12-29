@@ -177,7 +177,8 @@ DEFINITION_SNIFF = re.compile(
     r"""^[ \t]*(?:
           (?:async[ \t]+)?def[ \t]+\w                     # python, ruby
         | (?:export[ \t]+(?:default[ \t]+)?)?(?:async[ \t]+)?function[ \t]+\w  # js, ts, php, shell
-        | (?:export[ \t]+)?(?:abstract[ \t]+)?class[ \t]+\w   # js, ts, php, java, kotlin
+        | (?:export[ \t]+)?(?:(?:abstract|final|readonly)[ \t]+)*class[ \t]+\w   # js, ts, php, java, kotlin
+        | (?:(?:abstract|final|public|protected|private|static)[ \t]+)+function[ \t]+&?[ \t]*\w+[ \t]*\(  # php method
         | (?:export[ \t]+)?(?:declare[ \t]+)?(?:interface|enum)[ \t]+\w  # ts, java, kotlin, c#
         | (?:export[ \t]+)?type[ \t]+\w[\w$]*[ \t]*[<=]   # ts type alias
         | (?:export[ \t]+)?(?:const|let|var)[ \t]+\w[\w$]*(?:[ \t]*:[^=\n]+)?[ \t]*=[ \t]*(?:async[ \t]*)?[(<{]

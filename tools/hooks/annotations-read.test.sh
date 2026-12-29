@@ -269,6 +269,29 @@ for W in PUSHED_AT QUIET_AT; do
   esac
 done
 
+# ---- TOOL-aNamedLanding-1: main declares `land`, so the policy is read at the remote's land while the remote's HEAD
+# still names main, whose own value is the other one. Red where the key holds no ref of land: its move then leaves the
+# rewritten item standing.
+X="$TMP/declared"; build_fixture "$X" pushed-at-read
+XW=$(read_native_dir "$X")
+printf 'land\n' > "$X/.governance/landing-branch"; set_grammar "$X" pushed-at-read
+PUSHED_AT=$(git -C "$X" rev-parse HEAD)
+set_grammar "$X" voluntary
+QUIET_AT=$(git -C "$X" rev-parse HEAD)
+git -C "$X" remote add origin "$XW"
+for W in main land topic; do git -C "$X" update-ref "refs/remotes/origin/$W" "$PUSHED_AT"; done
+git -C "$X" update-ref refs/remotes/origin/main "$QUIET_AT"
+git -C "$X" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+read_noted x-cold "$XW"
+check_pushed "aNamedLanding-1 liveness: with nothing kept the policy at the declared branch answers"
+set_other_value "$X"
+git -C "$X" update-ref refs/remotes/origin/topic "$QUIET_AT"
+read_noted x-topic "$XW"
+check_silent "aNamedLanding-1: a move of an unrelated branch leaves the kept answer"
+git -C "$X" update-ref refs/remotes/origin/land "$PUSHED_AT~1"
+read_noted x-land "$XW"
+check_pushed "aNamedLanding-1: a move of the declared branch is a fresh read"
+
 # A replaced landed commit moves no ref the key holds but its own under refs/replace. The second replacement is packed
 # before the next call, so only the packed read can show it.
 for W in loose packed; do
@@ -401,9 +424,10 @@ n=$((pass+fail))
 # it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
 # TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
 # 64 with the 21 of TOOL-aSparedStart-2: 5 AC1, 5 AC2, 7 AC3 and AC4, and 4 AC5; 78 with the 14 of its fix pass:
-# 4 M3, 3 L1, 4 M2 and 3 M1; 83 with the 5 of its second fix pass, round 2 M1.
+# 4 M3, 3 L1, 4 M2 and 3 M1; 83 with the 5 of its second fix pass, round 2 M1. 86 with the 3 of
+# TOOL-aNamedLanding-1's declared branch, counted off the block.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=83
+FLOOR_ASSERTIONS=86
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

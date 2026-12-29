@@ -1409,6 +1409,29 @@ hit "$out" "unattended: design index — design.overlap index-only, so kickoff n
 miss "$out" "TOOL-tB-1"
 same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
 rm -rf "$di_d" "$di_o"
+# ---- TOOL-aNamedLanding-1: `--overlaps` UNDER A DECLARED LANDING BRANCH. The remote's HEAD is main, main names `land`,
+# ---- and land holds a commit main lacks, which this branch and an unmerged one both carry: measured from main it is a
+# ---- path the two share, and from land it is nobody's. Then main names two lines, which nobody can follow. Red with
+# ---- the anchor read from the remote's HEAD: the path is shared, and the refusal is not said.
+da_d=$(mktemp -d); da_o=$(mktemp -d)
+write_da_commit() { mkdir -p "$da_d/${1%/*}"; printf "$2" > "$da_d/$1"; git -C "$da_d" add -A; git -C "$da_d" commit -q -m "$1" --no-verify; }   # path · printf format
+run_da() { printf . >>"$DRV_PROC_TALLY"; ( cd "$da_d" && unset GOV_REMOTE GOV_DEFAULT_BRANCH && bash "$SCRIPT" --overlaps 2>&1 ); }
+git init -q --template= --bare "$da_o"; git init -q --template= -b main "$da_d"
+git -C "$da_d" config user.email t@t.test; git -C "$da_d" config user.name t; git -C "$da_d" config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$da_d/.unattended.conf"; printf 'MEMORY_ROOT=memory\n' > "$da_d/.memory-tree.conf"
+write_da_commit .governance/landing-branch 'land\n'
+git -C "$da_d" checkout -q -b land; write_da_commit src/landed.sh 'landed\n'
+git -C "$da_d" checkout -q -b side; write_da_commit src/side.sh 'theirs\n'
+git -C "$da_d" checkout -q -b work land; write_da_commit src/own.sh 'ours\n'
+git -C "$da_d" remote add origin "$da_o"; git -C "$da_d" push -q origin main land side; git -C "$da_d" fetch -q origin; git -C "$da_d" remote set-head origin main
+out=$(run_da); same "declared landing: --overlaps exits 0" "$?" "0"
+hit  "$out" "1 unmerged remote ref(s) read as of this clone's last fetch, 0 aged out past 14 days, 0 unreadable, no shared path"
+miss "$out" "src/landed.sh"
+git -C "$da_d" checkout -q main; write_da_commit .governance/landing-branch 'land\nmain\n'; git -C "$da_d" push -q origin main; git -C "$da_d" checkout -q work
+out=$(run_da); same "declared landing: --overlaps exits 0 where nobody can follow the file" "$?" "0"
+hit  "$out" "unattended: .governance/landing-branch at refs/remotes/origin/main does not hold one line naming one branch"
+hit  "$out" "unattended: overlap probe UNAVAILABLE"
+rm -rf "$da_d" "$da_o"
 # ---- TOOL-dIndexedDesign-6 AC7: the preflight walk cross-reads the build's specs with an unmerged ref's, over the
 # ---- memory kit's own `ref` plant, whose producer spec is in the commit it prints alone, pushed here as the branch
 # ---- `other`. The walk is called in process, as preflight calls it and as a lease acquisition does. Staged red at
@@ -8254,6 +8277,12 @@ echo "MARK ac5-source" >&2
 # ---- the recorded shape this repo refuses. A quoted string that opens no command substitution is dropped
 # ---- before the test, since a message may name the command (TOOL-dRedeemedHarness-7 S11). From a string that
 # ---- opens one, by `$(` or a backtick, the rest of the line is kept whole, so a call inside it still reads.
+# ---- THE LIBRARY IS READ TOO (TOOL-aNamedLanding-2), and two runner shapes are admitted there: the history
+# ---- legs' `run_history_remote`, and the one line of `read_declared_tip` whose runner is its first argument,
+# ---- matched on the raw line, since the loop empties its quotes. WHAT THIS DOES NOT CHECK: that a caller of
+# ---- that step hands it a bounded runner; the arm of the declared landing branch fires the driver's own.
+lsr_dt=$(awk '/^read_declared_tip\(\)/ { f = 1 } f && /^ *"\$1" "\$2" ls-remote / { print NR; exit } f && /^}/ { exit }' "$HERE/lib-unattended.sh")
+n=$((n+1)); [ -n "$lsr_dt" ] || { echo "FAIL read_declared_tip in the kit library asks the remote through no runner handed to it, so either its read is unbounded or the rule below admits a line that is gone"; st=1; }
 lsr_bad=""
 while IFS= read -r hit; do
   # TWO fields to strip, not one: `grep -n` over MORE THAN ONE file prints `file:line:body`, and
@@ -8275,13 +8304,14 @@ while IFS= read -r hit; do
     *'ls-remote'*) ;; *) continue ;;
   esac
   case "$body" in
-    *'observe_remote '*'ls-remote'*) continue ;;
+    *'observe_remote '*'ls-remote'*|*'run_history_remote '*'ls-remote'*) continue ;;
     *'ls-remote --get-url'*)         continue ;;
   esac
+  case "$hit" in "$HERE/lib-unattended.sh:${lsr_dt:-none}:"*) continue ;; esac
   lsr_bad="$lsr_bad
 $hit"
 done <<EOF
-$(grep -n 'ls-remote' "$SCRIPT" "$HERE/check-unattended.sh" 2>/dev/null)
+$(grep -n 'ls-remote' "$SCRIPT" "$HERE/check-unattended.sh" "$HERE/lib-unattended.sh" 2>/dev/null)
 EOF
 n=$((n+1)); [ -z "$(printf '%s' "$lsr_bad" | tr -d '[:space:]')" ] || { echo "FAIL an ls-remote call site sits outside the bounded helper, so a remote observation on that path is unbounded: $lsr_bad"; st=1; }
 
@@ -11848,6 +11878,19 @@ same "TOOL-aProppedDoor-5 R1 with no default branch known the run is taken for l
 hit  "$_wr_out" "NOTE - whether the run of tLive has landed was not asked, and it was taken for a live one, $_wr_note"
 hit  "$(GOV_DEFAULT_BRANCH=gone run --check-commit "$_wr_m")" "it was taken for a live one, because this clone holds no ref for the default branch gone: git fetch origin"
 hit  "$(unset GOV_DEFAULT_BRANCH; GOV_REMOTE=nope run --check-commit "$_wr_m")" "it was taken for a live one, because GOV_REMOTE names nope, which is no remote of this repository (origin)"
+# TOOL-aNamedLanding-1: a landing declaration nobody can follow is no tip, though GOV_DEFAULT_BRANCH names a local branch
+# that holds the record. Two remotes and none chosen take that branch, as they always did. Red with the ladder's refusal
+# dropped: both answer `finished`, and nothing is said.
+git branch -qf main HEAD; git remote add spare nowhere
+_wr_out=$(unset GOV_REMOTE; GOV_DEFAULT_BRANCH=main run --check-commit "$_wr_m"); render_wr_answer "$?"
+same "TOOL-aNamedLanding-1 two remotes and none chosen are answered from the local default branch" "$_wr_got" "1 tLive, finished, $_wr_b/tLive/build/n.md: a new file under build/"
+git remote remove spare
+_wr_t=$(printf 'land\nmain\n' | git hash-object -w --stdin); _wr_t=$(printf '100644 blob %s\tlanding-branch\n' "$_wr_t" | git mktree); _wr_t=$(printf '040000 tree %s\t.governance\n' "$_wr_t" | git mktree)
+git update-ref refs/remotes/origin/main "$(git commit-tree "$_wr_t" -p HEAD -m "names two lines")"; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+_wr_out=$(unset GOV_REMOTE; GOV_DEFAULT_BRANCH=main run --check-commit "$_wr_m"); render_wr_answer "$?"
+same "TOOL-aNamedLanding-1 a declaration nobody can follow is never answered from a local branch" "$_wr_got" "0 none"
+hit  "$_wr_out" "it was taken for a live one, because .governance/landing-branch at refs/remotes/origin/main does not hold one line naming one branch"
+git symbolic-ref -d refs/remotes/origin/HEAD; git update-ref refs/remotes/origin/main HEAD; git branch -qf main "$_wr_2"
 fixture; _wr_out=$(git rev-parse HEAD | (unset GOV_DEFAULT_BRANCH; run --check-pushed)); render_wr_answer "$?"
 same "TOOL-aProppedDoor-5 R1 at the push that is no verdict" "$_wr_got" "2 none"
 set_wr_tree "$_wr_2"; git checkout -q -B side "$_wr_1"; echo 1 > src/side.sh; fixture; git checkout -q unit; git merge -q --no-commit --no-ff side >/dev/null 2>&1; echo 1 > src/slip.sh; git add -A
@@ -18927,6 +18970,136 @@ hit  "$out" "COMMIT the run-state file"
 same "the primary close freezes no roster" "$(grep -c '^units-at-landing:' "$dl_dir/$DL_R")" "0"
 same "the primary close freezes no asks" "$(grep -c '^asks-at-landing:' "$dl_dir/$DL_R")" "0"
 
+# ================== TOOL-aNamedLanding-2 — A DECLARED LANDING BRANCH IS THE ANCHOR ===============
+# ---- The fixture above with its kit on `land`: the bare remote's HEAD is `main`, which holds the
+# ---- declaration alone and shares no history with the run, so a reader that still answers `main` REFUSES
+# ---- and cannot pass by luck. GOV_DEFAULT_BRANCH and GOV_REMOTE are unset in every call, since an exported
+# ---- one would decide these arms. The stub lander pushes to `main`, so the landing push is made by hand.
+# ---- WHAT THESE DO NOT CHECK: the real lander over the same remote, which its own suite holds.
+nl_shim=$(mktemp -d); nl_git=$(command -v git)
+# Logs each network `ls-remote`, and fails or stalls the call whose number NL_FAIL or NL_STALL names.
+cat > "$nl_shim/git" <<NLG
+#!/usr/bin/env bash
+case " \$* " in
+  *" ls-remote --get-url "*) ;;
+  *" ls-remote "*)
+    printf '%s\n' "\$*" >> "$dl_out/ls.log"; nl_k=\$(grep -c . "$dl_out/ls.log")
+    [ "\${NL_FAIL:-0}" != "\$nl_k" ] || exit 128
+    [ "\${NL_STALL:-0}" != "\$nl_k" ] || sleep 30 ;;
+esac
+exec "$nl_git" "\$@"
+NLG
+chmod +x "$nl_shim/git"
+run_nl() { ( cd "$dl_dir" && unset GATE_SELFTESTS GOV_DEFAULT_BRANCH GOV_REMOTE && export DLOUT="$dl_out" PATH="$nl_shim:$PATH" \
+  && : > "$dl_out/ls.log" && run_main_at_head run_driver "$@" 2>&1 ); }
+read_nl_quiet() { # [an assignment to make after the source] -> `<status>|<ref>|<why>` of the quiet reader, and whatever it printed
+  ( cd "$dl_dir" && unset GOV_DEFAULT_BRANCH GOV_REMOTE && export PATH="$nl_shim:$PATH" && : > "$dl_out/ls.log" \
+    && . "$SCRIPT" && eval "${1:-:}" && read_advertised_tip; printf '%s|%s|%s' "$?" "$ADVQ_REF" "$ADVQ_WHY" )
+}
+write_nl_main() { # the file's bytes for printf %b, or no argument for no file -> the remote's main holds that, fetched
+  local _t _c
+  _t=$(if [ "$#" -gt 0 ]; then
+         _c=$(printf '%b' "$1" | run_dl_git hash-object -w --stdin)
+         _c=$(printf '100644 blob %s\tlanding-branch\n' "$_c" | run_dl_git mktree)
+         printf '040000 tree %s\t.governance\n' "$_c"
+       fi | run_dl_git mktree)
+  _c=$(run_dl_git commit-tree "$_t" -m "the default branch")
+  run_dl_git push -q -f origin "$_c":refs/heads/main; run_dl_git fetch -q origin main
+}
+init_dl_fixture
+run_dl_git checkout -q --detach "$dl_base"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "${GATE_PUSH_BASE:-unset}" >> "$DLOUT/bar.env"\necho "bar-stub ran"\n' > "$dl_dir/bin/bar.sh"
+run_dl_git commit -q -a -m "land: the bar records its push base" --no-verify
+nl_land=$(run_dl_git rev-parse HEAD)
+init_nl_fixture() { # write_nl_main's argument -> the run branch at land's tip, and the remote as declared
+  run_dl_git checkout -qf --detach "$nl_land"; run_dl_git clean -qfd
+  run_dl_git branch -qf unit "$nl_land"; run_dl_git checkout -q unit
+  run_dl_git push -q -f origin "$nl_land":refs/heads/land
+  write_nl_main "$@"
+}
+
+# ---- AC1: preflight, close, landing push and `--landed` all name `land`, and `main` never moves.
+init_nl_fixture 'land\n'
+nl_main=$(git --git-dir="$dl_origin" rev-parse main)
+out=$(run_nl --preflight tRun --keepalive-id k1); rc=$?
+same "AC1 the preflight over a declared landing branch exits 0" "$rc" "0"
+same "AC1 the record's anchor is the declared branch and its tip" \
+  "$(sed -n 's/^anchor-\(ref\|sha\): //p' "$dl_dir/$DL_R" | sort | tr '\n' ' ')" "$(printf '%s\n' refs/heads/land "$nl_land" | sort | tr '\n' ' ')"
+add_facts "$dl_dir/$DL_R" "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
+run_dl_git add -A >/dev/null && run_dl_git commit -q -m "run state" --no-verify
+nl_c=$(run_dl_git rev-parse HEAD)
+run_dl_git checkout -q --detach "$nl_land"
+run_dl_git merge -q --no-ff "$nl_c" -m "merge: tRun - land onto origin/land" >/dev/null
+run_dl_git update-ref refs/heads/unit "$(run_dl_git rev-parse HEAD)"; run_dl_git checkout -q unit
+rm -f "$dl_out/bar.env"
+out=$(run_nl --close tRun $DLOVR)
+hit  "$out" "phase LANDING, committed at"
+same "AC1 the bar's push base is the declared branch's tip" "$(tail -1 "$dl_out/bar.env" 2>/dev/null)" "$nl_land"
+nl_c=$(run_dl_git rev-parse HEAD)
+run_dl_git push -q origin HEAD:refs/heads/land
+out=$(run_nl --landed tRun); rc=$?
+same "AC1 --landed exits 0" "$rc" "0"
+hit  "$out" "phase LANDED (derived: ${nl_c:0:8} on refs/heads/land at ${nl_c:0:8})"
+same "AC1 the default branch did not move" "$(git --git-dir="$dl_origin" rev-parse main)" "$nl_main"
+
+# ---- AC2: with no file the default branch is the anchor again, and nothing asks for another branch.
+init_nl_fixture
+out=$(run_nl --preflight tRun --keepalive-id k1)
+hit  "$out" "no merge-base against the tip the remote advertises"
+n=$((n+1)); grep -q ' HEAD$' "$dl_out/ls.log" || { echo "FAIL AC2 the shim logged no read of the remote's HEAD, so the count below proves nothing"; st=1; }
+same "AC2 an undeclared remote is asked for no landing branch" "$(grep -c 'refs/heads/land$' "$dl_out/ls.log")" "0"
+
+# ---- AC3: the run's own branch, pushed, names itself. The file is read on the default branch alone.
+init_nl_fixture 'land\n'
+run_nl --preflight tRun --keepalive-id k1 >/dev/null
+mkdir -p "$dl_dir/.governance"; printf 'unit\n' > "$dl_dir/.governance/landing-branch"
+run_dl_git add -A >/dev/null && run_dl_git commit -q -m "a branch that names itself" --no-verify
+run_dl_git push -q -f origin HEAD:refs/heads/unit
+out=$(run_nl --preflight tRun --keepalive-id k1)
+hit  "$out" "anchor refs/heads/land at $nl_land"
+same "AC3 a branch that names itself is not the anchor" "$(read_nl_quiet)" "0|refs/heads/land|"
+run_dl_git push -q origin :refs/heads/unit
+
+# ---- AC4: a declaration nobody can follow is refused as itself, never as another state and never by
+# ---- falling back to `main`; the record gains no anchor and the quiet reader says why, printing nothing else.
+check_nl_refused() { # label · what the preflight prints · what the quiet reader's reason holds · [an assignment for its shell]
+  out=$(run_nl --preflight tRun --keepalive-id k1); rc=$?
+  same "AC4 $1: the preflight refuses" "$rc" "1"
+  hit  "$out" "$2"
+  n=$((n+1)); ! grep -qs '^anchor-' "$dl_dir/$DL_R" || { echo "FAIL AC4 $1: the refused preflight recorded an anchor"; st=1; }
+  out=$(read_nl_quiet "${4:-}")
+  same "AC4 $1: the quiet reader refuses and names no ref" "${out%|*}" "1|${5:-}"
+  hit  "$out" "$3"
+}
+nl_28="UNATTENDED check 28 FAILED — the remote answered and its declared landing branch cannot be followed: .governance/landing-branch at "
+init_nl_fixture 'land\nmain\n'
+check_nl_refused "two lines" "$nl_28" "does not hold one line naming one branch"
+init_nl_fixture ''
+check_nl_refused "an empty file" "$nl_28" "does not hold one line naming one branch"
+init_nl_fixture 'gone\n'
+run_dl_git push -q -f origin "$nl_land":refs/heads/x/refs/heads/gone
+check_nl_refused "a branch the remote does not hold" "names gone, and the remote origin holds no refs/heads/gone" "names gone, and the remote origin holds no refs/heads/gone"
+run_dl_git push -q origin :refs/heads/x/refs/heads/gone
+init_nl_fixture 'land\n'
+export NL_FAIL=2
+check_nl_refused "no answer to the second ask" "UNATTENDED check 27 FAILED — the remote did not answer" "the remote origin did not answer for refs/heads/land"
+unset NL_FAIL
+# The bound is the driver's own constant, so the process under test is a pinned copy with a short one.
+nl_drv="$nl_shim/unattended.sh"; write_pinned_driver "$nl_drv"; mutate "$nl_drv" 's/^REMOTE_BOUND=.*/REMOTE_BOUND="3"/'
+export NL_STALL=2
+nl_script=$SCRIPT; SCRIPT=$nl_drv; nl_mode=$UNATTENDED_HARNESS; UNATTENDED_HARNESS=process
+check_nl_refused "the bound fires on the second ask" "UNATTENDED check 27 FAILED — the remote observation was KILLED by this kit's own wall-clock bound" "was killed by this kit's own wall-clock bound"
+SCRIPT=$nl_script; UNATTENDED_HARNESS=$nl_mode; unset NL_STALL
+# Committed INSIDE the bare remote, so the object is not here. The quiet reader keeps the pair it observed.
+nl_c=$(git --git-dir="$dl_origin" commit-tree "$nl_land^{tree}" -p "$nl_land" -m ahead)
+git --git-dir="$dl_origin" update-ref refs/heads/land "$nl_c"
+check_nl_refused "an unfetched landing tip" "fetch and re-run: refs/heads/land at $nl_c" "the remote advertises refs/heads/land at ${nl_c:0:8}, a tip this clone does not have" "" refs/heads/land
+init_nl_fixture 'land\n'
+out=$( cd "$dl_dir" && env -u GATE_SELFTESTS -u GOV_REMOTE GOV_DEFAULT_BRANCH=main DLOUT="$dl_out" bash "$SCRIPT" --preflight tRun --keepalive-id k1 2>&1 ); rc=$?
+same "AC4 GOV_DEFAULT_BRANCH naming the default branch: the preflight refuses" "$rc" "1"
+hit  "$out" "GOV_DEFAULT_BRANCH names a branch the remote does not declare as its landing branch, and a branch the run can create with one push is not an anchor: env main against advertised refs/heads/land"
+rm -rf "$nl_shim"
+
 cd "$TMP" || exit 2
 rm -rf "$dl_dir" "$dl_out" "$dl_oroot"
 # ---- TOOL-dDerivedDocket-24 — THE INHERITED-RED POLICY at gates-green, the two escape routes and the
@@ -22979,6 +23152,20 @@ for cl_v in --quiesce --unlease; do
   same "WOM58 S7/S9 $cl_v outside its form exits 2" "$cl_rc" "2"; hit "$cl_out" "not done · the form is $cl_v <slug>"
 done
 same "WOM58 S7/S9 ...and the build lease s1 holds is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
+# ---- TOOL-aNamedLanding-1: the acquire's probe stands on the branch the remote's main declares. land holds a commit main
+# ---- lacks, and this clone's branch and an unmerged one were both cut from it, so under `refuse` an acquire measured from
+# ---- main is refused for that commit's path. Red with the anchor read from the remote's HEAD: exit 1, `lease refused`.
+( cd "$LF/c1" && git push -q origin --delete other two 2>/dev/null; git fetch -q --prune origin; git remote set-head origin main
+  git checkout -q main && mkdir -p .governance src && printf 'land\n' > .governance/landing-branch && printf 'leases = "refuse"\n' > .governance/policy.toml \
+    && git add -A && git commit -q -m "names land" --no-verify && git push -q origin main 2>/dev/null \
+    && git checkout -q -b land && echo landed > src/landed.sh && git add -A && git commit -q -m landed --no-verify \
+    && git checkout -q -b aside && echo theirs > src/aside.sh && git add -A && git commit -q -m aside --no-verify \
+    && git checkout -q -b mine land && echo ours > src/mine.sh && git add -A && git commit -q -m mine --no-verify \
+    && git push -q origin land aside 2>/dev/null && git fetch -q origin )
+la_out=$(unset GOV_REMOTE GOV_DEFAULT_BRANCH; run_lease_arm acquire build tF6); la_rc=$?
+same "TOOL-aNamedLanding-1 an acquire measured from the declared branch shares nothing and is admitted under refuse" "$la_rc" "0"
+hit  "$la_out" "1 unmerged remote ref(s) read"; miss "$la_out" "src/landed.sh"
+git -C "$LF/c1" checkout -q main
 # ---- AC19: CLAIM_MODES names `lease`; the GH19 arm above holds its eight cells typed.
 hit  "$gc_modes" "lease"
 rm -rf "$LF"
@@ -27956,6 +28143,31 @@ out=$(run_rx --park tRx --item q6 --reason r6 --withheld safety)
 hit  "$out" "a tip this clone does not have, so the commits past BASE"
 same "TOOL-dUnstuckLanding-19 AC6 the fact reads unlisted" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · unlisted"
 
+# ---- TOOL-aNamedLanding-2: the same absent tip where the last fetched main holds a landing declaration, one line
+# ---- or two. The tip is then not known to be the branch runs land on, so the park names no branch and records
+# ---- `unobserved`. The third pass declares nothing and is the control: it moves main the same way and reads
+# ---- `unlisted`. The commit is made inside the bare remote, so no fetch can have brought it here.
+for rx_decl in 'land\n' 'land\nmain\n' ''; do
+  build_rx_fixture no
+  (
+    cd "$rx_root/other" || exit 2
+    [ -z "$rx_decl" ] || { mkdir -p .governance && printf '%b' "$rx_decl" > .governance/landing-branch && git add -A; }
+    git commit -q --allow-empty -m "rx declares ${rx_decl:-nothing}" --no-verify && git push -q origin main
+  ) >/dev/null 2>&1
+  run_rx_git fetch -q origin main
+  RX_TIP=$(git --git-dir="$rx_root/origin.git" -c user.name=t -c user.email=t@t.test commit-tree 'main^{tree}' -p main -m "rx moved in the remote alone $rx_seq")
+  git --git-dir="$rx_root/origin.git" update-ref refs/heads/main "$RX_TIP"
+  out=$(run_rx --park tRx --item q6 --reason r6 --withheld safety)
+  if [ -n "$rx_decl" ]; then
+    hit  "$out" "unattended: refresh — the advertised tip was NOT observed, so this verdict stands on BASE"
+    hit  "$out" "the remote origin advertises ${RX_TIP:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch main and read again"
+    same "TOOL-aNamedLanding-2 a park over an unread declaration records no tip" "$(read_rx_fact refreshed-at)" "unobserved · park"
+  else
+    hit  "$out" "unattended: refresh — the remote advertises refs/heads/main at ${RX_TIP:0:8}, a tip this clone does not have, so the commits past BASE"
+    same "TOOL-aNamedLanding-2 with nothing declared the same park reads unlisted" "$(read_rx_fact refreshed-at)" "$RX_TIP · park · unlisted"
+  fi
+done
+
 # ---- AC7: under in-place nothing refreshes.
 build_rx_fixture yes
 sed -i 's/^LANDER_MODE=.*/LANDER_MODE="in-place"/' "$rx_root/repo/.unattended.conf"
@@ -29369,7 +29581,17 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5314 -> 5335 by TOOL-aHonedEdge-12: 21 region-four assertions in the same block, 2 on a trigger that owes
 # nothing and 19 counted either way by its skip branch: 11 over the three stubs, 5 on the held trigger and 3 on the
 # owner's key at the BASE. Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
-FLOOR_ASSERTIONS=5335
+# RAISED 5335 -> 5381 by TOOL-aNamedLanding-2: its declared landing branch block on the in-place fixture, 46
+# region-eight assertions, every one unconditional. COUNTED by a direct run of the block alone, which read 45, and
+# one `hit` added after it; no suite ran.
+
+# RAISED 5381 -> 5393 by the fix pass of TOOL-aNamedLanding-1: the overlap probe under a declaration, 6 region-one
+# assertions; the landed tip under one nobody can follow, 3 region-four; the lease acquire, 3 region-eight. COUNTED by a
+# direct run of each block alone; no suite ran.
+# RAISED 5393 -> 5402 by the fix pass of TOOL-aNamedLanding-2: the library's one line that takes its runner, 1 region-three
+# assertion, and a park over a declaration this clone could not read, 8 region-eight. COUNTED by a direct run of each
+# block alone; no suite ran.
+FLOOR_ASSERTIONS=5402
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -29534,7 +29756,8 @@ PROLOGUE_ARMS=20
 # RAISED 769 -> 772 by TOOL-aProppedDoor-5: the same 3 region-one parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 772 -> 786 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
 # RAISED 786 -> 791 by TOOL-dIndexedDesign-6: the same 5 region-one assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=791
+# RAISED 791 -> 797 by the fix pass of TOOL-aNamedLanding-1: the same 6 region-one declared-anchor assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=797
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -29633,7 +29856,8 @@ FLOOR_SHARD_2=375
 # RAISED 771 -> 788 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 788 -> 797 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 797 -> 804 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the same 7, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=804
+# RAISED 804 -> 805 by the fix pass of TOOL-aNamedLanding-2: the same 1 region-three assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=805
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -29678,7 +29902,8 @@ FLOOR_SHARD_3=804
 # RAISED 664 -> 674 by TOOL-dIndexedDesign-3: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 674 -> 686 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 686 -> 707 by TOOL-aHonedEdge-12: the same 21 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=707
+# RAISED 707 -> 710 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-four landed-tip assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=710
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 # RAISED 343 -> 349 by TOOL-aProppedDoor-3's fix pass: the same 6 region-five assertions, see FLOOR_ASSERTIONS.
@@ -29779,7 +30004,10 @@ FLOOR_SHARD_7=305
 # RAISED 1658 -> 1659 by TOOL-dRedeemedHarness-8: the same 1 region-eight child-beat assertion, see FLOOR_ASSERTIONS.
 # RAISED 1659 -> 1668 by TOOL-dRedeemedHarness-7: the same 8 region-eight assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 1668 -> 1672 by TOOL-dRedeemedHarness-3's fix pass: the same 4 region-eight h9c assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1672
+# RAISED 1672 -> 1718 by TOOL-aNamedLanding-2: the same 46 region-eight declared landing branch assertions, see FLOOR_ASSERTIONS.
+# RAISED 1718 -> 1721 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-eight declared-acquire assertions, see FLOOR_ASSERTIONS.
+# RAISED 1721 -> 1729 by the fix pass of TOOL-aNamedLanding-2: the same 8 region-eight unread-declaration assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1729
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

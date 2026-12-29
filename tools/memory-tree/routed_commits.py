@@ -1307,8 +1307,11 @@ def resolve_landed_tip(repo) -> tuple:
                   f"`git fetch {remote} '+refs/heads/*:refs/remotes/{remote}/*'`, then `git remote set-head {remote} -a`")
     else:
         reason = refusal
-    local = branch or (os.environ.get("GOV_DEFAULT_BRANCH") or "").strip() or "main"
-    sha = read_tip(f"refs/heads/{local}")
+    # A landing declaration the ladder refuses never falls back to main, which it says is the wrong branch
+    # (TOOL-aNamedLanding-1).
+    guess = "" if refusal.startswith(".governance/landing-branch at ") else "main"
+    local = branch or (os.environ.get("GOV_DEFAULT_BRANCH") or "").strip() or guess
+    sha = read_tip(f"refs/heads/{local}") if local else ""
     if sha:
         return sha, f"refs/heads/{local}", reason
     return "", "", reason or (f"this clone has no remote and no local branch {local}; run "
@@ -2694,6 +2697,22 @@ def run_selftest() -> int:
                 and "GOV_REMOTE names none" in asked["none"][2] and "export GOV_REMOTE=<remote>" in asked["detached"][2],
                 "TOOL-aLapsedWaiver-2 AC13 of two remotes the branch's own is asked, GOV_REMOTE and GOV_DEFAULT_BRANCH "
                 "choose another, and a refusal of the ladder is the reason beside the local branch", repr(asked))
+            # A landing declaration the ladder refuses is no tip: the local main it would fall back to is the branch
+            # the declaration says builds do not land on (TOOL-aNamedLanding-1).
+            at = build_clone("landing")
+            (at / ".governance").mkdir()
+            (at / ".governance" / "landing-branch").write_bytes(b"land\nmain\n")
+            run_git(at, "add", "-f", ".governance/landing-branch")
+            tree = run_git(at, "write-tree").decode("ascii").strip()
+            run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/main",
+                    run_git(at, "-c", "user.name=t", "-c", "user.email=t@e", "commit-tree", "-m", "d", tree).decode("ascii").strip())
+            refused = resolve_landed_tip(at)
+            with deviation_join.set_env_aside(GOV_DEFAULT_BRANCH="main"):
+                named = resolve_landed_tip(at)
+            print_arm(refused[:2] == ("", "") and refused[2].startswith(".governance/landing-branch at ")
+                and named == (old, "refs/heads/main", refused[2]),
+                "TOOL-aNamedLanding-1 a refused landing declaration is no tip, never the local main, and the environment "
+                "can still name one", f"{refused!r}\n{named!r}")
             # A default branch that is not `main`, and a stale `origin/main` that must not pass for it.
             other, t = build_fixture(root, "trunksrc", [
                 {"msg": "init", "files": {"legs.json": legs, "src/a.txt": "0\n", SPEC1: "# TOOL-tFix-1 — one\n"}},

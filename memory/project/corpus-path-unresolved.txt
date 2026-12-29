@@ -18,3 +18,4 @@ memory/builds/aDeferredBar/BACKLOG.md	tools/unattended/gate-guard.test.sh	1	60c8
 memory/builds/aMeasuredDrag/BACKLOG.md	tools/unattended/stop-guard.js	1	60c8b78073346adc2fe6a42c8bb71dca12f30b90	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97
 memory/builds/aNimbleMend/BACKLOG.md	tools/unattended/gate-guard.test.sh	2	60c8b78073346adc2fe6a42c8bb71dca12f30b90	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97
 memory/builds/dWellOiledMachine/BACKLOG.md	tools/roles/agents/gov-session.agent.md	1	60c8b78073346adc2fe6a42c8bb71dca12f30b90	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-97
+memory/guides/UNATTENDED-PROTOCOL.md	.governance/landing-branch	1	e145178b8257e223aedae72d424f0651518d849d	widened:2026-12-29-build-TOOL-aNamedLanding-2-widen-10

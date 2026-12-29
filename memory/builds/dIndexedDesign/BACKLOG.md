@@ -80,6 +80,14 @@
 - CLOSED · TOOL-dIndexedDesign-27 · by 6e6bdf3e3110833c7fee3b500f7ee367a2b3b627 · TOOL-dIndexedDesign-15 lands `plan-streams.js` and `handoff.py stage-efforts plan` prints a `planner` key
 - CLOSED · TOOL-dIndexedDesign-28 · by 2f4aed7bd5356890679ec97d671e276b0e5849bc · TOOL-dIndexedDesign-14 S11 carries the scout's classes to the spec writer's `bug-classes` slot through `gen_build_index.py --bug-classes`, dark while the cap is 0
 - CLOSED · TOOL-dIndexedDesign-29 · by 3335d080c2 · TOOL-dIndexedDesign-20: row F6 fires on the outcome `feature` of `item.design.reentry`, whose routes are now its two levels; `loop_table.py move` reads `decomposed` for it (AC12)
+- CLOSED · TOOL-dIndexedDesign-68 · by TOOL-dIndexedDesign-68 · the owner approved deviation 577 of TOOL-dIndexedDesign-14 on 2026-12-28; the decision row TOOL-dIndexedDesign-68 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-69 · by TOOL-dIndexedDesign-69 · the owner approved deviation 580 of TOOL-dIndexedDesign-14 on 2026-12-28; the decision row TOOL-dIndexedDesign-69 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-70 · by TOOL-dIndexedDesign-70 · the owner approved deviation 548 of TOOL-dIndexedDesign-2 on 2026-12-28; the decision row TOOL-dIndexedDesign-70 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-71 · by TOOL-dIndexedDesign-71 · the owner approved deviation 564 of TOOL-dIndexedDesign-5 on 2026-12-28; the decision row TOOL-dIndexedDesign-71 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-72 · by TOOL-dIndexedDesign-72 · the owner approved deviation 565 of TOOL-dIndexedDesign-5 on 2026-12-28; the decision row TOOL-dIndexedDesign-72 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-73 · by TOOL-dIndexedDesign-73 · the owner approved deviation 700 of TOOL-dIndexedDesign-38 on 2026-12-28; the decision row TOOL-dIndexedDesign-73 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-74 · by TOOL-dIndexedDesign-74 · the owner approved deviation 703 of TOOL-dIndexedDesign-38 on 2026-12-28; the decision row TOOL-dIndexedDesign-74 in DECISIONS.md records it, and the pass stays
+- CLOSED · TOOL-dIndexedDesign-75 · by TOOL-dIndexedDesign-75 · the owner approved deviation 635 of TOOL-dIndexedDesign-46 on 2026-12-28; the decision row TOOL-dIndexedDesign-75 in DECISIONS.md records it, and the pass stays
 - KEEP · TOOL-dIndexedDesign-30 · both classifiers have landed, each with its own direction table; one shared function is a change of its own over two kits
 - KEEP · TOOL-dIndexedDesign-55 · the coverage reading runs after the landing, and the owner then restores `design.coverage`
 - KEEP · TOOL-dIndexedDesign-56 · a build of its own
@@ -95,18 +103,10 @@
 - KEEP · TOOL-dIndexedDesign-66 · a repair of two kits this build did not change for it, for the next build that edits either
 - KEEP · TOOL-dIndexedDesign-67 · three consolidations across kits, none owed by a unit of this build
 - SEV · TOOL-dIndexedDesign-68 · HIGH · a breaking deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-68 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-69 · HIGH · a breaking deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-69 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-70 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-70 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-71 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-71 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-72 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-72 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-73 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-73 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-74 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-74 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dIndexedDesign-75 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
-- KEEP · TOOL-dIndexedDesign-75 · filed by the close for the owner's review of a deviation; outside this build's goal

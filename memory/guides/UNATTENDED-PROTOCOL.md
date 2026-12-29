@@ -60,6 +60,12 @@ properties, all mechanical:
   INTEGRITY, not a narrowing of the grant. **It does not hold on the second anchor**: there the BASE is
   a tip the run itself pushed, so it can re-satisfy the comparison against its own new bytes.
 
+**A declared landing branch stands for the default branch throughout.** Where
+`.governance/landing-branch` at the tip the remote advertises for its own HEAD names a branch, the
+anchor is that branch and its advertised tip. The file is read on the default branch alone, one hop,
+so a branch that names itself gains nothing. The limit: where the remote does not protect its default
+branch, a run holding the push credential can change the file there, and only the local hook refuses it.
+
 **A SECOND ANCHOR, when the project declares one.** `ANCHOR_SCOPE="published"` admits the tip the
 remote advertises for the run's OWN branch — used only when the README does not resolve at the
 merge-base, and only when that tip is an ancestor of HEAD. Absent, blank or misspelled keeps the
@@ -204,7 +210,8 @@ belonging here:
    Nothing blocks on a proposal, and `--status` counts them apart from the questions.
 4. **The run's BASE sha**, pinned once at run start. It is a runtime observation with no
    re-derivable source: a build with N sub-specs has N per-unit bases, none of which is the run's.
-5. **The anchor ref name**, as the remote advertised it for its own HEAD at pin time.
+5. **The anchor ref name**, as the remote advertised it at pin time for its own HEAD, or for the
+   declared landing branch.
 6. **The anchor tip sha**, from that same advertisement.
 7. **The endpoint URL** it was observed from.
 8. **The roster AT LANDING**, frozen by `--landed` alone (`--close` in-place).

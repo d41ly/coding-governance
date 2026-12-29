@@ -297,6 +297,110 @@ def resolve_prefix_token(spelled, troot):
 # <<< resolve_prefix_token
 
 
+# >>> remote_ladder_py -- canonical copy: resolve_remote.py in the gov lib dir (byte-identical; gated)
+def read_landing(root, rev):
+    """-> (branch, refusal): the branch .governance/landing-branch names at <rev>, a commit or a ref. Both
+    are empty where <rev> holds no file. A failed read is a refusal, never "no file", and no refusal prints
+    the content. Bytes are read: text mode would accept a leading space or a lone CR.
+    """
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        except OSError:
+            return None
+        return p.stdout if p.returncode == 0 else None
+
+    at = ".governance/landing-branch at " + rev
+    unread = at + " cannot be read in this clone. Fetch that commit first."
+    # --full-tree: without it the path is taken from <root>, and a subdirectory reads "no file".
+    row = read("ls-tree", "--full-tree", rev, "--", ".governance/landing-branch")
+    if row is None:
+        return "", unread
+    if not row:
+        return "", ""
+    data = b""
+    if row.startswith(b"100"):
+        data = read("cat-file", "blob", row.split()[2].decode("ascii"))
+        if data is None:
+            return "", unread
+    try:
+        name = data.rstrip(b"\r\n").decode("utf-8")
+        # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+        said = read("check-ref-format", "--branch", name) if name else None
+    except ValueError:  # no UTF-8, or a NUL no argument can carry
+        said = None
+    if said is None or said.rstrip(b"\r\n") != name.encode("utf-8"):
+        return "", (at + " does not hold one line naming one branch. A person corrects it on the remote, "
+                    "then this clone fetches.")
+    return name, ""
+
+
+def resolve_remote(root):
+    """-> (remote, branch, observed, refusal) for the repository at <root>. Fetches nothing.
+
+    remote    GOV_REMOTE, else branch.<current>.remote unless it is ".", else the ONLY remote.
+              Several remotes and none chosen, or a chosen name that is not a remote here, is a
+              REFUSAL naming GOV_REMOTE. No remote at all is remote "" and NO refusal: the caller
+              keeps its own no-remote fallback.
+    observed  the branch refs/remotes/<remote>/HEAD names, or "", then the branch .governance/landing-branch
+              names there: one hop, read at the tracking ref. A caller whose GOV_DEFAULT_BRANCH only
+              CROSS-CHECKS the observation reads this one.
+    branch    GOV_DEFAULT_BRANCH, else observed, else "".
+    A refusal empties the other three, so no caller can pick a remote the ladder refused.
+    """
+    import os
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+        return p.stdout.strip() if p.returncode == 0 else ""
+
+    names = read("remote").split()
+    listed = " ".join(names) or "none"
+    # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous
+    # (`heads/x`, `remotes/r/x`), and the prefix is stripped exactly instead.
+    cur = read("symbolic-ref", "--quiet", "HEAD")
+    cur = cur[len("refs/heads/"):] if cur.startswith("refs/heads/") else ""
+    remote, how = os.environ.get("GOV_REMOTE") or "", "GOV_REMOTE"
+    if not remote and cur:
+        remote, how = read("config", "branch." + cur + ".remote"), "branch." + cur + ".remote"
+        if remote == ".":
+            remote = ""
+    if not remote and len(names) == 1:
+        remote = names[0]
+    if not remote and len(names) > 1:
+        where = "branch " + cur if cur else "a detached HEAD"
+        return "", "", "", ("cannot choose a remote: GOV_REMOTE is unset, %s has no configured remote, "
+                            "and this repository has %d remotes (%s). Name it: export GOV_REMOTE=<remote>."
+                            % (where, len(names), listed))
+    if remote and remote not in names:
+        return "", "", "", ("%s names %s, which is no remote of this repository (%s). Name one that is: "
+                            "export GOV_REMOTE=<remote>." % (how, remote, listed))
+    observed = ""
+    if remote:
+        pre = "refs/remotes/" + remote + "/"
+        head = read("symbolic-ref", "--quiet", pre + "HEAD")
+        if head.startswith(pre) and len(head) > len(pre):
+            observed = head[len(pre):]
+            landing, why = read_landing(root, head)
+            # A default branch this clone never fetched declares nothing here, and its readers say the ref is missing.
+            if why and read("rev-parse", "--verify", "--quiet", head + "^{commit}"):
+                return "", "", "", why
+            if landing and not read("rev-parse", "--verify", "--quiet", pre + landing + "^{commit}"):
+                return "", "", "", (".governance/landing-branch at %s names %s, and this clone holds no %s. Fetch it: "
+                                    "git fetch %s +refs/heads/%s:%s."
+                                    % (head, landing, pre + landing, remote, landing, pre + landing))
+            observed = landing or observed
+    return remote, os.environ.get("GOV_DEFAULT_BRANCH") or observed, observed, ""
+# <<< remote_ladder_py
+
+
 class Refused(Exception):
     """Nothing can be graded; the text says why."""
 
@@ -694,13 +798,38 @@ def derive_owed_suites(files, legs):
 # --- copies and runs ----------------------------------------------------------------------------------------------
 
 def read_defaults(repo):
-    """Return (remote HEAD, the branch it names), both in full, for each remote whose default branch is known here."""
-    return re.findall(r"^(\S+) (refs/remotes/\S+)$", read_git(
-        repo, "for-each-ref", "--format=%(refname) %(symref)", "refs/remotes/*/HEAD"), re.M)
+    """Return (remote HEAD, a branch), both in full, for each remote whose default branch is known here.
+
+    Where `.governance/landing-branch` on that branch names another one, the pair of the named branch follows, so the
+    last pair of a remote names the branch builds land on. A declaration nobody can follow is refused.
+    """
+    remotes, found = read_git(repo, "remote").split(), []
+    for head, ref in re.findall(r"^(\S+) (refs/remotes/\S+)$", read_git(
+            repo, "for-each-ref", "--format=%(refname) %(symref)", "refs/remotes/*/HEAD"), re.M):
+        remote = head.split("/")[2]
+        if remote not in remotes:
+            # what set_defaults wrote into a clone: the pointer was followed there, and each branch lies at one commit
+            beside = read_git(repo, "for-each-ref", "--format=%(refname)", f"--points-at={ref}", f"refs/remotes/{remote}/").split()
+            found += [(head, name) for name in beside if name not in (head, ref)] + [(head, ref)]
+            continue
+        kept = os.environ.get("GOV_REMOTE")
+        os.environ["GOV_REMOTE"] = remote  # the ladder's own way to be told the remote, for this one call
+        try:
+            _, _, observed, refusal = resolve_remote(repo)
+        finally:
+            if kept is None:
+                del os.environ["GOV_REMOTE"]
+            else:
+                os.environ["GOV_REMOTE"] = kept
+        if refusal:
+            raise Refused(refusal)
+        # a pointer into another remote's branches observes nothing, and stands as it is
+        found += dict.fromkeys([(head, ref), (head, f"refs/remotes/{remote}/{observed}" if observed else ref)])
+    return found
 
 
 def set_defaults(copy, defaults, commit):
-    """Give a copy those remote branches at `commit`, with no remote behind them."""
+    """Give a copy those remote branches at `commit`, with no remote behind them; each HEAD names the last of its own."""
     for head, ref in defaults:
         run_git(copy, "update-ref", ref, commit)
         run_git(copy, "symbolic-ref", head, ref)
@@ -717,7 +846,9 @@ def build_bench(repo, work, old, new, limit=None):
              "observer": work / "observer"}
     objects = read_git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects")
     defaults = read_defaults(repo)
-    branches = [ref.split("/", 3)[3] for _, ref in defaults] or ["main"]
+    # the branch each remote HEAD ends at comes first, so HEAD stands on it
+    refs = (*dict(defaults).values(), *(ref for _, ref in defaults))
+    branches = list(dict.fromkeys(ref.split("/", 3)[3] for ref in refs)) or ["main"]
     for side in ("old", "new"):
         copy = bench[side] = work / side
         copy.mkdir(parents=True)

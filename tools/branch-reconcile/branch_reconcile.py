@@ -148,6 +148,45 @@ def read_git(root, *args):
 # The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
 # named on its marker line and gated by the resolve-python self-test.
 # >>> remote_ladder_py -- canonical copy: resolve_remote.py in the gov lib dir (byte-identical; gated)
+def read_landing(root, rev):
+    """-> (branch, refusal): the branch .governance/landing-branch names at <rev>, a commit or a ref. Both
+    are empty where <rev> holds no file. A failed read is a refusal, never "no file", and no refusal prints
+    the content. Bytes are read: text mode would accept a leading space or a lone CR.
+    """
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        except OSError:
+            return None
+        return p.stdout if p.returncode == 0 else None
+
+    at = ".governance/landing-branch at " + rev
+    unread = at + " cannot be read in this clone. Fetch that commit first."
+    # --full-tree: without it the path is taken from <root>, and a subdirectory reads "no file".
+    row = read("ls-tree", "--full-tree", rev, "--", ".governance/landing-branch")
+    if row is None:
+        return "", unread
+    if not row:
+        return "", ""
+    data = b""
+    if row.startswith(b"100"):
+        data = read("cat-file", "blob", row.split()[2].decode("ascii"))
+        if data is None:
+            return "", unread
+    try:
+        name = data.rstrip(b"\r\n").decode("utf-8")
+        # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+        said = read("check-ref-format", "--branch", name) if name else None
+    except ValueError:  # no UTF-8, or a NUL no argument can carry
+        said = None
+    if said is None or said.rstrip(b"\r\n") != name.encode("utf-8"):
+        return "", (at + " does not hold one line naming one branch. A person corrects it on the remote, "
+                    "then this clone fetches.")
+    return name, ""
+
+
 def resolve_remote(root):
     """-> (remote, branch, observed, refusal) for the repository at <root>. Fetches nothing.
 
@@ -155,8 +194,9 @@ def resolve_remote(root):
               Several remotes and none chosen, or a chosen name that is not a remote here, is a
               REFUSAL naming GOV_REMOTE. No remote at all is remote "" and NO refusal: the caller
               keeps its own no-remote fallback.
-    observed  the branch refs/remotes/<remote>/HEAD names, or "". A caller whose GOV_DEFAULT_BRANCH
-              only CROSS-CHECKS the observation reads this one.
+    observed  the branch refs/remotes/<remote>/HEAD names, or "", then the branch .governance/landing-branch
+              names there: one hop, read at the tracking ref. A caller whose GOV_DEFAULT_BRANCH only
+              CROSS-CHECKS the observation reads this one.
     branch    GOV_DEFAULT_BRANCH, else observed, else "".
     A refusal empties the other three, so no caller can pick a remote the ladder refused.
     """
@@ -198,6 +238,15 @@ def resolve_remote(root):
         head = read("symbolic-ref", "--quiet", pre + "HEAD")
         if head.startswith(pre) and len(head) > len(pre):
             observed = head[len(pre):]
+            landing, why = read_landing(root, head)
+            # A default branch this clone never fetched declares nothing here, and its readers say the ref is missing.
+            if why and read("rev-parse", "--verify", "--quiet", head + "^{commit}"):
+                return "", "", "", why
+            if landing and not read("rev-parse", "--verify", "--quiet", pre + landing + "^{commit}"):
+                return "", "", "", (".governance/landing-branch at %s names %s, and this clone holds no %s. Fetch it: "
+                                    "git fetch %s +refs/heads/%s:%s."
+                                    % (head, landing, pre + landing, remote, landing, pre + landing))
+            observed = landing or observed
     return remote, os.environ.get("GOV_DEFAULT_BRANCH") or observed, observed, ""
 # <<< remote_ladder_py
 
@@ -431,19 +480,22 @@ def read_worktrees(root):
 
 
 def read_refs(root, remote):
-    refs = []
+    """-> (refs, pointed): every local branch and branch of <remote>, and the branch <remote>/HEAD points at,
+    "" where it points at none."""
+    refs, pointed = [], ""
     scopes = ["refs/heads"] + ([f"refs/remotes/{remote}"] if remote else [])
     out = read_git(root, "for-each-ref",
-                   "--format=%(refname)%00%(objectname)%00%(committerdate:unix)", *scopes)
+                   "--format=%(refname)%00%(objectname)%00%(committerdate:unix)%00%(symref)", *scopes)
     for line in out.splitlines():
-        name, sha, ct = line.split("\0")
+        name, sha, ct, symref = line.split("\0")
         if name == f"refs/remotes/{remote}/HEAD":
+            pointed = symref.removeprefix(f"refs/remotes/{remote}/")
             continue
         local = name.startswith("refs/heads/")
         short = name[len("refs/heads/"):] if local else name[len("refs/remotes/"):]
         refs.append({"kind": "local" if local else "remote", "name": short, "ref": name, "tip": sha,
                      "ct": int(ct or 0)})
-    return refs
+    return refs, pointed
 
 
 def read_stash(root):
@@ -479,13 +531,15 @@ def read_inventory(root):
     remote, branch, ref, notes = resolve_default(root)
     tip = read_git(root, "rev-parse", ref)
     primary, worktrees = read_worktrees(root)
-    # EVERY NAME THE DEFAULT GOES BY is kept (TOOL-dSweptBranches-12): the branch the ladder chose
-    # and the remote's own HEAD branch, which differ when GOV_DEFAULT_BRANCH overrides the remote.
+    # EVERY NAME THE DEFAULT GOES BY is kept (TOOL-dSweptBranches-12): the branch the ladder chose, the
+    # one it observes, which differ when GOV_DEFAULT_BRANCH overrides the remote, and the branch the
+    # remote's HEAD points at, which a landing declaration leaves behind (TOOL-aNamedLanding-1).
     observed = resolve_remote(root)[2]
+    refs, pointed = read_refs(root, remote)
     return {"root": str(root), "remote": remote, "branch": branch, "default_ref": ref, "leased": read_leased(root),
-            "default_names": sorted({branch, observed} - {""}),
+            "default_names": sorted({branch, observed, pointed} - {""}),
             "default_tip": tip, "default_ct": read_commit_time(root, ref), "notes": notes,
-            "primary": primary, "worktrees": worktrees, "refs": read_refs(root, remote),
+            "primary": primary, "worktrees": worktrees, "refs": refs,
             "stash": read_stash(root), "skips": {}, "fresh": FRESH_HOURS * 3600, "now": time.time()}
 
 

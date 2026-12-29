@@ -109,8 +109,10 @@ allowed values and every check.
 
 - **Read a key:** `python tools/policy/policy.py get budgets.enforce` prints the key's value: a
   string as itself, a number or `true`/`false` as TOML spells it, a list one member per line. It
-  reads the file **as committed at the landed revision**: the tip of the branch
-  `refs/remotes/<remote>/HEAD` names. A clone sets that ref, and `git remote set-head <remote> -a`
+  reads the file **as committed at the landed revision**: the tip of the branch builds land on. That is the
+  branch `refs/remotes/<remote>/HEAD` names, or the one that branch names in `.governance/landing-branch`
+  ([Land on a branch other than the default one](landing.md#land-on-a-branch-other-than-the-default-one)).
+  A clone sets that ref, and `git remote set-head <remote> -a`
   sets it after a first push; `export GOV_DEFAULT_BRANCH=<branch>` names the branch outright. In a
   clone with no remote it is the local branch `GOV_DEFAULT_BRANCH` names. When neither names one,
   `main` is the fallback, and a repository with no `main` refuses, naming the missing ref and these
