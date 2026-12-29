@@ -10,7 +10,7 @@ cannot all be true. The deployer grades an address by `test_public_remote` befor
 this reader cannot disagree about which address may stand.
 
 WHAT IT DOES NOT CHECK: that the tag exists, or that the address answers. An adopter's bar has neither to ask. A
-user name with no password in an `https` address passes here.
+secret passes in an scp-form address, `user:<secret>@host:path`, and in a malformed one whose userinfo opens with `@`.
 """
 import re
 
@@ -23,6 +23,18 @@ OWN_REMOTE = "."
 PUBLIC_REMOTE_RE = re.compile(r"(?i)(?:https|ssh)://[^\s/]+(?:/\S*)?|(?:[^\s/:@]+@)?[^\s/:@]{2,}:(?!//)\S+")
 #: A user and a password ahead of the host, to the last `@` before the first `/`.
 PASSWORD_RE = re.compile(r"(?i)[a-z][a-z0-9+.-]*://[^\s/]*:[^\s/]*@.*")
+
+
+# >>> remote_userinfo_py -- canonical copy: remote_userinfo.py in the gov lib dir (byte-identical; gated)
+#: `<scheme>://<userinfo>@`, anywhere in the text, so an address inside another's query is read too.
+REMOTE_USERINFO_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*)://[^/\s@]+@")
+
+
+def test_remote_userinfo(url) -> bool:
+    """Whether `url` holds a `<scheme>://` address with a userinfo under a scheme that is no ssh one: over https a bare
+    user may be a token. An ssh address names its user, so it answers False, and a password in one is not seen here."""
+    return any(m.group(1).lower() not in ("ssh", "git+ssh", "ssh+git") for m in REMOTE_USERINFO_RE.finditer(url))
+# <<< remote_userinfo_py
 
 
 def test_receipt_fields(receipt) -> bool:
@@ -61,6 +73,9 @@ def check_release_field(receipt) -> str:
         return ""
     if not test_public_remote(remote):
         return "source_remote is no https, ssh or scp address, so it may be a path on somebody's disk"
+    # Never the value: either line is printed into a log.
     if PASSWORD_RE.fullmatch(remote):
-        return "source_remote holds a password"  # never the value: this line is printed into a log
+        return "source_remote holds a password"
+    if test_remote_userinfo(remote):
+        return "source_remote holds a user name or a token ahead of a host"
     return ""
