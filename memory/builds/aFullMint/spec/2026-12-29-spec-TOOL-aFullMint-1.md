@@ -9,6 +9,7 @@
 | [2026-12-29-build-KICK-aFullMint-2-agent-ledger.md](../build/2026-12-29-build-KICK-aFullMint-2-agent-ledger.md) | log | KICK-aFullMint-2 |
 | [2026-12-29-build-KICK-aFullMint-2-reuse-scout.md](../build/2026-12-29-build-KICK-aFullMint-2-reuse-scout.md) | research | KICK-aFullMint-2 |
 | [2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv](../build/2026-12-29-build-KICK-aFullMint-2-role-metrics.tsv) | log | KICK-aFullMint-2 |
+| [2026-12-29-build-KICK-aFullMint-2-runlog-4e64797f.md](../build/2026-12-29-build-KICK-aFullMint-2-runlog-4e64797f.md) | log | KICK-aFullMint-2 |
 | [2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md](../build/2026-12-29-build-TOOL-aFullMint-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-29-build-TOOL-aFullMint-1-flake-1.md](../build/2026-12-29-build-TOOL-aFullMint-1-flake-1.md) | flake | — |
 | [2026-12-29-build-TOOL-aFullMint-1-flake-2.md](../build/2026-12-29-build-TOOL-aFullMint-1-flake-2.md) | flake | — |
