@@ -1823,6 +1823,9 @@ def run_target_argv(argv: list[str] | tuple[str, ...], target: pathlib.Path,
     An adopter spawn passes its entry's `ctx`: where it holds `{skill_home}`, the spawn is given it as
     `GOV_SKILL_HOME`, the Skill home each Skill kit's adopter reads (TOOL-dWellOiledMachine-14 S7).
     """
+    if test_offer_mode():   # its callers decline first; one that did not is a finding of theirs, by this exit
+        add_unrun("regenerate" if ctx is None else "adopter", argv[-1], argv)
+        return subprocess.CompletedProcess(list(argv), 1, "", "the offer mode runs none of the target's code")
     env = {**os.environ, "GOV_SKILL_HOME": ctx["skill_home"]} if ctx and "skill_home" in ctx else None
     return subprocess.run(resolve_shell_argv(list(argv)), cwd=str(target), capture_output=True,
                           text=True, encoding="utf-8", errors="replace", env=env)
@@ -5585,8 +5588,10 @@ SHELL_EXEC_SITES = {
     # suite's H1 derivation counts every `resolve_shell_argv` caller as resolving target values, and
     # the conservative label is the one that cannot understate a site's exposure.
     "run_probe_in_empty_dir": "target",
-    "exempt_leg": "target",          # a hole probe re-run to decide a leg exemption — same shape
-    "_cmd_apply": "target",          # the configure-step adopter argv — same shape, writing verb
+    "check_hole_open": "target",     # a hole probe re-run to decide a leg exemption — same shape
+    # TOOL-dRedressedBar-23 moved the three adopter and regenerate spawns of `apply` and `update` into one helper.
+    # Its argv is gov's and passes `target_context`, so the target's token values are in it.
+    "run_target_argv": "target",
     "read_gate_verdicts": "target",  # the target's own `[gate_runner].command` — apply-only, printed
     "decline_findings": "target",    # `[[decline]].discharge.command` — opt-in, printed
     "hook_probe": "target-code",     # `git hook run pre-commit` — gov's ARGV, the TARGET's SCRIPT
@@ -5599,7 +5604,10 @@ SHELL_EXEC_SITES = {
     # target value — the receipt row's `path`, re-graded strictly every run — substituted into it.
     # `target` and not `target-code`, because it is reached from the read-only `check` too.
     "measure_contract_parity": "target",
-    "check_runs": "gov",             # a bash candidate probed with `-c :` — gov's own candidate list
+    # Gov's own policy reader and drift verb, each run over the target's files as data: gov's argv, and no value of
+    # the target's in it but the target's own path.
+    "read_policy_value": "gov",
+    "read_unit_drift": "gov",
     # ---- ROUND 4's M4 admitted these five. Each is a spawn whose SUBCOMMAND this census cannot
     # ---- resolve from the argv node, which is now a HIT rather than a silent allowlist entry: the
     # ---- old predicate read literal elements only, so gov's own `git` wrapper presented as
@@ -5631,20 +5639,7 @@ SHELL_EXEC_SITES = {
                                      # read. Gov's own verbs choose it. NOT `dirty_claimed_paths`:
                                      # the census keys on the INNERMOST enclosing function, which my
                                      # first cut got wrong by attributing nested calls to the outer
-                                     # one too. Same reason `check_runs` above covers the bash probe
-                                     # rather than its enclosing `resolve_bash`.
-    # `_cmd_update` LOST ITS ROW AND EARNED A NEW ONE, one unit apart, which is the pair working
-    # rather than churn. DEPL-dRetiredFork-4 moved its `git rm ... + deleted` BinOp to
-    # `git_pathspec`, so the old row went stale and came out. DEPL-dRetiredFork-3 then gave the
-    # verb its FIRST target-side execution -- the re-render and regenerate argv -- so it spawns
-    # again, for a different reason, and is declared again.
-    #
-    # `target`, AND I LABELLED IT `gov` FIRST. The reasoning was that the argv is gov-authored
-    # and never comes from the target's deploy.toml, which is true and is not the question this
-    # table asks. The argv is resolved through `target_context`, so TARGET TOKEN VALUES are
-    # interpolated into it -- and this table's own definition of `target` is that the target
-    # influences the argv, whatever the template's provenance. A paired arm caught it by name.
-    "_cmd_update": "target",
+                                     # one too.
     # TOOL-aMendedFleet-65 gave `mint` the minted kits' `[[regenerate]]` argvs to run, and no row;
     # TOOL-aMeteredSweep-1 adds it. Gov's own descriptors, tokens from `canonical_ctx`, in gov's tree,
     # from a writing verb. `target` anyway, on `run_probe_in_empty_dir`'s reasoning: the argv passes
@@ -5671,10 +5666,98 @@ SHELL_EXEC_SITES = {
 # `decline_findings` pays and the others do not; the selftest names the five that do not, on every
 # run, rather than implying coverage this table cannot deliver.
 #
-# `_cmd_update` is deliberately ABSENT: every spawn in it is literal `git` plumbing, so the widened
-# census does not see it, and declaring a row the census cannot find would red the both-directions
+# `_cmd_update` and `_cmd_apply` are deliberately ABSENT: every spawn in them is literal `git` plumbing, so the
+# census does not see them, and declaring a row the census cannot find would red the both-directions
 # arm. That arm catching it is the arm working.
 SHELL_EXEC_LABELS = ("gov", "target", "target-code")
+
+# THE OFFER MODE, `update --offer` (DEPL-dShippedRelease-16): an update of a target nobody attends, run by gov over a clone of
+# an adopter's branch, that starts nothing the target's tree holds. What each site of the table above does in it: `refuse`, it
+# starts nothing and says what it left unrun; `unreachable`, no call of `update` arrives there; `gov`, it runs gov's own program;
+# and `step`, the one spawn of an upgrade step, in upgrade_steps.py, which runs gov's step under the isolation contract.
+# `offer.py#derive_offer_census` derives which sites `_cmd_update` reaches and reds a row that says otherwise, a `refuse` site
+# that never asks `test_offer_mode`, and a spawn with no row. WHAT IT DOES NOT SEE: literal `git` plumbing, which starts a
+# program of the target's only by its configuration, so `check_offer_env` and `check_target_local_config` refuse that.
+OFFER_MODE = {
+    "run_target_argv": "refuse", "run_kit_check": "refuse", "run_hole_probes": "refuse",
+    "measure_contract_parity": "refuse", "run_fragment_merges": "refuse", "remove_wired_fragments": "refuse",
+    "decline_findings": "refuse",
+    "hook_probe": "unreachable", "check_hole_open": "unreachable", "read_gate_verdicts": "unreachable",
+    "run_probe_in_empty_dir": "unreachable", "cmd_mint": "unreachable",
+    "read_policy_value": "gov", "read_unit_drift": "gov", "git_pathspec": "gov", "read": "gov", "git": "gov", "_names": "gov",
+    "run_bounded": "gov", "run_tree_kill": "gov",
+    "run_step_isolated": "step",
+}
+#: The kinds of a target's program the mode leaves unrun, in the order the offer's order names them.
+OFFER_KINDS = ("regenerate", "adopter", "wiring", "check", "hole", "parity", "step")
+#: What one run in the mode left undone, `write_offer_report`'s document, or None outside the mode.
+_OFFER_RUN: dict | None = None
+
+
+def set_offer_mode(on: bool) -> None:
+    """Switch the offer mode of this process, which starts each run with an empty report."""
+    global _OFFER_RUN
+    _OFFER_RUN = {"unrun": {k: [] for k in OFFER_KINDS}, "steps": {"applied": [], "attended": []}, "findings": []} if on else None
+
+
+def test_offer_mode() -> bool:
+    """Whether this process runs `update --offer`, the one question each refuse point asks."""
+    return _OFFER_RUN is not None
+
+
+def add_unrun(kind: str, subject: str, argv=()) -> None:
+    """Keep that the mode did not run `subject`, one of `OFFER_KINDS`, whose resolved command is `argv`; nothing outside it."""
+    if _OFFER_RUN is not None:
+        row = {"subject": str(subject), "argv": [str(a) for a in argv]}
+        if row not in _OFFER_RUN["unrun"][kind]:
+            _OFFER_RUN["unrun"][kind].append(row)
+
+
+def check_offer_env() -> None:
+    """A Refusal unless this process carries the isolation `upgrade_steps.build_step_env` gives, whole: with the operator's own
+    configuration one of the many `git` calls of `update` could run a hook, a helper or a program git finds by a name."""
+    n = os.environ.get("GIT_CONFIG_COUNT", "")
+    pairs = [(os.environ.get(f"GIT_CONFIG_KEY_{i}", "").lower(), os.environ.get(f"GIT_CONFIG_VALUE_{i}", ""))
+             for i in range(int(n) if n.isdigit() else 0)]
+    hooks = pathlib.Path(dict(pairs).get("core.hookspath") or os.devnull)
+    helpers = [v for k, v in pairs if k == "credential.helper"]
+    missing = [what for what, held in (
+        ("GIT_CONFIG_NOSYSTEM=1", os.environ.get("GIT_CONFIG_NOSYSTEM") == "1"),
+        (f"GIT_CONFIG_GLOBAL={os.devnull}", os.environ.get("GIT_CONFIG_GLOBAL") == os.devnull),
+        ("a core.hooksPath that names an empty directory", hooks.is_dir() and not any(hooks.iterdir())),
+        ("a credential.helper that is empty", bool(helpers) and not any(helpers)),
+        ("NoDefaultCurrentDirectoryInExePath=1", bool(os.environ.get("NoDefaultCurrentDirectoryInExePath")))) if not held]
+    if missing:
+        raise Refusal(f"update --offer runs only in the isolated process an offer starts, and this one lacks {', '.join(missing)}. "
+                      f"Make the offer with `offer.py run <key> --release <tag>`. Nothing was written")
+
+
+def cmd_update_offer(root: pathlib.Path, target: pathlib.Path, report: pathlib.Path | None, run_update) -> int:
+    """`update --write --offer`: `run_update` in the mode, once the process is isolated and the target's own configuration names
+    nothing git would run, each a Refusal before a byte is written; then the report. Its exit is the update's."""
+    if test_source_target(root, target):
+        raise Refusal("update --offer: --target is gov's own tree, which nobody offers an update to")
+    check_offer_env()
+    found = upgrade_steps.check_target_local_config(target)
+    if found:
+        raise Refusal(f"update --offer: the target's own git config declares what git runs as a program or sends as a credential, "
+                      f"{', '.join(found)}. Nothing was written")
+    set_offer_mode(True)
+    try:
+        status = run_update()
+        if report is not None:
+            write_offer_report(report, target, status)
+        return status
+    finally:
+        set_offer_mode(False)
+
+
+def write_offer_report(path: pathlib.Path, target: pathlib.Path, status: int) -> None:
+    """What this run in the mode left undone, as JSON at `path`: `unrun`, a list a kind, `steps`, the `findings` of the run, its
+    `exit`, and the `gov_commit` the target's receipt holds after it."""
+    receipt = json.loads((target / ".governance" / "install.json").read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**(_OFFER_RUN or {}), "exit": status, "gov_commit": receipt.get("gov_commit")}, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
 
 
 def _sha_nocr(data: bytes | None) -> str | None:
@@ -5843,7 +5926,7 @@ def decline_findings(root: pathlib.Path, target: pathlib.Path, deploy: dict,
             #
             # DEFAULT OFF, and the not-run row is a STATE rather than a silent skip: a decline whose
             # probe did not run must not be indistinguishable from one that passed.
-            if not run_discharge:
+            if not run_discharge or test_offer_mode():
                 out[(kit, dest)] = "probe-not-run"
                 continue
             # PRINTED BEFORE IT IS SPAWNED, the way `apply` already prints the one other
@@ -6104,7 +6187,8 @@ def run_hole_probes(eid: str, desc: dict, ctx: dict[str, str], target: pathlib.P
     undischarged hole BEFORE it runs a regenerate that is bound to refuse on it — the defect being a
     hole `check` would have named and `update` stayed silent about. Returns one `(hole id, verdict,
     detail)` per hole, verdict one of `no-probe`, `stood-down`, `needs-answer`, `no-launch`,
-    `undischarged` or `discharged`; each caller decides what a verdict costs it."""
+    `undischarged` or `discharged`; each caller decides what a verdict costs it. Under `update --offer` a
+    probe that would run reads `unrun` instead, which is no finding."""
     out: list[tuple[str, str, str]] = []
     for h in desc.get("hole", []):
         hid = h.get("id")
@@ -6124,6 +6208,10 @@ def run_hole_probes(eid: str, desc: dict, ctx: dict[str, str], target: pathlib.P
             unresolved += miss
         if unresolved:
             out.append((hid, "needs-answer", ", ".join(sorted(set(unresolved)))))
+            continue
+        if test_offer_mode():
+            add_unrun("hole", f"{eid}: {hid}", resolved)
+            out.append((hid, "unrun", ""))
             continue
         try:
             rc = subprocess.run(resolve_shell_argv(resolved), cwd=str(target), capture_output=True,
@@ -6149,7 +6237,8 @@ def run_kit_check(eid: str, desc: dict, ctx: dict[str, str], target: pathlib.Pat
     `adopted`, `landed-but-inert`, `landed-unmeasured` — and NOTHING here returns `not-run`: a kit
     nothing executed has no check result, and that state is owned by the caller that decided not to
     call. `rc` is the exit code, or None wherever no subprocess ran, which is every
-    `landed-unmeasured` spelling.
+    `landed-unmeasured` spelling. Under `update --offer` a check that would run is not started and the state
+    is `unrun` (DEPL-dShippedRelease-16), which `update` takes as it takes a check that measured nothing.
 
     `r` IS THE FINDING CHANNEL AND IT IS OPTIONAL, deliberately. `check` passes its own report and
     keeps every message it printed before this extraction, byte for byte. `update` passes None and
@@ -6164,6 +6253,9 @@ def run_kit_check(eid: str, desc: dict, ctx: dict[str, str], target: pathlib.Pat
             if r is not None:
                 r.fail(f"kit '{eid}' check argv carries an unresolved token")
             return "landed-unmeasured", " (its check argv does not resolve)", None
+        if test_offer_mode():
+            add_unrun("check", eid, [a for a, _m in pairs])
+            return "unrun", " (the offer mode runs none of the target's code)", None
         try:
             rc = subprocess.run(resolve_shell_argv([a for a, _m in pairs]), cwd=str(target),
                                 capture_output=True, text=True).returncode
@@ -7088,6 +7180,12 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     if not frags:
         return {}
     targets, unread = derive_settings_targets(target)
+    if test_offer_mode():
+        for p, _k in frags:
+            print(f"govkit {verb} — hooks: {p} NOT wired — the offer mode is on")
+            for argv in [["python", sm, path, "--fragment", p] for _harness, path in targets] if sm else [()]:
+                add_unrun("wiring", p, argv)
+        return {}
     declared = (os.environ.get("GOV_SETTINGS_JSON") or "") if "claude-code" in dict(targets) else ""
     settings = targets[0][1] if targets else ""
     why = ("the target's receipt names no settings-merge.py, so nothing here may write its settings "
@@ -7172,6 +7270,12 @@ def remove_wired_fragments(target: pathlib.Path, rows: list[dict], frags: list[s
     sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
                and str(f.get("path", "")).endswith("settings-merge.py")), None)
     targets, _unread = derive_settings_targets(target)
+    if test_offer_mode():
+        for p in frags:
+            print(f"govkit {verb} — hooks: {p} left WIRED — the offer mode is on; the fragment is kept")
+            for argv in [["python", sm, path, "--unwire", "--fragment", p] for _harness, path in targets] if sm else [()]:
+                add_unrun("wiring", p, argv)
+        return []
     settings = " and ".join(path for _harness, path in targets) or "each harness's settings file"
     done = ("unwired, gov no longer ships it" if cause == "withdrawn" else "unwired by the rollback")
     unwired: list[str] = []
@@ -7335,6 +7439,10 @@ def measure_contract_parity(target: pathlib.Path, contract: dict,
     """
     where = f"the adopter-owned row '{own_path}' of the target's receipt"
     demand_contained_dest(demand_safe_token("own.path", own_path, where), where)
+    if test_offer_mode():
+        for argv in [k["probe"] for k in contract.get("clause") or [] if k.get("probe")] or [()]:
+            add_unrun("parity", own_path, [a.replace("{own}", own_path) for a in argv])
+        return []
     fp = target / own_path
     clauses = contract.get("clause") or []
     if not fp.is_file():
@@ -7387,7 +7495,7 @@ def derive_parity_lines(target: pathlib.Path, receipt: dict, descs: dict[str, tu
     A failing clause whose consumer is installed as a receipt `engine` row is marked INSTALLED
     CONSUMER CANNOT RUN, and reds ONLY when that installed path is in the argv of a leg the receipt
     records as emitted (§8 F3). A gov `engine` row sharing the owned source at another path gets one
-    line saying it stays installed (§8 F2).
+    line saying it stays installed (§8 F2). Under `update --offer` no probe runs, so there is no line.
     """
     rows = receipt.get("files") or []
     at: dict[str, list[str]] = {}
@@ -7427,7 +7535,7 @@ def derive_parity_lines(target: pathlib.Path, receipt: dict, descs: dict[str, tu
                 for p in (x for x in inst if x in leg_words):
                     r.fail(f"contract {c.get('id')}: {p} is on a leg this receipt emitted and "
                            f"cannot run against the adopter-owned {path}: {why}")
-    return out
+    return [] if test_offer_mode() else out
 
 
 #: The one leg that runs every kit's own `[check]` (DEPL-dShippedRelease-10 S10), known by the script it runs.
@@ -10784,6 +10892,8 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         raise Refusal("--rollback moves the whole receipt back, every kit and every step with it, so "
                       "it takes no --kits; run it unscoped")
     r = Report()
+    if _OFFER_RUN is not None:
+        _OFFER_RUN["findings"] = r.problems   # the list itself, so the report holds whatever this run finds
     reg = load_registry(root)
     descs = read_descriptors(root, reg, r)
     if r.problems:
@@ -12153,8 +12263,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     _codex = load_codex_targets(target)
     _codex_before = _codex.read_hook_hashes(target, receipt) if _codex else {}
     # The target-code switch, read once ABOVE the write loop (TOOL-dSafePassage-9 S1), so the
-    # withdrawn arm's unwire and the re-render and wiring steps below read the one value.
-    _rerender_on = os.environ.get("GOVKIT_RERENDER") != "0"
+    # withdrawn arm's unwire and the re-render and wiring steps below read the one value. The offer mode switches
+    # it off as GOVKIT_RERENDER=0 does (DEPL-dShippedRelease-16 S1), and each line below says which of the two did.
+    _rerender_on = os.environ.get("GOVKIT_RERENDER") != "0" and not test_offer_mode()
+    _off = "the offer mode is on" if test_offer_mode() else "GOVKIT_RERENDER=0 is exported"
     # TOOL-dSafePassage-9 S1. Per kit, the withdrawn fragments this run unwired, which a rollback of
     # that kit wires again once its files are restored. And the mode, read once per run.
     _unwired_withdrawn: dict[str, list[str]] = {}
@@ -12736,7 +12848,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             # failed, the entry stays wired, one line says so, and the fragment is not deleted.
             _frag_kept = False
             if str(row["path"]).endswith(".fragment.json"):
-                if not _rerender_on:
+                if not (_rerender_on or test_offer_mode()):   # the mode's own refusal is that function's
                     _frag_kept = True
                     print(f"govkit update — hooks: {row['path']} left WIRED — GOVKIT_RERENDER=0 is "
                           f"exported, and unwiring runs the target's own settings-merge.py; the "
@@ -13239,11 +13351,19 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # The condition is `derive_walk_hold`'s, which the preview reads too, with no findings
     # (TOOL-dSafePassage-84). A stopped walk is a finding, so the `gov_commit` stamp below is withheld.
     _sw_pending = [] if rollback else read_pending_steps()
+    # DEPL-dShippedRelease-16 S5. In the offer mode the first step `install.steps` or its own row holds for a person
+    # stops the walk, and neither it nor a later one is started, its witness included: the offer's order names them.
+    _sw_kept: list = []
+    if test_offer_mode() and _sw_pending:
+        _sw_modes = upgrade_steps.derive_step_modes(_sw_pending, target)
+        _sw_at = next((n for n, _s in enumerate(_sw_pending) if _sw_modes[_s.id] == "attended"), len(_sw_pending))
+        _sw_pending, _sw_kept = _sw_pending[:_sw_at], _sw_pending[_sw_at:]
     if rollback:
         # TOOL-dSafePassage-4 S5: the reverse walk above took the steps back; none walks forward.
         print("govkit update — steps: not walked — a rollback walks no step forward")
     elif _sw_hold := derive_walk_hold(len(r.problems)):
-        print(f"govkit update — steps: not walked — {_sw_hold} · {len(_sw_pending)} pending")
+        print(f"govkit update — steps: not walked — {_sw_hold} · {len(_sw_pending) + len(_sw_kept)} pending")
+        _sw_kept = _sw_pending + _sw_kept
     else:
         # TOOL-dSafePassage-62 S1. THE ROWS THE WRITE LOOP STAMPED REACH THE DISK BEFORE THE FIRST
         # STEP, `gov_commit` unmoved. Below schema 4 the walk persists nothing (TOOL-dSafePassage-15
@@ -13258,6 +13378,18 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             r.fail(f"the upgrade-step walk stopped at {_sw_walk['stopped']}: {_sw_walk['failure']}"
                    + (f" — {_sw_walk['order']} says what to run by hand" if _sw_walk["order"] else "")
                    + ". The steps before it stay applied; the next `update --write` resumes there")
+            _sw_kept = _sw_pending[[_s.id for _s in _sw_pending].index(_sw_walk["stopped"]):] + _sw_kept
+        elif _sw_kept:
+            r.fail(f"the upgrade-step walk stopped at {_sw_kept[0].id}: {upgrade_steps.ATTENDED_STOP}"
+                   if upgrade_steps.derive_step_mode(_sw_kept[0]) == "attended" else
+                   f"the upgrade-step walk stopped at {_sw_kept[0].id}: install.steps holds each step for the adopter's own run")
+        if _OFFER_RUN is not None:
+            _OFFER_RUN["steps"]["applied"] = [s["id"] for s in upgrade_steps.read_step_states(receipt)
+                                              if s["state"] == "applied" and s["id"] in {_s.id for _s in _sw_pending}]
+    if _OFFER_RUN is not None:
+        _OFFER_RUN["steps"]["attended"] = [_s.id for _s in _sw_kept]
+        for _s in _sw_kept:
+            add_unrun("step", _s.id)
 
     # ======================= DEPL-dRetiredFork-3 S1 + S2 — RE-RENDER AND REGENERATE =============
     # BYTES LANDING IS NOT AN UPDATE FINISHING. `UPDATE_ROLE["rendered"]` is `"adopter"` but the
@@ -13361,10 +13493,20 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                     _rr_stale[_eid] = _why_rr
                 continue
             if not _rerender_on:
-                _why_rr = ("the re-render step is OFF (GOVKIT_RERENDER=0 is exported); "
-                           "its artifacts are one vintage stale until it is run")
+                _why_rr = (f"the re-render step is OFF ({_off}); "
+                           f"its artifacts are one vintage stale until it is run")
                 _rr_declined.append((_eid, _why_rr))
                 _rr_stale[_eid] = _why_rr
+                if test_offer_mode():
+                    # What the step would have started, each argv and each hole's probe, goes to the offer's order.
+                    _ctx_un = target_context(target, deploy, _eid, _d)
+                    for _blk in _regen:
+                        if _blk.get("argv"):
+                            add_unrun("regenerate", _eid, [resolve_tokens(a, _ctx_un)[0] for a in _blk["argv"]])
+                    for _hid, _hv, _hd in run_hole_probes(_eid, _d, _ctx_un, target, list(claimed), {
+                            f.get("source") for f in receipt.get("files") or [] if f.get("role") == "adopter-owned"}):
+                        if _hv == "unrun":
+                            print(f"govkit update — HOLE {_eid}: '{_hid}' not probed — {_off}")
                 continue
             _ctx_rr = target_context(target, deploy, _eid, _d)
             # DEPL-aHalvedInstall-1 S3. SAY WHAT THE RENDER IS ABOUT TO REFUSE ON, BEFORE IT RUNS.
@@ -13535,7 +13677,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                           and str(f.get("path")).endswith(".fragment.json")):
             print(f"govkit update — hooks: {_fp} landed UNWIRED — its kit is HELD BACK this run, "
                   f"so wiring it would write a command the rollback then takes away")
-        if _rerender_on:
+        if _rerender_on or test_offer_mode():   # the mode's own refusal is that function's
             _wired_new = run_fragment_merges(target, receipt.get("files") or [], _fr_landed,
                                              _fr_skip, "update")
         else:
@@ -13565,8 +13707,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             if _res_g in _ran_gained:
                 continue
             if not _rerender_on:
-                print(f"govkit update — default-gained {_ge}: adopter NOT run — GOVKIT_RERENDER=0 is "
-                      f"exported, and configuring runs target-side code")
+                print(f"govkit update — default-gained {_ge}: adopter NOT run — {_off}, "
+                      f"and configuring runs target-side code")
+                add_unrun("adopter", _ge, _res_g)
                 continue
             _ran_gained.add(_res_g)
             # BOUND for its stderr (TOOL-dRedressedBar-11 S3), which a refusal below ends with.
@@ -13659,7 +13802,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # both exits that leave writes standing — the unmeasured one, which every `[check] none` kit
         # takes, and pre-existing red — and enters the restore below by its own condition.
         _held_v = _held_kits.get(eid)
-        if now == "landed-unmeasured" and not _held_v:
+        if now in ("landed-unmeasured", "unrun") and not _held_v:
             n_unverified += 1
             print(f"govkit update — verify {eid}: {was} -> {now}{now_detail} · UNVERIFIED: nothing "
                   f"measured this kit's writes, which is not the same as measuring them green")
@@ -15796,6 +15939,7 @@ USAGE = """usage:
   govkit.py check --target <path> [--run-discharge]
   govkit.py apply --target <path> [--kits a,b | --all] [--resume]
   govkit.py update --target <path> [--to <rev>] [--write] [--write-withdrawals] [--accept-role-moves] [--rollback]
+                   [--offer [--offer-report <file>]]
   govkit.py adopt  --target <path> [--to <rev>] [--pin <path>=<rev> ...] [--re-adopt] [--write]
                    [--staged] [--suggest-pins]
   govkit.py intake --target <path> [--kits a,b | --all] [--answer key=value ...]
@@ -15832,7 +15976,9 @@ repository the operator owns and gov does not, and the muscle-memory invocation 
 destructive one. `update --rollback --to <rev>` moves an install BACK to an ancestor of its receipt's
 commit: each upgrade step introduced after `<rev>` runs its down, newest first, before any file row
 moves, and the run leaves `.governance/outbox/update-reverted-<from8>-<to8>.md`; it takes no `--kits`,
-and does nothing without `--to`. A failed `update` never rolls back by itself. `intake` writes the target descriptor
+and does nothing without `--to`. A failed `update` never rolls back by itself. `update --write --offer` is what `offer.py run`
+starts over its own clone: it runs no program the target holds, writes what it left unrun to `<file>` as JSON, and refuses
+in any process that is not isolated, so it is no command to type. `intake` writes the target descriptor
 ONCE and refuses to overwrite one that exists — a subcommand that parses and does
 nothing looks exactly like one that works, from the outside, and this unit exists because that class
 of silence ships broken installs. `register` writes one row of gov's own adopter register, `adopters.toml`:
@@ -15870,6 +16016,9 @@ def parse_args(argv: list[str]) -> tuple:
     # TOOL-dSafePassage-4 S1. `update --rollback --to <rev>`: a scope flag on `update` that lifts the
     # downgrade refusal for a recorded rollback only. It does nothing without an explicit `--to`.
     rollback = to_given = False
+    # DEPL-dShippedRelease-16 S1. `update --write --offer`, the mode that starts nothing of the target's, and the
+    # file its report goes to.
+    offer, offer_report = False, None
     i = 1
     while i < len(argv):
         a = argv[i]
@@ -15932,6 +16081,12 @@ def parse_args(argv: list[str]) -> tuple:
         elif a == "--rollback":
             rollback = True
             i += 1
+        elif a == "--offer":
+            offer = True
+            i += 1
+        elif a == "--offer-report" and i + 1 < len(argv):
+            offer_report = pathlib.Path(argv[i + 1]).resolve()
+            i += 2
         elif a == "--all":
             mode = "all"
             i += 1
@@ -15940,9 +16095,12 @@ def parse_args(argv: list[str]) -> tuple:
             i += 2
         else:
             raise Refusal(f"unknown or incomplete argument: {a}")
+    if (offer or offer_report) and not (offer and verb == "update" and write and not rollback and not kits):
+        raise Refusal("--offer is a mode of `update --write` alone, over the whole install: it takes no --rollback and no --kits, "
+                      "and --offer-report <file> goes with it")
     return (verb, target, mode, kits, resume, answers, write, to_rev, write_withdrawals,
             pins, re_adopt, coverage, emit_declines, run_discharge, staged, accept_role_moves,
-            suggest_pins, rollback and to_given)
+            suggest_pins, rollback and to_given, offer, offer_report)
 
 
 # ======================= DEPL-dRetiredFork-6 — `contribute` ====================================
@@ -16311,7 +16469,7 @@ def main(argv: list[str]) -> int:
             return cmd_register(repo_root(), *(given[f] for f in want))
         (verb, target, mode, kits, RESUME, ANSWERS, WRITE, TO_REV, WRITE_WD,
          PINS, RE_ADOPT, COVERAGE, EMIT_DECLINES, RUN_DISCHARGE, STAGED, ACCEPT_ROLE_MOVES,
-         SUGGEST_PINS, ROLLBACK) = parse_args(argv)
+         SUGGEST_PINS, ROLLBACK, OFFER, OFFER_REPORT) = parse_args(argv)
         root = repo_root()
         if verb == "contribute":
             if target is None:
@@ -16337,9 +16495,11 @@ def main(argv: list[str]) -> int:
                 # S5b (DEPL-dRetiredFork-2). `kits` REACHES the verb. It was parsed and then thrown
                 # away here, so `update --kits <one>` classified the WHOLE receipt -- measured
                 # byte-identical to the unscoped run, with nothing saying the scope was ignored.
-                return cmd_update(root, target, TO_REV, write=WRITE,
-                                  write_withdrawals=WRITE_WD, kits=kits,
-                                  accept_role_moves=ACCEPT_ROLE_MOVES, rollback=ROLLBACK)
+                def run_update() -> int:
+                    return cmd_update(root, target, TO_REV, write=WRITE,
+                                      write_withdrawals=WRITE_WD, kits=kits,
+                                      accept_role_moves=ACCEPT_ROLE_MOVES, rollback=ROLLBACK)
+                return cmd_update_offer(root, target, OFFER_REPORT, run_update) if OFFER else run_update()
             if verb == "adopt":
                 return cmd_adopt(root, target, TO_REV, PINS, RE_ADOPT, write=WRITE,
                                  staged=STAGED, suggest_pins=SUGGEST_PINS)

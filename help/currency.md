@@ -107,8 +107,8 @@ remote, on `refs/gov/adopters/<key>`, with the releases that moved each kit; a r
 | `push-branches` | is offered the update on a branch, where its `grant` is `branch-push`; else it is reported, with one item | is reported, with one item, and never offered anything |
 | `pull-only` | is recorded, and nothing is printed | is recorded |
 
-An offer is made once per release. Where no offer program is installed the line says `kits.offer is not installed` and the project
-is recorded.
+[An offer](offers.md) is made once per release. One that was not made is recorded with the reason and with an `order`, what the
+project has to do, and the next reading asks again. Where no offer program is installed the line says `kits.offer is not installed`.
 
 ### Reading a private project
 

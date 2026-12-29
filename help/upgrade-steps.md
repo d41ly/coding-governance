@@ -353,7 +353,7 @@ python tools/govkit/upgrade_steps.py fixture update --plant kill-walk   # update
 `update` refuses a `--to` older than the commit the receipt records: a downgrade is not an update.
 When you do mean to go back, ask for it by name. A step's down may name that `--to` commit as
 `{to}`, which resolves in a rollback's down and nowhere else; a row spelling `{to}` in any other
-argv is refused when it is read: <!-- usage: verb:govkit.py:update c276c2e7 -->
+argv is refused when it is read: <!-- usage: verb:govkit.py:update 51bc0066 -->
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and a <repo> or <rev> placeholder -->
 ```sh

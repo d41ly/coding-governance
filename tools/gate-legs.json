@@ -6730,5 +6730,35 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "offer selftest",
+    "tag": "leg.gov.offer-selftest",
+    "tests": [
+      "feature.govkit"
+    ],
+    "purpose": "offers updates to planted adopters and runs none of them",
+    "argv": [
+      "python",
+      "{prefix}/govkit/offer.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/govkit/",
+      "{prefix}/policy/",
+      "{prefix}/lib/",
+      "{prefix}/run-gates/receipt_fields.py",
+      "{prefix}/process-monitor/census.py",
+      "{prefix}/memory-tree/gov_record.py"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1000,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

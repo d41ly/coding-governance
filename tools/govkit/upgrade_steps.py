@@ -1724,7 +1724,9 @@ def build_step_env(scratch, target=None) -> dict[str, str]:
     `<scratch>/no-hooks`, holds the empty credential helper, and refuses the `ext::` transport
     whatever a local `protocol.*`, `url.*` or `remote.*` key says (TOOL-dSafePassage-37 S3). The
     parent's effective `core.autocrlf` and `core.eol` in `target` follow as further pairs, so a
-    step hashes and stages as the parent would (TOOL-dSafePassage-26 S13): the count is 3 plus them."""
+    step hashes and stages as the parent would (TOOL-dSafePassage-26 S13): the count is 3 plus them.
+    `NoDefaultCurrentDirectoryInExePath` keeps Windows from starting a `git.exe` that lies in a child's
+    working directory ahead of the one on `PATH`, since a child may stand in the target (DEPL-dShippedRelease-16)."""
     scratch = pathlib.Path(scratch)
     env = {k: os.environ[k] for k in STEP_ENV_KEEP if k in os.environ}
     env.update(dict.fromkeys(("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME"),
@@ -1733,7 +1735,7 @@ def build_step_env(scratch, target=None) -> dict[str, str]:
     pairs = [("core.hooksPath", str(scratch / STEP_HOOKS_DIR)), ("credential.helper", ""),
              ("protocol.ext.allow", "never"), *read_line_ending_config(target)]
     env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0",
-                "GCM_INTERACTIVE": "never", "GIT_CONFIG_COUNT": str(len(pairs))})
+                "GCM_INTERACTIVE": "never", "GIT_CONFIG_COUNT": str(len(pairs)), "NoDefaultCurrentDirectoryInExePath": "1"})
     for i, (k, v) in enumerate(pairs):
         env[f"GIT_CONFIG_KEY_{i}"], env[f"GIT_CONFIG_VALUE_{i}"] = k, v
     return env

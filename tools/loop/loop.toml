@@ -2599,8 +2599,8 @@ owner = "dShippedRelease"
 routes = { accurate = "end", inaccurate = "end", probe = "stand-in:{prefix}/loop/probe.py" }
 
 # The two watches of the kits' currency (DEPL-dShippedRelease-7 S10), run by the cadence rows `kits-currency` and
-# `kits-adopters` and by a person. The first reads the install it runs in, the second every adopter of gov's register. An offer
-# is made by the deployer's own offer program, which has no item yet, so its route stands in for it.
+# `kits-adopters` and by a person. The first reads the install it runs in, the second every adopter of gov's register, and an
+# adopter it offers an update goes on to the offer (DEPL-dShippedRelease-16 S11), which runs nothing the adopter's tree holds.
 [[item]]
 tag = "item.kits.currency"
 step = "none"
@@ -2625,7 +2625,20 @@ returns = "record-kind.adopters"
 outcomes = ["reported", "offered", "recorded", "unverified"]
 witness = { class = "history", by = "the adopter record, per release" }
 owner = "dShippedRelease"
-routes = { reported = "end", offered = "stand-in:{prefix}/govkit/adopter_reading.py", recorded = "end", unverified = "end" }
+routes = { reported = "end", offered = "item.kits.offer", recorded = "end", unverified = "end" }
+
+[[item]]
+tag = "item.kits.offer"
+step = "none"
+actor = "command:kits.offer"
+needs = ["item.kits.adopters"]
+inputs = ["layer.distribution:the adopters record and the register row"]
+allowance = "the adopter's gov/update-* refs, through its own grant"
+returns = "record-kind.adopters"
+outcomes = ["update", "order", "undeliverable"]
+witness = { class = "history", by = "the pushed ref on the adopter's remote, or the record's order" }
+owner = "dShippedRelease"
+routes = { update = "end", order = "end", undeliverable = "end" }
 
 # The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
 # from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it

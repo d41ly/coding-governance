@@ -136,6 +136,7 @@
       "method-carriers self-test",
       "micro-format definitions",
       "micro-format gate selftest",
+      "offer selftest",
       "one-owner",
       "pass-order history",
       "placeholder-catalogue self-test",
