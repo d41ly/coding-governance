@@ -6708,5 +6708,27 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "install-from census",
+    "tag": "leg.gov.install-from-census",
+    "tests": [
+      "feature.govkit"
+    ],
+    "purpose": "requires each harness that installs gov to say any-commit",
+    "argv": [
+      "python",
+      "{prefix}/govkit/harness_census.py"
+    ],
+    "guard": [],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

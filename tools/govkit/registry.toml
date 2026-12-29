@@ -3530,3 +3530,17 @@ ceiling = 1000
 subject = "repo"
 enforces = ["practice.gate"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "install-from census"
+tag = "leg.gov.install-from-census"
+why = "it runs `<prefix>/govkit/harness_census.py`, which finds each harness of gov that spawns the deployer's `apply` by what it calls and reds one that does not say which commit it may install from, so a harness added later is seen before the first release and not by the refusal that release starts. The deployer is a registry entry marked not installable that never travels into a target, and every harness that spawns it is gov's, so an adopter has nothing there to read. It carries no guard, since a harness may join under any kit. DEPL-dShippedRelease-102."
+tests = ["feature.govkit"]
+purpose = "requires each harness that installs gov to say any-commit"
+argv = ["python", "{prefix}/govkit/harness_census.py"]
+guard = []
+chunk = "declarations"
+ceiling = 300
+subject = "repo"
+enforces = ["practice.gate"]
+stage = ["step.test"]
