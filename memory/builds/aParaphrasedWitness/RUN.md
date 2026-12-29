@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 123eaad473481c1b7ddf6300e28173a2e27cca2f
-phase: SPECCING
+witness: 6d7cd47c8fcd45f15440808034b263a38b899a95
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aParaphrasedWitness
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: ffd7631fd53b20d3199111aa68f31e7c3b7250ca
 
 ## Parked
+
+2026-12-29T15:14:12Z dispatch · item 6d7cd47c TOOL-aParaphrasedWitness-1 · reason tools/govkit/steps/kickoff_facts_moved.py tools/govkit/registry.toml tools/govkit/entries/kickoff-manifest.kit.toml tools/govkit/selftest.py memory/project/landed-steps.txt help/upgrade-steps.md help/orientation-card.md memory/map/generated/symbols.json memory/project/code-purpose-pending.txt
+
+2026-12-29T15:14:33Z brief · item TOOL-aParaphrasedWitness-1 · reason 69c9e795d767 memory/builds/aParaphrasedWitness/prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md

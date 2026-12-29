@@ -1,0 +1,396 @@
+# TOOL-aParaphrasedWitness-1 — the kickoff-facts step is retired to a successor whose witness asks only that the facts were moved
+
+**Status:** INPROGRESS · rev-1 · 2026-12-29 · node a · Tier-2 · base 80db9c1e · streams tooling · order 1
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md](../build/2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md) | research | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-2-orienter.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-4-reuse-scout.md) | log | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-brief.md) | research | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-build-brief.md) | journal | — |
+| [2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md](../prompts/2026-12-29-prompt-TOOL-aParaphrasedWitness-1-spec-brief.md) | research | — |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+A kickoff fact that was reworded, added or removed after the upgrade step
+`kickoff-manifest/facts-to-overlay` moved it no longer reads as the step un-applied, so a landing
+that carries the change goes through. The step's program is landed and frozen, so the correction is a
+successor, `kickoff-manifest/facts-to-overlay-2`, with a witness of its own.
+
+## 2. Scope (IN)
+
+- **S1** — A new program, `tools/govkit/steps/kickoff_facts_moved.py`, carries the successor's `up`,
+  `down` and `witness`. Its witness gives the predecessor's first three answers and not its
+  fourth, the comparison of each `repo.kickoff.` unit's text with the before-image. It prints how many
+  such units the overlay holds and judges none. Observed by AC1, AC2 and AC4.
+- **S2** — The `up` and the `down` run the predecessor's own code with its step id answering the `-2`
+  id, so the before-image lives, from its writing to its restore, at
+  `.governance/steps/kickoff-manifest/facts-to-overlay-2.before.json`. The `down` never reads the
+  predecessor's image. Observed by AC3 and AC4.
+- **S3** — An `up` that meets a predecessor's `up` killed part way takes its before-image over, so the
+  re-run converges. It takes over nothing from an `up` that finished. Observed by AC5 and AC6.
+- **S4** — A `[[retired]]` row in `tools/govkit/registry.toml` retires
+  `kickoff-manifest/facts-to-overlay` to the successor, and the `[[upgrade]]` row in
+  `tools/govkit/entries/kickoff-manifest.kit.toml` takes the `-2` id and the new program for all three
+  verbs. `memory/project/landed-steps.txt` gains the `-2` row and keeps the old one. Observed by AC7
+  and AC8.
+  **Readers:**
+  by name: `tools/govkit/selftest.py`, `help/upgrade-steps.md` and `help/orientation-card.md`, each
+  moved by S5 or S6, and `.governance/install.json`, whose row for the old id stays and passes
+  through the `[[retired]]` row.
+  by value: `tools/govkit/upgrade_steps.py`, whose `check_frozen`, `check_gov_first` and
+  `derive_reverse_steps` read the id through `read_retired`, and whose `list --ids` seeds the ledger.
+- **S5** — `tools/govkit/selftest.py` gains the arm `check_kickoff_facts_moved`, which spawns all three
+  verbs through the walk and the rollback. The three `STEP_RUN_EXEMPT` pairs of
+  `kickoff_facts_to_overlay.py` come out, since no row names that program any more. Observed by AC9.
+- **S6** — `help/upgrade-steps.md` names the successor, its witness, what an adopter part way through
+  or past the old step meets, and the rollback that is refused. `help/orientation-card.md` names the
+  successor. Observed by AC10.
+
+## 3. Non-goals (OUT)
+
+- No byte of `tools/govkit/steps/kickoff_facts_to_overlay.py` changes, nor any other landed step's
+  row or program.
+- No change to the walk, the rollback or the image helpers in `tools/govkit/upgrade_steps.py`.
+- No edit of `.governance/install.json` in this unit. The lander's gov-first walk writes the `-2` row.
+- No edit of `.governance/instructions.toml`. The owner's edit is the main loop's to bring in.
+- No correction of `playbook/adopter-rules-to-overlay-2`, whose image sits at its predecessor's id.
+- No witness over a fact's wording, tag or number, and no new check in its place.
+
+### Edges
+
+- **consumes-from** external — the landed step `kickoff-manifest/facts-to-overlay` and its program,
+  whose functions the successor runs.
+- **hands-off** external — the owner's edit of `repo.kickoff.f08`, commit 19b0156fae of
+  `branch/aProppedDoor`, which the main loop merges after this unit is built and lands in one push.
+
+## 4. Design
+
+### The defect, observed
+
+The predecessor's witness holds each `repo.kickoff.` unit's text to the bullets its before-image kept
+(`tools/govkit/steps/kickoff_facts_to_overlay.py@bf63aab8:310`). In a scratch clone of this branch
+holding commit 19b0156fae's overlay, that witness exits 1 naming `repo.kickoff.f08`. The lander's own
+call there, `govkit.py update --target <clone> --write`, exits 1 with
+`gov first: kickoff-manifest/facts-to-overlay: listed applied, and its witness does not hold`.
+
+### The program
+
+It reaches the predecessor as `tools/govkit/steps/kickoff_card_into_binding.py` does, by putting its
+own directory on `sys.path` and importing it. That avoids a third copy of `load_predecessor`, whose
+two copies sit in frozen programs.
+
+```python
+import kickoff_facts_to_overlay as pre
+STEP_ID = "kickoff-manifest/facts-to-overlay-2"
+OLD_ID = pre.STEP_ID                       # read before main moves it
+
+def cmd_up(target):
+    write_stopped_image(target)
+    return pre.cmd_up(target)              # its three helpers, its refusals and its exit codes
+
+def main(argv):
+    ...                                    # two arguments, a known verb, else usage and exit 2
+    pre.STEP_ID = STEP_ID                  # cmd_up and cmd_down read it as a global at call time
+    # verbs: cmd_up, pre.cmd_down, cmd_witness; pre.Refusal prints to stderr and exits 1
+```
+
+`cmd_witness` calls `pre.read_where`, `pre.parse_fact_bullets` and `pre.derive_fact_plan`, and copies
+none of them. Its answers, in order:
+
+| What the target holds | Exit |
+|---|---|
+| nothing to move, as `pre.read_where` reads it and prints why | 0 |
+| `## §B` with no bullet opening with `pre.FACTS_LEAD` | 1, not applied |
+| a `## §B` bullet `pre.derive_fact_plan` would still move | 1, not applied |
+| anything else | 0, printing the count of units whose tag opens with `pre.TAG_HEAD` |
+
+The count comes from `pre.load_overlay().iu.parse_unit_rows` over the overlay's bytes, and is 0 where
+there is no overlay.
+
+### Taking over a killed up
+
+`write_stopped_image(target)` returns with nothing done unless all of these hold:
+
+1. there is no image at the `-2` id, and there is one at `OLD_ID`;
+2. the manifest, at the path `pre.read_manifest_path` answers, is a path that image lists and still
+   holds that image's `before` bytes;
+3. every other path the image lists holds its `before` bytes or its `after` hash.
+
+It then writes the same document at the `-2` id through `pre.STEPS.write_atomic`, its `step` field the
+`-2` id, removes the old image, and prints one line naming it. The old image is read through
+`pre.STEPS.read_image_paths`, which refuses one that does not parse and names the remedy.
+
+Condition 2 is what tells a killed `up` from a finished one, since the predecessor writes the manifest
+last. It is load-bearing. The predecessor's `up` over an image it already holds rewrites both files
+from the `before` bytes. Run over a finished and since edited target, it exited 0 and lost a reworded
+fact and an added bullet. A take-over without condition 2 would bring that loss to every adopter whose
+receipt lists the old id, since the `-2` row is pending for each of them.
+
+A kill between the new image and the old one's removal leaves both. The next run reads the `-2` image
+alone and converges.
+
+### What each adopter meets
+
+Each row was run on 2026-12-29 through `run_step_walk`, a commit and `run_reverse_walk`, over a
+fixture target, with a scratch draft of the three verbs.
+
+| The target | The walk | A rollback to a commit between the two landings |
+|---|---|---|
+| receipt names neither id, facts in `## §B` | runs the `up`; manifest, overlay and `-2` image staged | restores both files and removes the `-2` image, all staged |
+| old id `applied`, facts since reworded, added and removed | records the `-2` id `applied` via its witness; writes nothing | `rolled-back`; the facts, the overlay and the old image stay |
+| old `up` killed before the manifest was written | takes the image over, converges on the old `up`'s after-state, stages all three | restores the bytes from before the old `up` |
+| old `up` killed after the manifest, before its writes were staged | applied via its witness; those writes stay unstaged | leaves them |
+| old id `applied`, a bullet added to `## §B` since | runs the `up`; where the bullet's position is a tag already held, exit 2, `already holds`, nothing written | nothing to restore |
+
+The last row stops that adopter's `update` until the bullet leaves `## §B`: it is a fact outside the
+overlay, which the witness is there to find. The remedy is to add it with the write command and delete
+the bullet. The fourth row's unstaged writes are in the working tree, and the adopter commits them as
+after any `update`.
+
+A rollback to a commit older than the old step's own landing is refused where the receipt records the
+old id `applied` or `failed`: `derive_reverse_steps` finds a down owed and no row that declares one.
+Every retired step meets this. The remedy is a `--to` at or after the commit that introduced the old
+step.
+
+### What the dropped comparison protected
+
+It found a unit whose text no bullet had held, which is every legitimate edit. It never noticed a
+missing unit, since it walked the units present. That the `up` moves each bullet's text whole is held
+by the predecessor's own fixture, its `up` case, and by the after-hashes of the before-image on a
+re-run. That a unit is well formed is the overlay reader's, on every read. The program's docstring
+says under WHAT IT DOES NOT CHECK that a fact lost, reworded or invented after the move reads applied,
+and so does a `## §B` whose facts bullet was typed by hand over facts nobody moved.
+
+### Every list that names the step
+
+| Place | What it owes |
+|---|---|
+| `tools/govkit/registry.toml` | a `[[retired]]` row, `surfaces = []`, with a comment on why |
+| `tools/govkit/entries/kickoff-manifest.kit.toml` | the row's id and three argvs, and its comment |
+| `memory/project/landed-steps.txt` | `<-2 id>`, `1`, HEAD's 40-hex commit when the row is written, `carried:TOOL-aParaphrasedWitness-1`, TAB-separated, in the unit's pass commit |
+| `tools/govkit/selftest.py` | the new arm, its call in `main` before `check_step_census`, three exempt pairs out |
+| `help/upgrade-steps.md` | the bullet under "What this release's steps do", and one under "Rolling back" |
+| `help/orientation-card.md` | the id in its one sentence |
+| `memory/map/generated/symbols.json` | rendered by `python tools/codebase-map/gen_map.py --write` |
+| `memory/project/code-purpose-pending.txt` | rendered by `python tools/playbook/code_enrich.py --write` in the records commit after the pass; a function with a docstring adds no row |
+| `.governance/install.json` | nothing here; the lander writes the `-2` row and commits it |
+
+The old image in gov's own tree, `.governance/steps/kickoff-manifest/facts-to-overlay.before.json`,
+stays as the record of the old `up`. The kit's version move is the lander's mint.
+
+### The probe
+
+The criteria run this script, kept in the run's scratch. `check_kickoff_facts_moved` makes the same
+five cases and asserts what the criteria state.
+
+```python
+# <scratch>/facts_probe.py <gov> <dir> fresh|moved|stopped|early|edited
+import json, pathlib, sys
+gov, base, case = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve(), sys.argv[3]
+sys.path[:0] = [str(gov / "tools/govkit"), str(gov / "tools/govkit/steps")]
+import govkit, kickoff_facts_to_overlay as old
+us, OLD, NEW = govkit.upgrade_steps, "kickoff-manifest/facts-to-overlay", "kickoff-manifest/facts-to-overlay-2"
+rows = [r for r in us.read_steps(gov, None, None) if r.id == NEW]
+assert rows, "no row " + NEW
+t = old.build_fact_fixture(base / case)
+manifest, overlay, was = t / old.FX_MANIFEST, t / old.OVERLAY, (t / old.FX_MANIFEST).read_bytes()
+
+def show(label):
+    held = {i[17:]: us.derive_image_path(t, i).is_file() for i in (OLD, NEW)}
+    print(label, "· images", held, "· manifest", "before" if manifest.read_bytes() == was else "moved",
+          "· overlay", overlay.is_file(), "·", us.run_git(t, "status", "--porcelain").decode().split("\n"))
+
+def walk(fn, steps):
+    rp = base / (case + ".json")
+    rp.write_text(json.dumps({"schema": 4, "steps": steps}), encoding="utf-8")
+    fn(gov, t, rp, json.loads(rp.read_text(encoding="utf-8")), rows)
+    steps = json.loads(rp.read_text(encoding="utf-8"))["steps"]
+    print({k: v for k, v in steps[-1].items() if k != "introduced"})
+    return steps
+
+steps = []
+if case != "fresh":
+    old.cmd_up(t)
+    steps = [{"id": OLD, "introduced": None, "state": "applied"}]
+if case in ("stopped", "early"):
+    steps[0].update(state="failed", failure="interrupted: no exit recorded")
+    manifest.write_bytes(was)                  # the old up, killed before its last write
+    if case == "early":
+        overlay.unlink()                       # and before its first
+if case in ("moved", "edited"):
+    text = overlay.read_text(encoding="utf-8")
+    text = text.replace("Every session start writes 1 orientation card.", "Each session writes 1 card.")
+    text = text.replace('f03"', 'f09"').replace("The remote is `origin`", "The remote is `upstream`")
+    assert "writes 1 card" in text and "f09" in text and "upstream" in text
+    overlay.write_text(text, encoding="utf-8", newline="\n")
+if case == "edited":
+    lines, bullets = old.parse_fact_bullets(manifest.read_text(encoding="utf-8"))
+    lines.insert(bullets[-1][1], "- A fact added later holds `n`.\n")
+    manifest.write_text("".join(lines), encoding="utf-8", newline="\n")
+if case not in ("stopped", "early"):
+    old.write_fx_commit(t, "the tree the walk meets")
+show("start")
+steps = walk(us.run_step_walk, steps)
+show("walked")
+old.write_fx_commit(t, "walked")
+walk(us.run_reverse_walk, steps)
+show("rolled back")
+```
+
+### Inventory
+
+| identifier | kind | where | graded by |
+|---|---|---|---|
+| `kickoff-manifest/facts-to-overlay-2` | step id | the descriptor | the step reader's id shape |
+| `write_stopped_image` | function | `tools/govkit/steps/kickoff_facts_moved.py` | lexicon cell `py.function snake`, verb `write` |
+| `cmd_up`, `cmd_witness`, `main` | functions | the same file | lexicon cell `py.function snake` |
+| `check_kickoff_facts_moved` | function | `tools/govkit/selftest.py` | lexicon cell `py.function snake`, verb `check` |
+
+### Rollout
+
+The row and its program freeze when they land. A fault found in them before the push is fixed in
+place, and one found after it is a `-3`.
+
+### Files touched (estimate)
+
+- `tools/govkit/steps/kickoff_facts_moved.py` — new
+- `tools/govkit/registry.toml` — the `[[retired]]` row
+- `tools/govkit/entries/kickoff-manifest.kit.toml` — the `[[upgrade]]` row
+- `tools/govkit/selftest.py` — the arm, its call, the exempt pairs
+- `memory/project/landed-steps.txt` — one row
+- `help/upgrade-steps.md` — two bullets
+- `help/orientation-card.md` — one id
+- `memory/map/generated/symbols.json` — rendered
+- `memory/project/code-purpose-pending.txt` — rendered
+
+### Bug classes
+
+- `adopter-migration-sweep` — every adopter past or part way through the old step meets the new row.
+- `a-spelling-change-strands-its-readers` — the step id moves, and lists elsewhere spell the old one.
+- `fixture-passes-by-finding-nothing` — an arm over a target with nothing to move reads applied.
+- `two-answers-to-one-question` — the witness must read the predecessor's functions, never a copy.
+- `a-new-local-collides-in-a-long-function` — the arm's call joins the long `main` of the self-test.
+
+### Alternatives rejected
+
+- A witness that accepts a unit by its tag as well as its text, as
+  `tools/govkit/steps/adopter_rules_witness.py` does — lost to a fact added later, whose tag no bullet
+  derived, so it still reads not applied.
+- The before-image kept at the predecessor's id, with the predecessor's program as `up` and `down` —
+  lost to staging and to rollback: `run_step_walk` stages, and `run_reverse_walk` finds, an image by the
+  row's own id, so a fresh adopter's moved facts would stay unstaged
+  (`tools/govkit/upgrade_steps.py@fb868e0e:2379`).
+- Taking over any image found at the old id — lost to the data loss described above.
+- No take-over at all — lost to the killed `up`: over an overlay already written, the `-2` `up` exits 2
+  with `already holds` and the adopter is stuck.
+
+## 5. Production-readiness checklist
+
+- security — no new input surface. Every path the program writes is one the predecessor writes, or an
+  image path from `derive_image_path`, and each path an image lists passes `check_contained` first.
+- perf / scale — N/A: three spawns per walk, as before, each reading two files.
+- error / empty / loading states — nothing to move exits 0 for every verb and writes nothing. An old
+  image that does not parse is refused naming it. A `down` with no `-2` image restores nothing, exit 0.
+- observability — the `up` prints the image it took over. The witness prints which answer it gave and
+  the count of units it did not judge.
+- risks — a landed row is frozen, so a mistake costs a `-3`. The swap of the predecessor's `STEP_ID`
+  lasts the process, which is a one-shot CLI with no other caller; the docstring says so.
+- testing — the criteria are direct probes. The arm sits in the held `govkit selftest` leg, run only on
+  the owner's typed opt-in, and is observed by a direct call.
+- migration — the table under "What each adopter meets".
+- user docs — `help/upgrade-steps.md` and `help/orientation-card.md`.
+
+## 6. Acceptance criteria
+
+`<t>` is a fixture target that `kickoff_facts_to_overlay.build_fact_fixture` builds, and `<clone>` a
+scratch clone of the unit's tip. `<program>` is the file S1 adds, read from this repository.
+
+- **AC1** — When commit 19b0156fae's `.governance/instructions.toml` is committed in `<clone>`,
+  `python -I <program> witness <clone>` exits 0 and
+  `python -I tools/govkit/steps/kickoff_facts_to_overlay.py witness <clone>` exits 1 naming
+  `repo.kickoff.f08`.
+  Red when: the new witness still compares a unit's text with the before-image.
+  fixture: the commit is on `branch/aProppedDoor`, which the clone fetches from this repository.
+- **AC2** — When `python -I <program> witness <t>` runs, it exits 1
+  before any `up`, saying `## §B` carries no facts bullet, exits 0 after its `up`, and exits 1 once a
+  bullet the `up` would move is added to `## §B`, saying how many would move. Over a target whose
+  `deploy.toml` holds no `manifest_path` it exits 0.
+  Red when: the witness drops either not-applied answer, or reads an absent manifest as not applied.
+- **AC3** — When `python <scratch>/facts_probe.py <gov> <dir> fresh` runs, its `walked` line shows
+  `facts-to-overlay-2` `True`, `facts-to-overlay` `False`, and the manifest, the overlay and that image
+  each staged with nothing of the three unstaged. Its `rolled back` line shows both images `False`, the
+  manifest `before` and the overlay `False`.
+  Red when: the image is written at the predecessor's id, or the `down` reads another id.
+- **AC4** — When `facts_probe.py <gov> <dir> moved` runs, over a fact reworded, one added and one
+  removed, the walk records the `-2` id `applied` with `via` `witness`, and the `start`, `walked` and
+  `rolled back` lines show the same images, manifest, overlay and empty status.
+  Red when: the witness judges a unit's text, tag or count, or the `down` falls back to the old image.
+- **AC5** — When `facts_probe.py <gov> <dir> stopped` runs, over an old `up` killed after the overlay
+  and before the manifest, the walk records the `-2` id `applied`, its `walked` line shows the image at
+  the `-2` id alone with all three paths staged, and its `rolled back` line shows the manifest `before`
+  and no overlay. The case `early`, the overlay not yet written either, prints the same two lines.
+  Red when: the `up` does not take the old image over, and exits 2 with `already holds`.
+- **AC6** — When `facts_probe.py <gov> <dir> edited` runs, over a finished old `up`, facts since edited
+  and a bullet added at a position whose tag is held, the walk stops with `exit 2` and `already holds`,
+  and the `start` and `walked` lines are the same but for their label, the old image still there.
+  Red when: the `up` takes over the image of an `up` that finished, which rewrites both files.
+- **AC7** — When `python tools/govkit/upgrade_steps.py list --ids` runs, it prints both
+  `kickoff-manifest/facts-to-overlay` and `kickoff-manifest/facts-to-overlay-2`, and
+  `grep -c '^kickoff-manifest/facts-to-overlay' memory/project/landed-steps.txt` prints 2.
+  `git diff 80db9c1e -- tools/govkit/steps/kickoff_facts_to_overlay.py .governance/install.json`
+  prints nothing.
+  Red when: the retired row or the ledger row is missing, or a frozen byte moved.
+- **AC8** — When `python <clone>/tools/govkit/govkit.py update --target <clone> --write` runs, the
+  lander's own gov-first call, over AC1's clone, it exits 0 and `<clone>/.governance/install.json`
+  lists `kickoff-manifest/facts-to-overlay-2` `applied`. At the base it exits 1 naming the old id.
+  Red when: the old id has no `[[retired]]` row, or the new witness does not hold over the edit.
+- **AC9** — When `grep -c '"kickoff_facts_to_overlay.py", "' tools/govkit/selftest.py` runs, it prints
+  0, where the base prints 2, and `grep -c 'check_kickoff_facts_moved(' tools/govkit/selftest.py`
+  prints 2, the definition and the call.
+  Red when: an exempt pair the census would call `unknown` is left, or the arm is never called.
+- **AC10** — When `grep -c 'facts-to-overlay-2' help/upgrade-steps.md` runs, it prints 2 or more, and
+  the same count over `help/orientation-card.md` prints 1. Read whole, the two bullets of
+  `help/upgrade-steps.md` state that a fact edited later reads applied, the remedy for a bullet added
+  to `## §B`, and the refused rollback with its remedy.
+  Red when: a page still says the witness holds a fact to its words, or names the old id as the step
+  that runs.
+
+## 7. Gates
+
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `step-rows-frozen` · `upgrade-walk` · `ratchet (both ways)` · `ratchet (key shape)` · `codebase-map coverage + freshness` · `docs` · `lexicon naming predicates` · `annotations` · `memory hygiene`
+
+New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 · called directly over a scratch directory with, in turn, the text comparison restored, the step id left the predecessor's, the take-over removed, and its manifest condition removed · floor none
+
+The arm's not-applied answers and its five cases each open with a liveness check that the fixture
+moved its facts, so none passes over a target with nothing to move.
+
+## 8. Open questions
+
+none
+
+## 9. Revision log
+
+- rev-1 · 2026-12-29 · initial draft.
+
+## 10. Reuse audit
+
+The seam is the landed predecessor, `tools/govkit/steps/kickoff_facts_to_overlay.py`: its `read_where`,
+`parse_fact_bullets`, `derive_fact_plan`, `load_overlay`, `cmd_up` and `cmd_down` are run as they are.
+The reuse scout's record, `2026-12-29-build-TOOL-aParaphrasedWitness-1-reuse-scout-a.md`, names them,
+and the shapes the rest follows: the `[[retired]]` row of `playbook/adopter-rules-to-overlay`, the image
+at the successor's own id from `tools/govkit/steps/conf_pins_home_dir.py`, the sibling import of
+`tools/govkit/steps/kickoff_card_into_binding.py`, and the arm `check_pin_successor_staging`. The scout
+found no seam for taking over a killed predecessor's image, so `write_stopped_image` is new.
+
+Recall terms used: witness, before-image, successor, retired, facts-to-overlay, gov-first,
+landed-steps, frozen, kickoff, facts, overlay, rollback, staging, reworded. The query returned
+TOOL-dWitnessedBar-111, the same defect in the adopter-rules step, TOOL-dKeyedImage-1, the image at the
+wrong id, and TOOL-dSafePassage-33, how a missing image is read.
