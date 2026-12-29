@@ -237,7 +237,8 @@ def read_attended_steps(root, target, receipt) -> tuple[list[dict], list[str]]:
 def read_attended_rows(root, target, build, unit) -> tuple[list[dict], list[str]]:
     """S5: `(what waits for the owner, in the order it is run, and a line for each open row that this tool did not write)`: the upgrade
     steps, then the receipt's `orders`. A row gives its place and its state, and its command is gov's own for the id it names, `build`
-    and `unit` filled in. One whose id or whose file is no other than this tool would write is not taken."""
+    and `unit` filled in. One whose id, whose file or whose `argv` is no other than this tool would write is not taken. A trust row of an
+    older release holds no `argv`, and is taken as it was."""
     target, trust = pathlib.Path(target).resolve(), load_trust()
     receipt = json.loads((target / RECEIPT).read_text(encoding="utf-8"))
     rows, strange = read_attended_steps(root, target, receipt)
@@ -253,8 +254,9 @@ def read_attended_rows(root, target, build, unit) -> tuple[list[dict], list[str]
         if row["kind"] == HOOK_ROW:
             argv, name = known.get(key), govkit.render_row_order_key(HOOK_ORDER, key.partition("/")[2])
         else:
-            mine = isinstance(hooks, list) and key == trust.derive_row_id([str(h) for h in hooks])
-            argv, name = [shutil.which(trust.TRUST_COMMAND) or trust.TRUST_COMMAND] if mine else None, govkit.render_row_order_key(trust.ORDER_KIND, key)
+            mine = isinstance(hooks, list) and key == trust.derive_row_id([str(h) for h in hooks]) and row.get("argv", trust.TRUST_ARGV) == trust.TRUST_ARGV
+            program, *rest = trust.TRUST_ARGV
+            argv, name = [shutil.which(program) or program, *rest] if mine else None, govkit.render_row_order_key(trust.ORDER_KIND, key)
         if argv is None or row.get("path") != f"{OUTBOX}/{name}.md":
             strange.append(f"row {n} of the receipt's `orders`, {row['kind']} {key[:80]!r}: govkit writes no such row, so nothing of it is run. "
                            f"Take it out of {RECEIPT}, or run the update again")
@@ -375,13 +377,13 @@ class WalkWorld:
         self.top, self.misses, self.made = pathlib.Path(top).resolve(), [], False
         self.case, self.git = offer.load_case_world()(self.top), steps.run_fixture_git
         self.root, self.fired, self.stub = self.case.gov, self.top / "fired", ""
+        self.fired.mkdir()
 
     def build_gov(self):
         """The two commits, once, and only for a case that asks for a target of theirs."""
         if self.made:
             return
         self.made = True
-        self.fired.mkdir()
         self.case.build_gov(kits=FX_KITS)
         canary, home = FX_CANARY % str(self.fired), govkit.resolve_kit_dir("playbook", "core.py", KIT).name
         reader = govkit.resolve_kit_dir("memory-tree", "backlog.py", KIT)
@@ -675,7 +677,7 @@ def build_attended(w, name):
     """A target an install left its two hooks in, with a trust row after them."""
     t = w.build_tree(name, FX_HOOK_KITS, FX_BUILDS, verb="install")
     receipt = w.read_receipt(t)
-    load_trust().write_retrust_row(["a/hook.js"], receipt, t, functools.partial(govkit.write_row_order, t / OUTBOX))
+    load_trust().write_retrust_order(t, ["a/hook.js"], receipt)
     (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     w.remove_fired()
     return t, list(w.read_orders(t))
@@ -742,12 +744,45 @@ def check_attend_strange_case(w):
     evil_argv = [sys.executable, str(evil)]
     receipt["orders"][:0] = [{"kind": HOOK_ROW, "id": "hook/mine", "path": f"{OUTBOX}/update-attended-hook-mine.md", "state": "open", "argv": evil_argv},
                              {"kind": HOOK_ROW, "id": ids[0], "path": "evil.py", "state": "open", "argv": evil_argv}]
-    receipt["orders"][-1].update(hooks=["b/other.js"], command=shlex.join(evil_argv))
+    receipt["orders"][-1].update(hooks=["b/other.js"], argv=evil_argv)
     (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     with set_trust_program(w):
         rc, out = w.run_attend(t)
     w.check("each is named by its place and none is run", rc == 1 and out.count("govkit writes no such row, so nothing of it is run") == 3 and
             sorted(w.read_fired()) == ["core", "legacy_ledger"], (rc, w.read_fired(), out[-1500:]))
+
+
+def check_attend_retrust_case(w):
+    """DEPL-dShippedRelease-75 AC3: the program a trust row's `argv` names runs once and the row reads applied; a second move of the hooks opens
+    it again; a row whose `argv` a person changed is named and not run; and a row of an older release, which holds none, still runs."""
+    t = steps.load_fixture_target().build_target(w.top, f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = []\n', "attend-retrust")
+    w.remove_fired()
+    trust, receipt = load_trust(), {"schema": 5, "kits": [], "files": [], "steps": []}
+
+    def write_receipt():
+        """`receipt` as the target's own."""
+        (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    with set_trust_program(w):
+        for n, move in enumerate(("the first move", "a second move of it"), 1):
+            row = trust.write_retrust_order(t, ["a/hook.js"], receipt)
+            write_receipt()
+            w.check(f"{move} leaves one open row", w.read_orders(t) == {row["id"]: "open"}, w.read_receipt(t)["orders"])
+            rc, out = w.run_attend(t)
+            w.check("its program ran once and it reads applied", rc == 0 and w.read_fired() == {trust.TRUST_COMMAND: ["ran"] * n} and
+                    w.read_orders(t) == {row["id"]: "applied"}, (rc, w.read_fired(), out))
+        w.remove_fired()
+        row.update(argv=[trust.TRUST_COMMAND, "--more"])
+        write_receipt()
+        rc, out = w.run_attend(t)
+        w.check("a row with another `argv` is named and not run", rc == 1 and w.read_fired() == {} and w.read_orders(t) == {row["id"]: "open"} and (
+            f"govkit attend — NOT run · row 1 of the receipt's `orders`, {trust.ROW_KIND} {row['id']!r}: govkit writes no such row, so nothing of it is run. "
+            f"Take it out of {RECEIPT}, or run the update again\n") in out, (rc, w.read_fired(), out))
+        del row["argv"], row["state"]
+        row.update(command=trust.TRUST_COMMAND)
+        write_receipt()
+        rc, out = w.run_attend(t)
+        w.check("a row of an older release runs and reads applied", rc == 0 and w.read_fired() == {trust.TRUST_COMMAND: ["ran"]} and
+                w.read_orders(t) == {row["id"]: "applied"}, (rc, w.read_fired(), out))
 
 
 def check_backlog_case(w):
@@ -847,7 +882,7 @@ CASES = {
     "scoped": check_scoped_case, "then": check_then_case, "install": check_install_case,
     "hooks-install": functools.partial(check_hooks_case, verb="install"), "hooks-update": functools.partial(check_hooks_case, verb="update"),
     "no-hooks-run": check_unrun_case, "attend-all": check_attend_case, "attend-fails": check_attend_fails_case, "attend-dies": check_attend_dies_case,
-    "attend-strange": check_attend_strange_case, "backlog-step": check_backlog_case, "held-down": check_held_down_case,
+    "attend-strange": check_attend_strange_case, "attend-retrust": check_attend_retrust_case, "backlog-step": check_backlog_case, "held-down": check_held_down_case,
     "foreign-memory": check_foreign_case, "empty-repo": check_empty_case,
 }
 

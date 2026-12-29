@@ -1141,7 +1141,9 @@ def check_codex_targets() -> None:
     """DEPL-dShippedRelease-27 AC10, AC11, AC12: each case of `codex_targets.py --fixture`, a scratch gov and target of its own: the
     settings file an install writes for each list of `runtime.harnesses` and what a rollback takes out, and the trust step printed at
     an apply, silent over an update that moves no hook, and left as one order row by one that does, with target code declined too.
-    Red against an update that moves a hook and writes no `codex-retrust` row."""
+    Red against an update that moves a hook and writes no `codex-retrust` row. DEPL-dShippedRelease-75 AC1 and AC2 ride the case
+    `trust-changed`: that row whole, its order of the one shape, open to the adopter's own grader and found by `check`, which fails
+    once the file is gone. Red against a row with no `path`."""
     for case in ("install", "trust-install", "trust-unchanged", "trust-changed", "trust-offer"):
         p = subprocess.run([sys.executable, str(HERE / "codex_targets.py"), "--fixture", "--case", case], capture_output=True, text=True,
                            encoding="utf-8", errors="replace")

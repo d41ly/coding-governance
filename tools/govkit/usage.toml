@@ -270,6 +270,12 @@ entry = "{prefix}/memory-tree/routed_commits.py"
 flags = ["--newest-unit=", "--red-fix-limits=", "--debt-write", "--debt-check", "--selftest"]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/migrate_backlog.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/migrate_backlog.py"
+flags = ["--plan", "--write", "--relocate", "--ingest=", "--repair=", "--stragglers", "--recipe", "--record=", "--record-as=", "--as=", "--signed=", "--design-named=", "--from=", "--triage-ask=", "--confirm=", "--drop=", "--dry-run", "--local", "--tsv", "--selftest"]
+
+[[usage]]
 id = "script:{prefix}/playbook/instruction_units.py#envelopes"
 shape = "verb"
 entry = "{prefix}/playbook/instruction_units.py"

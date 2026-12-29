@@ -8458,6 +8458,11 @@
       "file": "tools/govkit/kit_walk.py"
     },
     {
+      "id": "check_attend_retrust_case",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
+    },
+    {
       "id": "check_attend_strange_case",
       "kind": "function",
       "file": "tools/govkit/kit_walk.py"
@@ -53178,7 +53183,7 @@
       "file": "tools/govkit/govkit.py"
     },
     {
-      "id": "render_retrust_order",
+      "id": "render_retrust_reason",
       "kind": "function",
       "file": "tools/govkit/codex_targets.py"
     },
@@ -77958,7 +77963,7 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
-      "id": "write_retrust_row",
+      "id": "write_retrust_order",
       "kind": "function",
       "file": "tools/govkit/codex_targets.py"
     },

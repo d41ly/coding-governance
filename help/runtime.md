@@ -215,8 +215,9 @@ codex — trust step · 1 hook(s) · codex · tools/runtime/dispatch.js
 ```
 
 The words after the count are the command to run, `codex`, and the hook. Start `codex` in the repository: it says that hooks need a
-review. Read them and trust them there. An update also leaves an order under `.governance/outbox/` with the hooks it changed, and a
-`codex-retrust` row in the install receipt. Leave that file where it is, since `govkit.py check` looks for it.
+review. Read them and trust them there. An update also leaves an order under `.governance/outbox/` with the hooks it changed and that
+command, and an open `codex-retrust` row in the install receipt. [`govkit.py attend`](install.md#run-what-was-left) starts `codex`
+from your own terminal and marks the row done. Leave the order's file where it is, since `govkit.py check` looks for it.
 
 `python harness.py --check-targets` reads every kit descriptor and lists each one that spells a Skill
 path as a literal instead of `{skill_home}`, or a `.claude/` path outside the targets claude-code's
