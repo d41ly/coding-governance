@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: da038a1a164e22f2ad2d3e3be9a4bad93bcf5021 · park · 0 touching
 hold-run: 
 hold-streak: 1 · at 86a6ea4c
 resume-owed: none · owner
@@ -88,3 +89,5 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T02:25:01Z review · item aNamedLanding · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 2 · CONVERGED · highs 0 · minors 0
 
 2026-12-29T03:45:29Z brief · item TOOL-aNamedLanding-3 · reason 94399be076e1 memory/builds/aNamedLanding/prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-2-builder.md
+
+2026-12-29T05:21:31Z decision · item whether this build may be pushed to coding-governance on GitHub · reason the owner approved the lease and the build card alone, and a push of the default branch and the lander's landing ticket publish more than that; the build is finished, reviewed twice and green on the bar at e885e774, and stands on local main · withheld permission
