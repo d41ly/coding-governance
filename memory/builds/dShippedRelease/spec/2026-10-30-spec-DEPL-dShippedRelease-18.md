@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record
 
-**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 25 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 25 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0428@e9fcd4a6 whole
 
@@ -20,6 +20,8 @@
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-29-prompt-DEPL-dShippedRelease-18-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-18-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-18-3-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-18-4-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-4-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-18-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-18-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-fold.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief.md) | journal | — |
@@ -69,10 +71,15 @@ is DEPL-dShippedRelease-3's `cut`.
   `gov first — <sha8> · <state> · <why>`, and exits 0 on `green`, 1 on `absent` or `red`, and 2 when
   `<sha>` names no commit, as `resolve_rev`'s `Refusal` already exits every verb of that `main`. The verb
   joins `main`'s dispatch, its usage line and the module's docstring. Observed by AC1 to AC5.
-- **S4** — The refusal. `cmd_cut` (DEPL-dShippedRelease-3 S5) calls `read_gov_first` on the SHA it is
-  about to tag, after it resolves that SHA and before it derives notes or writes a tag. A state other
-  than `green` exits 1, prints `cut refused — <sha8> has no green gov-first record: <why>`, writes no
-  tag and no notes, and raises the `kits-cut` owner item that unit raises on any other refusal.
+- **S4** — The refusal. `run_cut` of `tools/govkit/kit_release.py`, where `cmd_cut` (DEPL-dShippedRelease-3
+  S5) hands every cut, the cadence's included, calls `read_gov_first` on the SHA it is about to tag. It
+  calls it after it derives the span of landings and before it derives the number, the notes and the tag,
+  so a cut with no landing still prints that nothing landed and exits 0, and a dead probe still refuses
+  first. A state other than `green` exits 1, prints
+  `cut refused — <sha8> has no green gov-first record: <why>`, and writes no tag and no notes. It raises the
+  `kits-cut` owner item that unit raises on a refused push, with the same two options, `retry` and `decline`,
+  and recommends `decline`: what a commit's tree says never changes, so a retry at that commit is refused
+  again. `help/releases.md`, the page of the cut, states the refusal and that recommendation.
   Observed by AC6.
 - **S5** — The help page. `help/upgrade-steps.md`'s section "How gov proves a step before you meet it"
   gains one paragraph: gov takes every step first, at the landing, and a release is refused at a SHA
@@ -115,9 +122,11 @@ network, and any node holding the SHA can read it. The cut runs after the landin
 SHA, so it adds one read, no write and no walk.
 
 ```text
-kits.cut → govkit.py cut → resolve the SHA → read_gov_first(root, sha)
-  green         → derive notes, tag, as DEPL-dShippedRelease-3 says
-  absent | red  → exit 1, no tag, no notes, the kits-cut owner item
+kits.cut → govkit.py cut → kit_release.py run_cut → resolve the SHA → derive the span of landings
+  no landing    → nothing landed, exit 0, the record not read
+  a landing     → read_gov_first(root, sha)
+    green         → derive the number, the notes, the tag, as DEPL-dShippedRelease-3 says
+    absent | red  → exit 1, no tag, no notes, the kits-cut owner item, which recommends decline
 ```
 
 The item this reads through is `item.kits.cut`, owned by DEPL-dShippedRelease-3, and `item.kits.update`
@@ -155,10 +164,12 @@ which never cuts.
 ### Files touched (estimate)
 
 - `tools/govkit/upgrade_steps.py`
-- `tools/govkit/govkit.py`
-- `tools/govkit/selftest.py`
+- `tools/govkit/kit_release.py`: S4's refusal in `run_cut`, and the case `gov-first` of its fixture
+- `tools/govkit/govkit.py`: the usage text of `cut` alone
+- `tools/govkit/selftest.py`: the comment that names the case, which its loop over that fixture runs
 - `tools/govkit/usage.toml`: S5's row
 - `help/upgrade-steps.md`
+- `help/releases.md`: S4's refusal, on the page of the cut
 
 ### Alternatives rejected
 
@@ -182,9 +193,10 @@ which never cuts.
 - observability: the one CLI line, and the cut's refusal line naming the SHA and the reason.
 - risks: a red record at the tip holds every release until a landing repairs it. That is the point of
   the clause, and the `kits-cut` owner item puts it in front of the owner.
-- testing: the probes of §6 and one arm in `tools/govkit/selftest.py` (§7).
+- testing: the probes of §6 and one arm, the case `gov-first` of `tools/govkit/kit_release.py`, which
+  `tools/govkit/selftest.py` runs (§7).
 - migration: §4 "### Migration".
-- user docs: `help/upgrade-steps.md`, S5.
+- user docs: `help/upgrade-steps.md`, S5, and `help/releases.md`, S4.
 
 ## 6. Acceptance criteria
 
@@ -218,7 +230,7 @@ which never cuts.
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `offer selftest` · `playbook render selftest`
 
-New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · planted fixture commits with no receipt, a failed row, an undeclared id, a non-source receipt and an empty steps list, each seen refused, and a green receipt seen tagged · none
+New arm: tools/govkit/kit_release.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the case `gov-first` of its release fixture, which `tools/govkit/selftest.py` runs with that fixture's other cases, each of which now cuts commits that hold a green record: planted fixture commits with no receipt, a failed row, an undeclared id, a non-source receipt and an empty steps list, each seen refused, and a green receipt seen tagged · none
 
 What these do not check: that the landing behind a green record ran through the lander, that a witness
 still holds at the tag, or that a tag pushed by hand passed this refusal.
@@ -248,6 +260,7 @@ still holds at the tag, or that a tag pushed by hand passed this refusal.
 - rev-2 · 2026-12-26 · §1, §2 S2, S3 and S5, §3, §4, §6 AC2 and AC7, §10 · re-grounded on HEAD `04fefcde5c`: TOOL-dSafePassage-1, -2, -3, -7 and -8 are landed, so the preconditions narrow to unit 3's cut, `check_step_ids` takes the old ids because the landed check reads them at the working tree, the record at that SHA was read and is green, a verb a page shows owes a usage row, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-4 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 S4, §4 The flow at a cut and Files touched, §5 testing and user docs, §7 New arm · the built unit's deviation records folded, each checked against the pass commit `5d24c33f3e`: 2026-12-29-build-DEPL-dShippedRelease-18-deviation-1196 (the refusal is in `run_cut` of `tools/govkit/kit_release.py`, and `help/releases.md` states it), 2026-12-29-build-DEPL-dShippedRelease-18-deviation-1197 (the item of a refused record recommends `decline`), 2026-12-29-build-DEPL-dShippedRelease-18-deviation-1198 (the record is read after the span of landings, so a cut with nothing to cut asks nothing) and 2026-12-29-build-DEPL-dShippedRelease-18-deviation-1199 (the arm is the case `gov-first` of the release fixture). No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
