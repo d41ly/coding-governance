@@ -16317,6 +16317,7 @@ carrier and `[[regenerate]]` argv included. It stages and commits nothing.
 `cut` makes and pushes one annotated release tag, `gov/v<date>.<n>`, its message the notes generated from the landing
 records since the tag before it; `--tick` cuts only what `kits.cadence` says is due, `--check` prints each landing
 and kit version some notes omit, and `--notes` prints a tag's notes beside its span as it reads now. A tag is never moved.
+A commit whose own tree does not say that gov took every upgrade step declared there is refused, and no tag is made.
 `plan`, `check`, `update` and `adopt` are READ-ONLY and none writes a byte; `update --write` performs
 what `update` printed. `adopt` is the BOOTSTRAP: it writes the receipt an already-installed tree
 never had, by measuring that tree against gov's own history, and `--write` is what records it. It

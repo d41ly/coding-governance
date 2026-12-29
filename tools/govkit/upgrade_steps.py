@@ -6,6 +6,7 @@ frozen-row check, and the helpers a step program writes through (TOOL-dSafePassa
     python <prefix>/govkit/upgrade_steps.py list --window      # each translation-window member
     python <prefix>/govkit/upgrade_steps.py list --ids         # every declared step id, the `landed-steps` seed
     python <prefix>/govkit/upgrade_steps.py frozen [--base <rev>]   # the `step-rows-frozen` leg
+    python <prefix>/govkit/upgrade_steps.py gov-first <sha>    # whether <sha>'s own tree says gov took every step
     python <prefix>/govkit/upgrade_steps.py fixture isolation [--plant <case>]   # the contract, observed
     python <prefix>/govkit/upgrade_steps.py fixture walk|update [--plant <case>]  # the walk, observed
     python <prefix>/govkit/upgrade_steps.py fixture lock --plant <case>          # the lock's reclaim
@@ -112,9 +113,13 @@ first down and finishes it before `update` returns. `fixture rollback|rollback-u
 GOV FIRST (TOOL-dSafePassage-8). `update --target <gov's own checkout> --write` runs in SOURCE mode:
 the same walk over gov's tree, recorded in gov's source-mode receipt, then `check_gov_first`, which
 refuses a declared id the receipt does not list and an `applied` step whose witness no longer holds.
+`read_gov_first` answers it of one commit, from that commit's own tree and never the working tree's
+(DEPL-dShippedRelease-18): the receipt there is in source mode, its ids are the ones declared there and
+each row reads `applied`. The release cut asks it of the commit it is about to tag. It runs no witness,
+and it cannot say that the commit was landed by the lander.
 
-Exit 0 clean, 1 a frozen-row finding or no base to compare against, 2 a refused row, an unreadable
-revision or a usage error. `fixture isolation` exits 0 green and 1 on a red, a `-stub` plant's,
+Exit 0 clean, 1 a frozen-row finding or no base to compare against, or a `gov-first` record that is
+absent or red, 2 a refused row, an unreadable revision or a usage error. `fixture isolation` exits 0 green and 1 on a red, a `-stub` plant's,
 `needs-target`'s, `breach`'s, `token`'s and every `local-*` and `submodule-*` plant's by design but
 `submodule-main-only`, `-ref-named-config` and `-sound-no-nested`, which exit 0; `fixture walk|lock|update|rollback|
 rollback-update` exit as the walk, the take, the reverse walk or `update` exits (a refusing
@@ -200,6 +205,8 @@ STEPS_FILE = "steps.toml"
 REGISTRY_FILE = "registry.toml"
 IMAGE_DIR = ".governance/steps"
 STEP_STATES = ("applied", "failed", "rolled-back")
+#: Where gov's own tree holds the receipt of its source-mode walk.
+GOV_RECEIPT = ".governance/install.json"
 # What a receipt says of its source from schema 5 on, in the order it holds them (DEPL-dShippedRelease-25 S2).
 SOURCE_RECEIPT_KEYS = ("release", "install_from", "source_remote", "superseded", "deprecations", "prior_commit",
                        "python_floor")
@@ -2475,6 +2482,16 @@ def run_step_walk(gov_root, target, receipt_path, receipt: dict, rows: list[Step
     return out
 
 
+def check_step_ids(listed, declared, old_ids) -> list[str]:
+    """The id half of gov first (DEPL-dShippedRelease-18 S2), one line per id that misses: a declared one that
+    `listed`, the ids of a source receipt's `steps`, lacks, then a listed one that no row declares and that is
+    none of `old_ids`, the ids the `[[retired]]` rows end. Each caller reads the three at one revision: the
+    working tree at a landing, the commit at a cut."""
+    return ([f"{sid}: declared, and gov's receipt does not list it" for sid in declared if sid not in listed]
+            + [f"{sid}: listed in gov's receipt, and no row declares it nor retires it"
+               for sid in listed if sid not in declared and sid not in old_ids])
+
+
 def check_gov_first(receipt: dict, declared: list[StepRow], target) -> list[str]:
     """The landing's check over gov's own SOURCE-mode receipt, after the walk (TOOL-dSafePassage-8
     S2): one problem line per id that misses. The `steps` ids must equal `declared`'s both ways, a
@@ -2485,10 +2502,7 @@ def check_gov_first(receipt: dict, declared: list[StepRow], target) -> list[str]
     target = pathlib.Path(target).resolve()
     rows = {r["id"]: r for r in read_step_states(receipt)}
     by_id = {r.id: r for r in declared}
-    problems = [f"{sid}: declared, and gov's receipt does not list it" for sid in by_id if sid not in rows]
-    old_ids = {r.id for r in read_retired(target, None, None)}
-    problems += [f"{sid}: listed in gov's receipt, and no row declares it nor retires it"
-                 for sid in rows if sid not in by_id and sid not in old_ids]
+    problems = check_step_ids(rows, by_id, {r.id for r in read_retired(target, None, None)})
     for sid, rec in rows.items():
         if sid not in by_id:
             continue
@@ -2498,6 +2512,34 @@ def check_gov_first(receipt: dict, declared: list[StepRow], target) -> list[str]
         if run_step_isolated(by_id[sid], "witness", target, target)["verdict"] != "ok":
             problems.append(f"{sid}: listed applied, and its witness does not hold on gov's tree")
     return problems
+
+
+def read_gov_first(root, sha: str) -> tuple[str, str]:
+    """`(state, why)` of the gov-first record of the commit `sha`, all of it read from that commit's tree
+    (DEPL-dShippedRelease-18 S2): `absent` where it holds no source-mode receipt that reads, or one that lists
+    no step; `red`, naming each id, where a row is not `applied` or `check_step_ids` misses one; else `green`.
+    Step rows that do not read there are their reader's own Refusal, since nothing was compared."""
+    try:
+        text = read_file_at(root, sha, GOV_RECEIPT)
+        receipt = None if text is None else json.loads(text)
+    except (ValueError, RecursionError) as e:
+        return "absent", f"its {GOV_RECEIPT} does not parse: {e}"
+    if text is None:
+        return "absent", f"it holds no {GOV_RECEIPT}"
+    if not isinstance(receipt, dict) or receipt.get("mode") != "source":
+        return "absent", f"its {GOV_RECEIPT} is no source-mode receipt"
+    try:
+        rows = read_step_states(receipt)
+    except Refusal as e:
+        return "absent", f"its {GOV_RECEIPT} does not read: {e}"
+    if not rows:
+        return "absent", f"its {GOV_RECEIPT} lists no step"
+    declared = [r.id for r in read_steps(root, sha, None)]
+    problems = check_step_ids([r["id"] for r in rows], declared, {r.id for r in read_retired(root, sha, None)})
+    problems += [f"{r['id']}: listed {r['state']} in gov's receipt, not applied" for r in rows if r["state"] != "applied"]
+    if problems:
+        return "red", " ".join("; ".join(problems).split())   # an id is any text, and the answer is one line
+    return "green", f"every step declared there is listed applied, {len(declared)} in all"
 
 
 def derive_reverse_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRow]:
@@ -3198,6 +3240,14 @@ def cmd_frozen(root, base: str | None) -> int:
         print(f"step-rows-frozen: FAILED · {p}")
     print(f"step-rows-frozen: {n} landed row(s) at {sha[:8]} · {len(problems)} problem(s)")
     return 1 if problems else 0
+
+
+def cmd_gov_first(root, rev: str) -> int:
+    """`gov-first <sha>`: `read_gov_first` of the commit `rev` names, on one line -> 0 where it is green, else 1."""
+    sha = resolve_rev(root, rev)
+    state, why = read_gov_first(root, sha)
+    print(f"gov first — {sha[:8]} · {state} · {why}")
+    return 0 if state == "green" else 1
 
 
 def read_step_spawn_sites(paths) -> list[tuple[str, int, str]]:
@@ -5771,6 +5821,8 @@ def main(argv: list[str]) -> int:
             return cmd_list_ids(root)
         if argv and argv[0] == "frozen" and (argv[1:] == [] or (len(argv) == 3 and argv[1] == "--base")):
             return cmd_frozen(root, argv[2] if len(argv) == 3 else None)
+        if len(argv) == 2 and argv[0] == "gov-first":
+            return cmd_gov_first(root, argv[1])
         if argv[:2] == ["fixture", "isolation"] and (
                 len(argv) == 2 or (len(argv) == 4 and argv[2] == "--plant" and argv[3] in FIXTURE_PLANTS)):
             return run_isolation_fixture(argv[3] if len(argv) == 4 else None)
@@ -5783,7 +5835,7 @@ def main(argv: list[str]) -> int:
                     len(argv) == 4 and argv[2] == "--plant" and argv[3] in plants)):
                 return run(argv[3] if len(argv) == 4 else None)
         sys.stderr.write(f"usage: python upgrade_steps.py list [--window | --ids] | frozen [--base <rev>] | "
-                         f"fixture isolation [--plant {'|'.join(FIXTURE_PLANTS)}] | "
+                         f"gov-first <sha> | fixture isolation [--plant {'|'.join(FIXTURE_PLANTS)}] | "
                          f"fixture walk [--plant {'|'.join(WALK_PLANTS)}] | "
                          f"fixture lock --plant {'|'.join(LOCK_PLANTS)} | "
                          f"fixture update [--plant {'|'.join(UPDATE_PLANTS)}] | "

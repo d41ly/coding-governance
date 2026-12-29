@@ -3229,7 +3229,6 @@ tools/playbook/fixtures/update_report.py::check_lost_restored_plant	none	1	62972
 tools/playbook/fixtures/update_report.py::check_refused_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/fixtures/update_report.py::check_repository_rows_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/fixtures/update_report.py::check_states_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
-tools/playbook/fixtures/update_report.py::check_unrelated_hole_plant	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/fixtures/update_report.py::check_widenings_plant.derive_broken	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/fixtures/update_report.py::main	none	1	62972264429cb4cc5e8b85594070d08ec8c3268d	seeded
 tools/playbook/gov_code.py::check_callers	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
