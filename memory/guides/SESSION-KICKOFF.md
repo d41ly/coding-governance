@@ -208,8 +208,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).
-- `pass-legs.sh` runs about 25 of the 115 legs that grade this repository, so a build of many units collects reds nobody
-  sees until its bar: twelve in `dShippedRelease` (seen 2026-12-29). Every few units, run each other cheap leg whose
+- `pass-legs.sh` runs only the declared fast legs of those that grade this repository, so a build of many units collects reds nobody
+  sees until its bar, as `dShippedRelease` did (seen 2026-12-29). Every few units, run each other cheap leg whose
   `subject` is `repo` by the argv in `tools/gate-legs.json`, and give its red to the next unit.
 - Two generated files read the COMMITTED tree, so a pass commit always leaves them stale and a bar over it refuses:
   `memory/project/code-purpose-pending.txt` and, after a decision row, `memory/views/holds-now.md`. Render both in the
