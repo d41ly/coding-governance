@@ -68,12 +68,14 @@ why_no_adopter = "installation is a copy plus a per-machine link; the manifest's
 # path: the step reads the `manifest_path` answer itself. `surfaces` is the declared absence: no
 # step-gate class reads a manifest bullet, and the witness is what proves the move. Frozen once landed.
 # TOOL-aParaphrasedWitness-1: the successor of `kickoff-manifest/facts-to-overlay`, which the registry
-# retires. It runs that step's frozen up and down at its own id, and its witness judges no fact's words.
+# retires. It runs that step's up and down at its own id, and its witness judges no fact's words. That witness
+# still holds over facts the retired step moved, which no down of this one undoes, so the down's exit decides.
 [[upgrade]]
 id = "kickoff-manifest/facts-to-overlay-2"
 up = ["python", "{gov}/govkit/steps/kickoff_facts_moved.py", "up", "{target}"]
 down = ["python", "{gov}/govkit/steps/kickoff_facts_moved.py", "down", "{target}"]
 witness = ["python", "{gov}/govkit/steps/kickoff_facts_moved.py", "witness", "{target}"]
+reverted = "down-exit"
 surfaces = []
 needs-target = false
 
