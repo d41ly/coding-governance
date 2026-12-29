@@ -990,6 +990,7 @@ tools/check-wiring.test.sh::cleanup	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33
 tools/check-wiring.test.sh::install_engine	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::measure_health_lines	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/check-wiring.test.sh::newrepo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/check-wiring.test.sh::read_guards	none	1	a403c2b4db1cc64c3854a352ebea0ca7fc30fc3d	seeded
 tools/check-wiring.test.sh::read_health_detail	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/check-wiring.test.sh::read_health_lines	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/check-wiring.test.sh::read_mode_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5381,6 +5382,10 @@ tools/settings-merge.py::_selftest.read_table	none	1	2a8455a8a737cd33be6609fe776
 tools/settings-merge.py::_selftest.resolve_shipped	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/settings-merge.py::check_fragment_arms.build_owned_row	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/settings-merge.py::check_fragment_arms.write_stop_entry	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/settings-merge.py::check_guard_arms.check_refused	none	1	a403c2b4db1cc64c3854a352ebea0ca7fc30fc3d	seeded
+tools/settings-merge.py::check_guard_arms.run_git	none	1	a403c2b4db1cc64c3854a352ebea0ca7fc30fc3d	seeded
+tools/settings-merge.py::check_guard_arms.run_node	none	1	a403c2b4db1cc64c3854a352ebea0ca7fc30fc3d	seeded
+tools/settings-merge.py::check_guard_arms.write_rows	none	1	a403c2b4db1cc64c3854a352ebea0ca7fc30fc3d	seeded
 tools/settings-merge.py::check_pack_fields.raise_field_refusal	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/settings-merge.py::check_render_arms.read_entries	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/settings-merge.py::check_render_arms.run_order	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

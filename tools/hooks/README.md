@@ -57,6 +57,13 @@ had to avoid.
 differs is rewritten. It used to return unchanged in that case, which meant every already-wired tree
 ignored the new path entirely.
 
+**A second tier the project cannot edit** (DEPL-dShippedRelease-24). The core guards are the packs whose
+fragment declares `class` `refuse`, with every other pack that runs the program of one, so a guard is never
+half wired. Under the policy key `install.guards` = `managed` an operator installs them into the machine's
+managed settings with `settings-merge.py --install-guards`, and the entries above stay as the floor: a
+machine nobody opted in runs the same guards from the project's settings. Nothing else writes those files.
+`help/managed-guards.md` in gov is the operator's page.
+
 Nothing deletes an adopter's second copy. `govkit update --write-withdrawals` does, on their timing,
 and `check-wiring.sh` REPORTS a legacy copy rather than redding so that a half-migrated tree is told
 rather than blocked.

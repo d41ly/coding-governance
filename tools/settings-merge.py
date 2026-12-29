@@ -44,6 +44,11 @@ Usage:
       --resolve-hook P  print P, a repo-relative hook path already expanded, or the target's
                      `adopter-owned` copy of it from `.governance/install.json`; exit 2 on a row
                      it refuses. check-wiring.sh CALLS this rather than reading the receipt itself
+      --resolve-target  print the file the core guards install into, as `install.guards` names it
+      --install-guards  the operator's act under `install.guards = "managed"`, run from the repository's
+                     root: write the guards into this machine's managed settings (THE MANAGED GUARDS, below)
+      --check-guards  under `managed`, one line per guard of what the managed files hold; exit 1 on an
+                     `UNWIRED` line. Nothing, and exit 0, under `project`
     With neither, the default fragment's `{here}` hook_path resolves against that fragment's own
     location, so the pack is wired wherever the roles kit landed.
       --selftest     run the in-file assert suite in a tempdir; exit 0 on pass
@@ -82,7 +87,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 # TOOL-aRepatriatedFork-46: a SIBLING kit is reached through the resolver, which reads the install receipt
 # first, never by joining its name to this file's own directory.
@@ -658,6 +663,15 @@ def resolve_dispatcher() -> Path:
                          f"behind its dispatcher, so nothing is wired without it") from None
 
 
+def derive_dispatcher_rel(kit: Path) -> str:
+    """The dispatcher of the runtime kit at `kit`, relative to the cwd, as every rendered command names it."""
+    try:
+        return (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        raise ValueError(f"{kit / DISPATCHER} is not under {Path.cwd()}, the target root every "
+                         f"command here is relative to") from None
+
+
 def build_pack_row(frag: dict, hook_path: str, frag_file: str | None = None) -> dict:
     """One pack-table row: the fragment's name, matcher, rendered command and its S1 fields, and with
     `frag_file` the row key `fragment`, that file's path relative to the cwd (the target root) in POSIX
@@ -727,16 +741,21 @@ def render_union(matchers) -> str:
     return "|".join(parts)
 
 
-def read_policy_value(key: str, default: str) -> str:
+def read_policy_value(key: str, default: str, why: list | None = None) -> str:
     """`key` as the policy kit's `policy.py get` prints it in the target (cwd), run as a subprocess (S5).
-    No policy kit, a refusal or an overrun reads as `default`, the catalogue's value."""
+    No policy kit, a refusal or an overrun reads as `default`, the catalogue's value, and its reason is
+    appended to `why` where a caller hands one (DEPL-dShippedRelease-24 S3)."""
     try:
         kit = resolve_kit_dir("policy", "policy.py", Path(__file__).resolve().parent)
         p = subprocess.run([sys.executable, str(Path(kit) / "policy.py"), "get", key], capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=60)
-    except (LookupError, OSError, subprocess.SubprocessError):
+    except (LookupError, OSError, subprocess.SubprocessError) as e:
+        if why is not None:
+            why.append(str(e))
         return default
     got = p.stdout.strip() if p.returncode == 0 else ""
+    if not got and why is not None:
+        why.append((p.stderr.strip().splitlines() or [f"policy.py get exited {p.returncode} and printed nothing"])[-1])
     return got or default
 
 
@@ -757,7 +776,7 @@ def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_fail
     hooks = obj.setdefault("hooks", {})
     if not isinstance(hooks, dict):
         raise ValueError("settings 'hooks' is not an object")
-    mine = f'runtime/{DISPATCHER}"'
+    mine = (f'runtime/{DISPATCHER}"', f'/{dispatcher_rel}"')  # the second is a runtime kit homed under another name
     for ev, pre in list(hooks.items()):
         if not isinstance(pre, list):
             raise ValueError(f"settings 'hooks.{ev}' is not an array")
@@ -765,7 +784,7 @@ def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_fail
         for g in pre:
             if isinstance(g, dict) and isinstance(g.get("hooks"), list):
                 before = g["hooks"]
-                g["hooks"] = [h for h in before if not (isinstance(h, dict) and mine in str(h.get("command", "")))]
+                g["hooks"] = [h for h in before if not (isinstance(h, dict) and any(m in str(h.get("command", "")) for m in mine))]
                 if before and not g["hooks"]:
                     continue
             kept.append(g)
@@ -834,11 +853,7 @@ def run(settings_file: str, frags: list, check: bool, unwire: bool = False) -> i
     try:
         before, tbefore = _dump(_load(path)), _dump(read_pack_table(tpath))
         kit = resolve_dispatcher()
-        try:
-            rel = (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
-        except ValueError:
-            raise ValueError(f"{kit / DISPATCHER} is not under {Path.cwd()}, the target root every "
-                             f"command here is relative to") from None
+        rel = derive_dispatcher_rel(kit)
         table, obj = json.loads(tbefore), json.loads(before)
         set_pack_rows(table, [(f["event"], build_pack_row(f, hp, ff)) for f, ff, hp in frags], unwire)
         hooks = obj.setdefault("hooks", {})
@@ -896,6 +911,233 @@ def read_foreign_rows(root: Path) -> list:
     return rows
 
 
+# THE MANAGED GUARDS (DEPL-dShippedRelease-24). Under `install.guards = "managed"` an operator installs the core
+# guards a second time, into settings the project cannot edit: the dispatcher's entry per guard event in the
+# harness's managed drop-in, and the guards' pack rows in a table `dispatch.js` reads at a fixed path and joins to
+# the project's own. The project's entries stay, so a machine nobody opted in is guarded as before (§8 F2).
+# Nothing but `--install-guards` writes either file. WHAT THIS DOES NOT CHECK: that a harness reads the drop-in,
+# that a session cannot write it, a policy tier above it, or the bytes of any hook.
+DROP_IN = "managed-settings.d"
+GUARD_SETTINGS = "gov-guards.json"
+GUARD_TABLE = "gov-guard-packs.json"
+_PROGRAM_NAME = re.compile(r"\A[A-Za-z0-9_.-]+\.(?:py|js|sh)\Z")
+
+
+def derive_guard_program(frag: dict, hook_path: str) -> tuple:
+    """What a pack runs: its hook path and, where its `args` begin with a program's file name, that name too."""
+    first = frag["args"][0] if frag["args"] else ""
+    return hook_path, first if _PROGRAM_NAME.match(first) else ""
+
+
+def derive_guard_packs(fragments) -> list:
+    """S1: the core guards among `fragments`, as (fragment, its file, its hook path): each pack of class `refuse`,
+    and each other pack that runs the program of one, since half a guard is not wired (§8 F5)."""
+    packs = []
+    for ff in fragments:
+        frag = load_fragment(Path(ff))
+        packs.append((frag, str(ff), resolve_hook_path(frag["hook_path"], str(ff))))
+    refusing = {derive_guard_program(f, hp) for f, _ff, hp in packs if f["class"] == "refuse"}
+    return [p for p in packs if derive_guard_program(p[0], p[2]) in refusing]
+
+
+def read_guard_fragments() -> list:
+    """The fragment files of this repository: the install receipt's, else the tracked ones, where there is no receipt or
+    its `mode` is `source`, the kits' own source tree, whose rows name an install's paths and not this tree's. One
+    that is not on disk is still returned; ValueError where neither can be read."""
+    receipt = Path(".governance") / "install.json"
+    doc = _load(receipt)
+    if doc and doc.get("mode") != "source":
+        rows = doc.get("files")
+        paths = [str(r["path"]) for r in (rows if isinstance(rows, list) else ()) if isinstance(r, dict) and r.get("path")]
+    else:
+        try:
+            p = subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise ValueError(f"cannot list the tracked fragments: {e}") from None
+        if p.returncode != 0:
+            raise ValueError(f"cannot list the tracked fragments: {p.stderr.strip()}")
+        paths = p.stdout.split("\0")
+    return sorted({p for p in paths if p.endswith(".fragment.json")})
+
+
+def derive_guard_rows(skipped: list) -> list:
+    """This repository's core guards as (event, pack row), rendered as the project's own table renders them. A
+    fragment or a hook file this tree does not hold goes to `skipped`, one reason each, and yields no row."""
+    held = []
+    for ff in read_guard_fragments():
+        if Path(ff).is_file():
+            held.append(ff)
+        else:
+            skipped.append(f"{ff} is not on disk here")
+    rows = []
+    for frag, ff, hp in derive_guard_packs(held):
+        _hook, program = derive_guard_program(frag, hp)
+        gone = [p for p in (Path(hp), Path(hp).parent / program) if not p.exists()]
+        if gone:
+            skipped.append(f"{frag['name']} — {gone[0].as_posix()} is not installed here")
+        else:
+            rows.append((frag["event"], build_pack_row(frag, hp, ff)))
+    return rows
+
+
+def derive_managed_dir(platform: str = sys.platform):
+    """S3: the harness's managed directory on `platform`, that of the first path the runtime kit's preflight.py
+    holds for it in MANAGED_SETTINGS, read as a literal and never run (§8 F1)."""
+    import ast
+    try:
+        source = resolve_kit_dir(RUNTIME_HOME, "preflight.py", Path(__file__).resolve().parent) / "preflight.py"
+        paths = next(ast.literal_eval(n.value) for n in ast.parse(source.read_text(encoding="utf-8")).body
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MANAGED_SETTINGS")
+    except (LookupError, OSError, ValueError, SyntaxError, StopIteration) as e:
+        raise ValueError(f"no managed settings directory: the runtime kit's preflight.py names none ({e!r})") from None
+    known = platform if platform in paths else "linux"  # the harness's own default branch
+    return (PureWindowsPath if known == "win32" else PurePosixPath)(paths[known][0]).parent
+
+
+def derive_settings_target(why: list) -> tuple:
+    """S3: `install.guards` and the settings file the core guards install into under it. `GOV_SETTINGS_JSON`, where
+    declared, is that file under either value. A read that fell back to `project` appends its reason to `why`."""
+    value = read_policy_value("install.guards", "project", why)
+    declared = os.environ.get("GOV_SETTINGS_JSON") or ""
+    if value == "managed":
+        return value, declared or str(derive_managed_dir() / DROP_IN / GUARD_SETTINGS)
+    return value, declared or ".claude/settings.json"
+
+
+def resolve_guard_table(target: Path) -> Path:
+    """S4: the managed pack table of the settings file `target`: beside it, or one directory up from a drop-in,
+    whose directory the harness reads every `.json` of as settings."""
+    return (target.parent.parent if target.parent.name == DROP_IN else target.parent) / GUARD_TABLE
+
+
+def derive_managed_pair(target: Path, rows: list, rel: str) -> tuple:
+    """The managed settings and the managed table as they stand, and both as `rows` would leave them: (settings,
+    settings wanted, table, table wanted). A row and an entry these guards do not name is kept as it is."""
+    have, table = _load(target), read_pack_table(resolve_guard_table(target))
+    want, wanted = json.loads(json.dumps(have)), json.loads(json.dumps(table))
+    try:
+        set_pack_rows(wanted, rows)
+        # No `onFailure`: a machine-wide entry carrying it would block every call of a project that holds no
+        # dispatcher at that path. No ask rule and no matcher of the gated tools: those are the project's.
+        render_dispatch_entries(want, wanted, rel, False, "")
+    except (AttributeError, TypeError) as e:
+        raise ValueError(f"{resolve_guard_table(target)} is no pack table: {e}") from None
+    return have, want, table, wanted
+
+
+def read_dispatch_commands(settings: dict) -> list:
+    """Each hook command of `settings` that runs a dispatcher, at whatever path, as (event, command)."""
+    return [(ev, str(h["command"])) for ev, groups in (settings.get("hooks") or {}).items()
+            for g in (groups if isinstance(groups, list) else ()) if isinstance(g, dict)
+            for h in g.get("hooks") or () if isinstance(h, dict) and f'/{DISPATCHER}"' in str(h.get("command", ""))]
+
+
+def derive_managed_conflicts(target: Path, have: dict, table: dict, rows: list, rel: str) -> list:
+    """S5: each entry and row the managed files hold under a guard's event or name whose command is not the one
+    this repository renders, as (event, guard name or "", the file, the command held, the command rendered)."""
+    out = [(ev, "", target, cmd, render_command(rel, args=(ev,))) for ev, cmd in read_dispatch_commands(have)
+           if cmd != render_command(rel, args=(ev,))]
+    wanted = {r["name"]: r["command"] for _ev, r in rows}
+    return out + [(ev, r["name"], resolve_guard_table(target), str(r.get("command")), wanted[r["name"]])
+                  for ev, rs in table["events"].items() for r in rs
+                  if r.get("name") in wanted and r.get("command") != wanted[r["name"]]]
+
+
+def write_managed_guards(target: Path, rows: list, rel: str) -> int:
+    """S4, S5: `rows` and their events' dispatcher entries into the managed table and `target`, the table first.
+    Exit 2 with nothing written where a file holds another command for one, or `target` is a project's settings."""
+    table_path = resolve_guard_table(target)
+    have, want, table, wanted = derive_managed_pair(target, rows, rel)
+    conflicts = derive_managed_conflicts(target, have, table, rows, rel)
+    for ev, name, where, held, ours in conflicts:
+        print(f"settings-merge: refused — {where} holds `{held}` for {name or 'the dispatcher on'} {ev}, and this "
+              f"repository's is `{ours}`; it serves another repository on this machine and is not rewritten",
+              file=sys.stderr)
+    if conflicts:
+        return 2
+    if (target.resolve() == (Path.cwd() / ".claude" / "settings.json").resolve()
+            or (read_dispatch_commands(have) and not table_path.exists())):
+        print(f"settings-merge: refused — {target} reads as a project's own settings file, being .claude/settings.json or "
+              f"holding a dispatcher entry with no {GUARD_TABLE} beside it, and --install-guards never writes one; "
+              f"unset GOV_SETTINGS_JSON, or take the entry out", file=sys.stderr)
+        return 2
+    if target.exists() and table_path.exists() and have == want and table == wanted:
+        print(f"settings-merge: {len(rows)} core guard(s) already installed in {target} and {table_path}")
+        return 0
+    try:
+        write_pack_table(table_path, _dump(wanted))
+        write_pack_table(target, _dump(want))
+    except OSError as e:
+        print(f"settings-merge: write failed: {e}", file=sys.stderr)
+        return 2
+    print(f"settings-merge: installed {len(rows)} core guard(s) in {target} and {table_path}")
+    return 0
+
+
+def check_managed_guards(target: Path, rows: list, rel: str) -> int:
+    """S6: one line per guard, `ok`, `note` or `UNWIRED`; exit 1 on any `UNWIRED`."""
+    table_path = resolve_guard_table(target)
+    broken, have, want, table, conflicts = "", {}, {}, {"events": {}}, []
+    try:
+        have, want, table, _wanted = derive_managed_pair(target, rows, rel)
+        conflicts = derive_managed_conflicts(target, have, table, rows, rel)
+    except ValueError as e:
+        broken = str(e)
+    n = 0
+    for ev, row in rows:
+        name = row["name"]
+        held = next(((e, r) for e, rs in table["events"].items() for r in rs if r.get("name") == name), None)
+        other = next((c for c in conflicts if c[1] == name or (not c[1] and c[0] == ev)), None)
+        absent = [str(p) for p in (target, table_path) if not p.exists()]
+        entry = (ev, render_command(rel, args=(ev,))) in read_dispatch_commands(have)
+        if broken:
+            word, why = "UNWIRED", broken
+        elif other:
+            word, why = "UNWIRED", f"{other[2]} runs `{other[3]}`, and this repository's is `{other[4]}`"
+        elif absent:
+            word, why = "note", f"{absent[0]} is absent on this machine; its operator installs it with --install-guards"
+        elif not entry or held is None:
+            word, why = "note", (f"{table_path if entry else target} holds no "
+                                 f"{'row' if entry else 'entry'} for it; its operator adds it with --install-guards")
+        elif held != (ev, row) or have["hooks"][ev] != want["hooks"][ev]:
+            word, why = "UNWIRED", (f"{target if held == (ev, row) else table_path} differs from this repository's "
+                                    f"render; its operator renders it again with --install-guards")
+        else:
+            word, why = "ok", f"held by {target}"
+        n += word == "UNWIRED"
+        print(f"{word:<8} guards    — {name} {ev} · {why}")
+    return 1 if n else 0
+
+
+def run_guard_verb(verb: str) -> int:
+    """`--resolve-target`, `--install-guards` and `--check-guards`: 0, 1 where a check found `UNWIRED`, 2 refused.
+    Everything beside the check's own lines goes to stderr."""
+    why: list = []
+    value, name = derive_settings_target(why)
+    for w in why:
+        print(f"settings-merge: install.guards reads as project — {w}", file=sys.stderr)
+    if verb == "resolve":
+        print(name)
+        return 0
+    if value != "managed":
+        if verb == "check":
+            return 0
+        print("settings-merge: refused — install.guards is `project`, so the core guards install into the project's "
+              "settings and need no operator; land `guards = \"managed\"` under [install] in "
+              ".governance/policy.toml first", file=sys.stderr)
+        return 2
+    skipped: list = []
+    rows = derive_guard_rows(skipped)
+    for s in skipped:
+        print(f"settings-merge: guard skipped — {s}", file=sys.stderr)
+    if not rows:
+        print("settings-merge: refused — this repository holds no core guard, so there is nothing to install or "
+              "check; run it from the repository's root", file=sys.stderr)
+        return 2
+    rel = derive_dispatcher_rel(resolve_dispatcher())
+    return (write_managed_guards if verb == "install" else check_managed_guards)(Path(name), rows, rel)
+
+
 def _selftest() -> int:
     import os
     import subprocess
@@ -929,7 +1171,7 @@ def _selftest() -> int:
     # arm (17d) asks the real reader. Restored before return.
     policy: dict = {}
     real_policy = globals()["read_policy_value"]
-    globals()["read_policy_value"] = lambda key, default: policy.get(key, default)
+    globals()["read_policy_value"] = lambda key, default, why=None: policy.get(key, default)
     # THE TABLE, rooted per fixture (TOOL-dWellOiledMachine-94 S16): every arm but AC10's keeps its table beside its
     # fixture's settings file, the directory that stands in for that fixture's `<root>/.claude/`, so no arm writes
     # the cwd's own table. AC10's arm runs a copy of this script as its callers run it, with the real resolver.
@@ -958,6 +1200,7 @@ def _selftest() -> int:
                 check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture, read_settings,
                                   read_table, resolve_sibling, resolve_shipped, here)
                 check_table_root(root, capf)
+                check_guard_arms(root, kit)
             else:
                 # 18b) NO RUNTIME KIT: every entry the render writes runs the runtime kit's dispatcher, so
                 #      a render with none refuses, exit 2, and writes neither file (security, deny by default).
@@ -967,7 +1210,7 @@ def _selftest() -> int:
                 sf0 = root / "c" / "settings.json"
                 assert main([str(sf0), "--fragment", str(cf), "--hook-path", str(root / "here.js")]) == 2
                 assert not sf0.exists() and not (sf0.parent / PACK_TABLE).exists()
-                print("settings-merge selftest: SKIP the render arms (1-8, 11, 13-17) — no runtime kit beside "
+                print("settings-merge selftest: SKIP the render and guard arms (1-8, 11, 13-17, 19) — no runtime kit beside "
                       "this script, so every render refuses, which arm 18b just observed")
             check_fragment_arms(root, cap, capf, recall, resolve_sibling)
 
@@ -1048,6 +1291,278 @@ def check_table_root(root, capf) -> None:
         print("settings-merge selftest: SKIP check_table_root's lift of resolve_pack_table — "
               + ("no check-wiring.sh beside this script" if not cwsh.is_file()
                  else "no bash on PATH shares this filesystem"))
+
+
+def check_guard_arms(root, kit) -> None:
+    """19) DEPL-dShippedRelease-24 AC1 to AC6, AC12: the core guards over a scratch repository holding a copy of this
+    script and of the runtime kit's dispatcher, whose fragments are two refusing programs, a half of each, an observer
+    and a refusing pack with no hook file. The copy is loaded here, its policy read faked but for 19g, and every
+    managed file is a scratch one: the platform's own directory is asked for its name and stood in for."""
+    import contextlib
+    import importlib.util
+    import io
+    import shutil
+    fx = root / "guards"
+    home = fx / "s" / RUNTIME_HOME
+    home.mkdir(parents=True)
+    for name in (DISPATCHER, "preflight.py"):
+        shutil.copy(kit / name, home / name)
+    (fx / "s" / Path(__file__).name).write_bytes(Path(__file__).read_bytes())
+    refusal = [{"rule": "fx-rule", "remedy": "ask the owner", "actor": "owner"}]
+    for name, event, matcher, hook, args, cls in (
+            ("fx-guard", "PreToolUse", "Bash", "guard.js", [], "refuse"),
+            ("fx-guard-half", "SubagentStart", "*", "guard.js", [], "record"),
+            ("fx-admit", "PreToolUse", "Agent", "run.sh", ["admit.py", "ask"], "refuse"),
+            ("fx-admit-half", "PostToolUse", "Agent", "run.sh", ["admit.py", "count"], "record"),
+            ("fx-observer", "PostToolUse", "*", "run.sh", ["watch.py"], "record"),
+            ("fx-gone", "Stop", "*", "gone.js", [], "refuse")):
+        (fx / "s" / f"{name}.fragment.json").write_text(json.dumps(dict(
+            {"name": name, "event": event, "matcher": matcher, "marker": args[0] if args else hook,
+             "hook_path": "{here}/" + hook, "interpreter": "bash" if args else "node", "args": args, "owner": "fixture",
+             "class": cls, "failure": "closed", "budget-ms": 20000, "key": "none"},
+            **({"refusal": refusal} if cls == "refuse" else {}))) + "\n", encoding="utf-8")
+    (fx / "s" / "guard.js").write_text('process.stderr.write("BLOCKED by fx-guard\\nrule \u2014 fx-rule\\n"); '
+                                       'process.exit(2)\n', encoding="utf-8", newline="\n")
+    for name in ("run.sh", "admit.py", "watch.py"):
+        (fx / "s" / name).write_text("# stub\n", encoding="utf-8")
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@e", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@e",
+               GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
+    away = ("GOV_SETTINGS_JSON", "GOV_GUARD_PACKS", "GIT_DIR", "GIT_WORK_TREE", "GOV_DEFAULT_BRANCH", "GOV_ACT")
+    for k in away:
+        env.pop(k, None)
+
+    def run_git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=fx, env=env, check=True, capture_output=True, timeout=120)
+
+    spec = importlib.util.spec_from_file_location("fx_settings_merge", fx / "s" / Path(__file__).name)
+    fxm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fxm)
+    real_policy = fxm.read_policy_value
+    answer = {"value": "managed"}
+    fxm.read_policy_value = lambda key, default, why=None: answer["value"] if key == "install.guards" else default
+
+    def run_verb(*args: str) -> tuple:
+        """`main` of the fixture's copy, its cwd the fixture -> (exit, stdout, stderr)."""
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+            rc = fxm.main(list(args))
+        return rc, out.getvalue(), err.getvalue()
+
+    def read_words(out: str) -> dict:
+        """`--check-guards` output -> {guard: its line's word}."""
+        return {ln.split("\u2014 ", 1)[1].split(" ", 1)[0]: ln.split(" ", 1)[0] for ln in out.splitlines()}
+
+    def run_node(*args: str, tool: str = "Bash", **extra: str) -> tuple:
+        got = subprocess.run(["node", *args], input=json.dumps({"tool_name": tool, "session_id": "s"}), cwd=fx,
+                             env=dict(env, CLAUDE_PROJECT_DIR=str(fx), **extra), capture_output=True, text=True,
+                             encoding="utf-8", timeout=120)
+        return got.returncode, got.stdout, got.stderr
+
+    held = ["fx-admit", "fx-admit-half", "fx-guard", "fx-guard-half"]
+    cwd0, env0 = Path.cwd(), {k: os.environ.pop(k, None) for k in away}
+    try:
+        os.chdir(fx)
+        run_git("init", "-q", "-b", "main")
+        run_git("add", "-A")
+        # 19a) AC1: a refusing pack, and each other pack of its program, told from the observer by the program's name
+        #      in `args` where the hook is one launcher. The receipt is the population where there is one,
+        #      and the tracked fragments are in the source tree, whose receipt says `source`.
+        frags = fxm.read_guard_fragments()
+        assert len(frags) == 6 and [f["name"] for f, _ff, _hp in fxm.derive_guard_packs(frags)] == \
+            ["fx-admit-half", "fx-admit", "fx-gone", "fx-guard-half", "fx-guard"], frags
+        (fx / ".governance").mkdir()
+        receipt = fx / ".governance" / "install.json"
+        receipt.write_text(json.dumps({"files": [{"path": "s/fx-guard.fragment.json"}, {"path": "s/lost.fragment.json"}]}),
+                           encoding="utf-8")
+        said: list = []
+        assert [r["name"] for _ev, r in fxm.derive_guard_rows(said)] == ["fx-guard"]
+        assert said == ["s/lost.fragment.json is not on disk here"], said
+        receipt.write_text('{"mode": "source", "files": []}', encoding="utf-8")
+        assert fxm.read_guard_fragments() == frags
+        receipt.unlink()
+
+        # 19b) AC2, AC3: the target under each value, the three directories (PINNED, read from Claude Code 2.1.319)
+        #      and the dispatcher's copy of them.
+        dirs = {"win32": "C:\\Program Files\\ClaudeCode", "darwin": "/Library/Application Support/ClaudeCode",
+                "linux": "/etc/claude-code"}
+        assert {k: str(fxm.derive_managed_dir(k)) for k in dirs} == dirs and str(fxm.derive_managed_dir("aix")) == dirs["linux"]
+        rc, out, _err = run_verb("--resolve-target")
+        assert rc == 0 and out.strip() == str(fxm.derive_managed_dir() / DROP_IN / GUARD_SETTINGS), out
+        answer["value"] = "project"
+        assert run_verb("--resolve-target") == (0, ".claude/settings.json\n", "")
+        rc, out, err = run_node("-e", "const d = require(process.argv[1]); console.log(JSON.stringify([d.MANAGED_DIRS, "
+                                "d.GUARD_TABLE]))", str(home / DISPATCHER))
+        assert json.loads(out) == [dirs, GUARD_TABLE], (rc, out, err)
+
+        # 19c) AC4, AC6 under `project`: the check says nothing, and the act refuses and writes nothing.
+        target, table = fx / "m" / "settings.json", fx / "m" / GUARD_TABLE
+        os.environ["GOV_SETTINGS_JSON"] = str(target)
+        assert run_verb("--check-guards") == (0, "", "")
+        assert run_verb("--install-guards") == (2, "", (
+            "settings-merge: refused \u2014 install.guards is `project`, so the core guards install into the project's "
+            "settings and need no operator; land `guards = \"managed\"` under [install] in .governance/policy.toml "
+            "first\n")) and not target.parent.exists()
+
+        # 19d) AC4, AC6 under `managed`: `note` with neither file there, one entry per guard event with no `onFailure`,
+        #      each guard's row as the project's own render gives it, the project's two files untouched, `ok` after it,
+        #      and a second run that writes no byte.
+        answer["value"] = "managed"
+        gone = "settings-merge: guard skipped \u2014 fx-gone \u2014 s/gone.js is not installed here\n"
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert fxm.run(".claude/settings.json", [(f, ff, hp) for f, ff, hp in fxm.derive_guard_packs(frags)
+                                                     if f["name"] in held], False) == 0
+        mine = [(fx / ".claude" / n).read_bytes() for n in ("settings.json", PACK_TABLE)]
+        rc, out, err = run_verb("--check-guards")
+        assert (rc, read_words(out), err) == (0, dict.fromkeys(held, "note"), gone), (rc, out, err)
+        assert out.splitlines()[0] == (f"note     guards    \u2014 fx-admit-half PostToolUse \u00b7 {target} is absent on "
+                                       f"this machine; its operator installs it with --install-guards"), out
+        rc, out, err = run_verb("--install-guards")
+        assert (rc, out, err) == (0, f"settings-merge: installed 4 core guard(s) in {target} and {table}\n", gone), (rc, out, err)
+        hooks = json.loads(target.read_text(encoding="utf-8"))
+        assert hooks == {"hooks": {ev: [{"matcher": m, "hooks": [{"type": "command", "command":
+                         f'node "${{CLAUDE_PROJECT_DIR}}/s/{RUNTIME_HOME}/{DISPATCHER}" {ev}'}]}]
+                                   for ev, m in (("PreToolUse", "Agent|Bash"), ("SubagentStart", "*"), ("PostToolUse", "Agent"))}}, hooks
+        assert json.loads(table.read_text(encoding="utf-8")) == json.loads(mine[1]), table.read_text(encoding="utf-8")
+        assert mine == [(fx / ".claude" / n).read_bytes() for n in ("settings.json", PACK_TABLE)]
+        first = target.read_bytes(), table.read_bytes()
+        assert run_verb("--install-guards")[:2] == (0, f"settings-merge: 4 core guard(s) already installed in {target} and {table}\n")
+        assert (target.read_bytes(), table.read_bytes()) == first
+        rc, out, _err = run_verb("--check-guards")
+        assert (rc, read_words(out)) == (0, dict.fromkeys(held, "ok")), out
+
+        # 19e) AC5, AC6: another repository's command in either file reads UNWIRED, exit 1, and the act refuses it naming
+        #      both commands, both files as they were. An entry or a row taken out is a `note`; a row whose command stands
+        #      and whose budget moved is UNWIRED and rendered again.
+        def check_refused(path: Path, old: str, new: str, name: str, what: str, want: set) -> None:
+            text = path.read_text(encoding="utf-8")
+            assert old in text
+            path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+            before = target.read_bytes(), table.read_bytes()
+            rc, out, _err = run_verb("--check-guards")
+            assert rc == 1 and {k for k, w in read_words(out).items() if w == "UNWIRED"} == want, out
+            rc, out, err = run_verb("--install-guards")
+            line = (f"settings-merge: refused \u2014 {path} holds `{json.loads(chr(34) + new + chr(34))}` for {what}, and "
+                    f"this repository's is `{json.loads(chr(34) + old + chr(34))}`; it serves another repository on this "
+                    f"machine and is not rewritten\n")
+            assert (rc, out, err) == (2, "", gone + line), (rc, err, line)
+            assert (target.read_bytes(), table.read_bytes()) == before
+            path.write_text(text, encoding="utf-8", newline="\n")
+
+        spelled = 'node \\"${CLAUDE_PROJECT_DIR}/%s\\"%s'
+        check_refused(target, spelled % (f"s/{RUNTIME_HOME}/{DISPATCHER}", " PreToolUse"),
+                      spelled % (f"scripts/{RUNTIME_HOME}/{DISPATCHER}", " PreToolUse"), "", "the dispatcher on PreToolUse",
+                      {"fx-guard", "fx-admit"})
+        check_refused(table, spelled % ("s/guard.js", ""), spelled % ("other/guard.js", ""), "fx-guard", "fx-guard PreToolUse",
+                      {"fx-guard"})
+        doc = json.loads(first[1])
+        doc["events"]["PreToolUse"] = [dict(r, **{"budget-ms": 1}) for r in doc["events"]["PreToolUse"] if r["name"] == "fx-guard"]
+        table.write_text(json.dumps(doc), encoding="utf-8")
+        rc, out, _err = run_verb("--check-guards")
+        assert rc == 1 and read_words(out) == dict(dict.fromkeys(held, "ok"), **{"fx-guard": "UNWIRED", "fx-admit": "note"}), out
+        assert run_verb("--install-guards")[0] == 0 and (target.read_bytes(), table.read_bytes()) == first
+        table.write_text('{"schema": 1, "events": {"PreToolUse": 5}}', encoding="utf-8")
+        rc, out, _err = run_verb("--check-guards")
+        assert rc == 1 and set(read_words(out).values()) == {"UNWIRED"}, out
+        rc, out, err = run_verb("--install-guards")
+        assert rc == 2 and err.startswith(gone + f"settings-merge: {table} is no pack table: "), err
+        table.write_bytes(first[1])
+
+        # 19f) a project's own settings file is refused, whichever way it is named; a tree with no guard refuses; a write
+        #      that fails is exit 2; and the table of a drop-in sits one directory up.
+        shutil.copy(fx / ".claude" / "settings.json", fx / "own.json")
+        for name in (str(Path(".claude") / "settings.json"), "own.json"):
+            os.environ["GOV_SETTINGS_JSON"] = name
+            assert run_verb("--install-guards") == (2, "", gone + (
+                f"settings-merge: refused \u2014 {name} reads as a project's own settings file, being "
+                f".claude/settings.json or holding a dispatcher entry with no {GUARD_TABLE} beside it, and --install-guards "
+                f"never writes one; unset GOV_SETTINGS_JSON, or take the entry out\n")), name
+        assert mine == [(fx / ".claude" / n).read_bytes() for n in ("settings.json", PACK_TABLE)]
+        receipt.write_text('{"files": []}', encoding="utf-8")
+        assert run_verb("--install-guards") == (2, "", "settings-merge: refused \u2014 this repository holds no core guard, "
+                                                "so there is nothing to install or check; run it from the repository's root\n")
+        receipt.unlink()
+        os.environ["GOV_SETTINGS_JSON"] = str(fx / "own.json" / "x.json")
+        rc, out, err = run_verb("--install-guards")
+        assert rc == 2 and err.startswith(gone + "settings-merge: write failed: "), err
+        del os.environ["GOV_SETTINGS_JSON"]
+        stand_in = fx / "etc"
+        real_dir, fxm.derive_managed_dir = fxm.derive_managed_dir, lambda platform="": stand_in
+        assert run_verb("--install-guards")[0] == 0
+        assert (stand_in / DROP_IN / GUARD_SETTINGS).read_bytes() == first[0] and (stand_in / GUARD_TABLE).read_bytes() == first[1]
+        fxm.derive_managed_dir = real_dir
+        (home / "preflight.py").write_text("x = 1\n", encoding="utf-8")
+        rc, out, err = run_verb("--resolve-target")
+        assert (rc, out, err) == (2, "", "settings-merge: no managed settings directory: the runtime kit's preflight.py "
+                                  "names none (StopIteration())\n"), err
+
+        # 19g) AC12: the guard's row taken out of the project's table. Without a guard table the call passes; with the
+        #      variable's, or the platform directory's, it is refused by that guard; with the hook file gone it passes, one
+        #      line on stderr. The project's row of that name does not stand in for the managed one, nor does the
+        #      variable's over the platform's; a table that is no JSON, or whose event is no list, leaves the project's rows.
+        run_event = ("-e", "const d = require(process.argv[1]); d.MANAGED_DIRS[process.platform] = process.argv[2]; "
+                     "process.exitCode = d.main(['PreToolUse'])", str(home / DISPATCHER))
+        packs = fx / ".claude" / PACK_TABLE
+        doc = json.loads(mine[1])
+        full = doc["events"]["PreToolUse"]
+        gate = next(r for r in full if r["name"] == "fx-guard")
+        (fx / "s" / "pass.js").write_text("process.exit(0)\n", encoding="utf-8")
+        tame = dict(gate, command=render_command("s/pass.js"))
+        none = str(fx / "no-such-dir")
+
+        def write_rows(path: Path, rows) -> str:
+            path.write_text(json.dumps({"schema": 1, "events": {"PreToolUse": rows}}), encoding="utf-8")
+            return str(path)
+
+        blocked = "BLOCKED by fx-guard\nrefusal \u2014 fx-guard \u00b7 rule fx-rule \u00b7 actor owner \u00b7 remedy ask the owner\n"
+        write_rows(packs, [])
+        assert run_node(*run_event, none) == (0, "", "")
+        rc, _out, err = run_node(*run_event, none, GOV_GUARD_PACKS=str(table))
+        assert rc == 2 and err.endswith(blocked), (rc, err)
+        write_rows(packs, [tame])
+        rc, _out, err = run_node(*run_event, str(stand_in), GOV_GUARD_PACKS=write_rows(fx / "tame.json", [tame]))
+        assert rc == 2 and err.endswith(blocked), (rc, err)
+        write_rows(packs, [])
+        os.replace(fx / "s" / "guard.js", fx / "guard.kept")
+        passed = (f"dispatch: managed guard fx-guard passed over \u00b7 this project holds no hook file for "
+                  f"{gate['command']}\n")
+        assert run_node(*run_event, str(stand_in)) == (0, "", passed)
+        os.replace(fx / "guard.kept", fx / "s" / "guard.js")
+        write_rows(packs, full)
+        for bad in ("{", '{"events": {"PreToolUse": 5}}'):
+            (fx / "bad.json").write_text(bad, encoding="utf-8")
+            rc, _out, err = run_node(*run_event, none, GOV_GUARD_PACKS=str(fx / "bad.json"))
+            assert rc == 2 and err.startswith(f"dispatch: the guard table {fx / 'bad.json'} is left out \u00b7 ") \
+                and err.endswith(blocked), (bad, rc, err)
+
+        # 19h) AC2, AC3 through the REAL policy reader: with no policy kit the default stands and the reason is said, and
+        #      each landed value is read.
+        try:
+            source = resolve_kit_dir("policy", "policy.py", Path(__file__).resolve().parent)
+        except LookupError:
+            print("settings-merge selftest: SKIP arm 19h, no policy kit beside this script")
+            return
+        fxm.read_policy_value = real_policy
+        rc, out, err = run_verb("--resolve-target")
+        assert (rc, out) == (0, ".claude/settings.json\n") and err.startswith(
+            "settings-merge: install.guards reads as project \u2014 no policy kit holding policy.py in this install"), err
+        shutil.copytree(source, fx / "s" / source.name, ignore=shutil.ignore_patterns("__pycache__", "*.test.sh"))
+        os.environ["GOV_SETTINGS_JSON"] = "set.json"
+        kept = {k: os.environ.get(k) for k in env if k.startswith("GIT_CONFIG_")}
+        os.environ.update({k: env[k] for k in kept})
+        try:
+            for body, want in (("[install]\nguards = \"project\"\n", 0), ("[install]\nguards = \"managed\"\n", 1)):
+                (fx / ".governance" / "policy.toml").write_text(body, encoding="utf-8", newline="\n")
+                run_git("add", ".governance/policy.toml")
+                run_git("commit", "-q", "--no-verify", "-m", "policy")
+                assert fxm.derive_settings_target([]) == (("project", "managed")[want], "set.json"), body
+        finally:
+            for k, v in kept.items():
+                os.environ.pop(k) if v is None else os.environ.update({k: v})
+    finally:
+        os.chdir(cwd0)
+        for k, v in env0.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
 
 
 def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture, read_settings, read_table,
@@ -1630,6 +2145,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resolve-legacy", default=None, metavar="F")
     p.add_argument("--resolve-foreign", action="store_true")
     p.add_argument("--resolve-hook", default=None, metavar="P")
+    p.add_argument("--resolve-target", dest="guards", action="store_const", const="resolve")
+    p.add_argument("--install-guards", dest="guards", action="store_const", const="install")
+    p.add_argument("--check-guards", dest="guards", action="store_const", const="check")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args(argv)
     if a.selftest:
@@ -1643,6 +2161,8 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(a.fragment)} fragments", file=sys.stderr)
         return 2
     try:
+        if a.guards:
+            return run_guard_verb(a.guards)
         if a.resolve_hook:
             # The owned-hook join's ONE reader, printed for check-wiring.sh (the round-1 fold, S3).
             print(resolve_owned_hook(a.resolve_hook))

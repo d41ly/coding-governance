@@ -4405,7 +4405,12 @@ def check_merger_rerender(tmp: pathlib.Path) -> None:
     """TOOL-aFittedClock-1 AC2 AC4 — `update` over a scratch gov of two entries whose only change is
     settings-merge.py: the wired UserPromptSubmit entry goes from no `timeout` to 45 though its own kit is
     untouched, the hook its owner unwired stays unwired, and GOVKIT_RERENDER=0 says what it left. The first
-    vintage is this settings-merge.py with the one 60 s default it held before, staged by replacing the test."""
+    vintage is this settings-merge.py with the one 60 s default it held before, staged by replacing the test.
+
+    DEPL-dShippedRelease-24 AC8, on the same runs: the target then lands `install.guards = "managed"` and holds a
+    policy kit, and each of two updates, one that lands no fragment and one that does, prints the one line naming
+    `--install-guards` and writes nothing at the managed directory, which the fixture's runtime kit names under
+    `tmp` so that no case asks for the machine's own."""
     rt = KIT_NAMES["runtime"]
     gkn = KIT_NAMES["govkit"]
     new = (HERE.parent / "settings-merge.py").read_text(encoding="utf-8")
@@ -4426,6 +4431,9 @@ def check_merger_rerender(tmp: pathlib.Path) -> None:
     for n in ("dispatch.js", "stop-guard.js", "stop-guard.fragment.json", "stall-recorder.js",
               "stall-recorder.fragment.json"):
         files[f"{rt}/{n}"] = (KIT_DIRS["runtime"] / n).read_text(encoding="utf-8")
+    machine = tmp / "merger-machine"
+    files[f"{rt}/preflight.py"] = "MANAGED_SETTINGS = %r\n" % {
+        k: (str(machine / "managed-settings.json"),) for k in ("win32", "darwin", "linux")}
     build_steps_gov(g, files)
     set_prompt_pack(g / PFX / rt / "stop-guard.fragment.json")
     settle(g, "the 35 s pack")
@@ -4445,11 +4453,18 @@ def check_merger_rerender(tmp: pathlib.Path) -> None:
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--unwire", "--fragment",
                     f"{PFX}{rt}/stall-recorder.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
     settle(t, "the owner unwires one hook")
+    check("[DEPL-24 AC8] an install under install.guards = project prints no guards line",
+          "guards:" not in p.stdout, p.stdout[-900:])
     check("[aFC-1] LIVENESS the install holds one wired pack whose entry carries no timeout",
           p.returncode == 0 and read_packs(t) == {"stop-guard"} and read_prompt_timeout(t) is None,
           p.stdout[-900:] + p.stderr[-600:])
     off = tmp / "merger-off"
     shutil.copytree(t, off)
+    shutil.copytree(KIT_DIRS["policy"], t / PFX / KIT_NAMES["policy"], ignore=shutil.ignore_patterns("__pycache__", "*.test.sh"))
+    (t / ".governance" / "policy.toml").write_text('[install]\nguards = "managed"\n', encoding="utf-8", newline="\n")
+    settle(t, "the target asks for its guards in managed settings")
+    owed = (f"govkit update — guards: 1 core guard(s) are not in this machine's managed settings as install.guards asks; "
+            f"its operator runs `python {PFX}settings-merge.py --install-guards` in {t}\n")
     (g / PFX / "settings-merge.py").write_bytes(new.encode("utf-8"))
     settle(g, "settings-merge.py alone")
     p = run_gov("update", "--target", str(t), "--write")
@@ -4458,6 +4473,18 @@ def check_merger_rerender(tmp: pathlib.Path) -> None:
           p.stdout[-1500:] + p.stderr[-600:])
     check("[aFC-1 AC2] ...and the hook its owner unwired has no pack row", read_packs(t) == {"stop-guard"},
           str(read_packs(t)))
+    check("[DEPL-24 AC8] an update that lands no fragment says once what its operator owes this machine, and writes "
+          "nothing there", p.stdout.count("guards:") == 1 and owed in p.stdout and not machine.exists(),
+          p.stdout[-1500:] + p.stderr[-600:])
+    settle(t, "the first update")
+    frag = g / PFX / rt / "stop-guard.fragment.json"
+    frag.write_text(json.dumps(dict(json.loads(frag.read_text(encoding="utf-8")), **{"budget-ms": 34000})), encoding="utf-8")
+    settle(g, "one fragment")
+    p = run_gov("update", "--target", str(t), "--write")
+    check("[DEPL-24 AC8] ...and so does one that lands a fragment",
+          p.returncode == 0 and f"hooks: {PFX}{rt}/stop-guard.fragment.json wired" in p.stdout
+          and p.stdout.count("guards:") == 1 and owed in p.stdout and not machine.exists(),
+          p.stdout[-1500:] + p.stderr[-600:])
     before = (off / ".claude" / "settings.json").read_bytes()
     p = run_gov("update", "--target", str(off), "--write", GOVKIT_RERENDER="0")
     check("[aFC-1 AC4] under GOVKIT_RERENDER=0 the same update says the entries were not rendered and leaves them",

@@ -2834,5 +2834,50 @@ else
   echo "skip DW12 AC2 — settings-merge.py or the runtime kit's session-binding.fragment.json is not beside this suite; no pass counted"
 fi
 
+# DEPL-dShippedRelease-24 AC7 — the guards arm: under a landed `install.guards = managed` the checker prints what
+# settings-merge.py --check-guards prints, and an UNWIRED line of it reds the run. The managed directory is a scratch
+# one, which the fixture's runtime kit names, so no case reads the machine's own. RED against a checker with no such
+# arm, and against one that counts a `note`.
+# The guard is the hooks kit's format-guard, copied whole, so its rules are spelled and the clean fixture exits 0.
+FGFRAG="$REPO/$HOOKS_DIR/format-guard.fragment.json"
+_policy=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE" 2>/dev/null) || _policy=""
+if [ -f "$SMERGE" ] && [ -f "$FGFRAG" ] && [ -n "$_policy" ]; then
+  newrepo wired
+  mkdir -p "./${KP}$RT_KIT" "./${KP}$HOOKS" .governance
+  cp "$SCRIPT" "$SMERGE" "./${KP}"; cp "$REPO/$RUNTIME_DIR/dispatch.js" "./${KP}$RT_KIT/"
+  cp "$FGFRAG" "$REPO/$HOOKS_DIR/format-guard.js" "./${KP}$HOOKS/"
+  cp -r "$REPO/$_policy" "./${KP}${_policy##*/}"; rm -rf "./${KP}${_policy##*/}/__pycache__"
+  _sm="./${KP}settings-merge.py"; _mc="$D/.git/machine"
+  "$py" -c 'import sys
+p = sys.argv[2] + "/managed-settings.json"
+open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("MANAGED_SETTINGS = %r\n" % {k: (p,) for k in ("win32", "darwin", "linux")})' \
+    "./${KP}$RT_KIT/preflight.py" "$_mc"
+  read_guards() { # -> OUT, the guards lines; RC, the checker's exit
+    OUT=$(env -u GOV_SETTINGS_JSON GOV_DEFAULT_BRANCH=main bash "./${KP}check-wiring.sh" --check 2>/dev/null); RC=$?
+    OUT=$(grep '  guards  ' <<<"$OUT" || :)
+  }
+  env -u GOV_SETTINGS_JSON "$py" "$_sm" --fragment "./${KP}$HOOKS/format-guard.fragment.json" >/dev/null 2>&1
+  git add -A; git commit -q -m "one guard, the key unset"
+  read_guards; _rc0=$RC
+  ck "DEPL24 AC7 under project the guards arm says nothing" "$([ -z "$OUT" ] && echo 1 || echo 0)"
+  printf '[install]\nguards = "managed"\n' > .governance/policy.toml
+  git add -A; git commit -q -m "guards = managed"
+  read_guards
+  ck "DEPL24 AC7 with no managed file the guard is a note and the exit is the one under project" \
+     "$([ "$RC" = "$_rc0" ] && [ "$(grep -c '' <<<"$OUT")" = 1 ] && [[ $OUT == "note     guards    — format-guard Stop · "* ]] && echo 1 || echo 0)"
+  env -u GOV_SETTINGS_JSON GOV_DEFAULT_BRANCH=main "$py" "$_sm" --install-guards >/dev/null 2>&1
+  read_guards
+  ck "DEPL24 AC7 installed, it is ok" \
+     "$([ "$RC" = "$_rc0" ] && [ "$(grep -c '' <<<"$OUT")" = 1 ] && [[ $OUT == "ok       guards    — format-guard Stop · "* ]] && echo 1 || echo 0)"
+  _mf="$_mc/managed-settings.d/gov-guards.json"
+  sed "s#/dispatch.js#/other/dispatch.js#" "$_mf" > "$_mf.new" && mv "$_mf.new" "$_mf"
+  read_guards
+  ck "DEPL24 AC7 one entry's command changed, the guard is UNWIRED and the checker exits 1" \
+     "$([ "$RC" = 1 ] && [ "$_rc0" = 0 ] && [ "$(grep -c '' <<<"$OUT")" = 1 ] && [[ $OUT == "UNWIRED  guards    — format-guard Stop · "* ]] && echo 1 || echo 0)"
+  cleanup
+else
+  echo "skip DEPL24 AC7 — settings-merge.py, the format-guard fragment or the policy kit is not beside this suite; no pass counted"
+fi
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

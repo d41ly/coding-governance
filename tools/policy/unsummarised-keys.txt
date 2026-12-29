@@ -34,7 +34,6 @@ flow.scenario-default
 flow.wait-ceiling
 help.atlas
 help.explanation
-install.guards
 instructions.slices
 instructions.task-charter
 integrations.tracker

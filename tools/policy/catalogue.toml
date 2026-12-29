@@ -1256,6 +1256,8 @@ owner = "dShippedRelease"
 name = "install.guards"
 allowed = ["project", "managed"]
 default = "project"
+summary = "Where the core guards install, the hooks that can refuse an act: in the project's own settings; or there and also in the managed settings of each machine whose operator opts in, a file the project cannot edit. Setting it installs nothing on a machine: its operator runs one command there."
+usage = 'install.guards = "managed"'
 owner = "dShippedRelease"
 
 [[key]]
