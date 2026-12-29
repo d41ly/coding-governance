@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-74 — a non-opting install of the integrations kit reads an accepted stop, not a missing render
 
-**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-74-deviation-1219.md](../build/2026-12-29-build-DEPL-dShippedRelease-74-deviation-1219.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-74-deviation-1220.md](../build/2026-12-29-build-DEPL-dShippedRelease-74-deviation-1220.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-74-deviation-1221.md](../build/2026-12-29-build-DEPL-dShippedRelease-74-deviation-1221.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-74-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-74-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-74-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-74-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-74-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-74-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-74-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-74-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-78 |
@@ -31,12 +33,21 @@ HIGH, item H18. Unit 8 S3 exits 0 and writes no file with no `[gate_runner.ci]`,
 
 ## 2. Scope (IN)
 
-- **S1** — The row. `tools/integrations/kit.toml` gains one `[[outcome]]`: `code = 0`,
-  `probe = { must_not_exist = ".github/workflows/gov-bar.yml" }`, `means = "ci-not-declared"`,
-  `ok = true`. `classify_outcome` then adds the kit to `stopped_ok`, and OBSERVE prints the row as
-  not rendered. Observed by AC1.
-- **S2** — An opting install is unchanged: the file exists, so the probe does not match, and `apply`
-  fails an absent render as it does today. Observed by AC2.
+- **S1** — The row. In `tools/integrations/kit.toml` the accepted stop is one `[[outcome]]`:
+  `code = 0`, `means = "ci-not-declared"`, `ok = true`, and a probe that requires the emitter to
+  exist beside the absent workflow, `must_exist = "{kit}/ci/ci_emit.py"` and
+  `must_not_exist = ".github/workflows/gov-bar.yml"`. `apply` then adds the kit to `stopped_ok`, and
+  OBSERVE prints the row as not rendered. DEPL-dShippedRelease-8, which declared no row when §1's
+  finding was written, landed this one with the absence alone, and `ci-rendered` beside it; that
+  second row loses its `ok`, which an exit of 0 does not need to be accepted.
+  `tools/govkit/matrix.py#check_outcome_probes` refuses an accepted stop declared by an absence
+  alone, and two accepted stops that disagree about one path. Observed by AC1.
+- **S2** — A lost render. A project that opted in and whose render refuses fails `apply` by the path:
+  no row matches the refusal's exit, and OBSERVE reports the workflow absent. That refusal is AC2's
+  adopter that writes nothing. An emitter that exits 0 and writes nothing under a declared table
+  reads `ci-not-declared` and is accepted, since no probe of a descriptor reads the table; the case
+  says so in its docstring, and an exit of the stop's own is DEPL-dShippedRelease-87's. Observed by
+  AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -71,16 +82,18 @@ HIGH, item H18. Unit 8 S3 exits 0 and writes no file with no `[gate_runner.ci]`,
 - perf / scale — one probe in a path that already runs.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
+- risks — the stated repair is the unit's only change; a wrong reading reds at its own
+  fixture, but for the exit of 0 with no file that S2 names, which none plants.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python ci_emit.py --fixture --case apply-not-declared` runs `apply` with the
-  integrations kit and no `[gate_runner.ci]`, it prints `not rendered`, exits 0 and reports no
-  problem.
+- **AC1** — When `python ci_emit.py --fixture --case apply-not-declared` runs the deployer's own
+  `apply` over a scratch source that holds a copy of the integrations kit whose descriptor requires
+  no other, into a project with no `[gate_runner.ci]`, it prints `not rendered`, exits 0 and reports
+  no problem. In a tree with no deployer the case says that it drove nothing.
   Red when: a correct non-opting install fails.
 - **AC2** — When `--case apply-render-lost` declares the table and the adopter writes nothing,
   `apply` fails naming the path.
@@ -90,7 +103,7 @@ HIGH, item H18. Unit 8 S3 exits 0 and writes no file with no `[gate_runner.ci]`,
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `run-gates adopter e2e`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · both cases, their failing case the outcome row taken out · none
+New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · both cases: AC1's failing case is the row `ci-not-declared` taken out, AC2's a row that accepts the refusal · none
 
 ## 8. Open questions
 
@@ -108,6 +121,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · both cases, their
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-8 · 2026-12-29 · §2 S1 and S2, §5 risks, §6 AC1, §7's arm line · the built unit's deviation records folded, each checked against the pass commit `816d173bab`: 2026-12-29-build-DEPL-dShippedRelease-74-deviation-1219 (the accepted stop names the emitter too, and `ci-rendered` carries no `ok`), 2026-12-29-build-DEPL-dShippedRelease-74-deviation-1220 (the lost render is the emitter's refusal, an exit of 0 with no file is still accepted, and S2 says how AC2 is read), 2026-12-29-build-DEPL-dShippedRelease-74-deviation-1221 (the cases install this kit alone, and say so where no deployer is there).
 
 ## 10. Reuse audit
 
