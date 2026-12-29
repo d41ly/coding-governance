@@ -83,3 +83,6 @@ base: 576b5d3dc83501f2db2b242eb85b4a8e6da369ea
 2026-12-29T02:09:18Z dispatch · item 577a6a22 TOOL-aNamedLanding-1 · reason tools/runtime/session_node.py tools/runtime/act_binding.py tools/runtime/act-binding.js tools/runtime/selftest.py tools/push-main.sh tools/push-main.test.sh help/landing.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt
 
 2026-12-29T02:09:23Z brief · item TOOL-aNamedLanding-1 · reason bf56c3c75053 memory/builds/aNamedLanding/prompts/2026-12-29-prompt-TOOL-aNamedLanding-1-fix-2.md
+2026-12-29T02:25:01Z draw · review-round · aNamedLanding · 6/10 · 20261229T022501Z-d4701b
+
+2026-12-29T02:25:01Z review · item aNamedLanding · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 2 · CONVERGED · highs 0 · minors 0
