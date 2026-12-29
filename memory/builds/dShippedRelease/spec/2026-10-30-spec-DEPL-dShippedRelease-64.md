@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-64 — `check_release_field` reds any userinfo a shipped receipt holds, through a block the run-gates kit carries
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-29-build-DEPL-dShippedRelease-64-deviation-1104.md](../build/2026-12-29-build-DEPL-dShippedRelease-64-deviation-1104.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-64-deviation-1105.md](../build/2026-12-29-build-DEPL-dShippedRelease-64-deviation-1105.md) | deviation | — |
 | [2026-12-29-build-DEPL-dShippedRelease-64-deviation-1106.md](../build/2026-12-29-build-DEPL-dShippedRelease-64-deviation-1106.md) | deviation | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-64-1-prompt-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-64-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-DEPL-dShippedRelease-64-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-64-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-64-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-64-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-64-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-64-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -35,8 +37,13 @@ integrity check an adopter's own bar runs.
   userinfo on a non-ssh scheme. One `[[inline]]` row in `tools/lib/kit.toml`
   (DEPL-dShippedRelease-21 S8) carries it into `tools/run-gates/receipt_fields.py`. Observed by AC1,
   AC3.
-- **S2** — The read. `check_release_field(receipt)` fails a `source_remote` for which the block is
-  true, the same table of shapes DEPL-dShippedRelease-63 plants. Observed by AC1, AC2.
+- **S2** — The read. `check_release_field(receipt)` asks the password test of DEPL-dShippedRelease-25
+  first and the block second, and a `source_remote` on which either is true fails with that test's own
+  line: `source_remote holds a password`, or `source_remote holds a user name or a token ahead of a host`.
+  An `ssh` address with a password is a row of the table DEPL-dShippedRelease-63 plants. On it the block
+  answers no, by S1's non-ssh clause, and `test_credential_bearing` answers yes, so the password test is
+  what fails it. DEPL-dShippedRelease-97 restates that clause and then takes the password test out.
+  Observed by AC1, AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -47,9 +54,9 @@ integrity check an adopter's own bar runs.
 
 - **consumes-from** `DEPL-dShippedRelease-25` — `check_release_field` and `receipt_fields.py`, the read this unit tightens
 - **consumes-from** `DEPL-dShippedRelease-21` — `[[inline]]` rows and `inline_blocks.py --check`, without which the block is an unheld copy
-- **consumes-from** `DEPL-dShippedRelease-63` — the plant table, so one list of shapes grades both ends
+- **consumes-from** `DEPL-dShippedRelease-63` — the plant table, whose rows a probe of the pass read through `check_release_field`; no arm of this unit reads it
 - **hands-off** `DEPL-dShippedRelease-97` — S1's non-ssh clause, which that unit restates by the predicate's exemption (review id 33)
-- **hands-off** `DEPL-dShippedRelease-98` — §5's table sentence and §10's reuse claim, which that unit makes true (review id 48)
+- **hands-off** `DEPL-dShippedRelease-98` — the one table that grades both ends, which §5 says no arm reads yet, and §10's reuse claim (review id 48)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 63)
 
 ## 4. Design
@@ -73,6 +80,7 @@ integrity check an adopter's own bar runs.
 - `tools/lib/kit.toml`: the `[[inline]]` row
 - `tools/run-gates/receipt_fields.py`: S1, S2
 - `tools/run-gates/check-receipt.py`: its fixture arm
+- `help/upgrade-steps.md`: the sentence on what `check-receipt.py` fails
 
 ## 5. Production-readiness checklist
 
@@ -80,11 +88,13 @@ integrity check an adopter's own bar runs.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — two predicates hold one rule across the kit boundary; the shared plant table is what keeps
-  them agreed, and it holds only the shapes it lists.
+- risks — two predicates hold one rule across the kit boundary, and no arm holds them agreed yet. The
+  arm of §7 types its own shapes and grades only those. DEPL-dShippedRelease-98 is the unit that makes
+  one table grade both ends.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — the sentence of `help/upgrade-steps.md` on `check-receipt.py` names a token and a user
+  name beside the password, and says that an ssh address keeps its user.
 
 ## 6. Acceptance criteria
 
@@ -103,7 +113,7 @@ integrity check an adopter's own bar runs.
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `govkit selftest`
 
-New arm: tools/run-gates/check-receipt.py · covers AC1 AC2 · the shape table, its failing case the password-only test · none
+New arm: tools/run-gates/check-receipt.py · covers AC1 AC2 · `check_source_arms`, which types the shapes it needs, among them a bare token, a scheme in capitals, a second address and an ssh password, since the file ships to an adopter where the deployer's table is absent; its failing case the password-only test · none
 
 ## 8. Open questions
 
@@ -115,6 +125,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 97, 98, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6, §10 · re-grounded on HEAD `04fefcde5c`: the predicate this block copies landed, the row's reader and the kit descriptor are DEPL-dShippedRelease-21's as revised, and the criteria state that the planted receipt holds a gradeable row, since the landed check exits 1 on a receipt with none, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `govkit selftest`, whose guards Files touched trips since DEPL-dShippedRelease-21 put `tools/lib/kit.toml` under that leg's guard, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-29 · §2 S2, §3 the edges to units 63 and 98, §4 Files touched, §5 risks and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `eec0157a8d`: 2026-12-29-build-DEPL-dShippedRelease-64-deviation-1104 (the password test stays and is asked first, since the block leaves an ssh password out), 2026-12-29-build-DEPL-dShippedRelease-64-deviation-1105 (the arm types its own shapes, so no table grades both ends yet; §3 and §5 follow) and 2026-12-29-build-DEPL-dShippedRelease-64-deviation-1106 (one sentence of the upgrade page names what the check now fails; §4 follows); no criterion moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-64-fold.
 
 ## 10. Reuse audit
 
