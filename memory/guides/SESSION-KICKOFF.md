@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-29T17:54:18+02:00 @ 8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6
+last-audit: 2026-12-29T17:56:14+02:00 @ 4c6e6083d63105eafd2b20ff7ae4887e9c7cd20e
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 38e376c4545f635029082a33a6240fa54fac8e69
+last-body-change: 4c6e6083d63105eafd2b20ff7ae4887e9c7cd20e
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -208,6 +208,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).
+- `pass-legs.sh` runs about 25 of the 115 legs that grade this repository, so a build of many units collects reds nobody
+  sees until its bar: twelve in `dShippedRelease` (seen 2026-12-29). Every few units, run each other cheap leg whose
+  `subject` is `repo` by the argv in `tools/gate-legs.json`, and give its red to the next unit.
 - Two generated files read the COMMITTED tree, so a pass commit always leaves them stale and a bar over it refuses:
   `memory/project/code-purpose-pending.txt` and, after a decision row, `memory/views/holds-now.md`. Render both in the
   next records commit, `code_enrich.py --write` and `gen_build_index.py --write`. `TOOL-aNamedLanding-2`.
