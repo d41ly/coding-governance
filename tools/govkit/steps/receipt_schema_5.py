@@ -141,6 +141,14 @@ def main(argv: list[str]) -> int:
 SCHEMA_STEPS = ("govkit/receipt-schema-4", STEP_ID)
 CASE_DEPLOY = f'gov_source = "local"\nprefix = "{steps.FIXTURE_PREFIX}"\nkits = [%s]\n'
 CASE_KIT = 'id = "%s"\nhome = "%s"\n\n[[files]]\ninclude = "**"\nrole = "engine"\n\n[adopt]\nargv = []\nmutates_index = false\n'
+#: The release tags a case cuts in its scratch gov, the older first, and the policy text that takes a release alone.
+CASE_TAGS = ("gov/v2026-01-02.1", "gov/v2026-01-03.1")
+CASE_RELEASE_ONLY = 'install.from = "release-tag"\n'
+#: A gate runner of the target's own that leaves `CASE_MARK` behind when it runs, so a baseline that ran is seen.
+CASE_MARK = "baseline-ran"
+CASE_RUNNER = ('\n[gate_runner]\nkind = "manifest"\nfile = "legs.json"\ngrammar = "json-array"\ndedupe_key = "name"\n'
+               f'command = ["git", "config", "--file", "{CASE_MARK}", "case.ran", "yes"]\nrun_all_env = "CASE_ALL"\n'
+               'observed_ran = ["ok    {name}"]\nobserved_failed = ["FAIL  {name}"]\n')
 #: An entry no target receives, as gov's registry marks its own two.
 CASE_OWN_KIT = ('id = "%s"\nhome = "%s"\ninstallable = false\nwhy_not_installable = "gov\'s own"\n\n'
                 '[[files]]\ninclude = "**"\nrole = "project-owned"\n\n[adopt]\nargv = []\nmutates_index = false\n')
@@ -230,6 +238,14 @@ class CaseWorld:
 def read_receipt(t: pathlib.Path) -> dict:
     """The receipt at `t`, parsed."""
     return json.loads((t / RECEIPT).read_text(encoding="utf-8"))
+
+
+def read_tree(t: pathlib.Path) -> dict[str, bytes | str | None]:
+    """All a run could leave in `t`: what `git status --porcelain` prints, then every path outside `.git` with its bytes, a
+    directory's being None. The status alone shows no empty directory and no ignored file."""
+    held = {f.relative_to(t).as_posix(): f.read_bytes() if f.is_file() else None
+            for f in t.rglob("*") if ".git" not in f.relative_to(t).parts}
+    return {"git status": steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all"), **held}
 
 
 def write_receipt(t: pathlib.Path, receipt: dict) -> bytes:
@@ -346,11 +362,6 @@ def run_install_from(w: CaseWorld) -> None:
     t = w.tmp / "t-past"
     rc, out = w.run("adopt", "--target", str(t), "--write")
     w.check("adopt --write refuses it too, writing no receipt", rc == 2 and tag in out and not (t / RECEIPT).exists(), (rc, out[-400:]))
-    t = w.tmp / "t-none"
-    w.write_target_commit(t)
-    rc, out = w.run("update", "--target", str(t), "--write")
-    left = steps.run_fixture_git(t, "status", "--porcelain", "--untracked-files=all")
-    w.check("update --write refuses it too, writing nothing", rc == 2 and tag in out and not left, (rc, left, out[-400:]))
     t = w.build_target("t-any", policy=any_commit)
     rc, out = w.run("apply", "--target", str(t))
     got = read_receipt(t) if rc == 0 else {}
@@ -396,6 +407,71 @@ def run_tagged_clone(w: CaseWorld) -> None:
     w.check("under GOVKIT_INSTALL_FROM=any-commit the same apply installs, says so once, and records any-commit with no release",
             rc == 0 and out.splitlines().count("install.from — any-commit by GOVKIT_INSTALL_FROM") == 1
             and (got["install_from"], got["release"]) == ("any-commit", None), (rc, out[-600:]))
+
+
+def run_refused_clean(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-62 AC1: `apply` past a tag, over a target whose own gate runner writes a file when it runs. The
+    refusal comes ahead of the lock, the baseline and every landed byte, so the tree is the one the run found."""
+    w.build_gov()
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    steps.run_fixture_git(w.gov, "commit", "-q", "--allow-empty", "-m", "past the tag")
+    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
+    with (t / ".governance" / "deploy.toml").open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(CASE_RUNNER)
+    w.write_target_commit(t)
+    was = read_tree(t)
+    rc, out = w.run("apply", "--target", str(t))
+    left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+    w.check("apply past the tag refuses naming the tag, and leaves no file, no directory and nothing staged",
+            rc == 2 and f"The newest is {CASE_TAGS[0]}:" in out and not left, (rc, left, out[-600:]))
+    w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any-commit")
+    now = read_tree(t)
+    w.check("let through, the same apply runs that baseline and lands files, so the reading above could have seen both",
+            CASE_MARK in now and RECEIPT in now and now["git status"], sorted(now))
+
+
+def run_update_untagged(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-62 AC2: an install at one release asked to move to the commit between it and the next, then to
+    the next. The checkout stands at the later release, so the answer is of `--to` and never of HEAD."""
+    w.build_gov()
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    t = w.build_target("t", policy=CASE_RELEASE_ONLY)
+    rc, out = w.run("apply", "--target", str(t))
+    w.check("the install at the first release", rc == 0 and read_receipt(t)["release"] == CASE_TAGS[0], out[-600:])
+    w.write_target_commit(t)
+    steps.run_fixture_git(t, "rm", "-rq", ".governance/outbox")  # its orders acted on, so a lock taken leaves the directory
+    steps.run_fixture_git(t, "commit", "-qm", "the orders acted on")
+    shas = []
+    for text in ("demo v2\n", "demo v3\n"):
+        (w.tools / "demo" / "one.txt").write_text(text, encoding="utf-8", newline="\n")
+        shas.append(w.write_commit(text.strip()))
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[1], "-m", "the next release")
+    was = read_tree(t)
+    for write in ((), ("--write",)):
+        rc, out = w.run("update", "--target", str(t), "--to", shas[0], *write)
+        left = sorted({k for k, _held in read_tree(t).items() ^ was.items()})
+        w.check(f"{' '.join(('update', *write))} to an untagged commit refuses naming the newest tag, and leaves the target as it was",
+                rc == 2 and f"The newest is {CASE_TAGS[1]}:" in out and not left, (rc, left, out[-600:]))
+    rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[1])
+    w.check("a preview to the next release exits 0 and writes nothing", rc == 0 and read_tree(t) == was, (rc, out[-600:]))
+    rc, out = w.run("update", "--target", str(t), "--to", CASE_TAGS[1], "--write")
+    got = read_receipt(t)
+    w.check("update to the next release moves the install and records the tag", rc == 0
+            and (got["gov_commit"], got["install_from"], got["release"]) == (shas[1], "release-tag", CASE_TAGS[1]), (rc, out[-600:]))
+
+
+def run_source_update(w: CaseWorld) -> None:
+    """DEPL-dShippedRelease-62 AC3: gov's own `update`, as the lander runs it, one commit past a tag and under a committed
+    policy of `release-tag`: source mode returns ahead of the check, so nothing asks the policy."""
+    w.build_gov(rows=SCHEMA_STEPS)
+    steps.run_fixture_git(w.gov, "tag", "-a", CASE_TAGS[0], "-m", "a release")
+    write_own_deploy(w)
+    (w.gov / ".governance" / "policy.toml").write_text(CASE_RELEASE_ONLY, encoding="utf-8", newline="\n")
+    w.write_commit("past the tag")
+    rc, out = w.run("update", "--target", str(w.gov), "--write")
+    got = read_receipt(w.gov) if (w.gov / RECEIPT).is_file() else {}
+    w.check("gov's own update past the tag exits 0, reads source and never asks install.from",
+            rc == 0 and got.get("install_from") == "source" and "install.from" not in out, (rc, out[-600:]))
 
 
 def run_source_receipt(w: CaseWorld) -> None:
@@ -505,7 +581,8 @@ def run_killed_walk(w: CaseWorld) -> None:
 
 
 CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
-         "tagged-clone": run_tagged_clone, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
+         "tagged-clone": run_tagged_clone, "refused-clean": run_refused_clean, "update-untagged": run_update_untagged,
+         "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
          "role-pair": run_role_pair, "walk-fields": run_walk_fields, "killed-walk": run_killed_walk}
 
 

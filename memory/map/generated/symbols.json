@@ -11298,6 +11298,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "check_install_from",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_install_override",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -46968,6 +46973,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "read_tree",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "read_tree_bytes",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -63958,6 +63968,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "run_refused_clean",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_refused_lock",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -65098,6 +65113,11 @@
       "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
+      "id": "run_source_update",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_sourced",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -65701,6 +65721,11 @@
       "id": "run_update_fixture",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_update_untagged",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "run_used_after_worktree_removed",

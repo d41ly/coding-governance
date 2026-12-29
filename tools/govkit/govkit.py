@@ -4799,25 +4799,29 @@ def read_install_from(target: pathlib.Path) -> str:
     return value
 
 
-def derive_install_source(root: pathlib.Path, target: pathlib.Path, commit: str,
-                          refuse: bool = True) -> tuple[str | None, str]:
-    """`(release, install_from)` of an install of `target` from gov's `commit` (DEPL-dShippedRelease-25 S3). A
-    release tag at the commit is recorded under either value of `install.from`. With no release cut at all the
-    install is `any-commit` and says so, so the first release is no precondition of an install. Otherwise the target
-    decides: `any-commit` records none, and `release-tag` is a Refusal naming the newest release, but where `refuse`
-    is false, a rollback's, which must be able to leave a release. Every caller asks before its first write."""
-    release, newest = read_commit_release(root, commit)
+def derive_install_source(release: str | None, newest: str | None) -> tuple[str | None, str]:
+    """`(release, install_from)` as a receipt records an install from the commit `read_commit_release` answered
+    `release` and `newest` for (DEPL-dShippedRelease-25 S3). A release tag at the commit is recorded, whatever
+    `install.from` says; anything else is `any-commit`, one line saying so while no release is cut. It refuses nothing."""
     if release:
         return release, "release-tag"
     if newest is None:
         print("install.from — no release cut yet, so the receipt records any-commit")
-        return None, "any-commit"
-    if refuse and read_install_from(target) == "release-tag":
-        raise Refusal(f"install.from is release-tag for this target, and gov commit {commit[:8]} is no release. The "
+    return None, "any-commit"
+
+
+def check_install_from(root: pathlib.Path, target: pathlib.Path, rev: str) -> tuple[str | None, str]:
+    """`derive_install_source`'s answer for gov's commit `rev`, once `target`'s `install.from` allows an install from it
+    (DEPL-dShippedRelease-62 S1): `release-tag` with no release at `rev` and one cut elsewhere is a Refusal naming the
+    newest. The tags are read first, and the policy only where one exists and none is at `rev`, so the first release is no
+    precondition of an install. A writer asks before its first write and records this answer, deciding nothing after it."""
+    release, newest = read_commit_release(root, rev)
+    if newest and not release and read_install_from(target) == "release-tag":
+        raise Refusal(f"install.from is release-tag for this target, and gov commit {rev[:8]} is no release. The "
                       f"newest is {newest}: check it out in the gov checkout and run this again, or set "
                       f"install.from = \"any-commit\" in the target's .governance/policy.toml and commit it. "
                       f"A test harness sets GOVKIT_INSTALL_FROM=any-commit for the runs it spawns. Nothing was installed")
-    return None, "any-commit"
+    return derive_install_source(release, newest)
 
 
 def derive_public_remote(root: pathlib.Path) -> str | None:
@@ -8616,9 +8620,9 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             "not widen a selection on your behalf"
         )
 
-    # ---- DEPL-dShippedRelease-25 S3: which release this is, asked before anything is written, so a refusal
-    # ---- leaves no half install.
-    _came_from = derive_install_source(root, target, commit)
+    # ---- DEPL-dShippedRelease-62 S1: which release this is, asked ahead of the lock, the BASELINE and every
+    # ---- byte, so a refusal leaves the target as it was, with no half install and no `.governance/outbox/`.
+    _came_from = check_install_from(root, target, commit)
 
     # ---- THE WRITE PRECONDITIONS (DEPL-dCarriedReceipt-12), steps 1 and 2 of the build's
     # ---- declared order: is the target mid-operation, does its index carry unresolved merge
@@ -10784,6 +10788,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                 f"repository gov does not own"
             )
 
+    # DEPL-dShippedRelease-62 S2: `apply`'s check, on the commit `--to` resolves to and ahead of the lock, as there. A
+    # read-only run asks it too: a preview never promises a write that would refuse. A rollback is never refused, or a
+    # target could not leave a release. The stamp at the end of the run records this answer.
+    _came_from = (derive_install_source(*read_commit_release(root, to_commit)) if rollback
+                  else check_install_from(root, target, to_commit))
+
     # ---- THE WRITE PRECONDITIONS (DEPL-dCarriedReceipt-12), in the build's declared order.
     # Steps 1 and 2 — mid-operation, unresolved index, dirty claimed paths, the lock — guard a
     # WRITE, so a read-only run does not pay them and does not create the lock file. Step 3,
@@ -10802,9 +10812,6 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     else:
         demand_forward_vintage(root, base_commit, to_commit)
     demand_published_vintage(root, to_commit)
-    # DEPL-dShippedRelease-25 S3: asked here, before this run's first write, and recorded by the stamp at its end. A
-    # rollback is never refused, or a target could not leave a release.
-    _came_from = derive_install_source(root, target, to_commit, refuse=not rollback) if write else None
 
     claimed = receipt.get("kits") or []
     # ---- TOOL-dSafePassage-1 S4. SUCCESSION, read through the one reader. A claimed kit that is no
@@ -14806,7 +14813,7 @@ def _cmd_adopt(root: pathlib.Path, target: pathlib.Path, to_rev: str,
     # ---- `--re-adopt` they are CARRIED FORWARD verbatim from the receipt being replaced, which is
     # ---- D2 below. This sentence used to say they are "NOT written", four lines above the block
     # ---- that writes them.
-    _came_from = derive_install_source(root, target, commit)  # DEPL-dShippedRelease-25 S3, ahead of the write
+    _came_from = check_install_from(root, target, commit)  # DEPL-dShippedRelease-25 S3, ahead of the write
     (target / ".governance").mkdir(exist_ok=True)
     # `schema` is set by `derive_receipt_schema` below, once the prior receipt is read; the key is
     # opened here so it stays the envelope's first (TOOL-dSafePassage-3 S5).
