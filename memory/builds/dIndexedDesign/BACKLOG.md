@@ -97,7 +97,7 @@
 - KEEP · TOOL-dIndexedDesign-60 · a build of its own
 - KEEP · TOOL-dIndexedDesign-61 · a build of its own
 - KEEP · TOOL-dIndexedDesign-62 · a build of its own
-- KEEP · TOOL-dIndexedDesign-63 · the replay runs after the landing, once its size is settled
+- WONTDO · TOOL-dIndexedDesign-63 · the owner dropped the step on 2026-12-29 after the design pilot, and the replay is not run; the decision row TOOL-dIndexedDesign-63 in DECISIONS.md records it
 - KEEP · TOOL-dIndexedDesign-64 · lifting an owner hold is a change of its own
 - KEEP · TOOL-dIndexedDesign-65 · awaiting the owner, who arms the three dates
 - KEEP · TOOL-dIndexedDesign-66 · a repair of two kits this build did not change for it, for the next build that edits either

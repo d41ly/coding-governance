@@ -657,7 +657,6 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-60](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE EXPERIMENT HARNESS CANNOT RUN AS A SUPERVISED ACT. The runtime… |
 | [TOOL-dIndexedDesign-61](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE FAN-OUT CHECKER DOES NOT GRADE THE EXPERIMENT HARNESS'S AGENT… |
 | [TOOL-dIndexedDesign-62](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. tools/runtime/shape.py… |
-| [TOOL-dIndexedDesign-63](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SCOUT'S BUG CLASSES WAIT ON THEIR REPLAY. TOOL-dIndexedDesign-14… |
 | [TOOL-dIndexedDesign-64](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE PLACEMENT TABLE STILL HOLDS THE DESIGN ROUTE FOR THE OWNER.… |
 | [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
 | [TOOL-dIndexedDesign-66](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | TWO READERS END A SPEC'S ACCEPTANCE SECTION AT A HEADING INSIDE A… |
