@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -192,7 +192,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-61 — gov's own harnesses declare `install.from`, so the default refuses no suite once a tag exists](spec/2026-10-30-spec-DEPL-dShippedRelease-61.md) | 19 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-62 — the `release-tag` refusal runs before the first write, on `apply` and on `update`](spec/2026-10-30-spec-DEPL-dShippedRelease-62.md) | 19 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-63 — `derive_public_remote` strips the whole userinfo of a remote that bears a credential](spec/2026-10-30-spec-DEPL-dShippedRelease-63.md) | 19 | 2 | CLOSED | rev-4 | 2026-12-29 |
-| [DEPL-dShippedRelease-64 — `check_release_field` reds any userinfo a shipped receipt holds, through a block the run-gates kit carries](spec/2026-10-30-spec-DEPL-dShippedRelease-64.md) | 19 | 2 | INPROGRESS | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-64 — `check_release_field` reds any userinfo a shipped receipt holds, through a block the run-gates kit carries](spec/2026-10-30-spec-DEPL-dShippedRelease-64.md) | 19 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-7 — the adopter register read and the currency watch: `kits.currency` in each adopter, `kits.adopters` in gov](spec/2026-10-30-spec-DEPL-dShippedRelease-7.md) | 19 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-101 — `update` runs the install check on the resolved commit, exempt by source target alone](spec/2026-10-30-spec-DEPL-dShippedRelease-101.md) | 20 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-102 — A harness census runs on the real tree as a leg, so a harness added later is seen before the first tag](spec/2026-10-30-spec-DEPL-dShippedRelease-102.md) | 20 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164 DEPL-dShippedRelease-165 DEPL-dShippedRelease-166 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 944 bound to this build, across 4 record folder(s).
+Records: 945 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-64-build-brief.md`, `2026-12-29-prompt-DEPL-dShippedRelease-63-fold.md` and 395 more under prompts/ |
+| briefs | `2026-12-29-prompt-DEPL-dShippedRelease-64-fold.md`, `2026-12-29-prompt-DEPL-dShippedRelease-64-build-brief.md` and 396 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-29-build-DEPL-dShippedRelease-64-deviation-1106.md`, `2026-12-29-build-DEPL-dShippedRelease-64-deviation-1105.md` and 381 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
