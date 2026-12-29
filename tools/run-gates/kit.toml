@@ -16,12 +16,12 @@ scope = "repo"
 version_from = { file = "run-gates.sh", pattern = "^KIT_RUN_GATES_VERSION=" }
 records = ["leg-tail", "flake", "gate-ledger", "currency"]
 policies = [
-  "currency.max-behind", "currency.on-behind", "flow.route-backs", "flow.wait-ceiling", "kits.host", "kits.watch-cadence", "pass.fast-legs", "tests.landing-levels", "tests.product",
+  "currency.max-behind", "currency.on-behind", "flow.route-backs", "flow.wait-ceiling", "kits.host", "kits.watch-cadence", "pass.fast-legs", "platforms.supported", "platforms.verify", "tests.landing-levels", "tests.product",
   "tests.without-cadence", "trace.leg-output", "verdict.flakes", "verdict.flakes.entry",
   "verdict.flakes.release", "verdict.held", "verdict.peer.signers", "verdict.red-route",
   "verdict.remote.pin", "verdict.remote.pin-scope", "verdict.remote.trust",
 ]
-resolves = ["policy", "process-monitor"]
+resolves = ["policy", "process-monitor", "runtime"]
 requires = []
 requires_if = [{ kit = "memory-tree", why = "TOOL-dTotalRecall-5 S8: run-gates.sh's attribution reads its owner's unit id through the memory-tree kit's slug grammar, its hygiene script's --print-slug-re found through the inline resolve_kit_dir block and asked once, only when a red leg is attributed. Where the kit does not resolve, the inline slug_legacy_sh block, the legacy shape, applies and one stderr line says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit, since a plain `requires` would add an install dependency to a kit an adopter may run alone (§8 F2 of that spec)" }]
 # PLAY-dOrderedCharter-17: the selection's govkit read is a declared slot with its fallback.
@@ -343,6 +343,26 @@ stage = ["step.test"]
 argv = ["python3", "{kit}/product_tests.py", "check", "--fixture"]
 chunk = "declarations"
 ceiling = 300
+
+# THE PLATFORM MATRIX (DEPL-dShippedRelease-26 S6). Under `platforms.verify = "bar"` it runs the bar of each supported platform
+# this host is not, by the `launch` of its runner row, and says on one line that it is skipped under any other value. UNGUARDED:
+# under `bar` any commit can move the verdict of another platform's bar, and no list of paths bounds that. Its ceiling is a whole
+# bar's, since that is what it then waits for. Gov's row runs the planted cases first, and then the leg as an adopter has it.
+[[gate_leg]]
+name = "platform matrix"
+tag = "leg.run-gates.platform-matrix"
+tests = ["feature.run-gates"]
+purpose = "runs each other platform's bar where platforms.verify is bar"
+argv = ["python3", "{kit}/platform_matrix.py", "bar"]
+guard = []
+ceiling = 14400
+subject = "repo"
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+argv = ["python3", "{kit}/platform_matrix.py", "bar", "--fixture"]
+chunk = "declarations"
 
 # The seed for a target's own [gate_runner] declaration. `cmd_intake` emits this block when this
 # entry is selected (S9), resolving the path tokens ONLY: the runner's own `{name}` placeholder in

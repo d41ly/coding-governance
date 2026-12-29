@@ -5,6 +5,8 @@
 #
 # It blocks nothing. The run starts after the push has landed, and whether a red one stops a merge is a setting of the
 # repository. It reads no secret, and its token may only read the repository's contents.
+#
+# One job for each platform that `platforms.supported` names and the kits know a runner for. Each installs Python at the kits' floor.
 name: gov-bar
 
 on:
@@ -15,8 +17,8 @@ permissions:
   contents: read
 
 jobs:
-  bar:
-    runs-on: windows-latest
+  bar-{{PLATFORM}}:
+    runs-on: {{RUNS_ON}}
     timeout-minutes: 360
     defaults:
       run:
@@ -31,6 +33,10 @@ jobs:
           persist-credentials: false
       - name: point origin/HEAD at the pushed branch, which the checkout leaves unset
         run: git remote set-head origin "$GITHUB_REF_NAME"
+      - name: Python at the floor
+        uses: {{ACTION_SETUP_PYTHON}}
+        with:
+          python-version: '{{PYTHON_FLOOR}}'
       - name: the merge bar
         # Every leg guard is ignored: a landed commit differs from its own base in nothing, so a guarded leg would be skipped.
         run: GATE_FULL=1 bash {{BAR_RUNNER}}

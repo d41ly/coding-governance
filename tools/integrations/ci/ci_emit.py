@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""ci_emit.py — the merge bar as a GitHub Actions workflow, for a project that asks for one, and the check of its pins
-(DEPL-dShippedRelease-8).
+"""ci_emit.py — the merge bar as a GitHub Actions workflow, a job for each platform the project supports, for a project that asks for
+one, and the check of its pins (DEPL-dShippedRelease-8, DEPL-dShippedRelease-26).
 
     python ci_emit.py render --target <root>
     python ci_emit.py check [--root <kit folder>] [--workflow <file>]...
@@ -10,10 +10,13 @@
 `gov-bar.template.yml` is the one workflow this kit renders, and it names an action by a token alone.
 
 `render` writes `.github/workflows/gov-bar.yml` where the target's `.governance/deploy.toml` holds `[gate_runner.ci]`, and says
-`not declared` where it does not. Three things go in: the pins, the default branch by the remote ladder below, and the path of
-the bar's runner in that project, where its receipt says the kit sits (DEPL-dShippedRelease-54); with no runner there, nothing is
-written. A branch and a path are an adopter's own words going into YAML that a runner executes, so each is held to an alphabet
-with no quote, no line break and no expression in it, and one outside it is refused. A file that is there
+`not declared` where it does not. What goes in: the pins; the default branch by the remote ladder below; the path of the bar's runner
+in that project, where its receipt says the kit sits (DEPL-dShippedRelease-54), and with no runner there nothing is written; the
+Python floor the receipt records as `python_floor`, or, in a tree that declares the floor itself as gov's does, that declaration; and
+the platforms. What stands below `jobs:` is one job, and it is rendered once for each platform `platforms.supported` names that has a
+runner row of `point.flow.platform-runners`, whose `runs-on` it takes. A platform with no row gets no job, and a line says so. Those
+values are an adopter's own words going into YAML that a runner executes, so each is held to an alphabet with no quote, no line break
+and no expression in it, and one outside it is refused. A file that is there
 already is replaced only where its FIRST line is `# gov:ci-emit`, and a render that changes nothing writes nothing.
 
 `check` renders each template of the kit folder with placeholder values, and reads that and each `--workflow` file by line, since
@@ -199,13 +202,22 @@ MARKER = "# gov:ci-emit"
 #: Where a target says that it wants the workflow, where its receipt is, and the one file a render writes.
 DEPLOY, RECEIPT, DEST = ".governance/deploy.toml", ".governance/install.json", ".github/workflows/gov-bar.yml"
 #: The tokens a template may hold: each action's by the name of its row, and each value's by the alphabet it is held to.
-ACTION_TOKENS = {"{{ACTION_CHECKOUT}}": "actions/checkout"}
+ACTION_TOKENS = {"{{ACTION_CHECKOUT}}": "actions/checkout", "{{ACTION_SETUP_PYTHON}}": "actions/setup-python"}
 VALUE_TOKENS = {"{{DEFAULT_BRANCH}}": re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*"),
-                "{{BAR_RUNNER}}": re.compile(r"(?!-)(?!(?:.*/)?\.\.(?:/|\Z))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*")}
+                "{{BAR_RUNNER}}": re.compile(r"(?!-)(?!(?:.*/)?\.\.(?:/|\Z))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*"),
+                "{{PYTHON_FLOOR}}": re.compile(r"[0-9]+\.[0-9]+")}
+#: The tokens of the one job, filled anew for each platform, and the line it stands below.
+JOB_TOKENS = {"{{PLATFORM}}": re.compile(r"[a-z][a-z0-9-]*"), "{{RUNS_ON}}": re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")}
+JOBS = "\njobs:\n"
 #: What `check` renders a template with: words of the right shape, and no project's.
-CHECK_VALUES = {"{{DEFAULT_BRANCH}}": "branch", "{{BAR_RUNNER}}": "runner"}
-#: The kit that holds the bar's runner, and the runner's file.
-RUNNER_KIT, RUNNER = "run-gates", "run-gates.sh"
+CHECK_VALUES = {"{{DEFAULT_BRANCH}}": "branch", "{{BAR_RUNNER}}": "runner", "{{PYTHON_FLOOR}}": "0.0"}
+CHECK_JOBS = [("platform", "runner")]
+#: The kit that holds the bar's runner, the runner's file, and the module there that reads what a job of the emitted file concluded.
+RUNNER_KIT, RUNNER, MATRIX = "run-gates", "run-gates.sh", "platform_matrix.py"
+#: The registry of the platform runners, and its point; the module that reads a policy value; and the one that reads gov's floor.
+REGISTRY_KIT, REGISTRY, POINT = "runtime", "points.toml", "point.flow.platform-runners"
+POLICY_KIT, POLICY_READER = "loop", "deploy_items.py"
+FLOOR_KIT, FLOOR_READER = "playbook", "kit_factory.py"
 TOKEN = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
 SHA = re.compile(r"[0-9a-f]{40}")
 #: The shapes a pin's name and tag may have. Both go into a workflow as they stand.
@@ -238,25 +250,35 @@ def read_action_pins(path):
     return rows
 
 
-def render_template(text, rows, values):
-    """`text` with each action token filled from the pins `rows` and each value token from `values`. ValueError where a value is
-    outside its alphabet, a token has no value, or the first line is not the marker a later render looks for."""
+def check_token_value(token, shape, value):
+    """`value` where it is text of the alphabet `shape`. ValueError naming the token otherwise."""
+    if not (isinstance(value, str) and shape.fullmatch(value)):
+        raise ValueError("%s would be %s, which holds more than a workflow can take as plain text" % (token, json.dumps(value)))
+    return value
+
+
+def render_template(text, rows, values, jobs):
+    """`text` with each action token filled from the pins `rows`, each value token from `values`, and the job below its `jobs:` line once
+    for each `(platform, runs-on)` of `jobs`. ValueError where a value is outside its alphabet, a token has no value, there is no job, or
+    the first line is not the marker a later render looks for."""
     filled = {}
     for token, name in ACTION_TOKENS.items():
         if name not in rows:
             raise ValueError("%s holds no row %s, which %s names" % (PINS, name, token))
         filled[token] = "%s@%s # %s" % (name, *rows[name])
     for token, shape in VALUE_TOKENS.items():
-        value = values.get(token)
-        if not (isinstance(value, str) and shape.fullmatch(value)):
-            raise ValueError("%s would be %s, which holds more than a workflow can take as plain text" % (token, json.dumps(value)))
-        filled[token] = value
-    unknown = sorted(set(TOKEN.findall(text)) - set(filled))
+        filled[token] = check_token_value(token, shape, values.get(token))
+    unknown = sorted(set(TOKEN.findall(text)) - {*filled, *JOB_TOKENS})
     if unknown:
         raise ValueError("the template holds %s, which nothing fills" % ", ".join(unknown))
     if text.split("\n", 1)[0] != MARKER:
         raise ValueError("the first line of the template is not %s" % MARKER)
-    return TOKEN.sub(lambda m: filled[m.group()], text)
+    head, line, job = text.partition(JOBS)
+    if not line or not jobs:
+        raise ValueError("the workflow would hold no job")
+    each = [{token: check_token_value(token, shape, value) for (token, shape), value in zip(JOB_TOKENS.items(), of)} for of in jobs]
+    return TOKEN.sub(lambda m: filled[m.group()], head + line) + "".join(
+        TOKEN.sub(lambda m, own={**filled, **one}: own[m.group()], job) for one in each)
 
 
 # --------------------------------------------------------------------------------------------------------- the check
@@ -347,7 +369,7 @@ def print_check(root, workflows):
     folder, count = root / HERE.name, 0
     rows, names = read_action_pins(folder / PINS), []
     templates = sorted(folder.glob("*.template.yml"))
-    subjects = [(path.relative_to(root).as_posix(), render_template(path.read_text(encoding="utf-8"), rows, CHECK_VALUES), True)
+    subjects = [(path.relative_to(root).as_posix(), render_template(path.read_text(encoding="utf-8"), rows, CHECK_VALUES, CHECK_JOBS), True)
                 for path in templates]
     subjects += [(path, pathlib.Path(path).read_text(encoding="utf-8"), False) for path in workflows]
     for where, text, template in subjects:
@@ -391,6 +413,54 @@ def read_ci_table(target):
     return table
 
 
+def load_kit_module(home, anchor):
+    """The module `anchor` of the kit gov homes at `home`, found from this kit and imported by its own name. LookupError where that kit is
+    not installed."""
+    kit = resolve_kit_dir(home, anchor, HERE.parent)
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    return importlib.import_module(anchor.removesuffix(".py"))
+
+
+def read_supported_platforms(target):
+    """The platforms the project at `target` supports, by its landed policy. ValueError where the policy does not read."""
+    try:
+        return load_kit_module(POLICY_KIT, POLICY_READER).read_policy_value("platforms.supported", target)
+    except (LookupError, ImportError) as e:
+        raise ValueError("platforms.supported does not read: %s" % e) from None
+
+
+def read_platform_jobs(target):
+    """`([(platform, runs-on)], [each supported platform with no runner row])` of the project at `target`, in its policy's order."""
+    try:
+        path = resolve_kit_dir(REGISTRY_KIT, REGISTRY, HERE.parent) / REGISTRY
+    except LookupError as e:
+        raise ValueError("no platform runner is known: %s" % e) from None
+    held = tomllib.loads(path.read_text(encoding="utf-8")).get("adapter") or []
+    runs_on = {row.get("name"): row.get("runs-on") for row in held if row.get("point") == POINT}
+    supported = read_supported_platforms(target)
+    return [(name, runs_on[name]) for name in supported if name in runs_on], [name for name in supported if name not in runs_on]
+
+
+def read_render_floor(target, receipt):
+    """The interpreter floor of the project at `target`: what its `receipt` records, or, where that records none, what the tree itself
+    declares, which gov's alone does. ValueError where neither answers."""
+    held = receipt.get("python_floor")
+    if held is not None:
+        return held
+    try:
+        factory = load_kit_module(FLOOR_KIT, FLOOR_READER)
+    except (LookupError, ImportError) as e:
+        why = e
+    else:
+        try:
+            return factory.read_python_floor(target)
+        except factory.KitRefused as e:
+            why = e
+    raise ValueError("%s records no python_floor, and this project declares no floor of its own: update the kits, which records it (%s)"
+                     % (RECEIPT, why))
+
+
 def resolve_render_values(target):
     """The value of each value token for the project at `target`. ValueError where one is not known there."""
     remote, branch, _observed, refusal = resolve_remote(target)
@@ -411,7 +481,8 @@ def resolve_render_values(target):
         raise ValueError("the merge bar's runner is not in this project: %s" % e) from None
     if not runner.is_relative_to(top):
         raise ValueError("the merge bar's runner is outside this project, at %s" % runner.as_posix())
-    return {"{{DEFAULT_BRANCH}}": branch, "{{BAR_RUNNER}}": runner.relative_to(top).as_posix()}
+    return {"{{DEFAULT_BRANCH}}": branch, "{{BAR_RUNNER}}": runner.relative_to(top).as_posix(),
+            "{{PYTHON_FLOOR}}": read_render_floor(target, receipt)}
 
 
 def read_emitted(target):
@@ -434,15 +505,19 @@ def read_emitted(target):
 
 
 def write_workflow(target):
-    """`render`: the workflow of the project at `target`, written where it asked for one -> the line that says what happened.
-    ValueError where anything is refused, and then nothing was written."""
+    """`render`: the workflow of the project at `target`, written where it asked for one -> the line that says what happened, a line of
+    each supported platform that gets no job printed before it. ValueError where anything is refused, and then nothing was written."""
     if not target.is_dir():
         raise ValueError("%s is no folder" % target.as_posix())
     if read_ci_table(target) is None:
         return "not declared"
     held = read_emitted(target)
     text = (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
-    new = render_template(text, read_action_pins(HERE / PINS), resolve_render_values(target)).encode("utf-8")
+    values = resolve_render_values(target)
+    jobs, lost = read_platform_jobs(target)
+    new = render_template(text, read_action_pins(HERE / PINS), values, jobs).encode("utf-8")
+    for name in lost:
+        print("%s — %s · no runner row, so no job" % (SAY, name))
     if held is not None and held.replace(b"\r\n", b"\n") == new:   # a checkout may have given the committed file CRLF
         return "unchanged · %s" % DEST
     (target / DEST).parent.mkdir(parents=True, exist_ok=True)
@@ -478,7 +553,7 @@ def check_planted(label, argv, want, line, baseline):
 
 
 #: What a plant of `check` edits: a file, the text taken out and the text put in, whether the run takes the workflow, its exit, and
-#: the line it says, `{at}` the line of the file where the new text starts.
+#: the line it says, `{at}` the line of the file where the new text starts. A pattern in place of the text taken out is each place of it.
 CHECK_PLANTS = {
     "pins": (
         ("a tag for a sha", "template", "{{ACTION_CHECKOUT}}", "actions/checkout@v6", False, 1,
@@ -518,7 +593,7 @@ CHECK_PLANTS = {
         ("a row nothing uses and no workflow", "pins", "[[action]]",
          "[[action]]\nname = \"actions/cache\"\nsha = \"{sha}\"\ntag = \"v1\"\n\n[[action]]", False, 0,
          "row use — not graded · no --workflow"),
-        ("no uses: line", "template", "uses: {{ACTION_CHECKOUT}}", "run: git init", False, 1,
+        ("no uses: line", "template", re.compile("uses: "), "run: ", False, 1,
          "ci pins — no uses: line was read, so nothing was graded"),
     ),
     "malformed": (
@@ -534,6 +609,7 @@ CHECK_PLANTS = {
          "ci emit — refused · the template holds {{ACTION_OTHER}}, which nothing fills"),
         ("no marker", "template", "# gov:ci-emit\n", "", False, 2,
          "ci emit — refused · the first line of the template is not # gov:ci-emit"),
+        ("no job", "template", "\njobs:\n", "\njobs: {}\n", False, 2, "ci emit — refused · the workflow would hold no job"),
     ),
 }
 #: The case whose copy is red before its plant, by a tag for a sha: that plant would exit 1 there too, so nothing but its baseline
@@ -563,20 +639,25 @@ def run_check_plants(top, case):
         base = check_fixture_baseline(argv)
         words = {"sha": sha, "tag": tag, "short": sha[:-1], "folder": HERE.name, "workflow": files["workflow"].as_posix(),
                  "file": files["template"].relative_to(root).as_posix()}
-        old, new = (re.sub(r"\{(sha|tag|short)\}", lambda m: words[m.group(1)], text) for text in (old, new))
+        every = isinstance(old, re.Pattern)
+        old, new = (re.sub(r"\{(sha|tag|short)\}", lambda m: words[m.group(1)], text) for text in (old.pattern if every else old, new))
         text = files[kind].read_text(encoding="utf-8")
         if old not in text:
             raise AssertionError("%s · %r is not in the copy, so nothing was planted" % (label, old))
         at = text[:text.index(old)].count("\n") + 1
-        files[kind].write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+        files[kind].write_text(text.replace(old, new, -1 if every else 1), encoding="utf-8", newline="\n")
         words.update(at=str(at), below=str(at + 1))
         check_planted(label, argv, want, re.sub(r"\{([a-z]+)\}", lambda m: words[m.group(1)], line), base)
 
 
 #: The one remote of a scratch project.
 REMOTE = "hub"
-#: Its install prefix.
+#: Its install prefix, and the floor its receipt records, which is no floor of gov's.
 PREFIX = "kits/gov"
+FLOOR = "9.41"
+#: Its policy file, and the kits' library folder, which no install holds, with the module that reads the declared floor.
+POLICY = ".governance/policy.toml"
+LIB, LIB_FLOOR = "lib", "python_floor.py"
 
 
 def write_runner(root, folder, listed=True):
@@ -585,7 +666,7 @@ def write_runner(root, folder, listed=True):
     (root / folder).mkdir(parents=True, exist_ok=True)
     (root / path).write_text("exit 0\n", encoding="utf-8", newline="\n")
     rows = [{"source": "kits/%s/%s" % (RUNNER_KIT, RUNNER), "path": path, "role": "engine"}] if listed else []
-    (root / RECEIPT).write_text(json.dumps({"prefix": PREFIX, "files": rows}), encoding="utf-8", newline="\n")
+    (root / RECEIPT).write_text(json.dumps({"prefix": PREFIX, "python_floor": FLOOR, "files": rows}), encoding="utf-8", newline="\n")
 
 
 def write_target(root):
@@ -600,6 +681,15 @@ def write_target(root):
     return ["render", "--target", root]
 
 
+def write_landed(root, table):
+    """The commit the default branch of the project at `root` lands at, its policy file holding `table` under `[platforms]`."""
+    path = root / POLICY
+    path.write_text("[platforms]\n" + table, encoding="utf-8", newline="\n")
+    for words in (("add", "-f", POLICY), ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "p"),
+                  ("update-ref", "refs/remotes/%s/trunk" % REMOTE, "HEAD")):
+        subprocess.run(["git", "-C", str(root), *words], check=True, capture_output=True)
+
+
 def render_run_line(folder):
     """The line of the workflow that runs the bar whose kit is `folder` of the project."""
     return "        run: GATE_FULL=1 bash %s/%s" % (folder, RUNNER)
@@ -612,9 +702,10 @@ def run_render_plants(top, _case):
     rows, held = read_action_pins(HERE / PINS), dest.read_bytes()
     lines = held.decode("utf-8").split("\n")
     uses = [line.split("uses: ", 1)[1] for line in lines if "uses: " in line]
-    if (lines[0], uses) != (MARKER, ["%s@%s # %s" % (name, *rows[name]) for name in ACTION_TOKENS.values()]):
+    if (lines[0], uses) != (MARKER, 2 * ["%s@%s # %s" % (name, *rows[name]) for name in ACTION_TOKENS.values()]):
         raise AssertionError("the file opens %r and uses %r" % (lines[0], uses))
-    for text in ("    branches: ['trunk']", "permissions:", render_run_line("%s/%s" % (PREFIX, RUNNER_KIT))):
+    for text in ("    branches: ['trunk']", "permissions:", render_run_line("%s/%s" % (PREFIX, RUNNER_KIT)),
+                 "          python-version: '%s'" % FLOOR):
         if text not in lines:
             raise AssertionError("the file holds no line %r" % text)
     check_planted("a second render", argv, 0, "ci emit — unchanged · %s" % DEST, base)
@@ -642,6 +733,67 @@ def run_render_plants(top, _case):
         check_planted(name, argv, 0, "ci emit — not declared", base)
         if (top / "in" / ".github").exists():
             raise AssertionError("%s · a project that did not opt in was given a file" % name)
+
+
+def read_jobs(root):
+    """`[(job, runs-on, python-version)]` of the workflow at `root`."""
+    text = (root / DEST).read_text(encoding="utf-8")
+    return re.findall(r"(?m)^  ([\w-]+):\n    runs-on: (\S+)\n(?:    .*\n)*?          python-version: '([^']*)'$", text)
+
+
+def run_platform_plants(top, _case):
+    """The jobs of a project whose landed policy names its platforms, read by the policy kit; then the floor: of the receipt, of a tree
+    that declares its own, and of neither."""
+    root = top / "in"
+    argv = write_target(root)
+    write_landed(root, "")
+    check_fixture_baseline(argv)
+    both = [("bar-windows-gitbash", "windows-latest", FLOOR), ("bar-linux", "ubuntu-latest", FLOOR)]
+    if read_jobs(root) != both:
+        raise AssertionError("the default set gives %r" % read_jobs(root))
+    reader = load_kit_module(RUNNER_KIT, MATRIX)
+    text = (root / DEST).read_text(encoding="utf-8")
+    if (DEST, text.count("\n  %s" % reader.CI_JOB), text.count("\n      - name: %s\n" % reader.CI_STEP)) != (reader.CI_WORKFLOW, 2, 2):
+        raise AssertionError("the reader of a platform's verdict asks for %s, %s and %r, which are no names of the file" % (
+            reader.CI_WORKFLOW, reader.CI_JOB, reader.CI_STEP))
+    status, said = run_captured(["check", "--root", HERE.parent])
+    held = check_emitted(text, read_action_pins(HERE / PINS), template=True)
+    if status or held[0] or len(held[1]) != 4:
+        raise AssertionError("the rendered file is no clean subject of the check: %r · %r" % (held, said))
+    write_landed(root, "supported = [\"macos\", \"linux\"]\n")
+    check_planted("one platform with a row and one with none", argv, 0, "ci emit — macos · no runner row, so no job", 0)
+    if read_jobs(root) != both[1:]:
+        raise AssertionError("macos and linux give %r" % read_jobs(root))
+    write_landed(root, "supported = [\"macos\"]\n")
+    check_planted("no platform with a row", argv, 2, "ci emit — refused · the workflow would hold no job", 0)
+    write_landed(root, "supported = []\n")
+    status, said = run_captured(argv)
+    if status != 2 or not said[-1].startswith("ci emit — refused · platforms.supported is set to a refused value at the landed revision: "):
+        raise AssertionError("an empty set · exit %d · %r" % (status, said))
+    if read_jobs(root) != both[1:]:
+        raise AssertionError("a refusal moved the file")
+    write_landed(root, "")
+    receipt = json.loads((root / RECEIPT).read_text(encoding="utf-8"))
+    for label, lost in (("a receipt that records no floor", None), ("a receipt that lacks the field", "gone")):
+        receipt["python_floor"] = lost
+        if lost:
+            del receipt["python_floor"]
+        (root / RECEIPT).write_text(json.dumps(receipt), encoding="utf-8", newline="\n")
+        status, said = run_captured(argv)
+        if status != 2 or not said[-1].startswith("ci emit — refused · %s records no python_floor, and this project declares no floor of "
+                                                  "its own: " % RECEIPT):
+            raise AssertionError("%s · exit %d · %r" % (label, status, said))
+    try:
+        floor = load_kit_module(LIB, LIB_FLOOR)
+    except LookupError as e:
+        print("%s: fixture · a tree that declares its own floor · NOT DRIVEN · %s" % (SAY, e))
+        return
+    declared = root / floor.derive_lib_rel() / floor.DECLARATION
+    declared.parent.mkdir(parents=True)
+    declared.write_text("7.3\n", encoding="utf-8", newline="\n")
+    check_planted("a tree that declares its own floor", argv, 0, "ci emit — wrote · %s" % DEST, 0)
+    if [job[2] for job in read_jobs(root)] != ["7.3", "7.3"]:
+        raise AssertionError("the declared floor gives %r" % read_jobs(root))
 
 
 def build_link(path, to, folder):
@@ -738,12 +890,22 @@ def run_value_plants(top, _case):
     rows, text = read_action_pins(HERE / PINS), (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
     for value in (*hostile, "a/../b"):
         try:
-            render_template(text, rows, {**CHECK_VALUES, "{{BAR_RUNNER}}": value})
+            render_template(text, rows, {**CHECK_VALUES, "{{BAR_RUNNER}}": value}, CHECK_JOBS)
         except ValueError as e:
             if "ci emit — refused · %s" % e != line % ("BAR_RUNNER", json.dumps(value)):
                 raise AssertionError("a runner %s · %s" % (json.dumps(value), e)) from None
         else:
             raise AssertionError("a runner %s was taken" % json.dumps(value))
+    for token, value, values, jobs in (("PYTHON_FLOOR", "3.x' #", {"{{PYTHON_FLOOR}}": "3.x' #"}, CHECK_JOBS),
+                                       ("PYTHON_FLOOR", None, {"{{PYTHON_FLOOR}}": None}, CHECK_JOBS),
+                                       ("PLATFORM", "a: b", {}, [("a: b", "runner")]), ("RUNS_ON", "[self-hosted]", {}, [("a", "[self-hosted]")])):
+        try:
+            render_template(text, rows, {**CHECK_VALUES, **values}, jobs)
+        except ValueError as e:
+            if "ci emit — refused · %s" % e != line % (token, json.dumps(value)):
+                raise AssertionError("%s %s · %s" % (token, json.dumps(value), e)) from None
+        else:
+            raise AssertionError("%s %s was taken" % (token, json.dumps(value)))
     for folder in ("a'b", "a #b", "$(id)", "`id`", "a;id", "!main", "-a"):
         write_runner(root, folder)
         check_planted("a runner's folder %s" % json.dumps(folder), argv, 2, line % ("BAR_RUNNER", json.dumps("%s/%s" % (folder, RUNNER))), base)
@@ -784,6 +946,10 @@ def write_source(root):
         raise AssertionError("the descriptor holds %d line(s) of the kits it requires" % cut)
     (kit / "kit.toml").write_text(text, encoding="utf-8", newline="\n")
     name = tomllib.loads(text)["id"]
+    floor = load_kit_module(LIB, LIB_FLOOR)   # which the tree of the deployer that installs this source holds
+    declared = root / floor.derive_lib_rel() / floor.DECLARATION
+    declared.parent.mkdir(parents=True, exist_ok=True)
+    declared.write_text(FLOOR + "\n", encoding="utf-8", newline="\n")
     registry = root / PREFIX / DEPLOYER_KIT / "registry.toml"
     registry.parent.mkdir()
     registry.write_text("[[entry]]\nid = \"%s\"\ndescriptor = \"{prefix}/%s/kit.toml\"\n" % (name, kit.name), encoding="utf-8", newline="\n")
@@ -796,6 +962,11 @@ def write_install_target(root, name, declared):
     `write_target` where `declared`."""
     write_target(root)
     (root / RECEIPT).unlink()
+    # The two kits the render reads that this source does not ship: the runner rows as they stand, and a reader of the catalogue default.
+    for home, name_held, text in ((REGISTRY_KIT, REGISTRY, (resolve_kit_dir(REGISTRY_KIT, REGISTRY, HERE.parent) / REGISTRY).read_text(
+            encoding="utf-8")), (POLICY_KIT, POLICY_READER, "def read_policy_value(_key, _root):\n    return [\"windows-gitbash\", \"linux\"]\n")):
+        (root / PREFIX / home).mkdir(parents=True)
+        (root / PREFIX / home / name_held).write_text(text, encoding="utf-8", newline="\n")
     table = (root / DEPLOY).read_text(encoding="utf-8") if declared else ""
     (root / DEPLOY).write_text("prefix = \"%s\"\nkits = [\"%s\"]\n[gate_runner]\nkind = \"none\"\n%s" % (PREFIX, name, table),
                                encoding="utf-8", newline="\n")
@@ -844,6 +1015,8 @@ def run_apply_plants(top, case):
         else:
             subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
             check_apply(label, deployer, source, root, 1, ((ends[0] + "2",), ("'%s'" % DEST, "absent")), (ends[1], "ci-not-declared"))
+        if label == "a table" and [job[2] for job in read_jobs(root)] != [FLOOR, FLOOR]:
+            raise AssertionError("the installed file does not take the floor its receipt records: %r" % read_jobs(root))
         if (root / DEST).exists() == (label != "a table"):
             raise AssertionError("%s · the file is %s" % (label, "there" if (root / DEST).exists() else "not there"))
 
@@ -854,6 +1027,7 @@ CASES = {
     "rows": ("a row nothing uses, and a check that read nothing", run_check_plants),
     "malformed": ("a declaration or a template that does not hold", run_check_plants),
     "render": ("a project that opted in, and two that did not", run_render_plants),
+    "platforms": ("a job for each platform, at the floor", run_platform_plants),
     "refusals": ("what a render leaves as it is", run_refusal_plants),
     "values": ("a branch and a path that are more than text", run_value_plants),
     "apply-not-declared": ("an install that asked for no workflow", run_apply_plants),
@@ -871,8 +1045,11 @@ def run_case(case, whole=False):
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     text, run = CASES[case]
     why = None
+    # Only the case of the platforms lands a policy to read; elsewhere the catalogue's default is what the reader answers.
+    policy = contextlib.nullcontext() if case == "platforms" else mock.patch.object(
+        sys.modules[__name__], "read_supported_platforms", lambda _target: ["windows-gitbash", "linux"])
     try:
-        with tempfile.TemporaryDirectory(prefix="ce-") as top, mock.patch.dict(os.environ, env, clear=True):
+        with tempfile.TemporaryDirectory(prefix="ce-") as top, mock.patch.dict(os.environ, env, clear=True), policy:
             run(pathlib.Path(top).resolve(), case)
     except Exception as e:   # one broken case must not hide the ones after it
         if not isinstance(e, AssertionError):

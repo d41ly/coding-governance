@@ -27,6 +27,10 @@ landings (2)
 
 kit versions (1)
 - memory-tree 2.153 -> 2.154
+
+platforms (2)
+- windows-gitbash · verified · held run held-windows-20261030T081500Z-4242 at 5e6f7a8b
+- linux · unverified · no held record at 5e6f7a8b or within 64 commits behind it
 ```
 
 - The third line names where the notes start and end. The first release says `first release, baseline <sha>` instead: it starts at
@@ -35,6 +39,9 @@ kit versions (1)
   when the notes were written.
 - **Kit versions** has one line per kit whose version moved. A kit that exists at one end alone prints a word in brackets for the
   other end, such as `(unresolvable)`.
+
+- **Platforms** has one line per platform gov supports, with what was known of it on the machine that cut the release:
+  [verified, red, unverified or off](platforms.md#ask-what-is-known-of-a-commit). Releases cut before there was such a section have none.
 
 A landing that left no landing record is not in the notes, and nothing here can see it.
 
@@ -61,6 +68,11 @@ remote refuses the tag for another reason, it exits 1, leaves no tag in your clo
 It also refuses a commit where gov did not take every [upgrade step](upgrade-steps.md#how-gov-proves-a-step-before-you-meet-it) first.
 It prints `cut refused — <sha8> has no green gov-first record` with the reason, exits 1, makes no tag, and asks you the same question.
 Here `decline` is recommended, since a retry at that commit reads the same record: land the repair, and cut at that landing.
+
+Where gov's `platforms.verify` is `bar` or `ci`, it refuses a commit that is not green on [each platform](platforms.md) as well. It
+prints `cut refused — <sha8> is not verified on each platform` with a line per platform, exits 1 and makes no tag. A red platform asks
+you the same question, with `decline` recommended. One that is only unverified asks nothing, since its job may still be running: the
+next tick reads it again.
 
 | Command | What it does |
 |---|---|

@@ -264,7 +264,8 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `check_currency.py` | `kits.currency`: how many releases of the kits an install is behind. `measure` asks the receipt's address for its release tags in one bounded `git ls-remote`, writes `<git common dir>/govkit/currency/<HEAD sha>.json` whole or not at all, and acts as `currency.on-behind` says; `tick` is the same from the cadence row `kits-currency`, and `adopters` hands the row `kits-adopters` to the deployer where one is installed. `--leg` is the leg `currency (releases behind gov)`: it grades the record offline, under `red` alone, and reads no record and an `unverified` one as a dead probe. Gov's own row runs `--selftest`, every planted case. It does not say how old the record is |
 | `receipt_fields.py` | what a receipt from schema 5 on says of its source: `read_receipt_release`, the one reader of `release`, `source_remote` and `install_from`, and `check_release_field`, why the three cannot all be true. `check-receipt.py` beside it prints one `receipt source:` line and fails on a reason; the deployer grades an address by `test_public_remote` before it writes one. It does not ask whether the release exists |
 | `run-held-wsl.sh` | the held tier split in two: its Linux-safe legs in WSL2 from an ext4 mirror, the declared Windows-only legs natively, one combined verdict; see below |
-| `held_halves.py` | the split's partition, host resolution, combiner and parity record, with a `--selftest` that builds its own synthetic halves |
+| `held_halves.py` | the split's partition, host resolution, combiner, parity record and each half's record for its platform, with a `--selftest` that builds its own synthetic halves |
+| `platform_matrix.py` | what is known of each platform `platforms.supported` names at a commit, and the leg `platform matrix`; see "The platform matrix" below |
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
 | `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; `regen.py --fresh <rev>` says which of the paths on its standard input are generated files that equal their render in one commit, and `regen.py --expected <base> <tree> <folder>` which of them hold the bytes one commit's renderers give over another tree's build folder; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
@@ -1034,6 +1035,44 @@ runs at this manifest blob agree on every compared leg, and otherwise prints `pa
 the legs that disagreed. `held-green` certifies the held tier at one sha and fingerprint across both
 hosts, and nothing more: it is never `gate-full-green`, the push bar never reads it, and a WSL green
 covers only the POSIX branch of a mixed suite, whose Windows arms the daily `held` CI job keeps.
+
+## The platform matrix — `platform_matrix.py`
+
+`platforms.supported` names the platforms a repository supports, and `platforms.verify` who runs the bar on each
+(DEPL-dShippedRelease-26). `help/platforms.md` is the page for a person; this section is for whoever edits the kit.
+
+**The runners are rows.** Each platform the kits can reach is an `[[adapter]]` row of
+`point.flow.platform-runners` in the runtime kit's `points.toml`:
+
+| Field | What it holds |
+|---|---|
+| `half` | the half of the held partition that platform runs, a name that `HALF_RULES` in `held_halves.py` has a rule for |
+| `uname` | the `uname -s` prefixes of a host that is one |
+| `runs-on` | the runner of its job in the emitted workflow |
+| `launch` | the argv that runs its bar from another host, empty where none exists |
+
+A half and a host each belong to one row, since a record and a host each name one platform. `python
+platform_matrix.py rows` prints the rows, and refuses a malformed one by name, as every other verb does. A new platform
+is a row there, the same row in `RUNNER_DEFAULTS`, and a rule where it needs a half of its own.
+
+**A half is filed for its platform.** `run-held-wsl.sh` files each half after it combines them, by
+`held_halves.py --record`, under `<git-common-dir>/platform-verdict/<sha>/<platform>`: `verdict`, `run_id`,
+`manifest_blob` and `kind`, `held` or `bar`. A red half is filed too, and one with a cause, such as a missing verdict
+file, is filed as `NONE`. Two modes run one platform alone:
+
+- `bash <prefix>/run-gates/run-held-wsl.sh --native` runs this host's own half, on any host a row's `uname` names, a
+  Linux one among them. It refuses a dirty tree, asks for the owner's opt-in, and runs in a scratch `git clone --local`
+  at `HEAD`: in this worktree, a partition's green would be filed as the whole bar's.
+- `--bar`, which the `linux` row's `launch` calls, runs the plain bar at `HEAD` in the WSL mirror, over every leg but
+  `platform matrix`, whose own launch would start the next bar.
+
+**`verify --sha <sha>`** prints `platform — <name> · <verified|red|unverified|off> · <how>` for each supported platform.
+Under `held` and `bar` it reads the newest record of that kind at the commit or at most `PLATFORM_WALK` first-parent
+commits behind it, under `ci` the conclusion of the job `bar-<platform>` by `remote_verdict.py`'s witness rule. Under
+`bar` and `ci` it exits 1 where a platform is not `verified`. A release cut runs it on the commit it tags.
+
+What it does not check: that a record was earned, since it is a file of this node; and, under `bar`, the platform this host
+is, whose bar is still running when the leg asks and files no record.
 
 ## The gate profiler — `measure_legs.py`
 

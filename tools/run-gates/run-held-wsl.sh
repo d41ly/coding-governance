@@ -5,14 +5,22 @@
 #   bash <prefix>/run-gates/run-held-wsl.sh            # one combined run; held-green once parity holds
 #   bash <prefix>/run-gates/run-held-wsl.sh --paired   # the WSL legs on BOTH hosts; records parity only
 #   bash <prefix>/run-gates/run-held-wsl.sh --setup    # clone this node's WSL mirror, once
+#   bash <prefix>/run-gates/run-held-wsl.sh --native   # this host's own half, on any host a platform runner's row names
 #
-# Two internal modes, each reached only through the modes above:
-#   --half <S> <tree> <out>   the WSL half, run INSIDE WSL from the worktree at S
+# Three internal modes. The runner row `linux` reaches the first by its `launch`, the others are reached through the modes above:
+#   --bar                     the plain bar in the WSL mirror at HEAD, less the leg `platform matrix` that asks for it
+#   --half <S> <tree> <out> [bar]   the WSL half, or the plain bar, run INSIDE WSL from the worktree at S
 #   --leg <argv…>             every partition row's leg: GATE_LEGS unset, then exec. Its second
 #                             caller is the pass-leg adapter, pass-legs.sh, for each declared row
 #
 # Exit: the combiner's. 0 GREEN, 1 RED, 2 REFUSED, 3 TREE MOVED, 4 HOST; 77 before any half when a
 # held leg lacks the owner's opt-in under an agent (TOOL-aWarnedSuite-2 S9, help/slow-suites.md).
+# `--native` and `--bar` exit by the one verdict they record: 0 GREEN, 1 RED, 2 none reached, 3 and 4 as above.
+#
+# EACH HALF'S VERDICT IS FILED FOR ITS PLATFORM (DEPL-dShippedRelease-26), by `held_halves.py --record`, a red one too, under
+# `<git-common-dir>/platform-verdict/<sha>/<platform>`, where `platform_matrix.py verify` reads it. `--native` runs in a scratch
+# clone as the Windows half does, never in this worktree: a partition's green in this clone's git dir would read as a whole bar's.
+# `--bar` runs no held suite, so the owner's opt-in is not asked for it.
 #
 # THE HOST is resolved by `held_halves.py --host`, never typed here: a node's distro and mirror from
 # `<git-common-dir>/gate-wsl.conf`, else WSL's default distro and the shared default mirror in
@@ -327,26 +335,32 @@ MANIFEST_REL="$(dirname "$KITREL")/gate-legs.json"
 # One half: partition, run, collect. The run record is copied out of the half's own git dir, so the
 # combiner never reads a git dir it did not ask about.
 run_half() { # <host> <tree> <half dir> <partition half> <run id>
-  local host=$1 tree=$2 hd=$3 part=$4 id=$5 s gd rc
+  local host=$1 tree=$2 hd=$3 part=$4 id=$5 full=1 kind=held s gd rc
+  [ "$part" != bar ] || { full=""; kind=bar; }
   mkdir -p "$hd" || return 2
   s=$EPOCHSECONDS
   ( cd "$tree" && "$PYBIN" "$KITREL/held_halves.py" --partition --half "$part" --out "$hd/partition.json" ) \
     > "$hd/partition.log" 2>&1 || { cat "$hd/partition.log" >&2; return 2; }
   ( cd "$tree" && unset GATE_REUSE GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE \
-      && GOV_PYTHON=$PYBIN GATE_LEGS="$hd/partition.json" GATE_FULL=1 GATE_SELFTESTS=1 GATE_RUN_ID="$id" \
+      && GOV_PYTHON=$PYBIN GATE_LEGS="$hd/partition.json" GATE_FULL=$full GATE_SELFTESTS=$full GATE_RUN_ID="$id" \
          bash "$KITREL/run-gates.sh" ) > "$hd/stdout" 2> "$hd/stderr" < /dev/null
   rc=$?
   gd=$(git -C "$tree" rev-parse --absolute-git-dir 2>/dev/null) || gd=""
   [ -n "$gd" ] && cp "$gd/gate-run/$id/verdict" "$gd/gate-run/$id/header" "$hd/" 2>/dev/null
-  printf 'host\t%s\nrun_id\t%s\nsha\t%s\nmanifest_blob\t%s\nwall_s\t%s\nrunner_rc\t%s\n' \
-    "$host" "$id" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" \
+  printf 'host\t%s\nrun_id\t%s\nkind\t%s\nsha\t%s\nmanifest_blob\t%s\nwall_s\t%s\nrunner_rc\t%s\n' \
+    "$host" "$id" "$kind" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" \
     "$(git -C "$tree" rev-parse "HEAD:$MANIFEST_REL" 2>/dev/null)" "$((EPOCHSECONDS - s))" "$rc" > "$hd/meta"
   return 0
 }
 
+# The verdict of one half, filed for the platform whose runner row names it. Its exit is the verdict's.
+write_platform_record() { # <partition half> <half dir>
+  "$PYBIN" "$KITDIR/held_halves.py" --record --half "$1" --dir "$2" --root "$ROOT"
+}
+
 # ---- THE WSL HALF, inside WSL ---------------------------------------------------------------------
 if [ "${1:-}" = --half ]; then
-  [ "$#" = 4 ] || print_refusal "--half takes <S> <tree> <out>"
+  { [ "$#" = 4 ] || { [ "$#" = 5 ] && [ "$5" = bar ]; }; } || print_refusal "--half takes <S> <tree> <out>, then bar or nothing"
   S=$2 TREE=$3 OUT=$4
   case "$TREE" in /mnt/*) print_refusal "the half's tree $TREE is on a Windows drive, not WSL's ext4 disk" ;; esac
   # S8: no Windows binary on PATH, scratch on the mirror's own filesystem, no git location inherited.
@@ -358,33 +372,42 @@ if [ "${1:-}" = --half ]; then
   if command -v tasklist.exe >/dev/null 2>&1; then print_refusal "a Windows binary is still reachable on PATH"; fi
   [ "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" = "$S" ] || print_refusal "the worktree $TREE is not at $S"
   PYBIN=$(resolve_python) || print_refusal "no usable python inside WSL"
-  run_half wsl "$TREE" "$OUT" wsl "held-wsl-${TREE##*/}"
+  run_half wsl "$TREE" "$OUT" "${5:-wsl}" "held-wsl-${TREE##*/}"
   exit $?
 fi
 
-# ---- THE WINDOWS SIDE ------------------------------------------------------------------------------
-case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) ;;
-  *) print_refusal "run this from the Windows side; inside WSL only --half and --leg apply" ;;
-esac
+# ---- THE WINDOWS SIDE, and --native on any host a runner row names ---------------------------------
 MODE=run
 case "${1:-}" in
   "") ;;
   --paired) MODE=paired ;;
   --setup) MODE=setup ;;
-  *) print_refusal "unknown argument '${1}'; the modes are --paired and --setup, or none" ;;
+  --native) MODE=native ;;
+  --bar) MODE=bar ;;
+  *) print_refusal "unknown argument '${1}'; the modes are --paired, --setup, --native and --bar, or none" ;;
+esac
+UNAME=$(uname -s)
+case "$MODE:$UNAME" in
+  native:*|*:MINGW*|*:MSYS*|*:CYGWIN*) ;;
+  *) print_refusal "run this from the Windows side; elsewhere --native runs this host's own half, and inside WSL only --half and --leg apply" ;;
 esac
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || print_refusal "not inside a git work tree"
 cd "$ROOT" || exit 2
+if [ "$MODE" = native ]; then
+  PYBIN=$(resolve_python) || print_refusal "no usable python"
+  # The row's name and its half; a host no row names is the reader's own refusal, printed with the rows.
+  NATIVE=$("$PYBIN" "$KITDIR/platform_matrix.py" rows --host "$UNAME") || exit 2
+  NATIVE=${NATIVE%$'\r'}
+fi
 
 # ---- THE OWNER'S OPT-IN, BEFORE ANY MIRROR, CLONE OR HALF (TOOL-aWarnedSuite-2 S9) ---------------
 # The Windows half runs in a clone, whose git dir holds no grant, and the WSL half sees no CLAUDECODE
 # at all, so a block inside either half could never refuse. Under an agent (`CLAUDECODE` set), in the
-# run and paired modes, each held leg whose script carries the opt-in block is asked HERE, once per
+# run, paired and native modes, each held leg whose script carries the opt-in block is asked HERE, once per
 # distinct script, in a subshell because the block exits 77 to refuse; any refusal refuses the whole
 # run with 77. It sits before the dirty-tree refusal, so a probe in a dirty fixture can see it and a
 # broken check falls to that refusal rather than to a run. With every carrier admitted it clears
-# CLAUDECODE and the halves run as before. --leg, --half and --setup never reach it.
+# CLAUDECODE and the halves run as before. --leg, --half, --setup and --bar never reach it.
 # The block, INLINED byte-identically from the canonical copy named on its marker line and gated by
 # the resolve-python self-test.
 # >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
@@ -434,7 +457,7 @@ check_suite_grant() { # <suite name> <what it covers>
   exit 77
 }
 # <<< check_suite_grant
-if [ "$MODE" != setup ] && [ -n "${CLAUDECODE:-}" ]; then
+if [ "$MODE" != setup ] && [ "$MODE" != bar ] && [ -n "${CLAUDECODE:-}" ]; then
   _oi_py=$(resolve_python) || print_refusal "no usable python to read the held legs for the owner's opt-in"
   case "$KITREL" in */*) _oi_tr=${KITREL%/*} ;; *) _oi_tr=. ;; esac
   mapfile -t _oi_legs < <("$_oi_py" - "$MANIFEST_REL" "$_oi_tr" <<'PY'
@@ -476,8 +499,26 @@ PY
 fi
 # AC6: a dirty tree refuses before anything else, because WSL sees committed objects only.
 [ "$MODE" = setup ] || [ -z "$(git status --porcelain 2>/dev/null)" ] \
-  || print_refusal "the tree is dirty, and the WSL half can only see committed objects"
+  || print_refusal "the tree is dirty, and a half can only see committed objects"
 PYBIN=$(resolve_python) || print_refusal "no usable python"
+S=$(git rev-parse HEAD) || exit 2
+COMMON=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || print_refusal "no git common dir"
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+add_scratch_clone() { # the tree of a half that runs on this host, $SCR/w, whose git dir no boundary reads
+  git clone -q --local --no-checkout "$COMMON" "$SCR/w" && git -C "$SCR/w" checkout -q --detach "$S" \
+    || print_refusal "cannot make this host's scratch clone at $S"
+}
+if [ "$MODE" = native ]; then
+  HALF=${NATIVE#*$'\t'}
+  SCR=$(mktemp -d "${TMPDIR:-/tmp}/hh.XXXXXX") || print_refusal "cannot create a scratch dir"
+  trap 'rm -rf "$SCR" 2>/dev/null' EXIT
+  add_scratch_clone
+  echo "run-held-wsl: native run at $S · platform ${NATIVE%%$'\t'*} · half $HALF"
+  run_half "$HALF" "$SCR/w" "$SCR/h" "$HALF" "held-native-$STAMP"
+  cat "$SCR/h/stdout" 2>/dev/null
+  write_platform_record "$HALF" "$SCR/h"
+  exit $?
+fi
 HOSTOUT=$("$PYBIN" "$KITDIR/held_halves.py" --host) || { printf '%s\n' "$HOSTOUT"; exit 2; }
 printf '%s\n' "$HOSTOUT"
 DISTRO=$(sed -n 's/^wsl host: distro \([^ ]*\) (.*/\1/p' <<<"$HOSTOUT")
@@ -492,8 +533,6 @@ if ! run_wsl true >/dev/null 2>&1; then
   [ -n "$DISTRO" ] && print_refusal "wsl.exe cannot reach the distro '$DISTRO' that GATE_WSL_DISTRO declares in $NODE_CONF"
   print_refusal "wsl.exe cannot reach WSL's default distro, asked because $NODE_CONF declares no GATE_WSL_DISTRO ($DISTRO_FROM)"
 fi
-
-COMMON=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || print_refusal "no git common dir"
 
 if [ "$MODE" = setup ]; then
   case "$COMMON" in */.git) PRIMARY=${COMMON%/.git} ;; *) print_refusal "the common git dir $COMMON is not a .git under a primary tree" ;; esac
@@ -512,11 +551,9 @@ if [ "$MODE" = setup ]; then
   exit 0
 fi
 
-S=$(git rev-parse HEAD) || exit 2
 FP=$(bash "$KITDIR/gate-fingerprint.sh") || FP=""
 [ -n "$FP" ] || print_refusal "gate-fingerprint.sh gave no fingerprint for this tree"
 BLOB=$(git rev-parse "$S:$MANIFEST_REL" 2>/dev/null) || print_refusal "$MANIFEST_REL is not tracked at $S"
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 SCR=$(mktemp -d "${TMPDIR:-/tmp}/hh.XXXXXX") || print_refusal "cannot create a scratch dir"
 WT="$MIRROR.held/$STAMP"
 remove_scratch() {
@@ -525,22 +562,37 @@ remove_scratch() {
   run_wsl rm -rf "$WT.half" "$WT.tmp" >/dev/null 2>&1
 }
 trap remove_scratch EXIT
+# The WSL half, or with `bar` the plain bar, and its half directory copied out of WSL into $SCR/lh.
+run_wsl_half() { # [bar]
+  run_wsl bash "$WT/$KITREL/run-held-wsl.sh" --half "$S" "$WT" "$WT.half" "$@" > "$SCR/wsl.log" 2>&1
+  mkdir -p "$SCR/lh" && run_wsl tar -C "$WT.half" -cf - . | tar -xf - -C "$SCR/lh"
+}
+print_wsl_log() { [ ! -s "$SCR/wsl.log" ] || sed 's/^/  wsl half: /' "$SCR/wsl.log" | tail -n 20; }
 
 run_wsl git -C "$MIRROR" fetch -q win || print_refusal "the mirror $MIRROR could not fetch from its remote win (has --setup run?)"
 run_wsl git -C "$MIRROR" cat-file -e "$S^{commit}" \
   || print_refusal "$S is on no branch the mirror fetched, so the WSL half cannot see it"
 run_wsl mkdir -p "$MIRROR.held" && run_wsl git -C "$MIRROR" worktree add -q --detach "$WT" "$S" \
   || print_refusal "cannot add a worktree at $S in the mirror"
-git clone -q --local --no-checkout "$COMMON" "$SCR/w" && git -C "$SCR/w" checkout -q --detach "$S" \
-  || print_refusal "cannot make the Windows half's scratch clone at $S"
+[ "$MODE" = bar ] || add_scratch_clone
 
 echo "run-held-wsl: $MODE run at $S · fingerprint $FP · manifest $BLOB"
+if [ "$MODE" = bar ]; then
+  run_wsl_half bar
+  print_wsl_log
+  cat "$SCR/lh/stdout" 2>/dev/null
+  write_platform_record wsl "$SCR/lh"
+  exit $?
+fi
 WPART=windows; [ "$MODE" = paired ] && WPART=all
 run_half windows "$SCR/w" "$SCR/wh" "$WPART" "held-windows-$STAMP" & PW=$!
-( run_wsl bash "$WT/$KITREL/run-held-wsl.sh" --half "$S" "$WT" "$WT.half" > "$SCR/wsl.log" 2>&1
-  mkdir -p "$SCR/lh" && run_wsl tar -C "$WT.half" -cf - . | tar -xf - -C "$SCR/lh" ) & PL=$!
+run_wsl_half & PL=$!
 wait "$PW"; wait "$PL"
-[ -s "$SCR/wsl.log" ] && sed 's/^/  wsl half: /' "$SCR/wsl.log" | tail -n 20
+print_wsl_log
 PAIRED=(); [ "$MODE" = paired ] && PAIRED=(--paired)
 "$PYBIN" "$KITDIR/held_halves.py" --combine --windows "$SCR/wh" --wsl "$SCR/lh" --sha "$S" \
   --fingerprint "$FP" --manifest-blob "$BLOB" "${PAIRED[@]}"
+RC=$?
+write_platform_record windows "$SCR/wh"
+write_platform_record wsl "$SCR/lh"
+exit "$RC"

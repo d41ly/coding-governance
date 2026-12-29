@@ -5,7 +5,7 @@ feature = "run-gates"
 title = "The gate runner, its harnesses, and the adopter that keeps a target's verdict reader honest"
 status = "shipped"
 streams = ["tooling"]
-decisions = ["TOOL-aPacedTurnstile-1", "TOOL-aPacedTurnstile-2", "TOOL-aPacedTurnstile-4", "TOOL-aPacedTurnstile-5", "TOOL-aPacedTurnstile-6", "TOOL-aPacedTurnstile-3", "TOOL-aPacedTurnstile-7", "TOOL-aPacedTurnstile-16", "TOOL-dLoggedFlight-3"]
+decisions = ["TOOL-aPacedTurnstile-1", "TOOL-aPacedTurnstile-2", "TOOL-aPacedTurnstile-4", "TOOL-aPacedTurnstile-5", "TOOL-aPacedTurnstile-6", "TOOL-aPacedTurnstile-3", "TOOL-aPacedTurnstile-7", "TOOL-aPacedTurnstile-16", "TOOL-dLoggedFlight-3", "DEPL-dShippedRelease-26"]
 
 stage = ["step.test"]
 
@@ -18,7 +18,7 @@ gate-legs = ["kit wiring (every descriptor's check)", "run-gates gov canary", "r
   "receipt sync (installed files match the receipt)", "currency (releases behind gov)", "pre-push bar self-test",
   "held-halves selftest", "measure-legs selftest",
   "python reads (a name never bound, an import outside its guard)",
-  "gate-leg conformance", "leg-factory selftest", "product-test contract (tests.product)",
+  "gate-leg conformance", "leg-factory selftest", "product-test contract (tests.product)", "platform matrix",
   "slow suites carry the opt-in block"]
 kits = ["run-gates"]
 git-hooks = []
@@ -74,6 +74,8 @@ globs = [
   "tools/run-gates/run-gates.runlog.test.sh",
   "tools/run-gates/run-held-wsl.sh",
   "tools/run-gates/held_halves.py",
+  "tools/run-gates/platform_matrix.py",
+  "help/platforms.md",
   "tools/run-gates/windows-only-legs.txt",
   "tools/run-gates/measure_legs.py",
   "tools/run-gates/fixtures/measure-legs/*",
@@ -96,3 +98,5 @@ seam: `GATE_LEGS` — reuse whenever a harness must drive the real runner withou
 extend by pointing it at a fixture manifest, never by adding a second seam.
 seam: `[gate_runner_seed]` — reuse for any kit that needs a target-side declaration emitted at intake
 time; extend by adding keys the deployer resolves, leaving runner-side placeholders untouched.
+seam: `tools/run-gates/platform_matrix.py#derive_platform_rows` — reuse for any question of what is known of a platform at a
+commit; extend with a row of `point.flow.platform-runners`, or a value of `platforms.verify` and its reading.

@@ -656,6 +656,33 @@ verb = "check"
 flags = ["--root=", "--workflow="]
 
 [[usage]]
+id = "script:{prefix}/run-gates/platform_matrix.py#rows"
+shape = "verb"
+entry = "{prefix}/run-gates/platform_matrix.py"
+verb = "rows"
+flags = ["--host="]
+
+[[usage]]
+id = "script:{prefix}/run-gates/platform_matrix.py#verify"
+shape = "verb"
+entry = "{prefix}/run-gates/platform_matrix.py"
+verb = "verify"
+flags = ["--sha=", "--ci-rows="]
+
+[[usage]]
+id = "script:{prefix}/run-gates/platform_matrix.py#bar"
+shape = "verb"
+entry = "{prefix}/run-gates/platform_matrix.py"
+verb = "bar"
+flags = ["--fixture", "--case="]
+
+[[usage]]
+id = "script:{prefix}/run-gates/run-held-wsl.sh"
+shape = "verb"
+entry = "{prefix}/run-gates/run-held-wsl.sh"
+flags = ["--native", "--paired", "--setup"]
+
+[[usage]]
 id = "script:{prefix}/loop/deploy_items.py"
 shape = "verb"
 entry = "{prefix}/loop/deploy_items.py"

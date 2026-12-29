@@ -12,7 +12,7 @@ version_from = { file = "adapters.py", pattern = "^KIT_INTEGRATIONS_VERSION = " 
 requires = ["loop", "runtime", "unattended"]
 records = ["release", "release-exit", "release-passes"]
 policies = [
-  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "release.engine.compose-systemd.<environment>.host-kind",
+  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "platforms.supported", "release.engine.compose-systemd.<environment>.host-kind",
   "release.engine.compose-systemd.<environment>.image", "release.engine.compose-systemd.<environment>.project-dir",
   "release.engine.compose-systemd.<environment>.service", "release.engine.compose-systemd.<environment>.state-dir",
   "release.engine.compose-systemd.<environment>.tag", "release.engine.compose-systemd.<environment>.transport",
@@ -25,13 +25,14 @@ policies = [
 include = "**"
 role = "engine"
 
-# THE EMITTED WORKFLOW (DEPL-dShippedRelease-8). Rendered, since the default branch and the place of the bar's runner are the
-# project's, and only for a project whose deploy.toml holds `[gate_runner.ci]`. The rule above still ships the template.
+# THE EMITTED WORKFLOW (DEPL-dShippedRelease-8). Rendered, since the default branch, the place of the bar's runner, the supported
+# platforms and the Python floor its receipt records are the project's, and only for a project whose deploy.toml holds
+# `[gate_runner.ci]`. The rule above still ships the template.
 [[files]]
 include = ["ci/gov-bar.template.yml"]
 role = "rendered"
 to = ".github/workflows/gov-bar.yml"
-placeholders = ["ACTION_CHECKOUT", "BAR_RUNNER", "DEFAULT_BRANCH"]
+placeholders = ["ACTION_CHECKOUT", "ACTION_SETUP_PYTHON", "BAR_RUNNER", "DEFAULT_BRANCH", "PLATFORM", "PYTHON_FLOOR", "RUNS_ON"]
 
 [adopt]
 argv = ["python", "{kit}/ci/ci_emit.py", "render", "--target", "."]
@@ -127,14 +128,15 @@ argv = ["python", "{kit}/ci/ci_emit.py", "check", "--workflow", ".github/workflo
 guard = []
 chunk = "declarations"
 
-# THE RENDER'S CASES, held as the engine's are: a scratch copy of this folder and scratch projects.
+# THE RENDER'S CASES, held as the engine's are: a scratch copy of this folder and scratch projects. Its cases install this kit by
+# its descriptor, so the outcome rows above select it as the emitter does (DEPL-dShippedRelease-74).
 [[gate_leg]]
 name = "emitted ci self-test"
 tag = "leg.integrations.emitted-ci-self-test"
 tests = ["feature.integrations"]
 purpose = "drives the emitted workflow past each thing it refuses"
 argv = ["python", "{kit}/ci/ci_emit.py", "--fixture"]
-guard = ["{kit}/ci/"]
+guard = ["{kit}/ci/", "{kit}/kit.toml"]
 ceiling = 120
 subject = "kit"
 enforces = ["practice.gate"]

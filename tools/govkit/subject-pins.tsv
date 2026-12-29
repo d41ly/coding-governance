@@ -150,6 +150,7 @@ offer selftest	kit	selftests
 one-owner	repo	declarations
 pass-order history	repo	declarations
 placeholder-catalogue self-test	kit	selftests
+platform matrix	repo	declarations
 playbook parity	repo	product
 playbook parity selftest	kit	selftests
 playbook render selftest	kit	selftests

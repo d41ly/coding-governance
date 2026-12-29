@@ -317,13 +317,13 @@ Check 20: id collisions inside a single row document
 The gate runner, its harnesses, and the adopter that keeps a target's verdict reader honest
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/run-gates.md`
-- decisions 9: `TOOL-aPacedTurnstile-1`, `TOOL-aPacedTurnstile-2`, `TOOL-aPacedTurnstile-4`, `TOOL-aPacedTurnstile-5`, `TOOL-aPacedTurnstile-6`, `TOOL-aPacedTurnstile-3`, `TOOL-aPacedTurnstile-7`, `TOOL-aPacedTurnstile-16`, `TOOL-dLoggedFlight-3`
-- gate-legs 20: `kit wiring (every descriptor's check)`, `run-gates gov canary`, `run-gates adopter e2e`, `profile-bar selftest`, `every held leg is budgeted, every budget row resolves`, `run-selftests self-test`, `selftest harness self-test`, `extract-arms self-test`, `leg ceilings clear their evidenced maximum`, `run-gates run-log line`, `receipt sync (installed files match the receipt)`, `currency (releases behind gov)`, `pre-push bar self-test`
+- decisions 10: `TOOL-aPacedTurnstile-1`, `TOOL-aPacedTurnstile-2`, `TOOL-aPacedTurnstile-4`, `TOOL-aPacedTurnstile-5`, `TOOL-aPacedTurnstile-6`, `TOOL-aPacedTurnstile-3`, `TOOL-aPacedTurnstile-7`, `TOOL-aPacedTurnstile-16`, `TOOL-dLoggedFlight-3`, `DEPL-dShippedRelease-26`
+- gate-legs 21: `kit wiring (every descriptor's check)`, `run-gates gov canary`, `run-gates adopter e2e`, `profile-bar selftest`, `every held leg is budgeted, every budget row resolves`, `run-selftests self-test`, `selftest harness self-test`, `extract-arms self-test`, `leg ceilings clear their evidenced maximum`, `run-gates run-log line`, `receipt sync (installed files match the receipt)`, `currency (releases behind gov)`
 - kits 1
 - gotcha-classes 20
 - guides 1
-- globs 34
-- cut 63 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 36
+- cut 67 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## run-gates-turnstile
 
