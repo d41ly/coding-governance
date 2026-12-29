@@ -9916,7 +9916,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # alone, a narrower apply dropped a carried kit's hole and machine orders while keeping its claim,
     # so `check` stopped reporting its machine destination and verifying its outbox files.
     if one_pass:
-        orders += load_sibling("kit_walk").write_install_order(root, target, descs, left_stops, left_renders, left_red, left_silenced)
+        orders += load_sibling("kit_walk").write_install_order(target, descs, left_stops, left_renders, left_red, left_silenced)
     _rcpt_doc.update({
         # TOOL-dQuietDisk-18 S4: `after` records a reused leg as `green`, so the receipt is the same
         # bytes whichever legs the runner's sample drew, and the same a `run` apply writes.
@@ -11157,7 +11157,7 @@ def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) 
                 print(f"govkit attend — {failed} · failed · {why}. What stands before it is recorded, and it and what follows stay open: "
                       f"put it right and run this again, which starts there")
                 break
-            walk.write_attended_row(root, target, row)
+            walk.write_attended_row(target, row)
             print(f"govkit attend — {row['id']} · recorded")
     finally:
         release_write_lock()

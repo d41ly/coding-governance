@@ -33,7 +33,6 @@ practice	practice.migrations	dWitnessedBar
 practice	practice.ids	dWitnessedBar
 practice	practice.memory	dWitnessedBar
 practice	practice.records	dWitnessedBar
-practice	practice.security	dWitnessedBar
 practice	practice.risk	dWitnessedBar
 practice	practice.tokens	dWitnessedBar
 practice	practice.tools	dWitnessedBar

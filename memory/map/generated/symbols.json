@@ -54188,6 +54188,11 @@
       "file": "tools/integrations/ci/ci_emit.py"
     },
     {
+      "id": "render_runner_argv",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "render_rx_literal",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"

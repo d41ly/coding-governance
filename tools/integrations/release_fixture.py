@@ -319,6 +319,15 @@ def check_slot(w):
         di.run_release_slot(sha, w.a)
     w.check("a runner whose kit is not installed is said, and decides nothing", "gone · unarmed" in said.getvalue() and
             said.getvalue().endswith("0 runner(s)\n"), said.getvalue().splitlines()[-1])
+    write_registry(w, runner=True)
+    for what, planted, why in (("fails", {"RENDER_ARGV_PY": "raise SystemExit(3)"}, "its argv was not rendered, exit 3"),
+                               ("does not end", {"RENDER_ARGV_PY": "input()\nimport time\ntime.sleep(60)", "WAIT_BOUND_S": 1},
+                                "its argv was not rendered within 1 s")):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said), mock.patch.multiple(di, **planted):
+            di.run_release_slot(sha, w.a)
+        w.check("a supervisor that %s starts no runner, and the slot says why" % what, said.getvalue().endswith(
+            " · unarmed · %s\nrelease slot — 0 runner(s)\n" % why), said.getvalue().strip())
 
 
 def check_environments(w):
@@ -1169,7 +1178,8 @@ def run_case(case, blind):
             write_mode(w, blind=True)
         for clone, session in ((clone, session) for clone in (w.a, w.b) for session in (di.FX_SID, FX_OTHER)):
             di.run_runtime_verb(clone, "session_binding.py", "set", session, "node", "a")   # the record door asks for one
-        with mock.patch.object(adapters, "POINTS_FILE", w.top / "points.toml"), mock.patch.object(points, "HERE", w.top):
+        with mock.patch.object(adapters, "POINTS_FILE", w.top / "points.toml"), mock.patch.object(points, "HERE", w.top), \
+                mock.patch.object(di, "read_point_adapters", functools.partial(di.read_point_adapters, path=w.top / "points.toml")):
             check(w)
     top = pathlib.Path(tempfile.mkdtemp(prefix="rl-"))
     try:

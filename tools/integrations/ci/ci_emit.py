@@ -458,18 +458,21 @@ def run_captured(argv):
 
 
 def check_fixture_baseline(argv):
-    """Run `argv` before anything is planted. AssertionError unless it exits 0: a plant over a red baseline shows nothing."""
+    """Run `argv` before anything is planted -> its exit. AssertionError unless that is 0: a plant over a red baseline shows
+    nothing."""
     status, said = run_captured(argv)
     if status:
         raise AssertionError("baseline %d · %s" % (status, " | ".join(said)))
+    return status
 
 
-def check_planted(label, argv, want, line):
-    """Run `argv` over what a case planted: AssertionError unless it exits `want` and says `line` whole."""
+def check_planted(label, argv, want, line, baseline):
+    """Run `argv` over what a case planted: AssertionError unless it exits `want` and says `line` whole. `baseline` is the exit
+    `check_fixture_baseline` read before that plant, and the line of the plant prints both."""
     status, said = run_captured(argv)
     if status != want or line not in said:
         raise AssertionError("%s · exit %d, not %d with the line %r · %s" % (label, status, want, line, " | ".join(said)))
-    print("%s: fixture · %s · baseline 0 · planted %d" % (SAY, label, status))
+    print("%s: fixture · %s · baseline %d · planted %d" % (SAY, label, baseline, status))
 
 
 #: What a plant of `check` edits: a file, the text taken out and the text put in, whether the run takes the workflow, its exit, and
@@ -531,6 +534,12 @@ CHECK_PLANTS = {
          "ci emit — refused · the first line of the template is not # gov:ci-emit"),
     ),
 }
+#: The case whose copy is red before its plant, by a tag for a sha: that plant would exit 1 there too, so nothing but its baseline
+#: may stop it. And why it misses, whole: the finding of the red copy alone, and never the plant's own.
+RED_CASE = "baseline-red"
+CHECK_PLANTS[RED_CASE] = CHECK_PLANTS["rows"][:1]
+RED_WHY = re.compile(r"baseline 1 · ci pins — .+:\d+ · actions/checkout is pinned by v6, which is no full commit sha \| "
+                     r"ci pins — .+ · 1 finding\(s\)")
 
 
 def run_check_plants(top, case):
@@ -546,7 +555,10 @@ def run_check_plants(top, case):
         files["workflow"].write_text("name: own\npermissions:\n  contents: read\njobs:\n  own:\n    steps:\n      # the rows\n" + "".join(
             "      - uses: %s@%s # %s\n" % (name, *rows[name]) for name in rows), encoding="utf-8", newline="\n")
         argv = ["check", "--root", root, *(["--workflow", files["workflow"].as_posix()] if whole else [])]
-        check_fixture_baseline(argv)
+        if case == RED_CASE:
+            text = files["template"].read_text(encoding="utf-8")
+            files["template"].write_text(text.replace("{{ACTION_CHECKOUT}}", "actions/checkout@v6"), encoding="utf-8", newline="\n")
+        base = check_fixture_baseline(argv)
         words = {"sha": sha, "tag": tag, "short": sha[:-1], "folder": HERE.name, "workflow": files["workflow"].as_posix(),
                  "file": files["template"].relative_to(root).as_posix()}
         old, new = (re.sub(r"\{(sha|tag|short)\}", lambda m: words[m.group(1)], text) for text in (old, new))
@@ -556,7 +568,7 @@ def run_check_plants(top, case):
         at = text[:text.index(old)].count("\n") + 1
         files[kind].write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
         words.update(at=str(at), below=str(at + 1))
-        check_planted(label, argv, want, re.sub(r"\{([a-z]+)\}", lambda m: words[m.group(1)], line))
+        check_planted(label, argv, want, re.sub(r"\{([a-z]+)\}", lambda m: words[m.group(1)], line), base)
 
 
 #: The one remote of a scratch project.
@@ -594,7 +606,7 @@ def render_run_line(folder):
 def run_render_plants(top, _case):
     """A render into a project that opted in, twice, and one into projects that did not."""
     argv, dest = write_target(top / "in"), top / "in" / DEST
-    check_fixture_baseline(argv)
+    base = check_fixture_baseline(argv)
     rows, held = read_action_pins(HERE / PINS), dest.read_bytes()
     lines = held.decode("utf-8").split("\n")
     uses = [line.split("uses: ", 1)[1] for line in lines if "uses: " in line]
@@ -603,28 +615,30 @@ def run_render_plants(top, _case):
     for text in ("    branches: ['trunk']", "permissions:", render_run_line("%s/%s" % (PREFIX, RUNNER_KIT))):
         if text not in lines:
             raise AssertionError("the file holds no line %r" % text)
-    check_planted("a second render", argv, 0, "ci emit — unchanged · %s" % DEST)
+    check_planted("a second render", argv, 0, "ci emit — unchanged · %s" % DEST, base)
     dest.write_bytes(held.replace(b"\n", b"\r\n"))
-    check_planted("a second render over CRLF", argv, 0, "ci emit — unchanged · %s" % DEST)
+    check_planted("a second render over CRLF", argv, 0, "ci emit — unchanged · %s" % DEST, base)
     if dest.read_bytes().replace(b"\r\n", b"\n") != held:
         raise AssertionError("a render that changed nothing moved a byte")
     dest.write_bytes(held + b"# an edit\n")
-    check_planted("an edit under the marker", argv, 0, "ci emit — wrote · %s" % DEST)
+    check_planted("an edit under the marker", argv, 0, "ci emit — wrote · %s" % DEST, base)
     if dest.read_bytes() != held:
         raise AssertionError("the edit was not replaced")
     shutil.rmtree(top / "in" / PREFIX)
     write_runner(top / "in", "scripts/the-bar")
-    check_planted("the runner's kit in a folder of the project's own", argv, 0, "ci emit — wrote · %s" % DEST)
+    check_planted("the runner's kit in a folder of the project's own", argv, 0, "ci emit — wrote · %s" % DEST, base)
     if render_run_line("scripts/the-bar") not in dest.read_text(encoding="utf-8").split("\n"):
         raise AssertionError("the job does not run the kit where the receipt says it sits")
-    for name, deploy in (("no-table", "[gate_runner]\nkind = \"none\"\n"), ("no-file", None)):
-        root = top / name
-        root.mkdir()
+    declared = (top / "in" / DEPLOY).read_bytes()
+    for name, deploy in (("no-table", b"[gate_runner]\nkind = \"none\"\n"), ("no-file", None)):
+        (top / "in" / DEPLOY).write_bytes(declared)
+        base = check_fixture_baseline(argv)
+        shutil.rmtree(top / "in" / ".github")
+        (top / "in" / DEPLOY).unlink()
         if deploy:
-            (root / ".governance").mkdir()
-            (root / DEPLOY).write_text(deploy, encoding="utf-8", newline="\n")
-        check_planted(name, ["render", "--target", root], 0, "ci emit — not declared")
-        if (root / ".github").exists():
+            (top / "in" / DEPLOY).write_bytes(deploy)
+        check_planted(name, argv, 0, "ci emit — not declared", base)
+        if (top / "in" / ".github").exists():
             raise AssertionError("%s · a project that did not opt in was given a file" % name)
 
 
@@ -646,21 +660,21 @@ def run_refusal_plants(top, _case):
     say what goes in. Each leaves what was there."""
     argv, dest = write_target(top / "own"), top / "own" / DEST
     own = "ci emit — refused · %s is there and its first line is not %s, so it is the project's own and stays as it is" % (DEST, MARKER)
-    check_fixture_baseline(argv)
+    base = check_fixture_baseline(argv)
     for label, held in (("no marker", b"name: mine\n"), ("the marker on a later line", b"name: mine\n# gov:ci-emit\n"),
                         ("a longer first line", b"# gov:ci-emit and more\n"), ("an empty file", b"")):
         dest.write_bytes(held)
-        check_planted(label, argv, 2, own)
+        check_planted(label, argv, 2, own, base)
         if dest.read_bytes() != held:
             raise AssertionError("%s · the file was changed" % label)
     dest.unlink()
     dest.mkdir()
-    check_planted("a folder of that name", argv, 2, "ci emit — refused · %s is no file" % DEST)
+    check_planted("a folder of that name", argv, 2, "ci emit — refused · %s is no file" % DEST, base)
     dest.rmdir()
     away = top / "away.yml"
     away.write_bytes(b"# gov:ci-emit\n")
     if build_link(dest, away, False):
-        check_planted("a link of that name", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % DEST)
+        check_planted("a link of that name", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % DEST, base)
         dest.unlink()
     else:
         print("%s: fixture · a link of that name · NOT DRIVEN · this host makes no file link for this user" % SAY)
@@ -671,7 +685,7 @@ def run_refusal_plants(top, _case):
     (top / "elsewhere").mkdir()
     if not build_link(dest.parent, top / "elsewhere", True):
         raise AssertionError("this host makes no link to a folder")
-    check_planted("a link above it", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % folder)
+    check_planted("a link above it", argv, 2, "ci emit — refused · %s is a link, and a render writes through none" % folder, base)
     if list((top / "elsewhere").iterdir()):
         raise AssertionError("a render wrote through a link")
     for label, path, text, line in (
@@ -680,28 +694,29 @@ def run_refusal_plants(top, _case):
             ("no prefix", RECEIPT, "{}", "%s states no install prefix (KeyError)" % RECEIPT)):
         root = top / label.replace(" ", "-")
         argv = write_target(root)
-        check_fixture_baseline(argv)
+        base = check_fixture_baseline(argv)
         (root / path).write_text(text, encoding="utf-8", newline="\n")
-        check_planted(label, argv, 2, "ci emit — refused · %s" % line)
+        check_planted(label, argv, 2, "ci emit — refused · %s" % line, base)
     root = top / "no-runner"
     argv, kit = write_target(root), root / PREFIX / RUNNER_KIT
-    check_fixture_baseline(argv)
+    base = check_fixture_baseline(argv)
     held = (root / DEST).read_bytes()
     shutil.rmtree(kit)
     places = (root / RECEIPT, kit, kit.parent.parent / RUNNER_KIT)
     check_planted("no runner", argv, 2, "ci emit — refused · the merge bar's runner is not in this project: no %s kit holding %s in this "
-                  "install: looked in %s, %s and %s" % (RUNNER_KIT, RUNNER, *(place.as_posix() for place in places)))
+                  "install: looked in %s, %s and %s" % (RUNNER_KIT, RUNNER, *(place.as_posix() for place in places)), base)
     (root / RECEIPT).write_text(json.dumps({"prefix": ""}), encoding="utf-8", newline="\n")
     (top / RUNNER_KIT).mkdir()
     (top / RUNNER_KIT / RUNNER).write_text("exit 0\n", encoding="utf-8", newline="\n")
     check_planted("a runner beside the project", argv, 2, "ci emit — refused · the merge bar's runner is outside this project, at %s" % (
-        top / RUNNER_KIT / RUNNER).as_posix())
+        top / RUNNER_KIT / RUNNER).as_posix(), base)
     if (root / DEST).read_bytes() != held:
         raise AssertionError("a refused runner moved the file")
     write_runner(root, "%s/%s" % (PREFIX, RUNNER_KIT))
+    base = check_fixture_baseline(argv)
     subprocess.run(["git", "-C", str(root), "remote", "set-head", REMOTE, "--delete"], check=True, capture_output=True)
     check_planted("no default branch", argv, 2, "ci emit — refused · the default branch is not known here: run git remote set-head "
-                  "%s --auto, or export GOV_DEFAULT_BRANCH=<branch>" % REMOTE)
+                  "%s --auto, or export GOV_DEFAULT_BRANCH=<branch>" % REMOTE, base)
 
 
 def run_value_plants(top, _case):
@@ -710,14 +725,14 @@ def run_value_plants(top, _case):
     from unittest import mock
     root = top / "values"
     argv = write_target(root)
-    check_fixture_baseline(argv)
+    base = check_fixture_baseline(argv)
     held = (root / DEST).read_bytes()
     line = "ci emit — refused · {{%s}} would be %s, which holds more than a workflow can take as plain text"
     hostile = ("a'b", "a\"b", "a\nb", "a\n", "a: b", "a #b", "${{github.token}}", "$(id)", "`id`", "a;id", "main*", "!main", "-a", "../a", "")
     for value in hostile:
         if value:   # an empty variable is an unset one, by the ladder's own rule
             with mock.patch.dict(os.environ, GOV_DEFAULT_BRANCH=value):
-                check_planted("a branch %s" % json.dumps(value), argv, 2, line % ("DEFAULT_BRANCH", json.dumps(value)))
+                check_planted("a branch %s" % json.dumps(value), argv, 2, line % ("DEFAULT_BRANCH", json.dumps(value)), base)
     rows, text = read_action_pins(HERE / PINS), (HERE / "gov-bar.template.yml").read_text(encoding="utf-8")
     for value in (*hostile, "a/../b"):
         try:
@@ -729,7 +744,7 @@ def run_value_plants(top, _case):
             raise AssertionError("a runner %s was taken" % json.dumps(value))
     for folder in ("a'b", "a #b", "$(id)", "`id`", "a;id", "!main", "-a"):
         write_runner(root, folder)
-        check_planted("a runner's folder %s" % json.dumps(folder), argv, 2, line % ("BAR_RUNNER", json.dumps("%s/%s" % (folder, RUNNER))))
+        check_planted("a runner's folder %s" % json.dumps(folder), argv, 2, line % ("BAR_RUNNER", json.dumps("%s/%s" % (folder, RUNNER))), base)
     if (root / DEST).read_bytes() != held:
         raise AssertionError("a refused value moved the file")
 
@@ -742,24 +757,33 @@ CASES = {
     "render": ("a project that opted in, and two that did not", run_render_plants),
     "refusals": ("what a render leaves as it is", run_refusal_plants),
     "values": ("a branch and a path that are more than text", run_value_plants),
+    RED_CASE: ("a plant over a copy that was red before it", run_check_plants),
 }
 
 
-def run_case(case):
-    """The case in a scratch folder of its own, with no git setting of this machine -> 0 held, 1 missed, its reason printed."""
+def run_case(case, whole=False):
+    """The case in a scratch folder of its own, with no git setting of this machine -> 0 held, 1 missed, its reason printed.
+    `RED_CASE` misses by its baseline. Named alone it answers so, exit 1; in the `whole` set that miss is what holds it, and a
+    miss for any other reason, or none, is the set's."""
     from unittest import mock
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     text, run = CASES[case]
+    why = None
     try:
         with tempfile.TemporaryDirectory(prefix="ce-") as top, mock.patch.dict(os.environ, env, clear=True):
             run(pathlib.Path(top).resolve(), case)
     except Exception as e:   # one broken case must not hide the ones after it
-        if isinstance(e, AssertionError):
-            print("%s: fixture · %s · MISSED · %s" % (SAY, case, e))
-        else:
+        if not isinstance(e, AssertionError):
             traceback.print_exc(file=sys.stdout)
-            print("%s: fixture · %s · MISSED" % (SAY, case))
+        why = str(e) if isinstance(e, AssertionError) else "it raised"
+    if whole and case == RED_CASE:
+        if why and RED_WHY.fullmatch(why):
+            why, text = None, "%s misses by it: %s" % (text, why)
+        else:
+            why = "%s was not stopped by its baseline: %s" % (text, why or "it held")
+    if why is not None:
+        print("%s: fixture · %s · MISSED · %s" % (SAY, case, why))
         return 1
     print("%s: fixture · %s · held · %s" % (SAY, case, text), flush=True)
     return 0
@@ -768,10 +792,10 @@ def run_case(case):
 def run_fixture(argv):
     """`--fixture`: one case or every one -> 0 where each held, else 1."""
     ap = argparse.ArgumentParser(prog="ci_emit.py --fixture", description="Run the cases of the render and the check.")
-    ap.add_argument("--case", choices=list(CASES))
+    ap.add_argument("--case", choices=list(CASES), help="one case, where %s exits 1 by its baseline" % RED_CASE)
     case = ap.parse_args(argv).case
     names = [case] if case else list(CASES)
-    missed = [name for name in names if run_case(name)]
+    missed = [name for name in names if run_case(name, whole=not case)]
     print("%s: fixture · %d case(s) · %d missed%s" % (SAY, len(names), len(missed), "".join(" " + name for name in missed)))
     return 1 if missed else 0
 

@@ -1432,7 +1432,7 @@ def check_guard_arms(root, kit) -> None:
         # 19e) AC5, AC6: another repository's command in either file reads UNWIRED, exit 1, and the act refuses it naming
         #      both commands, both files as they were. An entry or a row taken out is a `note`; a row whose command stands
         #      and whose budget moved is UNWIRED and rendered again.
-        def check_refused(path: Path, old: str, new: str, name: str, what: str, want: set) -> None:
+        def check_refused(path: Path, old: str, new: str, what: str, want: set) -> None:
             text = path.read_text(encoding="utf-8")
             assert old in text
             path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
@@ -1449,9 +1449,9 @@ def check_guard_arms(root, kit) -> None:
 
         spelled = 'node \\"${CLAUDE_PROJECT_DIR}/%s\\"%s'
         check_refused(target, spelled % (f"s/{RUNTIME_HOME}/{DISPATCHER}", " PreToolUse"),
-                      spelled % (f"scripts/{RUNTIME_HOME}/{DISPATCHER}", " PreToolUse"), "", "the dispatcher on PreToolUse",
+                      spelled % (f"scripts/{RUNTIME_HOME}/{DISPATCHER}", " PreToolUse"), "the dispatcher on PreToolUse",
                       {"fx-guard", "fx-admit"})
-        check_refused(table, spelled % ("s/guard.js", ""), spelled % ("other/guard.js", ""), "fx-guard", "fx-guard PreToolUse",
+        check_refused(table, spelled % ("s/guard.js", ""), spelled % ("other/guard.js", ""), "fx-guard PreToolUse",
                       {"fx-guard"})
         doc = json.loads(first[1])
         doc["events"]["PreToolUse"] = [dict(r, **{"budget-ms": 1}) for r in doc["events"]["PreToolUse"] if r["name"] == "fx-guard"]

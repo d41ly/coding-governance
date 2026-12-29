@@ -855,7 +855,7 @@ def check_tag_refused_case(w):
         w.check("a tick cuts once it reads retry", rc == 0 and len(w.read_hub_tags()) == 1, (rc, said))
 
 
-def check_cadence_case(w, value, watch=""):
+def check_cadence_case(w, value):
     """AC7 and AC8: one cadence value over its planted days, the landing reader stood in for and no owner item raised."""
     policy = f'[kits]\ncadence = "{value}"\n'
     w.write_commit(policy=policy)

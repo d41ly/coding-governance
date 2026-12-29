@@ -393,7 +393,7 @@ def check_landing_written(w):
     prior = write_engine_world(w, "in-place")
     write_run_commit(w, prior)
     w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
-    write_green_tree(w, w.a)
+    write_green_tree(w.a)
     rc, said = run_deploy(w, w.a, *(steps[1:2] or [""])[0].replace("<slug>", di.FX_BUILD).split()[1:])
     ran = [ln.removeprefix("deploy — ") for ln in said.splitlines() if ln.startswith("deploy — ")]
     w.check("DEPL-dShippedRelease-108 AC3: the walk up to the landing ends there and calls no review verb, with no landing to read", (rc,
@@ -839,7 +839,7 @@ def check_late_carried(w, report):
             made and line.startswith("deploying -> landed · build=%s · item=%s · sha=%s" % (name, di.CLOSE_ITEM, sha[:8])) and
             paths and all(p.startswith("memory/builds/%s/" % name) for p in paths), (early, rc, said[-1500:], line, paths))
     w.check("DEPL-dShippedRelease-94 AC1: the lease reads released where it was and the turn is given back", (w.read_ref(lease),
-            w.read_ref(di.FX_TICKET), read_lease_word(w, w.a)) == (stood, "", di.LEASE_HANDED), (stood, w.read_holder()))
+            w.read_ref(di.FX_TICKET), read_lease_word(w.a)) == (stood, "", di.LEASE_HANDED), (stood, w.read_holder()))
     return sha
 
 
@@ -3173,15 +3173,12 @@ if [ "$word" = wait ]; then for ((i = 0; i < 600; i++)); do [ -f "$FX_BARS.go" ]
 FX_NO_BAR_RED = """#!/usr/bin/env bash
 [ "$1" != refs/gov/bar-red ] || [ ! -f "%s" ] || { echo "planted refusal" >&2; exit 1; }
 """
-#: The run-gates kit's backend reader as the core item meets it: `rows` of the file beside it, and the line it holds.
+#: The run-gates kit's backend reader as the core item meets it: the line of the file beside it, a refusal's exit 2 with it.
 FX_BACKEND = """import pathlib, sys
-TOOL_ROOT, PLANT = "", pathlib.Path(__file__).parent / "plant"
-class Refusal(Exception): pass
-def read_backends(_root): return [] if PLANT.read_text(encoding="utf-8") == "no row" else [{"name": "remote-ci"}]
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    print("verdict: remote-ci · %s" % PLANT.read_text(encoding="utf-8"))
-    sys.exit(0 if " GREEN " in PLANT.read_text(encoding="utf-8") else 1)
+line = (pathlib.Path(__file__).parent / "plant").read_text(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+print(line if ": refused " in line else "verdict: remote-ci · %s" % line)
+sys.exit(2 if ": refused " in line else 0 if line.startswith("GREEN ") else 1)
 """
 
 
@@ -3397,7 +3394,11 @@ def check_core_ci(w):
     write_bar_launcher(w)
     launcher = next(w.a.rglob(POST_MERGE.name))
     launcher.write_text('#!/usr/bin/env bash\necho "$1" > "%s"\n' % marker.as_posix(), encoding="utf-8", newline="\n")
-    write_fixture_files(stub, {"verdict_backends.py": FX_BACKEND, "plant": "no row"})
+    write_fixture_files(stub, {"verdict_backends.py": FX_BACKEND})
+    absent = di.run_kit_verb(w.a, "run-gates", "verdict_backends.py", "read", "--backend", "no-such", "--sha", "0" * 40)[1][-1]
+    no_row = absent.replace("no-such", di.REMOTE_BACKEND, 1)
+    w.check("the kit's own refusal of a backend no descriptor declares is the line the core item reads",
+            absent.startswith("verdict-backends: refused · " + di.NO_BACKEND % "no-such"), absent)
     sha = write_core_landing(w, "red", env="GATE_POST_MERGE=ci\n")
     real = di.resolve_kit_dir
 
@@ -3410,9 +3411,12 @@ def check_core_ci(w):
         return rc, started, said
     with mock.patch.object(di, "resolve_kit_dir", lambda home, anchor, here: stub if anchor == "verdict_backends.py" else
                            real(home, anchor, here)):
-        rc, started, said = run_core("no row")
+        rc, started, said = run_core(no_row)
         w.check("with no backend the default refuses, naming the key and the backend", (rc, started) == (2, False) and
                 "no remote-ci backend is registered · policy-file.on-missing-expansion: refuse" in said, (rc, said))
+        rc, started, said = run_core("verdict-backends: refused · x/kit.toml does not read")
+        w.check("descriptors that do not read are a refusal that says so", (rc, started) == (2, False) and
+                "the verdict backends do not read: x/kit.toml does not read\n" in said, (rc, said))
         for answer, want in (("HELD · x · no pin", 2), ("DEAD PROBE · x · HTTP 500", 2), ("NONE · x · not completed", 3)):
             rc, started, said = run_core(answer.replace("x", sha[:8]))
             w.check("%s is no green and starts nothing" % answer.partition(" · ")[0], (rc, started) == (want, False) and
@@ -3424,7 +3428,7 @@ def check_core_ci(w):
         di.write_fixture_commit(w.b, {".governance/policy.toml": '[policy-file]\non-missing-expansion = "fallback-reported"\n'},
                                 "policy")
         run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
-        rc, started, said = run_core("no row")
+        rc, started, said = run_core(no_row)
         w.check("under fallback-reported the local run starts and says why", (rc, started) == (3, True) and
                 "a local run decides · GATE_POST_MERGE is ci" in said, (rc, said))
         rc, started, said = run_core("RED · %s · run 7's bar step concluded failure" % sha[:8])
@@ -3554,7 +3558,7 @@ def check_core_unplanted(w):
 
 
 # ------------------------------------------------------------------------------- the walk and its items
-def write_green_tree(w, clone, commit="HEAD"):
+def write_green_tree(clone, commit="HEAD"):
     """The full bar's green verdict on the tree of `commit`, as the runner leaves it in the git dir of `clone`."""
     sha, tree = (read_git(clone, "rev-parse", name)[1] for name in (commit, "%s^{tree}" % commit))
     write_fixture_files(clone / ".git/gate-verdict", {tree: "tree\t%s\nsha\t%s\nverdict\tGREEN\nkind\tfull\nrun_id\tplant\nreused"
@@ -3696,7 +3700,7 @@ def check_engine_walk(w):
         return dict(ln.split(": ", 1) for ln in read_git(w.hub, "log", "-1", "--format=%b", ref, "--")[1].splitlines() if ": " in ln)
     rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
     w.check("AC2: with no verdict on the tree it is stale", rc == 1 and read_comparison(ref).get("verdict-tree") == "none", said)
-    write_green_tree(w, w.a)
+    write_green_tree(w.a)
     rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
     got = read_comparison(ref)
     w.check("AC2: a green prepared merge on the tip is current, on the record", rc == 0 and tuple(got) == di.COMPARISON_FIELDS
@@ -3729,7 +3733,7 @@ def check_engine_walk(w):
         run_fixture_git(w.a, "rm", "-q", "-f", "--", rel)
     write_main_commit(w, {".governance/policy.toml": '[verdict]\ntree = "build-tip"\n'})
     side = read_git(w.a, "rev-parse", "HEAD^2")[1]
-    write_green_tree(w, w.a, side)
+    write_green_tree(w.a, side)
     rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
     got = read_comparison("refs/gov/comparison/%s" % side)
     w.check("AC2: under build-tip the build's own side is compared, and a moved tip is not", rc == 0 and
@@ -3790,7 +3794,7 @@ def read_ref_log(w):
     return [tuple(ln.split()[1:]) for ln in rows]
 
 
-def read_lease_word(w, clone, slug=di.FX_BUILD):
+def read_lease_word(clone, slug=di.FX_BUILD):
     """The verdict of the build lease of `slug`, by the driver's `--claims` in `clone`."""
     return di.read_build_leases(clone).get(slug)
 
@@ -3853,7 +3857,7 @@ def check_closed_walk(w, clone, sha, before, **who):
     w.check("AC6 and AC7: the default branch took the copies before a mail ref went, and the tombstone is the last write",
             bool(gone) and max(n for n, (new, _ref) in enumerate(log) if new == w.read_ref(di.FX_MAIN)) < gone[0] and
             gone[-1] < max(n for n, (_new, ref) in enumerate(log) if ref == lease), log[-14:])
-    w.check("AC9: the build lease reads terminal", read_lease_word(w, clone) == di.LEASE_OVER, lease)
+    w.check("AC9: the build lease reads terminal", read_lease_word(clone) == di.LEASE_OVER, lease)
     return w.read_ref(di.FX_MAIN), w.read_ref(lease)
 
 
@@ -4067,7 +4071,7 @@ def check_late_close(w, sha):
     rc, said = run_deploy(w, w.a, "unlease", name, sha)
     early = w.run_verb(w.a, "close", name, sha)
     w.check("DEPL-dShippedRelease-68 AC1: unleased with no verdict yet, its close is not due", rc == 0 and
-            read_lease_word(w, w.a) == di.LEASE_OVER and early[0] == 3 and "held · check_core_settled" in early[1], (rc, said[-600:], early))
+            read_lease_word(w.a) == di.LEASE_OVER and early[0] == 3 and "held · check_core_settled" in early[1], (rc, said[-600:], early))
     write_core_plant(w, sha, "GREEN")
     write_main_commit(w, {".githooks/gate-env.sh": "GATE_POST_MERGE=local\n", ".governance/policy.toml":
                           '[landing]\norder = "%s"\n[review]\ndeploy = "owed"\n' % di.OWNER_ORDER})
@@ -4126,7 +4130,7 @@ def check_engine_records(w):
     rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
     w.check("AC6 and DEPL-dShippedRelease-59 AC4: with the records landing refused it holds, the mail ref and the build lease as "
             "they were", rc == 3 and "records — held · landing turn · the lander's --prepare exited 6" in said and w.read_ref(mail) == stood and
-            read_lease_word(w, w.a) == di.LEASE_LIVE and w.read_ref(di.FX_MAIN) == before, (rc, said[-600:]))
+            read_lease_word(w.a) == di.LEASE_LIVE and w.read_ref(di.FX_MAIN) == before, (rc, said[-600:]))
     run_fixture_git(w.hub, "update-ref", "-d", di.FX_TICKET)
     check_records_held(w, sha, mail)
     unseen = w.a / ".git/info/exclude"
@@ -4137,7 +4141,7 @@ def check_engine_records(w):
     unseen.write_text(kept, encoding="utf-8", newline="\n")
     w.check("AC6: with a copy git does not see, and so nothing to land, it holds by reading the default branch", rc == 3 and
             "records — nothing to land" in said and "is not on main at" in said and w.read_ref(mail) == stood and
-            read_lease_word(w, w.a) == di.LEASE_LIVE, (rc, said[-600:]))
+            read_lease_word(w.a) == di.LEASE_LIVE, (rc, said[-600:]))
     check_records_order(w, sha, carded)
     check_late_close(w, sha)
     before = w.read_ref(di.FX_MAIN)
@@ -4159,7 +4163,7 @@ def check_engine_landed(w):
     run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
     rc, said = w.run_script(w.a, DRIVER, "--landed", di.FX_BUILD)
     w.check("AC9 and AC13: under in-place --landed leaves the lease live and names the walk", rc == 0 and
-            read_lease_word(w, w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, sha) in said, (rc, said[-600:]))
+            read_lease_word(w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, sha) in said, (rc, said[-600:]))
     write_bar_start(w.a, sha)
     said = run_killed_walk(w, sha)
     got = read_record(w, w.b, sha)
@@ -4174,7 +4178,7 @@ def check_engine_landed(w):
     w.write_lander_clone(w.b, di.FX_BUILD)
     di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
     taker = {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
-    early = read_lease_word(w, w.b)
+    early = read_lease_word(w.b)
     set_lease_aged(w.b, di.FX_BUILD)
     rc, said = w.run_script(w.b, DRIVER, "--lease", "take-over", "build", di.FX_BUILD, **taker)
     w.check("AC9: once it has aged a second node takes the build over", (early, rc) == (di.LEASE_LIVE, 0), (early, rc, said))
@@ -4223,7 +4227,7 @@ def check_engine_close(w):
             dict(got[2])["core"] == "pending", (rc, said, got))
     rc, said = w.run_script(w.a, DRIVER, "--landed", di.FX_BUILD)
     w.check("AC13: under primary --landed leaves the lease live too, and names the walk", rc == 0 and "phase LANDED" in said and
-            read_lease_word(w, w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, red) in said, (rc, said[-500:]))
+            read_lease_word(w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, red) in said, (rc, said[-500:]))
     run_fixture_git(w.a, "checkout", "-q", "-f", "HEAD", "--", ".")
     terms, head = ("check_unleased", "check_released", "check_core_settled", "check_landing_review"), read_git(w.a, "rev-parse", "HEAD")[1]
 
@@ -4567,7 +4571,9 @@ def set_feed_age(clone, ref, minutes):
 def run_hold_sweep(w, walked, ends=0, **planted):
     """`(exit, output)` of the runtime kit's sweep over the clone `a`, in this process: the loop kit's program it runs is this
     module, `planted` over it, the walk of a hold that ended noted in `walked` and answering `ends`."""
-    di.read_command_adapters()   # which puts the runtime kit on the path
+    home = di.resolve_kit_dir("runtime", "waits.py", KIT)
+    if str(home) not in sys.path:
+        sys.path.insert(0, str(home))
     import owner_items
     import waits
     said, here = io.StringIO(), os.getcwd()
@@ -4843,13 +4849,13 @@ def check_release_walk(w):
     w.write_lander_clone(w.b, di.FX_BUILD)
     di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
     taker = {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
-    word = read_lease_word(w, w.b)
+    word = read_lease_word(w.b)
     set_lease_aged(w.b, di.FX_BUILD)
     taken = w.run_script(w.b, DRIVER, "--lease", "take-over", "build", di.FX_BUILD, **taker)[0]
     rc, said = w.run_script(w.b, DRIVER, "--deploy", "run", di.FX_BUILD, sha, **taker)
     refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", di.LANDING_NS).split()
     w.check("AC9: the lease reads live until a second node takes it over, which walks the build to its tombstone", (word, taken,
-            read_lease_word(w, w.b), refs) == (di.LEASE_LIVE, 0, di.LEASE_OVER, ["%s/%s" % (di.LANDING_NS, sha)]), (word, taken, refs))
+            read_lease_word(w.b), refs) == (di.LEASE_LIVE, 0, di.LEASE_OVER, ["%s/%s" % (di.LANDING_NS, sha)]), (word, taken, refs))
     w.check("AC8: close-only lets it by the release and holds the close alone", rc == 3 and "released — waiting · close held" in said and
             "close — %s · held · check_released · %s" % (di.FX_BUILD, di.AFTER_RELEASE) in said and di.read_close_commit(
                 di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.b) is None, (rc, said[-1200:]))

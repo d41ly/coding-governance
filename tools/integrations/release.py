@@ -603,7 +603,7 @@ def run_release_pick(environment, root):
     try:
         before = names[names.index(environment) - 1] if names.index(environment) else None
         landing, newest = read_pick_candidate(environment, before, root)
-        halted = newest and newest[1]["outcome"] == "halted" and not check_halt_over(environment, *newest, root)
+        halted = newest and newest[1]["outcome"] == "halted" and not check_halt_over(environment, newest[0], root)
         rc, at = (DONE, None) if halted or not landing else run_engine_verb(engine, "read-current", (environment,), root)
         if rc != DONE:
             raise ValueError("the deployment %s holds now does not read, so nothing is picked" % environment)
@@ -624,7 +624,7 @@ def run_release_pick(environment, root):
     return owed
 
 
-def check_halt_over(environment, sha, fields, root):
+def check_halt_over(environment, sha, root):
     """Whether the owner answered `resume` to the halt of `environment` at `sha`. An item that is open, or answered to stay
     halted, by the owner or by silence, keeps it. `ReleaseReadDead` where the landing or the mailbox does not read, since an
     answer nobody read is neither."""
