@@ -455,6 +455,60 @@ for vo_case in stamp-fork stamp-past stamp-raised bundled-fork bundled-past; do
   run "a merge back to files below the audited change, $vo_case → C5" "$R" 1 "$C5_RED"
 done
 
+# Which stamp vouches: the one HEAD carries, never the newest by date. `old` holds a stamp of its own that is newer
+# than main's, or none, or main's picked without the change it names, which --ancestry-path leaves out. Each merge takes
+# main's manifest and keeps the old files, with the markers raised or, in the last three, with no marker moved.
+VO_MF=memory/guides/SESSION-KICKOFF.md
+for vo_case in newer-stamp-raised newer-stamp no-stamp picked-stamp; do
+  write_marker_repo "vo-other-$vo_case"
+  git -C "$R" branch old; echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+  restamp "$R" "$(head_sha "$R")"; commit_all "$R" "stamp over it"
+  git -C "$R" checkout -q old
+  case $vo_case in
+    newer-*)  restamp "$R" "$(head_sha "$R")"; GIT_COMMITTER_DATE="2030-01-01T00:00:00 +0000" commit_all "$R" "stamp of old" ;;
+    no-stamp) echo o > "$R/old.txt"; commit_all "$R" "unwatched old work" ;;
+    picked-*) GIT_COMMITTER_DATE="2030-01-01T00:00:00 +0000" git -C "$R" cherry-pick main >/dev/null 2>&1 ;;
+  esac
+  git -C "$R" merge -q --no-ff --no-commit main >/dev/null 2>&1; git -C "$R" checkout -q main -- "$VO_MF"
+  case $vo_case in *-raised) write_markers "$R" 1.5 ;; *) write_markers "$R" 1.4 ;; esac
+  commit_all "$R" "merge that keeps the old files"
+  run "a merge that drops the change HEAD's stamp covers, $vo_case → C5" "$R" 1 "$C5_RED"
+done
+
+write_marker_repo vo-moved
+mkdir -p "$R/.claude"; git -C "$R" mv "$VO_MF" .claude/SESSION-KICKOFF.md; commit_all "$R" "pure rename of the manifest"
+write_markers "$R" 1.5; commit_all "$R" "version commit"
+run "a stamp, a pure rename of the manifest, then markers alone → 0" "$R" 0 -
+
+write_marker_repo vo-merge-stamped
+git -C "$R" checkout -qb side; echo more >> "$R/doc.md"; commit_all "$R" "watched change of doc.md"
+git -C "$R" checkout -q main; echo 'echo main' >> "$R/kit.sh"; commit_all "$R" "watched change of kit.sh"
+VO_SHA=$(head_sha "$R"); git -C "$R" merge -q --no-ff --no-commit side; restamp "$R" "$VO_SHA"; commit_all "$R" "merge of both with its own stamp"
+run "a merge that joins a watched change of each side and stamps itself → 0" "$R" 0 -
+sed -i 's/1\.4/1.5/g' "$R/kit.sh" "$R/doc.md"; commit_all "$R" "version commit"
+git -C "$R" config log.diffMerges off   # the operator's setting must not hide the merge that made the stamp
+run "markers alone on a merge that stamped itself → 0" "$R" 0 -
+
+write_marker_repo vo-undone
+echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+write_markers "$R" 1.4; commit_all "$R" "the change undone"
+run "a watched change undone, no marker moved → 0" "$R" 0 -
+
+# The dropped file holds no marker and stands at HEAD as at the commit the stamp names, so only the compared commit shows it.
+write_marker_repo vo-dropped-unmarked
+git -C "$R" branch old; echo more >> "$R/watched/a.txt"; restamp "$R" "$(head_sha "$R")"; commit_all "$R" "watched change with its stamp"
+VO_SHA=$(head_sha "$R"); git -C "$R" checkout -q old
+git -C "$R" merge -q --no-ff --no-commit main; echo a > "$R/watched/a.txt"; write_markers "$R" 1.5; commit_all "$R" "merge that keeps the old files"
+runm "a dropped file with no marker → C5 names it and the commit that made the stamp" "$R" 1 "$C5_RED" "watched/a.txt" "$VO_SHA"
+
+# A stamp no commit holds yet, as in a fresh install or a repair before its commit, vouches for the commit it names.
+write_marker_repo vo-uncommitted
+VO_SHA=$(head_sha "$R"); echo more >> "$R/doc.md"; commit_all "$R" "watched change"
+restamp "$R" "$(head_sha "$R")"
+run "an uncommitted stamp that names HEAD → 0" "$R" 0 -
+restamp "$R" "$VO_SHA"
+run "an uncommitted stamp that names a commit below the change → C5" "$R" 1 "$C5_RED"
+
 write_marker_repo vo-staged
 write_markers "$R" 1.5; git -C "$R" add -A
 echo unstaged >> "$R/doc.md"      # the working tree is not what is staged
@@ -489,10 +543,8 @@ write_git_stub vo-bin-empty '[ "$1" = diff-tree ] && exit 128'
 PATH="$(render_path_entry "$TMP/vo-bin-empty"):$PATH" run "a diff-tree that fails → C5, never an empty change" "$R" 1 "$C5_RED"
 write_git_stub vo-bin-patch '[ "$1" = diff-tree ] && { "$real" "$@"; exit 128; }'
 PATH="$(render_path_entry "$TMP/vo-bin-patch"):$PATH" run "a diff-tree that fails after a version-only patch → C5" "$R" 1 "$C5_RED"
-write_marker_repo vo-walkfail
-echo more >> "$R/doc.md"; commit_all "$R" "real change"
-write_git_stub vo-bin-walk '[ "$1" = rev-list ] && exit 128'
-PATH="$(render_path_entry "$TMP/vo-bin-walk"):$PATH" run "a rev-list that fails → C5, never an empty range" "$R" 1 "$C5_RED"
+write_git_stub vo-bin-log 'case " $* " in *" log "*) "$real" "$@"; exit 128 ;; esac'
+PATH="$(render_path_entry "$TMP/vo-bin-log"):$PATH" run "a log that fails after it names the stamp's commit → C5" "$R" 1 "$C5_RED"
 # <<< version-only arms
 
 # ---- KICK-aTrimmedHook-1: the staged leg's early exit and C6's one listing -----
@@ -3358,7 +3410,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # block was run alone from a scratch script, no suite ran in the pass.
 # +8: RAISED by KICK-aFullMint-2's fix pass, the arms its closing review asked for, four of them merges.
 # +1: RAISED by its second fix pass, the merge that git leaves out of the path walk.
-FLOOR_ASSERTIONS=583
+# +11: RAISED by its third fix pass, the arms on which commit a stamp vouches for, six of them merges and one a
+# commit on such a merge; the failed `rev-list` became a failed `log`, which adds none.
+FLOOR_ASSERTIONS=594
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

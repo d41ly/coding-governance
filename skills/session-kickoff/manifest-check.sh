@@ -4507,8 +4507,9 @@ splitspecs() { printf '%s\n' "$1" | tr ';' '\n' | sed 's/^[[:space:]]*//;s/[[:sp
 # Everything the program does not know is content: an uneven hunk, a file added or removed, a mode, a binary
 # file, a missing final newline, and a git call that failed, which prints nothing. BINMODE keeps a CR that GNU
 # awk drops on Windows; an awk that does not know the variable ignores it.
-# The full leg of check 5 asks it of the newest stamp's tree and of HEAD, never of a merge and its parents. A merge that
-# keeps one side's files whole is left out of git's path walk, so no rule about parents sees what it dropped.
+# The full leg of check 5 asks it of HEAD and of the commit that made the stamp HEAD carries, never of a merge and its
+# parents. A merge that keeps one side's files whole is left out of git's path walk, so no rule about parents sees what it
+# dropped. A patch with no line in it is content here, so the full leg asks first whether the two trees are equal.
 check_version_only_diff() { # diff-tree or diff-index · its revisions -> 0 where the patch over the watch list moved version markers and nothing else
   local verb=$1; shift
   git "$verb" -r -p -U0 --no-ext-diff --no-textconv --no-color --no-renames --ignore-submodules=none "$@" \
@@ -4626,38 +4627,36 @@ if [ "$BLOCK_OK" = 1 ]; then
       SKIP_RANGE=1
     fi
 
-    # C5 — no unaudited drift (TOPOLOGICAL + STRUCTURAL): the newest watch-touching commit W must be
-    # an ancestor of (or equal to) the newest commit S that actually CHANGED the audit block's
-    # last-audit VALUE. Candidates come from a pathspec-FREE -G search (with the rename source in the
-    # diff, git's rename detection collapses a pure `git mv` of the manifest, which a pathspec-scoped
-    # search would mistake for a stamp); each candidate is then validated by comparing the block's
-    # stamp value at the commit vs its parent, so body decoy lines and block reorders never count.
-    # Residual (documented): a decoy edit in a commit predating the manifest's current path is
-    # accepted unvalidated — narrow, and it fails toward green only when combined with a later rename.
-    #
-    # S vouches for the watched files as they stand in its own tree. Where it does not cover W, the check is
-    # green only where the watched files at HEAD are those of S but for version markers (KICK-aFullMint-2). No
-    # merge is read and no parent is chosen: git leaves a merge that keeps one side's files whole out of W, so
-    # only the trees show an audited change that such a merge dropped. A rev-list that fails is drift.
-    # Not checked: with no W, or a W that S covers, the trees are not compared, as before that unit.
+    # C5 — no unaudited drift. V is the commit that introduced the last-audit VALUE HEAD carries, and the check
+    # is green exactly where the watched files at HEAD are those of V, version markers aside (KICK-aFullMint-2).
+    # The value finds one commit because it holds a time and a sha: a body decoy, a block reorder, a pure
+    # `git mv` and another side's own stamp each leave it alone, and a newer stamp that a merge threw away is
+    # another value. The search takes the oldest commit in topological order, so no date decides. `-m` reads a
+    # merge against each parent, so a stamp made in a merge is found, and `--no-patch` keeps `-m` from printing
+    # patches in newer gits. `--ancestry-path` leaves out a stamp picked onto a side that lacks the commit it
+    # names. The search reads no path, so a relocated manifest is found. The operator's log.diffMerges and
+    # textconv are set aside, because either can hide the commit.
+    # A stamp that no commit holds yet is one still to be committed: it vouches for the commit it names.
+    # Two trees are compared and no path walk is read, so a merge that drops an audited change is drift whether
+    # or not a marker moved. No V, or a git call that fails, is drift.
+    # Not seen: a stamp written over files nobody read. V's tree is taken at its word.
     if [ "$SKIP_RANGE" = 0 ]; then
-      drift=""
-      W=$(git rev-list -1 "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null) || drift=1
-      if [ -n "$W" ]; then
-        S=""
-        while IFS= read -r cand; do
-          [ -n "$cand" ] || continue
-          cur=$(git show "$cand:$MF" 2>/dev/null | blockstamp)
-          prev=$(git show "$cand^:$MF" 2>/dev/null | blockstamp)
-          if [ -z "$cur" ] || [ -z "$prev" ] || [ "$cur" != "$prev" ]; then S="$cand"; break; fi
-        done < <(git log --format=%H -G'^last-audit:' "$LA_SHA..HEAD" 2>/dev/null)
-        if [ -z "$S" ] || { ! git merge-base --is-ancestor "$W" "$S" 2>/dev/null \
-             && ! check_version_only_diff diff-tree "$S" HEAD; }; then drift=1; fi
-      fi
+      drift=1
+      if V=$(git -c log.diffMerges=separate log --topo-order --ancestry-path -m --no-patch --no-textconv \
+               --format=%H -S"$LA" "$LA_SHA..HEAD" 2>/dev/null); then
+        V=${V##*$'\n'}
+        [ -n "$V" ] || [ "$(git show "HEAD:$MF" 2>/dev/null | blockstamp)" = "$LA" ] || V=$LA_SHA
+        if [ -n "$V" ] && { git diff-tree -r --quiet --ignore-submodules=none "$V" HEAD -- "${WATCH[@]}" 2>/dev/null \
+             || check_version_only_diff diff-tree "$V" HEAD; }; then drift=""; fi
+      else V=""; fi
       if [ -n "$drift" ]; then
-        files=$(git diff --name-only "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null | sed 's/^/  /')
+        files=$(git diff --name-only "${V:-$LA_SHA}" HEAD -- "${WATCH[@]}" 2>/dev/null | sed 's/^/  /')
+        if [ -n "$V" ]; then from="The list compares HEAD with $V, whose watched files this stamp vouches for."
+        else from="Git found no commit that made this stamp, so the list compares HEAD with $LA_SHA, which it names."; fi
         fail 5 "watched files changed since last-audit with no re-stamp at/after the change:
-$files
+${files:-  (none named: a git call failed, and a failed call reads as a change)}
+  $from
+  A merge may have dropped an audited change: where a file above lost one, restore it before you re-stamp.
   For each file, re-check the §B claims derived from it, update the manifest where stale, then
   re-stamp last-audit ($STAMP_SHA_RULE) — bundled with the watched change or as a follow-up in the
   same PR. After a merge that brought in watch-touching commits, the fresh post-merge audit +
