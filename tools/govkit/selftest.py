@@ -10348,11 +10348,16 @@ PUBLIC_REMOTE_PLANTS = (
     ("dSR-63 AC1", "https://user:{pw}@{pw}@{host}/g", "https://{host}/g", False),
     ("dSR-63 AC1", "https://user%40corp:%40{pw}@{host}/g", "https://{host}/g", False),
     ("dSR-63 AC1", "https://user:{pw}@{host}:8443/g", "https://{host}:8443/g", False),
-    ("dSR-25 AC5", "ssh://user:{pw}@{host}/g", "ssh://{host}/g", False),
+    # A password makes an ssh address a credential too, whatever the case of its scheme and by another name git reads for it.
+    ("dSR-25 AC5, dSR-96 AC1", "ssh://user:{pw}@{host}/g", "ssh://{host}/g", False),
+    ("dSR-96 AC1", "SSH://{pw}:x@{host}/g", "SSH://{host}/g", False),
+    ("dSR-96 S1", "ssh://user:{pw}@{pw}@{host}/g", "ssh://{host}/g", False),
+    ("dSR-96 S2", "git+ssh://git:{pw}@{host}/g", "git+ssh://{host}/g", False),
     # A second address inside the first: the strip is of the first one's userinfo, so the whole is not recorded.
     ("dSR-63 S1", "https://{host}/g?x=https://{pw}@{host}/g", None, False),
     # No credential: the address stands as it is, an `@` in its path with it.
     ("dSR-63 AC2", "ssh://git@{host}/g", "ssh://git@{host}/g", True),
+    ("dSR-96 AC2", "git+ssh://git@{host}/g", "git+ssh://git@{host}/g", False),
     ("dSR-63 AC2", "git@{host}:g", "git@{host}:g", False),
     ("dSR-25 AC5", "https://{host}/g", "https://{host}/g", False),
     ("dSR-63 S1", "https://{host}:8443/g@v1", "https://{host}:8443/g@v1", False),
@@ -10365,10 +10370,10 @@ PUBLIC_REMOTE_PLANTS = (
 
 
 def check_public_remote(tmp: pathlib.Path) -> None:
-    """DEPL-dShippedRelease-63, and DEPL-dShippedRelease-25 AC5 — each row of `PUBLIC_REMOTE_PLANTS`, planted as a scratch
-    repository's one remote and read by `derive_public_remote` in this process; then the rows that say so planted at a
-    scratch gov, whose own `apply` writes the receipt the address is read back from. A row whose secret is in the value, in
-    what was printed or in any byte of the receipt fails, whatever address it recorded."""
+    """DEPL-dShippedRelease-63, DEPL-dShippedRelease-96, and DEPL-dShippedRelease-25 AC5 — each row of
+    `PUBLIC_REMOTE_PLANTS`, planted as a scratch repository's one remote and read by `derive_public_remote` in this process;
+    then the rows that say so planted at a scratch gov, whose own `apply` writes the receipt the address is read back from. A
+    row whose secret is in the value, in what was printed or in any byte of the receipt fails, whatever address it recorded."""
     gk = govkit_module()
     rs5 = load_receipt_step()
     pw = "s3cr" + "etpw"
