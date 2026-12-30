@@ -63,3 +63,4 @@ Cite ids, never line numbers.
 | [DEPL-dShippedRelease-175](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | MANAGED GUARDS MAY TAKE THE PROJECT'S FAIL-CLOSED RULE AWAY. The… |
 | [DEPL-dShippedRelease-176](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | THE LOOP TERMINATION CHECK IS RED ON MAIN SINCE dIndexedDesign LANDED.… |
 | [DEPL-dShippedRelease-177](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | A FILE THE PROJECT WROTE IS RECORDED AS GOV'S RENDER. Where a kit's… |
+| [DEPL-dShippedRelease-180](../builds/dShippedRelease/BACKLOG.md) | OPEN | HIGH | — | 2026-12-30 | A PROJECT'S OWN ADAPTER ROW HAS NO HOME BUT A KIT'S FILE. A release… |

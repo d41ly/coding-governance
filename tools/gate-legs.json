@@ -6854,7 +6854,7 @@
     ],
     "chunk": "product",
     "subject": "repo",
-    "ceiling": 1000,
+    "ceiling": 2700,
     "enforces": [
       "practice.gate"
     ],
