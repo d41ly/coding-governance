@@ -8373,6 +8373,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_adopter_fixture",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "check_adopter_names",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
