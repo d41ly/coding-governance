@@ -653,3 +653,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T13:43:30Z dispatch · item 2b5b3e68 DEPL-dShippedRelease-144 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/runtime/owner_items.py tools/runtime/owner_fixture.py tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/govkit/kit_release.py tools/integrations/release.py tools/integrations/release_fixture.py help/deploy.md help/landing.md
 
 2026-12-30T13:43:32Z brief · item DEPL-dShippedRelease-144 · reason 41dedda54e20 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-fix-brief.md
+2026-12-30T13:58:51Z draw · fix-pass · DEPL-dShippedRelease-78 · 20/256 · 20261230T135851Z-c3dd38
+
+2026-12-30T13:58:51Z dispatch · item 7817589d DEPL-dShippedRelease-78 · reason tools/govkit/govkit.py tools/govkit/kit_walk.py tools/govkit/codex_targets.py tools/govkit/offer.py tools/govkit/steps/receipt_schema_5.py tools/govkit/upgrade_steps.py tools/govkit/matrix.py tools/govkit/registry.toml tools/gate-legs.json tools/govkit/selftest.py tools/govkit/subject-pins.tsv memory/map/features/govkit.md help/install.md help/offers.md help/update-edits.md WIRE-INTO-PROJECT.md
+
+2026-12-30T13:58:53Z brief · item DEPL-dShippedRelease-78 · reason ede1109d1067 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-fix-brief.md
