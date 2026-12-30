@@ -371,7 +371,7 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 | `landing — <sha> · absent` | 1 | there is no landing record yet. Run `--deploy record` first |
 | `landing — <sha> · refused · <why>` | 1 | the landing record cannot be trusted, and the line says why. Nothing was started |
 | `landing — <sha> · dead probe · <why>` | 2 | the remote did not answer. Nothing was started. Run it again |
-| `deploy.review — refused · <why>` | 2 | the policy or the range did not read, the landing is another build's, or `review` holds a value that no step writes. Nothing was started |
+| `deploy.review — refused · <why>` | 2 | the policy or the range did not read, as in a shallow clone, where the line names `git fetch --unshallow`, the landing is another build's, or `review` holds a value that no step writes. Nothing was started |
 
 **When a review never comes back.** A started review has as long as the policy key `flow.wait-ceiling` allows. Past that you get one
 owner item, `landing-review-stalled`, and nothing runs when you answer it. For `re-fire`, start the review once more with the command
@@ -535,7 +535,7 @@ looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
 | `dispose-with-reason — <sha> · <record>`, then `dispose — <sha> · disposed · 1 finding(s) · <record>` | 0 | your reason is on record, and the build can close |
 | `dispose-with-reason — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
 | `dispose-with-reason — <sha> · no range · <class> · <why>`, then the two lines above | 0 | this machine finds no range of commits for the landing. Your reason is on record without one, and only a machine that finds none for the same `<class>` accepts it. If another machine landed the commit, run it there first |
-| `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, or another record of this landing is there already. The line says which |
+| `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, as in a shallow clone, or another record of this landing is there already. The line says which |
 
 Nothing is written where the exit is 2, except as below: a record stays where the last step alone did not finish, and the same command
 again takes it. The record says only what you typed. Nobody checks it, so use this when no review can be had, and never to pass by one

@@ -609,7 +609,9 @@ does not resolve, and on a recorded tip that is `-` or no commit here. With no o
 a commit the default branch lacks, on one no landing ended on, and on one with no merge the lander prepared under it, naming
 which. Each of those refusals opens on its class, one word: `linear-history` where no prepared merge says the tip, `unlanded`,
 `no-tip`, `no-range` for a recorded tip that is that commit itself, `run-records`, and `no-loop-kit`. The loop kit holds a review to that
-word (DEPL-dShippedRelease-125); a refusal with none, a git read that failed among them, is a pin that did not answer. None of them falls
+word (DEPL-dShippedRelease-125); a refusal with none, a git read that failed among them, is a pin that did not answer. In a shallow clone
+`linear-history`, `no-tip` and `run-records` are such a refusal too, which says so: what the clone lacks may say otherwise, and on a class
+a landing is let by with no range (DEPL-dShippedRelease-131). None of them falls
 back to the first parent. The unattended kit's `--deploy review` runs it. What it does not check:
 that a commit with an outcome record landed.
 

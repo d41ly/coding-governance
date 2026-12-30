@@ -45,7 +45,9 @@ says which it is.
 A refusal of `--landing` that says something of the landing opens on a class after the flag, one word and ` · `: `linear-history` where the
 history holds no prepared merge to tell the tip before it by, `unlanded`, `no-tip` and `no-range` where the tip its record names is no commit
 here or is that commit itself, `run-records` where its range writes no one run record, and `no-loop-kit`. The loop kit reads that word
-(DEPL-dShippedRelease-125 S30). A refusal with none is a read that did not answer, and says nothing of the landing.
+(DEPL-dShippedRelease-125 S30). A refusal with none is a read that did not answer, and says nothing of the landing. In a
+shallow clone the three that are read from the history, `linear-history`, `no-tip` and `run-records`, are refused with none: what the
+clone lacks may say otherwise, and on a class a landing is let by with no range (DEPL-dShippedRelease-131).
 
 Exit 0 = printed · 2 = refused, one stderr line naming the flag, the backslash or `SPEC_SUBJECT_PATH`.
 
@@ -129,6 +131,14 @@ def read_git(root, *args):
     return p.stdout.strip()
 
 
+def derive_history_refusal(root, cls, why):
+    """The Refused of a landing whose history in the repository at `root` says `why`, opened on the class `cls`; where that clone is
+    shallow, one with no class that says so, since `why` is then a word on what the clone holds and not on the landing."""
+    if read_git(root, "rev-parse", "--is-shallow-repository") == "true":
+        return Refused("--landing: this clone is shallow, so what it lacks may say otherwise: git fetch --unshallow · %s" % why)
+    return Refused("--landing: %s · %s" % (cls, why))
+
+
 def read_landing_lenses(catalogue):
     """What reviews a landing by the lens rows of `catalogue`: `Deploy` once one names `LANDING_LENS` among its presets, the
     diff kind's defaults until then."""
@@ -159,8 +169,9 @@ def read_landing_prior(sha, root):
     said = dict(ln.split(": ", 1) for ln in p.stdout.splitlines() if ": " in ln)
     source = RECORDED if said.get("from") == "record" else said.get("prior-source", "")
     if said.get("from") == "remote" and source != DERIVED:
-        raise Refused("--landing: %s · this node holds no outcome record of %s, and the tip before it is not derived: %s" % (
-            "linear-history" if source else "unlanded", sha[:8], source or "it is " + said.get("class", "of no class")))
+        why = "this node holds no outcome record of %s, and the tip before it is not derived: %s" % (
+            sha[:8], source or "it is " + said.get("class", "of no class"))
+        raise derive_history_refusal(root, "linear-history" if source else "unlanded", why)
     if p.returncode != 0 or source not in (RECORDED, DERIVED):
         raise Refused("--landing: %s outcome exited %d: %s" % (
             anchor, p.returncode, ((p.stdout + p.stderr).strip().splitlines() or ["no reason"])[-1]))
@@ -168,7 +179,8 @@ def read_landing_prior(sha, root):
     try:
         base = read_git(root, "rev-parse", "--verify", "--end-of-options", tip + "^{commit}")
     except Refused:
-        raise Refused("--landing: no-tip · the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
+        raise derive_history_refusal(
+            root, "no-tip", "the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
     if base == sha:   # a landing run again over a commit the default branch held already
         raise Refused("--landing: no-range · the outcome record of %s names that commit itself as the tip before it, so there is no range to review" % sha[:8])
     return base, source
@@ -181,8 +193,8 @@ def read_landing_pin(sha, root):
     closed = set(read_git(root, "log", "-1", "--format=", "--name-only", "%s..%s" % (base, head), "--",
                           ":(top,glob)**/builds/*/RUN.md").splitlines())
     if len(closed) != 1:
-        raise Refused("--landing: run-records · the newest commit of %s..%s on a run record writes %d of them, so whose review this is "
-                      "stays unsaid" % (base[:8], head[:8], len(closed)))
+        raise derive_history_refusal(root, "run-records", "the newest commit of %s..%s on a run record writes %d of them, so whose "
+                                     "review this is stays unsaid" % (base[:8], head[:8], len(closed)))
     return {"kind": "diff-review", "base": base, "base-source": source, "head": head,
             "reviewDir": os.path.dirname(closed.pop()) + "/reviews",
             "lenses": read_landing_lenses(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses.toml"))}
