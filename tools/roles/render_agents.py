@@ -2136,7 +2136,7 @@ def check_brief_texts_arm(state):
         return m.group(0) if m and not re.search(r"--input prompt=(?!<)", cut) else ""
 
     rules = {}   # text -> the rule its cut states
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         subprocess.run(["git", "init", "-q", str(root)], capture_output=True, stdin=subprocess.DEVNULL,
                        env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
