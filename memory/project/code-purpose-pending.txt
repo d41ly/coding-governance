@@ -1365,6 +1365,7 @@ tools/govkit/offer.py::Undelivered.__init__	none	1	702496177334bacd72120f17e6de3
 tools/govkit/offer.py::check_cut_case.run_cut_after	none	1	702496177334bacd72120f17e6de375be845e99b	seeded
 tools/govkit/offer.py::check_cut_case.run_cut_before	none	1	702496177334bacd72120f17e6de375be845e99b	seeded
 tools/govkit/offer.py::check_root_program_case.read_mode	none	1	702496177334bacd72120f17e6de375be845e99b	seeded
+tools/govkit/offer.py::derive_reached.read_seen	none	1	831b8d6ace9ee371ff01576dd0cee635a5ce670b	seeded
 tools/govkit/offer.py::main	none	1	702496177334bacd72120f17e6de375be845e99b	seeded
 tools/govkit/offer.py::read_functions.add_nodes	none	1	702496177334bacd72120f17e6de375be845e99b	seeded
 tools/govkit/offer.py::read_order_rows.read_rows	none	1	702496177334bacd72120f17e6de375be845e99b	seeded

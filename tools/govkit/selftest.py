@@ -1345,7 +1345,7 @@ def check_intake_answers(tmp: pathlib.Path) -> None:
     t = build_target(tmp / "ia-strange", None)
     for verb in ("install", "intake"):
         p = run(verb, "--target", str(t), "--kits", "memory-tree", "--answer", "nosuch=x")
-        left = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=t, capture_output=True, text=True).stdout
+        left = run_gov_git(t, "status", "--porcelain", "--untracked-files=all")
         check(f"[dSR-78 H3] {verb} refuses a key nobody reads by its name and writes nothing",
               p.returncode == 2 and "--answer nosuch: no kit of gov reads it" in p.stderr and left == "", p.stdout + p.stderr + left)
     for name, kit, answer, want in (("ia-held", "run-gates", "memory_root=memory", 'memory_root = "memory"'),
@@ -22049,6 +22049,7 @@ user_skills = "/tmp/gk-fake-skills"
         # (ROUND 4's M4), and `git hook run` is no plumbing BY NAME, because it wears a git argv and
         # executes the target's own script. The one reading of it is `offer.py`'s, which the census
         # of the offer mode takes the same population from (DEPL-dShippedRelease-16 S3).
+        from unittest import mock
         import offer as _off1
         _exec_found = _off1.read_spawn_sites(_off1.read_functions(_t1))
         _declared = set(govkit_module().SHELL_EXEC_SITES)
@@ -22081,6 +22082,21 @@ user_skills = "/tmp/gk-fake-skills"
                  "hook_probe reads refuse, and update does not reach it")):
             _cen_got = _off1.derive_offer_census(_g5src.replace(_ca, _cb, 1), _g5steps)[1]
             check(f"[dSR-16] AC5 {_cw} is a finding by name", _cf in _cen_got, str(_cen_got))
+        # DEPL-dShippedRelease-178 AC5 and AC6: the same census walks the program that composes an offer's report, whose shipped text the
+        # first check above already grades. Each break of it is one finding, and so is each row of its table that says what is not so.
+        check("[dSR-178] AC5 the walk of the report's program is live, and its loader is pinned", any(
+            ln.startswith("pinned ") and "tag_index.load_extractors" in ln for ln in _cen_lines), "; ".join(_cen_lines))
+        for _crw, (_cra, _crb, _crf) in _off1.REPORT_BREAKS.items():
+            _crg = list(_off1.derive_report_census(_off1.REPORT_PROGRAM.replace(_cra, _crb, 1))[1])
+            check(f"[dSR-178] AC6 {_crw} is the one finding, by name", _crg == [_crf], str(_crg))
+        _crm = _off1.read_report_modules(_off1.REPORT_PROGRAM)[0]
+        with mock.patch.dict(_off1.REPORT_SITES, {"policy.read": "odd", "pins.read_row_kinds": "gov", "pins.nowhere": "git"}), \
+                mock.patch.object(_off1, "read_report_modules", lambda _p: (_crm, ["tag_index:nowhere", "tag_index:read_roles_rows"])):
+            _crg = list(_off1.derive_report_census.__wrapped__(_off1.REPORT_PROGRAM)[1])
+        check("[dSR-178] AC5 a word outside the table, a row that starts nothing, a row out of reach and a reader no module holds are each found", _crg == [
+            "gov's registry names the reader tag_index:nowhere, which no module of gov's holds", "policy.read reads 'odd', which is no word of REPORT_SITES",
+            "pins.read_row_kinds has a REPORT_SITES row, and the program loads no code and starts no process there",
+            "pins.nowhere has a REPORT_SITES row, and the program does not reach it"], str(_crg))
         # THE TRUST LABEL IS THE POINT. A site whose argv the TARGET authored owes two properties,
         # and the second is the one D1 violated: it must not be reachable from a verb that runs by
         # default. Asserted on the source of each such function rather than on a claim about it.
