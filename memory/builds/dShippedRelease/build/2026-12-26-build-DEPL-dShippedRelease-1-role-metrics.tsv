@@ -1741,3 +1741,11 @@ gov-builder	-	-	a6c5946024f420ca1	state	10
 gov-builder	-	-	a6c5946024f420ca1	locate	0
 gov-builder	-	-	a6c5946024f420ca1	method	12
 gov-builder	-	-	a6c5946024f420ca1	content	128
+gov-prompt-writer	-	39cf9ed6c151	a38defcccf132eec1	state	2
+gov-prompt-writer	-	39cf9ed6c151	a38defcccf132eec1	locate	0
+gov-prompt-writer	-	39cf9ed6c151	a38defcccf132eec1	method	0
+gov-prompt-writer	-	39cf9ed6c151	a38defcccf132eec1	content	3
+gov-spec-writer	-	0ade4f560c71	adfa8dd05fbf172bd	state	5
+gov-spec-writer	-	0ade4f560c71	adfa8dd05fbf172bd	locate	2
+gov-spec-writer	-	0ade4f560c71	adfa8dd05fbf172bd	method	4
+gov-spec-writer	-	0ade4f560c71	adfa8dd05fbf172bd	content	25

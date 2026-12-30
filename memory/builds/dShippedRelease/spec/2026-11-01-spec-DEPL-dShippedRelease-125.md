@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** CLOSED · rev-11 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-12 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -29,6 +29,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-125-widen-79.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-widen-79.md) | widen | — |
 | [2026-12-30-build-DEPL-dShippedRelease-125-widen-80.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-widen-80.md) | widen | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
+| [2026-12-30-prompt-DEPL-dShippedRelease-125-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-125-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-125-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-125-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 |
@@ -48,11 +50,11 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 ## 2. Scope (IN)
 
 - **S1** — id 36, M1, landing on units 88, 89 and DEPL-dShippedRelease-120. `tools/govkit/matrix.py` gains a `check_outcome_states` row for `integrations` exit 3: ACCEPTED with `{kit}/ci/ci_emit.py` present and `gov-bar.yml` absent, REFUSED with the kit's file absent. Observed by AC1.
-- **S2** — id 63, M2, landing on unit 102 and DEPL-dShippedRelease-119. The census reads `*.sh` by one line regex, a resolved govkit path followed by a verb, `(govkit\.py|\$\{?(GOVKIT|GK)\}?)["' ]+(apply|adopt|update)\b`, skipping a comment line and the two files `CENSUS_NOT_A_HARNESS` names (§8 F5), and unit 102 §5's "does not parse" reads for `*.py` alone. `tools/run-gates/adopt-run-gates.test.sh`, the one shell harness at `04fefcde5c`, spawns through `GK`, and this pass assigns `GOVKIT_INSTALL_FROM` there. Observed by AC2.
+- **S2** — id 63, M2, landing on unit 102 and DEPL-dShippedRelease-119. The census reads `*.sh` by one line regex, a resolved govkit path followed by a verb, `(govkit\.py|\$\{?(GOVKIT|GK)\}?)["' ]+(apply|adopt|update)\b`, skipping a comment line and the two files `CENSUS_NOT_A_HARNESS` names (§8 F5), and unit 102 §5's "does not parse" reads for `*.py` alone. `tools/run-gates/adopt-run-gates.test.sh`, the one shell harness at `04fefcde5c`, spawns through `GK`, and DEPL-dShippedRelease-61 assigns `GOVKIT_INSTALL_FROM` there, so this pass left that file as it stood. Observed by AC2.
 - **S3** — id 51, M3, landing on unit 85 and DEPL-dShippedRelease-116. `--case review-cell-pipe` plants a `ref` cell holding `\|`, and the count equals the rows, the door's parse answering it. Observed by AC3.
 - **S4** — id 10, M4, landing on unit 106 S44. The `### Land` section of `tools/unattended/VERBS.template.md` is the source S44 moves, its render following, and the `in-place` sequence under "6. Landing" of `tools/unattended/PROTOCOL.template.md` reads `--deploy land <slug>`. Unit 106 AC24 is spelled per site. Observed by AC4.
-- **S5** — id 24, M4, landing on unit 106 S44. The read of `tools/unattended/VERBS.template.md` folds its line breaks, since the literal wraps, and matches it with its closing backtick, so the `--records-after-close` mode units 68 and 106 add reads no hit. Observed by AC4.
-- **S6** — id 41, M4, landing on unit 106 S44. The move reaches `tools/unattended/unattended.sh#render_handoff_recipe` and `#write_close_commit` there, the hand-off recipe's two pins in `tools/unattended/unattended.test.sh`, and the `## Land` section of `.claude/skills/unattended/SKILL.md`. Each prints `--deploy land <slug>` where `deploy_items.py` resolves and the lander's line where it does not, the answer for an adopter with no loop kit. Observed by AC4.
+- **S5** — id 24, M4, landing on unit 106 S44. The read of `tools/unattended/VERBS.template.md` folds its line breaks, since the literal wraps, and matches it with its closing backtick, so the `--records-after-close` mode units 68 and 106 add reads no hit. It finds the literal once, in the sentence the guide keeps for a tree with no loop kit or with the claims off, S6's second half (SUPERSEDED by DEPL-dShippedRelease-58, deviation 896). Observed by AC4.
+- **S6** — id 41, M4, landing on unit 106 S44. The move reaches `tools/unattended/unattended.sh#render_handoff_recipe` and `#write_close_commit` there, the hand-off recipe's two pins in `tools/unattended/unattended.test.sh`, and the `## Land` section of `.claude/skills/unattended/SKILL.md`. Each prints `--deploy land <slug>` where `deploy_items.py` resolves and the claims are on, and the lander's line where either is not so, the answer for an adopter with no loop kit. The recipe takes that two-way line from `#render_land_command`, as the close's line does, which is this pass's change. Observed by AC4.
 - **S7** — id 11, M5, landing on unit 106 AC36. An `ast` walk reads that exactly one function of `deploy_items.py` builds an argv holding both `--first-parent` and `--min-parents=2`, and that it is `derive_landing_merge`. Observed by AC5.
 - **S8** — id 26, M5, landing on unit 106 AC36. The walk reads list literals, so a docstring or a shell string satisfies nothing, and the criterion's stated output is that function's name. Observed by AC5.
 - **S9** — id 15, M6, landing on unit 104 S3. `read_receipt_writers` keeps the key unit 104 S3 states, an envelope literal holding both `gov_commit` and `kits`, and gains one term, a subscript store to `gov_commit`, by which it finds `_cmd_update`. The write is no key: the verbs share one writer. Observed by AC6.
@@ -66,30 +68,30 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S17** — id 14, M9, landing on unit 94 S1. `test_late_records_lease` is spelled positively, which unit 94 S1 now does by the causes the landed `tools/unattended/unattended.sh#write_fence_beat` names, the session read through `--lease fence`. What is left is AC9's plant of a malformed lease ref, which no cause admits. Observed by AC9.
 - **S18** — id 57, M9, landing on unit 94 S2. Every other read refuses, and `late-records` exits 2 on an unreadable or dead read, where unit 94 S2 exits 1, so `run_deploy_close` holds as `dead probe`. Unit 94 §4's table holds the row, and gains that exit. Observed by AC9.
 - **S19** — id 7, M10, landing on units 59, 69, 94, 95 and 106 S65. `records-landing --slug` is minted with unit 59 and `carry-forward --slug` with unit 69, both order 11, each named on that unit's §3 edge, and they leave unit 106 S65. Unit 106 AC34 stands. Observed by AC10.
-- **S20** — id 9, M11, landing on units 50, 81, 82 and 106 S36. S36's landing list gains units 81 and 82. Each all-DEFERRED plant gains a spec-run base: run-state `base:`, an open ask at it and a roster unit MISSING there. With no unattended kit or no run-state file the test reads false, printing `spec run — no kit` or `no run state`. Observed by AC11.
+- **S20** — id 9, M11, landing on units 50, 81, 82 and 106 S36. S36's landing list gains units 81 and 82. Each all-DEFERRED plant gains a spec-run base: run-state `base:`, an open ask at it and a roster unit MISSING there. With no run-state file the test reads false and prints that there is none, and with no unattended kit it prints that no such kit in this install holds the driver. Observed by AC11.
 - **S21** — id 12, M12, landing on units 90 and 14. The door is DEPL-dShippedRelease-109's `read_pin_range`, on DEPL-dShippedRelease-116's `resolves` row. With no workflows kit `dispose-landing` exits 2 and the term holds, each printing `no workflows kit`. Observed by AC12.
-- **S22** — id 13, M13, landing on units 105 and 15. `release.route` reached from exit 5 with no verified SHA ends `halted` and raises `release-halted` under every `deploy.on-verify-fail`, `roll-forward` included, §8 F2. Observed by AC13.
-- **S23** — id 17, M14, landing on units 92 and 68. Unit 68 S2's commit carries `Pass: none`, the value DEPL-dShippedRelease-92's `test_records_commit` reads, and a late-route commit joins that unit's range. Observed by AC14.
+- **S22** — id 13, M13, landing on units 105 and 15. SUPERSEDED by DEPL-dShippedRelease-105, deviation 1040, against §8 F2: `release.route` reached from exit 5 with no verified SHA ends `halted` and raises `release-halted` under `rollback-and-ask` and `halt-and-alert`, and under `roll-forward` it ends `rolled-forward` with the ask alone. This unit wrote nothing here. Its criterion is AC13, superseded with it.
+- **S23** — id 17, M14, landing on units 92 and 68. SUPERSEDED by DEPL-dShippedRelease-92, deviation 917: the close's late commit carries no `Pass:` trailer, and DEPL-dShippedRelease-92's `test_records_commit` admits it by the subject of the build's own move, so it joins that unit's range. This unit wrote nothing here. Its criterion is AC14, superseded with it.
 - **S24** — id 18, M15, landing on units 89, 87 and 8. `render` reads the marker first, and `stale` needs a `# gov:ci-emit` marker, §4 "How `render` ends". Observed by AC15.
 - **S25** — id 72, M15, landing on units 89 and 88. With no table and a file holding no marker, `render` prints `ci emit — not declared · gov-bar.yml is the adopter's own` and exits `EXIT_NOT_OURS`, 4, an accepted stop by one more `[[outcome]]` row, §8 F3. Observed by AC15.
 - **S26** — id 31, M16, landing on unit 95. No act is minted: unit 95 S2 calls the landed `tools/unattended/unattended.sh#print_lease_status`, whose exit 2 is its `dead probe`. What is left is the malformed record: `read_claims` marks it `unknown`, as it does an unsighted lease, and the act prints the bad `epoch` as its sixth field, exit 0. So `read_lease_epoch` reads a sixth field that is no positive decimal integer as a dead read. Observed by AC16.
-- **S27** — id 34, M17, landing on unit 106 S60. `tools/policy/check_policy.py` gains an arm: each `POLICY_DEFAULTS` row equals the catalogue row's `default`, and a key outside the catalogue is a finding. Observed by AC17.
+- **S27** — id 34, M17, landing on unit 106 S60. `tools/policy/check_policy.py` gains the arm `arm_adapter_defaults`. It reads each module-level table named `POLICY_DEFAULTS` in the tracked Python of the tree outside the policy kit and the self-tests, in an adopter's tree as in gov's: each row equals the catalogue row's `default`, and a key outside the catalogue is a finding. The one table is `tools/run-gates/check_currency.py`'s, whose self-test keeps its own compare; that self-test is held on an ordinary bar and the policy check is not. The integrations kit holds none, by deviations 1229 and 1290. Observed by AC17.
 - **S28** — id 37, M18, landing on units 102 and 21. `install-from census` is an `[[exempt_leg]]` row in `tools/govkit/registry.toml`, which unit 102 S3 now states. What is left is its reach: `subject = repo` and a chunk other than `selftests`, so no bar holds it. Observed by AC18.
 - **S29** — id 44, M19, landing on unit 106 S39. `run-gates adopter e2e` is on this unit's §7 line, and after S39's row lands the join prints no hit on a `tools/integrations/` path. Observed by AC19.
-- **S30** — id 52, M20, landing on units 83 and 90. A failed fetch of the tip prints `held · check_landing_review · dead probe`, and a refused pin `held · check_landing_review · pin refused · <class>`, each exit 3. A path's shape and a blob absent from a fetched tip stay `forged · path`. Observed by AC20.
-- **S31** — id 53, M21, landing on units 80, 90 and 106 S49. In the `unfired` arm with a row, the verb reads the pin ahead of `--trigger`. A refused pin fires nothing, leaves `unfired` and raises unit 106 S49's item, naming the class. Its disposal is `dispose-with-reason` alone, whose report states no range, and `test_report_names_landing` admits that only while the pin refuses with that class. Observed by AC21.
-- **S32** — id 54, M22, landing on units 80 and 73. `not-placed · …` with a row now present goes back to the fire path, and the term prints `held · check_landing_review · not-placed · policy moved` where the value's `review.deploy=<v>` differs from the policy, §8 F4. A malformed value stays `forged`. Observed by AC22.
-- **S33** — id 55, M23, landing on units 81, 12, 82 and 103. `test_parents_admit` gains a third answer: an unanswerable read writes no entry and exits 2. `write_queue_entry` with a differing `parents-admit` on a present (slug, tree) appends a new entry. Observed by AC23.
+- **S30** — id 52, M20, landing on units 83 and 90. A refused pin prints `held · check_landing_review · pin refused · <class> · <why>`, exit 3. The pin named no class, so `tools/workflows/review_pin.py` opens a refusal that says something of the landing on one, ahead of its words: `linear-history`, `unlanded`, `no-tip`, `no-range`, `run-records` or `no-loop-kit`. A refusal with no class, a tip that does not read and any other dead read exit 2 as a `dead probe`, by DEPL-dShippedRelease-109, deviation 994, and DEPL-dShippedRelease-83 S1. None prints a forgery. A path's shape and a blob absent from a fetched tip stay `forged · path`. Observed by AC20.
+- **S31** — id 53, M21, landing on units 80, 90 and 106 S49. In the `unfired` arm with a row, the verb reads the pin ahead of `--trigger`. A pin refused with a class fires nothing, leaves `unfired`, raises unit 106 S49's item, naming the class, and exits 3. The item has the kind `landing-review-stalled` and that review's two answers, and its key names the class, since the door that raises one takes no note. Its disposal is `dispose-with-reason` alone, whose report states no range, and `test_report_names_landing` admits that only while the pin refuses with that class. That admission is built here, by `tools/loop/deploy_items.py#test_pin_excused`, since without it the item offers an answer that is refused; `test_report_names_landing` takes the verdict for it, the signature DEPL-dShippedRelease-131's hand-off states. Observed by AC21.
+- **S32** — id 54, M22, landing on units 80 and 73. SUPERSEDED by DEPL-dShippedRelease-73, deviation 939, against §8 F4: the placement is read of the landed commit, its policy and its build folder, by `tools/loop/deploy_items.py#read_review_cause`, so no later policy moves it, and a `not-placed` value that stands is neither fired again nor held. A malformed value stays `forged`. This unit wrote nothing here. Its criterion is AC22, superseded with it.
+- **S33** — id 55, M23, landing on units 81, 12, 82 and 103. `test_parents_admit` gains a third answer: an unanswerable read writes no entry. A refused read exits 2 at `admit`, and a tip the remote did not give is `RemoteUnanswered`, exit 4 there, which the lander says to ask again. `write_queue_entry` with a differing `parents-admit` on a present (slug, tree) appends a new entry, which keeps the place of the build's first one, and its line says so. Observed by AC23.
 - **S34** — id 56, M24, landing on units 93, 59 and 103. A landing `test_records_landing` calls true writes no `landed` row, since it takes no queue place. Observed by AC24.
-- **S35** — id 58, M25, landing on units 94, 68, 69 and 106 S65. `late-records` and `carry-forward` take `--sha <sha>`, `run_late_records_landing` passes it, and the region is read at that SHA by `git show`. Observed by AC25.
+- **S35** — id 58, M25, landing on units 94, 68, 69 and 106 S65. SUPERSEDED by DEPL-dShippedRelease-94, deviation 930: `late-records` takes no SHA, and the lander and the close both read the newest landing of the build, by `tools/loop/deploy_items.py#test_newest_carried`, so the two processes read one input. The lease follows that landing, whichever one is closed. `carry-forward` takes `--sha <sha>` since DEPL-dShippedRelease-69, and this unit adds no flag. Observed by AC25.
 - **S36** — id 60, M26, landing on unit 95 and DEPL-dShippedRelease-123. `run_unlease` on a true test with the field `-` finds the `released` record at or above `record-epoch`, by `--lease released build <slug> --from <record-epoch>`, and writes that epoch with no lease write. Observed by AC26.
 - **S37** — id 61, M27, landing on unit 98. `{prefix}/lib/remote_userinfo.py` joins the `govkit selftest` guard on its `[[exempt_leg]]` row of `tools/govkit/registry.toml`, from which `leg_factory.py --write` renders `tools/gate-legs.json`. Observed by AC27.
-- **S38** — id 62, M28, landing on units 102, 84 and 106 S15. `install-from census` carries `guard = []`. `deploy items selftest` holds `{prefix}/loop/`, `{prefix}/memory-tree/check-memory-hygiene.sh` and `{prefix}/workflows/tier2-review.js`, the two siblings its compares read. Observed by AC27.
-- **S39** — id 65, M29, landing on units 105, 6, 15, 77 and 106 S27. After the override or env file is written, a failed `daemon-reload`, `restart` or `up -d` exits 5. Unit 15 S8's retry after exit 4 stays `promote`, and a retry exiting 3 runs `read-current`: a digest equal to the target routes as exit 5, and any other stays stale. Observed by AC28.
+- **S38** — id 62, M28, landing on units 102, 84 and 106 S15. `install-from census` and `deploy items selftest` each carry `guard = []`, as unit 106 S15 left them and as the §3 edge to DEPL-dShippedRelease-144 asks: a leg with no guard skips no edit. Observed by AC27.
+- **S39** — id 65, M29, landing on units 105, 6, 15, 77 and 106 S27. After the override or env file is written, a failed `daemon-reload`, `restart` or `up -d` exits 5. Unit 15 S8's retry after exit 4 stays `promote`. What a retry exiting 3 does is SUPERSEDED by DEPL-dShippedRelease-78, deviation 1301, and DEPL-dShippedRelease-77 AC4: the pass ends as stale and records nothing, and the next one promotes over what stands, whose red goes to `release.route`. The release program holds a commit and no digest, so it cannot tell its own lost answer from another person's deployment. Observed by AC28.
 - **S40** — id 66, M30, landing on units 105 and 15. On the exit-5 route, a failed `read-current`, or `rollback` exiting 2, 4 or 5, ends `halted` and raises one `release-halted`. `rollback` exiting 3 keeps unit 15 S8's stale reading and records nothing. Observed by AC29.
 - **S41** — id 68, M31, landing on units 98 and 97. Unit 97 S1 reads "every match" and pins the regex to TOOL-dSafePassage-38's `[^/\s@]+@`, landed as `tools/govkit/upgrade_steps.py#CONFIG_USERINFO_RE`. `REMOTE_SHAPES` gains `https://example.invalid/g?x=https://tok@example.invalid/g` and `ssh://git@example.invalid/g?x=https://tok@example.invalid/g`, and unit 98 AC1 reads ten. Observed by AC30.
-- **S42** — id 69, M32, landing on unit 106 S46. Unit 106 S46 takes no signal trap and no replaced EXIT trap: cleanup chains through the driver's EXIT handling, and a killed run's leftovers are the opening removal's. Observed by AC31.
-- **S43** — id 70, M33, landing on units 106 S46, S47 and 94. A per-slug lock under the common dir precedes the forced removal, its staleness read from a recorded pid. A live holder prints `records — held · late landing in flight`, exit 3. Observed by AC32.
+- **S42** — id 69, M32, landing on unit 106 S46. SUPERSEDED by DEPL-dShippedRelease-68, deviation 905: `run_late_records_landing` lands from a shell of its own, whose EXIT trap takes the worktree away on a signal too and leaves the driver's trap alone. No signal trap is set, and a killed run's leftovers are the opening removal's. This unit wrote nothing here and did not measure the time a signal takes, which DEPL-dShippedRelease-138 asks for. Observed by AC31.
+- **S43** — id 70, M33, landing on units 106 S46, S47 and 94. SUPERSEDED by DEPL-dShippedRelease-68, deviation 905: a per-slug lock beside the worktree, under the common dir, precedes the removal and names the closing process and the shell that lands. A second call prints `records — held · another close of <slug> on this node holds <lock>`, exit 3. This unit wrote nothing here. Observed by AC32.
 - **S44** — id 71, M34, landing on unit 106 S29, S30 and S31. Each reads `git diff --no-renames --name-only <advertised tip>...HEAD`, the landing's own change, and the hand-merge plant stays red. Observed by AC33.
 - **S45** — id 73, M35, landing on units 100 and 106 S1, S2. Path rows take unit 106 S1 and S2's rule: the row population and unit 100 S4's stale test read every non-terminal spec, and the hit arm stays on LIVE. Observed by AC34.
 - **S46** — id 19, L1, landing on unit 101. S1 and S2 spell `_cmd_update`, and unit 62 S2 reads the same way. NOT OBSERVED: a name, and S47 observes the effect.
@@ -121,7 +123,7 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **consumes-from** `DEPL-dShippedRelease-55` — the text and code the batch repairs (ids 28)
 - **consumes-from** `DEPL-dShippedRelease-59` — the text and code the batch repairs (ids 7, 56); this unit's pass mints `records-landing --slug` beside `test_records_landing`
 - **consumes-from** `DEPL-dShippedRelease-62` — the text and code the batch repairs (ids 19)
-- **consumes-from** `DEPL-dShippedRelease-68` — the text and code the batch repairs (ids 17, 58); its late commit carries `Pass: none`
+- **consumes-from** `DEPL-dShippedRelease-68` — the text and code the batch repairs (ids 17, 58); its late commit carries no `Pass:` trailer and is admitted by its subject (DEPL-dShippedRelease-92, deviation 917)
 - **consumes-from** `DEPL-dShippedRelease-69` — the text and code the batch repairs (ids 7, 58); this unit's pass mints `carry-forward --slug` beside `test_carry_forward_landing`
 - **consumes-from** `DEPL-dShippedRelease-73` — the text and code the batch repairs (ids 54)
 - **consumes-from** `DEPL-dShippedRelease-77` — the text and code the batch repairs (ids 65)
@@ -156,9 +158,9 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **consumes-from** `DEPL-dShippedRelease-120` — the `code = 3` row, beside which ids 36 and 72 add a state row and an exit
 - **consumes-from** `DEPL-dShippedRelease-123` — `record-epoch` and the `--lease released` act, which ids 8, 32 and 60 read
 - **consumes-from** `DEPL-dShippedRelease-124` — `ReleaseReadDead`, which ids 13 and 66 route
-- **hands-off** `DEPL-dShippedRelease-131` — S30 and S31, which that unit reconciles (round-4 id 5)
+- **hands-off** `DEPL-dShippedRelease-131` — S30 and S31, which that unit reconciles (round-4 id 5); the admission of a report that states no range is built here, and that unit's own case over a pin that answers is what is left to it
 - **hands-off** `DEPL-dShippedRelease-138` — the text and code the batch repairs (round-4 ids 10, 11, 12, 13, 14, 20, 26, 27, 32, 35, 37, 40, 41, 42, 47, 48, 62, 63, 64, 65, 66, 71); its pass writes `tools/lib/remote_userinfo.py`, `tools/run-gates/receipt_fields.py` and `tools/govkit/govkit.py`, which its §4 omits
-- **hands-off** `DEPL-dShippedRelease-144` — S26 mints no `--lease epoch`, S38's `deploy items selftest` row reads `guard = []`, and AC21 grades at order 35, after unit 131 S3 lands (round-5 ids 1, 4, 11, 18, 30)
+- **hands-off** `DEPL-dShippedRelease-144` — S26 mints no `--lease epoch`, S38's `deploy items selftest` row reads `guard = []`, and AC21 is graded at this unit's pass, its admission built here and not at order 35 with unit 131 S3 (round-5 ids 1, 4, 11, 18, 30)
 
 ## 4. Design
 
@@ -169,7 +171,7 @@ half and a deployer half both write `tools/govkit/registry.toml`'s leg rows and 
 rendered from them (S28, S37, S38), which fails clause 1. With every leg row in the
 loop half, the deployer half writes `tools/integrations/kit.toml` (S1, S25), a generator input
 `leg_factory.py --write` reads, which fails clause 2. The batch builds after every other unit, so a second
-unit buys no concurrency.
+unit buys no concurrency. That is the estimate's reading: at the pass S38's rows and `tools/integrations/kit.toml` stood.
 
 ### What an order-34 batch cannot reach
 
@@ -197,7 +199,7 @@ Unit 106 measured 57112 bytes, CR-stripped, at the audited rev (PINNED), against
 
 ### Supersedes
 
-Each scope item names the unit it lands on and the sentence it restates, and each audited unit's text stays as written. This spec is the correction, and a unit's ledger line for a superseded criterion points here.
+Each scope item names the unit it lands on and the sentence it restates, and each audited unit's text stays as written. This spec is the correction, and a unit's ledger line for a superseded criterion points here. Where a landed unit decided otherwise after the finding, the item here reads SUPERSEDED and names that unit and its record, and that unit's own cases hold what it decided.
 
 ### Evidence
 
@@ -214,44 +216,57 @@ Read at `04fefcde5c`.
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `EXIT_NOT_OURS` | module constant, `tools/integrations/ci/ci_emit.py` | none |
 | `CENSUS_NOT_A_HARNESS` | module constant, `tools/govkit/harness_census.py` | none |
-| `--sha`, `--from` | two flags | none |
-| `not-placed · policy moved`, `pin refused` | close-term lines | none |
+| `test_pin_excused` | function, `tools/loop/deploy_items.py` | `py.function` |
+| `arm_adapter_defaults` | function, `tools/policy/check_policy.py` | `py.function` |
+| `--from` | a flag | none |
+| `pin refused` | a close-term line | none |
+| `linear-history`, `unlanded`, `no-tip`, `no-range`, `run-records`, `no-loop-kit` | the classes of a refused pin, `tools/workflows/review_pin.py` | none |
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
-- `tools/push-main.sh`, `tools/push-main.test.sh`, `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`
-- `tools/unattended/SKILL.template.md`, `tools/unattended/PROTOCOL.template.md`, `tools/unattended/VERBS.template.md`
-- `memory/guides/UNATTENDED-PROTOCOL.md`, `memory/guides/UNATTENDED-VERBS.md`, the renders, and `.claude/skills/unattended/SKILL.md`
-- `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`, `tools/govkit/selftest.py`, `tools/govkit/steps/receipt_schema_5.py`, `tools/govkit/registry.toml`
-- `tools/integrations/release.py`, `tools/integrations/release_fixture.py`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/kit.toml`, `tools/integrations/engines/compose_systemd.py`, `tools/integrations/engines/compose-systemd-host.sh`
-- `tools/policy/check_policy.py`, `tools/memory-tree/record-kinds.toml`, `tools/run-gates/adopt-run-gates.test.sh`
-- `tools/check-spec-tokens.py`, `tools/check-spec-tokens.test.sh`
-- `tools/gate-legs.json`, `tools/template-size-highwater.txt`
-- `help/deploy.md`, `help/release.md`
+As the pass commit `0b1c7ab36b` holds them:
+
+- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/README.md`, and `tools/loop/loop.toml`, which gains the claim of the hook `session-tick.sh`, a red DEPL-dShippedRelease-78 left
+- `tools/push-main.sh`, `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`
+- `tools/unattended/VERBS.template.md` and its render `memory/guides/UNATTENDED-VERBS.md`
+- `tools/workflows/review_pin.py`, `tools/workflows/README.md`, `tools/runtime/owner_items.py`
+- `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`, `tools/govkit/selftest.py`, `tools/govkit/registry.toml`
+- `tools/integrations/release.py`, `tools/integrations/release_fixture.py`
+- `tools/policy/check_policy.py`, `tools/policy/README.md`, `tools/check-spec-tokens.test.sh`
+- `tools/gate-legs.json`, `tools/template-size-highwater.txt`, the generated map `memory/map/generated/symbols.json`, and the stamp of `memory/guides/SESSION-KICKOFF.md`
+- `help/deploy.md`, `help/loop.md`
+
+Estimated and not touched, since the items that name them stood at the pass or were superseded:
+
+- `tools/unattended/SKILL.template.md` and its render `.claude/skills/unattended/SKILL.md`, `tools/unattended/PROTOCOL.template.md` and its render `memory/guides/UNATTENDED-PROTOCOL.md`
+- `tools/integrations/kit.toml`, `tools/integrations/ci/ci_emit.py`, and the engine, `tools/integrations/engines/compose_systemd.py` and `tools/integrations/engines/compose-systemd-host.sh`
+- `tools/govkit/steps/receipt_schema_5.py`, `tools/memory-tree/record-kinds.toml`, `tools/run-gates/adopt-run-gates.test.sh`, `tools/push-main.test.sh`, `tools/check-spec-tokens.py`
+- `help/release.md`
 
 ## 5. Production-readiness checklist
 
-- security — S17 and S18 stop an outage admitting a late landing, S31 fires nothing on an unusable base, and S42 and S43 keep cleanup from deleting a landing in flight; the rest add no surface.
-- perf / scale — nothing here adds a read a landing feels, S32's row read being one call.
+- security — S17 and S18 stop an outage admitting a late landing, S31 fires nothing on an unusable base and admits a report with no range only while the pin refuses with its class, and S42 and S43, as unit 68 built them, keep cleanup from deleting a landing in flight; the rest add no surface.
+- perf / scale — nothing here adds a read a landing feels, S31's read of the pin being the one the trigger asked already.
 - error / empty / loading states — each item names its refused state, and its criterion plants it.
 - observability — each state prints the line its item names.
 - risks — a batch this wide meets moved code at its pass, since every unit it lands on is built first; each item is re-read against source at the pass.
 - testing — the criteria of §6 and the arms of §7.
 - migration — none. Every path is either new in this build or rewritten by a unit of it.
-- user docs — `help/deploy.md` takes S16, and `help/release.md` S22 and S40.
+- user docs — `help/deploy.md` takes S18, S30 and S31, and held S16's fields already; `help/loop.md` takes S33 and S34. `help/release.md` is not touched, since S22 is superseded and S40 stood.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python -c` calls `check_outcome_states` for `integrations` exit 3 over the two states of S1, the first is ACCEPTED and the second REFUSED.
+A case named here is one of `CASE_NAMES` over a case that stood, or a row of a landed check, as the acceptance ledger says. The criteria
+of S22, S23 and S32, which are AC13, AC14 and AC22, stay as they were specced and are superseded with those items: the unit each names decided otherwise.
+
+- **AC1** — When `python -c` calls `check_outcome_probes` of `tools/govkit/matrix.py`, its rows for `integrations` exit 3 by `check_outcome_states` read ACCEPTED with the kit's file there and no `gov-bar.yml`, and REFUSED with the kit's file gone or with a `gov-bar.yml` left behind.
   Red when: the stop holds with the kit's file gone, or the presence term is cut.
 - **AC2** — When `python harness_census.py --selftest` plants a shell file running `python "$gov/govkit.py" update` and one running `"$PY" "$GK" apply`, each is listed, and a comment line holding that text is not; on the tree it lists S2's one shell harness, `declared`, and not the lander.
   Red when: a shell harness spawning a verb passes unseen, or the lander is listed as one.
-- **AC3** — When `python deploy_fixture.py --case review-cell-pipe` disposes a report of two confirmed rows, one `ref` holding `\|`, the field reads `disposed · 2 finding(s)`.
+- **AC3** — When `python deploy_fixture.py --case review-cell-pipe` runs, a name of `core-routes`, `check_count_reads` reads a table whose `ref` cell holds `\|` at the count of its confirmed rows, the field with that count passes and any other is `forged · count`.
   Red when: a plain split shifts the verdict cell and writer and term agree on the wrong number.
-- **AC4** — When ``git grep -n -F -- '--land --slug <slug>`' -- tools/unattended/SKILL.template.md`` runs at the close it prints nothing, `python -c` reading `tools/unattended/VERBS.template.md` with each run of white space folded to one space finds no `` LANDER --land --slug <slug>` ``, which it finds once at `04fefcde5c`, `git grep -c -F -- '--deploy land' -- tools/unattended/PROTOCOL.template.md` prints a non-zero count, and `git grep -n 'Land it with' -- tools/unattended/unattended.sh` holds `--deploy land`; each site restored in a scratch copy reds.
+- **AC4** — When ``git grep -n -F -- '--land --slug <slug>`' -- tools/unattended/SKILL.template.md`` runs at the close it prints nothing, `python -c` reading `tools/unattended/VERBS.template.md` with each run of white space folded to one space finds `` LANDER --land --slug <slug>` `` once, in the sentence for a tree where no loop kit resolves or the claims are off, `git grep -c -F -- '--deploy land' -- tools/unattended/PROTOCOL.template.md` prints a non-zero count, and `render_land_command`, which the close's `Land it with` line and the hand-off recipe both print, answers `--deploy land <slug>` with the claims on and the loop kit there, and the lander's line with either gone; each site restored in a scratch copy reds.
   Red when: a run following its binding instructions bypasses `run_deploy_land`.
 - **AC5** — When `python -c` walks `deploy_items.py` by `ast`, it prints `derive_landing_merge` alone; with a docstring holding both flags in a second function it still prints one name.
   Red when: the count measures spelling, not whether two walks exist.
@@ -261,11 +276,11 @@ Read at `04fefcde5c`.
   Red when: a case's named arm home runs no case.
 - **AC8** — When `python record_kinds.py --check` runs, it exits 0, and `read-landing` prints thirteen lines, and `grep -c 'record-epoch' deploy.md` prints at least 1.
   Red when: a field joins `LANDING_FIELDS` and not the row that must equal it.
-- **AC9** — When `python deploy_items.py late-records --slug fxLand --sha <sha>` runs on a malformed lease ref, and with the remote killed, it exits 2; `--deploy close` then prints `dead probe`.
+- **AC9** — When `python deploy_items.py late-records --slug fxLand` runs on a malformed lease ref, and with the remote killed, it exits 2; `--deploy close` then prints `dead probe`.
   Red when: an outage admits a landing.
-- **AC10** — When `git grep -n 'records-landing --slug' -- tools/push-main.sh` and `git grep -n 'carry-forward --slug' -- tools/unattended/unattended.sh` run at the close, each prints a line, and the two verbs exit 0 on true and 1 on false on unit 106 AC34's fixtures.
+- **AC10** — When `git grep -n 'for verb in late-records records-landing' -- tools/push-main.sh` and `git grep -n 'carry-forward --slug' -- tools/unattended/unattended.sh` run at the close, each prints a line, since the lander asks its two verbs in one loop, and `records-landing` and `carry-forward` exit 0 on true and 1 on false on unit 106 AC34's fixtures.
   Red when: a shell caller at order 12 invents its own spelling.
-- **AC11** — When `python deploy_items.py --fixture --plant spec-run-rule` runs, the planted base admits, and with the run-state file absent the test prints `no run state` and `parents` exits 3.
+- **AC11** — When `python deploy_items.py --fixture --plant spec-run-rule` runs, the planted base admits, and with the run-state file absent the test prints that there is no run-state file and `parents` exits 3.
   Red when: an all-DEFERRED plant reds for lack of a base, or an absent file reads as a spec run.
 - **AC12** — When `python deploy_fixture.py --case review-no-workflows-kit` runs, `dispose-landing` exits 2 and `--deploy close` exits 3, each printing `no workflows kit`.
   Red when: an install's shape reads as `forged · landing`.
@@ -275,41 +290,41 @@ Read at `04fefcde5c`.
   Red when: the late commit fails the range test and the close never lands.
 - **AC15** — When `python ci_emit.py --fixture --case apply-unmarked-file` runs `apply` with no table and an unmarked `gov-bar.yml`, it exits 0 printing `the adopter's own`, and the bytes are unchanged; with a marked file it reds naming `gov-bar.yml stale`.
   Red when: an adopter that never opted in fails `apply` over its own file.
-- **AC16** — When `python deploy_fixture.py --case engine-epoch-malformed` plants a record whose `epoch` is not a positive integer, `--deploy close` exits 3 printing `dead probe`.
+- **AC16** — When `python deploy_fixture.py --case engine-epoch-malformed` runs, a name of `engine-two-runs-late-close` that plants a record whose `epoch` is not a positive integer, `--deploy close` exits 3 printing `dead probe`.
   Red when: the status act's exit 0 passes a value `read_claims` marks `unknown`.
-- **AC17** — When `python tools/policy/check_policy.py` runs on a scratch copy with one `POLICY_DEFAULTS` value respelled, it reds naming the key.
+- **AC17** — When `python tools/policy/check_policy.py` runs on a scratch copy with one `POLICY_DEFAULTS` value respelled, `arm_adapter_defaults` reds naming the key, and so it does for a key no catalogue row names; the plants `adapter-default-stale` and `adapter-default-unknown` hold the two.
   Red when: a printed default is stale and nothing compares it.
 - **AC18** — When `python -c` reads `tools/govkit/registry.toml` by `tomllib`, an `[[exempt_leg]]` row is named `install-from census`, and `tools/gate-legs.json`'s row reads `subject` `repo`.
   Red when: the leg sits on a descriptor `check_not_installable` refuses.
 - **AC19** — When `python tools/check-spec-tokens.py --list` runs after unit 106's row landed, it prints no `run-gates adopter e2e <-` hit.
   Red when: the guard's own unit owes the leg and omits it.
-- **AC20** — When `python deploy_fixture.py --case review-dead-remote` kills the remote at the close, it prints `dead probe`, and `--case review-pin-refused` prints `pin refused · linear-history`, neither printing `forged`.
+- **AC20** — When `python deploy_fixture.py --case review-dead-remote` takes the remote away at the close, it prints `dead probe`, and `--case review-pin-refused` prints `pin refused · linear-history`, neither printing `forged`; both are names of `core-routes`.
   Red when: an outage tells an operator a disposal is forged.
-- **AC21** — When `python deploy_fixture.py --case review-owed-linear-history` runs under `review.deploy = "owed"`, no `--trigger` fires, `review` stays `unfired`, one item is raised naming the class, and `dispose-with-reason` closes the term.
+- **AC21** — When `python deploy_fixture.py --case review-owed-linear-history` runs, a name of `core-routes`, over a landing its own tree owes a review, no `--trigger` fires, the walk exits 3, `review` stays `unfired`, one item is raised, its key naming the class, and `dispose-with-reason` closes the term; once the pin answers, the same report reads `forged · landing`. It is graded at this unit's pass.
   Red when: a landing with no merge holds for ever.
 - **AC22** — When `python deploy_fixture.py --case review-policy-moved` moves `review.deploy` to `owed` after `not-placed`, `--deploy close` prints `policy moved` and no `forged`, and a re-walk fires one `--trigger`.
   Red when: an honest landing reads as tampered with no route.
-- **AC23** — When `python deploy_fixture.py --case queue-same-tree-admit` turns a verdict green for one tree under `test-decides`, the second enqueue appends an entry reading `yes`; with a dead read `write_queue_entry` writes nothing and exits 2.
+- **AC23** — When `python deploy_items.py --fixture --plant queue-same-tree-admit` turns the parents' answer for one tree, the second enqueue appends an entry reading `yes` and the build keeps its place; with a refused read, and with the remote gone, `write_queue_entry` writes nothing. The turned answer is planted, and that a green verdict turns it under `test-decides` is the plant `parents-one-rule`'s.
   Red when: a stale `no` holds a build behind its own entry.
 - **AC24** — When `python deploy_fixture.py --case queue-records-landing` lands a late records commit with a build-run entry queued, the queue ref gains no `landed` row and that entry keeps its place.
   Red when: a records landing passes over the build run.
-- **AC25** — When `python deploy_items.py late-records --slug fxLand --sha <sha>` runs where the tip's region differs from that SHA's, it reads that SHA's.
+- **AC25** — When `python deploy_items.py late-records --slug fxLand` runs, with no `--sha`, which it does not take, it answers by `test_newest_carried` from the newest landing recorded for the build, and `--deploy close` asks the same function.
   Red when: the lander and the close decide one route from two inputs.
-- **AC26** — When `python deploy_fixture.py --case engine-kill-before-witness` kills `run_unlease` between the release and the field, a re-walk writes the epoch with no lease write, and the close passes.
+- **AC26** — When `python deploy_fixture.py --case engine-kill-before-witness` runs, a name of `engine-two-runs-late-close` that kills `run_unlease` between the release and the field, a re-walk writes the epoch with no lease write, and the close passes.
   Red when: a failed witness holds the close for ever.
-- **AC27** — When `python -c` reads `tools/gate-legs.json`, the `govkit selftest` guard holds the block's path, `install-from census` holds `[]`, and `deploy items selftest` holds the two siblings; a staged edit to `remote_userinfo.py` alone selects `govkit selftest`.
+- **AC27** — When `python -c` reads `tools/gate-legs.json`, the `govkit selftest` guard holds the block's path, and `install-from census` and `deploy items selftest` each hold `[]`; a staged edit to `remote_userinfo.py` alone selects `govkit selftest`.
   Red when: the edit that would break a check skips it.
-- **AC28** — When `python release_fixture.py --case promote-drop-after-write` kills the transport after the write, with the unit active it reaches `release.verify`, and with the unit failed `release.route`.
-  Red when: a retry reads `stale` and `deploy.on-verify-fail` is bypassed.
+- **AC28** — When `python release_fixture.py --case promote-drop-after-write` runs, a name of `promote-restart-fails` that loses the answer after the write, a deployment that is up is verified by that one promote; with it down the retry prints `stale` and records nothing, and the next pass promotes over it, whose red reaches `release.route`.
+  Red when: a stale retry writes a release record, or the red of the pass after it bypasses `deploy.on-verify-fail`.
 - **AC29** — When `python release_fixture.py --case rollback-exits` plants `rollback` exit 4 and a failed `read-current`, each ends `halted`, and exit 3 records nothing.
   Red when: E stays down with nothing raised, or a stale holder blocks the new one.
 - **AC30** — When `python -c` calls `check_remote_shapes()`, it returns no row and reads ten.
   Red when: a first-match block exempts a second userinfo.
-- **AC31** — When `python deploy_fixture.py --case engine-late-close-term` sends TERM during the landing, the call ends within a second of it, and the run log holds its `END` line.
+- **AC31** — When a signal ends a late landing, the EXIT trap of its own shell takes the worktree away, and the driver's trap, left alone, writes the run log's `END` line, as DEPL-dShippedRelease-68, deviation 905, built it. No signal was sent at this pass, and DEPL-dShippedRelease-138 AC29 asks for the measured one.
   Red when: a killed close-wake outlives the kill, or the run log loses its record.
-- **AC32** — When `python deploy_fixture.py --case engine-late-close-twice` runs two calls at once, the second prints `late landing in flight`, exits 3, and the first lands.
+- **AC32** — When `python deploy_fixture.py --case engine-late-close-held` runs, a name of `engine-close`, a second close of the build prints `another close of <slug> on this node holds` and the lock's path, and exits 3.
   Red when: a second call deletes a live worktree.
-- **AC33** — When `python deploy_fixture.py --case engine-records-tree` moves the tip after `--prepare`, a records-only branch stays records-only, and the hand-merge plant stays false.
+- **AC33** — When `python deploy_fixture.py --case engine-records-tree` runs, a name of `engine-records` that moves the tip on, a records-only branch stays records-only, and the hand-merge plant stays false.
   Red when: other builds' landings read as this landing's change.
 - **AC34** — When `python tools/check-spec-tokens.py --list` runs on a fixture with a DEFERRED carrier of a path row, it prints no `ENDED` finding; flipped to OPEN, it prints no `[path]` hit.
   Red when: a row goes stale while a carried spec still names the path.
@@ -320,11 +335,11 @@ Read at `04fefcde5c`.
 
 ## 7. Gates
 
-`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest` · `offer selftest` · `playbook render selftest` · `emitted ci self-test`
+`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `runtime selftest` · `offer selftest` · `playbook render selftest` · `emitted ci self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `unattended-build self-test` · `review-join self-test`
 
-New arm: tools/loop/deploy_fixture.py · covers AC3 AC12 AC14 AC16 AC20 AC21 AC22 AC23 AC24 AC26 AC31 AC32 AC33 · one planted case per criterion, its failing case each item's change cut out in turn · none
+New arm: tools/loop/deploy_fixture.py · covers AC3 AC9 AC12 AC16 AC20 AC21 AC24 AC26 AC32 AC33 · no world of its own, since each full bar would pay for it: each criterion's case is a name of `CASE_NAMES` over a case that stood, its failing case the item's change cut out in turn · none
 
-New arm: tools/loop/deploy_items.py · covers AC9 AC11 AC25 · the planted refs and rows, their failing case the fence read as admitted · none
+New arm: tools/loop/deploy_items.py · covers AC11 AC23 · the planted rows and `queue-same-tree-admit`, their failing case an unread parent written down as `no` · none
 
 New arm: tools/push-main.test.sh · covers none · unit 93's AC1 and AC3, the exit write beside `write_landing_outcome`, its failing case the call cut out · none
 
@@ -334,11 +349,11 @@ New arm: tools/govkit/selftest.py · covers AC6 AC30 · a scratch copy, its fail
 
 New arm: tools/govkit/harness_census.py · covers AC2 · a planted shell file, its failing case the regex cut out · none
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC15 · `apply-unmarked-file`, its failing case the marker read after the table · none
+New arm: tools/integrations/ci/ci_emit.py · covers AC15 · `apply-unmarked-file`, which stood at the pass by DEPL-dShippedRelease-89, its failing case the marker read after the table · none
 
-New arm: tools/integrations/release_fixture.py · covers AC13 AC28 AC29 AC35 · each plant, its failing case exit 3 read as a failure · none
+New arm: tools/integrations/release_fixture.py · covers AC28 AC29 AC35 · each plant, its failing case exit 3 recorded as a failure · none
 
-New arm: tools/policy/check_policy.py · covers AC17 · a respelled default, its failing case the compare cut out · none
+New arm: tools/policy/check_policy.py · covers AC17 · `adapter-default-stale` and `adapter-default-unknown`, their failing case the compare cut out · none
 
 New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carrier flipped to OPEN, its failing case the row population read from LIVE · none
 
@@ -351,6 +366,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
   `release-halted` under every value; (b) scope unit 105 S3 to `rollback-and-ask`. (b) leaves E down with
   nothing raised on the default policy, which unit 105 AC3's red forbids. RESOLVED (agent, 2026-11-01,
   delegated): (a), rung 1, a criterion already written. widens: none · relaxes: none
+  Not what was built: DEPL-dShippedRelease-105, deviation 1040, keeps `roll-forward` at `rolled-forward` (S22).
 - **F3 — An adopter's own `gov-bar.yml` with no table, S25?** The report's two fixes differ: id 18 reads exit 2,
   and id 72 an accepted stop. Options: (a) exit 4, an accepted stop; (b) exit 2. (b) fails `apply` for an
   adopter that never opted in, against unit 8's "dark for every adopter". RESOLVED (agent, 2026-11-01,
@@ -358,6 +374,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - **F4 — A policy move after `not-placed`, S32?** Options: (a) the arm and a non-forged line; (b) the arm alone;
   (c) the line alone. (b) leaves the close printing `forged` until a re-walk, and (c) leaves no route.
   RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, both halves of the report's fix. widens: none · relaxes: none
+  Not what was built: DEPL-dShippedRelease-73, deviation 939, reads the placement of the landed commit, so no policy move reaches it (S32).
 - **F5 — What does the shell census do with the lander, S2?** At `04fefcde5c` `tools/push-main.sh#run_gov_first`
   spawns `govkit.py update` over gov's own tree at every landing, which source mode answers ahead of the check
   (unit 101 S1), and `tools/push-main.test.sh` pins that call as text. Options: (a) name both in
@@ -378,6 +395,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - rev-9 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-10 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-11 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
+- rev-12 · 2026-12-30 · §2 S2, S5, S6, S20, S22, S23, S27, S30 to S33, S35, S38, S39, S42 and S43, §3 Edges, §4 the one-unit reason, Supersedes, Inventory and Files touched, §5 security, perf and user docs, §6 lead, AC1, AC3, AC4, AC9 to AC11, AC16, AC17, AC20, AC21, AC23, AC25 to AC28 and AC31 to AC33, §7, §8 F2 and F4 · the built unit's deviation records folded, each checked against the pass commit `0b1c7ab36b`: 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1325 (the guide keeps the lander's line once, and the hand-off recipe is two-way), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1326 (S22, S23 and S32 superseded by units 105, 92 and 73), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1327 (the pin names a class, and a dead read is a dead probe, exit 2), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1328 (the report with no range is admitted here, by `test_pin_excused`), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1329 (an unread parent writes no entry, and a turned answer keeps the build's place), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1330 (the late route reads the build's newest landing and takes no SHA), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1331 (the lock and the cleanup of a late landing are unit 68's), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1332 (a promotion whose answer was lost is stale, and the next pass goes over it), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1333 (both deploy legs hold an empty guard), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1334 (`arm_adapter_defaults` in the policy check), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1335 (criteria held by names of cases that stood), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1336 (the files the pass touched and those it did not); the leg line gains the legs whose guards `tools/runtime/owner_items.py` and `tools/workflows/review_pin.py` of Files touched trip; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-125-fold. AC13, AC14 and AC22, which no record names, keep their text; no status and no criterion's label moved.
 
 ## 10. Reuse audit
 
