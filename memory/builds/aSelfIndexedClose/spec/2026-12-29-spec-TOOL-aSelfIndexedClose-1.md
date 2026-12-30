@@ -20,6 +20,7 @@
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-3-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-4-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-4-builder.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md) | journal | — |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fold.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fold.md) | research | TOOL-aSelfIndexedClose-2 |
 | [2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md](../reviews/2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md) | diff-review | TOOL-aSelfIndexedClose-2 |
 
 <!-- /gen:spec-records -->
