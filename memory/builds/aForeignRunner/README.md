@@ -43,7 +43,7 @@ none
 |---|---|---|
 | 1 | `TOOL-aForeignRunner-1` | the causes and orphan checks judge a node-local cause only in a clone that could hold it, and elsewhere count and name it as not judged |
 | 2 | `TOOL-aForeignRunner-2` | `check-wiring.sh` asks once per run whether the write gate is wired, so a machine without the kickoff skill forks no more than one with it, and the fork counter measures every host alike |
-| 3 | `TOOL-aForeignRunner-3` | the shared build-commit walk visits only the commits that name the unit, so a cold brief-recorded run fits its ceiling |
+| 3 | `TOOL-aForeignRunner-3` | the shared build-commit walk visits only the commits that name the unit, and the brief-recorded leg reads what the store did not answer in batches, so a cold run fits its ceiling |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
