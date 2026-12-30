@@ -549,7 +549,7 @@ definition, `where` for a whole word over the tracked files, and `map [<kit>]` f
 inline. The user page is `help/code.md` in gov.
 
 `code_enrich.py` gives each definition a purpose (TOOL-dLinkedLibrary-15), and `show` ends its line with it: the
-first sentence of its docstring or header comment, cached per blob in the index, else the second source
+first sentence of its docstring or whole-line header comment, cached per blob in the index, else the second source
 `memory.code-enrich` names, a slot of `code-purposes.tsv` keyed to the body hash by default, stale once the hash
 moves. `pending --brief` prints an agent's task over the definitions with none, `write <file>` is the slots' one
 writer, and the `code-purpose-pending` population, rendered by `--write` and joined both ways by `--check`, holds

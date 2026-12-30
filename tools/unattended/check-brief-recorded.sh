@@ -119,7 +119,7 @@
 # post-run subset joined it rather than moving the increment, which would change what the sibling's
 # identically named count means.
 set -u
-KIT_UNATTENDED_VERSION=1.170 # gov:kit unattended@1.170 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.171 # gov:kit unattended@1.171 — must match unattended.sh; check-kit-versions.sh pairs them
 
 # The dereference pin, identical to this kit's other readers and for the identical reason: a graft
 # file rewrites the commit GRAPH, so every ancestry answer below could be honest about a sha and
@@ -455,12 +455,20 @@ fi
 # without a terminator a record carrying a base and nothing else collapses to one line, and the phase
 # read below returns the BASE: a record reading `base: LANDED` would be a finished run. The first
 # draft had exactly that shape and an arm now pins it.
-CLAIM_AWK='
-  { sub(/\r$/, "") }
-  /^## / { sec = (index($0, "## Run facts") == 1); next }
-  sec && !hb && /^base:/    { v = $0; sub(/^base: */, "", v);    b = v; hb = 1 }
-  sec && !hp && /^phase:/   { v = $0; sub(/^phase: */, "", v);   p = v; hp = 1 }
-  sec && !hw && /^witness:/ { v = $0; sub(/^witness: */, "", v); w = v; hw = 1 }
+#
+# THE RULES ARE ONE AWK FUNCTION, `CLAIM_FN`, spelled once for the program below, which reads one record,
+# and for `UNIT_AWK`, which reads a batch of them.
+CLAIM_FN='
+  function read_claim(l) {
+    sub(/\r$/, "", l)
+    if (l ~ /^## /) { sec = (index(l, "## Run facts") == 1); return }
+    if (!sec) return
+    if (!hb && l ~ /^base:/)         { sub(/^base: */, "", l);    b = l; hb = 1 }
+    else if (!hp && l ~ /^phase:/)   { sub(/^phase: */, "", l);   p = l; hp = 1 }
+    else if (!hw && l ~ /^witness:/) { sub(/^witness: */, "", l); w = l; hw = 1 }
+  }'
+CLAIM_AWK="$CLAIM_FN"'
+  { read_claim($0) }
   END { printf "%s\n%s\n%s\n.", b, p, w }'
 
 # ------------------------------------------------------------------------------------ THE CUTOFF
@@ -522,12 +530,13 @@ declare -A _SUBJ=()
 # THE CANDIDATE MAP (TOOL-dQuietDisk-3 S2), filled from the same stream: id-shaped token -> the
 # commits carrying it, in stream order, which is what a stored outcome is keyed by. `[A-Z]*-*[0-9]`
 # admits every id the CLOSED-row match below can print, and a token a line repeats is kept once.
-declare -A BR_CANDS=()
+# `build_commit` reads it under this name and visits only these commits (TOOL-aForeignRunner-3 S1).
+declare -A _BC_CANDS=()
 while IFS= read -r _cl; do
   _SUBJ[${_cl%% *}]=" ${_cl#* } "
   for _t in ${_cl#* }; do
     case $_t in
-      [A-Z]*-*[0-9]) case "${BR_CANDS[$_t]-}" in *" ${_cl%% *}") ;; *) BR_CANDS[$_t]+=" ${_cl%% *}" ;; esac ;;
+      [A-Z]*-*[0-9]) case "${_BC_CANDS[$_t]-}" in *" ${_cl%% *}") ;; *) _BC_CANDS[$_t]+=" ${_cl%% *}" ;; esac ;;
     esac
   done
 done < <(read_attribution_tokens HEAD)
@@ -542,6 +551,8 @@ fi
 # range from here instead of a fresh `rev-list`. The two calls that share a range run in THIS shell
 # and read `_BC_OUT`, because a memo written inside a `$(...)` dies with the subshell.
 declare -A _BC_MEMO=()
+# THE FILE LISTS of the commits it visits, which `read_commit_paths` fills in one read.
+declare -A _BC_FILES=()
 
 graded=0; skipped_cutoff=0; nobase=0; unbuilt=0; postrun=0; unborne=0; regraded=0; prebuilt=0
 violations=""; announced=""; inrange_ids=""; not_judged=0
@@ -633,7 +644,14 @@ for readme in $_br_names; do
   read_bh_blob "HEAD:$readme"
   case $? in 0) _rd=$BH_TEXT ;; 1) _rd="" ;; *) _rd=$(GIT show "HEAD:$readme" 2>/dev/null) ;; esac
   while [ "${_rd%"$BR_N"}" != "$_rd" ]; do _rd=${_rd%"$BR_N"}; done
-  opened=$(printf '%s\n' "$_rd" | sed -n 's/^opened:[[:space:]]*//p' | head -1)
+  # The first line opening with `opened:`, its leading blanks dropped, read in bash because it is asked
+  # of every README. A value ending in a CR takes the pipeline this replaced: `sed` drops that CR on
+  # Windows and keeps it elsewhere, and each platform keeps the answer it had.
+  opened=""; _t=$BR_N$_rd
+  case $_t in *"${BR_N}opened:"*)
+    opened=${_t#*"${BR_N}opened:"}; opened=${opened%%"$BR_N"*}; opened=${opened#"${opened%%[![:space:]]*}"}
+    case $opened in *$'\r') opened=$(printf '%s\n' "$_rd" | sed -n 's/^opened:[[:space:]]*//p' | head -1) ;; esac ;;
+  esac
   case "$opened" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) skipped_cutoff=$((skipped_cutoff+1)); continue ;; esac
   # Both values passed an ISO-date shape check, so a bash string compare is their date order and
   # spawns nothing per README (TOOL-aMeasuredDrag-8); a build opened BEFORE the cutoff is skipped.
@@ -693,7 +711,7 @@ for readme in $_br_names; do
   for id in $ids; do
     U_KEY[nu]=""
     if [ "$_kok" = 1 ]; then
-      _cs=${BR_CANDS[$id]-}; _cs=${_cs# }; _ex=""
+      _cs=${_BC_CANDS[$id]-}; _cs=${_cs# }; _ex=""
       if [ "$HR_MODE" = range ]; then
         for _c in $_cs; do [ -n "${BR_OUT[$_c]+set}" ] || _ex+=" $_c"; done
         _ex=${_ex# }
@@ -721,6 +739,96 @@ if [ "$BR_ON" = 1 ] && [ -n "$BR_Q" ]; then
     BR_ON=0
   fi
 fi
+
+# ------------------------------------------------------------------ THE UNITS NO STORE ANSWERED
+# TOOL-aForeignRunner-3 S4. A runner's clone holds no store, so every unit is a miss there, and one read
+# per unit put the leg past its ceiling. Every read a miss makes on the common path is asked here for
+# all misses at once, and the grading loop below takes each answer kept, by unit number:
+#   U_PICK the build commit, set and empty where the range holds none · U_CLAIM the claim of the record
+#   at the pick · U_ROW its last brief row, set and empty where it has none · U_BLOB the blob of the path
+#   that row names.
+# AN ANSWER IS KEPT ONLY WHERE A BATCH GAVE ONE. A batch that fails, that leaves a unit out or is cut
+# short sets nothing for that unit, and the loop makes the one read it always made. With no miss,
+# nothing below starts a process.
+declare -a U_PICK=() U_CLAIM=() U_ROW=() U_BLOB=()
+
+# THE BATCH'S PROGRAM. Each header line is asked for as `<object> <type> <size> <unit number> <id>`, so
+# an answer names its own unit, and objects are framed by their size in bytes, which is why it runs under
+# `LC_ALL=C` and with `BINMODE=3`: GNU awk on Windows otherwise drops the CR of a CRLF line and the
+# count runs into the next object. A unit's six lines are printed only once its object is whole, and the
+# last is `e<unit number>`, which the reader waits for: a filter that dies mid-write leaves a line cut
+# short, and a row cut in its path or its hash reads as a whole one. An absent object is skipped, and any
+# other line where a header is due ends the program. Every printed line opens with a letter, so none is
+# empty and the reader can split on newlines.
+UNIT_AWK="$CLAIM_FN"'
+  !left {
+    if ($0 ~ / missing$/) next
+    if ($0 !~ /^[0-9a-f]+ [a-z]+ [0-9]+ [0-9]+ [^ ]+$/) exit
+    type = $2; left = $3 + 1; k = $4; need = " brief · item " $5 " · reason "; row = ""
+    sec = hb = hp = hw = 0; b = p = w = ""
+    next
+  }
+  {
+    left -= length($0) + 1
+    if (left < 0) exit
+    read_claim($0)
+    if (index($0, need)) row = $0
+    if (!left && type == "blob") printf "u%s\nb%s\np%s\nw%s\nr%s\ne%s\n", k, b, p, w, row, k
+  }'
+
+read_unit_batches() { # -> the four arrays above filled for every unit the store did not answer
+  local _k=0 _b _i _id _l _p _q="" _c="" _r=""
+  local -a _uk=() _ub=() _ui=() _uc=()
+  for ((_b = 0; _b < nb; _b++)); do
+    for _id in ${B_IDS[_b]}; do
+      if [ -z "${BR_HIT[u$_k]+set}" ]; then
+        _uk+=("$_k"); _ub+=("$_b"); _ui+=("$_id"); _uc+=(${_BC_CANDS[$_id]-})
+      fi
+      _k=$((_k+1))
+    done
+  done
+  [ "${#_uk[@]}" -gt 0 ] || return 0
+  read_commit_paths "${_uc[@]}"
+  for _i in "${!_uk[@]}"; do
+    _b=${_ub[_i]}; _k=${_uk[_i]}
+    build_commit "${B_BASE[_b]}..HEAD $HR_EXCL" "${_ui[_i]}" "${B_DIR[_b]}" "$GENERATED_INDEXES" "$SHARED_RECORDS" >/dev/null
+    U_PICK[_k]=$_BC_OUT
+    [ -z "$_BC_OUT" ] || _q+="$_BC_OUT:${B_DIR[_b]}/RUN.md $_k ${_ui[_i]}$BR_N"
+  done
+  [ -n "$_q" ] || return 0
+  # The names go in on stdin, where no shell rewrites `<commit>:<path>`. The last filter is the `grep`
+  # the one-unit read passes its row through: on Windows it drops a line's trailing CR and elsewhere it
+  # keeps it, so a CRLF record reads the same way from both.
+  _l=$(printf '%s' "$_q" | GIT cat-file --batch='%(objectname) %(objecttype) %(objectsize) %(rest)' 2>/dev/null \
+    | LC_ALL=C awk -v BINMODE=3 "$UNIT_AWK" | LC_ALL=C grep '^[ubpwre]')
+  _q=""; _k=""
+  local - IFS=$'\n'; set -f
+  for _l in $_l; do
+    case $_l in
+      u*) _k=${_l#u}; _c="" ;;
+      b*) _c=${_l#b} ;;
+      p*|w*) _c+=$BR_N${_l#?} ;;
+      r*) _r=${_l#r} ;;
+      e*)
+        # Nothing is set before this line, and its number is held whole against the unit's.
+        [ "$_l" = "e$_k" ] || continue
+        U_CLAIM[_k]="$_c$BR_N."; U_ROW[_k]=$_r
+        # Only a path both readers spell one way is asked for: one holding a blank would be cut by
+        # `%(rest)`, and one opening with a dot, ending in a slash or holding a backslash is `ls-tree`'s.
+        [ -n "$_r" ] || continue
+        _p=${_r#* · reason }; _p=${_p#* }
+        case $_p in ''|.*|*/|*[[:space:]\\]*) ;; *) _q+="${U_PICK[_k]}:$_p $_k$BR_N" ;; esac ;;
+    esac
+  done
+  [ -n "$_q" ] || return 0
+  for _l in $(printf '%s' "$_q" | GIT cat-file --batch-check='%(rest) %(objecttype) %(objectname)' 2>/dev/null); do
+    # A blob's whole object id and nothing else: an answer cut short has fewer digits than the pick.
+    [[ $_l =~ ^([0-9]+)\ blob\ ([0-9a-f]+)$ ]] || continue
+    _k=${BASH_REMATCH[1]}
+    [ "${#BASH_REMATCH[2]}" -ne "${#U_PICK[_k]}" ] || U_BLOB[_k]=${BASH_REMATCH[2]}
+  done
+}
+read_unit_batches
 
 # THE BODY GRAMMAR (section 4), one pattern per form a body may take; a hit matching none regrades.
 BR_SHA='^[0-9a-f]{40}([0-9a-f]{24})?$'
@@ -770,9 +878,14 @@ for ((_b = 0; _b < nb; _b++)); do
     # STEP 1 - the BUILD commit, through the kit library's `build_commit`, which is the sibling leg's
     # own selection rather than a second copy of it. A copy would be two answers to one question, and
     # this half is the one that has already been wrong twice: its exclusion set made a CONFORMING run
-    # unlandable, twice over. The default window is the in-range `--reverse` walk.
-    build_commit "$base..HEAD $HR_EXCL" "$id" "$bdir" "$GENERATED_INDEXES" "$SHARED_RECORDS" >/dev/null
-    build_c=$_BC_OUT
+    # unlandable, twice over. The default window is the in-range `--reverse` walk. `read_unit_batches`
+    # has asked it for every miss already, a stored body that does not parse apart.
+    if [ -n "${U_PICK[_k]+set}" ]; then
+      build_c=${U_PICK[_k]}
+    else
+      build_commit "$base..HEAD $HR_EXCL" "$id" "$bdir" "$GENERATED_INDEXES" "$SHARED_RECORDS" >/dev/null
+      build_c=$_BC_OUT
+    fi
     if [ -z "$build_c" ]; then
       _w=unbuilt
     else
@@ -780,12 +893,14 @@ for ((_b = 0; _b < nb; _b++)); do
     # TERM 1 - the run-state blob AT THAT COMMIT carries a row for this unit. Matched on the whole
     # field including both separators, which makes the id a whole token by construction: without the
     # trailing ` · reason ` an id is a prefix of nine others every build with ten units will mint.
-    _sb=$(GIT show "$build_c:$run" 2>/dev/null || true)
+    # `_kept` says the batch answered for the record at THIS commit; the record is read here otherwise.
+    _kept=${U_CLAIM[_k]+set}; _sb=""
+    [ -n "$_kept" ] || _sb=$(GIT show "$build_c:$run" 2>/dev/null || true)
 
     # TERM 0 - WAS A RUN LIVE WHEN THIS UNIT WAS BUILT. The header's section on units built during a
     # run is the argument; this is the mechanism. The phase is one token or it is not terminal, so a
     # value carrying a space cannot match two members of the set at once.
-    _claim=$(printf '%s\n' "$_sb" | awk "$CLAIM_AWK")
+    if [ -n "$_kept" ]; then _claim=${U_CLAIM[_k]}; else _claim=$(printf '%s\n' "$_sb" | awk "$CLAIM_AWK"); fi
     _ph=${_claim#*$'\n'}; _ph=${_ph%%$'\n'*}
     _fin=0
     case "$_ph" in
@@ -809,7 +924,7 @@ for ((_b = 0; _b < nb; _b++)); do
       _lph=""
       if [ -n "$_live_c" ]; then
         _pf=later; _c0=$build_c; _lph=$_live_ph
-        build_c=$_live_c
+        build_c=$_live_c; _kept=""
         _sb=$(GIT show "$build_c:$run" 2>/dev/null || true)
         _fin=0
       fi
@@ -839,8 +954,9 @@ for ((_b = 0; _b < nb; _b++)); do
 
     if [ -z "$_w" ]; then
     _c=$build_c
-    _rows=$(printf '%s\n' "$_sb" | grep -F " brief · item $id · reason " || true)
-    if [ -z "$_rows" ]; then
+    # The LAST row, for TERM 2 below.
+    if [ -n "$_kept" ]; then _row=${U_ROW[_k]}; else _row=$(printf '%s\n' "$_sb" | grep -F " brief · item $id · reason " | tail -1); fi
+    if [ -z "$_row" ]; then
       # BUILT BEFORE ITS RUN (TOOL-aRepatriatedFork-56). A unit an earlier run built has its build
       # commit behind the base, so a later repair naming it is the earliest in-range match. Asked
       # through pass-order's own pre-anchor probe, newest first and capped; TRUNCATED answers
@@ -861,7 +977,6 @@ for ((_b = 0; _b < nb; _b++)); do
     # compares the WHOLE line before writing and returns without writing when it is unchanged, so a
     # new row exists only when the hash CHANGED - which makes the last row the newest hash, which is
     # the file the builder was handed.
-    _row=$(printf '%s\n' "$_rows" | tail -1)
     _rest=${_row#* · reason }
     _hash=${_rest%% *}
     _path=${_rest#* }
@@ -881,7 +996,13 @@ for ((_b = 0; _b < nb; _b++)); do
     # `ls-tree` AND NOT `rev-parse <commit>:<path>`: the latter is mangled by POSIX-emulation shells
     # on Windows for a path with a leading dot segment and reports ABSENT rather than failing, which
     # is a wrong verdict wearing a clean one's clothes (memory/gotchas/msys-mangles-rev-colon-dotpath).
-    _blob=$(GIT ls-tree "$build_c" -- "$_path" 2>/dev/null | awk '$2 == "blob" { print $3 }' | head -1)
+    # The batch asks by `<commit>:<path>` on stdin, where no shell reads it, and only a blob is taken
+    # from it: anything else it answers is asked of `ls-tree`, which reads some spellings its own way.
+    if [ -n "$_kept" ] && [ -n "${U_BLOB[_k]+set}" ]; then
+      _blob=${U_BLOB[_k]}
+    else
+      _blob=$(GIT ls-tree "$build_c" -- "$_path" 2>/dev/null | awk '$2 == "blob" { print $3 }' | head -1)
+    fi
     if [ -z "$_blob" ]; then
       _w=nopath; _hash=""; _last=$_path
     else
@@ -917,7 +1038,7 @@ for ((_b = 0; _b < nb; _b++)); do
       [ -z "$_lph" ] || [[ $_lph =~ ^[A-Z]+$ ]] || _bd=""
       [ -z "$_pf$_ph" ] || [[ $_ph =~ ^[A-Z]+$ ]] || _bd=""
       for _x in $_c0 $_c $_pre $_blob; do [[ $_x =~ $BR_SHA ]] || _bd=""; done
-      _cs=${BR_CANDS[$id]-}
+      _cs=${_BC_CANDS[$id]-}
       if [ -n "$_bd" ] && [ "${_cs#* * }" != "$_cs" ]; then
         declare -A _br_ts=()
         for _x in $_cs; do

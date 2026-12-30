@@ -392,7 +392,10 @@ The ceilings file is the caller's, one row per entrypoint and bash `major.minor`
 in a fresh scratch directory and `command` is the one traced invocation; both see `ROOT` (the graded
 tree) and `SCRATCH`. Every `GIT_*`, `GATE_*` and `CLAUDE*` variable, the agent marker `CLAUDECODE` and
 the session ids alike, leaves the process before a row runs, so a count does not depend on who ran
-it. A row whose setup fails, and an entrypoint with no row for the running bash,
+it. A row's `HOME` is its scratch directory, in the setup and in the traced command, so a count does
+not depend on what the operator's home holds. A row that needs a home builds one there in its setup.
+A home found some other way still reaches a count: `USERPROFILE`, `XDG_CONFIG_HOME` or git's system
+config. A row whose setup fails, and an entrypoint with no row for the running bash,
 print `skipped — <id> · <why>` and are never counted as passed. A count above its ceiling reds with
 the delta and the top ten `file:line` sites the forked subshells first traced at; a ceiling more
 than max(3, 5 %) above its count reds as a saving nobody banked.

@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS code_purpose(blob TEXT NOT NULL, version TEXT NOT NUL
 """
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f  ]")
 SENTENCE_RE = re.compile(r"(.+?[.!?])(?=\s|$)")
+#: a comment line's opener with its repeats, and a block comment's closer: what `read_comment_lines` drops from a line
+#: to ask whether the comment is all of it
+OPENER_RE = re.compile(r"(?:#+|//+|/\*+|\*+(?!/))?\s*")
+CLOSER_RE = re.compile(r"\s*\*+/$")
 REFUSALS = (cr.CodeRecordError, PolicyRefused, ti.TagError, OSError, ValueError)
 
 
@@ -84,19 +88,27 @@ def read_docstrings(text) -> dict:
 
 @functools.lru_cache(maxsize=8)
 def read_comment_lines(path, text) -> dict:
-    """`{line: text}` of `text`'s comment lines, `extract_code.extract_comment_spans` under the profile
-    `resolve_lex_profile` gives `path`, a first-line shebang left out; {} where no profile answers."""
+    """`{line: text}` of `text`'s whole-line comments, `extract_code.extract_comment_spans` under the profile
+    `resolve_lex_profile` gives `path`, a first-line shebang and each comment sharing its line with code left out,
+    since a trailing comment is that line's own (TOOL-aForeignRunner-1); {} where no profile answers."""
     ext = xc.resolve_lex_profile(path, text)
     spans = dict(xc.extract_comment_spans(text, ext)) if ext else {}
     if text.startswith("#!"):
         spans.pop(1, None)
-    return spans
+    lines = text.split("\n")
+
+    def check_whole(n, said):
+        """The line holds `said` and nothing else but its markers; a `//` line's text may itself end in a closer."""
+        bare = OPENER_RE.sub("", lines[n - 1].strip(), count=1)
+        return said in (bare, CLOSER_RE.sub("", bare))
+
+    return {n: said for n, said in spans.items() if check_whole(n, said)}
 
 
 def derive_source_purpose(lang, text, line, path="") -> tuple:
     """S1: one definition's candidate for `derive_purpose`, `(text or None, source, what was found)`: for
-    `python` the first sentence of the docstring of the definition at `line`, else of the contiguous comment
-    block ending on the line above it, read from `extract_comment_spans` (TOOL-dLinkedLibrary-52 S48), so a
+    `python` the first sentence of the docstring of the definition at `line`, else of the contiguous block of
+    whole-line comments ending on the line above it, read from `extract_comment_spans` (TOOL-dLinkedLibrary-52 S48), so a
     `#` line inside a string is no header."""
     if lang == "python":
         doc = read_docstrings(text).get(line)
@@ -548,16 +560,23 @@ def check_heredoc(root) -> list:
     """AC22 (TOOL-dLinkedLibrary-52 S48): a `#` line inside a heredoc above a function is no purpose, and nor is
     a `//` line inside a template string directly above one, the row a line scan reads as a header. The shell
     profile of `extract_comment_spans` excludes neither a heredoc body nor a string spanning lines, so the
-    heredoc row holds by the terminator line between, and the string row is the template literal's."""
+    heredoc row holds by the terminator line between, and the string row is the template literal's. Nor is a comment
+    trailing code on the line above (TOOL-aForeignRunner-1), alone or beneath a header, while a block comment is one."""
     from gov_tag import write_commit
     write_commit(root, {"h.sh": "#!/bin/bash\ncat <<EOF\n# Not a purpose, a heredoc line.\nEOF\nsaid() {\n  echo x\n}\n",
-                        "h.js": "const s = `\n// Not a purpose, a string line.`;\nfunction quoted() {\n  return s;\n}\n"},
+                        "h.js": "const s = `\n// Not a purpose, a string line.`;\nfunction quoted() {\n  return s;\n}\n",
+                        "t.sh": "#!/bin/bash\n# The first of the pair.\nA=1   # Not a purpose, the line above's.\nunder() {\n  echo x\n}\n",
+                        "t.js": "/**\n * Print the pair\n * the fixture checks. */\nfunction blocked() {\n  return 1;\n}\n"
+                                "let b = 2; /* Not a purpose. */\nfunction trailed() {\n  return b;\n}\n"},
                  "heredoc")
     rec = read_live_record(root)
-    got = derive_purposes(root, rec, ["h.sh::said", "h.js::quoted", "s.sh::hello"])
+    got = derive_purposes(root, rec, ["h.sh::said", "h.js::quoted", "s.sh::hello", "t.sh::under", "t.js::blocked",
+                                      "t.js::trailed"])
     return [("a heredoc line", got.get("h.sh::said") == ("", ""), got),
             ("a string line", got.get("h.js::quoted") == ("", ""), got),
-            ("a header still reads", got.get("s.sh::hello") == ("Print the greeting the fixture checks.", "header"), got)]
+            ("a header still reads", got.get("s.sh::hello") == ("Print the greeting the fixture checks.", "header"), got),
+            ("a trailing comment", got.get("t.sh::under") == ("", "") and got.get("t.js::trailed") == ("", ""), got),
+            ("a block comment", got.get("t.js::blocked") == ("Print the pair the fixture checks.", "header"), got)]
 
 
 def check_held(root) -> list:

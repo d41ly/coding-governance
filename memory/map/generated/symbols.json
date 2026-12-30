@@ -8458,6 +8458,11 @@
       "file": "tools/runtime/discover.py"
     },
     {
+      "id": "check_build_paths",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_build_readme",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -8721,6 +8726,11 @@
       "id": "check_cause_line",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_cause_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "check_cause_target",
@@ -10306,6 +10316,11 @@
       "id": "check_grade_step",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_graded_cause",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "check_graders",
@@ -16203,6 +16218,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "check_write_gate",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
+    },
+    {
       "id": "check_write_plant",
       "kind": "function",
       "file": "tools/memory-tree/plan_streams.py"
@@ -18791,6 +18811,11 @@
       "id": "derive_catalogue_rel",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "derive_cause_node",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "derive_census_rel",
@@ -29533,6 +29558,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "measure_leg_cost",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "id": "measure_legs_retried_after_timeout",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -34293,9 +34323,19 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_binding_nodes",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "read_binding_owner",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_binding_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_bindings",
@@ -35416,6 +35456,11 @@
       "id": "read_commit_paths",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
+    },
+    {
+      "id": "read_commit_paths",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_commit_rules",
@@ -44881,6 +44926,11 @@
       "id": "read_unheld_anchors",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
+    },
+    {
+      "id": "read_unit_batches",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.sh"
     },
     {
       "id": "read_unit_commits",
@@ -54993,6 +55043,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "run_bc_walks",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "run_bench",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -64708,6 +64763,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "seed_batch_fixture",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
       "id": "seed_bound_kits",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -70038,6 +70098,11 @@
       "file": "tools/roles/answered-calls.test.sh"
     },
     {
+      "id": "write_commit",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
       "id": "write_committed_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -73578,6 +73643,11 @@
       "file": "tools/improve/improve.py"
     },
     {
+      "id": "write_state",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
       "id": "write_status",
       "kind": "function",
       "file": "tools/improve/selftest.py"
@@ -73786,6 +73856,11 @@
       "id": "write_undisposed_records",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "write_unit",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.test.sh"
     },
     {
       "id": "write_unit_plant",

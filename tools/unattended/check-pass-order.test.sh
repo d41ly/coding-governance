@@ -1182,5 +1182,52 @@ for half in spec product; do
   rm -rf "$T"
 done
 
+# ---- TOOL-aForeignRunner-3 AC6: THE FILE LISTS COME IN ONE READ. Every candidate commit of a unit the store did
+# ---- not answer is asked of one `git show`, so the leg starts no `git show --name-only` per unit. A `git`
+# ---- first on PATH logs each such call, over a build of two units and over one of four. Staged red by
+# ---- taking the leg's call of `read_commit_paths` out: the lone reads then grow with the units.
+L_TREES=()
+for k in 2 4; do
+  T=$(mktemp -d) || exit 2
+  ( cd "$T" || exit 2
+    git init -q . && git checkout -q -b main
+    git config user.email t@t; git config user.name t; git config commit.gpgsign false
+    mkdir -p ${PFX}${KIT_NAME} memory/builds/tL/spec .git/po
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+    git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+    { printf -- '---\nslug: tL\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tL-1..%s\n---\n# tL\n' "$k"
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      for ((u = 1; u <= k; u++)); do printf '| [ARCH-tL-%s — unit](spec/s%s.md) | 1 | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$u" "$u"; done
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tL/README.md
+    git add -A >/dev/null; git commit -q -m "records(tL): open the build" --no-verify
+    for ((u = 1; u <= k; u++)); do
+      printf '%s\n' "$u" > "${PFX}l$u.sh"; git add -A >/dev/null; git commit -q -m "ARCH-tL-$u: build the thing" --no-verify
+    done
+    L_GIT=$(command -v git)
+    printf '#!/usr/bin/env bash\ncase " $* " in *" show "*" --name-only --stdin "*) echo batch >> "%s" ;; *" show "*" --name-only "*) echo lone >> "%s" ;; esac\nexec "%s" "$@"\n' \
+      "$T/.git/po/log" "$T/.git/po/log" "$L_GIT" > .git/po/git
+    chmod +x .git/po/git ) >/dev/null 2>&1
+  o=$(cd "$T" && PATH="$T/.git/po:$PATH" bash "$LEG" 2>&1)
+  has   "file lists: a build of $k units is graded" "$o" "graded $k closed unit"
+  has   "file lists: its last unit is named at its build commit" "$o" "ARCH-tL-$k — BUILT at"
+  same  "file lists: $k units take one batch and no lone read" "$(<"$T/.git/po/log")" "batch"
+  L_TREES+=("$T")
+done
+# ...and nothing in the library forks more over four units than over two, with every walk through the candidate map
+# (TOOL-aForeignRunner-1, the closing review's M7). The leg's own total grows per unit by design, so a site of
+# its own must show as grown, which proves the reading can move. Staged red by a process put into
+# `build_commit`'s visit, and by the map declared under another name.
+_fcdir=$(resolve_kit_dir "$_rkd_py" gate-lint fork-count.sh "$HERE" 2>/dev/null) || _fcdir=""
+if [ -n "$_fcdir" ]; then
+  o=$(measure_leg_cost "${HERE%"$KIT_REL"}$_fcdir/fork-count.sh" "$LEG" "${L_TREES[@]}")
+  has   "walk cost: the leg's own sites grow with the units" "$o" " check-pass-order.sh:"
+  hasnt "walk cost: no site of the library grows with the units" "$o" " lib-unattended.sh:"
+  same  "walk cost: every walk took the map and visited its unit's candidates alone" "${o##*$'\n'}" "walk ok"
+else
+  echo "skip walk cost: the library's fork sites and the walks' visits — no gate-lint kit holding fork-count.sh resolves here; no arm counted"
+fi
+rm -rf "${L_TREES[@]}"
+
 echo "--- $n arms, exit $st"
 exit $st

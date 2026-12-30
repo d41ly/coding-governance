@@ -3990,6 +3990,28 @@ n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant m
 hit 'TOOL-fRoot-1-absent.md · Made-by act-5e6f7a8b9c0d does not resolve: not-local'
 hit 'TOOL-fRoot-1-malformed.md · Made-by act-7c8d9e0f1a2b does not resolve: malformed'
 hit 'record causes: 2 act id(s) in Made-by · 0 resolved'
+# --- TOOL-aForeignRunner-1 (AC1 AC2) — a native cause is judged only where this clone holds a session binding of its
+# --- build's node, and is named and counted where it is not; a cause no class matches, or none, is red everywhere. Red
+# --- on any grader put back on `check_cause_target`, on the CAUSE_NATIVES test dropped, on a node read past a header
+# --- (`check card`, whose binding names node f in its card alone), and on a claim's build misread, the fourth cause.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-not-local 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-not-local exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-not-local · PASS'
+hit 'check none · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check other · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check card · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check none · record causes: not judged · claims/fKeyed · caused-by intake-key f0e1d2c3b4a5'
+hit 'check own · record causes: causes · claims/fKeyed · caused-by f0e1d2c3b4a5 does not resolve: this node holds no intake-key'
+hit 'check own · record causes: 0 cause(s) not judged'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-malformed 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-malformed exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-malformed · PASS'
+hit 'check none · record causes: 0 cause(s) not judged'; hit 'check other · record causes: 0 cause(s) not judged'; hit 'check own · record causes: 0 cause(s) not judged'
+# ...and a session a `Gov-Session` trailer of a commit HEAD reaches names resolves with no binding of it anywhere, which
+# is how CI resolves every session cause. Red on the trailer read cut from `read_session_ids`.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-in-trailer 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-in-trailer exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-in-trailer · PASS'; hit 'check none · record causes: 0 causeless · 0 orphan(s)'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant none 2>&1)   # AC8's none
 hit 'record causes: record-kinds-legacy · 2 record row(s) (-), 0 section row(s) · memory.legacy-anchors none'; miss 'findings causes'
 # --- TOOL-dTotalRecall-36 AC6 — the writer census: a code file under the fixture's tool root spelling a Serves
@@ -6694,7 +6716,12 @@ done
 # probe that ran the lines alone; OWED: observed at the close.
 # RAISED 1202 -> 1232 by TOOL-dIndexedDesign-46, the closing review's M4 and M13: the symbol shapes' twenty and the two
 # boundary plants' ten, top-level and never skipped. COUNTED by the arms cut out and run alone.
-FLOOR_ASSERTIONS=1232
+# RAISED 1232 -> 1242 by TOOL-aForeignRunner-1 on 2026-12-30: the two cause plants' exit, PASS line and three count
+# lines each, top-level and never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 1242 -> 1248 by the fix pass of TOOL-aForeignRunner-1: the card state's count line, the claim's line under two
+# states, and the trailer plant's exit, PASS line and orphan line, top-level and never skipped. COUNTED by the block
+# cut out and run alone.
+FLOOR_ASSERTIONS=1248
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"
