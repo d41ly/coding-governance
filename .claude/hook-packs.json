@@ -373,6 +373,17 @@
         "budget-ms": 30000,
         "key": "none",
         "fragment": "tools/runtime/session-binding.fragment.json"
+      },
+      {
+        "name": "session-tick",
+        "matcher": "startup|resume",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/session-tick.sh\"",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/runtime/session-tick.fragment.json"
       }
     ],
     "Stop": [

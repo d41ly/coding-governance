@@ -317,6 +317,7 @@
       "SessionStart tools/check-wiring.sh",
       "SessionStart tools/process-monitor/procmon-hook.js",
       "SessionStart tools/runtime/session-binding.sh",
+      "SessionStart tools/runtime/session-tick.sh",
       "Stop tools/hooks/format-guard.js",
       "Stop tools/runtime/stop-guard.js",
       "StopFailure tools/runtime/stall-recorder.js",

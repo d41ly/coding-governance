@@ -1256,6 +1256,22 @@ def check_not_installable_selection() -> None:
                   str(got))
 
 
+def check_version_exemption() -> None:
+    """DEPL-dShippedRelease-78 AC19: over gov's own tree and descriptors, `version`'s rule reads the deployer's own constant and grades no
+    epoch of it, for `installable = false` alone: the same descriptor with that mark taken out is a finding, since no file it lands could
+    carry the constant to a target."""
+    gk = govkit_module()
+    root = gk.repo_root()
+    desc = gk.read_descriptors(root, gk.load_registry(root), gk.Report())["govkit"][0]
+    head = run_gov_git(root, "rev-parse", "HEAD")
+    kind, text, _mover, _n = gk.derive_epoch_state(root, "govkit", desc, head)
+    check("[dSR-78 AC19] the deployer's entry is passed over as not installable, its constant read",
+          kind == "skip" and "not installable" in text and _re.fullmatch(r"[0-9.]+", gk.resolve_version_value_at(root, desc, head)) is not None, text)
+    kind, text, _mover, _n = gk.derive_epoch_state(root, "govkit", {k: v for k, v in desc.items() if k != "installable"}, head)
+    check("[dSR-78 AC19] ...and with the mark gone the constant of a kit that lands no file is a finding",
+          kind == "broken" and text.startswith("FAILED · no ") and text.endswith(" source to measure"), text)
+
+
 def check_not_installable_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     """DEPL-dShippedRelease-21 AC3 (S3): in a COPY of gov, lib's registry row with its `installable` line taken out
     is refused naming both spellings, and so is its pathless `[[generated]]` row with no `check`, or with no `why`;
@@ -5637,12 +5653,19 @@ def check_adopter_register(tmp: pathlib.Path) -> None:
 
     def run_register(**over):
         argv = [x for k, v in {**good, **{f"--{k}": v for k, v in over.items()}}.items() if v is not None
-                for x in (k, v)]
+                for x in (k, *v.split("\0"))]   # a flag with no value rides behind the last one's
         return subprocess.run([sys.executable, str(g / PFX / KIT_NAMES["govkit"] / "govkit.py"), "register", *argv],
                               cwd=str(g), capture_output=True, text=True, encoding="utf-8", errors="replace",
                               env=STEPS_ENV)
 
     for label, over, want in (
+            ("a key that is no ref segment", {"key": "a..b"}, "register: --key 'a..b' is no lower-case segment of a ref: letters, digits, `-` "
+             "and `_`, a letter or a digit first. Nothing was written"),
+            ("a branch git reads as an option", {"branch": "-x"}, "register: --branch '-x' is no name git gives a branch. Nothing was written"),
+            ("a remote git reads as an option", {"remote": "-x"}, "register: the --remote given opens on a dash, which git reads as an "
+             "option. Nothing was written"),
+            ("a name of two lines", {"name": "Brand\nzz"}, "register: --name 'Brand\\nzz' holds a control character, which no line of a row "
+             "may. Nothing was written"),
             ("a branch the remote lacks", {"branch": "nope"}, "advertised no refs/heads/nope sha"),
             ("a remote that does not answer", {"remote": (tmp / "none.git").as_posix()}, "did not answer"),
             ("the name of a remote this checkout may hold", {"remote": "origin"}, "did not answer"),
@@ -5671,6 +5694,16 @@ def check_adopter_register(tmp: pathlib.Path) -> None:
     check("[dSR-31 AC3] a key already held gains the name on its own row, and says the grant was not tried",
           p.returncode == 0 and len(rows2) == len(rows) and rows2[-1]["names"] == ["Brandzz", 'Second "one"']
           and rows2[-1]["grant"] == "branch-push" and "declared, not tried" in p.stdout, f"{p.stderr} · {rows2}")
+    other, stood = tmp / "other.git", reg.read_bytes()
+    git(tmp, "clone", "-q", "--bare", str(bare), str(other))
+    p = run_register(remote=other.as_posix())
+    check("[dSR-78 AC52] a row that holds another remote is left as it is, naming the flag that moves it",
+          p.returncode == 2 and reg.read_bytes() == stood and p.stderr.strip() == "govkit: register: the row of adopter zz holds another "
+          "remote, and every offer goes where it says: add --move-remote to put the one given in its place. Nothing was written",
+          f"exit {p.returncode}: {p.stderr}")
+    p = run_register(remote=other.as_posix(), grant="read\0--move-remote")
+    check("[dSR-78 AC52] ...and with it the new one is on the row", p.returncode == 0 and gk.read_adopter_rows(g)[-1]["remote"] == other.as_posix(),
+          f"exit {p.returncode}: {p.stderr}")
 
     row = {"key": "a", "names": ["Brandzz"]}
     for label, planted, want in (
@@ -11727,6 +11760,7 @@ def main() -> int:
         check_walk_routes()
         check_retired_selection()
         check_not_installable_selection()
+        check_version_exemption()
         check_malformed_only_block()
         check_answers_parity(tmp / "ap")
         check_declared_default(tmp / "dd")
@@ -21878,7 +21912,7 @@ user_skills = "/tmp/gk-fake-skills"
                 ("a reached site called unreachable", '"run_kit_check": "refuse"', '"run_kit_check": "unreachable"',
                  "run_kit_check reads unreachable, and update reaches it: run_kit_check < _cmd_update"),
                 ("a refuse point that never asks", '        if test_offer_mode():\n            add_unrun("check"', '        if False:\n            add_unrun("check"',
-                 "run_kit_check reads refuse, and never asks test_offer_mode"),
+                 "run_kit_check reads refuse, and starts a process that no answer of test_offer_mode stops"),
                 ("a gov row over the target's own values", '"run_target_argv": "refuse"', '"run_target_argv": "gov"',
                  "run_target_argv reads gov, and its SHELL_EXEC_SITES row says target"),
                 ("a refuse row nothing reaches", '"hook_probe": "unreachable"', '"hook_probe": "refuse"',

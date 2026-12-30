@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 263 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 263 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -333,6 +333,7 @@ Inventories: gate-legs: 263 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · 
 | `SessionStart tools/check-wiring.sh` | foundation |
 | `SessionStart tools/process-monitor/procmon-hook.js` | process-monitor |
 | `SessionStart tools/runtime/session-binding.sh` | runtime |
+| `SessionStart tools/runtime/session-tick.sh` | runtime |
 | `Stop tools/hooks/format-guard.js` | agent-cap |
 | `Stop tools/runtime/stop-guard.js` | runtime |
 | `StopFailure tools/runtime/stall-recorder.js` | runtime |

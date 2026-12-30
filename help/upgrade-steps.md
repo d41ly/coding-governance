@@ -237,7 +237,8 @@ install.from = "any-commit"
 
 Gov cuts its first release some time after this key exists. Until then there is nothing to hold you to, so either value installs, the
 receipt reads `any-commit`, and the run prints `install.from — no release cut yet`. The first `update` after that release is
-the first one that can be refused.
+the first one that can be refused. A gov checkout cloned without tags holds no release either, so it asks its remote. Where the remote
+has one, the command is refused and names the `git fetch` to run; where the remote does not answer, a line says that nobody checked.
 
 A rollback is held to the key too, except to a commit this install ran: the receipt's `prior_commit`, or its own `gov_commit` after an
 `update` that stopped partway. So you can always take your last update back, whatever it replaced. To go further back,
@@ -299,7 +300,8 @@ re-renders, so a step meets the new files and the renders meet the moved ones:
   `attended: the step needs the target's code`, and writes
   `.governance/outbox/update-attended-step-<slug>.md`, naming the step, the command to run and what the
   step's own check said. Run it yourself, or let [`attend`](install.md#run-what-was-left) run it from your
-  terminal; the next `update --write` skips the step once its witness holds.
+  terminal; the next `update --write` skips the step once its witness holds. A step whose command only prints what to do exits 3, and
+  `attend` prints it and stops there, `attended`, with nothing failed.
 - **Read-only, and `--kits`.** Without `--write`, `update` prints `would walk <id>`
   for each pending step a write run would walk and runs none of them, witnesses included. A
   `--kits` run walks none and prints `steps: not walked` with the pending count; the next run without `--kits` walks them. A write run that

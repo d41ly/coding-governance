@@ -87,6 +87,8 @@ Give it the build you opened for the adoption, and that build's unit.
 - **Order.** An [upgrade step that waits for you](upgrade-steps.md) goes first, then each open command, then the trust that Codex asks
   for after a hook changed.
 - **Only from a terminal.** An agent or a script is refused, and nothing is run.
+- **If a step only tells you what to do**, as the [move of your backlog](upgrade-steps.md#your-backlog-from-one-file-a-family-to-one-a-build)
+  does, it prints that and stops, `attended`. That is no failure, and no question is raised. Do it, commit, and run the same command again.
 - **If one fails**, it stops there. What ran before is recorded. One question waits in your mailbox: run it again, or roll the update
   back. Fix the cause and run the same command: it starts at the one that failed. The same holds if you close the window halfway.
 - **It runs gov's own commands and no other.** If someone changed a row of `.governance/install.json` by hand, the command names that

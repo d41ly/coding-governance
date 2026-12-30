@@ -16,7 +16,8 @@ case.
 `platforms.verify` says what it reads:
 
     held   the newest record of a held half at the commit, or at most PLATFORM_WALK first-parent commits behind it · exit 0 always
-    bar    the newest record of a bar, looked for the same way                                                    · exit 1 on a miss
+    bar    the newest record of a bar, looked for the same way, and for the platform this host is the verdict its own
+           full bar left for the commit's tree, `<git common dir>/gate-verdict/<tree>`                              · exit 1 on a miss
     ci     the conclusion of the job `bar-<platform>` at the commit, by `remote_verdict.py`'s witness rule         · exit 1 on a miss
     off    nothing                                                                                                · exit 0
 
@@ -30,8 +31,8 @@ one is red, and where this host cannot reach one. Under any other value it says 
 Exit 0, 1 as above, or 2 refused: a policy value, a runner row or a commit that does not read. Nothing is verified by a refusal.
 
 WHAT IT DOES NOT CHECK: that a record was earned, since it is a file of this node; that a green means on one platform what it means
-on another, which the paired held runs own; and, under `bar`, the platform this host is, whose verdict no record holds until its bar
-ends.
+on another, which the paired held runs own; and, in the leg under `bar`, the platform this host is, whose verdict the runner writes as
+its bar ends.
 """
 import argparse
 import contextlib
@@ -51,8 +52,8 @@ if str(HERE) not in sys.path:
 import remote_verdict  # noqa: E402  the witness rule of a CI job
 from held_halves import HALF_RULES  # noqa: E402  the partition's rules, one per half
 from leg_factory import resolve_kit_dir  # noqa: E402  the kit's inline copy of the sibling resolver
-from verdict_backends import (Refusal, build_scratch_dir, read_common_dir, read_policy_value, read_tag_lines,  # noqa: E402
-                              read_tree_of, resolve_bash, run_git)
+from verdict_backends import (Refusal, build_scratch_dir, read_common_dir, read_local_verdict, read_policy_value,  # noqa: E402
+                              read_tag_lines, read_tree_of, resolve_bash, run_git)
 
 SAY = "platform-matrix"
 LEG = "platform matrix"
@@ -218,6 +219,17 @@ def derive_record_state(root, sha, platform, kind):
     return "verified" if same else "unverified", how
 
 
+def derive_own_state(root, sha, platform):
+    """`(state, how)` under `bar` of the `platform` this host is, by the verdict that the runner writes for a tree as its full bar ends:
+    this host's own bar has no launch and so no record beside the others', and a second copy of its verdict could differ from the
+    first (DEPL-dShippedRelease-78 S61). Where the runner left none that holds, a record filed for the platform answers."""
+    got = read_local_verdict({}, sha, read_tree_of(root, sha), root)
+    if got.state in ("GREEN", "RED"):
+        return {"GREEN": "verified", "RED": "red"}[got.state], f"this host's {got.why.removeprefix('the ')}"
+    state, how = derive_record_state(root, sha, platform, "bar")
+    return state, how if state != "unverified" else f"{how}, and this host's own bar left none: {got.why}"
+
+
 def derive_ci_state(root, sha, platform, responses):
     """`(state, how)` of `platform` by its job of the emitted workflow at `sha`."""
     backend = {"workflow": CI_WORKFLOW, "job": CI_JOB + platform, "step": CI_STEP}
@@ -235,13 +247,17 @@ def derive_platform_rows(root, sha, responses=None):
     if rc != 0:
         raise Refusal(f"{sha} names no commit here")
 
+    here = resolve_host_row(read_uname(), rows) if verify == "bar" else None
+
     def derive_state(platform):
         """`(state, how)` of one supported platform under the value read."""
         if verify == "off":
             return "off", f"{VERIFY_KEY} is off, so nothing was read"
         if platform not in rows:
             return "unverified", "no runner registered"
-        return derive_ci_state(root, full, platform, responses) if verify == "ci" else derive_record_state(root, full, platform, verify)
+        if verify == "ci":
+            return derive_ci_state(root, full, platform, responses)
+        return derive_own_state(root, full, platform) if rows[platform] is here else derive_record_state(root, full, platform, verify)
     return verify, [(platform, *derive_state(platform)) for platform in supported]
 
 
@@ -353,6 +369,18 @@ class MatrixWorld:
         path.parent.mkdir(parents=True, exist_ok=True)
         blob = run_git(self.root, "rev-parse", f"{sha}:{self.manifest}")[1] if blob is None else blob
         path.write_text(f"verdict\t{verdict}\nrun_id\tfx-1\nmanifest_blob\t{blob}\nkind\t{kind}\n", encoding="utf-8", newline="\n")
+
+    def read_tree(self, sha):
+        """The first 8 digits of the tree of `sha`."""
+        return read_tree_of(self.root, sha)[:8]
+
+    def write_own_verdict(self, sha, verdict):
+        """The verdict `verdict` of this host's own full bar on the tree of `sha`, as the runner leaves one."""
+        tree = read_tree_of(self.root, sha)
+        path = read_common_dir(self.root) / "gate-verdict" / tree
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f"tree\t{tree}\nsha\t{sha}\nverdict\t{verdict}\nkind\tfull\nrun_id\tfx-2\nreused\t0\nreused_cache\t0\nselection\tnone\n",
+                        encoding="utf-8", newline="\n")
 
     def write_answers(self, name, sha, jobs):
         """A folder of the saved answers of a push run at `sha`, `jobs` the conclusion of the bar step of each job by its platform."""
@@ -475,14 +503,24 @@ def check_record_case(w):
     w.check_lines("a green over another manifest is unverified, and a red stays one", w.run_verb("verify", "--sha", sha), 0,
                   *render_lines(f"red · {other}", f"unverified · {other}"))
     w.policy[VERIFY_KEY] = "bar"
-    w.check_lines("bar passes a held record over, and a miss exits 1", w.run_verb("verify", "--sha", sha), 1,
+
+    def read_unnamed():
+        """A host that no row names, so each platform is read by its record."""
+        return "Darwin"
+    w.check_lines("bar passes a held record over, and a miss exits 1", w.run_verb("verify", "--sha", sha, read_uname=read_unnamed), 1,
                   *(line.replace("no held", "no bar") for line in render_lines(absent, absent)))
     for platform in PLATFORM_DEFAULTS[SUPPORTED_KEY]:
         w.write_record(sha, platform, "GREEN", kind="bar")
-    w.check_lines("two green bars exit 0", w.run_verb("verify", "--sha", sha), 0, *render_lines(*[f"verified · bar run fx-1 at {here}"] * 2))
+    w.check_lines("two green bars exit 0", w.run_verb("verify", "--sha", sha, read_uname=read_unnamed), 0, *render_lines(*[f"verified · bar run fx-1 at {here}"] * 2))
     w.write_record(sha, "linux", "RED", kind="bar")
-    w.check_lines("one red bar exits 1", w.run_verb("verify", "--sha", sha), 1,
+    w.check_lines("one red bar exits 1", w.run_verb("verify", "--sha", sha, read_uname=read_unnamed), 1,
                   *render_lines(f"verified · bar run fx-1 at {here}", f"red · bar run fx-1 at {here}"))
+    w.check_lines("this host's own bar answers for its platform, by the verdict the runner left for the tree", w.write_own_verdict(
+        first, "GREEN") or w.run_verb("verify", "--sha", sha, read_uname=lambda: "Linux"), 0, *render_lines(
+            f"verified · bar run fx-1 at {here}", f"verified · this host's full bar, run fx-2, on tree {w.read_tree(sha)}"))
+    w.write_own_verdict(sha, "RED")
+    w.check_lines("and a red one of it exits 1", w.run_verb("verify", "--sha", sha, read_uname=lambda: "Linux"), 1, *render_lines(
+        f"verified · bar run fx-1 at {here}", f"red · this host's full bar, run fx-2, red on tree {w.read_tree(sha)}"))
     w.policy[VERIFY_KEY] = "off"
     off = f"off · {VERIFY_KEY} is off, so nothing was read"
     w.check_lines("off says so for each and reads no record", w.run_verb("verify", "--sha", sha, read_behind_record=None), 0, *render_lines(off, off))
@@ -521,7 +559,7 @@ def check_supported_case(w):
     w.check("the landed empty set is refused by the policy kit", rc == 2 and f"refused · {SUPPORTED_KEY} does not read: " in said
             and "never empty" in said, (rc, said))
     sha = w.write_commit({FX_POLICY: '[platforms]\nsupported = ["linux"]\nverify = "bar"\n'})
-    w.check_lines("the landed values are read", w.run_verb("verify", "--sha", sha, planted=False), 1,
+    w.check_lines("the landed values are read", w.run_verb("verify", "--sha", sha, planted=False, read_uname=lambda: "Darwin"), 1,
                   f"platform — linux · unverified · no bar record at {sha[:8]} or within {PLATFORM_WALK} commits behind it")
 
 
@@ -544,6 +582,11 @@ def check_ci_case(w):
     w.policy[remote_verdict.TRUST_KEY] = remote_verdict.TRUST[0]
     rc, said = w.run_verb("verify", "--sha", sha, "--ci-rows", answers)
     w.check("an unpinned workflow verifies nothing", rc == 1 and said.count("unverified · ci HELD · no pin: ") == 2, (rc, said))
+    sha = w.write_commit({CI_WORKFLOW: "on: push\n"})
+    w.policy[remote_verdict.PIN_KEY] = remote_verdict.derive_pin(w.root, sha, [CI_WORKFLOW])[1]
+    pinned = f"verified · ci GREEN · run 7 of {CI_WORKFLOW}, its pinned files at {sha[:8]} deriving the pin"
+    w.check_lines("DEPL-dShippedRelease-78 AC31: one the owner pinned does, and the pin covers this workflow and no other", w.run_verb(
+        "verify", "--sha", sha, "--ci-rows", w.write_answers("pinned", sha, both)), 0, *(f"platform — {name} · {pinned}" for name in both))
     w.policy[remote_verdict.TRUST_KEY] = "app-only"
     for path in answers.iterdir():
         path.unlink()

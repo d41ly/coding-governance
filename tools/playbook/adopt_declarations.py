@@ -16,7 +16,8 @@ would write. The sources:
     house      the roles kit's `house/policy.toml`, read as TOML, since the kit's own reader refuses a level below the
                floor: an effort other than gov's reading is a `roles.effort.*` value, a grant the role's `gates` lacks a
                `[[role]]` patch, and a model family's table is printed as kept, no key holding one
-    conf       each term of the `*_EXTRA` vocabularies of `.unattended.conf`, never sourced: an `[[item]]` row
+    conf       each term of the `*_EXTRA` vocabularies of `.unattended.conf`, never sourced: an `[[item]]` row. The file that
+               `DIRECTIVES_EXTRA_TABLE` names is printed as kept, since the driver reads its text from there
     role       a role file at HEAD that no receipt row names: a `[[role]]` row and its `[[workflow]]` rows
 
 An input the tree lacks prints one line and proposes nothing. One that is there and cannot be read prints why, and the
@@ -25,6 +26,10 @@ scan exits 1 after the rest is printed.
 HELD. A proposal nothing can land yet prints `held:` and why, is refused by `accept` and may be declined: a kind the kinds
 register gives no schema (`kind.gate-leg`, until TOOL-dWitnessedBar-28 lands one), a gov row the composition does not
 read, and an effort below the floor while `policy-file.guard` is not `owner-only`.
+
+ONE RULING HOLDS FOR ONE VALUE (DEPL-dShippedRelease-78 S77). A `ruling` record's Subject is the key, and behind it `@` and the
+hash of what the source said there, where it says more than the key does. So a leg, a role or an effort that changed since is asked
+again, once, under the key it had; what gov's own row says is no part of the hash. A record with no hash holds for every value.
 
 THE RULING. `--rule` is the owner's: `core.py` tests the terminal proof before it dispatches, and this module does for a
 direct run, before anything is read or written; a session holding the build's lease is refused as well. `decline` writes
@@ -79,6 +84,8 @@ CONF = ".unattended.conf"
 #: each vocabulary of the run conf and the gov step its terms join (§8 F2)
 VOCABULARIES = (("DOD_EXTRA", "step.deploy"), ("HALT_CODES_EXTRA", "step.deploy"), ("HOLD_CODES_EXTRA", "step.deploy"),
                 ("PHASES_EXTRA", "step.build"), ("DIRECTIVES_EXTRA", "step.build"))
+#: The one extension key of the run conf that is no vocabulary: a file of rows for the terms of another.
+DIRECTIVES_TABLE = "DIRECTIVES_EXTRA_TABLE"
 LEG_KIND = "gate-leg"
 LEG_OWNER = "TOOL-dWitnessedBar-28"   # the unit that lands that kind's schema
 OPTIONAL_MARK = "?"   # the mark of a grant whose leg a target may not hold, no part of the leg's name
@@ -87,7 +94,8 @@ OPTIONAL_MARK = "?"   # the mark of a grant whose leg a target may not hold, no 
 @dataclass(frozen=True)
 class Proposal:
     """One customization: `rows`, `(kind, row)` pairs for the overlay, or `value`, a policy key and its level; `held`
-    why nothing can land it yet; `lacks` the fields the owner supplies; `notes` lines for the owner."""
+    why nothing can land it yet; `lacks` the fields the owner supplies; `notes` lines for the owner; `said` what the source holds
+    under the key, None where the key says it all."""
     key: str
     source: str
     rows: tuple = ()
@@ -95,6 +103,7 @@ class Proposal:
     held: str = ""
     lacks: tuple = ()
     notes: tuple = ()
+    said: object = None
 
 
 class Unread(Exception):
@@ -249,7 +258,7 @@ def derive_leg_proposals(tree) -> tuple:
         tag = derive_unique_tag(f"leg.adopter.{derive_tag_segment(name)}", name, seen)
         if wrote is None:
             body = {k: v for k, v in leg.items() if k not in ("tag", "pack", *orows.DERIVED_KEYS) and v is not None}
-            out.append(Proposal(key, source, ((LEG_KIND, {"tag": tag, "pack": "adopter", **body}),), held=held))
+            out.append(Proposal(key, source, ((LEG_KIND, {"tag": tag, "pack": "adopter", **body}),), held=held, said=body))
             continue
         changed = {k: leg[k] for k in ("argv", "ceiling") if leg.get(k) is not None and leg[k] != wrote.get(k)}
         if not changed:
@@ -257,7 +266,7 @@ def derive_leg_proposals(tree) -> tuple:
         gov = str(leg.get("tag") or "")
         pin = "" if held else tree.derive_pin(LEG_KIND, gov)
         why = held or ("" if pin else f"the composition reads no gov leg {render_shown(gov) or 'with a tag here'}")
-        out.append(Proposal(key, source, ((LEG_KIND, {"tag": tag, "edges": f"amends={pin or gov}", **changed}),), held=why))
+        out.append(Proposal(key, source, ((LEG_KIND, {"tag": tag, "edges": f"amends={pin or gov}", **changed}),), held=why, said=changed))
     return out, []
 
 
@@ -297,7 +306,7 @@ def derive_house_proposals(tree) -> tuple:
             return
         low = lib.EFFORT_LEVELS.index(level) < lib.EFFORT_LEVELS.index(lib.EFFORT_FLOOR)
         guard = read_guard(tree.root) if low else lib.EFFORT_GUARD_OWNER
-        out.append(Proposal(derive_key("house", name), shown, value=(key, level),
+        out.append(Proposal(derive_key("house", name), shown, value=(key, level), said=level,
                             held="" if guard == lib.EFFORT_GUARD_OWNER else f"policy-file.guard is {guard}",
                             notes=(*((f"below-floor · gov's floor is {lib.EFFORT_FLOOR}, and only you may set less",) if low
                                      else ()), *more)))
@@ -337,7 +346,7 @@ def derive_house_proposals(tree) -> tuple:
             out.append(Proposal(
                 derive_key("house", f"gates.{slot}"), f"{rel}, gates.{render_shown(slot)}",
                 (("role", {"tag": f"role.adopter.{derive_tag_segment(slot)}-gates",
-                           "edges": f"amends={tree.derive_pin('role', row['tag'])}", "add": {"gates": lacking}}),),
+                           "edges": f"amends={tree.derive_pin('role', row['tag'])}", "add": {"gates": lacking}}),), said=legs,
                 held="" if "gates" in row else f"gov's {row['tag']} declares no gates, so the house file grants them and no "
                                                f"patch can"))
     return out, lines
@@ -350,7 +359,7 @@ def derive_conf_proposals(tree, build) -> tuple:
     text = read_document(tree.root, CONF, str)
     if text is None:
         return [], [f"conf · not here: {CONF}"]
-    names, held = dict(VOCABULARIES), {}
+    names, held, lines = {**dict(VOCABULARIES), DIRECTIVES_TABLE: ""}, {}, []
     for line in text.splitlines():
         key, value = parse_conf_line(line) or ("", "")
         if key.rstrip("+") not in names:
@@ -359,6 +368,8 @@ def derive_conf_proposals(tree, build) -> tuple:
         if key.endswith("+") or re.search(r"[$`\\]", value) or (raw[:1] in ("'", '"') and raw.find(raw[0], 1) < 0):
             raise Unread(f"{CONF}: {key.rstrip('+')} is no plain value on one line, and this scan runs no shell")
         held[key] = value.split()
+    if held.pop(DIRECTIVES_TABLE, ()):
+        lines = [f"conf · {DIRECTIVES_TABLE} · kept in {CONF} · it holds the text of the DIRECTIVES_EXTRA terms, and no row of the overlay does"]
     exits = {}
     if any(held.values()):
         definition = resolve_kit_dir("loop", "loop.toml", KIT_DIR) / "loop.toml"
@@ -375,7 +386,7 @@ def derive_conf_proposals(tree, build) -> tuple:
                            "returns": "the build's run record", "outcomes": ["done"],
                            "witness": {"class": "history", "by": f"{term}, a term of {vocabulary}, in the run record"},
                            "owner": build, "routes": {"done": exits[step]}}),), held=why))
-    return out, []
+    return out, lines
 
 
 def derive_role_proposals(tree) -> tuple:
@@ -417,7 +428,7 @@ def derive_role_proposals(tree) -> tuple:
         pairs = [("role", {"tag": f"role.adopter.{slot}", **body})]
         pairs += [("workflow", {"tag": f"workflow.adopter.{w['name']}",
                                 **{k: v for k, v in w.items() if k not in ("tag", *orows.DERIVED_KEYS)}}) for w in own]
-        out.append(Proposal(derive_key("role", slot), path, tuple(pairs), held=held if own else "", lacks=lacks,
+        out.append(Proposal(derive_key("role", slot), path, tuple(pairs), held=held if own else "", lacks=lacks, said=[row for _kind, row in pairs],
                             notes=tuple(notes)))
     return out, lines
 
@@ -445,8 +456,20 @@ def read_policy_leaf(root, key):
     return (got or {}).get(policy.parse_key(key))
 
 
+def derive_subject(proposal) -> str:
+    """The Subject a ruling of `proposal` records: its key, and behind it the hash of what its source said."""
+    if proposal.said is None:
+        return proposal.key
+    return f"{proposal.key}@{derive_hash(json.dumps(proposal.said, sort_keys=True, ensure_ascii=False, default=str))}"
+
+
+def derive_ruled(ruled, proposal):
+    """The `(record stem, ruling)` that holds for `proposal` as it stands, else None: the one of its value, or one over its key alone."""
+    return ruled.get(derive_subject(proposal)) or ruled.get(proposal.key)
+
+
 def read_key_rulings(root) -> dict:
-    """`{key: (record stem, ruling)}` over every build's `ruling` records, the first of a key kept: an install and a later
+    """`{subject: (record stem, ruling)}` over every build's `ruling` records, the first of a subject kept: an install and a later
     update rule under different builds."""
     iu.load_memory_tree_path()
     import adopt_program
@@ -585,10 +608,10 @@ def run_policy_door(root, key, level, build, unit) -> None:
         raise Refused(p.returncode, f"{SAY}: refused · the policy door exited {p.returncode}, so {key} is not ruled")
 
 
-def write_ruled_proposal(root, build, unit, proposal, ruling, reason) -> str:
-    """S4: `accept` lands the proposal's change and then its ruling, `decline` the ruling alone; -> the record's path."""
+def write_ruled_proposal(root, build, unit, proposal, subject, ruling, reason) -> str:
+    """S4: `accept` lands the proposal's change and then its ruling over `subject`, `decline` the ruling alone; -> the record's path."""
     def write_record():
-        return ai.write_ruling(root, build, unit, proposal.key, None, RULINGS[ruling], None, reason)
+        return ai.write_ruling(root, build, unit, subject, None, RULINGS[ruling], None, reason)
     if ruling == "decline":
         return write_record()
     if proposal.rows:
@@ -651,7 +674,7 @@ def run_scan(root, build, unit) -> int:
     ruled = read_key_rulings(root)
     for line in lines:
         print(f"{SAY}: {line}")
-    left = [p for p in proposals if p.key not in ruled]
+    left = [p for p in proposals if not derive_ruled(ruled, p)]
     for p in left:
         print("\n".join(render_proposal(root, p)))
     for line in unread:
@@ -672,9 +695,6 @@ def set_ruling(root, build, unit, key, ruling, reason, given) -> int:
         raise Refused(2, f"{SAY}: refused · --rule <key> {'|'.join(RULINGS)}, not {render_shown(ruling)}")
     if not reason.strip() or not reason.isprintable():
         raise Refused(2, f"{SAY}: refused · --reason <text> is required, on one line: a ruling says why")
-    first = read_key_rulings(root).get(key)
-    if first:
-        raise Refused(2, f"{SAY}: refused · {key} is ruled already, {first[1]} by {first[0]}, and a key takes one ruling")
     import adopt_program
     try:
         adopt_program.check_lease(root, build)
@@ -685,6 +705,9 @@ def set_ruling(root, build, unit, key, ruling, reason, given) -> int:
     if proposal is None:
         raise Refused(2, *[f"{SAY}: not read · {line}" for line in unread],
                       f"{SAY}: refused · nothing here is proposed as {render_shown(key)} · remedy: `adopt {VERB}` lists the keys")
+    subject, first = derive_subject(proposal), derive_ruled(read_key_rulings(root), proposal)
+    if first:
+        raise Refused(2, f"{SAY}: refused · {key} is ruled already, {first[1]} by {first[0]}, and a key takes one ruling while its value stands")
     if ruling == "accept" and proposal.held:
         raise Refused(2, f"{SAY}: refused · {key} is held: {render_shown(proposal.held)} · nothing written")
     if ruling == "decline" and check_written(root, proposal):
@@ -693,7 +716,7 @@ def set_ruling(root, build, unit, key, ruling, reason, given) -> int:
     if ruling == "accept":
         proposal = derive_completed(proposal, given)
     before = ie.read_dirty(root)
-    record = write_ruled_proposal(root, build, unit, proposal, ruling, reason.strip())
+    record = write_ruled_proposal(root, build, unit, proposal, subject, ruling, reason.strip())
     for rel in sorted({p[3:] for p in ie.read_dirty(root) - before} | {record}):
         print(f"{SAY}: wrote {render_shown(rel)}")
     for note in proposal.notes if ruling == "accept" else ():
@@ -894,7 +917,7 @@ class Bench:
     def read_ruling(self, key):
         import adopt_program
         got = [r["fields"] for r in adopt_program.read_build_records(self.root, ai.FX_BUILD, "ruling")
-               if r["fields"].get("Subject") == key]
+               if re.fullmatch(re.escape(key) + "(@[0-9a-f]{8})?", r["fields"].get("Subject", ""))]
         return (got[0]["Ruling"], got[0]["Reason"]) if len(got) == 1 else got
 
     def read_overlay(self, kind) -> list:
@@ -965,6 +988,28 @@ def arm_house_default(b):
     b.check("gov's own reading proposes nothing", rc == 0 and "declarations — none proposed" in said, said)
 
 
+def arm_value_changed(b):
+    """DEPL-dShippedRelease-78 AC63: a default the owner declined is asked again once the house file says another, and not while it
+    says the same, whatever else in it moved; and a ruling that names no value holds for each."""
+    key = "house#effort.default"
+    if not b.owner:
+        b.run_accept(key)
+        return
+    rc, said = b.run_rule(key, "decline")
+    b.check("the default is declined at the value it had", rc == 0 and key not in b.read_keys(), said)
+    ai.write_fixture_commit(b.root, {}, "the ruling")
+    house = f"{iu.derive_tool_rel(resolve_kit_dir('roles', 'roles_lib.py', KIT_DIR).name)}/house/policy.toml"
+    ai.write_fixture_commit(b.root, {house: derive_house_text("high", more="\n# a note\n")}, "another line of it")
+    b.check("the same value is not asked again", key not in b.read_keys())
+    ai.write_fixture_commit(b.root, {house: derive_house_text("xhigh")}, "another default")
+    b.check("a changed one is, once", b.read_keys().count(key) == 1)
+    rc, said = b.run_rule(key, "decline")
+    b.check("and takes a ruling of its own", rc == 0 and key not in b.read_keys(), said)
+    b.run_refused(key, "decline", f"{key} is ruled already, declined by ")
+    by_key = next(p for p in scan_declarations(b.root)[0] if p.key == key)
+    b.check("a ruling with no hash holds for every value", derive_ruled({key: ("r", "declined")}, by_key) == ("r", "declined"))
+
+
 def arm_house_low(b):
     """AC4: a default below the floor is marked, the owner's under `owner-only`, and held under another guard."""
     rc, said = b.run_core()
@@ -1001,6 +1046,10 @@ def arm_conf_vocab(b):
             and rows[0]["routes"] == {"done": "item.deploy.close"}, str(rows))
     ai.write_fixture_commit(b.root, {}, "the rulings")
     b.check("another build is asked neither again", b.read_keys(build="dUpdate") == [keys[1]])
+    ai.write_fixture_commit(b.root, {CONF: f'RUN_CLAIMS="on"\n{DIRECTIVES_TABLE}="docs/rows.md"\n'}, "a file of directive rows")
+    rc, said = b.run_core()
+    b.check("DEPL-dShippedRelease-78 S77: the file of the directives' rows is an input, named as kept", rc == 0 and f"adopt: conf · {DIRECTIVES_TABLE} · kept in "
+            f"{CONF} · it holds the text of the DIRECTIVES_EXTRA terms, and no row of the overlay does" in said.splitlines() and not b.read_keys(), said)
     ai.write_fixture_commit(b.root, {CONF: 'RUN_CLAIMS="on"\nDOD_EXTRA="$(date) one"\n'}, "a conf only a shell reads")
     rc, said = b.run_core()
     b.check("a value only a shell reads is said, exit 1", rc == 1 and "not read · .unattended.conf: DOD_EXTRA is no plain value" in said, said)
@@ -1088,6 +1137,7 @@ PLANTS = {
     "leg-kind-unregistered": (arm_leg_kind, {"legs": FX_CHANGED, "leg_kind": False}),
     "house-default": (arm_house_default, {"house": derive_house_text("high", "xhigh")}),
     "house-low": (arm_house_low, {"house": derive_house_text("low")}),
+    "value-changed": (arm_value_changed, {"house": derive_house_text("high")}),
     "conf-vocab": (arm_conf_vocab, {"conf": FX_TERMS}),
     "role-file": (arm_role_file, {"role": True}),
     "dies": (arm_dies, {"conf": FX_TERMS}),

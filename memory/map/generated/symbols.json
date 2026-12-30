@@ -3313,6 +3313,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "arm_value_changed",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "arm_wall",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -11758,6 +11763,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_hung_case",
+      "kind": "function",
+      "file": "tools/run-gates/check_currency.py"
+    },
+    {
       "id": "check_hv_line",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -12016,6 +12026,11 @@
       "id": "check_item_seeds",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_items_selftest",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_items_wired",
@@ -13543,6 +13558,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "check_orphaned_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "check_orphans",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -13551,6 +13571,11 @@
       "id": "check_ours",
       "kind": "function",
       "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "check_out_of_band",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_outcome_case",
@@ -14938,6 +14963,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_record_age",
+      "kind": "function",
+      "file": "tools/run-gates/check_currency.py"
+    },
+    {
       "id": "check_record_case",
       "kind": "function",
       "file": "tools/run-gates/check_currency.py"
@@ -15211,6 +15241,11 @@
       "id": "check_regenerate_tokens",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "check_register_values",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_registered",
@@ -18143,6 +18178,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_unfetched_release",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_unit_closed",
       "kind": "function",
       "file": "tools/runtime/progress.py"
@@ -18376,6 +18416,11 @@
       "id": "check_verify",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_version_exemption",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_version_line",
@@ -24003,6 +24048,11 @@
       "file": "tools/runlog/memory_measure.py"
     },
     {
+      "id": "derive_merge_stale",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_merged_stages",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
@@ -24441,6 +24491,11 @@
       "id": "derive_own_id",
       "kind": "function",
       "file": "tools/govkit/steps/conf_pins_home_dir.py"
+    },
+    {
+      "id": "derive_own_state",
+      "kind": "function",
+      "file": "tools/run-gates/platform_matrix.py"
     },
     {
       "id": "derive_owned_engine_refusals",
@@ -25973,6 +26028,11 @@
       "file": "tools/run-gates/owed_rows.py"
     },
     {
+      "id": "derive_ruled",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
+    },
+    {
       "id": "derive_ruling",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
@@ -26821,6 +26881,11 @@
       "id": "derive_stripped_text",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "derive_subject",
+      "kind": "function",
+      "file": "tools/playbook/adopt_declarations.py"
     },
     {
       "id": "derive_successor",
@@ -44238,6 +44303,11 @@
       "file": "tools/govkit/offer.py"
     },
     {
+      "id": "read_offer_composition",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "read_offer_row",
       "kind": "function",
       "file": "tools/govkit/offer.py"
@@ -45476,6 +45546,11 @@
       "id": "read_preflight_probes",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_prepared_merge",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_preset_assignment",
@@ -66120,6 +66195,11 @@
     {
       "id": "run_plants",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_plants",
+      "kind": "function",
       "file": "tools/run-gates/check_currency.py"
     },
     {
@@ -68041,6 +68121,11 @@
       "id": "run_stale_break_round",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_stale_drop",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "run_stale_plant",
@@ -73493,6 +73578,11 @@
       "file": "tools/runtime/selftest.py"
     },
     {
+      "id": "test_guarded",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "test_handkept_name_sets",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -75066,6 +75156,11 @@
       "id": "test_source_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "test_spawn",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "test_spec_greps_in_spec_order",
@@ -81106,6 +81201,11 @@
       "id": "write_wake_state",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "write_walk_carries",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_wall_record",

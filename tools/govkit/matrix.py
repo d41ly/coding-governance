@@ -32,6 +32,7 @@ import json
 import os
 import pathlib
 import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -1015,7 +1016,8 @@ def check_adopter_fixture(tmp: pathlib.Path) -> None:
     p = run_in_clone(fx, sys.executable, emitter, "--fixture")
     said = p.stdout + p.stderr
     check("mint-not-shipped: the emitter's own cases hold there, exit 0", p.returncode == 0, said)
-    check("mint-not-shipped: ...and none of them is a case of `mint`", " · held · " in said and "mint-" not in said, said)
+    cases = re.findall(r"^[\w ]+: fixture · (\S+) · ", said, re.M)   # the emitter's own lines: its output spells this project's folder too
+    check("mint-not-shipped: ...and none of them is a case of `mint`", bool(cases) and not [c for c in cases if c.startswith("mint-")], said)
     check("mint-not-shipped: ...and one that needs the deployer says that it was not driven",
           f" · NOT DRIVEN · no {KIT_NAMES['govkit']} kit is in this tree" in said, said)
 

@@ -91,7 +91,8 @@ It prints one line per step, `release — <environment> · <what>`:
 | `picked · <sha> · over <id>` | The commit it will promote, and the deployment it will replace. |
 | `red · <sha> · written and not running` | The engine put the commit there and it does not run. It is treated as a failed check: see [below](#when-the-check-fails). |
 | `held · ...` | It waits for you. Answer the owner item, and the next tick goes on. |
-| `stale · compare-and-swap refused` | Another node changed the environment first. Nothing was promoted and nothing was recorded. |
+| `stale · compare-and-swap refused` | Somebody changed the environment first. Nothing was promoted or rolled back, and nothing was recorded. |
+| `lease handed back · ...` | That somebody was no release of these kits, for instance you, by hand. The next tick starts again from what runs there now. |
 | `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
 
 The command exits 0 when it is done or has nothing to do, 2 when it refused or ended on a `dead probe`,

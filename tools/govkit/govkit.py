@@ -1082,7 +1082,7 @@ def check_adopter_rows(data: dict) -> list[dict]:
     empty or holding a blank, a column off the list, a `remote`, `branch` or `grant` that is not text, a
     `grant` outside `ADOPTER_GRANTS`, or a `remote` carrying a credential, whose value is never printed.
 
-    DOES NOT CHECK: that a key makes a ref name, or that a remote answers, which `cmd_register` probes."""
+    DOES NOT CHECK: that a key makes a ref name, or that a remote answers, which `cmd_register` asks."""
     raw = data.get("adopter") or []
     listed = [[str(x).strip() for x in a["names"]] if isinstance(a.get("names"), list) else [] for a in raw]
     spelled = [n.lower() for names in listed for n in names if n]
@@ -1146,14 +1146,32 @@ def render_adopter_text(text: str, at: int | None, row: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: str, grant: str) -> int:
-    """`register`, the owner's act that puts an adopter's remote, branch and grant on its row: the row is
-    graded by `check_adopter_rows`, then its branch is read off the remote, and only then is it written,
-    onto the row holding `key` or as a new one. A refusal leaves the register's bytes as they were.
+def check_register_values(root: pathlib.Path, key: str, name: str, remote: str, branch: str) -> None:
+    """A Refusal naming the first value `register` cannot take (DEPL-dShippedRelease-78 S62): a `key` that is no lower-case
+    segment of a ref, a `name` holding a control character, and a `branch` or a `remote` git would read as an option, or a
+    branch it refuses. The remote is named by its flag alone, since it may hold what must not be printed."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", key):
+        raise Refusal(f"register: --key {key!r} is no lower-case segment of a ref: letters, digits, `-` and `_`, a letter or a digit "
+                      "first. Nothing was written")
+    if any(ord(c) < 32 or ord(c) == 127 for c in name):
+        raise Refusal(f"register: --name {name!r} holds a control character, which no line of a row may. Nothing was written")
+    if remote.startswith("-"):
+        raise Refusal("register: the --remote given opens on a dash, which git reads as an option. Nothing was written")
+    if branch.startswith("-") or subprocess.run(["git", "-C", str(root), "check-ref-format", f"refs/heads/{branch}"],
+                                                capture_output=True).returncode:
+        raise Refusal(f"register: --branch {branch!r} is no name git gives a branch. Nothing was written")
+
+
+def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: str, grant: str, moved: bool = False) -> int:
+    """`register`, the owner's act that puts an adopter's remote, branch and grant on its row: the values are read by
+    `check_register_values` and the row is graded by `check_adopter_rows`, then its branch is read off the remote, and only
+    then is it written, onto the row holding `key` or as a new one. A row that holds another remote takes a new one under
+    `moved` alone, `--move-remote`, since every offer goes where the row says. A refusal leaves the register's bytes as they were.
 
     DOES NOT CHECK a `branch-push` grant: a push cannot be tried without pushing, so the first offer
     proves it."""
     path = resolve_tool_path(root, GOVKIT_DIR.name, ADOPTERS_FILE)
+    check_register_values(root, key, name, remote, branch)
     rows, name = read_adopter_rows(root), name.strip()
     at = next((i for i, a in enumerate(rows) if a["key"] == key), None)
     names = list(rows[at]["names"]) if at is not None else []
@@ -1162,6 +1180,9 @@ def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: s
     text = render_adopter_text(path.read_bytes().decode("utf-8"), at, {
         "key": key, "names": names, "remote": remote, "branch": branch, "grant": grant})
     check_adopter_rows(tomllib.loads(text))
+    if at is not None and rows[at]["remote"] not in (None, remote) and not moved:
+        raise Refusal(f"register: the row of adopter {key} holds another remote, and every offer goes where it says: add --move-remote "
+                      "to put the one given in its place. Nothing was written")
     # From a directory that is no repository, so `remote` is read as the URL the row will hold and
     # never as the name of one of THIS checkout's own remotes.
     with upgrade_steps.build_scratch_dir() as away:
@@ -5001,14 +5022,37 @@ def derive_install_source(release: str | None, newest: str | None) -> tuple[str 
     return None, "any-commit"
 
 
+def check_unfetched_release(root: pathlib.Path, target: pathlib.Path) -> None:
+    """Asked where this clone holds no release tag, which says nothing of its remote (DEPL-dShippedRelease-78 S58): a remote that
+    advertises one is a Refusal naming the fetch, where `target`'s `install.from` is `release-tag`; one that did not answer is a
+    line. Nothing is asked with no remote here, nor under `GOVKIT_NO_REMOTE_PROBE`, as in `resolve_measurer_currency`."""
+    if os.environ.get("GOVKIT_NO_REMOTE_PROBE"):
+        return
+    with set_remote_aside():
+        remote, _branch, _observed, refusal = resolve_remote(root)
+    if refusal or not remote:
+        return
+    rows, why = read_remote_refs(remote, RELEASE_TAG_GLOB, cwd=root)
+    if rows is None:
+        print(f"install.from — whether a release is cut is not verified: this clone holds no release tag and its remote {why}")
+        return
+    cut = derive_release_rows(rows)
+    if cut and read_install_from(target) == "release-tag":
+        raise Refusal(f"install.from is release-tag for this target, and this gov checkout holds no release tag though its remote has "
+                      f"{cut[-1]['tag']}: run `git fetch {remote} --tags` here, then check that release out or name it by --to. "
+                      "Nothing was installed")
+
+
 def check_install_from(root: pathlib.Path, target: pathlib.Path, rev: str) -> tuple[str | None, str]:
     """`derive_install_source`'s answer for gov's commit `rev`, once `target`'s `install.from` allows an install from it
     (DEPL-dShippedRelease-62 S1): `release-tag` with no release at `rev` and one cut elsewhere is a Refusal naming the
     newest. The tags are read first, and the policy only where one exists and none is at `rev`, so the first release is no
-    precondition of an install. A writer asks before its first write and records this answer, deciding nothing after it; a
+    precondition of an install; where this clone holds none, `check_unfetched_release` asks its remote. A writer asks before its first write and records this answer, deciding nothing after it; a
     preview asks too (DEPL-dShippedRelease-104). The text serves `apply`, which installs the checkout's HEAD, and the verbs
     whose `--to` may name another commit, where checking a release out changes nothing."""
     release, newest = read_commit_release(root, rev)
+    if newest is None:
+        check_unfetched_release(root, target)
     if newest and not release and read_install_from(target) == "release-tag":
         raise Refusal(f"install.from is release-tag for this target, and gov commit {rev[:8]} is no release. The "
                       f"newest is {newest}. Where the command names --to, name a release there; where it names none, "
@@ -11121,6 +11165,8 @@ def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) 
     waits for a person, then each open order of a hook and of a trust, in that order, through `run_target_argv`, and each that exits 0
     is recorded as it ends. The first that does not stops the walk: what stands before it is recorded, it and the rest stay open, and
     one owner item offers `rerun` or `rollback` under `build`. So a run that died, or one after a repair, starts where this one ended.
+    A step whose command is a recipe, `upgrade_steps.RECIPE_EXIT`, printed what the owner runs in its place: the walk stops there too,
+    `attended`, its row as it stood and no item raised (DEPL-dShippedRelease-78 S19).
 
     IT RUNS AN OWNER'S TERMINAL ALONE, which `check_terminal_proof` reads off standard error, and never under an offer. What it runs is
     gov's own command for a row it knows, filled with `build` and `unit`: no word of a command is read from the receipt, which a person
@@ -11135,7 +11181,7 @@ def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) 
         raise Refusal("attend: --target is gov's own tree, which no install and no update leaves an order in")
     if not (target / ".governance" / "install.json").is_file():
         raise Refusal("attend: the target has no install receipt, so nothing was left for you here")
-    walk, failed = load_sibling("kit_walk"), None
+    walk, failed, waits = load_sibling("kit_walk"), None, None
     take_write_lock(target, "attend")
     try:
         rows, strange = walk.read_attended_rows(root, target, build, unit)
@@ -11149,6 +11195,11 @@ def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) 
                 print(f"govkit attend — [{n}/{len(rows)}] {row['id']} · {shlex.join(row['argv'])}", flush=True)
                 try:
                     status = run_target_argv(row["argv"], target, attended=True).returncode
+                    if row["step"] is not None and status == upgrade_steps.RECIPE_EXIT:
+                        waits = row["id"]
+                        print(f"govkit attend — {waits} · attended · it is yours to run as it says above, and it and what follows stay open: "
+                              f"do it, commit, and run this again, which takes it as done")
+                        break
                     why = f"it exited {status}" if status else walk.check_attended_undone(root, target, row)
                 except OSError as exc:
                     why = f"it did not start: {exc}"
@@ -11165,7 +11216,7 @@ def cmd_attend(root: pathlib.Path, target: pathlib.Path, build: str, unit: str) 
         walk.write_step_item(target, build, failed)
     elif not rows:
         print("govkit attend — nothing waits for you here")
-    return 1 if failed or strange else 0
+    return 1 if failed or waits or strange else 0
 
 
 def render_row_order(kind: str, row: dict, to_commit: str, body: str) -> str:
@@ -16446,7 +16497,7 @@ USAGE = """usage:
   govkit.py adopt  --target <path> [--to <rev>] [--pin <path>=<rev> ...] [--re-adopt] [--write]
                    [--staged] [--suggest-pins]
   govkit.py intake --target <path> [--kits a,b | --all] [--answer key=value ...]
-  govkit.py register --key <k> --name <brand> --remote <url> --branch <b> --grant <scope>
+  govkit.py register --key <k> --name <brand> --remote <url> --branch <b> --grant <scope> [--move-remote]
   govkit.py install --target <path> [--kits a,b | --all] [--answer key=value ...]
   govkit.py attend --target <path> --build <slug> --unit <id>
 
@@ -16974,11 +17025,12 @@ def main(argv: list[str]) -> int:
             return cmd_cut(repo_root(), argv[1:])
         if argv[0] == "register":
             # Every flag is required and none is echoed: a `--remote` may hold what must not be printed.
-            want = ("--key", "--name", "--remote", "--branch", "--grant")
+            want, moved = ("--key", "--name", "--remote", "--branch", "--grant"), argv[-1] == "--move-remote" and len(argv) == 12
+            argv = argv[:-1] if moved else argv
             if len(argv) != 11 or sorted(argv[1::2]) != sorted(want):
-                raise Refusal(f"register needs each of {', '.join(want)} once, each with its value")
+                raise Refusal(f"register needs each of {', '.join(want)} once, each with its value, and takes --move-remote last")
             given = dict(zip(argv[1::2], argv[2::2]))
-            return cmd_register(repo_root(), *(given[f] for f in want))
+            return cmd_register(repo_root(), *(given[f] for f in want), moved)
         if argv[0] == "attend":
             want = ("--target", "--build", "--unit")
             if len(argv) != 7 or sorted(argv[1::2]) != sorted(want):

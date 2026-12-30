@@ -755,7 +755,8 @@ Three things take a build out while it is still running, and each leaves a row i
   ```
 
 Every landing ends in one class. The lander writes it on your machine, in `gov/landing-outcome/<sha>` under
-the git common directory, one small file for each commit it tried. Nothing deletes them.
+the git common directory, one small file for each commit it tried. Nothing deletes them. A file that says a commit landed keeps
+saying so: a later run over that commit adds one line, `again: <what it found>`.
 
 | Class | What happened | What `land` does next |
 |---|---|---|

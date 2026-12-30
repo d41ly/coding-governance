@@ -453,6 +453,20 @@ def run_tagged_clone(w: CaseWorld) -> None:
     left = read_left()
     w.check("with GOVKIT_INSTALL_FROM unset, apply past the tag refuses, naming the tag and the variable, and writes nothing",
             rc == 2 and CASE_REFUSAL % (head[:8], tag) in out and "by GOVKIT_INSTALL_FROM" not in out and not left, (rc, left, out[-900:]))
+    tagless = w.tmp / "tagless"
+    steps.run_fixture_git(w.tmp, "clone", "-q", "--no-tags", bare.as_posix(), tagless.as_posix())
+    w.gov, hub, asked = tagless, steps.run_fixture_git(tagless, "remote"), {"GOVKIT_NO_REMOTE_PROBE": ""}
+    rc, out = w.run("apply", "--target", str(t), **asked)
+    want = (f"govkit: install.from is release-tag for this target, and this gov checkout holds no release tag though its remote has {tag}: run `git "
+            f"fetch {hub} --tags` here, then check that release out or name it by --to. Nothing was installed")
+    w.check("DEPL-dShippedRelease-78 AC48: a clone made with no tags refuses, naming the fetch, and writes nothing", rc == 2 and
+            want in out.splitlines() and not read_left(), (rc, out[-900:]))
+    steps.run_fixture_git(tagless, "remote", "set-url", hub, (w.tmp / "gone.git").as_posix())
+    rc, out = w.run("apply", "--target", str(w.build_target("dead", policy=CASE_RELEASE_ONLY)), **asked)
+    w.check("DEPL-dShippedRelease-78 S58: and with that remote gone it installs, saying that the list was not verified", rc == 0 and (
+        "install.from — whether a release is cut is not verified: this clone holds no release tag and its remote did not answer (exit 128)")
+        in out.splitlines(), (rc, out[-900:]))
+    w.gov = clone
     rc, out = w.run("apply", "--target", str(t), GOVKIT_INSTALL_FROM="any")
     left = read_left()
     w.check("a value the key does not allow refuses, naming the variable and the values, and writes nothing",

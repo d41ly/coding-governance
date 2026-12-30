@@ -354,6 +354,10 @@ def check_environments(w):
     rc, said = run_release(w, "tick")
     w.check("a name no row registers is refused by it", rc == 2 and "absent" in said and not read_calls(w, "read-current"),
             said.strip())
+    set_policy_text(w, 'release.environments = ["prod.eu"]\nrelease.env."prod.eu".engine = "gone"\nrelease.env."prod.eu".verify = "stub-verify"\n')
+    rc, said = run_release(w, "tick")
+    w.check("DEPL-dShippedRelease-78 AC16: a name that holds a dot has its own keys, quoted, and is refused by what they say", rc == 2 and
+            "release.env.prod.eu.engine names gone" in said and "no catalogue key" not in said, said.strip())
 
 
 def check_stale_rollback(w):
@@ -379,8 +383,8 @@ def check_stale_rollback(w):
     w.check("past its expiry it is taken over, and an id read at the new pick is expected and holds", rc == 0 and
             theirs[1] == third and read_lease_state(w) == ("live", "3"), (theirs, read_lease_state(w)))
     rc, said = run_release(w, "item", "route", "staging")
-    w.check("the stale holder's rollback says it was dropped", rc == 0 and "dropped · compare-and-swap refused" in said,
-            said.strip().splitlines()[-1:])
+    w.check("the stale holder's rollback says so in the words a promotion does, and hands back no lease that is another's", rc == 0 and
+            said.splitlines()[-1:] == ["release — staging · stale · compare-and-swap refused"], said.strip().splitlines()[-2:])
     w.check("the engine was asked with the old id and refused it", read_calls(w, "rollback") == [
         "rollback staging %s --expect %s = 3" % (first, ours[0])], read_calls(w, "rollback"))
     w.check("and the environment runs what the new holder put there", read_state(w) == theirs, read_state(w))
@@ -390,6 +394,42 @@ def check_stale_rollback(w):
         run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
     w.check("the new holder ends its own pass", read_outcome(w, third) == "verified" and read_lease_state(w)[0] == "released",
             read_lease_state(w))
+
+
+def check_out_of_band(w):
+    """DEPL-dShippedRelease-78 AC49 and AC60: an operator moves the environment between a pick and its promotion, then between a promotion
+    and its rollback, with no pass of anybody's. Each time the pass ends in the one line, the lease is handed back, and the next
+    tick, another session's too, goes on over what the operator put there. An engine that ends in no exit of its table is unreachable."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    first = write_landing(w)
+    w.check("the first commit is verified", run_release(w, "tick")[0] == 0 and read_outcome(w, first) == "verified", read_state(w))
+    second, said_so = write_landing(w), ["release — staging · stale · compare-and-swap refused",
+                                         "release — staging · lease handed back · staging was moved with no pass of ours, and the next tick picks anew"]
+
+    def run_operator(sha):
+        """The engine's own promotion, by a person."""
+        return adapters.run_adapter_argv(rel.resolve_engine("staging", w.a), "run", (
+            "promote", "staging", sha, "--expect", read_state(w)[0]), w.a)[0]
+    for name in ("pick", "approve-auto"):
+        run_release(w, "item", name, "staging")
+    moved = run_operator(first)
+    rc, said = run_release(w, "item", "promote", "staging")
+    w.check("a promotion over the operator's move is stale, and its lease is handed back", (moved, rc) == (0, 0) and said.splitlines()[-2:] == said_so and
+            read_lease_state(w)[0] == "released" and rel.read_pass("staging", w.a) == {}, (moved, rc, said, read_lease_state(w)))
+    rc, said = run_release(w, "item", "pick", "staging", clone=w.b, session=FX_OTHER)
+    w.check("and another session picks at once, over what stands there", rc == 0 and "held elsewhere" not in said and "picked · %s · over %s" % (
+        second[:8], read_state(w)[0]) in said, said)
+    write_verify_exit(w, second, 1)
+    for name in ("approve-auto", "promote", "verify"):
+        run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
+    moved = run_operator("f" * 40)   # no commit of ours, since a rollback finds its own there already
+    rc, said = run_release(w, "item", "route", "staging", clone=w.b, session=FX_OTHER)
+    w.check("a rollback over one prints the same and hands it back too", (moved, rc) == (0, 0) and said.splitlines()[-2:] == said_so and
+            read_lease_state(w)[0] == "released" and read_outcome(w, second) is None, (moved, rc, said))
+    write_mode(w, promote=[255, 255])
+    for name in ("pick", "approve-auto", "promote"):
+        rc, said = run_release(w, "item", name, "staging")
+    w.check("an exit of no row reads unreachable, and an owner is asked", "engine stub · promote · unreachable" in said and rc == 3, (rc, said))
 
 
 def check_pick(w):
@@ -1137,6 +1177,7 @@ CASES = {
     "slot": ("the core's green road over one runner and none", check_slot),
     "environments": ("names and keys that are refused, and no environment", check_environments),
     "stale-rollback": ("a holder taken over between its promotion and its rollback", check_stale_rollback),
+    "out-of-band-move": ("an operator's own move under a promotion and under a rollback", check_out_of_band),
     "pick": ("three landings, two environments and a second holder", check_pick),
     "pick-floor": ("five landings, each way a release ends and a record that does not read", check_pick_floor),
     "pick-stop": ("each outcome over two unrecorded landings, with a verified one below and with none", check_pick_stop),

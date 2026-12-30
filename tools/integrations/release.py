@@ -17,8 +17,10 @@ takes it up again. Its working facts are the file `<git-common-dir>/release/<env
 never an authority: another node has none, takes a stale lease over and picks again.
 
 THE FENCE is the engine's compare-and-swap. Each `promote` and `rollback` names the deployment id this pass itself read or
-made, so a holder that was taken over changes nothing: the engine refuses it, exit 3, and the pass records nothing and releases
-nothing. A record is written only while the lease still stands at the pass's epoch.
+made, so a holder that was taken over changes nothing: the engine refuses it, exit 3, and the pass records nothing and leaves the
+lease to whoever holds it. Where the lease still stands at the pass's epoch nobody took over: an operator moved the environment
+out of band, so the lease is handed back and the next tick picks anew over what stands there (DEPL-dShippedRelease-78 S59). A
+record is written only while the lease still stands at the pass's epoch.
 
 A SWAP THAT DOES NOT RUN, the engine's exit 5, is a red and no refusal: the environment may be down, so nothing is tried again
 and nobody asked, the verify is passed by, and `item.release.route` acts on it as on a failed verify. The environment then holds
@@ -258,6 +260,17 @@ def run_lease_release(environment, root):
     said = run_lease_act("release", environment, root)
     if " · released · " not in said:
         raise ValueError("the lease of %s is not released: %s" % (environment, said))
+
+
+def run_stale_drop(environment, held, root):
+    """The end of a pass whose compare-and-swap the engine refused -> `dropped`. The pass is over, and nothing is recorded; its lease is
+    handed back where it still stands at the pass's epoch, read anew, since no other holder is there to do it."""
+    print_step(environment, "stale", "compare-and-swap refused")
+    remove_pass(environment, root)
+    if check_lease_held(environment, held["epoch"], root):
+        run_lease_release(environment, root)
+        print_step(environment, "lease handed back", "%s was moved with no pass of ours, and the next tick picks anew" % environment)
+    return "dropped"
 
 
 # ----------------------------------------------------------------------------------------------- the records
@@ -729,7 +742,7 @@ def run_promote_tries(environment, engine, held, root):
 
 def run_release_promote(environment, root):
     """`item.release.promote`: the picked commit promoted over the deployment id read at the pick -> `promoted`; `dropped`
-    where the compare-and-swap was refused, nothing recorded and the lease left as it stands; `red` where the engine wrote it
+    where the compare-and-swap was refused, by `run_stale_drop`; `red` where the engine wrote it
     and it does not run, kept as the pass's verdict with no deployment id; `unverified` where the engine refused or did not
     answer twice and the owner says to record it so, or said to try again and it failed again; None while that is asked, or while
     a retry waits for its draw. Each retry draws first, by `run_promote_tries`, and one that finds the budget spent asks the owner
@@ -760,9 +773,7 @@ def run_release_promote(environment, root):
         if word == "spent" and answer is None:
             return None
         if word == "stale":
-            print_step(environment, "stale", "compare-and-swap refused")
-            remove_pass(environment, root)
-            return "dropped"
+            return run_stale_drop(environment, held, root)
         if word == "done":
             write_pass(environment, held, root, deployment_id=at)
             print_step(environment, "promoted", held["sha"][:8], "as %s" % at)
@@ -869,9 +880,10 @@ def run_release_rollback(environment, held, root):
         return "halted"
     word, at = run_engine_move(resolve_engine(environment, root), "rollback", environment, target, held.get("deployment-id"),
                                held, root)
-    if word in ("stale", "lost"):
-        print_step(environment, "dropped", "compare-and-swap refused" if word == "stale" else
-                   "the lease moved past epoch %s, and nothing is rolled back" % held["epoch"])
+    if word == "stale":
+        return run_stale_drop(environment, held, root)
+    if word == "lost":
+        print_step(environment, "dropped", "the lease moved past epoch %s, and nothing is rolled back" % held["epoch"])
         return "dropped"
     rc = run_verify_adapter(environment, target, root)[0] if word == "done" else None
     print_step(environment, "rollback to %s" % target[:8], {"written": FAILED_WORDS[WRITTEN]}.get(word, word) if (

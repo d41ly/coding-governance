@@ -826,9 +826,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   not 0 stops it and is its own, 3 meaning held and not failed. Every item is idempotent, so the same command
   resumes, from this node or from one that took the build over. The items around the landing:
   - `--deploy current <slug>`: whether a green verdict still stands for the tree about to land. Under
-    `verdict.tree` `prepared-merge` HEAD must be a merge onto the tip the remote advertises now; under
-    `build-tip` the build's own side is judged and the tip is not. `current` exit 0, `stale` exit 1, back to
-    Test; the answer is kept at `refs/gov/comparison/<compared sha>`.
+    `verdict.tree` `prepared-merge` the landing merge HEAD holds, under any commits of records, must sit on the
+    tip the remote advertises now; under `build-tip` the build's own side is judged and the tip is not. `current`
+    exit 0, `stale` exit 1, back to Test, the answer kept at `refs/gov/comparison/<compared sha>`; a verdict of
+    `HELD`, `NONE` or `DEAD PROBE` is no answer, exit 2, and keeps none.
   - `--deploy mandate <slug>`: under `autonomy` `plan-only` the plan's authorization, as `--authorization`
     reads it, or a placed patch's ratification; under `three-gates` and `every-stage` the owner's disposition
     of the gate before `item.deploy.mandate`, never the plan's alone. Exit 1 names what is missing.
@@ -940,7 +941,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `commits.squash`, ` · outside: <n> commit(s)` for commits of the default branch no landing names, and
   ` · prior-derived` where the tip before came from the graph and not from the lander's record. A derived range never
   replaces a recorded one. It ends on `carries: <value>`, its exits are those of `--deploy field`, and no range is
-  exit 2. No walk runs it yet: DEPL-dShippedRelease-78 S13 adds that. Dark behind `RUN_CLAIMS`, as `field` is.
+  exit 2. The walk after a landing runs it once `item.deploy.record` ends 0, and goes on whatever it exits.
+  Dark behind `RUN_CLAIMS`, as `field` is.
   `--deploy distill <slug> <sha>` runs `item.deploy.distill` (DEPL-dShippedRelease-2), which confirms that
   the decision rows a build owes are in the log at the landed SHA. Nothing writes those rows yet, so it
   joins nothing: it sets the field `distill` to `unarmed · stand-in <owner> · <sha>`, the owner being the

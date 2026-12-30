@@ -165,7 +165,8 @@ With no flag it only reads. Each proposal prints its key, the file it came from 
 | `role` | a role file gov did not write, with the workflow entries that name it | a `[[role]]` row and its `[[workflow]]` rows |
 
 An input you do not have is one line, and a tree with nothing to propose ends with `none proposed`. An input that is there and
-does not read is named, and the run then exits 1. A table for one model family stays in the house file, since no policy key
+does not read is named, and the run then exits 1. The file that `DIRECTIVES_EXTRA_TABLE` names stays in the run conf: it holds the text
+of your terms, and no row does. A table for one model family stays in the house file, since no policy key
 holds one.
 
 **Rule each key once**, from your own terminal:
@@ -179,7 +180,9 @@ python <prefix>/playbook/core.py adopt declarations --build <slug> --unit <id> -
   For a value it shows you the change first and asks you to type `yes`, then prints the `Gov-Policy:` line your commit must
   carry. Commit all that it wrote together.
 - **`decline`** writes the ruling and changes nothing. A declined term stays in your run conf, where the kits still read it.
-- A ruled key is never proposed again, whichever build ruled it. Ruling it a second time is refused, naming the first.
+- A ruled key is not proposed again while its value stands, whichever build ruled it, and ruling it a second time is refused, naming
+  the first. Change the leg, the level or the role, and the key is proposed once more for the new value. A term of the run conf is its
+  own value, so it is asked once.
 - An agent, a script and a session that holds the build's lease are refused with exit 2, and nothing is written.
 - **If an accept is cut off halfway**, the scan says that the change is written with no ruling. Run the same accept again to
   finish it.

@@ -116,7 +116,9 @@ adapter row does. Give yours one, and the value is refused where this kit is not
   `nothing · dead probe · <sha> off this clone's line, ...`, exit 2, and no other environment's. It is never dropped, since the
   environment may run that commit. A person puts the commit back, or deletes the ref that the line names; no tick does either.
 - `release.py record` takes any commit, one that is not on the default branch too, and that one then holds the environment so.
-- A refused compare-and-swap records nothing and releases nothing.
+- A refused compare-and-swap records nothing, and prints `release — <environment> · stale · compare-and-swap refused` for a promotion
+  and a rollback alike. The lease is read anew: where it moved on it is another's and is left, and where it still stands at the pass's
+  epoch an operator moved the environment, so it is handed back and the next tick picks over what stands there.
 - A promotion that failed is tried once more, and again where its owner orders it. Each such retry first draws one `release-retry` on
   the rework budget of the build that landed the commit, by the loop kit's `budget.py draw` (DEPL-dShippedRelease-30). Where the draw
   says `exhausted` nothing is tried and the owner is asked, under a new item each time. Where it says `contention`, because that
