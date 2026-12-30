@@ -612,3 +612,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T02:20:32Z dispatch · item cfe1488e DEPL-dShippedRelease-9 · reason WIRE-INTO-PROJECT.md tools/playbook/render_playbook.py tools/playbook/instruction_units.py tools/playbook/renderers.toml tools/govkit/check_runbook_parity.py tools/govkit/selftest.py
 
 2026-12-30T02:20:34Z brief · item DEPL-dShippedRelease-9 · reason d32a742357d8 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md
+
+2026-12-30T02:23:12Z dispatch · item f2c963b4 DEPL-dShippedRelease-140 · reason tools/govkit/matrix.py tools/integrations/ci/ci_emit.py
+
+2026-12-30T02:23:14Z brief · item DEPL-dShippedRelease-140 · reason c7829cf33924 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-build-brief.md
