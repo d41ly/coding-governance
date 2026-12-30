@@ -10,7 +10,7 @@
 
 ```
 # run-gates | leg layer dependencies (the core never depends on an expansion) | exit 1
-layers: RED tools/unattended/check-brief-recorded.test.sh:1173 · probe · core kit unattended depends on non-core kit gate-lint, and no optional row of its descriptor names the file as part
+layers: RED tools/unattended/check-brief-recorded.test.sh@f3eba44c:1173 · probe · core kit unattended depends on non-core kit gate-lint, and no optional row of its descriptor names the file as part
 layers: not read: a path computed at run time, JavaScript, a file no descriptor claims, a path that names no file the kit ships, and a bare kit name inside a string or a here-document
 layers: 12 layer row(s), 32 kit descriptor(s); edges by kind: import 9 · dynamic 0 · probe 78 · copy 6 · shell 0 · requires-if 2; 94 allowed, 1 red; 0 contract red(s)
 ```
