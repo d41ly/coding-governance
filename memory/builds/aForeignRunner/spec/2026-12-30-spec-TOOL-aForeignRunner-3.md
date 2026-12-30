@@ -11,6 +11,7 @@
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md) | deviation | — |
+| [2026-12-30-build-TOOL-aForeignRunner-3-reuse-scout-a.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-reuse-scout-a.md) | research | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
@@ -18,6 +19,8 @@
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-3-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-4-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-4-spec-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-5-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-5-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-6-reuse-scout.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-6-reuse-scout.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md) | research | — |
