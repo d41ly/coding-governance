@@ -636,3 +636,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T08:05:28Z dispatch · item e5a03f07 DEPL-dShippedRelease-131 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/workflows/review_pin.py tools/run-gates/check_currency.py tools/policy/check_policy.py
 
 2026-12-30T08:05:29Z brief · item DEPL-dShippedRelease-131 · reason f83b70e8ce07 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-131-build-brief.md
+
+2026-12-30T08:54:20Z dispatch · item aae1c3aa DEPL-dShippedRelease-138 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/workflows/review_replay.py tools/workflows/replay_scorer.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/harness_census.py tools/govkit/matrix.py tools/integrations/kit.toml tools/integrations/release.py tools/integrations/release_fixture.py tools/lib/resolve-python.test.sh tools/govkit/registry.toml tools/gate-legs.json help/deploy.md help/release.md
+
+2026-12-30T08:54:22Z brief · item DEPL-dShippedRelease-138 · reason d2a558ca195c memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-build-brief.md
