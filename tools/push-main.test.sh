@@ -322,7 +322,8 @@ fail=0
 # 260 = 251, this build's count at its second merge of main, + the nine rows of TOOL-aNamedLanding-1, 117 to 124, joined at
 # dShippedRelease's fourth merge of main. Counted by adding; no suite ran.
 # 261 = 260 + the one row of DEPL-dShippedRelease-106, 125, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=261
+# 262 = 261 + the one row of DEPL-dShippedRelease-144, 24b, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=262
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -1361,6 +1362,42 @@ if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ]; then
     || bad "24 the prepared merge does not carry the minted runlog version (or the tree was left dirty)"
 else
   skipped=1; echo "  skip — 24 no govkit deployer or runlog kit beside this lander, so the mint arm did not run"
+fi
+
+# 24b — DEPL-dShippedRelease-144 AC14, and DEPL-dShippedRelease-122 AC3 with it: --prepare lands a move of the
+#       integrations kit, whose one regenerate exits as the stop its descriptor declares, over an answer of gov's
+#       own deploy.toml that a target's context refuses and that a plant makes the kit name. The lander reads that
+#       exit in gov's own context, so the merge holds the raised version, and the raise and the stop are said once each.
+#       The clone holds what is committed here with the deployer's uncommitted edits over it, so a break of `mint`
+#       staged in this tree is what runs: put the target's context back there and the refusal resets the landing.
+#       No git config of this machine is read, by the clone or by anything the lander starts.
+_mt_in=$(cd "$HERE" && for d in */; do [ -f "$d/ci/ci_emit.py" ] && { printf '%s' "${d%/}"; break; }; done)
+if [ -n "$_mt_gk" ] && [ -n "$_mt_in" ]; then
+  if (
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null; unset GATE_PUSH_BASE
+    git clone -q --bare "$SRC" "$tmp/remote4b.git" && git clone -q "$tmp/remote4b.git" "$tmp/work4b" && cd "$tmp/work4b" || exit 1
+    git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
+    git -C "$SRC" diff HEAD --binary -- "$HERE/$_mt_gk" > "$tmp/edits4b.patch"
+    [ ! -s "$tmp/edits4b.patch" ] || git apply --index "$tmp/edits4b.patch" || exit 1
+    printf '\n[mint-plant]\nanswer = "{stream_ownership}"\n' >> "${KIT_REL}$_mt_in/kit.toml"
+    git commit -q -am "the tree under test"
+    git push -q -f origin main; git -C "$tmp/remote4b.git" symbolic-ref HEAD refs/heads/main; git remote set-head origin main
+    r4b=$(git rev-parse HEAD); git checkout -q -b feat
+    printf '# a comment line, push-main.test case 24b\n' >> "${KIT_REL}$_mt_in/ci/ci_emit.py"
+    git commit -q -am "move the integrations kit"
+    bash "$lander" --prepare --slug tMint >"$tmp/out24b.txt" 2>&1; rc4b=$?
+    kit4b=$(sed -n 's/^id = "\(.*\)"$/\1/p' "${KIT_REL}$_mt_in/kit.toml" | head -n 1)
+    raised=$(sed -n "s/^mint: $kit4b · [0-9.]* -> \([0-9.]*\)$/\1/p" "$tmp/out24b.txt")
+    [ "$rc4b" = 0 ] && [ "$(git rev-parse HEAD^1)" = "$r4b" ] && [[ $raised =~ ^[0-9.]+$ ]] \
+      && [ "$(grep -c "^mint: $kit4b · ci-not-declared · regenerate stopped" "$tmp/out24b.txt")" = 1 ] \
+      && git diff HEAD^1 HEAD -- "${KIT_REL}$_mt_in" | grep -q "^+.*$raised" && [ -z "$(git status --porcelain)" ]
+  ); then
+    ok "24b --prepare lands a move of the integrations kit past the stop its render declares, no answer of deploy.toml read"
+  else
+    bad "24b the move of the integrations kit did not land: $(grep -m 2 -e 'govkit: ' -e 'FAILED' "$tmp/out24b.txt" 2>/dev/null; tail -n 3 "$tmp/out24b.txt" 2>/dev/null)"
+  fi
+else
+  skipped=1; echo "  skip — 24b no govkit deployer or integrations kit beside this lander, so its move was not landed"
 fi
 
 # 25 — TOOL-aMendedFleet-111 AC2: THIS lander run in a tree that lacks the lexicon and govkit files

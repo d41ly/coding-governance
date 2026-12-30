@@ -764,7 +764,8 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 (DEPL-dShippedRelease-60), so a walk run again neither fires a second review nor writes over a disposal. A `pending` review has one
 wait, `landing-review`, which `write_review_wait` declares to `flow.wait-ceiling` and the disposal closes. Past it the runtime kit's
 sweep raises the owner item `landing-review-stalled`, and no walk declares it again. Its answers run nothing: `re-fire` is this verb
-with `--refire`, which fires a `pending` review once more and refuses any other, and `dispose-with-reason` is the verb below
+with `--refire`, which fires a `pending` review once more, and one that `check_review_field` answers `PIN_ANSWERS` for
+(DEPL-dShippedRelease-144), and refuses any other, and `dispose-with-reason` is the verb below
 (DEPL-dShippedRelease-106). Where the pin refuses with a class, no review could run: nothing fires, the field stays, `write_pin_item`
 raises that same item once, its key naming the class and `dispose-with-reason` recommended, and the verb exits 3
 (DEPL-dShippedRelease-125):
@@ -780,8 +781,8 @@ raises that same item once, its key naming the class and `dispose-with-reason` r
 
 `run_review_disposal(sha, report, root, base_dir)`, the verb `dispose-landing <sha> <report> [--root <the return's root>]`,
 files each confirmed finding of the report through `write_review_patches`, one patch request
-per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2,
-and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
+per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2, printing
+`dispose — <sha8> · report outside reviews · <path>`, and is not opened, and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
 A report whose opening is not this landing's by `test_report_names_landing` files nothing too, exit 2. The line is
 `dispose — <sha8> · report states <base8>...<head8>`, or `none` or `ambiguous` in place of the range (DEPL-dShippedRelease-110).
 A report that `test_report_bound` finds bound as no review of a diff is refused before its verdict and its table are read, exit 2,
@@ -798,22 +799,30 @@ review's.
 
 The harness returns the path its writer spelled, absolute as often as not, beside `root`, the tree the review ran in. The verb works on
 the tree it is called in, and its `--root` is that other one, that same tree where it is not given.
-`derive_report_path(report, base_dir)` (DEPL-dShippedRelease-133) leaves the path from the root of what an absolute `report` says, ahead
-of every read, and the field holds that. It compares text and asks no disk:
+`derive_report_path(report, base_dir, root)` (DEPL-dShippedRelease-133) leaves the path from the root of what `report` says, ahead
+of every read, and the field holds that. It compares text by `derive_path_key`, the inline block `path_key_py`, and asks no disk. A `base_dir` that is no absolute path is taken from `root` (DEPL-dShippedRelease-144):
 
 | the report's path | what becomes of it |
 |---|---|
-| relative, in any spelling | left as it stands |
-| absolute, spelled `C:/x`, `c:/x`, `C:\x` or `/c/x`, and so `base_dir`, which may end on a slash too | reduced: `base_dir` is stripped |
-| absolute with a slash at its end or doubled, or a `.` or a `..` that stays within `base_dir` | reduced, that part left in it, so `test_report_path` refuses it |
-| absolute and climbing out of `base_dir` by a `..`, or anywhere else, a folder that only starts as `base_dir` does among it | refused |
-| absolute and spelling `base_dir` in another way: a short 8.3 name, a link that leads into it, another case past the drive letter | refused: pass the `root` that the harness returned, or name the report by its path from the root |
+| relative | a path from the root of `base_dir` already |
+| absolute, spelled `C:/x`, `c:/x`, `C:/X` or `C:\x`, and on Windows `/c/x`, and so `base_dir` | reduced: `base_dir` is stripped, and what is left keeps its own letters |
+| either, with a slash at its end or doubled, a `.`, or a `..` that stays within `base_dir` | those are folded away |
+| either, climbing out of `base_dir` by a `..`, or absolute and anywhere else, a folder that only starts as `base_dir` does among it | refused |
+| absolute and spelling `base_dir` in another way: a short 8.3 name, a link that leads into it, and off Windows another case with no drive letter ahead | refused: pass the `root` that the harness returned, or name the report by its path from the root |
 
 A refused one prints `dispose — <sha8> · report outside <root> · <report>`, exit 2. `test_report_path` stays the one rule of what a
-report's path may be, and is asked of what is left. The bytes are read at that path in the tree the verb
-is called in. Where no file is there it prints `dispose — <sha8> · report not in this tree · <path>`, exit 2, and copies none from the
-tree the review ran in. What it does not check: that the two trees hold the same bytes at that path, that `--root` names a tree at
-all, and that the file's name has the letter case the path gives it, on a disk that takes either.
+report's path may be, and is asked of what is left. `read_review_bytes(report, base_dir, root)` (DEPL-dShippedRelease-144) then reads the
+bytes at that path:
+
+| the tree the verb is called in | the tree the review ran in | what the verb does |
+|---|---|---|
+| holds the file | is the same one, holds no file, or holds the same bytes | reads it |
+| holds none | holds the file | judges those bytes, and once every check let them by copies them here ahead of the first filing, `dispose — <sha8> · copied from the tree the review ran in · <path>`; a filing that raises takes the copy away again |
+| holds the file | holds other bytes | prints `dispose — <sha8> · report differs in this tree · <path>`, exit 2 |
+| holds none | holds none | prints `dispose — <sha8> · report not in this tree · <path>`, exit 2 |
+
+What it does not check: that `--root` names a tree at all, and that the file's name has the letter case the path gives it, on a disk
+that takes either.
 
 A review that found nothing has no report to dispose: `tier2-review.js` returns `report: null` where no finding was raised and
 where every one was refuted. `write_clean_record(sha, harness_return, root)` (DEPL-dShippedRelease-113), the verb
@@ -891,7 +900,10 @@ and the field reads `disposed · 1 finding(s) · <record>`:
 It writes nothing in the rows that exit 2. `test_pin_excused(facts, verdict, sha, root)` is the one way a report without a range names a
 landing (DEPL-dShippedRelease-125): it reads `BLOCKED` on one confirmed finding whose `ref` is `pin:<class>`, and the pin refuses with that
 class now. A report without a range that is any other, by its verdict, its `ref` or its rows, files nothing, `report states none`, exit 2,
-and is `forged · landing` at the close (DEPL-dShippedRelease-131). On a node where the pin answers the same report is that too, so run this verb first on the node that landed the commit.
+and is `forged · landing` at the close (DEPL-dShippedRelease-131). On a node where the pin answers, the same report disposes nothing either,
+so run this verb first on the node that landed the commit. The close holds on `pin now answers` there and calls nothing forged, and
+`--deploy review --refire` fires the review that is possible now (DEPL-dShippedRelease-144). `read_landing_records(sha, root)` is every
+record these two verbs left of a landing: where there are two, neither verb writes or disposes any, and both are named.
 `render_cell` folds the reason as the review harness folds a cell, each run of line ends to a space and each bar escaped, so no reason
 makes a second row, a heading or a verdict of its own.
 

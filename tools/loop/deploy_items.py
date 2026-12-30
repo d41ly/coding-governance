@@ -344,6 +344,10 @@ PIN_SCRIPT, PIN_REFUSED, PIN_RECORDED = "review_pin.py", "review_pin: REFUSED, -
 PIN_CLASS, PIN_REF = re.compile(r"([a-z]+(?:-[a-z]+)*) · (.+)"), "pin:"
 #: What the disposal and the close say in an install without that kit.
 NO_REVIEW_KIT = "no workflows kit"
+#: What the close says of a landing disposed with no range that the pin has one for now (DEPL-dShippedRelease-144 S30).
+PIN_ANSWERS = "pin now answers"
+#: How a path that names its own root starts, `C:/x`, `C:\x`, `//host/x` and `/x` alike; `C:x` does not.
+ABSOLUTE_PATH = re.compile(r"([A-Za-z]:)?[\\/]")
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
 #: one disposed, with its count and its report (DEPL-dShippedRelease-14).
 REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<count>\d+) finding\(s\) · (?P<report>\S.*)")
@@ -3257,8 +3261,9 @@ def run_deploy_review(slug, sha, root, refire=False):
     The field is read first (DEPL-dShippedRelease-60), so a walk run again fires nothing: a review disposed or not placed is
     printed as it stands -> 0, and one fired already is held on again -> 3, its arguments printed, or why this node cannot pin
     them, and its wait, by `write_review_wait`. Only the value the record starts with goes on to fire, or one fired already where `refire`
-    asks for another, for a review whose agents never came back. ValueError on a `refire` of anything else, and on any value this item
-    does not write.
+    asks for another, for a review whose agents never came back. So does one a person disposed with no range to review, where
+    `check_review_field` finds that the pin answers now (DEPL-dShippedRelease-144 S30): nothing reviewed that landing, and now something
+    can. ValueError on a `refire` of anything else, and on any value this item does not write.
     WHAT IT DOES NOT CHECK: a trigger that fired where the field was then not written, or two walks at once. Either fires a
     second review of the one landing, and the last write of the field stands."""
     full = resolve_full_sha(sha, root)
@@ -3269,12 +3274,13 @@ def run_deploy_review(slug, sha, root, refire=False):
     if slug not in got["builds"].split():
         raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], got["builds"], slug))
     held = got["review"]
-    if refire and held != REVIEW_FIRED:
-        raise ValueError("the review of %s reads %r, and only one that reads %s is fired again" % (full[:8], held, REVIEW_FIRED))
-    if REVIEW_PASSES.fullmatch(held):
+    if refire and held != REVIEW_FIRED and check_review_field(slug, full, held, root) != PIN_ANSWERS:
+        raise ValueError("the review of %s reads %r, and only one that reads %s is fired again, or one disposed with no range that has "
+                         "one now" % (full[:8], held, REVIEW_FIRED))
+    if REVIEW_PASSES.fullmatch(held) and not refire:
         print("review — %s · %s" % (full[:8], held))
         return EXITS["land"]
-    if held not in (LANDING_UNSET["review"], REVIEW_FIRED):
+    if held not in (LANDING_UNSET["review"], REVIEW_FIRED) and not refire:
         raise ValueError("the landing record of %s holds the review %r, which no item writes, so no review is fired" % (full[:8], held))
     waiting = held == REVIEW_FIRED and not refire
     cause = "fired already" if waiting else read_review_cause(slug, full, root)
@@ -3515,19 +3521,37 @@ def test_range_names_landing(start, end, sha, root):
     return False
 
 
+def derive_excused_class(facts, verdict):
+    """The class of refusal that a report which states no range names, by its `facts` and its `verdict`, '' for any other report: it reads
+    `BLOCKED` on one confirmed finding, whose place is `PIN_REF` and that class, as `dispose-with-reason` writes it."""
+    found = [row["ref"] or "" for row in facts["rows"] if row["verdict"] == "confirmed"]
+    if not test_report_bound(facts) or (facts["range"], verdict, len(found)) != ("none", "BLOCKED", 1) or not found[0].startswith(PIN_REF):
+        return ""
+    return found[0].removeprefix(PIN_REF)
+
+
 def test_pin_excused(facts, verdict, sha, root):
     """Whether a report that states no range, by its `facts` and its `verdict`, is the one that `dispose-with-reason` writes of a landing
-    this node can pin no range of: it reads `BLOCKED` on one confirmed finding, whose place names the class the pin of the full `sha`
+    this node can pin no range of: `derive_excused_class` reads off it the class the pin of the full `sha`
     refuses with now (DEPL-dShippedRelease-125 S31). Where the pin answers, or refuses with another class, no such report stands. The
     pin is asked last, and `read_pin_range`'s ValueError of a dead one is no answer here either."""
-    found = [row["ref"] or "" for row in facts["rows"] if row["verdict"] == "confirmed"]
-    if (facts["range"], verdict, len(found)) != ("none", "BLOCKED", 1) or not found[0].startswith(PIN_REF):
+    named = derive_excused_class(facts, verdict)
+    if not named:
         return False
     try:
         read_pin_range(sha, root)
     except PinRefused as e:
-        return found[0] == PIN_REF + e.cls
+        return named == e.cls
     return False
+
+
+def test_pin_answers(sha, root):
+    """Whether the pin of the landing of the full `sha` gives a range on this node now. The ValueError and the LookupError of
+    `read_pin_range` where it says neither."""
+    try:
+        return bool(read_pin_range(sha, root))
+    except PinRefused:
+        return False
 
 
 def test_report_names_landing(facts, verdict, sha, root):
@@ -3566,22 +3590,62 @@ def test_report_path(report, slug, root):
             and not {":", "\\"} & set(report) and not {"", ".", ".."} & set(report.split("/")))
 
 
-def derive_report_path(report, base_dir):
-    """`report`, the path a review harness returned, as a path from `base_dir`, the tree that review ran in: a relative one as it
-    stands, and an absolute one with `base_dir` stripped, each `\\` read as `/` and the drive of `C:/x`, `c:/x` and `/c/x` as one.
-    ValueError on an absolute one outside `base_dir`, one that climbs out of it by a `..` included. It compares text and asks no
-    disk, so a tree under another name, a short 8.3 one or a link among them, is outside; what is left of the path stands as it
-    was spelled, for `test_report_path` to judge (DEPL-dShippedRelease-133)."""
-    def render_plain(path):
-        drive = re.match(r"([A-Za-z]):(?=[\\/])|/([A-Za-z])(?=/)", path)
-        return ("%s:%s" % ((drive[1] or drive[2]).lower(), path[drive.end():]) if drive else path).replace("\\", "/")
-    if not re.match(r"([A-Za-z]:)?[\\/]", report):
-        return report
-    whole, base = render_plain(report), render_plain(base_dir.rstrip("\\/") + "/")
-    rest = whole[len(base):]
-    if not whole.startswith(base) or posixpath.normpath(rest.lstrip("/")).split("/")[0] == "..":
-        raise ValueError("report outside %s · %s" % (base_dir, report))
-    return rest
+# >>> path_key_py -- canonical copy: path_key.py in the gov lib dir (byte-identical; gated)
+def derive_path_key(path, msys=True) -> str:
+    """A path in one spelling, so two copies of one path compare equal (TOOL-dTotalRecall-53 S24 S33). Forward
+    slashes, no trailing slash, the MSYS `/c/` form folded to `c:/` and the drive letter lowercased on every
+    platform, as a transcript written on Windows reads the same anywhere; and on Windows, whose paths are
+    case-blind, the whole path lowercased, not the drive letter alone. Without `msys` a `/c/` stays what it says, a
+    folder of one letter at the root, for a caller whose paths are all of this platform (DEPL-dShippedRelease-144)."""
+    s = str(path or "").replace("\\", "/").rstrip("/")
+    m = re.match(r"/([A-Za-z])(/|$)", s) if msys else None
+    if m:
+        s = f"{m.group(1)}:{s[2:]}"
+    if re.match(r"[A-Za-z]:", s):
+        s = s[0].lower() + s[1:]
+    return s.lower() if os.name == "nt" else s
+# <<< path_key_py
+
+
+def derive_review_tree(base_dir, root):
+    """The tree a review ran in, `root` where `base_dir` names none: the text of its path, a relative one taken from `root`."""
+    said = str(base_dir or root)
+    return said if ABSOLUTE_PATH.match(said) else "%s/%s" % (root, said)
+
+
+def derive_report_path(report, base_dir, root):
+    """`report`, the path a review harness returned, as a path from the root of the tree that review ran in, by
+    `derive_review_tree`, each `\\` read as `/` and each `.`, `..` and doubled or last slash folded: a relative one as it says, and an
+    absolute one with that tree stripped. The two are compared by `derive_path_key`, whole parts at a time and with no regard to case
+    behind a drive letter, and what is left keeps the letters it was given. ValueError on one that is not inside that tree, which one
+    that climbs out by a `..` is not. It compares text and asks no disk, so a tree under another name, a short 8.3 one or a link among
+    them, is outside; `test_report_path` judges what is left (DEPL-dShippedRelease-133, DEPL-dShippedRelease-144 S15 and S28)."""
+    def read_parts(path):
+        plain = posixpath.normpath(path.replace("\\", "/"))
+        key = derive_path_key(plain, msys=os.name == "nt")
+        return plain.split("/"), (key.lower() if re.match("[a-z]:", key) else key).split("/")
+    tree = derive_review_tree(base_dir, root)
+    parts, key = read_parts(report)
+    if ABSOLUTE_PATH.match(report):
+        base = read_parts(tree)[1]
+        parts = parts[len(base) - len(key):] if key[:len(base)] == base and len(key) > len(base) else [".."]
+    if parts[0] == "..":
+        raise ValueError("report outside %s · %s" % (tree, report))
+    return "/".join(parts)
+
+
+def read_review_bytes(report, base_dir, root):
+    """`(bytes, whether this tree lacks them)` of the review record at `report`, a `test_report_path` one: the file `root` holds there, else
+    the one of the tree the review ran in, by `derive_review_tree` (DEPL-dShippedRelease-144 S14). FileNotFoundError where neither holds
+    one, and FileExistsError where both do and they are not the same bytes, since which of the two the review wrote is not known here."""
+    here, there = (pathlib.Path(tree, report) for tree in (
+        root, derive_path_key(derive_review_tree(base_dir, root.as_posix()), msys=os.name == "nt") + "/"))
+    held, ran = (path.read_bytes() if path.is_file() else None for path in (here, there))
+    if held is None and ran is None:
+        raise FileNotFoundError(report)
+    if held is not None and ran not in (None, held):
+        raise FileExistsError(report)
+    return (ran, True) if held is None else (held, False)
 
 
 def run_review_disposal(sha, report, root, base_dir=None):
@@ -3595,15 +3659,17 @@ def run_review_disposal(sha, report, root, base_dir=None):
     one whose range has an end that is a name, each on a line of its own (DEPL-dShippedRelease-112), one whose table is
     `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117), one that is `AppendixMissing`, its verdict on that line
     (DEPL-dShippedRelease-115), one with `FindingsMissing`, which of the two on that line (DEPL-dShippedRelease-136), and one with
-    `RowsUnjudged`, how many on that line (DEPL-dShippedRelease-118). No byte is written into the
+    `RowsUnjudged`, how many on that line (DEPL-dShippedRelease-118). One that is not directly in the build's own reviews folder is
+    named and never read (DEPL-dShippedRelease-144 S28). No byte is written into the
     report, so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
     The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116).
-    A report outside `base_dir`, and one `root` does not hold, disposes nothing either, each on a line that names it, exit 2. The bytes
-    are read in `root` and nowhere else: a report that stands only in the tree the review ran in is never copied here
-    (DEPL-dShippedRelease-133). WHAT IT DOES NOT CHECK: that the file of that path there and here hold the same bytes."""
+    A report outside `base_dir`, and one neither tree holds, disposes nothing either, each on a line that names it, exit 2. One that
+    stands only in the tree the review ran in is copied here as it is, to the same path, once every check above let it by, so the
+    records landing of the build takes it, and a filing that raises takes the copy away again; where the two trees hold two files at that
+    path nothing is copied or filed, exit 2 (DEPL-dShippedRelease-144 S14)."""
     full = resolve_full_sha(sha, root)
     try:
-        report = derive_report_path(report, base_dir or root.as_posix())
+        report = derive_report_path(report, base_dir, root.as_posix())
     except ValueError as e:
         print("dispose — %s · %s" % (full[:8], e))
         return EXIT_REFUSED
@@ -3613,13 +3679,18 @@ def run_review_disposal(sha, report, root, base_dir=None):
         return LANDING_EXITS[state]
     slug = got["builds"].split()[0]
     if not test_report_path(report, slug, root):
-        raise ValueError("the report %s disposes nothing: name a .md file directly under %s by its path from the root, with / "
-                         "between its parts" % (report, derive_reviews_folder(slug, root)))
-    if not (root / report).is_file():
-        print("dispose — %s · report not in this tree · %s" % (full[:8], report))
+        print("dispose — %s · report outside reviews · %s: name a .md file directly under %s by its path from the root" % (
+            full[:8], report, derive_reviews_folder(slug, root)))
         return EXIT_REFUSED
     try:
-        text = (root / report).read_text(encoding="utf-8")
+        held, lacked = read_review_bytes(report, base_dir, root)
+    except (FileNotFoundError, FileExistsError) as e:
+        print("dispose — %s · report %s this tree · %s" % (full[:8], "differs in" if isinstance(e, FileExistsError) else "not in", report))
+        return EXIT_REFUSED
+    except OSError as e:
+        raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
+    try:
+        text = held.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
         facts = read_report_facts(text, root)
         if not test_report_bound(facts):
             print("dispose — %s · report carries no diff-review binding" % full[:8])
@@ -3635,20 +3706,28 @@ def run_review_disposal(sha, report, root, base_dir=None):
     except (ShapeDiffers, AppendixMissing, FindingsMissing, RowsUnjudged) as e:
         print("dispose — %s · %s" % (full[:8], e))
         return EXIT_REFUSED
-    except (OSError, ValueError) as e:
+    except ValueError as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
     if not named:
         stated = facts["range"]
         print("dispose — %s · report states %s" % (full[:8], stated if stated in FACTS_RANGES else "...".join(end[:8] for end in stated)))
         return EXIT_REFUSED
-    write_review_patches(slug, full, rows, root)
-    value = "disposed · %d finding(s) · %s" % (derive_report_count(facts, read_report_verdict(text)), report)
-    if write_core_fields(full, {"review": value}, got, root):
-        return EXIT_REFUSED
-    if got["review"] == REVIEW_FIRED:   # only a fired review has a wait
-        set_waits_closed(slug, full, root, REVIEW_WAIT)
-    print("dispose — %s · %s" % (full[:8], value))
-    return 0
+
+    def write_disposal():
+        """Each finding filed, then the field set -> the verb's exit."""
+        write_review_patches(slug, full, rows, root)
+        value = "disposed · %d finding(s) · %s" % (derive_report_count(facts, read_report_verdict(text)), report)
+        if write_core_fields(full, {"review": value}, got, root):
+            return EXIT_REFUSED
+        if got["review"] == REVIEW_FIRED:   # only a fired review has a wait
+            set_waits_closed(slug, full, root, REVIEW_WAIT)
+        print("dispose — %s · %s" % (full[:8], value))
+        return 0
+    if not lacked:
+        return write_disposal()
+    from policy_edit import write_guarded
+    print("dispose — %s · copied from the tree the review ran in · %s" % (full[:8], report))
+    return write_guarded(root / report, lambda path: path.write_bytes(held), write_disposal)
 
 
 def read_harness_return(path):
@@ -3729,21 +3808,31 @@ def read_landing_units(sha, got):
     return units
 
 
+def read_landing_records(sha, root):
+    """Each record of a review of the landing of the full `sha` that `write_landing_report` left in `root`, whatever its date and its
+    build, as `(path from the root, its text)`, in the order of their paths."""
+    folder = derive_reviews_folder("*", root)
+    return [(path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")) for path in sorted(root.glob("%s*-landing-%s.md" % (
+        folder, sha[:8])))]
+
+
 def write_landing_report(say, sha, got, text, root):
     """`text`, the record of a review of the landing of the full `sha` that `got` is the landing record of, put in the reviews folder
     of the build that landed it, its path printed under the verb `say`, and then disposed as any report is -> `run_review_disposal`'s
     exit. It is written once, through a temporary file and a rename: a record of this landing that a run cut short left there and
-    that says the same is the one disposed, whatever its date. ValueError, nothing written, where one there says something else, and
-    where the disposal raises, which takes a record written here away again."""
+    that says the same is the one disposed, whatever its date. ValueError, nothing written, where one there says something else, where
+    more than one is there, each named, since which of them stands is a person's to say (DEPL-dShippedRelease-144 S10 and S27), and
+    where the disposal raises, which takes a record written here away again and no other."""
     from policy_edit import write_guarded
     folder = derive_reviews_folder(got["builds"].split()[0], root)
-    stood = sorted((root / folder).glob("*-landing-%s.md" % sha[:8]))
-    for path in stood:
-        if path.read_text(encoding="utf-8") != text:
-            raise ValueError("%s%s is a record of this landing already and says something else, so it is not written over" % (
-                folder, path.name))
-    report = folder + (stood[0].name if stood else "%s-review-%s-landing-%s.md" % (
-        time.strftime("%Y-%m-%d", time.gmtime()), read_landing_units(sha, got)[0], sha[:8]))
+    stood = read_landing_records(sha, root)
+    if len(stood) > 1:
+        raise ValueError("%s are %d records of this landing, and one is all it has: keep the one that stands" % (
+            " and ".join(path for path, _said in stood), len(stood)))
+    if stood and stood[0][1] != text:
+        raise ValueError("%s is a record of this landing already and says something else, so it is not written over" % stood[0][0])
+    report = stood[0][0] if stood else "%s%s-review-%s-landing-%s.md" % (
+        folder, time.strftime("%Y-%m-%d", time.gmtime()), read_landing_units(sha, got)[0], sha[:8])
     print("%s — %s · %s" % (say, sha[:8], report))
     if stood:
         return run_review_disposal(sha, report, root)
@@ -4046,7 +4135,8 @@ def check_review_field(slug, sha, value, root, rev=None):
     a diff's review and its opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where
     this node cannot tell that range the answer is `unpinned` and why, `pin refused`, a class and why where nothing here pins one
     (DEPL-dShippedRelease-125 S30), and `range unreadable` where the report's own has an end that is
-    a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. It is `NO_REVIEW_KIT` where this install has no
+    a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. Nor is `PIN_ANSWERS`, for the report of a landing that had no
+    range when a person disposed it, where the pin gives one now: that landing can be reviewed (DEPL-dShippedRelease-144 S30). It is `NO_REVIEW_KIT` where this install has no
     reader of the report (DEPL-dShippedRelease-116). Any other value is forged. ValueError where the placement, the advertised tip,
     that reader or the pin does not answer: no answer either."""
     if value.partition(" · ")[0] != "disposed":
@@ -4070,7 +4160,9 @@ def check_review_field(slug, sha, value, root, rev=None):
     if listed != count:
         return "forged · count"
     try:
-        return "" if test_report_names_landing(facts, verdict, sha, root) else "forged · landing"
+        if test_report_names_landing(facts, verdict, sha, root):
+            return ""
+        return PIN_ANSWERS if derive_excused_class(facts, verdict) and test_pin_answers(sha, root) else "forged · landing"
     except LookupError:
         return NO_REVIEW_KIT
     except PinRefused as e:

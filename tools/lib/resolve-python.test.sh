@@ -621,6 +621,8 @@ SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit
 # derive_rel_path (TOOL-dBridgedDrive-1 S2) is a path relative to a root, absolute between two Windows
 # drives: one file of each kit that needs it carries it, the drift-audit adopter inside a `-c` program,
 # and part 2u below holds the canonical and its callers to their answers.
+# path_key_py (DEPL-dShippedRelease-144 S16) is one spelling of a path, for a compare: runlog's model.py joins one
+# path as two shells wrote it, and the loop kit's deploy_items.py strips the tree a review ran in off its report's path.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one

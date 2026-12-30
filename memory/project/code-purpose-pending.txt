@@ -2166,7 +2166,7 @@ tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b0
 tools/loop/deploy_items.py::PinRefused.__init__	none	1	834684462c3f4f161b032969b6f170eb53c37429	seeded
 tools/loop/deploy_items.py::check_same_tree_admit.read_admits	none	1	834684462c3f4f161b032969b6f170eb53c37429	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
-tools/loop/deploy_items.py::derive_report_path.render_plain	none	1	c469b58454b9e010d8f04cdbaa28c1667f964f2e	seeded
+tools/loop/deploy_items.py::derive_report_path.read_parts	none	1	4384c1a2ac5e372845aab4838fc4e8a5bd6d4163	seeded
 tools/loop/deploy_items.py::read_prepared_merge.test_held	none	1	dc59756d32544eaf892284f2fe8adc65c8640d6f	seeded
 tools/loop/deploy_items.py::read_text_sites.read_tails	none	1	d56df86902a7b8d332ef0ad1345105859b11e60f	seeded
 tools/loop/deploy_items.py::run_deploy_items.run_walk_item	none	1	561ee19902e10ac3a2c305af0abc8ae517351410	seeded

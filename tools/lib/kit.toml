@@ -259,6 +259,11 @@ source = "{prefix}/lib/launcher-owner.sh"
 exclude = "{prefix}/lib/launcher-owner"
 
 [[inline]]
+stem = "path_key_py"
+source = "{prefix}/lib/path_key.py"
+exclude = "{prefix}/lib/path_key"
+
+[[inline]]
 stem = "home_graded_py"
 source = "{prefix}/lib/home_graded.py"
 exclude = "{prefix}/lib/home_graded"

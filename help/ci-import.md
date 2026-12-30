@@ -83,8 +83,8 @@ The line names that commit and how far behind HEAD it is.
 
 | State | Means | The leg |
 |---|---|---|
-| `GREEN` | the job succeeded there. A matrix is green where each of its jobs is | passes |
-| `RED` | it failed, timed out or was cancelled | fails |
+| `GREEN` | the job succeeded there. A matrix is green where each of its jobs is, but for the ones that were skipped | passes |
+| `RED` | it failed, timed out, was cancelled, or ended in any other way than a success, `neutral` among them | fails |
 | `NONE` | no run was found in those commits, or the run has not ended | fails |
 | `DEAD PROBE` | GitHub did not answer, or the token is missing or not accepted | fails |
 

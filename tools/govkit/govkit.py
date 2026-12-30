@@ -4699,12 +4699,13 @@ def silenced_legs(descs: dict[str, tuple[dict, str]], selection: list[str], targ
 
 
 def scan_entry_argv(descs: dict[str, tuple[dict, str]], selection: list[str], target: pathlib.Path,
-                    deploy: dict, kinds: tuple[str, ...]):
+                    deploy: dict, kinds: tuple[str, ...], ctx_for=None):
     """Yield every argv element the asked `kinds` declare for each entry in `selection`, resolved.
 
-    ONE WALK, three readers (TOOL-dRedressedBar-17). `silenced_legs` asks for `[[gate_leg]]`,
+    ONE WALK, four readers (TOOL-dRedressedBar-17). `silenced_legs` asks for `[[gate_leg]]`,
     `resolve_adopter_argv` for `[adopt]`, and selfcheck's cross-entry ownership join for all four
-    kinds: `[adopt]`, `[check]`, `[[gate_leg]]` and `[[regenerate]]`. Two walks beside each other
+    kinds: `[adopt]`, `[check]`, `[[gate_leg]]` and `[[regenerate]]`. The acceptance matrix asks for
+    `[[regenerate]]`, as gov's own landing resolves it (DEPL-dShippedRelease-144 S23). Two walks beside each other
     disagreed on which element is a path, one grading the resolved text and one the declared, so
     one selfcheck output offered two populations that did not nest.
 
@@ -4712,6 +4713,7 @@ def scan_entry_argv(descs: dict[str, tuple[dict, str]], selection: list[str], ta
     per entry, in the kind order above. `name` is the leg's name for `[[gate_leg]]` and `None`
     otherwise. Every element passes through `resolve_tokens` with the `target_context` of the entry
     that OWNS it, which is `source`: the entry itself, except for `[adopt]` under `[adopt] via`.
+    `ctx_for(eid, desc)` gives another context for that entry; `target` and `deploy` are not read then.
 
     THE `via` SOURCE CHOICE IS MADE HERE, ONCE. The `via` key's PRESENCE declares a delegate, so a
     value that is not a non-empty string naming a registry entry raises `KeyError` naming the entry,
@@ -4726,6 +4728,7 @@ def scan_entry_argv(descs: dict[str, tuple[dict, str]], selection: list[str], ta
                                                 "[[regenerate]]")]
     if _bad_kinds:
         raise ValueError(f"scan_entry_argv: unknown argv kind(s) {_bad_kinds}")
+    read_ctx = ctx_for or (lambda owner, desc: target_context(target, deploy, owner, desc))
     for eid in selection:
         d = descs[eid][0]
         if "[adopt]" in kinds:
@@ -4740,13 +4743,13 @@ def scan_entry_argv(descs: dict[str, tuple[dict, str]], selection: list[str], ta
             d_src = descs[src][0]
             argv = (d_src.get("adopt") or {}).get("argv") or []
             if argv:
-                ctx_src = target_context(target, deploy, src, d_src)
+                ctx_src = read_ctx(src, d_src)
                 for a in argv:
                     s, miss = resolve_tokens(str(a), ctx_src)
                     yield (eid, src, "[adopt]", None, str(a), s, miss)
         if not any(k != "[adopt]" for k in kinds):
             continue
-        ctx = target_context(target, deploy, eid, d)
+        ctx = read_ctx(eid, d)
         owned: list[tuple[str, str | None, list]] = []
         if "[check]" in kinds:
             owned.append(("[check]", None, (d.get("check") or {}).get("argv") or []))

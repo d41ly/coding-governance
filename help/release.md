@@ -84,6 +84,7 @@ It prints one line per step, `release — <environment> · <what>`:
 | `nothing` | No commit was ever released here, and none is ready yet: none is green, or the environment before this one has verified none. |
 | `nothing · stopped at <sha> · <outcome>` | No commit this environment may take is newer than `<sha>`, whose release here ended as `<outcome>`. [What moves an environment on](#what-moves-an-environment-on) says what each one waits for. |
 | `nothing · dead probe · <sha> off this clone's line, ...` | A commit released here is not on the default branch now. Nothing was promoted, and nothing will be until you act. See [below](#when-a-released-commit-is-not-on-the-default-branch). |
+| `nothing · dead probe · shallow clone · ...` | This clone holds a part of the history alone. Nothing was promoted. Run `git fetch --unshallow` in it, and the next tick goes on. |
 | `nothing · dead probe · <why>`, with any other reason | The remote stopped answering while the release read what was released here. Nothing was promoted. See [below](#when-the-remote-does-not-answer). |
 | `skip · halted at <sha>, and no owner answered resume` | A failed check halted the environment. See [below](#what-moves-an-environment-on). |
 | `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
@@ -98,8 +99,9 @@ It prints one line per step, `release — <environment> · <what>`:
 The command exits 0 when it is done or has nothing to do, 2 when it refused or ended on a `dead probe`,
 and 3 when it waits.
 
-A release needs the whole history of the default branch, and refuses a shallow clone. A CI job often
+A release needs the whole history of the default branch, so a shallow clone is a `dead probe`, exit 2. A CI job often
 checks out a few commits alone. Give that job a full checkout, or run `git fetch --unshallow` in it first.
+A rollback in a shallow clone reads no earlier commit either, so it halts the environment, as for a remote that does not answer.
 
 ### When the remote does not answer
 
