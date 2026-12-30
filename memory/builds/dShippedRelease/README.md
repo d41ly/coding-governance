@@ -213,7 +213,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-67 — `install --all` selects through `resolve_selection`, the one selection `cmd_apply` already calls](spec/2026-10-30-spec-DEPL-dShippedRelease-67.md) | 23 | 2 | CLOSED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-29 — the update's report over every kind: each row's state, every repository row, every widening, and a lost change told from an unrelated hole](spec/2026-10-30-spec-DEPL-dShippedRelease-29.md) | 24 | 2 | CLOSED | rev-5 | 2026-12-29 |
 | [DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record](spec/2026-10-30-spec-DEPL-dShippedRelease-18.md) | 25 | 2 | CLOSED | rev-5 | 2026-12-29 |
-| [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, and also in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | INPROGRESS | rev-7 | 2026-12-29 |
+| [DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, and also in managed settings where the operator opts in](spec/2026-10-30-spec-DEPL-dShippedRelease-24.md) | 26 | 2 | CLOSED | rev-7 | 2026-12-29 |
 | [DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`](spec/2026-10-30-spec-DEPL-dShippedRelease-8.md) | 27 | 2 | CLOSED | rev-9 | 2026-12-29 |
 | [DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor](spec/2026-10-30-spec-DEPL-dShippedRelease-26.md) | 28 | 2 | CLOSED | rev-9 | 2026-12-29 |
 | [DEPL-dShippedRelease-54 — `emitted ci pins` grades row use only over a `--workflow`, so an adopter's base argv is green](spec/2026-10-30-spec-DEPL-dShippedRelease-54.md) | 28 | 2 | CLOSED | rev-6 | 2026-12-29 |
@@ -243,7 +243,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | SPECCED | rev-2 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 1564 bound to this build, across 4 record folder(s).
+Records: 1565 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -365,7 +365,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 634 more under prompts/ |
+| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 635 more under prompts/ |
 | reviews | `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md` (BLOCKED), `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 671 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
