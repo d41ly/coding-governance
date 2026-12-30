@@ -658,3 +658,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T13:58:51Z dispatch · item 7817589d DEPL-dShippedRelease-78 · reason tools/govkit/govkit.py tools/govkit/kit_walk.py tools/govkit/codex_targets.py tools/govkit/offer.py tools/govkit/steps/receipt_schema_5.py tools/govkit/upgrade_steps.py tools/govkit/matrix.py tools/govkit/registry.toml tools/gate-legs.json tools/govkit/selftest.py tools/govkit/subject-pins.tsv memory/map/features/govkit.md help/install.md help/offers.md help/update-edits.md WIRE-INTO-PROJECT.md
 
 2026-12-30T13:58:53Z brief · item DEPL-dShippedRelease-78 · reason ede1109d1067 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-fix-brief.md
+
+2026-12-30T14:02:23Z rescope · item add DEPL-dShippedRelease-178 · reason closing diff review round 1, area B, item B1: an offer runs Python the adopter's tree holds, a BLOCKER, promoted to a unit of its own (memory/builds/dShippedRelease/reviews/2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md)
+
+2026-12-30T14:02:25Z rescope · item add DEPL-dShippedRelease-179 · reason closing diff review round 1, area C, item B1: the imported-CI leg passes on an older commit's green, a BLOCKER, promoted to a unit of its own with H1, H2 and H3 of the same functions (memory/builds/dShippedRelease/reviews/2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md)
