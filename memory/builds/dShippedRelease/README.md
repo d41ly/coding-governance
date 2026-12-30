@@ -229,7 +229,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177
 | [DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv](spec/2026-11-01-spec-DEPL-dShippedRelease-126.md) | 31 | 2 | CLOSED | rev-9 | 2026-12-30 |
 | [DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`](spec/2026-11-01-spec-DEPL-dShippedRelease-127.md) | 31 | 2 | CLOSED | rev-7 | 2026-12-30 |
 | [DEPL-dShippedRelease-128 — every kit with a `[[regenerate]]` row reads accepted, and a token outside the context reds](spec/2026-11-01-spec-DEPL-dShippedRelease-128.md) | 31 | 2 | CLOSED | rev-8 | 2026-12-30 |
-| [DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity](spec/2026-10-30-spec-DEPL-dShippedRelease-9.md) | 31 | 2 | INPROGRESS | rev-6 | 2026-12-29 |
+| [DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity](spec/2026-10-30-spec-DEPL-dShippedRelease-9.md) | 31 | 2 | CLOSED | rev-6 | 2026-12-29 |
 | [DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file](spec/2026-11-01-spec-DEPL-dShippedRelease-140.md) | 32 | 2 | INPROGRESS | rev-6 | 2026-12-29 |
 | [DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it](spec/2026-11-01-spec-DEPL-dShippedRelease-145.md) | 32 | 2 | DEFERRED | rev-4 | 2026-12-29 |
 | [DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing](spec/2026-10-30-spec-DEPL-dShippedRelease-78.md) | 32 | 2 | DEFERRED | rev-15 | 2026-12-30 |
@@ -241,7 +241,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-6 | 2026-12-29 |
 <!-- /gen:build-units -->
 
-Records: 1367 bound to this build, across 4 record folder(s).
+Records: 1368 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -361,13 +361,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md`, `2026-12-30-prompt-DEPL-dShippedRelease-89-2-spec-writer.md` and 570 more under prompts/ |
+| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 571 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 573 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
 | widen | `2026-12-29-build-DEPL-dShippedRelease-8-widen-58.md`, `2026-12-29-build-DEPL-dShippedRelease-54-widen-68.md` and 68 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-30-build-DEPL-dShippedRelease-9-1-acceptance-ledger.md`, `2026-12-30-build-DEPL-dShippedRelease-22-1-acceptance-ledger.md` and 120 more under build/ |
-| open asks | `BACKLOG.md`, 22 open |
+| open asks | `BACKLOG.md`, 24 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->
