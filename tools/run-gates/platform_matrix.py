@@ -262,9 +262,22 @@ def derive_platform_rows(root, sha, responses=None):
 
 
 # --------------------------------------------------------------------------------------------- the verbs
+def load_redactor():
+    """The runtime kit's `render_redacted`, or `str` where no such kit resolves beside this one. That kit goes last on the import
+    path, since it holds modules named as Python's own are."""
+    try:
+        kit = str(resolve_kit_dir("runtime", "redaction.py", HERE))
+    except LookupError:
+        return str
+    if kit not in sys.path:
+        sys.path.append(kit)
+    from redaction import render_redacted  # noqa: PLC0415
+    return render_redacted
+
+
 def print_platform(platform, state, how):
-    """The one line of a platform, which the release cut reads back."""
-    print(f"platform — {platform} · {state} · {how}", flush=True)
+    """The one line of a platform, which the release cut reads back, each secret in it replaced."""
+    print(load_redactor()(f"platform — {platform} · {state} · {how}"), flush=True)
 
 
 def run_rows(host=None):
@@ -592,6 +605,10 @@ def check_ci_case(w):
         path.unlink()
     rc, said = w.run_verb("verify", "--sha", sha, "--ci-rows", answers)
     w.check("an answer that did not come verifies nothing", rc == 1 and said.count("unverified · ci DEAD PROBE · GET ") == 2, (rc, said))
+    w.run_steps(("remote", "add", "other", FX_URL))
+    rc, said = w.run_verb("verify", "--sha", sha, "--ci-rows", answers)
+    w.check("DEPL-dShippedRelease-179 AC8: two remotes and none chosen says so, with the way to choose", rc == 1 and said.count(
+        "unverified · ci DEAD PROBE · cannot choose a remote: ") == 2 and "GOV_REMOTE" in said and "github.com repository" not in said, (rc, said))
 
 
 def check_bar_case(w):

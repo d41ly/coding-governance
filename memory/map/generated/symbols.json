@@ -8393,6 +8393,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "check_address",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_admission_exits",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -16163,6 +16168,11 @@
       "file": "tools/playbook/adopt_declarations.py"
     },
     {
+      "id": "check_row_name",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "check_row_on_default",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -18656,6 +18666,11 @@
       "id": "check_user_clash",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_userinfo",
+      "kind": "function",
+      "file": "tools/run-gates/remote_verdict.py"
     },
     {
       "id": "check_uses",
@@ -26298,6 +26313,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "derive_row_forms",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "derive_row_id",
       "kind": "function",
       "file": "tools/govkit/codex_targets.py"
@@ -26891,6 +26911,11 @@
       "id": "derive_shape_pattern",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "derive_shared_job",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "derive_shim_window",
@@ -30861,6 +30886,11 @@
       "id": "load_records_at",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "load_redactor",
+      "kind": "function",
+      "file": "tools/run-gates/platform_matrix.py"
     },
     {
       "id": "load_reference_reader",
@@ -42603,6 +42633,11 @@
       "file": "tools/integrations/ci/ci_emit.py"
     },
     {
+      "id": "read_jobs_block",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_join_state",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -43830,7 +43865,7 @@
     {
       "id": "read_listing",
       "kind": "function",
-      "file": "tools/integrations/ci_import.py"
+      "file": "tools/run-gates/remote_verdict.py"
     },
     {
       "id": "read_listing",
@@ -46983,6 +47018,11 @@
       "file": "tools/run-gates/check_currency.py"
     },
     {
+      "id": "read_remote_repo",
+      "kind": "function",
+      "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
       "id": "read_remote_state",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
@@ -47826,6 +47866,11 @@
       "id": "read_run_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_run_text",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
     },
     {
       "id": "read_runbook",
@@ -50368,6 +50413,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "read_unread_lines",
+      "kind": "function",
+      "file": "tools/integrations/ci_import.py"
+    },
+    {
       "id": "read_unrecorded_exits",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -50891,11 +50941,6 @@
       "id": "readme_of",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
-    },
-    {
-      "id": "real",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "rec",
@@ -56431,6 +56476,11 @@
       "id": "resolvePromptsAuthor",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "resolveReal",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "resolveRealPath",

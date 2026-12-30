@@ -98,8 +98,8 @@ function readEventPacks(root, event, file) {
 /** True when `file` is there and lies inside `root`, links followed: a `..` or a link out of a project is not its file. */
 function checkFileHeld(file, root) {
   if (!fs.existsSync(file)) return false;
-  const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
-  const rel = path.relative(real(root), real(file));
+  const resolveReal = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
+  const rel = path.relative(resolveReal(root), resolveReal(file));
   return !/^\.\.([\\/]|$)/.test(rel) && !path.isAbsolute(rel);
 }
 
