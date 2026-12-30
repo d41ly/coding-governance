@@ -8373,6 +8373,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_adapter_cases",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_adapter_grant",
       "kind": "function",
       "file": "tools/runtime/grants.py"
@@ -9156,6 +9161,11 @@
       "id": "check_cadence_case",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_cadence_row",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_cadence_row",
@@ -10076,6 +10086,11 @@
       "id": "check_dead_probe",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_dead_run",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_deadline_passed",
@@ -13383,6 +13398,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_new",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "check_new_at_base",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -13441,6 +13461,11 @@
       "id": "check_no_turn",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_no_verdict",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_no_verify_value",
@@ -13851,6 +13876,11 @@
       "id": "check_own_record",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "check_own_secret",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_owned",
@@ -14608,6 +14638,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "check_probe_secret",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_proc_gone",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -15198,6 +15233,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_record_only_case",
+      "kind": "function",
+      "file": "tools/run-gates/check_currency.py"
+    },
+    {
       "id": "check_record_path",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -15401,6 +15441,11 @@
       "id": "check_refuse",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "check_refused",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_refused35",
@@ -17871,6 +17916,26 @@
       "id": "check_tags_case",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_taken",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_taken_promote",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_taken_record",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_taken_retry",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_target",
@@ -42593,6 +42658,11 @@
       "file": "tools/integrations/ci_import.py"
     },
     {
+      "id": "read_job_steps",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "read_job_total",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -54688,6 +54758,11 @@
       "file": "tools/lexicon/canon.py"
     },
     {
+      "id": "render_new_argv",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "render_new_build_readme",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -54906,6 +54981,11 @@
       "id": "render_plan_lines",
       "kind": "function",
       "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "render_planted_registry",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "render_planted_row",
@@ -60938,6 +61018,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "run_blind_control",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "run_blind_source",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -61175,6 +61260,11 @@
     {
       "id": "run_cadence_tick",
       "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "run_cadence_tick",
+      "kind": "function",
       "file": "tools/runtime/cadence.py"
     },
     {
@@ -61216,6 +61306,11 @@
       "id": "run_capture_tool",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "run_captured",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "run_captured",
@@ -63075,6 +63170,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/integrations/ci/ci_emit.py"
     },
     {
@@ -64358,6 +64458,11 @@
       "file": "tools/run-gates/run-held-wsl.sh"
     },
     {
+      "id": "run_half_plant",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "run_hand_over",
       "kind": "function",
       "file": "tools/runtime/waits.py"
@@ -64631,6 +64736,11 @@
       "id": "run_item_boundary",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "run_job_line",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_join",
@@ -65261,6 +65371,16 @@
       "id": "run_measure_cutoffs",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_measure_plants",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "run_measured_clone",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
     },
     {
       "id": "run_members",
@@ -79653,6 +79773,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_measured_project",
+      "kind": "function",
+      "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
       "id": "write_memory_fixture",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -81641,6 +81766,11 @@
       "id": "write_table_plant",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "write_takeover",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_target",

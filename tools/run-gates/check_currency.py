@@ -2,7 +2,8 @@
 """check_currency.py — `kits.currency`: how many releases of the kits this install is behind, with no gov checkout beside
 it (DEPL-dShippedRelease-7).
 
-    python check_currency.py measure [--now <UTC instant>]   ask the kits' repository, record the answer, act on it
+    python check_currency.py measure [--now <UTC instant>] [--record-only]
+                                                             ask the kits' repository, record the answer, act on it
     python check_currency.py tick [--now <UTC instant>]      the same, as the cadence row `kits-currency` runs it
     python check_currency.py adopters                        what the cadence row `kits-adopters` runs: `kits.adopters`,
                                                              the deployer's `adopter_reading.py read`, where one is installed
@@ -21,7 +22,8 @@ failed is never `level`.
 
 THE RECORD is `<git common dir>/govkit/currency/<HEAD sha>.json`, whole or absent: never in the work tree, never committed.
 It holds the figures, the two cadence keys it ran under, the calls the forwarders journaled in this work tree and the
-receipt's upgrade steps that are not applied, both of which only this clone can read.
+receipt's upgrade steps that are not applied, both of which only this clone can read. A clone made for one bar holds none, so
+`measure --record-only` leaves the bar's leg one to grade: it asks, records and prints, and raises nothing under any value.
 
 PAST THE BOUND, `currency.on-behind`: `note` prints its line; `owner-item` raises one owner item, `currency-behind`, keyed by
 the newest tag, so a second run at that tag opens none; `red` raises nothing and leaves the record to `--leg`, which reads
@@ -337,8 +339,8 @@ def write_behind_item(root, newest) -> int:
     return 0 if status == 0 else 1
 
 
-def run_measure(root, now=None) -> int:
-    """`measure`: the record written, its line printed, and what the route asks done."""
+def run_measure(root, now=None, record_only=False) -> int:
+    """`measure`: the record written, its line printed, and what the route asks done, which `record_only` leaves out."""
     rec = measure_currency(root, now)
     if rec is None:
         print(f"{SAY} — not installed: no receipt, currency unmeasured")
@@ -349,7 +351,9 @@ def run_measure(root, now=None) -> int:
         print(f"{render_currency_line(rec)} · not recorded: {exc.strerror or exc}")
         return 1
     print(render_currency_line(rec))
-    return write_behind_item(root, rec["newest"]) if derive_on_behind_route(rec["verdict"], root) == "owner-item" else 0
+    if record_only or derive_on_behind_route(rec["verdict"], root) != "owner-item":
+        return 0
+    return write_behind_item(root, rec["newest"])
 
 
 def check_currency_leg(root) -> int:
@@ -493,9 +497,9 @@ class CurrencyWorld:
         print("".join(f"    {ln}\n" for ln in said.getvalue().splitlines()), end="")
         return got, said.getvalue()
 
-    def run_measure(self):
+    def run_measure(self, record_only=False):
         """`measure` in this install -> (its exit, what it said, the record of HEAD or None)."""
-        rc, said = self.run_caught(lambda: run_measure(self.root))
+        rc, said = self.run_caught(lambda: run_measure(self.root, None, record_only))
         rec, _why = read_currency_record(self.root)
         self.out += json.dumps(rec)
         return rc, said, rec if rec and rec["head"] == run_git(self.root, "rev-parse", "HEAD")[1] else None
@@ -559,6 +563,21 @@ def check_route_case(w, value):
         w.check("the leg reds, naming the count", rc == 1 and "RED · behind 5, over currency.max-behind 2" in said, (rc, said))
     else:
         w.check("the leg is not armed", rc == 0 and f"currency — not armed: currency.on-behind is {value}" in said, (rc, said))
+
+
+def check_record_only_case(w):
+    """`--record-only` over the bound under `owner-item`: the record and the line of a plain `measure`, and no item raised."""
+    w.write_install('[currency]\non-behind = "owner-item"\n')
+    box = w.top / "box"
+    box.mkdir()
+    (box / "owner_items.py").write_text(FX_MAILBOX, encoding="utf-8", newline="\n")
+    with mock.patch.object(sys.modules[__name__], "resolve_kit_dir", lambda *_a: box):
+        rc, said, rec = w.run_measure(record_only=True)
+        w.check("it records and prints the count", rc == 0 and said.startswith("currency — over · behind 5 · ") and said.count("\n") == 1 and
+                rec and rec["verdict"] == "over", (rc, said, rec))
+        w.check("and raises nothing", not (box / "posted.txt").exists(), said)
+        w.run_measure()
+    w.check("which a plain measure does", (box / "posted.txt").is_file(), "nothing posted")
 
 
 def check_unread_case(w):
@@ -770,7 +789,7 @@ def check_call_case(w):
         with contextlib.chdir(at):
             rc, said = w.run_caught(lambda argv=argv: main(argv))
         w.check(f"{label} is refused by its line", (rc, said) == (2, want), (rc, said))
-    for argv in ([], ["measure", "--leg"], ["--fixture"], ["--leg", "--now", "2026-10-27"]):
+    for argv in ([], ["measure", "--leg"], ["--fixture"], ["--leg", "--now", "2026-10-27"], ["tick", "--record-only"]):
         p = subprocess.run([sys.executable, os.path.abspath(__file__), *argv], cwd=w.root, capture_output=True, encoding="utf-8", errors="replace")
         w.check(f"{argv} is no call of it", p.returncode == 2 and "give one of measure, tick, adopters, --leg" in p.stderr, (p.returncode, p.stderr))
 
@@ -824,6 +843,7 @@ PLANTS = {
     "behind-3": check_behind_case,
     **{f"max-behind-{v or 'default'}": (lambda w, v=v: check_bound_case(w, v)) for v in ("0", "1", "2", "4", "")},
     **{f"on-behind-{v}": (lambda w, v=v: check_route_case(w, v)) for v in ("note", "owner-item", "red")},
+    "record-only": check_record_only_case,
     **{case: check_unread_case for case in ("dead-remote", "no-tags", "unknown-release")},
     "receipt": check_receipt_case,
     "hung-remote": check_hung_case,
@@ -873,14 +893,16 @@ def main(argv) -> int:
     ap = argparse.ArgumentParser(prog="check_currency.py", description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("verb", nargs="?", choices=("measure", "tick", "adopters"))
     ap.add_argument("--now", help="the UTC instant the record is stamped with; now where absent")
+    ap.add_argument("--record-only", action="store_true", help="with measure: record and print, and raise no owner item")
     ap.add_argument("--leg", action="store_true", help="grade the record, offline")
     ap.add_argument("--fixture", action="store_true", help="with --plant, one planted case")
     ap.add_argument("--plant", choices=PLANTS)
     ap.add_argument("--selftest", action="store_true", help="every planted case")
     a = ap.parse_args(argv)
     if (a.verb is None) == (not (a.leg or a.fixture or a.selftest)) or a.leg + a.fixture + a.selftest > 1 \
-            or a.fixture != bool(a.plant) or (a.now and a.verb not in ("measure", "tick")):
-        ap.error("give one of measure, tick, adopters, --leg, --fixture --plant <case> or --selftest, and --now with a measure alone")
+            or a.fixture != bool(a.plant) or (a.now and a.verb not in ("measure", "tick")) or (a.record_only and a.verb != "measure"):
+        ap.error("give one of measure, tick, adopters, --leg, --fixture --plant <case> or --selftest, --now with a measure alone, and "
+                 "--record-only with measure")
     if a.fixture:
         return run_plant(a.plant)
     if a.selftest:
@@ -898,7 +920,7 @@ def main(argv) -> int:
     except ValueError as exc:
         print(f"{SAY} — refused · --now: {exc}")
         return 2
-    return run_measure(top, now)
+    return run_measure(top, now, a.record_only)
 
 
 if __name__ == "__main__":

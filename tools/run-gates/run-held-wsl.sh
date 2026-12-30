@@ -341,6 +341,12 @@ run_half() { # <host> <tree> <half dir> <partition half> <run id>
   s=$EPOCHSECONDS
   ( cd "$tree" && "$PYBIN" "$KITREL/held_halves.py" --partition --half "$part" --out "$hd/partition.json" ) \
     > "$hd/partition.log" 2>&1 || { cat "$hd/partition.log" >&2; return 2; }
+  # The whole manifest holds the currency leg, which grades a record that this tree's own clone keeps. It has none for this commit
+  # until something measures it. No exit of the measure ends the half: the leg grades what it left.
+  if [ "$kind" = bar ] && [ -f "$tree/$KITREL/check_currency.py" ]; then
+    ( cd "$tree" && unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE \
+        && "$PYBIN" "$KITREL/check_currency.py" measure --record-only ) > "$hd/currency.log" 2>&1 < /dev/null || :
+  fi
   ( cd "$tree" && unset GATE_REUSE GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE \
       && GOV_PYTHON=$PYBIN GATE_LEGS="$hd/partition.json" GATE_FULL=$full GATE_SELFTESTS=$full GATE_RUN_ID="$id" \
          bash "$KITREL/run-gates.sh" ) > "$hd/stdout" 2> "$hd/stderr" < /dev/null

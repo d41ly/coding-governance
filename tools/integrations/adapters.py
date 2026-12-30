@@ -5,6 +5,7 @@
     python adapters.py new <point> <name> --kind <k> --run <argv> --witness-source <text> --probe <argv> --fallback <text>
                        [--grant <table>] [--cas native|built|none] [--target spool] [--kit <home> --anchor <file>]
                        [--tenancy <t>] [--retention <r>] [--region <r>] [--points <points file>]
+    python adapters.py --fixture [--case <name>]
 
 THE HEADER is on the adapter's own `[[adapter]]` row of the runtime kit's point registry, `points.toml`:
 
@@ -25,16 +26,19 @@ line per refusal, and over a deploy engine's `check_engine_runs` too, the rule t
 `deploy.runs`; `new` appends a row that passes it, the registry's own check and the grant's, and writes nothing else.
 
 A FAILED READ IS A DEAD PROBE, never an answer: `run_adapter_argv` gives a run that did not start, was cut off or was killed
-an exit of its own, 127 or 124, so no caller reads silence as green, and `check_adapter_probe` answers why a probe is dead. A
+an exit of its own, 127 or 124, so no caller reads silence as green, and `check_adapter_probe` answers why a probe is dead, in
+the probe's last line with every value shaped like a secret taken out: a probe that fails may print the credential it sent. A
 run's environment holds no `GOV_SECRET_*` variable but the row's own.
 
-Exit 0 every header holds or the row is written, 1 a refused row, 2 an unreadable registry, a registry with no header to
-grade, or a usage refusal.
+Exit 0 every header holds, the row is written or every case held, 1 a refused row or a case that missed, 2 an unreadable
+registry, a registry with no header to grade, or a usage refusal. The leg `compose-systemd engine fixtures` runs `--fixture`.
 
 WHAT IT DOES NOT CHECK: that a probe asks the service its grant names, that a witness source holds what it says, or that an
 engine whose `cas` is `native` or `built` compares anything, which only a stale promotion against it can show.
 """
 import argparse
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -131,6 +135,7 @@ RUNTIME = add_kit_path("runtime", "points.py")
 add_kit_path("loop", "loop_witness.py")
 import grants  # noqa: E402
 import points  # noqa: E402
+import redaction  # noqa: E402
 import secret_scan  # noqa: E402
 from loop_witness import read_clean_env, run_tree_kill  # noqa: E402
 
@@ -222,9 +227,9 @@ def run_adapter_argv(row, field, words, root, bound=RUN_BOUND_S):
 
 def check_adapter_probe(row, root, words=()):
     """Why the adapter `row` cannot answer now, by its own `probe` with `words` after it, or None. Any exit but 0 is a dead
-    probe."""
+    probe. What it said is redacted here, whole and before its last line is taken, so no caller prints it as it came."""
     rc, _out, err = run_adapter_argv(row, "probe", words, root, PROBE_BOUND_S)
-    said = err.strip().splitlines()[-1:]
+    said = redaction.render_redacted(err).strip().splitlines()[-1:]
     return None if rc == 0 else " · ".join(["its probe is dead, exit %d" % rc, *said])
 
 
@@ -291,10 +296,152 @@ def parse_flag_value(flag, text):
         raise ValueError("%s takes JSON: %s" % (flag, e)) from None
 
 
+# ----------------------------------------------------------------------------------------------------------- the cases
+#: The point of every planted row, a row whose header holds, and the two secrets a run may see one of.
+FX_POINT = "point.fixture"
+FX_ROW = {"point": FX_POINT, "name": "planted", "kind": "verify", "run": ["run-it"], "witness-source": "a page", "probe": ["ask-it"],
+          "fallback": "nothing", "grant": {"service": "local", "scopes": [], "secret": "anonymous"}, "tenancy": "local",
+          "retention": "none", "region": "local"}
+FX_REGISTRY = "[[point]]\nname = \"%s\"\npurpose = \"the fixture\"\ncontract = \"the fixture's\"\n" % FX_POINT
+FX_OWN, FX_OTHER = "fx-own", "fx-other"
+#: An adapter that prints the name of every secret variable it was given.
+FX_PRINTER = "import os\nprint(*sorted(name for name in os.environ if name.startswith('GOV_SECRET_')))"
+#: Each header that is refused: what is wrong, the fields it sets, and the reason, whole.
+FX_REFUSED = (
+    ("a kind nobody knows", {"kind": "mailer"}, "kind 'mailer' is none of " + ", ".join(ADAPTER_KINDS)),
+    ("a grant with no service", {"grant": {**FX_ROW["grant"], "service": ""}}, "grant.service is empty"),
+    ("no witness source", {"witness-source": ""}, "witness-source is empty"),
+    ("no fallback", {"fallback": "  "}, "fallback is empty"),
+    ("no probe", {"probe": []}, "probe is no argv of non-empty words"),
+    ("a run with an empty word", {"run": ["run-it", ""]}, "run is no argv of non-empty words"),
+    ("{tool} in the run and no kit", {"run": ["{python}", "{tool}"], "anchor": "x.py"}, "{tool} is named with no kit and anchor"),
+    ("{tool} in the probe and no anchor", {"probe": ["{python}", "{tool}"], "kit": "x"}, "{tool} is named with no kit and anchor"),
+    ("a tracker that writes nowhere", {"kind": "tracker"}, "target None is none of " + ", ".join(TRACKER_TARGETS)),
+    ("an engine that does not say how it compares", {"kind": "deploy-engine"},
+     "cas None is none of %s, and an engine that cannot compare and swap says none" % ", ".join(CAS_VALUES)),
+)
+
+
+def render_planted_registry(*rows):
+    """The text of a registry that declares `FX_POINT` and holds `rows`, whatever their headers say."""
+    return FX_REGISTRY + "".join("\n[[adapter]]\n" + "".join("%s = %s\n" % (k, render_toml_value(v)) for k, v in row.items())
+                                 for row in rows)
+
+
+def render_new_argv(row, path):
+    """The `new` command line that asks for `row` in the registry at `path`."""
+    flags = [word for key, value in row.items() if key not in ("point", "name") for word in (
+        "--" + key, value if isinstance(value, str) else json.dumps(value))]
+    return ["new", row["point"], row["name"], *flags, "--points", str(path)]
+
+
+def run_captured(argv):
+    """`(exit, its lines)` of this command line run in this process."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        status = main([str(word) for word in argv])
+    return status, said.getvalue().splitlines()
+
+
+def check_own_secret(top, check):
+    """A run sees its own secret and no other's, and none where its grant is anonymous."""
+    from unittest import mock
+    planted = {secret_scan.derive_env_name(ref): "planted" for ref in (FX_OWN, FX_OTHER)}
+    with mock.patch.dict(os.environ, planted):
+        for secret, want in ((FX_OWN, secret_scan.derive_env_name(FX_OWN)), ("anonymous", "")):
+            row = {**FX_ROW, "run": [sys.executable, "-c", FX_PRINTER], "grant": {**FX_ROW["grant"], "secret": secret}}
+            check("a row whose secret is %s" % secret, run_adapter_argv(row, "run", (), top)[:2], (0, want + "\n"))
+
+
+def check_dead_run(top, check):
+    """A run cut off and one that never started have an exit of their own, and as a probe each is dead."""
+    from unittest import mock
+    for what, argv, code in (("one past its bound", [sys.executable, "-c", "import time\ntime.sleep(60)"], EXIT_CUT_OFF),
+                             ("a program that is not there", [str(top / "no-such-program")], EXIT_NOT_STARTED)):
+        row = {**FX_ROW, "run": argv, "probe": argv}
+        check("%s ends" % what, run_adapter_argv(row, "run", (), top, 1)[0], code)
+        with mock.patch.dict(globals(), PROBE_BOUND_S=1):
+            why = check_adapter_probe(row, top) or "alive"
+        check("and is a dead probe", why.split(" · ")[0], "its probe is dead, exit %d" % code)
+    check("a probe that exits 0 is alive", check_adapter_probe({**FX_ROW, "probe": [sys.executable, "-c", "pass"]}, top), None)
+
+
+def check_refused(top, check):
+    """Each header of `FX_REFUSED`: `new` refuses it by its reason and writes nothing, and `--check` names the row and the reason."""
+    path = top / "points.toml"
+    for what, fields, why in FX_REFUSED:
+        row, held = {**FX_ROW, **fields}, render_planted_registry().encode("utf-8")
+        path.write_bytes(held)
+        check("new · %s" % what, (*run_captured(render_new_argv(row, path)), path.read_bytes() == held), (
+            1, ["%s — refused · %s/planted · %s" % (SAY, FX_POINT, why)], True))
+        path.write_text(render_planted_registry({**FX_ROW, "name": "holds"}, row), encoding="utf-8", newline="\n")
+        check("--check · %s" % what, run_captured(["--check", path]), (1, [
+            "%s — %s/planted · refused · %s" % (SAY, FX_POINT, why), "%s — 2 header(s) · 1 refused" % SAY]))
+
+
+def check_new(top, check):
+    """`new` writes a row that reads back whole and passes `--check`. Its double, a flag that is no JSON and a point nobody declared
+    are refused, and nothing is written."""
+    path = top / "points.toml"
+    path.write_text(render_planted_registry(), encoding="utf-8", newline="\n")
+    check("a row that holds is written", run_captured(render_new_argv(FX_ROW, path)), (
+        0, ["%s — new · %s/planted · verify" % (SAY, FX_POINT)]))
+    check("whole", read_header_rows(path), [FX_ROW])
+    check("and passes the check", run_captured(["--check", path]), (0, ["%s — 1 header(s) · 0 refused" % SAY]))
+    held = path.read_bytes()
+    argv = render_new_argv({**FX_ROW, "name": "second"}, path)
+    for what, words, says in (("its double", render_new_argv(FX_ROW, path), "adapter planted is registered twice at " + FX_POINT),
+                              ("a run that is no JSON", [*argv, "--run", "run-it"], "--run takes JSON: "),
+                              ("a point nobody declared", ["new", "point.absent", *argv[2:]], "names no [[point]] row")):
+        status, said = run_captured(words)
+        check(what, (status, len(said) == 1 and says in said[0], path.read_bytes() == held), (1, True, True))
+
+
+def check_no_verdict(top, check):
+    """A registry `--check` can say nothing of is exit 2 and never a pass: no row, rows with no header, and one that does not read."""
+    path, bare = top / "points.toml", {k: v for k, v in FX_ROW.items() if k != "kind"}
+    for what, text in (("no adapter row", render_planted_registry()), ("a row with no kind", render_planted_registry(bare))):
+        path.write_text(text, encoding="utf-8", newline="\n")
+        check(what, run_captured(["--check", path]), (2, [
+            "%s — no row of points.toml carries a kind, so no header was graded" % SAY]))
+    path.write_text("[[adapter]\n", encoding="utf-8", newline="\n")
+    for what, at in (("a registry that is no TOML", path), ("one that is not there", top / "absent.toml")):
+        status, said = run_captured(["--check", at])
+        check(what, (status, said[0].startswith("%s — not read · %s does not read: " % (SAY, at.as_posix()))), (2, True))
+
+
+CASES = {"own-secret": check_own_secret, "dead-run": check_dead_run, "refused": check_refused, "new": check_new,
+         "no-verdict": check_no_verdict}
+
+
+def run_fixture(argv):
+    """`--fixture`: one case or every one, each in a scratch folder -> 0 where every check held, else 1. One that raises is a miss."""
+    ap = argparse.ArgumentParser(prog="adapters.py --fixture", description="Run the cases of the header, its factory and a run.")
+    ap.add_argument("--case", choices=list(CASES))
+    case, missed = ap.parse_args(argv).case, []
+
+    def check(what, got, want):
+        """One line: what was seen, and what was expected where it is not that."""
+        print("  %s · %s" % ("ok" if got == want else "MISSED", what) + ("" if got == want else " · saw %r, not %r" % (got, want)))
+        if got != want:
+            missed.append(what)
+    for name in [case] if case else CASES:
+        print("%s: fixture · %s" % (SAY, name), flush=True)
+        try:
+            with tempfile.TemporaryDirectory(prefix="ad-") as top:
+                CASES[name](pathlib.Path(top).resolve(), check)
+        except Exception as e:   # one broken case must not hide the ones after it
+            check("%s runs to its end" % name, "%s: %s" % (type(e).__name__, e), None)
+    print("%s: fixture · %d case(s) · %d missed" % (SAY, 1 if case else len(CASES), len(missed)))
+    return 1 if missed else 0
+
+
 def main(argv):
     """The command line -> the exit."""
     if hasattr(sys.stdout, "reconfigure"):   # a fixture runs a verb under a captured stream
         sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    if argv[:1] == ["--fixture"]:
+        return run_fixture(argv[1:])
     if argv[:1] == ["--check"] and len(argv) <= 2:
         try:
             return check_headers(argv[1] if len(argv) == 2 else None)

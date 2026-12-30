@@ -37,6 +37,10 @@ jobs:
         uses: {{ACTION_SETUP_PYTHON}}
         with:
           python-version: '{{PYTHON_FLOOR}}'
+      - name: the releases this install is behind, recorded for the bar to grade
+        # The bar's currency leg reads a record of its own clone, and a fresh clone has none. This asks the kits' repository, writes
+        # the record and raises nothing. It never ends the job: the leg grades what it left. A kit without the program is left out.
+        run: f=$(dirname {{BAR_RUNNER}})/check_currency.py; [ ! -f "$f" ] || python "$f" measure --record-only || true
       - name: the merge bar
         # Every leg guard is ignored: a landed commit differs from its own base in nothing, so a guarded leg would be skipped.
         run: GATE_FULL=1 bash {{BAR_RUNNER}}
