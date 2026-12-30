@@ -352,7 +352,7 @@ verdict.remote.trust = "owner-reviews-workflow-change"
 
 ## `verdict.remote.pin-scope`
 <!-- usage: policy:verdict.remote.pin-scope 48608634 -->
-Which files verdict.remote.pin pins for the remote-ci backend: workflow, the declared workflow .github/workflows/remote-ci.yml; or dispatch-closure, that workflow, the run-gates kit's run-gates.sh, the leg manifest and .githooks/gate-env.sh, the files that decide the bar's dispatch, never every script the bar job runs.
+Which files verdict.remote.pin pins: workflow, each declared workflow the commit holds, the remote-ci backend's .github/workflows/remote-ci.yml and the emitted .github/workflows/gov-bar.yml whose jobs platforms.verify = ci reads; or dispatch-closure, those workflows, the run-gates kit's run-gates.sh, the leg manifest and .githooks/gate-env.sh, the files that decide the bar's dispatch, never every script the bar job runs.
 
 ```text
 verdict.remote.pin-scope = "dispatch-closure"
@@ -360,7 +360,7 @@ verdict.remote.pin-scope = "dispatch-closure"
 
 ## `verdict.remote.pin`
 <!-- usage: policy:verdict.remote.pin fc4016ee -->
-The pin the remote-ci backend's source check compares against: one object id, git hash-object --stdin over one &lt;path&gt; &lt;blob id&gt; line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, remote-ci reads HELD, no pin.
+The pin the source check of the remote-ci backend and of platforms.verify = ci compares against, one for both: one object id, git hash-object --stdin over one &lt;path&gt; &lt;blob id&gt; line per file verdict.remote.pin-scope names, sorted by path, each ending LF, which the run-gates kit's remote_verdict.py pin prints at HEAD. The owner's: set from a terminal, or by policy_edit.py set on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, and the loop guard refuses an agent's change to it anywhere else. Unset, both read HELD, no pin.
 
 ```text
 verdict.remote.pin = "1fe706824a048fd582f17ef18b4ec6b2d9898d46"
@@ -521,7 +521,7 @@ kits.cadence = "daily"
 
 ## `kits.host`
 <!-- usage: policy:kits.host 1f6dcf11 -->
-Which host runs the kits' own programs: the release cut, an install's currency and the reading of every adopter.
+Which host runs the kits' own programs: the release cut, an install's currency, the reading of every adopter and the copy of the asks to a tracker.
 
 ```text
 kits.host = "os-scheduler"

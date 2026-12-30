@@ -491,7 +491,9 @@ class Fixture:
 
     def __init__(self, owner):
         self.top = pathlib.Path(tempfile.mkdtemp(prefix="ik-"))
-        subprocess.run(["git", "init", "-q", str(self.top)], capture_output=True, encoding="utf-8", timeout=60,
+        # The branch is named: this repository has no remote, so the policy kit reads the landed file at `main`, whatever this node calls
+        # a new repository's first branch.
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.top)], capture_output=True, encoding="utf-8", timeout=60,
                        check=True)
         self.sid = f"fx-{owner or 'unbound'}".replace("_", "-")
         if owner:

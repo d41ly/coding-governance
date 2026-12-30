@@ -366,11 +366,15 @@ period once.
 ### Cadence items: `point.cadence-items`, the tick and the period's budget
 
 A program that runs on a cadence, such as Maintain or the Loop Review, registers as an `[[adapter]]` row
-of `points.toml` at `point.cadence-items`. The owning build adds the row. Four ship: the daily
-[release](release.md) tick, whose row runs nothing where the `integrations` kit is not installed, and `kits-cut`, which cuts
-[a release of the kits](releases.md) on the host `kits.host` names and says `kits.cut — not installed: no deployer here`
-everywhere but in gov, and `kits-currency` and `kits-adopters`, which measure [how far behind the kits](currency.md) an install
-is, as often as `kits.watch-cadence` says.
+of `points.toml` at `point.cadence-items`. The owning build adds the row. These ship:
+
+- `release`: the daily [release](release.md) tick. It runs nothing where the `integrations` kit is not installed.
+- `kits-cut`: cuts [a release of the kits](releases.md) on the host `kits.host` names. Everywhere but in gov it says
+  `kits.cut — not installed: no deployer here`.
+- `kits-currency`: measures [how far behind the kits](currency.md) this install is, as often as `kits.watch-cadence` says.
+- `kits-adopters`: reads how far behind each adopter is, just as often. It has something to read in gov alone.
+- `tracker-mirror`: copies your asks out for [a tracker](tracker-mirror.md) once a day, on the host `kits.host` names. It does nothing
+  until you turn the copy on.
 
 ```toml
 [[adapter]]

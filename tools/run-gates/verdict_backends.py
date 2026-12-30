@@ -1085,13 +1085,13 @@ def run_peer_plant(case, top, run_scenario):
             raise OSError(f"ssh-keygen exited {p.returncode}: {p.stderr.strip()}")
         kind, body = pathlib.Path(top, f"key-{n}.pub").read_text(encoding="utf-8").split()[:2]
         members.append(f"{n} {kind} {body}")
-    paths = rvm.read_scope_paths({}, "dispatch-closure")
+    paths = sorted([FIX_WORKFLOW, *rvm.read_closure_paths()])
     manifest = next(p for p in paths if p.endswith("gate-legs.json"))
     work = write_fixture_tree(top, {p: f"{p}\n" for p in paths}, kits=False)
     for k, v in (("user.name", "t"), ("user.email", "t@e")):
         run_fixture_git(work, "config", k, v)
     base = run_fixture_git(work, "rev-parse", "HEAD")
-    pins = {scope: rvm.derive_pin(work, base, rvm.read_scope_paths({}, scope))[1] for scope in rvm.SCOPES}
+    pins = {scope: rvm.derive_pin(work, base, rvm.read_scope_paths(work, base, scope))[1] for scope in rvm.SCOPES}
 
     def write_policy(scope="dispatch-closure", trust=""):
         signers = ", ".join(f'"{m}"' for m in members)

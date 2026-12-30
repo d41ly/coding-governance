@@ -16,10 +16,12 @@ scope = "repo"
 version_from = { file = "run-gates.sh", pattern = "^KIT_RUN_GATES_VERSION=" }
 records = ["leg-tail", "flake", "gate-ledger", "currency"]
 policies = [
-  "currency.max-behind", "currency.on-behind", "flow.route-backs", "flow.wait-ceiling", "kits.host", "kits.watch-cadence", "pass.fast-legs", "platforms.supported", "platforms.verify", "tests.landing-levels", "tests.product",
-  "tests.without-cadence", "trace.leg-output", "verdict.flakes", "verdict.flakes.entry",
-  "verdict.flakes.release", "verdict.held", "verdict.peer.signers", "verdict.red-route",
-  "verdict.remote.pin", "verdict.remote.pin-scope", "verdict.remote.trust",
+  "currency.max-age-days", "currency.max-behind", "currency.on-behind", "flow.route-backs",
+  "flow.wait-ceiling", "kits.host", "kits.watch-cadence", "pass.fast-legs", "platforms.supported",
+  "platforms.verify", "tests.landing-levels", "tests.product", "tests.without-cadence",
+  "trace.leg-output", "verdict.flakes", "verdict.flakes.entry", "verdict.flakes.release", "verdict.held",
+  "verdict.peer.signers", "verdict.red-route", "verdict.remote.pin", "verdict.remote.pin-scope",
+  "verdict.remote.trust",
 ]
 resolves = ["policy", "process-monitor", "runtime"]
 requires = []

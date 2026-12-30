@@ -11,7 +11,10 @@ why_not_installable = "the deployer itself: it runs on the deployer machine and 
 version_from = { file = "govkit.py", pattern = "^KIT_GOVKIT_VERSION = " }
 records = ["kit-release", "adopters"]
 policies = [
-  "currency.max-behind", "deploy.currency", "flow.route-backs", "kits.cadence", "kits.watch-cadence", "runtime.secret-home",
+  "currency.max-behind", "deploy.currency", "flow.route-backs", "help.enforce", "install.baseline",
+  "install.deprecation-window", "install.from", "install.on-shim-call", "install.retired-edits",
+  "install.steps", "instructions.stale", "kits.cadence", "kits.watch-cadence", "memory.legacy-anchors",
+  "runtime.agents-in-flight", "runtime.harnesses", "runtime.secret-home",
 ]
 requires = []
 

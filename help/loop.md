@@ -710,7 +710,8 @@ be read, no entry is written.
 Three things take a build out while it is still running, and each leaves a row in the queue that says why:
 
 - **It landed.** The lander writes the row, `landed`, whether you ran `land` or the lander itself with `--slug`. It takes
-  out every tree the build had in the queue. A landing of a build's records alone writes no row, so a later run of the same build
+  out every tree the build had in the queue. Where the lander finds that the remote holds the commit already, it writes the row
+  `contained` and takes out only the entries whose own commit that one holds: an entry with later work keeps its place. A landing of a build's records alone writes no row, so a later run of the same build
   keeps its place. A build whose plan lands first and whose work is built later joins again
   at the end. If the row cannot be written, the landing still stands: the lander prints `queue exit not written`, the reason
   and the command that writes the row.
@@ -773,7 +774,7 @@ saying so: a later run over that commit adds one line, `again: <what it found>`.
 |---|---|---|
 | `landed-gated` | the remote holds the commit, and the merge bar certified it | goes on to the post-merge check |
 | `landed-ungated` | the remote holds the commit, and nothing here shows that a real bar ran | the same, recorded as ungated |
-| `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held` |
+| `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held`. Of the build's entries in the queue, only those that this commit holds leave it |
 | `refused` | a check said no, or another push won the race | gives the landing ticket back and leaves the queue; the build returns to Test |
 | `admission-error` | the queue could not be asked: it refused a read, its program failed, or no python was found | gives the landing ticket back and keeps the build's place. Nothing was tested, so nothing goes back to Test. You get one owner item, `landing-admission`, for that commit: repair what the lander named, then run `land` again. Its answers, `land-again` and `stop-landing`, run nothing |
 | `unreachable` | the remote did not answer | try again |

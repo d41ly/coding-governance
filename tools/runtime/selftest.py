@@ -107,6 +107,7 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   ones included, resolved statically, the copy without `run-lease.js` naming each module requiring it
   (TOOL-dWellOiledMachine-90 AC9).
 
+- the runtime page's list of cadence items against the rows of `point.cadence-items`.
 - `spike.py --fixture --case env`, and the two routes a module's `--fixture` runs by: `--modules`, or an arm that names it.
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
@@ -616,6 +617,29 @@ def test_points():
               rc == 1 and "('point.fixture') · purpose is not a string" in out, (rc, out))
     rc, out = run_check(row.format(json.dumps("p" * 120)))
     check("22 AC5 a point whose purpose is a 120-byte string checks clean, exit 0", rc == 0, (rc, out))
+
+
+def read_page_items(text) -> list:
+    """The names the runtime page's list of shipped cadence items gives, in its order: one per bullet between `These ship:` and the
+    next fenced block, [] where the page holds no such list."""
+    listed = text.partition("These ship:\n")[2].partition("\n```")[0]
+    return re.findall(r"^- `([a-z0-9-]+)`:", listed, re.M)
+
+
+def test_cadence_page():
+    """The closing review of dShippedRelease, L4: `help/runtime.md` lists the cadence items the kit registers, each one and no other.
+    Red against a page that lacks `tracker-mirror`, as it stood. The page ships with no kit, so a tree without it is said, not graded."""
+    held = [row["name"] for row in tomllib.loads((HERE / "points.toml").read_text(encoding="utf-8"))["adapter"]
+            if row["point"] == "point.cadence-items"]
+    page = next((d / "help" / "runtime.md" for d in HERE.parents if (d / ".git").exists()), HERE / "absent")
+    if not page.is_file():
+        print("  NOT DRIVEN · L4 the page's cadence items · this tree holds no help/runtime.md")
+        return
+    text = page.read_text(encoding="utf-8")
+    check("L4 help/runtime.md lists each registered cadence item, and no other", held != [] and read_page_items(text) == held,
+          (read_page_items(text), held))
+    lost = re.sub(r"(?m)^- `" + held[-1] + r"`:.*\n(?:  .*\n)*", "", text)
+    check("L4 and a page that lost one is told from it", read_page_items(lost) == held[:-1], read_page_items(lost))
 
 
 def test_purposes():
@@ -2654,7 +2678,7 @@ def main():
         SCRATCH_ENV.pop("CLAUDECODE", None)   # copied at import, and each module's fixture runs under it
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness, test_hosts, test_session_tick, test_cut_session, test_cadence, test_facts,
+                test_points, test_cadence_page, test_purposes, test_grants, test_harness, test_hosts, test_session_tick, test_cut_session, test_cadence, test_facts,
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node, test_declaration_refused,
                 test_build_push, test_lease_store,

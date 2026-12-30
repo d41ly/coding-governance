@@ -107,8 +107,9 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 - gate-legs 15: `kit version (one check)`, `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`, `install-from census`, `offer selftest`, `kit walk selftest`, `mint descriptors`
 - kits 1: `govkit`
 - skill-engines 1: `deploy-governance`
-- gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
-- globs 4: `tools/govkit/*`, `tools/govkit/entries/*`, `tools/*/kit.toml`, `skills/deploy-governance/*`
+- gotcha-classes 6: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`, `supplied-input-dropped-without-a-word.md`
+- globs 4: `tools/govkit/*`, `tools/govkit/entries/*`
+- cut 2 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## improve
 
@@ -139,6 +140,7 @@ The header every adapter to an outside service carries, with its check and facto
 - decisions 5: `DEPL-dShippedRelease-6`, `DEPL-dShippedRelease-8`, `DEPL-dShippedRelease-15`, `DEPL-dShippedRelease-19`, `DEPL-dShippedRelease-22`
 - gate-legs 8: `integrations adapters`, `integrations release`, `compose-systemd engine fixtures`, `emitted ci pins`, `emitted ci self-test`, `ci import registration`, `ci import fixtures`, `tracker mirror selftest`
 - kits 1: `integrations`
+- gotcha-classes 2: `partial-listing-read-as-complete.md`, `project-fact-homed-in-a-kit-owned-file.md`
 - globs 5: `tools/integrations/**`, `help/release.md`, `help/emitted-ci.md`, `help/ci-import.md`, `help/tracker-mirror.md`
 
 ## kit-placeholders
@@ -169,10 +171,11 @@ The loop definition: the five gov steps as data, each roles workflow's build ord
 
 - status `building` · streams `tooling` · dossier `memory/map/features/loop.md`
 - decisions 1: `TOOL-dDeclaredLoop-1`
-- gate-legs 29: `loop definition`, `loop definition fixtures`, `loop computed witness`, `loop checklist tags`, `loop transition tables`, `loop item kind`, `loop splice check`, `loop parent routes`, `loop transition record`, `loop guard fixtures`, `loop claims fixtures`, `loop request fixtures`, `loop probe fixtures`, `loop placement fixtures`, `loop claim fixtures`, `loop position fixtures`, `loop upstream fixtures`, `loop review bounds fixtures`, `loop composition fixtures`, `loop adapt fixtures`, `loop budget fixtures`, `loop breakpoint fixtures`, `loop scenario fixtures`, `loop termination`, `loop stage coverage`
+- gate-legs 29: `loop definition`, `loop definition fixtures`, `loop computed witness`, `loop checklist tags`, `loop transition tables`, `loop item kind`, `loop splice check`, `loop parent routes`, `loop transition record`, `loop guard fixtures`, `loop claims fixtures`, `loop request fixtures`, `loop probe fixtures`, `loop placement fixtures`, `loop claim fixtures`, `loop position fixtures`, `loop upstream fixtures`, `loop review bounds fixtures`, `loop composition fixtures`, `loop adapt fixtures`, `loop budget fixtures`, `loop breakpoint fixtures`, `loop scenario fixtures`, `loop termination`
 - kits 1: `loop`
+- gotcha-classes 3
 - globs 2
-- cut 6 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 10 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-recall
 
@@ -359,9 +362,9 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
 - harness-hooks 10: `SessionStart tools/runtime/session-binding.sh`, `SessionStart tools/runtime/session-tick.sh`
-- gotcha-classes 1
+- gotcha-classes 2
 - globs 1: `tools/runtime/**`
-- cut 9 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 10 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 

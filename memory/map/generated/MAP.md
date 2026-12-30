@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 247 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -435,6 +435,7 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `bounded-through-a-pipe-is-unbounded.md` | run-gates, unattended |
 | `budget-row-not-remeasured-after-added-arms.md` | policy |
 | `caller-checked-but-not-its-argument.md` | agent-cap |
+| `caller-exit-list-omits-an-exit-its-callee-returns.md` | loop |
 | `canary-waits-on-a-rendezvous-not-a-clock.md` | run-gates |
 | `carried-forward-row-read-as-current.md` | agent-cap |
 | `changed-mode-selection-ignores-doc-reads.md` | run-gates |
@@ -541,6 +542,7 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `own-commit-read-as-drift.md` | roles |
 | `owner-item-without-its-reject-outcome.md` | build-method |
 | `parser-drops-rows-it-cannot-place.md` | memory-tree-hygiene |
+| `partial-listing-read-as-complete.md` | integrations |
 | `path-identity-compared-by-its-spelling.md` | unattended |
 | `path-keyed-row-strands-on-a-rename.md` | build-method |
 | `path-list-input-read-as-options.md` | playbook |
@@ -558,6 +560,7 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `printed-remedy-discards-unchecked-work.md` | improve |
 | `procedure-omits-a-step-its-gate-demands.md` | build-method |
 | `process-creation-is-the-suite-cost.md` | unattended |
+| `project-fact-homed-in-a-kit-owned-file.md` | integrations |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |
 | `read-allowlist-admits-a-writing-option.md` | review-harnesses |
@@ -586,6 +589,7 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `rule-driven-below-its-call-site.md` | improve |
 | `rule-stated-with-no-check-that-fails.md` | build-method |
 | `second-implementation-is-not-a-second-opinion.md` | unattended |
+| `second-step-guarded-by-what-the-first-changed.md` | loop |
 | `settings-edit-takes-effect-mid-session.md` | agent-cap |
 | `shipped-checker-edit-is-an-adopter-contract-change.md` | session-kickoff |
 | `signal-killed-hook-reads-as-success.md` | push-main |
@@ -605,12 +609,14 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `suite-edited-while-bash-executes-it.md` | memory-tree-hygiene |
 | `suite-invalidated-by-a-commit-under-it.md` | run-gates |
 | `summary-rewrites-the-text-it-carries.md` | build-method |
+| `supplied-input-dropped-without-a-word.md` | govkit |
 | `swallowed-delegate-reads-as-clean.md` | memory-tree-hygiene |
 | `sweep-issues-no-cost-verdict.md` | run-gates |
 | `task-handed-as-the-spec-is-reviewed-not-done.md` | build-method |
 | `test-oracle-read-from-a-historical-sha.md` | review-harnesses |
 | `text-mode-read-eats-a-bare-cr.md` | unattended |
 | `timestamp-units-mixed-in-one-comparison.md` | run-gates |
+| `tip-equality-where-containment-is-meant.md` | runtime |
 | `topology-sweep.md` | review-harnesses |
 | `trace-profile-measures-itself.md` | unattended |
 | `trailer-parse-reads-only-the-final-block.md` | unattended |
@@ -631,6 +637,7 @@ Inventories: gate-legs: 265 · kits: 23 · git-hooks: 5 · harness-hooks: 25 · 
 | `withheld-value-recovered-from-a-derived-one.md` | runlog |
 | `witness-graded-against-a-fact-written-after-it.md` | unattended |
 | `worktree-crlf-outside-the-gated-population.md` | run-gates |
+| `write-path-from-an-unvalidated-input.md` | loop |
 | `zero-witness-over-an-unnamed-population.md` | build-method |
 
 ## guides

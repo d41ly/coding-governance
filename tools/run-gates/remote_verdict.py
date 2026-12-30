@@ -31,7 +31,9 @@ and a SHA the clone lacks is a DEAD PROBE, never fetched. The SOURCE field is ON
 `check_pin_source`, which `peer-node`'s reader calls too (TOOL-dWitnessedBar-43).
 
 THE PIN, `derive_pin`: `git hash-object --stdin`, which writes nothing, over one `<path> <blob id>` line per
-file the scope names, sorted by path, each ending LF. `workflow` names the row's workflow, and
+file the scope names, sorted by path, each ending LF. `workflow` names each declared workflow the commit holds:
+the `remote-ci` row's and the one the integrations kit emits, whose jobs `platforms.verify = "ci"` reads. The key
+holds one id, so every reader of it derives that id over the same files, whichever workflow it judges.
 `dispatch-closure` adds this kit's `run-gates.sh`, the leg manifest and `.githooks/gate-env.sh`. `pin`
 prints the lines and the id the owner would set at HEAD, and writes nothing; the owner sets it through the
 loop kit's `policy_edit.py set verdict.remote.pin <id>`.
@@ -72,6 +74,8 @@ SCOPES = ("workflow", "dispatch-closure")
 TRUST_KEY = "verdict.remote.trust"  # the three keys, passed by name so the policy check's reader scan sees each read
 SCOPE_KEY = "verdict.remote.pin-scope"
 PIN_KEY = "verdict.remote.pin"
+#: The workflow of the `remote-ci` row, where a reader is handed a row that names none, and the one `ci_emit.py` writes.
+ROW_WORKFLOW, EMITTED_WORKFLOW = ".github/workflows/remote-ci.yml", ".github/workflows/gov-bar.yml"
 ANCHOR = re.compile(r"(?:https://github\.com/|ssh://git@github\.com/|git@github\.com:)([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?")
 WORKFLOW_FILE = re.compile(r"[A-Za-z0-9._-]+\.ya?ml")
 DERIVED_REFUSAL = "a derived default no reader computes yet"  # the policy kit's DERIVED_WHY
@@ -321,15 +325,29 @@ def read_held_runs(anchor_url, workflow, responses=None):
 
 
 # ------------------------------------------------------------------------------------------ the pin
-def read_scope_paths(backend, scope):
-    """The repository paths `verdict.remote.pin-scope` = `scope` names, this kit's spelled from where it sits."""
-    paths = [backend.get("workflow") or ".github/workflows/remote-ci.yml"]
+def read_closure_paths():
+    """The three files `dispatch-closure` adds to the workflows, this kit's spelled from where it sits."""
+    rc, kit_rel = run_git(HERE, "rev-parse", "--show-prefix")
+    kit_rel = kit_rel if rc == 0 else f"{HERE.parent.name}/{HERE.name}/"
+    tool_rel = kit_rel.rstrip("/").rpartition("/")[0]
+    return [kit_rel + "run-gates.sh", (tool_rel + "/" if tool_rel else "") + "gate-legs.json", ".githooks/gate-env.sh"]
+
+
+def read_scope_paths(repo, sha, scope, judged=""):
+    """The repository paths `verdict.remote.pin-scope` = `scope` names at `sha` of `repo`: each declared workflow it holds,
+    the registry's `remote-ci` row's and the emitted one, and `judged`, the workflow whose run is read, held there or not.
+    One key holds one id, so the answer is the same for each workflow that is judged. A DeadProbe where `scope` names no file."""
+    try:
+        row = check_backend("remote-ci", read_backends(TOOL_ROOT))
+    except Refusal as e:
+        raise DeadProbe(f"the declared workflows do not read: {e}") from None
+    declared = {row.get("workflow") or ROW_WORKFLOW, EMITTED_WORKFLOW}
+    paths = {p for p in declared if run_git(repo, "rev-parse", "--verify", "-q", f"{sha}:{p}")[0] == 0}
+    paths |= {judged} if judged else set()
     if scope == "dispatch-closure":
-        rc, kit_rel = run_git(HERE, "rev-parse", "--show-prefix")
-        kit_rel = kit_rel if rc == 0 else f"{HERE.parent.name}/{HERE.name}/"
-        tool_rel = kit_rel.rstrip("/").rpartition("/")[0]
-        paths += [kit_rel + "run-gates.sh", (tool_rel + "/" if tool_rel else "") + "gate-legs.json",
-                  ".githooks/gate-env.sh"]
+        paths |= set(read_closure_paths())
+    if not paths:
+        raise DeadProbe(f"{sha[:8]} holds no declared workflow, so there is none to pin: {', '.join(sorted(declared))}")
     return sorted(paths)
 
 
@@ -376,7 +394,7 @@ def check_pin_source(backend, sha, keys, repo="."):
     # SOURCE, from this clone's object database: the scope's files at the SHA derive the pin.
     if not read_tree_of(repo, sha):
         raise DeadProbe(f"this clone lacks {sha[:8]}, so its pinned files are unread")
-    paths = read_scope_paths(backend, scope)
+    paths = read_scope_paths(repo, sha, scope, backend.get("workflow") or "")
     _lines, oid = derive_pin(repo, sha, paths)
     if oid != pin:
         ask = "until the owner re-pins" if trust == "owner-reviews-workflow-change" else "the owner re-pins or refuses it"
@@ -394,7 +412,7 @@ def read_remote_verdict(backend, sha, tree, repo=".", responses=None):
         if trust != "app-only" and not pin:
             return check_pin_source(backend, sha, keys, repo)
         owner, name = read_remote_repo(repo)
-        workflow = backend.get("workflow") or ".github/workflows/remote-ci.yml"
+        workflow = backend.get("workflow") or ROW_WORKFLOW
         base = f"/repos/{owner}/{name}"
         runs = read_api(f"{base}/actions/workflows/{workflow.rsplit('/', 1)[-1]}/runs?head_sha={sha}&event=push"
                         "&per_page=10", responses).get("workflow_runs") or []
@@ -449,16 +467,16 @@ def run_read(sha, responses, repo="."):
 
 
 def run_pin(repo="."):
-    """The `pin` verb: the lines and the id the owner would set at HEAD; writes nothing."""
+    """The `pin` verb: a line for each pinned file and the one id the owner would set at HEAD, which every reader of the key
+    derives; writes nothing."""
     try:
-        backend = check_backend("remote-ci", read_backends(TOOL_ROOT))
         scope, refused = read_policy_value(repo, SCOPE_KEY)
         if refused:
             raise Refusal(f"verdict.remote.pin-scope does not read: {refused}")
         rc, head = run_git(repo, "rev-parse", "--verify", "-q", "HEAD")
         if rc != 0:
             raise Refusal("HEAD names no commit here")
-        lines, oid = derive_pin(repo, head, read_scope_paths(backend, scope or SCOPES[0]))
+        lines, oid = derive_pin(repo, head, read_scope_paths(repo, head, scope or SCOPES[0]))
     except (Refusal, DeadProbe) as e:
         print(f"{SAY}: refused · {e}")
         return 2
