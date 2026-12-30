@@ -43,7 +43,7 @@ code stood is answered by the ledger of the unit named there.
   that moves code it exits 1.
 - AC21 — `outcome <sha>` — the case `review-range-second-node` is DEPL-dShippedRelease-52's.
 - AC22 — `helper` — the plant `credential` of `adopter_reading.py` is DEPL-dShippedRelease-7's; the words it is made of are quoted and POSIX.
-- AC23 — `CRLF` — DEPL-dShippedRelease-9, deviation 1279.
+- AC23 — `python tools/playbook/render_playbook.py --check-render --scope runbook` — served by DEPL-dShippedRelease-9, deviation 1279: the check leaves one trailing carriage return of each line aside and the write keeps the file's bytes and line ending, observed in that unit's pass by its plant over a CRLF copy.
 - AC24 — `deploy_fixture.py` — the row `deploy items` read by `json.load` ends in it and `--all`.
 - AC25 — `core-verdict` — `core-ceiling-later-landing`, a name of `core-routes`: with the start record naming a later landing and the killed
   bar's log at an old date, the exit is 4 and the one item stands.
@@ -93,7 +93,7 @@ code stood is answered by the ledger of the unit named there.
 - AC60 — `stale · compare-and-swap refused` — printed for both roads, held by `stale-rollback` and `out-of-band-move`.
 - AC61 — `recipe` — DEPL-dShippedRelease-17, deviation 1169: it holds `--record-as`.
 - AC62 — `bash tools/check-template-size.sh memory/guides/UNATTENDED-PROTOCOL.md` — that file is not touched here. Owed at the close.
-- AC63 — `python adopt_declarations.py --fixture --plant value-changed --stub terminal` — a declined level is asked once more when it changes, and
+- AC63 — `python adopt_declarations.py --fixture --case value-changed` is spelled `--plant value-changed --stub terminal` in this program — a declined level is asked once more when it changes, and
   not when another line of the file does.
 
 **Repaired first.** `python tools/govkit/matrix.py --case mint-not-shipped` reads the case names off the emitter's own lines. Run whole it holds,

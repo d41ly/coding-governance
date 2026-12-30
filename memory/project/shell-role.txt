@@ -80,13 +80,13 @@ tools/memory-tree/marker-contract.test.sh	681	170f869b856236e9df730ec020f21d26b5
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	596	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
-tools/playbook/adopt-playbook.sh	637	3c40a5ff7d0e1df8b51b8a5fd68493180e86f6d6	widened:2026-12-29-build-DEPL-dShippedRelease-29-widen-54
+tools/playbook/adopt-playbook.sh	638	3f2fe690ff0f7b4c81fd808dc0baee26f0ab3810	widened:2026-12-30-build-DEPL-dShippedRelease-78-widen-71
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	237	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/process-monitor/adopt-process-monitor.test.sh	436	af0b0f0b143b284f3dc8d6b94d26dc3604910cc5	widened:2026-12-27-build-TOOL-aSparedStart-3-widen-4
-tools/push-main.sh	2435	8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-64
+tools/push-main.sh	2440	3f2fe690ff0f7b4c81fd808dc0baee26f0ab3810	widened:2026-12-30-build-DEPL-dShippedRelease-78-widen-70
 tools/push-main.test.sh	2959	8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-65
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
