@@ -680,3 +680,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T16:03:34Z dispatch · item 9d64b7c9 DEPL-dShippedRelease-179 · reason tools/integrations/ci_import.py tools/run-gates/remote_verdict.py tools/run-gates/platform_matrix.py help/ci-import.md tools/runtime/dispatch.js
 
 2026-12-30T16:03:36Z brief · item DEPL-dShippedRelease-179 · reason b0dad10a4d4b memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md
+2026-12-30T16:13:33Z draw · fix-pass · DEPL-dShippedRelease-22 · 23/256 · 20261230T161333Z-d8d573
+
+2026-12-30T16:13:33Z dispatch · item f6fada2a DEPL-dShippedRelease-22 · reason tools/integrations/adapters.py tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/kit.toml tools/integrations/README.md tools/integrations/ci/gov-bar.template.yml tools/integrations/ci/ci_emit.py tools/integrations/engines/compose_systemd.py tools/run-gates/check_currency.py tools/run-gates/run-held-wsl.sh tools/runtime/points.toml tools/runtime/cadence.py tools/gate-legs.json memory/guides/SESSION-KICKOFF.md help/release.md help/emitted-ci.md help/currency.md
+
+2026-12-30T16:13:36Z brief · item DEPL-dShippedRelease-22 · reason 779d0929f79c memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-fix-brief.md
