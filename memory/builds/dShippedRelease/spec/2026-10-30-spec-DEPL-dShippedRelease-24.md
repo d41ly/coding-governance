@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-24 — `install.guards`: the core guards in the project's settings, and also in managed settings where the operator opts in
 
-**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 26 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 26 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0434@f8425815 whole
 **Carries:** node:policy-key.install.guards
@@ -35,6 +35,8 @@
 | [2026-12-29-prompt-DEPL-dShippedRelease-24-2-spec-writer.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-24-2-spec-writer.md) | log | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-24-build-brief.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-24-build-brief.md) | research | — |
 | [2026-12-29-prompt-DEPL-dShippedRelease-24-fold.md](../prompts/2026-12-29-prompt-DEPL-dShippedRelease-24-fold.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-24-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-24-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-24-fix-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-fix-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-24-fold-2.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-fold-2.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -93,7 +95,9 @@ dispatcher runs the packs of `.claude/hook-packs.json`, one row per fragment.
   because that value needs no act. The population, which `read_guard_fragments` returns, is the receipt's
   `.fragment.json` rows, else `git ls-files` of them where no receipt exists. A receipt whose `mode` is `source`
   reads as none: it is the kits' own source tree's, and its rows name the paths of an install. A guard whose
-  hook file is absent here is named and skipped, as `run_fragment_merges` skips it. It writes neither
+  hook file is absent here is named and skipped, as `run_fragment_merges` skips it. One whose hook path is not
+  canonical inside the repository, or is a link out of it, refuses the whole act, exit 2 naming its fragment with
+  nothing written, since the row is machine-wide and would run that file in every sibling checkout. It writes neither
   `.claude/settings.json` nor `.claude/hook-packs.json`, and refuses a target that reads as a project's own
   settings (S5). A second run changes no byte. Observed by AC4.
   **Readers:** by name: none before S7 adds its two callers · by value: `tools/runtime/dispatch.js`, which joins the table's rows (S9).
@@ -106,15 +110,23 @@ dispatcher runs the packs of `.claude/hook-packs.json`, one row per fragment.
   dispatcher entry with no managed table where S4 puts it. `GOV_SETTINGS_JSON` names a project's own settings
   where those sit outside the tree, and the act would take out every dispatcher entry that is no guard's, and
   each `onFailure`. The help page says what such a machine does.
+  The ordinary merge keeps out of the managed files in turn. `run`, which `apply` and `update` reach over the file
+  `GOV_SETTINGS_JSON` names, exits 2 and writes nothing where that file lies in the platform's managed directory, or
+  where a guard table stands at the place S4 gives it (`check_managed_file`). A project file outside its tree still
+  merges under `managed`. Where the runtime kit holds no `preflight.py` that directory is not known, and the guard
+  table alone answers.
 - **S6** — The reading. `python <prefix>/settings-merge.py --check-guards` prints nothing under
   `project`. Under `managed` it prints one line per guard: `ok` when the target holds its event's dispatcher
   entry and the managed table its row, both as rendered, `note` when either file, the entry or the row is
-  absent on this machine, and `UNWIRED` when either differs. Where either file cannot be read, every guard reads
-  `UNWIRED`. It exits 1 on any `UNWIRED`, else 0. Observed by AC6.
+  absent on this machine, and `UNWIRED` when either differs. Where either file cannot be read, or parses and is
+  damaged, a group whose hooks are no list or a table row that is no row, every guard reads `UNWIRED`, and
+  `--install-guards` exits 2 on that file with nothing written. The check exits 1 on any `UNWIRED`, 2 where it is
+  refused, as over a hook path S4 refuses, else 0. Observed by AC6.
 - **S7** — The readers. `tools/check-wiring.sh` calls `--check-guards` once, after its hook arms, where a
   policy kit resolves, prints its lines and adds its `UNWIRED` count to `unwired`, so one reader answers both
   `update` and every session. With no policy kit the key cannot be set, and nothing is asked. Where the installed
-  settings-merge is older than the verb it says so in a `note`, and an exit above one counts as one `UNWIRED`.
+  settings-merge is older than the verb it says so in a `note`. An exit above one counts as one `UNWIRED`, and so
+  does an exit of 1 that printed no `UNWIRED` line, since python exits 1 on a crash as well.
   Observed by AC7. `print_guard_state(target, rows, verb)` in `tools/govkit/govkit.py` calls it once,
   where `apply` and `update --write` each call `run_fragment_merges` and after it, a function of its own
   because that one returns early when the run landed no fragment; on any line other than `ok` it prints one
@@ -129,7 +141,8 @@ dispatcher runs the packs of `.claude/hook-packs.json`, one row per fragment.
   path, and joins it to the event's packs by name: a managed row replaces the project's row of its name, and
   is added where the project's table lacks it. The managed rows run first, in the order of their own table, so no
   row of the project's runs, or ends the dispatcher, before a guard. A managed row whose hook file this
-  project does not hold is passed over with one line on stderr, since a pack that cannot start fails closed. An
+  project does not hold is passed over with one line on stderr, since a pack that cannot start fails closed. So is
+  one whose script, or the program beside it, lies outside the project, by a `..` or a link, with the same line. An
   absent managed table changes nothing. One that cannot be read, or whose event is no list, is left out with one line on stderr and the
   project's own rows stand, since a refusal would lock out every session on the machine over a file none can
   repair; S6 reads it `UNWIRED`. The project's own table whose event is no list now fails as an unreadable one
@@ -214,8 +227,8 @@ the floor (§8 F2 and the deviation record).
 
 Under `managed`, a machine with no managed file reads `note`, never `UNWIRED`: the guards fire from
 the project's settings, so a fresh CI clone must not go red. An entry that differs reads `UNWIRED`,
-because it runs a wrong or dead path on every call. A managed file that cannot be read makes every guard read
-`UNWIRED`, and where that file is the table the dispatcher says on each call that it left it out.
+because it runs a wrong or dead path on every call. A managed file that cannot be read, or is damaged (S6), makes
+every guard read `UNWIRED`, and where the table cannot be read the dispatcher says on each call that it left it out.
 
 ### Inventory
 
@@ -237,8 +250,9 @@ Additive. Every value of the key keeps today's bytes under the default `project`
 ### Rollout
 
 `managed` is opt-in and dark. No guard moves on a machine until its operator runs `--install-guards`.
-Under either value, a project pack table whose event is no list now fails as an unreadable one does (S9), and the
-wiring check prints a `note` over a settings-merge older than the verb (S7).
+Under either value, a project pack table whose event is no list now fails as an unreadable one does (S9), the
+wiring check prints a `note` over a settings-merge older than the verb (S7), the ordinary merge refuses a managed
+file (S5), and a kind's `schema` path that leaves the tree is refused (Files touched).
 
 ### Files touched (estimate)
 
@@ -257,6 +271,11 @@ wiring check prints a `note` over a settings-merge older than the verb (S7).
 - `help/managed-guards.md`
 - `help/README.md`
 - `WIRE-INTO-PROJECT.md`
+- `tools/playbook/overlay_rows.py`: `check_schema_path` refuses, by name and before a file is opened, a `schema`
+  value of the kinds register that leaves the tree, whether a file stands there or not. A schema file absent inside
+  the tree still composes no row
+- `tools/playbook/render_playbook.py`: the arm of that refusal
+- `help/overlay-rows.md`: what the reader of a refusal is told
 
 ### Alternatives rejected
 
@@ -278,8 +297,9 @@ wiring check prints a `note` over a settings-merge older than the verb (S7).
 
 - security: this adds a write outside the repository, made only by an operator's explicit verb and
   bounded to two file names. The dispatcher gains a read of a fixed path outside the repository, and joins its
-  rows only as `parsePackCommand` admits any row's command. Hook paths still pass `resolve_hook_path` and `_SAFE_ARG`. No automation
-  gains a write. A managed file a session can write protects nothing, and this unit does not detect that
+  rows only as `parsePackCommand` admits any row's command. Hook paths still pass `resolve_hook_path` and `_SAFE_ARG`,
+  and a guard's lies inside its repository (S4, S9). No automation gains a write, and the ordinary merge refuses a
+  managed file (S5). A managed file a session can write protects nothing, and this unit does not detect that
   state: the help page says to install it as an administrator.
 - perf / scale: `--check-guards` costs one `policy.py get` and one JSON read per session, inside
   check-wiring's existing python use, and nothing where no policy kit is installed.
@@ -296,11 +316,13 @@ wiring check prints a `note` over a settings-merge older than the verb (S7).
   repositories with one prefix, and S5 refuses the rest. Under the harness's default `first-wins`, a
   machine with MDM or server-managed policy reads that source alone, so a file here is ignored and
   `--check-guards` cannot tell. The drop-in path is a harness fact pinned at one version.
-- testing: the probes of §6 and arms in `tools/settings-merge.py` and `tools/check-wiring.test.sh`. AC12's arm
-  sits in the first, because no leg runs `tools/runtime/dispatch.test.sh` at `04fefcde5c`. A fixture's policy file is committed, since `policy.py get` reads the
+- testing: the probes of §6 and arms in `tools/settings-merge.py`, `tools/check-wiring.test.sh` and
+  `tools/playbook/render_playbook.py`. AC12's arm
+  sits in the first, because no leg runs `tools/runtime/dispatch.test.sh` at `04fefcde5c`,
+  and that file is not touched. A fixture's policy file is committed, since `policy.py get` reads the
   landed revision.
 - migration: §4 "### Migration".
-- user docs: `help/managed-guards.md`, S8.
+- user docs: `help/managed-guards.md`, S8, and `help/overlay-rows.md` for the `schema` path.
 
 ## 6. Acceptance criteria
 
@@ -363,6 +385,7 @@ wiring check prints a `note` over a settings-merge older than the verb (S7).
 New arm: tools/settings-merge.py · covers AC2 AC3 AC4 AC5 AC6 AC12 · a fixture repository with each value of the key landed, a differing managed entry, a guard whose hook is absent, and a project table with a guard's row taken out, run through the dispatcher · none
 New arm: tools/check-wiring.test.sh · covers AC7 · a fixture whose managed file holds one differing command · none
 New arm: tools/govkit/selftest.py · covers AC8 · a fixture update under `managed` with no managed file · none
+New arm: tools/playbook/render_playbook.py · covers none · a kinds register whose `schema` value leaves the tree, absolute, by `..` and through a link · none
 
 What these do not check: that a real harness reads the file, which only a machine with an administrator
 can show; that the file is out of a session's reach; or that no MDM policy shadows it.
@@ -417,6 +440,7 @@ can show; that the file is out of a session's reach; or that no MDM policy shado
 - rev-5 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · title, §2 S3 to S7 and S9, §4 Why a managed entry alone protects nothing, What the operator sees, Rollout and Files touched, §5 perf, error and observability · the built unit's deviation records folded, each checked against the pass commit `7d23455997`: 2026-10-30-build-DEPL-dShippedRelease-24-deviation-241 (the managed settings are held beside the project's entries and never in their place; §4 and §8 F2 said so and the title now does), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1200 (the resolver answers the key's value with the file), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1201 (a `source` receipt reads as none), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1202 (the act refuses a project's own settings file), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1203 (the managed rows run first), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1204 (a guard table that cannot be read is left out with one line and reads `UNWIRED`, and a project table whose event is no list fails as an unreadable one), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1205 (the wiring check asks only where a policy kit resolves), 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1206 (the offer mode says the guards were not read) and 2026-12-29-build-DEPL-dShippedRelease-24-deviation-1207 (the kit's descriptor names the key); no criterion moved, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-24-fold.
+- rev-8 · 2026-12-30 · §2 S4 to S7 and S9, §4 What the operator sees, Rollout and Files touched, §5 security, testing and user docs, §7 · the deviation records of the closing review's fix pass folded, each checked against the pass commit `5e2888cb02`: 2026-12-30-build-DEPL-dShippedRelease-24-deviation-1424 (the ordinary merge refuses the machine's managed files), 2026-12-30-build-DEPL-dShippedRelease-24-deviation-1425 (a guard whose hook lies outside its repository refuses the act and the check, and the dispatcher passes such a row over), 2026-12-30-build-DEPL-dShippedRelease-24-deviation-1426 (an exit of 1 with no `UNWIRED` line reads as guards that were not graded, and a damaged managed file makes every guard read `UNWIRED`) and 2026-12-30-build-DEPL-dShippedRelease-24-deviation-1427 (the playbook kit's files and `help/overlay-rows.md` join the list, for a `schema` path that leaves the tree); no criterion moved, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-24-fold-2.
 
 ## 10. Reuse audit
 
