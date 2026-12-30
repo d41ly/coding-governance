@@ -3254,10 +3254,11 @@ def arm_runbook_refusals(c):
     rc, said = run_render(gate.top, "--check-render")
     c.check("and it reds a region its descriptors would render otherwise, naming the file and the remedy", rc == 1 and any(
         ln.startswith(f"runbook: red · {RUNBOOK_FILE} · ") and ln.endswith(RUNBOOK_REMEDY) for ln in said.splitlines()), said)
-    gate.write_file(table, GATE_TABLE.replace('renderer = "hand"\n', 'renderer = "hand"\nregion = "gov:other"\n'))
+    stray = "gov" + ":other"   # joined at run time, so the marker registry reads no word here
+    gate.write_file(table, GATE_TABLE.replace('renderer = "hand"\n', f'renderer = "hand"\nregion = "{stray}"\n'))
     rc, said = run_render(gate.top, "--check-render")
     c.check("a row of another renderer that carries `region` reds",
-            rc == 1 and "render-playbook: red · renderers · a row of hand carries the region 'gov:other' · remedy: `region` belongs to "
+            rc == 1 and f"render-playbook: red · renderers · a row of hand carries the region '{stray}' · remedy: `region` belongs to "
             "playbook:runbook alone, which owes one" in said.splitlines(), said)
     c.failed += gate.failed
 

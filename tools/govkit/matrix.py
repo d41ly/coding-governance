@@ -19,8 +19,8 @@ never an exit code alone — an exit code shared by six unrelated outcomes is th
 descriptors' outcome probes exist to resolve.
 
 `--case <name>` runs one entry of `MINT_CASES` alone, the cases of gov's own landing step, which no adopter has
-(DEPL-dShippedRelease-122). With no argument they run beside the shapes, but for those of `MINT_HELD`, which take
-minutes each: a run names every one it left out, on a line of its own and on its last line (DEPL-dShippedRelease-140).
+(DEPL-dShippedRelease-122). With no argument every one of them runs beside the shapes, `mint-regenerate-kits` too, which
+takes minutes: no other case sees a kit whose own regenerate stops a landing (DEPL-dShippedRelease-145).
 """
 
 from __future__ import annotations
@@ -793,7 +793,7 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
             shutil.copyfile(ROOT / rel, clone / rel)
         else:
             (clone / rel).unlink(missing_ok=True)
-    print(f"mint clone · overlay · {len(moved)} path(s)")
+    print(" · ".join([f"mint clone · overlay · {len(moved)} path(s)", *moved]))
     for desc, rel in govkit.read_shipped_descriptors(clone).values():
         if desc.get("regenerate"):
             with open(clone / rel, "a", encoding="utf-8", newline=NL) as fh:
@@ -946,12 +946,13 @@ def check_mint_descriptors(_tmp: pathlib.Path) -> None:
 
 
 def check_mint_population(tmp: pathlib.Path) -> None:
-    """`mint-regenerate-kits` (DEPL-dShippedRelease-128 AC1): one landing that moves every kit with a `[[regenerate]]` row.
+    """`mint-regenerate-kits` (DEPL-dShippedRelease-145): one landing that moves every kit with a `[[regenerate]]` row.
 
     The entries are read from the registry of the clone and each has one script moved, so one `mint` raises them all
     and runs every regenerate they declare. `accepted` is a raise that a `mint` of exit 0 printed. One that ends
     otherwise lands nothing, since the lander drops its writes, so every entry reads `refused` then, and the row on
-    the exit quotes the one it stopped at: `mint` goes no further than its first refusal.
+    the exit quotes the one it stopped at: `mint` goes no further than its first refusal. So the count is how many
+    entries a break of `cmd_mint` can reach, and never a verdict on each.
     """
     clone, rev = build_mint_clone(tmp)
     kits = {eid: desc for eid, (desc, _p) in sorted(govkit.read_shipped_descriptors(clone).items())
@@ -966,7 +967,8 @@ def check_mint_population(tmp: pathlib.Path) -> None:
     for eid in kits:
         print(f"{eid} · {'accepted' if eid in accepted else 'refused'}")
     print(f"mint-regenerate-kits · {len(accepted)} accepted of {len(kits)}")
-    check("mint-regenerate-kits: `mint` over a move of every one of them exits 0", p.returncode == 0, read_mint_stop(p))
+    check("mint-regenerate-kits: `mint` over a move of every one of them exits 0 and prints no failure",
+          p.returncode == 0 and " · FAILED · " not in p.stdout, read_mint_stop(p))
     check("mint-regenerate-kits: ...and raises each", not still, ", ".join(still))
 
 
@@ -1023,18 +1025,14 @@ def check_adopter_fixture(tmp: pathlib.Path) -> None:
 MINT_CASES = {"mint-descriptors": check_mint_descriptors, "mint-moved-kit": check_moved_kit,
               "mint-answer-dash": check_answer_dash, "mint-regenerate-kits": check_mint_population,
               "mint-no-outcome-kit": check_no_outcome_kit, "mint-not-shipped": check_adopter_fixture}
-#: Those of them that a run with no argument leaves out, since each takes minutes. What the run then does not see is a
-#: kit whose own regenerate stops a landing: the route itself is held by the two cases that move one kit each.
-MINT_HELD = ("mint-regenerate-kits",)
 
 
-def print_verdict(held: tuple[str, ...] = ()) -> int:
-    """The run's last line, off `FAILURES` and the cases it left out, and the exit it stands for."""
-    left = f" · NOT RUN: {', '.join(held)}" if held else ""
+def print_verdict() -> int:
+    """The run's last line, off `FAILURES`, and the exit it stands for."""
     if FAILURES:
-        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]) + left)
+        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]))
         return 1
-    print("govkit-matrix: all arms held" + left)
+    print("govkit-matrix: all arms held")
     return 0
 
 
@@ -1053,11 +1051,8 @@ def main() -> int:
         # the accepted-stop hole says so in milliseconds rather than after five scratch installs.
         check_outcome_probes(tmp)
         check_role_move(tmp)
-        for name, run_case in MINT_CASES.items():
-            if name in MINT_HELD:
-                print(f"NOT RUN — {name} · it takes minutes · {PFX}{HERE.name}/matrix.py --case {name} runs it")
-            else:
-                run_case(tmp)
+        for run_case in MINT_CASES.values():
+            run_case(tmp)
         # TOOL-dFurnishedOrders-61 AC7. EXPECTED: an empty prefix is spelled `tools/`, a set one unchanged,
         # and the engine reads the same out of the descriptor each one writes.
         for pfx, want in (("", "tools/"), ("x/", "x/")):
@@ -1410,7 +1405,7 @@ def main() -> int:
         if shapes == 0:
             print("govkit-matrix: NO shape ran — a matrix over nothing is not a matrix")
             return 1
-    return print_verdict(MINT_HELD)
+    return print_verdict()
 
 
 if __name__ == "__main__":
