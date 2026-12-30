@@ -227,6 +227,10 @@ ATTENDED_STOP = "attended: the step needs the target's code"
 #: The exit of an up or a down that starts nothing and prints what a person runs in its place, so an owner's `attend` stops there
 #: as it would at a step it was never handed, and calls it no failure (DEPL-dShippedRelease-78 S19).
 RECIPE_EXIT = 3
+#: The kinds of an `orders` row of the receipt that wait for the owner: a hook of the adopter's own, what an install left, and a hook
+#: that Codex has to be told to trust. THE ONE TUPLE: `apply` keeps a row by it, the closing word counts one open by it, and `attend`
+#: walks by it, so a kind added here reaches all three.
+OWNER_ROW_KINDS = HOOK_ROW, INSTALL_ROW, TRUST_ROW = ("attended", "install", "codex-retrust")
 # The suffix of a forward-walk step line whose verdict the receipt cannot hold, being below schema 4
 # (TOOL-dSafePassage-15 S2): the verdict is output, and a stop is still a finding of `update`.
 NOT_RECORDED_SUFFIX = "(not recorded: receipt below schema 4)"
@@ -796,6 +800,22 @@ def resolve_skill_home(target: pathlib.Path | None) -> str:
     return resolve_harness_target("skill", names)
 
 
+def read_named_tokens(desc) -> set[str]:
+    """Every `{token}` a string of the descriptor `desc` names, whatever table holds it: what an `[answers]` value of a target can
+    fill in for that entry, as `target_context` admits it and `intake` records it."""
+    named: set[str] = set()
+    todo: list = [desc]
+    while todo:
+        value = todo.pop()
+        if isinstance(value, dict):
+            todo += value.values()
+        elif isinstance(value, list):
+            todo += value
+        elif isinstance(value, str):
+            named.update(TOKEN_RX.findall(value))
+    return named
+
+
 def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> dict[str, str]:
     """The token values for one entry, from the target descriptor's answers.
 
@@ -872,16 +892,7 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     # descriptor names its `{token}`: one no template of the entry names never reaches a substitution
     # here, and gov's own charter answers carry `—`, `;` and `<` for the renderer alone. Every value
     # that can reach an argv, a destination or a pattern of the entry is still graded by its class.
-    named: set[str] = set()
-    _todo: list = [desc]
-    while _todo:
-        _v = _todo.pop()
-        if isinstance(_v, dict):
-            _todo += _v.values()
-        elif isinstance(_v, list):
-            _todo += _v
-        elif isinstance(_v, str):
-            named.update(TOKEN_RX.findall(_v))
+    named = read_named_tokens(desc)
     for _label, _tbl in (("answers", answers), (f"kit.{eid}", per_kit)):
         for k, v in _tbl.items():
             if k in named and not isinstance(v, str):

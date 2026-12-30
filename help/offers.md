@@ -48,8 +48,9 @@ is under "Render again".
 
 At its end the file gives two commands that [no update runs for you](#what-the-offer-leaves-to-you).
 
-**Orders alone.** Gov could not finish the update: an edit of yours conflicts with it, or an upgrade step has to be run by you. The
-branch then changes none of your kits. The file says what stopped gov and gives the one command that makes the update from
+**Orders alone.** Gov could not finish the update: an edit of yours conflicts with it, an upgrade step has to be run by you, or your
+install receipt holds [a file whose gov version nobody knows](update-edits.md#a-file-whose-gov-version-nobody-knows), so it would have
+stayed at the release you had. The branch then changes none of your kits. The file says what stopped gov and gives the one command that makes the update from
 [a gov checkout](upgrade-steps.md). Delete the branch when you have run it.
 
 ## What the offer leaves to you

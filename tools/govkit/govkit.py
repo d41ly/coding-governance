@@ -46,6 +46,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import NamedTuple
 
 # The marker-region factory (TOOL-dLinkedLibrary-45 S1), INLINED byte-identically from the canonical
 # copy named on its marker line and gated by the resolve-python self-test's parity table:
@@ -5864,7 +5865,8 @@ _OFFER_RUN: dict | None = None
 def set_offer_mode(on: bool) -> None:
     """Switch the offer mode of this process, which starts each run with an empty report."""
     global _OFFER_RUN
-    _OFFER_RUN = {"unrun": {k: [] for k in OFFER_KINDS}, "steps": {"applied": [], "attended": []}, "findings": [], "lost": []} if on else None
+    _OFFER_RUN = {"unrun": {k: [] for k in OFFER_KINDS}, "steps": {"applied": [], "attended": []}, "findings": [], "lost": [],
+                  "unstamped": 0} if on else None
 
 
 def test_offer_mode() -> bool:
@@ -5921,7 +5923,8 @@ def cmd_update_offer(root: pathlib.Path, target: pathlib.Path, report: pathlib.P
 
 def write_offer_report(path: pathlib.Path, target: pathlib.Path, status: int) -> None:
     """What this run in the mode left undone, as JSON at `path`: `unrun`, a list a kind, `steps`, the `findings` of the run, the
-    lines of each change of the adopter's that it took, `lost`, its `exit`, and the `gov_commit` the target's receipt holds after it."""
+    lines of each change of the adopter's that it took, `lost`, its `exit`, the `gov_commit` the target's receipt holds after it, and
+    `unstamped`, how many rows nobody can attribute kept it from moving."""
     receipt = json.loads((target / ".governance" / "install.json").read_text(encoding="utf-8"))
     path.write_text(json.dumps({**(_OFFER_RUN or {}), "exit": status, "gov_commit": receipt.get("gov_commit")}, indent=2) + "\n",
                     encoding="utf-8", newline="\n")
@@ -7292,8 +7295,23 @@ def resolve_target_merger(rows: list[dict]) -> str | None:
                  and str(f.get("path", "")).endswith("settings-merge.py")), None)
 
 
+class UnwiredHook(NamedTuple):
+    """A hook fragment a run landed and did not wire, for one harness, and why. `chosen` where the target took no settings-merge kit at
+    all, which a selection may leave out: the runtime kit declares that its fragments then land unwired, and govkit says so."""
+    fragment: str
+    harness: str
+    reason: str
+    chosen: bool = False
+
+
+def render_unwired(row: UnwiredHook) -> str:
+    """The finding on one hook that a run could not wire: which, for which harness, why, and what wires it once that is put right."""
+    return (f"the hook {row.fragment} is NOT wired for {row.harness}, so that harness runs without it: {row.reason}. Put that right, then run "
+            f"`apply`, which wires each fragment this install holds")
+
+
 def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str],
-                        skip: set[str], verb: str) -> dict[str, list[str]]:
+                        skip: set[str], verb: str, unwired: list | None = None) -> dict[str, list[str]]:
     """TOOL-aRepatriatedFork-11 S3: wire every hook fragment this run landed, BEFORE verify.
 
     The population is DERIVED — every receipt row in `landed` whose path ends `.fragment.json`,
@@ -7308,6 +7326,11 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     One line per fragment. Returns {kit: [fragment]} for the entries this
     run ADDED — not the ones it found wired, and not a stale command it rewrote in place — which
     is exactly what a rollback of that kit may take back out (`remove_wired_fragments`).
+
+    WHAT IT COULD NOT WIRE goes onto `unwired`, an `UnwiredHook` a fragment and a harness, at each of its four ways out: no settings
+    file, no merger, a refusal for the first harness, and one for a later harness. A printed line alone let a run whose guards were off
+    end on a clean word, so a caller hands a list in and says what became of each. A hook this target does not hold is no such row,
+    and neither is one the offer mode left alone.
 
     TOOL-aFittedClock-1 S2: where the run landed `settings-merge.py` itself, every fragment ALREADY
     WIRED joins the merge, so the entries are rendered by the landed vintage. Wired is a pack row of
@@ -7339,6 +7362,16 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         except (OSError, ValueError, AttributeError):
             return ""
 
+    def test_frag_held(p: str) -> bool:
+        """Whether the target holds the hook file of `p`, asked with no merger to ask: an opt-in hook it declined is not unwired."""
+        try:
+            hook = str(json.loads((target / p).read_text(encoding="utf-8")).get("hook_path"))
+        except (OSError, ValueError, AttributeError):
+            return True
+        here = pathlib.PurePosixPath(p).parent
+        return (target / hook.replace("{here}", here.as_posix()).replace("{kit}", here.parent.as_posix())).exists()
+
+    unwired = [] if unwired is None else unwired
     if sm in landed and "settings-merge" not in skip:
         wired = read_pack_rows()
         joined = {(str(f["path"]), str(f.get("kit"))) for f in rows
@@ -7367,6 +7400,8 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     if why:
         for p, _k in frags:
             print(f"govkit {verb} — hooks: {p} landed UNWIRED — {why}")
+            if test_frag_held(p):
+                unwired += [UnwiredHook(p, name, why, sm is None) for name in dict(targets) or ["each harness"]]
         return {}
     # TOOL-aRoutedQuill-5 S3. A fragment whose HOOK FILE this target does not hold — an opt-in hook
     # the target declined, as memory-recall's `recall-opened.js` — is a declined choice, not a
@@ -7407,6 +7442,8 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         why = ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1]
         for p, _k in live:
             print(f"govkit {verb} — hooks: {p} REFUSED by settings-merge (exit {out.returncode}): {why}")
+            unwired += [UnwiredHook(p, name, f"settings-merge exited {out.returncode} over {settings}: {why}" if path == settings else
+                                    f"{path} was not tried, since settings-merge refused {settings}") for name, path in targets]
         return {}
     after = read_pack_rows()
     added: dict[str, list[str]] = {}
@@ -7425,6 +7462,8 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         said = ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1]
         print(f"govkit {verb} — hooks: {path} " + (f"wired for {harness}" if out.returncode == 0 else
               f"REFUSED for {harness} by settings-merge (exit {out.returncode}): {said}"))
+        if out.returncode != 0:
+            unwired += [UnwiredHook(p, harness, f"settings-merge exited {out.returncode} over {path}: {said}") for p, _k in live]
     return added
 
 
@@ -7443,10 +7482,12 @@ def print_guard_state(target: pathlib.Path, rows: list[dict], verb: str) -> None
     out = subprocess.run([sys.executable, sm, "--check-guards"], cwd=str(target), capture_output=True,
                          text=True, encoding="utf-8", errors="replace")
     owed = [ln for ln in out.stdout.splitlines() if ln.strip() and not ln.startswith("ok ")]
-    if owed:
+    # Exit 1 is the verb's answer beside an `UNWIRED` line and python's own beside a traceback, so one with no such line graded nothing.
+    graded = out.returncode == 0 or (out.returncode == 1 and any(ln.startswith("UNWIRED") for ln in owed))
+    if owed and graded:
         print(f"govkit {verb} — guards: {len(owed)} core guard(s) are not in this machine's managed settings as "
               f"install.guards asks; its operator runs `python {sm} --install-guards` in {target}")
-    elif out.returncode not in (0, 1) and "unrecognized arguments" not in out.stderr:
+    elif not graded and "unrecognized arguments" not in out.stderr:
         why = (out.stderr.strip().splitlines() or ["no output"])[-1]
         print(f"govkit {verb} — guards: not read (exit {out.returncode}): {why}")
 
@@ -8970,6 +9011,25 @@ def demand_published_vintage(root: pathlib.Path, to_commit: str) -> None:
             f"be moved to a vintage some ref names. Point --to at a branch or tag containing it")
 
 
+def write_answered_defaults(target: pathlib.Path, desc: dict, ctx: dict[str, str]) -> list[str]:
+    """Put what the owner answered into the settings file an adopter has just seeded: each key of the descriptor's `[config] defaults`
+    whose name in lower case is a token of `ctx`, the entry's own graded context, where the file still holds the default. Without it the
+    adopter runs again over the default, and `install --answer memory_root=<dir>` renders under `memory/` while the kit's files are
+    planned under the answer. A line that says anything else is the owner's own and stays. Returns one line for each key it set."""
+    config, said = desc.get("config") or {}, []
+    path = target / str(config.get("file") or "")
+    for key, default in (config.get("defaults") or {}).items() if path.is_file() else ():
+        value = ctx.get(key.lower(), default)
+        text = path.read_bytes().decode("utf-8")
+        line = re.compile(rf"(?m)^{re.escape(key)}=(?P<q>[\"']?){re.escape(str(default))}(?P=q)(?=\s*(?:#.*)?$)")
+        if value != default and line.search(text):
+            # An answer's class holds no quote, no `$` and no backtick, so the double quotes hold whatever it holds.
+            put = value if re.fullmatch(r"[A-Za-z0-9_./~@+:-]+", value) else f'"{value}"'
+            path.write_bytes(line.sub(lambda _m, row=f"{key}={put}": row, text, count=1).encode("utf-8"))
+            said.append(f"{key}={put} is in {config['file']}, as you answered")
+    return said
+
+
 def cmd_install(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str], answers: dict[str, str]) -> int:
     """`install`, the command `kits.install` (DEPL-dShippedRelease-17 S2): `intake` where the target has no `deploy.toml`, then `apply`
     in one pass, and the closing word. Its selection is `resolve_selection`'s, as `apply`'s is.
@@ -9504,7 +9564,8 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
                        if isinstance(o, dict)
                        and (o.get("kit") in _carried_kits
                             # DEPL-dShippedRelease-17 S4: what waits for the owner outlives an `apply`; an `install` writes its own again.
-                            or o.get("kind") == "attended" or (o.get("kind") == "install" and not one_pass)
+                            # Every kind of the one tuple, so a trust that Codex still asks for outlives it as a hook's order does.
+                            or (o.get("kind") in upgrade_steps.OWNER_ROW_KINDS and not (one_pass and o["kind"] == upgrade_steps.INSTALL_ROW))
                             or (o.get("kind") == "hole" and "kit" not in o
                                 and o.get("id") in {h.get("id") for k in _carried_kits
                                                     if k in descs
@@ -9543,6 +9604,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     left_renders: dict[str, list[str]] = {}
     left_red: list[str] = []
     left_silenced: list[str] = []
+    left_unwired: list[UnwiredHook] = []
     inert = read_inert_kits(deploy)
     for eid in selection:
         d, _p = descs[eid]
@@ -9643,6 +9705,8 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             print(f"govkit apply — CONFIGURE {eid}: adopter exit {rc} — {means} [continued: what it waits for has a default, so it "
                   f"runs again in this pass]")
             run.setdefault("seeded", []).extend(filter(None, [(d.get("config") or {}).get("file")]))
+            for _said in write_answered_defaults(target, d, ctx):
+                print(f"govkit apply — CONFIGURE {eid}: {_said}")
         accepted = bool(outcome and outcome.get("ok"))
         if accepted or then:
             stopped_ok.add(eid)
@@ -9684,9 +9748,13 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- adopter ran — settings-merge's own adopter included, which is what created the file — and
     # ---- under `update`'s switch for running target-side code. Kits skipped above stay unwired.
     if os.environ.get("GOVKIT_RERENDER") != "0":
-        run_fragment_merges(target, rows, {str(f.get("path")) for f in rows},
+        # A narrower run's merger is a carried kit's, so the carried rows are read for it; none of them is wired again.
+        run_fragment_merges(target, rows + _carried_rows, {str(f.get("path")) for f in rows},
                             configure_skipped | {str(f.get("kit")) for f in rows
-                                                 if f.get("kit") not in selection}, "apply")
+                                                 if f.get("kit") not in selection}, "apply", left_unwired)
+        for _unwired_row in left_unwired:
+            if not one_pass and not _unwired_row.chosen:   # `install` leaves each one on its order instead
+                r.fail(render_unwired(_unwired_row))
         print_guard_state(target, rows, "apply")
     # DEPL-dShippedRelease-27 S9: Codex runs no hook before its user trusts it, so each one it is wired to is named here.
     if _codex := load_codex_targets(target):
@@ -9963,7 +10031,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # alone, a narrower apply dropped a carried kit's hole and machine orders while keeping its claim,
     # so `check` stopped reporting its machine destination and verifying its outbox files.
     if one_pass:
-        orders += load_sibling("kit_walk").write_install_order(target, descs, left_stops, left_renders, left_red, left_silenced)
+        orders += load_sibling("kit_walk").write_install_order(target, descs, left_stops, left_renders, left_red, left_silenced, left_unwired)
     _rcpt_doc.update({
         # TOOL-dQuietDisk-18 S4: `after` records a reused leg as `green`, so the receipt is the same
         # bytes whichever legs the runner's sample drew, and the same a `run` apply writes.
@@ -10272,8 +10340,12 @@ def write_kit_restore(target: pathlib.Path, eid: str, receipt: dict, snap_rows: 
     # TOOL-dSafePassage-9 S1. WHAT THIS RUN UNWIRED COMES BACK WITH THE BYTES: the withdrawn
     # fragments of this kit are wired again now that its files are restored.
     if unwired_withdrawn:
+        _unwired: list[UnwiredHook] = []
         run_fragment_merges(target, receipt.get("files") or [], set(unwired_withdrawn),
-                            set(), "update")
+                            set(), "update", _unwired)
+        for _row in _unwired:
+            if not _row.chosen:
+                r.fail(render_unwired(_row))
 
     return restored, removed_landed, unrestored, untouched, kept_withdrawn
 
@@ -11342,9 +11414,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     run = {} if run is None else run
     # DEPL-dShippedRelease-17 S1, what the closing word is read from: every finding of the run, those among them that a word says
     # already, the rows held for an edit of the target's, and, once each is known, `stale`, `walk` and `orders`.
-    # and `lost`, each line of the report that says a change of the adopter's is gone (DEPL-dShippedRelease-29 S6).
+    # and `lost`, each line of the report that says a change of the adopter's is gone (DEPL-dShippedRelease-29 S6). And `unstamped`, the
+    # rows that withheld the stamp of a run with no finding, which the offer's report reads too.
     _lost: list[str] = []
-    run.update(findings=r.problems, explained=[], held=[], lost=_lost)
+    run.update(findings=r.problems, explained=[], held=[], lost=_lost, unstamped=0)
     if _OFFER_RUN is not None:
         _OFFER_RUN.update(findings=r.problems, lost=_lost)   # the lists themselves, so the report holds whatever this run finds
     reg = load_registry(root)
@@ -12721,6 +12794,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # target-code switch below says.
     _codex = load_codex_targets(target)
     _codex_before = _codex.read_hook_hashes(target, receipt) if _codex else {}
+    _codex_early = None   # the trust order written ahead of the first upgrade step
     # The target-code switch, read once ABOVE the write loop (TOOL-dSafePassage-9 S1), so the
     # withdrawn arm's unwire and the re-render and wiring steps below read the one value. The offer mode switches
     # it off as GOVKIT_RERENDER=0 does (DEPL-dShippedRelease-16 S1), and each line below says which of the two did.
@@ -13836,6 +13910,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # S1), so a step killed here left a receipt naming the old bytes for every file the loop moved,
         # and a rollback read each one as an adopter's edit and kept it. Above schema 4 the walk's
         # first record writes the same receipt; this closes the window before it.
+        # The order for a hook Codex has to trust again goes with them: a run that dies past here leaves the new hashes, over which
+        # the next one sees no hook move.
+        if _codex:
+            _codex_early = _codex.write_early_order(target, _codex_before, receipt)
         write_install_receipt(target, receipt_path, receipt, attest=(root, to_commit))
         _sw_walk = upgrade_steps.run_step_walk(root, target, receipt_path, receipt, _sw_pending)
         print(f"govkit update — steps: {_sw_walk['pending']} pending · {_sw_walk['applied']} applied "
@@ -14150,8 +14228,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             print(f"govkit update — hooks: {_fp} landed UNWIRED — its kit is HELD BACK this run, "
                   f"so wiring it would write a command the rollback then takes away")
         if _rerender_on or test_offer_mode():   # the mode's own refusal is that function's
+            _unwired: list[UnwiredHook] = []
             _wired_new = run_fragment_merges(target, receipt.get("files") or [], _fr_landed,
-                                             _fr_skip, "update")
+                                             _fr_skip, "update", _unwired)
+            for _unwired_row in _unwired:
+                if not _unwired_row.chosen:   # a kit the target left out is its own choice, which the line above says each time
+                    r.fail(render_unwired(_unwired_row))
             print_guard_state(target, receipt.get("files") or [], "update")
         else:
             for _fp in sorted(p for p in _fr_landed if p.endswith(".fragment.json")):
@@ -14893,10 +14975,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # DEPL-dShippedRelease-27 S9. The hooks whose bytes this run moved, a rolled-back kit's already back at its old row:
     # Codex skips each until its user trusts it again, so the step is printed and stays in the receipt.
     if _codex:
-        _moved_hooks = _codex.derive_retrust(_codex_before, _codex.read_hook_hashes(target, receipt))
-        _codex.print_trust_steps(_moved_hooks)
-        if _moved_hooks:
-            _codex.write_retrust_order(target, _moved_hooks, receipt)
+        _codex.print_trust_steps(_codex.write_final_order(target, _codex_before, receipt, _codex_early))
 
     # DEPL-dShippedRelease-17 S4. The adopter's own runs this update owes, an order and a receipt row each, where this run has no
     # finding, or that one alone that a step waits for a person. A rollback owes none, and an offer's own order names them for itself.
@@ -14951,6 +15030,9 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # story is the spec, and leaving the string here would be a second answer to grade.
     ungraded = sum(1 for f in receipt.get("files", []) if f.get("evidence") == "unattributed")
     if ungraded:
+        run["unstamped"] = ungraded
+        if _OFFER_RUN is not None:
+            _OFFER_RUN["unstamped"] = run["unstamped"]
         print(f"govkit update — wrote {len(changed)}, moved {len(renamed) // 2}, "
               f"deleted {len(deleted)}, withheld {withheld}, {conflicts} conflict(s). "
               f"The receipt is NOT re-stamped: {ungraded} row(s) carry `evidence: \"unattributed\"` "
@@ -15663,6 +15745,23 @@ def needed_answers(descs: dict[str, tuple[dict, str]], selection: list[str]) -> 
     return sorted(want)
 
 
+#: The tokens of a descriptor that gov or the program it names fills in, so no answer of a target's does.
+FILLED_TOKENS = (*SEEDED_TOKENS, "relpath", "gov", "target", "to", "own", "name", "level")
+
+
+def read_recordable_answers(descs: dict[str, tuple[dict, str]], answers: dict[str, str]) -> list[str]:
+    """The keys of `answers` that `intake` writes beside those its kits need: each that a descriptor of gov's names as a token, of the
+    selection or not, since a kit added later reads it from the same file, and `memory_root`, which every target has a value for. Any
+    other but `prefix` is one that nobody reads, and a Refusal by name: dropped in silence, the kits land where the owner did not say."""
+    known = {"memory_root"}.union(*(upgrade_steps.read_named_tokens(d) for d, _p in descs.values())) - set(FILLED_TOKENS)
+    strange = [k for k in answers if k not in known and k != "prefix"]
+    if strange:
+        raise Refusal(f"--answer {', '.join(strange)}: no kit of gov reads it, so it would be lost in silence. The keys a kit reads are "
+                      f"{', '.join(sorted(known))}, and prefix. What the charter's text asks for goes into the `[charter]` table of "
+                      f".governance/deploy.toml by hand. Nothing was written")
+    return [k for k in answers if k in known]
+
+
 def cmd_intake(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[str],
                answers: dict[str, str]) -> int:
     """Write the target descriptor ONCE, from answers supplied non-interactively.
@@ -15693,6 +15792,7 @@ def cmd_intake(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             " and none was supplied. Refusing to invent one: an answer this tool guesses is one the "
             "operator never made and cannot audit. Supply them as --answer key=value"
         )
+    recorded = [*need, *(k for k in read_recordable_answers(descs, answers) if k not in need)]
     # DEPL-dCarriedReceipt-3 S1: resolved ONCE, and every spelling below reads this. `or` rather
     # than a presence test, so `--answer prefix=` with an empty value takes the default instead of
     # emitting an empty prefix that would resolve every destination to a bare relative path.
@@ -15707,7 +15807,7 @@ def cmd_intake(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             'kits = [' + ", ".join(f'"{k}"' for k in selection) + ']',
             '',
             '[answers]']
-    body += [f'{k} = "{answers[k]}"' for k in need]
+    body += [f'{k} = "{answers[k]}"' for k in recorded]
     # the run-gates promotion spec's S9: emit the target's [gate_runner] declaration from the selected
     # entry's [gate_runner_seed]. A declaration written at CONFIGURE time cannot reach the same run's
     # leg-emission step, so leaving it to the operator means the first `apply` after adopting a
@@ -15774,7 +15874,7 @@ def cmd_intake(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(body), encoding="utf-8", newline="\n")
     print(f"govkit intake — wrote {out.as_posix()} for {len(selection)} kit(s); "
-          f"{len(need)} answer(s) recorded; "
+          f"{len(recorded)} answer(s) recorded; "
           f'prefix "{pfx}" ({"from --answer" if answers.get("prefix") else "default"})')
     return r.emit()
 

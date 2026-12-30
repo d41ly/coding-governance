@@ -55,3 +55,9 @@ seam: `refusal_join.py` — reuse for "is every branch of this shape reached by 
 asserts it", over any Python population; extend via the matcher in `_is_refusal`, which is the one
 place the branch SHAPES are named. Its anchor is module-function-ordinal rather than a line, so it
 survives edits above the branch.
+
+seam: `upgrade_steps.OWNER_ROW_KINDS` — reuse for "which rows of an install receipt's `orders` wait for the owner"; extend by adding a
+kind to that tuple, which `apply`, the closing word and `attend` read, and which the kit walk's case `apply-keeps` loops over.
+
+seam: `run_fragment_merges`' list `unwired` — reuse for "which hook did a run land and not wire, for which harness, and why"; a caller
+hands a list in and says what became of each row.

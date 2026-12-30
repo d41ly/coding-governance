@@ -33,6 +33,12 @@
 | [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1304.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1304.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1305.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1305.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1306.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1306.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1384.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1384.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1385.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1385.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1386.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1386.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1387.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1387.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-deviation-1388.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-deviation-1388.md) | deviation | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-fix-round1.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-fix-round1.md) | log | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-triage.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-triage.md) | research | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-widen-70.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-widen-70.md) | widen | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md) | widen | — |

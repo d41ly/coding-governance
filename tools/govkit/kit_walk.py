@@ -53,8 +53,8 @@ steps = govkit.upgrade_steps
 #: The closed set, in the order a run is read against it. `lock-reclaimed` is a note on another word and never the first.
 KIT_WALK_OUTCOMES = ("downgrade-refused", "stale-edge", "step-failed", "attended", "lost-change", "held-edits", "no-target", "applied", "lock-reclaimed")
 OUTBOX, RECEIPT = ".governance/outbox", ".governance/install.json"
-#: The kinds of an `orders` row: what `attend` runs, and what an install leaves for the owner to answer.
-HOOK_ROW, INSTALL_ROW = "attended", "install"
+#: Two of the kinds of an `orders` row that wait for the owner, `steps.OWNER_ROW_KINDS`: what `attend` runs, and what an install leaves.
+HOOK_ROW, INSTALL_ROW = steps.HOOK_ROW, steps.INSTALL_ROW
 #: The kind and the id under which the two files of this program are named.
 HOOK_ORDER, INSTALL_ORDER, INSTALL_ID = "attended-hook", "attended-install", "install/left"
 #: The mailbox's kind of a failed step, and the slug a walk with no build of its own raises it under.
@@ -63,20 +63,24 @@ ITEM_KIND, ITEM_SLUGS = "step-failed", {"install": "kitsInstall", "update": "kit
 
 # --------------------------------------------------------------------------------------------- the closing word
 def read_unsaid(run) -> str:
-    """What the state `run` holds that no word of the set says: a finding, or upgrade steps that wait where this run walked none; or ""."""
+    """What the state `run` holds that no word of the set says: a finding, or upgrade steps that wait where this run walked none, or an
+    install receipt that did not move for rows nobody can attribute; or ""."""
     walk = run.get("walk") or {}
     other = [f for f in run.get("findings") or [] if f not in (run.get("explained") or [])]
     if other:
         return f"{len(other)} finding(s) that no word says: {' '.join(other[0].split())[:300]}"
     if walk.get("hold") and walk.get("pending") and not run.get("held"):
         return f"{walk['pending']} upgrade step(s) wait and this run walked none: {walk['hold']}"
+    if run.get("unstamped"):
+        return (f"the install receipt did not move: {run['unstamped']} row(s) of it read `unattributed`, so this run graded none of them. Say which "
+                "gov version each came from with `govkit adopt --re-adopt --pin <path>=<rev> --write`, then update again")
     return ""
 
 
 def derive_walk_words(run) -> list[str]:
     """The words of `KIT_WALK_OUTCOMES` that the state `run` fits, in its order: `findings` and `explained`, every finding of the run and
     those a word says; `walk`, with `stopped`, `failure`, `hold` and `pending`; `downgrade`, `stale`, `held`, `targetless`, `orders`,
-    `lost`, `reclaimed` and the exit `status`. A Refusal names the state that fits none."""
+    `lost`, `unstamped`, `reclaimed` and the exit `status`. A Refusal names the state that fits none."""
     walk = run.get("walk") or {}
     failure = str(walk.get("failure") or "")
     waits = bool(walk.get("stopped")) and failure.startswith(steps.ATTENDED_STOP)
@@ -88,7 +92,7 @@ def derive_walk_words(run) -> list[str]:
     if read_unsaid(run) and not run.get("lost"):
         raise govkit.Refusal(read_unsaid(run))
     opened = [row for row in run.get("orders") or [] if isinstance(row, dict) and row.get("state") != "applied"
-              and row.get("kind") in (HOOK_ROW, INSTALL_ROW, load_trust().ROW_KIND)]
+              and row.get("kind") in steps.OWNER_ROW_KINDS]
     words = [word for word, fits in (("attended", waits or opened), ("lost-change", run.get("lost")), ("held-edits", run.get("held")), ("no-target", run.get("targetless"))) if fits]
     if not words and run.get("status") != 0:
         raise govkit.Refusal(f"it exits {run.get('status')} with nothing said of why")
@@ -180,12 +184,12 @@ def render_kit_command(target, eid, desc, argv) -> str:
     return shlex.join(govkit.resolve_tokens(word, ctx)[0] for word in argv)
 
 
-def write_install_order(target, descs, stops, renders, red, silenced) -> list[dict]:
+def write_install_order(target, descs, stops, renders, red, silenced, unwired=()) -> list[dict]:
     """S3: the one order for all an install stopped at, and its row, or neither where nothing is left: `stops`, `(kit, what stopped it, the
     adopter's own last words)`; `renders`, the files no adopter writes, by kit; `red`, the checks new here and red; `silenced`, those
-    not added. An older install's order goes where nothing is left."""
+    not added; `unwired`, each hook that no settings file runs, with why. An older install's order goes where nothing is left."""
     target = pathlib.Path(target)
-    if not (stops or renders or red or silenced):
+    if not (stops or renders or red or silenced or unwired):
         (target / OUTBOX / f"{govkit.render_row_order_key(INSTALL_ORDER, INSTALL_ID)}.md").unlink(missing_ok=True)
         return []
     engine = pathlib.Path(govkit.__file__).resolve()
@@ -210,10 +214,14 @@ def write_install_order(target, descs, stops, renders, red, silenced) -> list[di
                   "bar, and look at what is still red.", "", *(f"- {name}" for name in red)]
     if silenced:
         lines += ["", "## Checks that were not added", "", *(f"- {said}" for said in silenced)]
+    if unwired:
+        lines += ["", "## Hooks that are not wired", "", "Their files are here and your harness does not run them, so what they guard is not guarded. Put right "
+                  "what each line names, then run the install again, which wires them.", "",
+                  *(f"- `{row.fragment}` for {row.harness}: {row.reason}" for row in unwired)]
     path = govkit.write_row_order(target / OUTBOX, INSTALL_ORDER, INSTALL_ID, "\n".join(lines) + "\n")
     row = {"kind": INSTALL_ROW, "id": INSTALL_ID, "path": path.relative_to(target).as_posix(), "state": "open"}
     print(f"govkit install — left for you: {len(stops)} kit(s) stopped, {sum(map(len, renders.values()))} file(s) not rendered, {len(red)} "
-          f"check(s) red, {len(silenced)} not added · {row['path']}")
+          f"check(s) red, {len(silenced)} not added" + (f", {len(unwired)} hook(s) not wired" if unwired else "") + f" · {row['path']}")
     return [row]
 
 
@@ -262,7 +270,7 @@ def read_attended_rows(root, target, build, unit) -> tuple[list[dict], list[str]
             known[derive_hook_id(hook, argv)] = [{"<slug>": build, "<id>": unit}.get(word, word) for word in argv]
     orders = receipt.get("orders") or []
     for n, row in enumerate(orders if isinstance(orders, list) else [], 1):
-        if not isinstance(row, dict) or row.get("kind") not in (HOOK_ROW, trust.ROW_KIND) or row.get("state") == "applied":
+        if not isinstance(row, dict) or row.get("kind") not in steps.OWNER_ROW_KINDS or row["kind"] == INSTALL_ROW or row.get("state") == "applied":
             continue
         key, hooks = str(row.get("id")), row.get("hooks")
         if row["kind"] == HOOK_ROW:
@@ -499,7 +507,12 @@ class WalkWorld:
     def run_update(self, t, *more, to=FX_NEW, **patches):
         """`(exit, output, the last line)` of `update --write` over `t`."""
         rc, out = self.run("update", "--target", str(t), "--to", to, "--write", *more, **patches)
-        return rc, out, out.splitlines()[-1]
+        last = out.splitlines()[-1]
+        if last.startswith("govkit update — outcome: applied"):
+            asked = self.git(self.root, "rev-parse", f"{to}^{{commit}}")
+            self.check("`applied` stands over a receipt at the commit the run was asked for alone", self.read_receipt(t).get("gov_commit") == asked,
+                       (self.read_receipt(t).get("gov_commit"), asked))
+        return rc, out, last
 
     def run_attend(self, t, stub="terminal"):
         """`(exit, output)` of the owner's own run over `t`."""
@@ -512,7 +525,7 @@ class WalkWorld:
 
     def read_orders(self, t) -> dict:
         """`{id: state}` of the rows an owner's run walks, in the receipt's order."""
-        return {row["id"]: row.get("state", "open") for row in self.read_receipt(t)["orders"] if row["kind"] in (HOOK_ROW, "codex-retrust")}
+        return {row["id"]: row.get("state", "open") for row in self.read_receipt(t)["orders"] if row["kind"] in (HOOK_ROW, steps.TRUST_ROW)}
 
     def read_steps(self, t) -> dict:
         """`{step id: state}` of the receipt of `t`, in its order."""
@@ -564,6 +577,7 @@ def check_words_case(w):
         w.check(f"{', '.join(state) or 'nothing'} reads {', '.join(want)}", got == want and derive_walk_outcome({"status": 0, **state}) == want[0], got)
     for state, want in (({"findings": ["a row conflicts"], "orders": opened}, "1 finding(s) that no word says: a row conflicts"),
                         ({"walk": {"hold": "a --kits run", "pending": 2}}, "2 upgrade step(s) wait and this run walked none: a --kits run"),
+                        ({"unstamped": 2, "orders": opened}, read_unsaid({"unstamped": 2})),
                         ({"status": 1}, "it exits 1 with nothing said of why")):
         try:
             said = f"it read {derive_walk_words({'status': 0, **state})}"
@@ -648,6 +662,47 @@ def check_scoped_case(w):
     """A run of one kit walks no step, so where one waits no word fits it, and its own exit stands."""
     rc, _out, last = w.run_update(w.build_tree("scoped", ["demo"]), "--kits", "demo")
     w.check("it says what waits and why", rc == 0 and last.startswith("govkit update — no outcome: 1 upgrade step(s) wait and this run walked none: a --kits run"), (rc, last))
+
+
+def check_apply_keeps_case(w):
+    """The closing review's M2: an `apply` writes the receipt's `orders` anew, and each kind of the one tuple that waits for the owner outlives
+    it, whatever the tuple comes to hold. An `install` keeps each but its own kind, which it writes again."""
+    t = w.build_tree("apply-keeps", ["demo"])
+    receipt = w.read_receipt(t)
+    planted = [{"kind": kind, "id": f"{kind}/fx", "path": f"{OUTBOX}/fx-{kind}.md", "state": "open"} for kind in steps.OWNER_ROW_KINDS]
+    receipt["orders"] = [*receipt["orders"], *planted]
+    (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    w.check("LIVENESS: the kind of a trust that Codex asks for is one of them", load_trust().ROW_KIND in steps.OWNER_ROW_KINDS and len(planted) >= 3, planted)
+    for verb, kept in (("apply", planted), ("install", [row for row in planted if row["kind"] != INSTALL_ROW])):
+        w.case.write_target_commit(t)
+        rc, out = w.run(verb, "--target", str(t))
+        held = [row for row in w.read_receipt(t)["orders"] if str(row.get("id")).endswith("/fx")]
+        w.check(f"{verb} keeps {', '.join(row['kind'] for row in kept)}, each row as it stood", rc == 0 and held == kept, (rc, held, out[-900:]))
+    w.check("so the install closes on what still waits", out.splitlines()[-1] == "govkit install — outcome: attended", out[-300:])
+
+
+def check_unstamped_case(w):
+    """The closing review's H5: an update that skipped a row nobody can attribute did not move the receipt, so its last line says that, and what
+    clears it, and never `applied`. The next one, over a row that reads as an install wrote it, closes on `applied`."""
+    t = w.build_tree("unstamped", ["demo"])
+    receipt = w.read_receipt(t)
+    row = next(row for row in receipt["files"] if row["path"].endswith("demo/one.txt"))
+    was, row["evidence"] = row.get("evidence"), "unattributed"
+
+    def write_receipt():
+        """`receipt` as the target's own, committed."""
+        (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+        w.case.write_target_commit(t)
+    write_receipt()
+    rc, out, last = w.run_update(t)
+    w.check("it exits as it did, and the last line says that the receipt did not move, and why, and what to run", rc == 0 and last.startswith(
+        "govkit update — no outcome: the install receipt did not move: 1 row(s) of it read `unattributed`") and "--re-adopt --pin <path>=<rev> --write`" in last, (rc, last))
+    w.check("LIVENESS: the receipt still names the old release", w.read_receipt(t)["gov_commit"] == receipt["gov_commit"] and "The receipt is NOT re-stamped" in out, out[-900:])
+    receipt = w.read_receipt(t)
+    next(row for row in receipt["files"] if row["path"].endswith("demo/one.txt"))["evidence"] = was
+    write_receipt()
+    rc, _out, last = w.run_update(t)
+    w.check("and once the row is attributed the same update is applied", (rc, last) == (0, "govkit update — outcome: applied"), (rc, last))
 
 
 def check_then_case(w):
@@ -1044,7 +1099,7 @@ def check_order_case(w):
 
 CASES = {
     "words": check_words_case, **{f"outcome-{word}": functools.partial(check_outcome_case, word=word) for word in (*KIT_WALK_OUTCOMES, "unknown")},
-    "scoped": check_scoped_case, "then": check_then_case, "install": check_install_case,
+    "scoped": check_scoped_case, "unstamped": check_unstamped_case, "then": check_then_case, "install": check_install_case, "apply-keeps": check_apply_keeps_case,
     "hooks-install": functools.partial(check_hooks_case, verb="install"), "hooks-update": functools.partial(check_hooks_case, verb="update"),
     "no-hooks-run": check_unrun_case, "attend-all": check_attend_case, "attend-fails": check_attend_fails_case, "attend-dies": check_attend_dies_case,
     "attend-strange": check_attend_strange_case, "attend-retrust": check_attend_retrust_case, "backlog-step": check_backlog_case, "held-down": check_held_down_case,

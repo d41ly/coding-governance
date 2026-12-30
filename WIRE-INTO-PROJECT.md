@@ -1426,7 +1426,7 @@ exists to remove.
 A carve-out is gov's file with your edit in it. Some trees hold something else under gov's
 filename: a program written before gov wrote its own, with no gov vintage behind it. `adopt`
 records such a file `unattributed`, and one `unattributed` row withholds the receipt's
-`gov_commit` re-stamp on every `update`. Pinning it to the nearest vintage records a base its bytes
+`gov_commit` re-stamp on every `update`, whose last line then says so and never `applied`. Pinning it to the nearest vintage records a base its bytes
 never came from. Declare it instead:
 
 ```toml
@@ -1616,7 +1616,7 @@ you hand gov a grant.
 | Exit | Meaning |
 |---|---|
 | 0 | clean |
-| 1 | findings, each on a line of its own, and no change of the adopter's is lost |
+| 1 | findings, each on a line of its own, and no change of the adopter's is lost. A hook that could not be wired for one of the harnesses is one |
 | 2 | refused |
 | 3 | a change of the adopter's is lost: a line that opens with `lost` names each one, and any findings still print |
 

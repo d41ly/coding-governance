@@ -16,7 +16,11 @@ Name the kits you want with `--kits`, or take every kit with `--all`. With neith
 answer, such as a path, the command names it and writes nothing. Give it as `--answer key=value` and run the command again.
 
 Your answers go into `.governance/deploy.toml`, once. Run the command again whenever you like: it reads them from there. To change
-one, edit that file. An `--answer` that says something else is refused.
+one, edit that file. An `--answer` that says something else is refused, and so is one whose key no kit reads, before anything is
+written: it would otherwise be lost without a word.
+
+`--answer memory_root=<dir>` puts your memory tree somewhere else than `memory/`. The install writes that into `.memory-tree.conf`
+too, where the kit reads it.
 
 Nothing is committed. Look at what was written, then commit it.
 
@@ -36,6 +40,7 @@ So the command ends well even on an empty repository, and one file says what is 
 | Files no install writes | the kit renders them with a command of its own, which the file gives. Run it after your first commit |
 | Checks of your merge bar that are red | most read files that no commit holds yet. Commit, run your bar, and look at what is still red |
 | Checks that were not added | the check needs a file you do not have. It is added once you have it and update |
+| Hooks that are not wired | your harness does not run them, so what they guard is not guarded. Each line says why, for instance that your settings file does not parse, or that you did not take the kit `settings-merge` |
 
 When you have done them, run the install again. It takes up what stood still.
 
@@ -61,8 +66,12 @@ Where two of them are true, the first one decides what comes next and the others
 
 Beside `lost-change` the line can also say `and 1 finding(s) that no word says`, with the finding: read both.
 
-If none of them fits, the line reads `no outcome:` and says why, for instance that a file conflicts, or that `--kits` left upgrade
-steps waiting. The exit code is the run's own either way.
+If none of them fits, the line reads `no outcome:` and says why, for instance that a file conflicts, that `--kits` left upgrade
+steps waiting, or that [the receipt did not move](update-edits.md#a-file-whose-gov-version-nobody-knows). The exit code is the run's
+own either way.
+
+**A hook that could not be wired** is never a clean end. `update --write` and `apply` name it and exit 1, for each harness of
+`runtime.harnesses`. Put right what the line says, then run `apply`: it wires each hook your install holds.
 
 ## Run what was left
 

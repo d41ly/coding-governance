@@ -1257,7 +1257,7 @@ why = "the deployer itself, which never travels"
 [[exempt_leg]]
 name = "govkit acceptance matrix"
 why = """
-a gov-internal harness over gov's OWN deployer, which never travels into a target. It drives the deployer against four repo SHAPES; an adopter has one repo and receives no deployer, so there is nothing there for it to exercise.
+a gov-internal harness over gov's OWN deployer, which never travels into a target. It drives the deployer against four repo SHAPES; an adopter has one repo and receives no deployer, so there is nothing there for it to exercise. Its cases of `mint` raise the kits that render, so its guard holds the home of each kit with a `[[regenerate]]` row, which the leg `mint descriptors`, on every bar, derives from the descriptors and reds where one is missing.
 """
 tag = "leg.gov.govkit-acceptance-matrix"
 tests = ["feature.govkit"]
@@ -1269,6 +1269,18 @@ guard = [
   "{prefix}/check-microformats.sh",
   "{prefix}/check-line-length.sh",
   ".lexicon.conf",
+  "{prefix}/branch-reconcile/",
+  "{prefix}/drift-audit/",
+  "{prefix}/integrations/",
+  "{prefix}/lexicon/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/run-gates/",
+  "{prefix}/runlog/",
+  "{prefix}/unattended/",
+  "{prefix}/workflows/",
 ]
 chunk = "declarations"
 subject = "repo"
@@ -3632,7 +3644,7 @@ stage = ["step.test"]
 [[exempt_leg]]
 name = "mint descriptors"
 tag = "leg.gov.mint-descriptors"
-why = "it runs `<prefix>/govkit/matrix.py --case mint-descriptors`: every `[[regenerate]]` argv and every `[[outcome]]` probe string of each kit that has a `[[regenerate]]` row, resolved as gov's own landing resolves them, so a token no landing can answer reds on the landing that writes it and not on the next one of that kit, and whether `.governance/deploy.toml` still holds an answer that a target's context refuses, without which no case of `mint` says anything of the answers. Its failing cases are two planted tokens, and that file with each such answer left out. It mints nothing and reads descriptors alone, in seconds. Its subject is each kit's descriptor and gov's own answers, neither of which one guard names, so it holds none and runs on every bar; the leg `govkit acceptance matrix` runs the same case beside the ones that mint. NOT a [[gate_leg]] in a descriptor: `mint` is gov's own, and no adopter has it. DEPL-dShippedRelease-144 S12 and S32."
+why = "it runs `<prefix>/govkit/matrix.py --case mint-descriptors`: every `[[regenerate]]` argv and every `[[outcome]]` probe string of each kit that has a `[[regenerate]]` row, resolved as gov's own landing resolves them, so a token no landing can answer reds on the landing that writes it and not on the next one of that kit, and whether `.governance/deploy.toml` still holds an answer that a target's context refuses, without which no case of `mint` says anything of the answers. It also reds where the guard of the leg `govkit acceptance matrix`, whose cases raise those kits, holds no path over the home of one of them, and where a row beside the one it names calls its stop a regenerate's (DEPL-dShippedRelease-78). Its failing cases are two planted tokens, that file with each such answer left out, and a guard with one home cut. It mints nothing and reads descriptors alone, in seconds. Its subject is each kit's descriptor and gov's own answers, neither of which one guard names, so it holds none and runs on every bar; the leg `govkit acceptance matrix` runs the same case beside the ones that mint. NOT a [[gate_leg]] in a descriptor: `mint` is gov's own, and no adopter has it. DEPL-dShippedRelease-144 S12 and S32."
 tests = ["feature.govkit"]
 purpose = "resolves each token a landing's re-render names"
 argv = ["python", "{prefix}/govkit/matrix.py", "--case", "mint-descriptors"]

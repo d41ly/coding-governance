@@ -787,6 +787,8 @@ MINT_ENV = {key: value for key, value in dict(ROLE_ENV, GIT_CONFIG_GLOBAL=os.dev
             if key not in GIT_ENV_LEAKS}
 #: The kit that `mint-moved-kit` moves, and whose context `check_answers_armed` reads.
 MINT_KIT = "integrations"
+#: The one leg that runs every case of `mint`, whose guard `mint-descriptors` grades.
+MATRIX_LEG = "govkit acceptance matrix"
 
 
 def render_mint_plant(deploy: dict) -> str:
@@ -1011,6 +1013,21 @@ def check_no_descriptor(tmp: pathlib.Path) -> None:
           f"exit {rc} · {said[:360]}")
 
 
+def check_keyed_stops(case: str, descs: dict) -> None:
+    """One row of the registry carries `applies`, the key that lets `mint` by a stop of a regenerate, and it is the one `mint-moved-kit` lands
+    over: any other would let a version up over a document nobody rendered. Read by `mint-descriptors` too, which every bar runs."""
+    keyed = [(eid, row.get("means")) for eid, (desc, _p) in sorted(descs.items()) for row in desc.get("outcome", []) if row.get("applies")]
+    check(f"{case}: one row of the registry says that its stop is a regenerate's", keyed == [(MINT_KIT, "ci-not-declared")], str(keyed))
+
+
+def derive_unwatched_homes(descs: dict, guard: list[str]) -> list[str]:
+    """The homes of the kits with a `[[regenerate]]` row that no path of `guard` covers: a change under one selects no leg that this guard
+    is the only one of, so the cases that raise that kit read nothing of it on a scoped bar."""
+    held = [path.replace("{prefix}/", PFX) for path in guard]
+    homes = sorted({f"{desc['home'].rstrip('/')}/" for desc, _p in descs.values() if desc.get("regenerate")})
+    return [home for home in homes if not any(home.startswith(path) for path in held if path.endswith("/"))]
+
+
 def check_unrendered_stops(tmp: pathlib.Path) -> None:
     """`mint-memory-tree-stop` (DEPL-dShippedRelease-138 AC19): a kit whose render stops lands no version.
 
@@ -1019,9 +1036,7 @@ def check_unrendered_stops(tmp: pathlib.Path) -> None:
     probe, or the case would say nothing of the key, and that one row of the registry carries it, which `mint-moved-kit` lets by.
     """
     descs = govkit.read_shipped_descriptors(build_mint_clone(tmp)[0])
-    keyed = [(eid, row.get("means")) for eid, (desc, _p) in sorted(descs.items()) for row in desc.get("outcome", []) if row.get("applies")]
-    check("mint-memory-tree-stop: one row of the registry says that its stop is a regenerate's", keyed == [(MINT_KIT, "ci-not-declared")],
-          str(keyed))
+    check_keyed_stops("mint-memory-tree-stop", descs)
     for eid, code, means in (("memory-tree", 3, "not-rendered-here"), ("roles", 3, "no-governing-doc")):
         clone, rev = build_mint_clone(tmp)
         desc = descs[eid][0]
@@ -1044,7 +1059,8 @@ def check_mint_descriptors(_tmp: pathlib.Path) -> None:
 
     One row an offender, over a population read from the registry. The two plants come after it, each a copy of one
     entry with one string added, since a walk that read argvs alone, or probes alone, would find the tree as clean.
-    Last, whether gov's own `deploy.toml` still holds an answer that a target's context refuses, without which no case of
+    Then the guard of the leg that raises these kits, which has to hold the home of each, and the one row that carries `applies`: this case
+    is on every bar, and that leg only where its guard is touched. Last, whether gov's own `deploy.toml` still holds an answer that a target's context refuses, without which no case of
     `mint` says anything of the answers (DEPL-dShippedRelease-144 S32), and that the line says `not armed` once each
     such answer is out.
     """
@@ -1065,6 +1081,13 @@ def check_mint_descriptors(_tmp: pathlib.Path) -> None:
             ("a must_exist", "outcome", {"code": 3, "probe": {"must_exist": [f"{{kit}}/{{{token}}}"]}})):
         got = check_regenerate_tokens({eid: ({**desc, key: [*desc.get(key, []), block]}, rel)})
         check(f"mint-descriptors: a token planted in {what} is returned with its entry", (eid, token) in got, str(got))
+    check_keyed_stops("mint-descriptors", descs)
+    guard = next((row.get("guard") or [] for row in govkit.load_registry(ROOT).get("exempt_leg", []) if row.get("name") == MATRIX_LEG), [])
+    unwatched = derive_unwatched_homes(descs, guard)
+    check(f"mint-descriptors: the guard of `{MATRIX_LEG}` holds the home of each of them", bool(guard) and not unwatched, ", ".join(unwatched))
+    home = f"{descs[eid][0]['home'].rstrip('/')}/"
+    cut = derive_unwatched_homes(descs, [path for path in guard if path.replace("{prefix}/", PFX) != home])
+    check("mint-descriptors: a guard with one of them cut is named by that home", cut == [home], str(cut))
     deploy = govkit.load_deploy(ROOT)
     planted = {MINT_KIT: ({**descs[MINT_KIT][0], **tomllib.loads(render_mint_plant(deploy))}, descs[MINT_KIT][1])}
     check("mint-descriptors: a target's context refuses an answer of gov's own `deploy.toml`", check_answers_armed(deploy, planted))
