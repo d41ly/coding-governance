@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import io
 import os
 import pathlib
 import queue
@@ -340,6 +341,33 @@ def run_case_unleased_withdraw(w):
             ("AC5 a second sweep runs nothing", second[0] == 0 and "life — " not in second[1], second)]
 
 
+def run_case_request_undone(w):
+    """The closing review's H1, on the owner's request: whether its wake is over. A step that did not complete, a remote that did not
+    answer and a fresh wait nobody could declare are not, so the next sweep runs it again; a request applied, one that waits on a
+    fresh wait and one no try can apply are, the last on a line that says why. A pause the owner took back is not applied late."""
+    def run_wake(held, code=0, declared=0, read=None):
+        """`(what the wake of request r1 answers, what it said)` over the life ref `held`, newest first."""
+        said, fresh = io.StringIO(), mock.Mock(return_value=declared)
+        with contextlib.redirect_stdout(said), mock.patch.multiple(
+                lifecycle, read_life_requests=read or (lambda *_args: held), apply_request=lambda *_args: code, read_wait_seconds=lambda _repo: 60), \
+                mock.patch.object(owner_items, "run_driver", lambda *_args: (0, "")), mock.patch.object(waits, "declare_wait", fresh):
+            return lifecycle.wake_request({"build": FX, "record": "r1"}), said.getvalue(), fresh.call_count
+    close, pause, resume = ({"id": rid, "verb": verb} for rid, verb in (("r1", "withdraw"), ("r1", "pause"), ("r2", "resume")))
+    rows = (("a request applied", True, "", 0, run_wake([close])), ("a step refused, exit 2", False, "", 0, run_wake([close], 2)),
+            ("a write that lost, exit 1", False, "", 0, run_wake([close], 1)),
+            ("a close waiting on a holder, its fresh wait declared", True, "", 1, run_wake([close], 3)),
+            ("the same, and that wait not written", False, "", 1, run_wake([close], 3, 2)),
+            ("a remote that did not answer", False, "refused", 0, run_wake(None, read=mock.Mock(side_effect=lifecycle.Refused("no answer")))),
+            ("a request nobody wrote", True, "no request r1", 0, run_wake([resume])),
+            ("a pause the owner has resumed since", True, "overtaken by resume · r2", 0, run_wake([resume, pause], 2)),
+            ("a withdrawal with a newer request on it", False, "", 0, run_wake([resume, close], 2)))
+    out = [(f"H1 {what}: the wake is {'over' if over else 'not done'}", got[0] is over and says in got[1] and got[2] == fresh, got)
+           for what, over, says, fresh, got in rows]
+    with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(lifecycle, "read_life_requests", lambda *_args: [{"id": "r1", "verb": "attend"}]):
+        odd = lifecycle.wake_request({"build": FX, "record": "r1"})
+    return out + [("H1 a verb no step list applies: the wake is over", odd is True, odd)]
+
+
 def run_case_attend(scope):
     """AC6: attend --value confirm-steps under one scope, read by the writing session, another session and another
     build; unattend reads unattended."""
@@ -531,6 +559,7 @@ CASES = {"request-record": (run_case_request_record, {}),
          "queued-replay": (run_case_queued_replay, {"kits": True}),
          "supersede": (run_case_supersede, {"builds": (FX, FY), "kits": True}),
          "unleased-withdraw": (run_case_unleased_withdraw, {"kits": True}),
+         "request-undone": (run_case_request_undone, {}),
          **{f"attend-{s}": (run_case_attend(s), {"builds": (FX, FY),
                                                  "policy": render_life_policy(**{"attendance.scope": s})})
             for s in ("session", "build", "repository")},

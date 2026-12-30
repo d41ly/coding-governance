@@ -263,9 +263,20 @@ python <this kit>/lease_store.py mode     # <run.host> TAB refs|branch|none, rea
 session's, and names the host in `GOV_TICK_HOST`, by which `hosts.py ready` answers. The dispatcher runs an event's packs in the order
 of their fragments' paths, so that name puts the tick after the binding a lease needs. `kits_cut.py` hands the cadence row
 `kits-cut` to the deployer's `govkit.py cut --tick`, and says that there is none in an install without one. A row whose `events` names
-`landed` is woken once for each tip a landing record is kept for, by `cadence.py`'s `read_landed_tip`.
+`landed` is woken once for each landing it sees: `cadence.py`'s `read_newest_landing` is the newest commit of the default branch's
+first-parent line that a landing record is kept for, so the records a build lands on top of its landing hide none.
 The rows `kits-currency` and `kits-adopters` (DEPL-dShippedRelease-7) run the run-gates kit's `check_currency.py`, their period
 `kits.watch-cadence`'s value; the second hands itself to the deployer's `adopter_reading.py` where one is installed.
+
+## The owner's answer
+
+An owner item is a mailbox question, and any push grant can post a reply to one. `owner_items.py`'s `derive_item_answer` is the one test of
+whether a reply is an answer (DEPL-dShippedRelease-144), and `read <kind> <build>` is how a program of any kit asks it. The reply is sent
+as `project`, its first line is the whole answer, and the item offers the option. The owner's word, `owner <option> · proof tty-cli`,
+carries the terminal proof that `answer` writes. The silence rule's, `decided <default> · witness deadline <utc> ·
+run.on-owner-silence <value>`, is the item's own default, posted past the item's deadline, on a kind silence may decide. Any other reply
+reads `-`, as an open item does, and `read` says on standard error what it lacks. It does not check who typed at that terminal, nor stop a
+session that writes the proof's words by hand past every verb.
 
 ## Hook purposes
 

@@ -2172,6 +2172,7 @@ tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b0993
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::PinRefused.__init__	none	1	834684462c3f4f161b032969b6f170eb53c37429	seeded
 tools/loop/deploy_items.py::RecordUndisposed.__init__	none	1	7f6272f324fbadac45d9fe9d370501f7c07b5aff	seeded
+tools/loop/deploy_items.py::check_attended_held.run_attended	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/loop/deploy_items.py::check_git_reads.read_tails	none	1	7f6272f324fbadac45d9fe9d370501f7c07b5aff	seeded
 tools/loop/deploy_items.py::check_git_unanswered.check_named	none	1	7f6272f324fbadac45d9fe9d370501f7c07b5aff	seeded
 tools/loop/deploy_items.py::check_record_path.run_reason	none	1	7f6272f324fbadac45d9fe9d370501f7c07b5aff	seeded
@@ -4772,12 +4773,14 @@ tools/runtime/breaker.py::run_dispatch	none	1	2a8455a8a737cd33be6609fe7768b7b450
 tools/runtime/breaker.py::run_git	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::cmd_check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/cadence.py::read_newest_landing.run_read	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/runtime/cadence.py::resolve_unattended_sh	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::run_cadence_plant.check_case	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::run_cadence_plant.measure_runs	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::run_cadence_plant.run_check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::run_cadence_plant.run_git	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/cadence.py::run_cadence_plant.run_tick	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/cadence.py::run_every_plant.run_plant	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/runtime/cadence.py::run_lease	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/commit_keys.py::FixtureStore.__init__	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/commit_keys.py::FixtureStore.read	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -4903,6 +4906,8 @@ tools/runtime/intake.py::Fixture.remove.remove_readonly	none	1	2a8455a8a737cd33b
 tools/runtime/intake.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/intake.py::parse_receipt	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/intake.py::run_case_intake_keys.run_print	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/intake.py::run_case_landing_text.run_filing	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
+tools/runtime/intake.py::run_case_landing_text.run_planted_read	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/runtime/intake.py::run_log	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/intake.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/intake.py::set_plant.check_named_ref_only	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5182,6 +5187,7 @@ tools/runtime/selftest.py::test_check	none	1	2a8455a8a737cd33be6609fe7768b7b4505
 tools/runtime/selftest.py::test_conformance.read_rows	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_conformance.run_conf	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_conformance.write_lines	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/selftest.py::test_cut_session.run_cut	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/runtime/selftest.py::test_declaration_refused.read_both	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/runtime/selftest.py::test_decoder	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/selftest.py::test_facts.read_facts	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5442,6 +5448,7 @@ tools/runtime/waits_fixture.py::WaitWorld.run_waits	none	1	2a8455a8a737cd33be660
 tools/runtime/waits_fixture.py::build_wait_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::run_case_release_wait.run_released	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
+tools/runtime/waits_fixture.py::run_child.write_wake_line	none	1	de9acf07cb78539f040ab2c9bcdb2d486df48c61	seeded
 tools/runtime/waits_fixture.py::run_child.write_wake_record	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::set_plant.write_won	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

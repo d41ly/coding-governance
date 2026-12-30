@@ -56,7 +56,10 @@ A BUILD NO LEASE HOLDS: where `--claims` reads its build lease absent, `released
 command declares an `owner-request` wait keyed by the request id on `refs/gov/life/<slug>`, writes the request,
 prints `life — requested · <slug> · <verb> · <id>` and applies nothing. The node tick's sweep wakes the wait and
 runs `wake_request` under the wait's cadence lease, which applies the request as above; a close still waiting on a unit holder releases it again and declares a fresh `owner-request` wait, keyed
-`<id>.<UTC second>`, on `refs/gov/mail/<slug>/`, so the holder's ack wakes it.
+`<id>.<UTC second>`, on `refs/gov/mail/<slug>/`, so the holder's ack wakes it. A request
+whose read, step or fresh wait did not complete is not over: the next sweep runs it again. One that no later try can apply is, on a
+line that says so: a request the life ref does not hold, a verb no step list applies, and a pause or a resume the owner has followed
+with a newer request, which a late retry would undo.
 
 THE ATTENDANCE OVERRIDE, `record-kind.attendance-override`: `attend` and `unattend` write one commit on
 `refs/gov/attendance`, its header `gov-attendance <build>` and keys `value` (`--value`, else `announce`, for
@@ -532,6 +535,10 @@ def run_close(repo, req):
     return 0 if run_loop_move(repo, slug, CLOSE_ITEM, state, ["pushed=no"]) == 0 else 2
 
 
+class Unappliable(Refused):
+    """A request that no later try can apply, so its wake ends on it."""
+
+
 def apply_request(req, repo=None):
     """S3: one request applied by its verb's step list -> 0 done, 2 refused, 3 waiting."""
     repo = repo or os.getcwd()
@@ -541,29 +548,33 @@ def apply_request(req, repo=None):
         return run_resume(repo, req)
     if req["verb"] in CLOSES:
         return run_close(repo, req)
-    raise Refused(f"the request {req['id']} names the verb {req['verb']!r}, which no step list applies")
+    raise Unappliable(f"the request {req['id']} names the verb {req['verb']!r}, which no step list applies")
 
 
 def wake_request(wait):
     """S7, `WAIT_KINDS["owner-request"]`'s wake, run by the sweep in the clone under the wait's cadence lease: the
     request the wait names applied. A close still waiting releases the build lease it took and declares a fresh
-    owner-request wait on the build's mail prefix -> the exit."""
+    owner-request wait on the build's mail prefix -> whether the request is over here: applied, waiting on that fresh wait, or
+    `Unappliable`. False where a read or a write did not complete, or a step refused, which the next sweep tries again."""
     repo, slug = os.getcwd(), wait["build"]
     rid = wait["record"].split(".")[0]
     try:
-        req = next((r for r in read_life_requests(slug, repo) if r["id"] == rid), None)
-        if req is None:
-            print(f"{SAY} — refused · {slug} · no request {rid} is on {LIFE_NS}/{slug}")
-            return 2
+        held = read_life_requests(slug, repo)
+        at = next((n for n, r in enumerate(held) if r["id"] == rid), None)
+        if at is None:
+            raise Unappliable(f"no request {rid} is on {LIFE_NS}/{slug}")
+        req = held[at]
+        if at and req["verb"] not in CLOSES:
+            raise Unappliable(f"the request {rid} to {req['verb']} is overtaken by {held[0]['verb']} · {held[0]['id']}")
         rc = apply_request(req, repo)
         if rc == 3:
             owner_items.run_driver(repo, "--lease", "release", "build", slug)
-            waits.declare_wait("owner-request", f"{rid}.{int(time.time())}", slug, f"refs/gov/mail/{slug}/",
-                               read_wait_seconds(repo), repo=repo)
-        return rc
+            rc = waits.declare_wait("owner-request", f"{rid}.{int(time.time())}", slug, f"refs/gov/mail/{slug}/",
+                                    read_wait_seconds(repo), repo=repo)
+        return rc == 0
     except (Refused, waits.Refused, owner_items.Refused) as exc:
         print(f"{SAY} — refused · {slug} · {exc}")
-        return 2
+        return isinstance(exc, Unappliable)
 
 
 # ------------------------------------------------------------------------------------------ the attendance

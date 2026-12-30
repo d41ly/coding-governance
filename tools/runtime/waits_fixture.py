@@ -9,7 +9,7 @@ Each case builds its world with `owner_fixture.World`, the owner items' world bu
 committed and their build leases held by fleet tag `a` as session `o48-s1`. This fixture adds the clone `b`, fleet
 tag `b` as session `w18-b` with a node home of its own. Each `waits.py` verb runs as a child process in its node's
 clone, through this file's `--child` form, which registers a recording `wake` for the kind `owner-request` (its line
-appended to the world's `wakes.txt`), the outcome `holder-only` marked holder-only, and the case's plant, then runs
+appended to the world's `wakes.txt`), a stand-in for the driver's `--deploy close` whose exits a case plants (`CLOSE_EXITS`), the outcome `holder-only` marked holder-only, and the case's plant, then runs
 `waits.main`. The unattended driver and `resume-tick.sh` are the ones `resolve_kit_dir` finds beside this kit. Every
 verb's last line and exit is printed as `waits-fixture: <case> · <node> <verb> · exit <n> · <line>`, every check as
 `waits-fixture: ok|FAIL · <case> · <check>`, each wait ref's state and each owner item posted as an `-> ` line, and
@@ -35,12 +35,14 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import io
 import os
 import pathlib
 import re
 import subprocess
 import sys
 import time
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -48,6 +50,7 @@ sys.path.insert(0, str(HERE))
 from bindings import FX_REMOTE  # noqa: E402  the fixtures' one remote name
 import hosts  # noqa: E402  the kit's bash rule
 import launch  # noqa: E402  the kit's inline resolve_kit_dir
+import lifecycle  # noqa: E402  the owner-request wake's own module
 import owner_fixture  # noqa: E402  the world builder this fixture extends
 import owner_items  # noqa: E402  the driver's verbs and the item the owner-item outcome raises
 import session_binding  # noqa: E402  the I17 binding node b's lease writes need
@@ -67,6 +70,10 @@ CLOSE_S = 30
 #: The wall clock one case may take, every verb in it bounded by VERB_BOUND_S (PINNED 2026-12-15).
 CASE_BOUND_S = 900
 VERB_BOUND_S = 600
+#: The record of a `core-settled` wait, and what the stand-in close exits with the first time it is asked about it; asked again it exits 0.
+#: `filed` is the close that a filed red holds, which declares its wait again with the seconds left before it answers.
+CLOSE_EXITS = {"dead": 2, "cut": 124, "held": 3, "filed": 3}
+CORE_ON, LEFT_S = "refs/gov/core-verdict/", 4321
 
 
 class WaitWorld(owner_fixture.World):
@@ -411,10 +418,59 @@ def run_case_release_wait(w):
              wake in woken[0][1] and "woken 1" in woken[0][1] and wake in woken[1][1] and "woken 0" in woken[1][1], woken)]
 
 
+def run_case_close_undone(w):
+    """The closing review's H1: one verdict wakes the closes of four landed builds, and none ends 0: a remote that did not answer, a bound, a
+    landing somebody else held, and a filed red. The first three are run again by the next sweep, whose close ends 0, and by none
+    after it; the fourth waits on for the next verdict, open under the deadline its close declared."""
+    held = {}
+    for record in CLOSE_EXITS:
+        w.run_waits("a", "declare", "core-settled", record, FREE, "--on", CORE_ON, "--seconds", str(LONG_S))
+        held[record] = waits.derive_wait_id("core-settled", record, FREE)
+    w.write_on(CORE_ON + "1")
+    sweeps = [w.run_waits("a", "sweep") for _ in range(3)]
+    line = {r: f"wait — wake · core-settled · {r} · {FREE}" for r in CLOSE_EXITS}
+    ran = {r: [[ln.partition(line[r])[2] for ln in out.split("\n") if ln.startswith(line[r])] for _rc, out in sweeps] for r in CLOSE_EXITS}
+    calls = {r: len(w.read_wakes(f"close {r} ")) for r in CLOSE_EXITS}
+    again = w.read_wait(held["filed"], FREE)
+    undone = " · not done, so the next sweep runs it again"
+    leases = [((w.run_driver_on("a", "--lease", "status", "run", "wake", held[r])[1].split("\n") or [""])[0].split("\t") + [""] * 4)[3]
+              for r in ("held", "filed")]
+    return [(f"H1 a close that exits {CLOSE_EXITS[r]} is not done, the next sweep runs it again, and one that ends 0 is over",
+             ran[r] == [[undone], [""], []] and calls[r] == 2, (ran[r], calls[r], sweeps)) for r in ("dead", "cut", "held")] + [
+            ("H1 the wake lease of the one that got done reads landed, and of the other released", leases == ["landed", "released"], leases),
+            ("H1 a close that a filed red holds is asked once, and its wait stands open under the seconds it was given",
+             ran["filed"] == [[undone], [], []] and calls["filed"] == 1 and (again.get("state"), again.get("deadline-seconds")) == (
+                 "open", str(LEFT_S)), (ran["filed"], calls["filed"], again))]
+
+
+def run_case_every_wake(w):
+    """The closing review's H1, over the table: each wake of `WAIT_KINDS`, its program a stub, through `run_wait_wakes` itself. One that
+    exits 2 is said as not done and its lease goes back with no `--as landed`; one that exits 0 is done. A wake added to the table is
+    asked here with the rest."""
+    kinds, got = [k for k, row in waits.WAIT_KINDS.items() if row["wake"]], {}
+    for kind in kinds:
+        for code in (2, 0):
+            wait = {"kind": kind, "record": "r1", "build": FREE, "state": "woken", "id": "0" * 12, "outcome": "default"}
+            leased, said = [], io.StringIO()
+            with contextlib.redirect_stdout(said), mock.patch.multiple(
+                    lifecycle, read_life_requests=lambda *_args: [{"id": "r1", "verb": "withdraw"}], apply_request=lambda *_args, code=code: code), \
+                    mock.patch.multiple(owner_items, run_kit_verb=lambda *_args, code=code, **_more: (code, "stub\n", ""),
+                                        run_driver=lambda *_args, **_more: (0, "")), \
+                    mock.patch.multiple(waits, derive_wake_name=lambda _repo, wait: wait["id"], write_wake_lease=lambda _repo, _name, act, landed=True:
+                                        (leased.append((act, landed)), (0, ""))[1]):
+                waits.run_wait_wakes(w.clone, [wait], False)
+            got[kind, code] = said.getvalue().strip().split("\n")[-1].endswith(" · not done, so the next sweep runs it again"), leased[-1:]
+    return [("H1 the table has a wake to ask", len(kinds) >= 4, kinds)] + [
+        (f"H1 the wake of {kind} is not done where its program exits 2, and is where it exits 0",
+         (got[kind, 2], got[kind, 0]) == ((True, [("release", False)]), (False, [("release", True)])), (got[kind, 2], got[kind, 0]))
+        for kind in kinds]
+
+
 CASES = {"declare": run_case_declare, "wake": run_case_wake, "unleased-request": run_case_unleased_request,
          "owner-request-past": run_case_owner_request_past, "two-nodes": run_case_two_nodes,
          "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder,
-         "parent-landing": run_case_parent_landing, "woken-twice": run_case_woken_twice, "release-wait": run_case_release_wait}
+         "parent-landing": run_case_parent_landing, "woken-twice": run_case_woken_twice, "release-wait": run_case_release_wait,
+         "close-undone": run_case_close_undone, "every-wake": run_case_every_wake}
 PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease", "wake-keyed-by-id",
           "no-release-hold", "outcome-once")
 
@@ -448,10 +504,26 @@ def set_plant(plant):
 
 
 def run_child(plant, wakes, argv) -> int:
-    """`--child`: the recording wake, the holder-only outcome and the plant registered, then `waits.main(argv)`."""
-    def write_wake_record(wait):
+    """`--child`: the recording wake, the stand-in close, the holder-only outcome and the plant registered, then `waits.main(argv)`."""
+    def write_wake_line(line):
         with open(wakes, "a", encoding="utf-8", newline="\n") as fh:
-            fh.write(f"{wait['id']} {os.environ.get('GOV_NODE', '-')}\n")
+            fh.write(f"{line} {os.environ.get('GOV_NODE', '-')}\n")
+
+    def write_wake_record(wait):
+        write_wake_line(wait["id"])
+        return True
+
+    def run_planted_verb(home, anchor, argv, repo, *args, **more):
+        """`owner_items.run_kit_verb`, but for a `--deploy close` of a record of `CLOSE_EXITS`: its planted exit once, then 0."""
+        if argv[:2] != ["--deploy", "close"] or argv[3] not in CLOSE_EXITS:
+            return run_kit_verb(home, anchor, argv, repo, *args, **more)
+        record, path = argv[3], pathlib.Path(wakes)
+        first = f"close {record} " not in (path.read_text(encoding="utf-8") if path.is_file() else "")
+        write_wake_line(f"close {record}")
+        if first and record == "filed":
+            waits.declare_wait("core-settled", record, argv[2], CORE_ON, LEFT_S, repo=repo)
+        return (CLOSE_EXITS[record] if first else 0), "the stand-in close\n", ""
+    run_kit_verb, owner_items.run_kit_verb = owner_items.run_kit_verb, run_planted_verb
     waits.WAIT_KINDS["owner-request"]["wake"] = write_wake_record
     waits.WAIT_OUTCOMES["holder-only"] = {"holder-only": True, "run": None}
     set_plant(None if plant == "-" else plant)

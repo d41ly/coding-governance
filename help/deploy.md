@@ -427,8 +427,9 @@ command in the repository that landed the commit: the findings are filed there. 
 report stands only there, the command copies the report to the same path here, prints
 `dispose — <sha> · copied from the tree the review ran in · <path>`, and goes on.
 
-Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
-again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
+Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. The requests need no
+approval of yours, but only once `review` reads that: until then, and for any finding the report does not confirm, none
+[ratifies](runtime.md#the-intake-record-each-prompt-you-type-redacted-and-capped). Running it again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
 These reports are refused, exit 2, and `review` stays as it was:
 
 - one that does not have exactly one `## Verdict:` line, or whose line says anything but `CLEAN`, `CLEAN WITH FIXES` or
@@ -640,7 +641,8 @@ ends with `deploy.hold-close — refused`, exit 2. So does a wait that is not pa
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. `dead probe` means that the lease, or the landings, could not be read: run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
-so the patch's green closes the build. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
+so the patch's green closes the build. If that close fails, because the remote did not answer or another landing held the ticket, the
+next tick tries it again until it lands. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
 item. To end the wait, write the exception above or raise that key, then run `--deploy close <slug> <sha>`.
 
 **A close that comes later lands by itself.** The build's leases have ended or been handed over by then, so `close` does not use your tree. It

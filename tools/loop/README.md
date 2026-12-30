@@ -514,7 +514,8 @@ flip is a new tree, whose own entry is the build's newest and is the one judged.
 `write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
 slug and tree before it is passed over, and under the `why` `landed` every entry of that slug, whatever its tree; no entry
 is taken off the chain. The verb `queue-exit --slug <slug> --tree <tree> --why <why>` is its shell door; without `--tree` each tree
-of the build still standing leaves, but for `landed`. Both append through `write_queue_row`, which reads
+of the build still standing leaves, but for `landed`. `--sha <sha> --why contained` is of a commit found on the default branch: the
+entries whose own `sha` is that commit or one before it leave, a row for each of their trees. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
 `build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
 the ref and judges no writer, since an entry grants nothing.
@@ -526,12 +527,18 @@ the lease reads `terminal`, or `derive_parent_state` reads the build `landed`, `
 where its `parents-admit` does not read `yes` and a parent its README names, at the commit it queued, is not `landed`.
 An entry that left by an exit row reads
 `left`, or `over` once its build's lease is not `live`. The first entry with no skip is the head.
+What nobody can read holds up no other build (DEPL-dShippedRelease-144). A commit on the chain that is neither an entry nor an exit row is
+passed over, `landing queue — <sha8> · passed over · it is no entry and no exit row`, since nothing takes a commit off the chain. An entry
+whose build cannot be judged, its README broken or two builds replacing it, reads `idle` with why and keeps its place, and is a refusal,
+exit 2, to that build's own ask alone. A git or a remote that did not answer says nothing of an entry, so it is a refusal to every ask.
 The leases are read first, so an old entry costs no read of its build.
 
 `check_landing_admitted(build, root)`, the verb `admit --slug <slug>`, exits 0 where `build` is the head's, or where
 there is no head and its own skip is not `parent`, and 3 otherwise. Under `owner-orders` the order is the owner's:
 `check_owner_order` raises one `landing-order` item for the build through the runtime kit's `owner_items.py` and
-admits it once the answer opens `owner land-next` or `decided land-next`. A refused read exits 2, naming the key or the
+admits it once that item reads `land-next`. `read_build_items` asks the same kit's `owner_items.py read`, the one reader of an answer:
+the owner's word with its terminal proof, or what the silence rule decided past the item's deadline. Any other reply, whoever sent it and
+whatever it says, leaves the item open. A refused read exits 2, naming the key or the
 read, and a remote that does not answer exits 4, `RemoteUnanswered`, which the driver's own offline flag decides. The
 lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `admission-error`.
 
@@ -552,8 +559,10 @@ that build is the head, `write_owner_exit` reads the answer, writes the exit row
 read again. One answer is spent once: a tree the build queues afterwards keeps its place.
 
 THE LANDED EXIT, AND THE REFUSED ONE. The lander writes the row with `why` `landed` itself, through `queue-exit`, once it has recorded the class
-`landed-gated`, `landed-ungated` or `nothing-pushed`, so a landing typed by hand leaves the queue as `land` does
-(DEPL-dShippedRelease-93). It writes one `refused` row for each tree of the build still standing where the queue had admitted a
+`landed-gated` or `landed-ungated`, so a landing typed by hand leaves the queue as `land` does
+(DEPL-dShippedRelease-93). Under `nothing-pushed`, the commit held already, it takes out the entries that commit holds alone, `why`
+`contained`: the lander that landed it may have died ahead of its row, and an entry it does not hold is the build's next run's. A landing
+that the queue or the ticket held back is recorded `held`, though the branch it stood on is one the remote holds, and writes no row. It writes one `refused` row for each tree of the build still standing where the queue had admitted a
 landing typed by hand and a later step refused it (DEPL-dShippedRelease-106); under `land` it leaves that to `land`. A spec run needs the landed one: it ships no unit, so its build reads `held` once landed, and its entry would
 hold the queue again as soon as the build run takes the lease. The row names the tree that landed, which a close that
 commits on the prepared merge makes another than the one queued. A tree the build queues afterwards joins behind the row and
@@ -603,6 +612,7 @@ python <prefix>/loop/deploy_items.py admit --slug <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py land --build <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py outcome <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py queue-exit --slug <slug> --tree <tree> --why landed [--root <path>]
+python <prefix>/loop/deploy_items.py queue-exit --slug <slug> --sha <sha> --why contained [--root <path>]
 python <prefix>/loop/deploy_items.py --fixture --plant two-nodes-one-turn
 python <prefix>/loop/deploy_fixture.py --case engine-spec-run-land
 ```
@@ -731,8 +741,9 @@ the items before `item.deploy.land`, else those after it. Each runs through the 
 not 0 does, and is its own.
 
 One stop is passed first. `WALK_RECORD_ON_HOLD` (DEPL-dShippedRelease-56) names `item.deploy.record` beside `item.deploy.core`:
-where the core item exits 3, or 2 for no answer, the walk runs the record item and then stops, exit 3 or 2 as the core item said. So a landing is on
-record, `core` reading `pending`, for the length of its bar, and where nobody may run one, and a killed walk leaves it for another node.
+where the core item exits 3, 2 for no answer, or 4 with its route left to the owner, the walk runs the record item and then stops, on the
+core item's own exit. So a landing is on record, `core` reading `pending`, for the length of its bar, where nobody may run one, and where
+its bar died and the owner is asked (DEPL-dShippedRelease-144), and a killed walk leaves it for another node.
 Where the record item fails, the walk's exit is that one's, since a landing with no record is no wait on a bar (DEPL-dShippedRelease-106). The re-run meets the core item again, which sets the verdict on that record, and the
 record item then prints `already recorded`. No other item is passed on a stop, and no other exit of the core item is.
 
@@ -781,7 +792,10 @@ raises that same item once, its key naming the class and `dispose-with-reason` r
 
 `run_review_disposal(sha, report, root, base_dir)`, the verb `dispose-landing <sha> <report> [--root <the return's root>]`,
 files each confirmed finding of the report through `write_review_patches`, one patch request
-per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2, printing
+per text `landing-review <sha> <finding id>`, and then sets `disposed`. The runtime kit's intake files no other text under a landing but that
+one and a red's, and before it ratifies one of these it asks `confirmed-finding <sha> <finding id>`: `read_disposed_findings` gives the
+ids the disposed report confirms, off the default branch, or off this tree until a records landing carried the report there, so a finding
+of a review not disposed yet, or a refuted one, ratifies nothing. A path `test_report_path` refuses files nothing, exit 2, printing
 `dispose — <sha8> · report outside reviews · <path>`, and is not opened, and so does any report in an install that has no review harness kit to read it, printing `dispose — <sha8> · no workflows kit`.
 A report whose opening is not this landing's by `test_report_names_landing` files nothing too, exit 2. The line is
 `dispose — <sha8> · report states <base8>...<head8>`, or `none` or `ambiguous` in place of the range (DEPL-dShippedRelease-110).
@@ -874,9 +888,10 @@ held on it, and the harness is run again. `<pending>` names the agents that neve
 landing disposed already is printed over such a return too. A `complete` return reaches a passed close with no owner item, so a clean
 review is never a matter for the owner.
 
-It writes nothing in any row but the first. A disposal that answers 2 and raises nothing, as where the field's write fails, leaves the
-record there and the field as it was, and a second run disposes that record. The write goes through `policy_edit.py`'s
-`write_guarded`, a temporary file and a rename, so a disposal that raises takes the record away again. The note is one of two, so none
+It writes nothing in any row but the first. The write goes through `policy_edit.py`'s
+`write_guarded`, a temporary file and a rename, so a disposal that raises, or answers anything but 0, takes the record written here away
+again. The record stays in one case (DEPL-dShippedRelease-144): the landing's `review` names it by then, since the field's write landed and
+its answer was lost, or nobody can read whether it does. A second run then disposes the record that is there. The note is one of two, so none
 states a second verdict. The range in the record is the one the `key` names, so the term `landing` reads there what the review ran
 over. What this does not check: that the harness wrote the return, since its `key` is no signature and a session that can write a return
 can write its key, and which round of this landing's review a return is of, since each round ran over the same commits.
@@ -1144,8 +1159,9 @@ asks, after that. A hold that ended goes on to the close by the walk from past `
 commit in the tree they run in, and a sweep's tree is anybody's. A close another term holds, exit 3, is asked again
 `CLOSE_AGAIN_S` seconds on.
 
-What this does not check: who wrote the end of a release or an answer, which any push grant can; and an answer whose text names none
-of the two options, which only `--mail answer` typed by hand can post: it reads as no answer, and nothing takes a second one.
+What this does not check: who wrote the end of a release, which any push grant can. A reply to the item that is no answer, one with no
+terminal proof among them, leaves the item open here, and `run_release_step` goes on waiting; the runtime kit's `owner_items.py read` says
+on standard error what the reply lacks.
 
 `close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field

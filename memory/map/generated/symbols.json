@@ -813,6 +813,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "Receipt",
+      "kind": "class",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "RecordKindsError",
       "kind": "class",
       "file": "tools/memory-tree/record_kinds.py"
@@ -1361,6 +1366,11 @@
       "id": "TreeUnverified",
       "kind": "class",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "Unappliable",
+      "kind": "class",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "UnbornHeadError",
@@ -8773,6 +8783,11 @@
       "file": "tools/govkit/kit_walk.py"
     },
     {
+      "id": "check_attended_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_attended_landing",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -9816,6 +9831,11 @@
       "id": "check_config_case",
       "kind": "function",
       "file": "tools/govkit/offer.py"
+    },
+    {
+      "id": "check_confirmed_finding",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_conflict_case",
@@ -12331,6 +12351,11 @@
       "id": "check_land_unrecorded",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landed_again",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_landed_exit",
@@ -18786,6 +18811,11 @@
       "id": "check_wake_full",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "check_wake_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_wake_leftover",
@@ -34773,6 +34803,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "parse_landing_text",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "parse_ledger_blob",
       "kind": "function",
       "file": "tools/memory-tree/retrofit_progress.py"
@@ -37963,6 +37998,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "read_arm_words",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "read_armed_views",
       "kind": "function",
       "file": "tools/memory-tree/library_views.py"
@@ -40311,6 +40351,11 @@
       "id": "read_disposed",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_disposed_findings",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_disposition",
@@ -42968,11 +43013,6 @@
       "file": "tools/playbook/overlay.py"
     },
     {
-      "id": "read_landed_tip",
-      "kind": "function",
-      "file": "tools/runtime/cadence.py"
-    },
-    {
       "id": "read_landed_unclosed",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -44403,6 +44443,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "read_module_texts",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "read_month_fixes",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -44536,6 +44581,11 @@
       "id": "read_newest_dispositions",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_newest_landing",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "read_newest_record",
@@ -61398,6 +61448,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_close_undone",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_closed_and_holder",
       "kind": "function",
       "file": "tools/runtime/waits_fixture.py"
@@ -61451,6 +61506,11 @@
       "id": "run_case_estimate",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_every_wake",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "run_case_exact_count",
@@ -61509,6 +61569,11 @@
     },
     {
       "id": "run_case_key_bound",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_landing_text",
       "kind": "function",
       "file": "tools/runtime/intake.py"
     },
@@ -61689,6 +61754,11 @@
     },
     {
       "id": "run_case_request_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "run_case_request_undone",
       "kind": "function",
       "file": "tools/runtime/lifecycle_fixture.py"
     },
@@ -62826,6 +62896,11 @@
       "id": "run_every_case",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "run_every_plant",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "run_exceptions",
@@ -64791,6 +64866,11 @@
       "id": "run_landing_plant",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_landing_read",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_landing_records",
@@ -71488,6 +71568,11 @@
       "file": "tools/runtime/graph_fixture.py"
     },
     {
+      "id": "scan_unrun_fixtures",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "scan_unused",
       "kind": "function",
       "file": "tools/improve/measure.py"
@@ -73513,6 +73598,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_cut_session",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_cutoff_keys_armed",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -73919,6 +74009,11 @@
     },
     {
       "id": "test_fixture_list",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_fixture_routes",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
     },
@@ -75719,6 +75814,11 @@
     },
     {
       "id": "test_spend",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_spike_env",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
     },

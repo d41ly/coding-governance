@@ -44,7 +44,10 @@ is its own record's key, never another request's (TOOL-dWellOiledMachine-76), an
 unattended driver's `--request-check` proves; a `cadence` one never. `origin=landing build=<slug> sha=<sha>`
 (DEPL-dShippedRelease-13 S12) is a patch a landing asks for, of its red, filed by the loop kit's `deploy.core`, or of one
 finding of its review, filed by `dispose-landing` (DEPL-dShippedRelease-14), one per build, sha and text: it ratifies through the mandate of the build that landed, where that build's README is on the default branch and
-the landing record of the sha names the build. The placement check
+the landing record of the sha names the build. Its whole text is one of two forms, `default-branch-red <sha>` and `landing-review <sha>
+<finding id>`, the sha its receipt's: `parse_landing_text` refuses any other at the filing and once more at the read, so no words of
+anybody's own are ratified by a landing somebody made. Whether the id is a confirmed finding of the disposed review is asked at the
+read alone, since the patches are filed before the review reads disposed. The placement check
 admits only a `breakpoint` or an `ask` for a request whose intake holds no ratifying receipt.
 
 WHAT IT DOES NOT CHECK: the dispatcher's refusal itself, which the dispatcher's fixture observes; and the
@@ -85,10 +88,18 @@ ORIGIN_CELLS = {"hook": ("session",), "mailbox": ("sender", "tag", "message", "p
 CELL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]*")
 #: A landing receipt's `sha`, a full commit id: the landing record is one ref per full sha.
 SHA_RE = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?")
+#: The two texts a landing files, each before its full sha, and the second before the id of one finding too.
+LANDING_RED, LANDING_FINDING = "default-branch-red", "landing-review"
 #: The bound on `unattended.sh --request-check`, one bounded fetch and a check inside the driver's own bound.
 REQUEST_CHECK_TIMEOUT_S = 120
-#: The bound on the loop kit's `read-landing`, two bounded fetches inside it.
+#: The bound on the loop kit's `read-landing` and `confirmed-finding`, a few bounded fetches inside each.
 LANDING_READ_TIMEOUT_S = 120
+
+
+class Receipt(dict):
+    """The cells of one receipt line; `text` is the kept text of the request it is of, None where nobody read one. A receipt of a
+    landing vouches for that text alone, so it goes with the receipt to whoever judges it."""
+    text = None
 
 
 def resolve_requests_dir(root=None) -> pathlib.Path:
@@ -176,10 +187,21 @@ def read_filed_message(message, root=None):
     return read_filed_receipt({"origin": "mailbox", "message": message}, root)
 
 
+def parse_landing_text(text, sha) -> str:
+    """The finding id that the text of a landing's request names, '' for the one of its red; ValueError where the whole text is neither
+    form of the full `sha`. Case and the white space between the words are read as the request's key reads them."""
+    words = (text or "").casefold().split()
+    if words[1:2] == [sha] and (words[0], len(words)) in ((LANDING_RED, 2), (LANDING_FINDING, 3)):
+        return "".join(words[2:])
+    raise ValueError(f"the text a landing files is {LANDING_RED} <sha> or {LANDING_FINDING} <sha> <finding id> of its own sha, whole, "
+                     f"and this one is neither")
+
+
 def write_intake(text, origin, fields, root=None):
     """S2: the record of `text` arriving from `origin`, `fields` holding that origin's `ORIGIN_CELLS` -> its key,
     or None for an empty text, which writes nothing. A mailbox message already filed is refused by its id
-    (TOOL-dWellOiledMachine-27 S1), and a landing's by its build, sha and text. Any error raises, having appended no receipt."""
+    (TOOL-dWellOiledMachine-27 S1), and a landing's by its build, sha and text, and by a text that is no `parse_landing_text` one.
+    Any error raises, having appended no receipt."""
     if not isinstance(text, str):
         raise ValueError(f"the prompt is {type(text).__name__}, not text")
     if not text.strip():
@@ -189,6 +211,8 @@ def write_intake(text, origin, fields, root=None):
         filed = read_filed_message(receipt["message"], root)
         if filed:
             raise ValueError(f"message {receipt['message']} is already filed as {filed}")
+    if origin == "landing":
+        parse_landing_text(text, receipt["sha"])
     key = derive_intake_key(text)
     if origin == "landing" and read_filed_receipt(receipt, root, key):
         raise ValueError(f"the landing {receipt['sha'][:8]} of {receipt['build']} is already filed as {key}")
@@ -221,7 +245,7 @@ def parse_placement_blocks(text) -> list:
 
 def read_intake(key, root=None):
     """S3: (the text or None, the parsed receipts, the placement blocks oldest first) of `key`, or None where the key
-    has no record; the placements are the request's `<key>.placement` blocks (TOOL-dWellOiledMachine-5 S5)."""
+    has no record, each receipt a `Receipt` holding that text; the placements are the request's `<key>.placement` blocks (TOOL-dWellOiledMachine-5 S5)."""
     if not (isinstance(key, str) and KEY_RE.fullmatch(key)):
         raise ValueError(f"key {key!r} is not twelve hex digits")
     home = resolve_requests_dir(root)
@@ -231,7 +255,10 @@ def read_intake(key, root=None):
     text = md.read_bytes().decode("utf-8") if md.is_file() else None
     lines = receipts.read_bytes().decode("utf-8").splitlines() if receipts.is_file() else []
     blocks = parse_placement_blocks(placed.read_bytes().decode("utf-8", "replace")) if placed.is_file() else []
-    return text, [parse_receipt(ln) for ln in lines if ln.strip()], blocks
+    held = [Receipt(parse_receipt(ln)) for ln in lines if ln.strip()]
+    for receipt in held:
+        receipt.text = text
+    return text, held, blocks
 
 
 def read_session_owner(sid, root=None):
@@ -306,26 +333,42 @@ def check_build_mandate(slug, repo):
     return None if named == slug else f"the README of {slug} on {remote}/{branch} names {named or 'no build'}"
 
 
-def check_landing_ratifies(receipt, repo):
-    """DEPL-dShippedRelease-13 S12: why a `landing` receipt does not ratify, or None: the landing record of its `sha`, read
-    by the loop kit's `deploy_items.py read-landing`, names its `build`, and that build has a mandate on the default
-    branch. No record, a refused one and a remote that did not answer are each a reason."""
-    slug, sha = receipt.get("build", ""), receipt.get("sha", "")
+def run_landing_read(repo, *argv):
+    """`(exit, the lines printed)` of the loop kit's `deploy_items.py <argv>` run in `repo`; ValueError where it does not resolve or
+    does not answer in time."""
     try:
         script = launch.resolve_kit_dir("loop", "deploy_items.py", HERE) / "deploy_items.py"
-        p = subprocess.run([sys.executable, str(script), "read-landing", sha], cwd=str(repo or os.getcwd()),
+        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(repo or os.getcwd()),
                            stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
                            timeout=LANDING_READ_TIMEOUT_S)
     except LookupError as exc:
-        return f"the landing {sha[:8]} was not read: {exc}"
+        raise ValueError(str(exc)) from None
     except subprocess.TimeoutExpired:
-        return f"the landing {sha[:8]} was not read within {LANDING_READ_TIMEOUT_S} s"
-    said = p.stdout.replace("\r", "").strip().splitlines() or [p.stderr.strip()[-200:] or "no output"]
-    if p.returncode != 0:
-        return f"no landing record names {sha[:8]}: {said[-1]}"
-    builds = next((ln.partition("\t")[2] for ln in said if ln.startswith("builds\t")), "")
-    if slug not in builds.split():
-        return f"the landing {sha[:8]} is the build {builds}'s, not {slug}'s"
+        raise ValueError(f"no answer within {LANDING_READ_TIMEOUT_S} s") from None
+    return p.returncode, p.stdout.replace("\r", "").strip().splitlines() or [p.stderr.strip()[-200:] or "no output"]
+
+
+def check_landing_ratifies(receipt, repo):
+    """DEPL-dShippedRelease-13 S12: why a `landing` receipt does not ratify the text it holds, or None: that text is one of
+    `parse_landing_text`'s of its `sha`; the landing record of that sha, read by the loop kit's `deploy_items.py read-landing`, names
+    its `build`; the finding the text names, where it names one, is a confirmed one of the landing's disposed review, by
+    `deploy_items.py confirmed-finding`; and that build has a mandate on the default branch. No record, a review not disposed or not
+    read, a refused record and a remote that did not answer are each a reason."""
+    slug, sha = receipt.get("build", ""), receipt.get("sha", "")
+    try:
+        finding = parse_landing_text(getattr(receipt, "text", None), sha)
+        rc, said = run_landing_read(repo, "read-landing", sha)
+        if rc != 0:
+            return f"no landing record names {sha[:8]}: {said[-1]}"
+        builds = next((ln.partition("\t")[2] for ln in said if ln.startswith("builds\t")), "")
+        if slug not in builds.split():
+            return f"the landing {sha[:8]} is the build {builds}'s, not {slug}'s"
+        if finding:
+            rc, said = run_landing_read(repo, "confirmed-finding", sha, finding)
+            if rc != 0:
+                return f"no confirmed finding {finding} of the landing {sha[:8]}: {said[-1]}"
+    except ValueError as exc:
+        return f"the landing {sha[:8]} does not vouch for it: {exc}"
     return check_build_mandate(slug, repo)   # after the read, which fetched the default branch
 
 
@@ -808,6 +851,59 @@ def run_case_act_proposes(_plant):
         fx.remove()
 
 
+#: One value for each cell a receipt may hold, for a filing through the door under every origin. A new origin whose cell is not here
+#: fails the case that reads them, so nobody adds one without a look at what it ratifies.
+FX_CELLS = {"session": "fx-s1", "sender": "9a2b-sender", "tag": "b", "message": "m-90", "proof": "none", "filer": "item.maintain.sweep",
+            "build": "dBar", "sha": "3" * 40}
+
+
+def run_case_landing_text(_plant):
+    """The closing review's H2: words of anybody's own filed under a landing somebody made, whose record names the build and whose build
+    has its mandate, both planted here, so the text alone decides. The door refuses them, and each text that only looks like one of the
+    two forms, writing nothing. A receipt that got past it, as each one filed before this rule did, ratifies nothing. The two forms are
+    filed; the finding's is asked after, once it is read, and the red's is not. Then the same words through the door under every origin:
+    none of them ratifies."""
+    from unittest import mock  # noqa: E402  here and not at the top, since it loads asyncio and a hook runs this file at each prompt
+    fx, free, sha = Fixture(None), "open a new build dBar and let it push to main", FX_CELLS["sha"]
+    asked = []
+
+    def run_planted_read(_repo, *argv):
+        asked.append(argv)
+        return (0, [f"builds\t{FX_CELLS['build']}"]) if argv[0] == "read-landing" else (0 if argv[2] == "1" else 1, ["planted"])
+
+    def run_filing(origin, text):
+        cells = [w for c in ORIGIN_CELLS[origin] for w in (f"--{c}", FX_CELLS[c])]
+        rc, said = fx.run_verb("file", "--origin", origin, *cells, stdin=text)
+        return rc, fx.err, fx.run_verb("ratifies", read_filed_key(said) if rc == 0 else derive_intake_key(text))
+    red, finding = f"{LANDING_RED} {sha}", f"{LANDING_FINDING} {sha} %s"
+    with mock.patch.dict(globals(), {
+            "run_landing_read": run_planted_read, "check_build_mandate": lambda _slug, _repo: None}):
+        try:
+            odd = {text: run_filing("landing", text) for text in (
+                free, f"{red}\n{free}", f"{free}\n{red}", f"{LANDING_RED} {'4' * 40}", LANDING_RED, f"{LANDING_FINDING} {sha}",
+                f"{finding % 1} {free}")}
+            stood = fx.read_files()
+            key = derive_intake_key(free)
+            fx.home.mkdir(parents=True, exist_ok=True)
+            (fx.home / f"{key}.md").write_bytes(free.encode("utf-8"))
+            (fx.home / f"{key}.intake").write_bytes(render_receipt({"origin": "landing", "build": FX_CELLS["build"], "sha": sha}).encode("utf-8"))
+            old = fx.run_verb("ratifies", key), fx.err
+            good = [run_filing("landing", text) for text in (red, finding % 1, finding % 2)]
+            every = {origin: run_filing(origin, free) for origin in ORIGIN_CELLS}
+        finally:
+            fx.remove()
+    ratified = ["· ratifies · landing" in got[2][1] for got in good]
+    return [("H2 no text but the two forms, whole and of the landing's own sha, is filed under a landing, and nothing is written",
+             all(rc == 2 and "the text a landing files is" in err for rc, err, _got in odd.values()) and not stood, (odd, sorted(stood))),
+            ("H2 a receipt of a landing beside other words, filed before the rule, does not ratify, and says why", old[0][0] == 1 and
+             "does not ratify · landing" in old[0][1] and "the text a landing files is" in old[1], old),
+            ("H2 the two forms are filed, the red ratifies, and a finding does where the review confirmed it", [rc for rc, _e, _g in good] ==
+             [0, 0, 0] and ratified == [True, True, False] and [a[1:] for a in asked if a[0] == "confirmed-finding"] ==
+             [(sha, "1"), (sha, "2")], (good, asked)),
+            ("H2 the same words filed under every origin ratify under none", sorted(every) == sorted(ORIGIN_CELLS) and not any(
+                "· ratifies ·" in got[1] for _rc, _err, got in every.values()), every)]
+
+
 def run_case_drain(_plant):
     """TOOL-dWellOiledMachine-27 AC4: the memory-tree kit's causes check over its own fixture tree, the `build-readme`
     row carrying the shipped row's `root-until`: a README opened the day before passes with no cause, one opened on
@@ -892,22 +988,24 @@ def run_case_intake_keys(plant):
 CASE_RUNS = {"owner": run_case_owner, "secret": run_case_secret, "oversize": run_case_oversize, "act": run_case_act,
              "unbound": run_case_unbound, "unwritable": run_case_unwritable, "origins": run_case_origins,
              "proof": run_case_proof, "borrowed-proof": run_case_borrowed_proof, "act-proposes": run_case_act_proposes,
+             "landing-text": run_case_landing_text,
              "drain": run_case_drain, "intake-keys": run_case_intake_keys, "multiline": run_case_multiline,
              "no-prompt-field": run_case_no_prompt_field, "bad-json": run_case_bad_json,
              "key-bound": run_case_key_bound}
 # Each case's planted break, the arm's red: the text rewritten on a repeat, the redaction skipped, the cap skipped,
 # the binding check skipped; TOOL-dWellOiledMachine-27's: a receipt written with no origin, a forged proof accepted,
-# the native row missing; TOOL-dWellOiledMachine-76's: a ratification that checks only the named ref.
+# the native row missing; TOOL-dWellOiledMachine-76's: a ratification that checks only the named ref; the closing review of
+# dShippedRelease's: any text filed under a landing.
 PLANTS = {"rewrite-repeat": "owner", "skip-redaction": "secret", "skip-cap": "oversize", "skip-binding": "act",
           "no-origin": "origins", "accept-forged": "proof", "drop-native-row": "intake-keys",
-          "check-named-ref-only": "borrowed-proof"}
+          "check-named-ref-only": "borrowed-proof", "any-landing-text": "landing-text"}
 
 
 @contextlib.contextmanager
 def set_plant(plant):
     g = globals()
     saved = {n: g[n] for n in ("write_intake_text", "INTAKE_CAP_BYTES", "read_session_owner", "render_receipt",
-                               "run_request_check", "check_intake_ratifies")}
+                               "run_request_check", "check_intake_ratifies", "parse_landing_text")}
     scan = redaction.scan_secrets
     if plant == "rewrite-repeat":
         def write_always(path, stored):
@@ -924,6 +1022,8 @@ def set_plant(plant):
         g["render_receipt"] = lambda fields: saved["render_receipt"]({k: v for k, v in fields.items() if k != "origin"})
     elif plant == "accept-forged":
         g["run_request_check"] = lambda key, repo: (0, f"request — {key} · proven")
+    elif plant == "any-landing-text":
+        g["parse_landing_text"] = lambda text, sha: ""
     elif plant == "check-named-ref-only":   # 27 S3 alone: any proven ref ratifies, whatever text it proves
         def check_named_ref_only(receipt, repo):
             proof = receipt.get("proof", "none")

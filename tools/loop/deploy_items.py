@@ -24,7 +24,7 @@ the budget a build shares with every patch after it, for the kit's `budget.py` (
     python deploy_items.py land --build <slug> [--root <path>]
     python deploy_items.py outcome <sha> [--root <path>]
     python deploy_items.py records-landing | late-records --slug <slug> [--root <path>]
-    python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
+    python deploy_items.py queue-exit --slug <slug> --tree <tree> | --sha <sha> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py check-distill <sha> [--at <commit>] [--root <path>]
     python deploy_items.py core <slug> <sha> [--root <path>]
@@ -40,6 +40,7 @@ the budget a build shares with every patch after it, for the kit's `budget.py` (
     python deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
     python deploy_items.py record-clean <sha> <return.json> [--root <path>]
     python deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
+    python deploy_items.py confirmed-finding <sha> <finding id> [--root <path>]
     python deploy_items.py publish <sha> <url> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py carry-forward | handover-epoch | build-status --slug <slug> [--sha <sha>] [--root <path>]
@@ -60,7 +61,8 @@ for a walk to its end, else the exit of the item that stopped it; `current` 1 fo
 authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
 disposed, or for a landing whose pin refuses, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, 3 for a review
 that deferred, and 0 for one that is disposed already; `dispose-with-reason` as `dispose-landing`, and 0 for a review that is disposed
-already; `released` 0 where the build waits for no release, or its release ended, or `build.release-hold` holds the close alone, 3
+already; `confirmed-finding` 0 for a confirmed finding of the landing's disposed review, 1 for any other id, 2 where that review is not
+disposed or its report does not read as the landing's; `released` 0 where the build waits for no release, or its release ended, or `build.release-hold` holds the close alone, 3
 where it holds the whole build; `released-wake` and `release-hold` 0 for a step taken, else the exit that kept it from being
 taken; `hold-close` as `released-wake`, and 2 where standard error is no interactive terminal or the hold is not parked;
 `measure-keep-waiting` 0 with the count; `close` 0 for a transition the default branch is owed, 5 for one it
@@ -155,6 +157,9 @@ LEFT_REFUSED, LEFT_OWNER = "refused", "owner"
 #: The reason the lander writes, through `queue-exit`: the build landed. It alone takes out every earlier entry of its
 #: slug, whatever the tree, since the tree that landed need not be one that was queued (DEPL-dShippedRelease-93).
 LEFT_LANDED = "landed"
+#: The reason the lander writes, through the same verb, where the default branch held the commit already and nothing was pushed: the commit
+#: that queued the entry was in it. It is about its own tree alone, so an entry of the build's next run keeps its place.
+LEFT_CONTAINED = "contained"
 #: The class of a landing that admission stopped with no answer, and the owner item that landing raises with its two options, the first
 #: recommended (DEPL-dShippedRelease-106 S11): no gate judged the tree, so nothing goes back to Test and the build keeps its place.
 ADMISSION_ERROR = "admission-error"
@@ -1238,12 +1243,20 @@ def write_queue_exit(slug, tree, why, root):
     return write_queue_row(slug, root, lambda _entries: (row, "tree %s left the queue, %s" % (tree[:8], why)))
 
 
-def run_queue_exit(slug, tree, why, root):
+def run_queue_exit(slug, tree, why, root, sha=None):
     """The verb `queue-exit`, the shell door of `write_queue_exit` and, with no `tree`, of `write_build_exits`, which the lander calls once
     a landing is known: what was done, printed -> 0. With no tree each one of the build's still standing leaves, as `land` has them leave
     on a refusal (DEPL-dShippedRelease-106 S56). ValueError on a `tree` that is no full object id, since it is written as one line of a
-    commit, and on none for a landed build, whose row names the tree that landed."""
-    if tree is None and why != LEFT_LANDED:
+    commit, and on none for a landed build, whose row names the tree that landed. Under `LEFT_CONTAINED` the row is of a commit found on the default
+    branch, `sha`, and only the entries that it holds leave: each whose own commit is `sha` or one before it."""
+    if (why == LEFT_CONTAINED) != (sha is not None) or sha and tree:
+        raise ValueError("--why %s goes with --sha, the landed commit, and no other reason does" % LEFT_CONTAINED)
+    if sha:
+        full = resolve_full_sha(sha, root)
+        held = [e for e in read_queue_entries(root)[2] or [] if e["slug"] == slug and read_git(
+            root, "merge-base", "--is-ancestor", e["sha"], full)[0] == 0]   # a commit this clone lacks is none it can say that of
+        said = write_build_exits(slug, why, held, root)
+    elif tree is None and why != LEFT_LANDED:
         said = write_build_exits(slug, why, read_queue_entries(root)[2] or [], root)
     elif tree and re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", tree):
         said = write_queue_exit(slug, tree, why, root)
@@ -3779,6 +3792,38 @@ def run_review_disposal(sha, report, root, base_dir=None):
     return write_guarded(root / report, lambda path: path.write_bytes(held), write_disposal)
 
 
+def read_disposed_findings(sha, root):
+    """The ids of the confirmed findings of the landing of `sha`, off the report that its record says disposed its review. The report is
+    the one the default branch holds, and where no landing has carried it there yet the file in `root`, which the disposal left there.
+    ValueError on a review not disposed, on a report that neither holds, and on one the close would refuse: another count than the field
+    states, or another landing's range."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root)
+    if state != RECORDED:
+        raise ValueError(render_landing_unread(state, got))
+    slug, passed = got["builds"].split()[0], REVIEW_PASSES.fullmatch(got["review"])
+    if not (passed and passed["report"] and test_report_path(passed["report"], slug, root)):
+        raise ValueError("the review of %s is not disposed by a report: it reads %s" % (full[:8], got["review"]))
+    held, here = read_landing_report(slug, got["review"], root), pathlib.Path(root, passed["report"])
+    if held is None and not here.is_file():
+        raise ValueError("the report %s is neither on the default branch nor here" % passed["report"])
+    text = held[2] if held else here.read_text(encoding="utf-8")
+    facts = read_report_facts(text, root)
+    rows = parse_confirmed_findings(text, facts)
+    if len(rows) != int(passed["count"]) or not test_report_names_landing(facts, read_report_verdict(text), full, root):
+        raise ValueError("the report %s is not the one the landing of %s was disposed by" % (passed["report"], full[:8]))
+    return [row["id"] for row in rows]
+
+
+def check_confirmed_finding(sha, finding, root):
+    """`confirmed-finding`, which the runtime kit's intake asks before a request that names `finding` is ratified: whether it is one of
+    `read_disposed_findings`, with no regard to case, as a request's key has none -> 0 it is, 1 it is not, one line said."""
+    held = read_disposed_findings(sha, root)
+    known = finding.casefold() in [one.casefold() for one in held]
+    print("finding — %s · %s · %s" % (sha[:8], finding, "confirmed" if known else "none of the %d confirmed" % len(held)))
+    return 0 if known else 1
+
+
 def read_harness_return(path):
     """The return of one run of the review harness, off the JSON file at `path`, a byte order mark let by. ValueError where the file
     does not read or parse, or holds anything but one object."""
@@ -5808,6 +5853,54 @@ def check_attended_landing(w):
                 ["record", "landed-gated", sha, "plant", "default", prior], got)
 
 
+def check_attended_held(w):
+    """The closing review's M2: the attended landing from a main that holds nothing the remote lacks, with two builds queued from their run
+    branch. Held back by the queue, and then by the ticket, it records `held` and writes no exit row, though the remote holds the commit it
+    stood on. Admitted, it finds nothing to push, and the entry of the build stands: main never held the commit that queued it."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.write_queue(FX_BUILD, FX_TWO)
+    run_fixture_git(w.a, "checkout", "-q", "-B", "main", FIXTURE_REMOTE + "/main")
+    stood = w.read_ref(FX_QUEUE)
+
+    def run_attended(slug):
+        rc, said, cls = w.run_recorded_lander(w.a, "--slug", slug)
+        return rc, cls, w.read_ref(FX_QUEUE) == stood, [e["left"] for e in read_queue_entries(w.b)[2]]
+    got = run_attended(FX_TWO)
+    w.check("held back by the queue it is held, and no build leaves the queue", got == (5, "held", True, ["", ""]), got)
+    w.write_ticket("build:" + FX_TWO)
+    got = run_attended(FX_BUILD)
+    w.check("held back by the ticket it is held, and no build leaves the queue", got == (6, "held", True, ["", ""]), got)
+    run_fixture_git(w.hub, "update-ref", "-d", FX_TICKET)
+    got = run_attended(FX_BUILD)
+    w.check("admitted with nothing to push it says so, and its build keeps its place", got == (0, "nothing-pushed", True, ["", ""]), got)
+
+
+def check_landed_again(w):
+    """The closing review's M7 over a full landing: `--land` run once more on the landed commit, still the tip, after the build's next run
+    queued. The entry of the commit that landed, which stands as a lander that died ahead of its exit row leaves it, goes by that commit;
+    the next run's keeps its place, and is no longer behind any."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    sha, tree = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+    run_fixture_git(w.a, "push", "-q", "--no-verify", FIXTURE_REMOTE, "HEAD:main")
+    w.write_lease(FX_BUILD)
+    print(write_queue_entry(FX_BUILD, tree, sha, w.a))
+    nxt = write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: "the next run\n"}, "TOOL-%s-1: more" % FX_BUILD)
+    print(write_queue_entry(FX_BUILD, read_git(w.a, "rev-parse", "HEAD^{tree}")[1], nxt, w.a))
+    w.write_queue(FX_TWO)
+    run_fixture_git(w.a, "reset", "-q", "--hard", sha)
+    for turn, owed in (("once", " left the queue, " + LEFT_CONTAINED), ("twice", " · no entry to leave")):
+        rc, said, cls = w.run_recorded_lander(w.a, "--land", "--slug", FX_BUILD)
+        entries = [(e["slug"], e["left"]) for e in read_queue_entries(w.b)[2]]
+        w.check("landed again %s it takes out the entry of the landed commit alone" % turn, (rc, cls) == (0, "nothing-pushed") and owed in said and
+                entries == [(FX_BUILD, LEFT_CONTAINED), (FX_BUILD, ""), (FX_TWO, "")], (rc, cls, entries, said.splitlines()[-1]))
+    order = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (FX_BUILD, FX_TWO)]
+    w.check("and the next run is the head", order == [0, 3], order)
+    got = [w.run_verb(w.a, "queue-exit", "--slug", FX_BUILD, *argv)[0] for argv in (
+        ("--why", LEFT_CONTAINED), ("--sha", sha, "--why", LEFT_LANDED), ("--sha", sha, "--tree", tree, "--why", LEFT_CONTAINED))]
+    w.check("the reason and the commit go together, and with no tree", got == [EXIT_REFUSED] * 3, got)
+
+
 def check_attended_lost(w):
     """DEPL-dShippedRelease-151: the remote gone after the attended landing's fetch, its push failed with no verdict of the
     hook: the record of the commit it pushed reads `unreachable`, as `--land`'s does, and never `refused`."""
@@ -5995,6 +6088,8 @@ LANDING_PLANTS = {
                             "deferred nothing, or more than its records would land", check_late_refusals,
                             {"rows": LANDING_ROWS["spec-run-one-closed"]}),
     "class-attended": ("an attended landing over a default green bar", check_attended_landing, {}),
+    "attended-held": ("an attended landing with nothing of its own, held back and then admitted", check_attended_held, {}),
+    "landed-again": ("a landed commit landed again once the build's next run queued", check_landed_again, {}),
     "class-attended-lost": ("the remote gone inside a landing's push", check_attended_lost, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
@@ -6218,7 +6313,8 @@ def main(argv):
     pq.add_argument("--slug", required=True)
     pq.add_argument("--tree", help="the full id of the tree that left; without it each tree of the build still in the queue leaves, but for "
                     "a landed one")
-    pq.add_argument("--why", required=True, choices=(LEFT_LANDED, LEFT_REFUSED, LEFT_OWNER))
+    pq.add_argument("--sha", help="the commit the default branch held already, for the entries it contains")
+    pq.add_argument("--why", required=True, choices=(LEFT_LANDED, LEFT_CONTAINED, LEFT_REFUSED, LEFT_OWNER))
     pq.add_argument("--root", default=".")
     pd = sub.add_parser("read-landing", help="print the landing record of a commit")
     pd.add_argument("sha")
@@ -6293,6 +6389,10 @@ def main(argv):
     ph.add_argument("sha")
     ph.add_argument("--reason", required=True, help="why the review ends here, in a person's words")
     ph.add_argument("--root", default=".")
+    pf = sub.add_parser("confirmed-finding", help="say whether a finding is a confirmed one of a landing's disposed review")
+    pf.add_argument("sha")
+    pf.add_argument("finding", help="the finding's id, as the report's table gives it")
+    pf.add_argument("--root", default=".")
     pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
     pt.add_argument("build")
     pt.add_argument("sha")
@@ -6351,7 +6451,7 @@ def main(argv):
         if args.verb == "outcome":
             return print_landing_outcome(args.sha, root)
         if args.verb == "queue-exit":
-            return run_queue_exit(args.slug, args.tree, args.why, root)
+            return run_queue_exit(args.slug, args.tree, args.why, root, args.sha)
         if args.verb == "read-landing":
             return print_landing(args.sha, root, args.at)
         if args.verb == "check-distill":
@@ -6404,6 +6504,8 @@ def main(argv):
             return write_clean_record(args.sha, read_harness_return(root / args.returned), root)
         if args.verb == "dispose-with-reason":
             return run_reason_disposal(args.sha, args.reason, root)
+        if args.verb == "confirmed-finding":
+            return check_confirmed_finding(args.sha, args.finding, root)
         if args.verb == "snapshot":
             return run_deploy_snapshot(args.build, root)
         if args.verb == "close":
