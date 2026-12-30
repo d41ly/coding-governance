@@ -9,12 +9,14 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17986442746918954696-2440950 f5b0ee61
+asks-at-landing: TOOL-aForeignRunner-4=OPEN TOOL-aForeignRunner-5=OPEN TOOL-aForeignRunner-6=OPEN
+units-at-landing: TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3
+gates-run: unattended-17986552649206529905-2628571 3170cc20
 parked-surfaced: yes, 0 surfaced
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 9d4f07bf327015d6570046a72541ea90cb38780f
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/heuristic-shamir-f80158
