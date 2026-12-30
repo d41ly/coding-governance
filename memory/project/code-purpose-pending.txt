@@ -5310,11 +5310,13 @@ tools/unattended/check-arms-groups.test.sh::check_lacks	none	1	a052fc6b1c3de8f63
 tools/unattended/check-arms-groups.test.sh::check_same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-arms-groups.test.sh::measure_rule	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-arms-groups.test.sh::write_planted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-brief-recorded.sh::read_unit_batches	none	1	c5a99c19f72c8433e83883ef701cfd3cb1543198	seeded
 tools/unattended/check-brief-recorded.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-brief-recorded.test.sh::has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-brief-recorded.test.sh::hasnt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-brief-recorded.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-brief-recorded.test.sh::same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-brief-recorded.test.sh::seed_batch_fixture.write_commit	none	1	c5a99c19f72c8433e83883ef701cfd3cb1543198	seeded
 tools/unattended/check-brief-recorded.test.sh::seed_brange_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-driver-populations.test.sh::check_has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-driver-populations.test.sh::check_lacks	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5422,6 +5424,7 @@ tools/unattended/check-unattended.test.sh::ric_want	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/check-unattended.test.sh::rrow	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_ak_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::run_bc_walks	none	1	c5a99c19f72c8433e83883ef701cfd3cb1543198	seeded
 tools/unattended/check-unattended.test.sh::run_declared	none	1	d2078141e7260c40b145fea653b3f6ae2faa7316	seeded
 tools/unattended/check-unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/check-unattended.test.sh::run_lg_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
