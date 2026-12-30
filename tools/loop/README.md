@@ -828,6 +828,7 @@ that landed, and hands it to `run_review_disposal`:
 | a clean one whose `key` names another landing's range, or another round than its `round` | prints `record-clean — <sha8> · not a clean return · key` | 2 |
 | a clean one that ends on this landing and starts past the tip which this node derives | prints `record-clean — <sha8> · unpinned · <why>` | 2 |
 | a clean one that ends on this landing, where the pin refuses | prints `record-clean — <sha8> · pin refused · <why>`, in the pin's words | 2 |
+| a clean one, in an install with no review harness kit to pin the landing (DEPL-dShippedRelease-138) | prints `record-clean — <sha8> · no workflows kit` | 2 |
 | a file that does not read or parse, or holds no object | says so | 2 |
 | a landing disposed already | prints the field | 0 |
 | a landing whose record names no unit, or whose pin is a dead probe | says so | 2 |
@@ -844,6 +845,7 @@ hold, so a key the return lacks, one of another type and a word nobody declared 
 | `pending` | an empty list | the agents that never came back |
 | `confirmed` | an empty list, or 0 | a count of findings: a review that found something and whose report names no path |
 | `unverified`, `uncertain` | 0, or the key is not there | findings nobody judged. The harness leaves both keys out where no finding was raised |
+| `blockers` | null, since a review that wrote no report tallied none | a count, 0 among them: a review whose synthesis ran, and so one that wrote a report |
 | `note` | one of `CLEAN_NOTES` | a path of the harness this verb does not know |
 | `shape` | opens on `review-shape kind=diff-review`. The line's later field `shape=` is never taken for the kind | the audit of a spec |
 | `round`, `appendix` | a number from 1, and a text | a file that is not the whole return: the record is written from both |
@@ -883,6 +885,7 @@ and the field reads `disposed · 1 finding(s) · <record>`:
 | a landing disposed already | prints the field | 0 |
 | a range the pin refuses | prints `no range · <class> · <why>`, writes a report that states none and disposes it, as `test_pin_excused` admits | the disposal's |
 | a pin that is a dead probe, or a landing whose record names no unit | says so | 2 |
+| any text, in an install with no review harness kit | prints `no workflows kit` | 2 |
 | another record of this landing there already | as `record-clean` | as `record-clean` |
 
 It writes nothing in the rows that exit 2. `test_pin_excused(facts, verdict, sha, root)` is the one way a report without a range names a
@@ -895,6 +898,10 @@ makes a second row, a heading or a verdict of its own.
 Both verbs write by one opening and one road. `render_landing_record(units, base, sha, round, verdict, title, body)` is the only place
 that spells a report's opening, `read_undisposed_landing` prints what stands on a landing disposed already, and `write_landing_report`
 puts the record there once and disposes it. What none of them checks: who gave the reason, and that it is true.
+`check_opening_sites(source)` holds the module to that opening (DEPL-dShippedRelease-138): the label of the range is the one constant
+`LANDING_RANGE_LABEL`, which that function alone reads, so no reader of a report goes by a label that each writer words as it likes, and
+the binding line is spelled there alone. The plants `opening-one-writer` and `opening-second-reader` of `--selftest` ask it, and so does
+the case `engine-walk`. What it does not check: any other module, and a text put together at run time.
 
 The table of findings has one parser, the review harness kit's, and this kit writes it in one place. `check_table_sites(source)` holds
 `deploy_items.py` to that: it walks the module's syntax tree for the heading that `write_reason_record` spells, and a second place that
@@ -1061,8 +1068,9 @@ one landing.
 `check_unleased` asks one of two things. Where `test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at
 the landed commit, the landing owes the slug another run (DEPL-dShippedRelease-69), so the driver's closer, which asks the verb
 `carry-forward --slug <slug> --sha <sha>`, hands the build lease over and with it the lease of each unit that verb names. The
-verb exits 0 and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit
-without its line. The term then reads no lease's state, which is the next run's by now, but whether the hand-over happened
+verb exits 0 and prints the units, 1 and `no unit deferred`, or 2 and `dead probe` on a landing it cannot read: a commit this clone
+lacks, no README of the build in it, or a units table with no row that reads, which is no table of finished units
+(DEPL-dShippedRelease-138). The closer takes neither exit without its line. The term then reads no lease's state, which is the next run's by now, but whether the hand-over happened
 (DEPL-dShippedRelease-95). The record's `handover-epoch` is a claim, so `check_handed_over` takes it only where nothing it can
 read denies it (DEPL-dShippedRelease-123): it is no earlier than `record-epoch`, the epoch `read_lease_epoch` finds by the
 driver's `--lease status` is at or past it, and `read_handover_epoch` finds that landing handed over at that epoch.

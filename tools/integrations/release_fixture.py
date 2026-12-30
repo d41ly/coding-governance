@@ -658,6 +658,12 @@ def check_pick_dead_read(w):
     rc, _said = run_release(w, "tick")
     w.check("with the remote back the next tick picks the later landing", rc == 0 and read_outcome(w, later) == "verified" and
             [ln.split()[2] for ln in read_calls(w, "promote")] == [later], read_calls(w, "promote"))
+    write_landing(w)
+    calls = read_calls(w, "promote")
+    run_fixture_git(w.a, "remote", "remove", FIXTURE_REMOTE)
+    rc, said = run_release(w, "tick")
+    w.check("DEPL-dShippedRelease-138 AC13: a clone that has no remote says so and promotes nothing", rc == 2 and
+            "the clone does not declare exactly one remote" in said and read_calls(w, "promote") == calls, (rc, said.strip()))
 
 
 def check_route_dead_read(w):
@@ -698,6 +704,21 @@ def check_route_dead_read(w):
     check_halted("a remote back at the next tick", second, said, 2)
     w.check("AC4: which records it, and hands the lease over", rc == 0 and read_outcome(w, second) == "halted" and
             read_lease_state(w)[0] == "released", (rc, read_lease_state(w)))
+    write_answer(w, "release-halted", "resume")
+    set_policy(w)
+    down = write_landing(w)
+    write_mode(w, promote=[5])
+    for name in ("pick", "approve-auto", "promote"):
+        run_release(w, "item", name, "staging")
+    items = len(read_items(w, "release-halted"))
+    with remove_remote(w):
+        rc, said = run_release(w, "item", "route", "staging")
+    w.check("DEPL-dShippedRelease-138 AC8: under roll-forward a promotion that is down with the remote gone ends rolled-forward, since no "
+            "verified commit is read for it, and asks no owner", rc == 0 and "staging · route · roll-forward · rolled-forward" in said and
+            "dead probe" not in said and len(read_items(w, "release-halted")) == items, (rc, said.strip()))
+    rc, _said = run_release(w, "tick")
+    w.check("DEPL-dShippedRelease-138 AC8: which the next tick records", rc == 0 and read_outcome(w, down) == "rolled-forward", (
+        rc, read_outcome(w, down)))
 
 
 #: What the line of a release off the default branch's line says, `(why, its ref)`.
@@ -1234,7 +1255,7 @@ CASES = {
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
 CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
               "pick-never-fetched": "pick-dead-read", "rollback-floor": "on-fail", "promote-drop-after-write": "promote-restart-fails",
-              "rollback-exits": "promote-restart-fails-first"}
+              "rollback-exits": "promote-restart-fails-first", "promote-down-dead-read": "route-dead-read"}
 
 
 def run_case(case, blind):

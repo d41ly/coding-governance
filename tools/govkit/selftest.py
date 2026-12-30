@@ -2003,7 +2003,7 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
 
 
 def check_mint_outcomes(tmp: pathlib.Path) -> None:
-    """DEPL-dShippedRelease-122 S1, S2 — what `mint` makes of a regenerate's exit, over one moved kit and a row a case.
+    """DEPL-dShippedRelease-122 S1, S2 and DEPL-dShippedRelease-138 S31 — what `mint` makes of a regenerate's exit, over one moved kit and a row a case.
 
     Each case rewrites the kit's descriptor in the work tree, its `[[regenerate]]` stub and its `[[outcome]]` row, puts
     the version back and calls `cmd_mint` in this process. The kit's home is not its id, and `held` names a file by
@@ -2030,10 +2030,10 @@ def check_mint_outcomes(tmp: pathlib.Path) -> None:
     (home / "lib.sh").write_text("echo two\n", encoding="utf-8", newline="\n")
     settle(fx, "move, no bump")
 
-    def render_row(code: int, probe: str, ok: bool = True) -> str:
-        """One `[[outcome]]` row for `code`, whose probe asks that `probe` exists."""
+    def render_row(code: int, probe: str, ok: bool = True, applies: str = "regenerate") -> str:
+        """One `[[outcome]]` row for `code`, whose probe asks that `probe` exists, and whose stop is a regenerate's by default."""
         return (f'\n[[outcome]]\ncode = {code}\nprobe = {{ must_exist = "{probe}" }}\nmeans = "asked-nothing"\n'
-                + ("ok = true\n" if ok else ""))
+                + ("ok = true\n" if ok else "") + (f'applies = "{applies}"\n' if applies else ""))
 
     held, gone = "{kit}/vk.sh", "{kit}/gone.sh"
     stop = "mint: vk · asked-nothing · regenerate stopped"
@@ -2042,10 +2042,12 @@ def check_mint_outcomes(tmp: pathlib.Path) -> None:
             ("a stop its row accepts goes on", 3, render_row(3, held), 0),
             ("a stop whose row asks for a file that is absent is refused", 3, render_row(3, gone), 1),
             ("an exit whose row is no accepted stop is refused", 3, render_row(3, held, ok=False), 1),
+            ("a stop accepted of an adopter alone is refused", 3, render_row(3, held, applies=""), 1),
+            ("a stop whose key says another word is refused", 3, render_row(3, held, applies="adopt"), 1),
             ("an exit no row names is refused", 1, render_row(3, held), 1),
             ("an exit of a kit with no row is refused", 3, "", 1),
             ("an exit 0 over a result that is not there is refused", 0, render_row(0, gone, ok=False), 1),
-            ("an exit 0 whose row holds goes on", 0, render_row(0, held, ok=False), 0),
+            ("an exit 0 whose row holds goes on", 0, render_row(0, held, ok=False, applies=""), 0),
             ("a kit with no regenerate is minted", None, "", 0)):
         argv = [sys.executable, "-c", f"raise SystemExit({code})"]
         (fx / "second").unlink(missing_ok=True)

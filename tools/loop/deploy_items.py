@@ -389,13 +389,16 @@ REVIEW_KEY = re.compile(CLEAN_KEY + "([1-9][0-9]*)-([0-9a-f]{12})-([0-9a-f]{12})
 CLEAN_RETURN = (("report", lambda said: said is None), ("exit", lambda said: said == CLEAN_EXIT), ("pending", lambda said: said == []),
                 ("confirmed", lambda said: said == [] or test_no_count(said)),
                 ("unverified", lambda said: said is NOT_RETURNED or test_no_count(said)),
-                ("uncertain", lambda said: said is NOT_RETURNED or test_no_count(said)), ("note", lambda said: said in CLEAN_NOTES),
+                ("uncertain", lambda said: said is NOT_RETURNED or test_no_count(said)),
+                ("blockers", lambda said: said is None), ("note", lambda said: said in CLEAN_NOTES),
                 ("shape", lambda said: isinstance(said, str) and (said + " ").startswith(CLEAN_SHAPE + " ")),
                 ("round", lambda said: type(said) is int and said > 0), ("appendix", lambda said: isinstance(said, str)),
                 ("key", lambda said: isinstance(said, str) and REVIEW_KEY.match(said) is not None))
 #: What a return says in `exit` where an agent of its review never came back: the review is to be run again, and what the return says
 #: so far is no result (DEPL-dShippedRelease-114).
 REVIEW_DEFERRED = "deferred-platform"
+#: The label of the range in the opening that `render_landing_record` writes, which a review harness spells as it likes, so no reader goes by it.
+LANDING_RANGE_LABEL = "Reviewed range"
 #: What the review harness folds to one space in a cell of its table of findings: each character that some reader ends a line on.
 CELL_BREAKS = re.compile("[\r\n\x0b\x0c\x1c-\x1e\x85\u2028\u2029]+")
 #: The columns of the table that `write_reason_record` writes: the ones the reader of a report asks for, and the reason.
@@ -708,12 +711,14 @@ def read_commit_readme(slug, sha, root):
 
 def read_deferred_units(slug, sha, root):
     """The units of `slug` whose rows read `DEFERRED` in its README at the landed `sha`: what that landing carries forward.
-    ValueError where the commit does not read here or holds no README of it, so an unread landing is never one that
-    finished."""
+    ValueError where the commit does not read here, holds no README of it, or holds one whose units table has no row that reads
+    (DEPL-dShippedRelease-138 S36), so an unread landing is never one that finished: its lease would end for good.
+    WHAT IT DOES NOT CHECK: a table that lost some of its rows and not all."""
     text = read_commit_readme(slug, sha, root)
-    if text is None:
-        raise ValueError("%s holds no README of %s" % (sha[:8], slug))
-    return [uid for uid, word in read_unit_rows(text) if word == "DEFERRED"]
+    rows = read_unit_rows(text or "")
+    if not rows:
+        raise ValueError("%s holds no %s %s" % (sha[:8], "README of" if text is None else "row that reads in the units table of", slug))
+    return [uid for uid, word in rows if word == "DEFERRED"]
 
 
 def test_carry_forward_landing(slug, sha, root):
@@ -725,8 +730,13 @@ def test_carry_forward_landing(slug, sha, root):
 
 def print_carry_forward(slug, sha, root):
     """The verb `carry-forward`, for the driver's closer: the units `read_deferred_units` finds, printed -> 0, 1 for none.
-    The line and the exit say the same, so a crash, whose exit is 1 too, is not read as none."""
-    units = read_deferred_units(slug, resolve_full_sha(sha, root), root)
+    The line and the exit say the same, so a crash, whose exit is 1 too, is not read as none. ValueError, a dead probe, on a landing
+    that function does not read."""
+    full = resolve_full_sha(sha, root)
+    try:
+        units = read_deferred_units(slug, full, root)
+    except ValueError as e:
+        raise ValueError("%s · %s" % (DEAD, e)) from None
     print("carry-forward — %s · %s" % (slug, "deferred %s" % " ".join(units) if units else "no unit deferred"))
     return 0 if units else 1
 
@@ -3453,8 +3463,10 @@ def derive_pin_refusal(rc, said):
 def read_pin_range(sha, root):
     """`(base, source)` of the range a review of the landing of the full `sha` is pinned to on this node, `source` either
     `PIN_RECORDED` or `PRIOR_DERIVED`: what the review harness kit's `PIN_SCRIPT` answers in a process of its own (DEPL-dShippedRelease-109).
-    PinRefused, by `derive_pin_refusal`, where it refuses. ValueError on a dead probe: it does not start or answer in time, exits
+    PinRefused, by `derive_pin_refusal`, where it refuses. LookupError where this install has no such kit, as `read_report_facts`
+    raises it. ValueError on a dead probe: it does not start or answer in time, exits
     otherwise, refuses with no class, or prints no such pin."""
+    resolve_kit_dir("workflows", PIN_SCRIPT, KIT)
     rc, said = run_kit_verb(root, "workflows", PIN_SCRIPT, "--landing", sha)
     refusal = derive_pin_refusal(rc, said)
     if refusal is not None:
@@ -3608,16 +3620,15 @@ def run_review_disposal(sha, report, root, base_dir=None):
         return EXIT_REFUSED
     try:
         text = (root / report).read_text(encoding="utf-8")
-        try:
-            facts = read_report_facts(text, root)
-        except LookupError:
-            print("dispose — %s · %s" % (full[:8], NO_REVIEW_KIT))
-            return EXIT_REFUSED
+        facts = read_report_facts(text, root)
         if not test_report_bound(facts):
             print("dispose — %s · report carries no diff-review binding" % full[:8])
             return EXIT_REFUSED
         rows = parse_confirmed_findings(text, facts)
         named = test_report_names_landing(facts, read_report_verdict(text), full, root)
+    except LookupError:
+        print("dispose — %s · %s" % (full[:8], NO_REVIEW_KIT))
+        return EXIT_REFUSED
     except RangeUnreadable as e:
         print("dispose — %s · %s · symbolic end" % (full[:8], e))
         return EXIT_REFUSED
@@ -3681,7 +3692,7 @@ def render_landing_record(units, base, sha, round, verdict, title, body):
     file that writes a report's opening."""
     return "\n".join([
         "**Serves:** diff-review " + " ".join(units), "**Caused-by:** " + units[0], "# " + title,
-        *(["**Reviewed range:** `%s...%s`. **ROUND %d.**" % (base[:8], sha[:8], round)] if base else []),
+        *(["**%s:** `%s...%s`. **ROUND %d.**" % (LANDING_RANGE_LABEL, base[:8], sha[:8], round)] if base else []),
         "## Verdict: " + verdict, body]) + "\n"
 
 
@@ -3747,7 +3758,8 @@ def write_clean_record(sha, harness_return, root):
     (DEPL-dShippedRelease-114). 2 and nothing written, too, by the key `key`, where that one names another round than `round` or a
     range that is not this landing's by `test_range_names_landing`, so the clean return of an earlier landing is refused
     (DEPL-dShippedRelease-142), and where this node has no answer to that: `pin refused` where there is no tip here to compare
-    with, `unpinned` where the review may have run from the tip that only the node which landed it holds. The range in the record is
+    with, `unpinned` where the review may have run from the tip that only the node which landed it holds, and `NO_REVIEW_KIT` where
+    this install has no kit that pins one (DEPL-dShippedRelease-138 S17). The range in the record is
     the one the `key` names, so the close's term `landing` reads what the review ran over. ValueError, nothing written, where the
     landing record names no unit, where the pin's own read is dead, and where `write_landing_report` raises it.
     WHAT IT DOES NOT CHECK: that the harness wrote the return, whose `key` is no signature, and which round of this landing's
@@ -3768,6 +3780,8 @@ def write_clean_record(sha, harness_return, root):
     try:
         why = None if round == str(harness_return["round"]) and test_range_names_landing(start, end, full, root) else (
             "not a clean return · key")
+    except LookupError:
+        why = NO_REVIEW_KIT
     except RangeUnpinned as e:
         why = "%s · %s" % ("pin refused" if isinstance(e, PinRefused) else "unpinned", e)
     if why:
@@ -3804,30 +3818,64 @@ def write_reason_record(sha, reason, ref, root, base):
     return write_landing_report(say, sha, got, text, root)
 
 
+def scan_sites(node, read_tails, owner="the module"):
+    """Where a module holds something, in order: `read_tails` is asked of `node` and of each node under it, and answers None to be asked of
+    the ones below, or a tail for each find there, which follows the name of the function or the class it stands in, `owner` outside of
+    any."""
+    owner = getattr(node, "name", owner) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else owner
+    tails = read_tails(node)
+    if tails is not None:
+        return [owner + tail for tail in tails]
+    return [site for child in ast.iter_child_nodes(node) for site in scan_sites(child, read_tails, owner)]
+
+
+def read_node_texts(node):
+    """Each text that a literal in or under `node` holds, the widest first."""
+    return [part.value for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str)]
+
+
+def read_text_sites(tree, text):
+    """`scan_sites` of each literal of `tree` that holds `text`, ` compares it` behind the name where it stands in a comparison."""
+    def read_tails(node):
+        if isinstance(node, ast.Compare):
+            return [" compares it" for said in read_node_texts(node) if text in said]
+        return [""] if isinstance(node, ast.Constant) and isinstance(node.value, str) and text in node.value else None
+    return scan_sites(tree, read_tails)
+
+
+def check_opening_sites(source):
+    """`(held, why)`: whether the module `source` leaves the opening of a review's record to `render_landing_record`: the label of its range
+    is spelled once, by the constant `LANDING_RANGE_LABEL`, which that function alone reads, so no reader of a report goes by it; the
+    binding line is spelled there alone; and the clean record is rendered through it (DEPL-dShippedRelease-138 S1 to S3 and S47). A text
+    that is not found where it is looked for is a miss too.
+    WHAT IT DOES NOT CHECK: any other module, and a text put together at run time."""
+    tree, writer, clean = ast.parse(source), render_landing_record.__name__, render_clean_record.__name__
+    label = next((said for top in tree.body if isinstance(top, ast.Assign) and getattr(top.targets[0], "id", "") == "LANDING_RANGE_LABEL"
+                  for said in read_node_texts(top)), None)
+    binding = next((said.split(" ")[0] for top in tree.body if getattr(top, "name", "") == writer for said in read_node_texts(top)
+                    if said.startswith("**")), None)
+
+    def read_name_sites(name):
+        """`scan_sites` of each read of `name` in `tree`, but for one that asks its own name, as the constants above do."""
+        return scan_sites(tree, lambda node: [""] if isinstance(node, ast.Name) and node.id == name and isinstance(
+            node.ctx, ast.Load) else [] if isinstance(node, ast.Attribute) and node.attr == "__name__" else None)
+    for what, sites, want in (
+            ("the label", label and read_text_sites(tree, label), ["the module"]), ("its constant", read_name_sites("LANDING_RANGE_LABEL"), [writer]),
+            ("the binding line", binding and read_text_sites(tree, binding), [writer]),
+            ("the opening", read_name_sites(writer), [clean, write_reason_record.__name__]), (clean, read_name_sites(clean), [write_clean_record.__name__])):
+        if sites != want:
+            return False, "%s is in %s, not in %s" % (what, ", ".join(sites or ()) or "nothing", " and ".join(want))
+    return True, "the opening is spelled in %s" % writer
+
+
 def read_table_sites(source):
     """`(heading, sites)` of the module `source`: the heading of a report's table of findings, as `write_reason_record` there spells it,
     '' where it spells none, and each place that spells it, in order: the function or the class it is in, `the module` outside of
     any, and `<name> compares it` where it stands in a comparison."""
     tree = ast.parse(source)
-
-    def read_texts(node):
-        return [part for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str)]
-    said = [part.value for top in tree.body if getattr(top, "name", None) == write_reason_record.__name__ for part in read_texts(top)]
+    said = [text for top in tree.body if getattr(top, "name", None) == write_reason_record.__name__ for text in read_node_texts(top)]
     heading = next((line for text in said for line in text.splitlines() if line.startswith("## ")), "")
-    sites = []
-
-    def scan_sites(node, owner):
-        owner = getattr(node, "name", owner) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) else owner
-        if isinstance(node, ast.Compare):
-            sites.extend("%s compares it" % owner for part in read_texts(node) if heading.strip("# ") in part.value)
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and heading.strip("# ") in node.value:
-            sites.append(owner)
-        else:
-            for child in ast.iter_child_nodes(node):
-                scan_sites(child, owner)
-    if heading:
-        scan_sites(tree, "the module")
-    return heading, sites
+    return heading, read_text_sites(tree, heading.strip("# ")) if heading else []
 
 
 def check_table_sites(source):
@@ -3857,6 +3905,9 @@ def run_reason_disposal(sha, reason, root):
     except PinRefused as e:
         base, ref = None, PIN_REF + e.cls
         print("dispose-with-reason — %s · no range · %s" % (full[:8], e))
+    except LookupError:   # nor could that kit read the record
+        print("dispose-with-reason — %s · %s" % (full[:8], NO_REVIEW_KIT))
+        return EXIT_REFUSED
     return write_reason_record(full, reason, ref, root, base)
 
 
@@ -4020,6 +4071,8 @@ def check_review_field(slug, sha, value, root, rev=None):
         return "forged · count"
     try:
         return "" if test_report_names_landing(facts, verdict, sha, root) else "forged · landing"
+    except LookupError:
+        return NO_REVIEW_KIT
     except PinRefused as e:
         return "pin refused · %s" % e
     except RangeUnpinned as e:
@@ -4381,6 +4434,8 @@ PLANTS = {
     "wired-row-cut": "check-wired over this tree, the adapter row of one item cut from a copy of the registry",
     "table-one-writer": "no plant: where this module spells the heading of a report's table of findings",
     "table-second-reader": "this module's text with one more function, which compares a line with that heading",
+    "opening-one-writer": "no plant: where this module spells the opening of a review's record",
+    "opening-second-reader": "this module's text with one more check_review_field, which goes by the label of a report's range",
     "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding",
     "clean-words-one-set": "no plant: CLEAN_WORDS beside the words this tree's review harness returns where it writes no report"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
@@ -4413,9 +4468,13 @@ VERDICT_SETS = {
                          lambda text: [("grades", GRADED_VERDICT.findall(text))]),
     "row-verdicts-one-set": ("REPORT_ROW_VERDICTS", REPORT_ROW_VERDICTS, "workflows", HARNESS_SCRIPT, read_harness_verdicts),
     "clean-words-one-set": ("CLEAN_WORDS", CLEAN_WORDS, "workflows", HARNESS_SCRIPT, read_clean_words)}
-#: The cases that run `check_table_sites` over this module and build no repository, the second over its text with one function more, which
+#: The cases that read where this module spells a thing, and build no repository: the check and what is added to the module's text, where
 #: `%r` is given the heading in the module's own words.
-TABLE_PLANTS = {"table-one-writer": "", "table-second-reader": "\n\ndef read_planted_table(line):\n    return line.strip() == %r\n"}
+SITE_PLANTS = {
+    "table-one-writer": (check_table_sites, ""),
+    "table-second-reader": (check_table_sites, "\n\ndef read_planted_table(line):\n    return line.strip() == %r\n"),
+    "opening-one-writer": (check_opening_sites, ""),
+    "opening-second-reader": (check_opening_sites, "\n\ndef check_review_field(text):\n    return LANDING_RANGE_LABEL in text\n")}
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -5671,7 +5730,7 @@ def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
     of `LANDING_PLANTS` its own check, `wired-row-cut` runs `check_deploy_items_wired` over this tree, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, a row of
-    `VERDICT_SETS` `check_verdict_set`, and one of `TABLE_PLANTS` `check_table_sites`."""
+    `VERDICT_SETS` `check_verdict_set`, and one of `SITE_PLANTS` the check it names."""
     from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
@@ -5696,9 +5755,9 @@ def run_fixture(case, value):
             copy.write_text("[[adapter]]".join(kept), encoding="utf-8")
             with mock.patch.dict(globals(), {"read_command_adapters": lambda: read_point_adapters(ADAPTER_POINT, copy)}):
                 return check_deploy_items_wired(KIT) if len(kept) == len(rows) - 1 else 0
-    if case in TABLE_PLANTS:
-        source, more = pathlib.Path(__file__).read_text(encoding="utf-8"), TABLE_PLANTS[case]
-        held, why = check_table_sites(source + (more % read_table_sites(source)[0] if more else ""))
+    if case in SITE_PLANTS:
+        source, (check, more) = pathlib.Path(__file__).read_text(encoding="utf-8"), SITE_PLANTS[case]
+        held, why = check(source + (more % read_table_sites(source)[0] if "%r" in more else more))
         print("deploy: fixture · %s · %s · %s" % (case, "held" if held else "MISSED", why))
         return 0 if held else 1
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
@@ -5807,7 +5866,11 @@ def run_selftest():
     cases += [("table-one-writer", ["--fixture", "--plant", "table-one-writer"], 0, "deploy: fixture · table-one-writer · held · ",
                " is spelled in %s" % write_reason_record.__name__),
               ("table-second-reader", ["--fixture", "--plant", "table-second-reader"], 1,
-               "deploy: fixture · table-second-reader · MISSED · ", "read_planted_table compares it")]
+               "deploy: fixture · table-second-reader · MISSED · ", "read_planted_table compares it"),
+              ("opening-one-writer", ["--fixture", "--plant", "opening-one-writer"], 0, "deploy: fixture · opening-one-writer · held · ",
+               " is spelled in %s" % render_landing_record.__name__),
+              ("opening-second-reader", ["--fixture", "--plant", "opening-second-reader"], 1,
+               "deploy: fixture · opening-second-reader · MISSED · ", check_review_field.__name__)]
     return run_selftest_cases(run_plants([case[1] for case in cases]), cases, "deploy: selftest")
 
 

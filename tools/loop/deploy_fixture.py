@@ -391,6 +391,7 @@ def check_landing_written(w):
     is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry. The
     walk before it runs no landing review, and the one after it is the first to (DEPL-dShippedRelease-80 and
     DEPL-dShippedRelease-108)."""
+    import breakpoints
     steps = read_documented_order()
     w.check("DEPL-dShippedRelease-58 AC2: the documented order lands through the deploy item", steps == [
         "--prepare", "--deploy run <slug> --to-land", "--close <slug>", "--deploy land <slug>", "--landed <slug>",
@@ -404,6 +405,11 @@ def check_landing_written(w):
     w.check("DEPL-dShippedRelease-108 AC3: the walk up to the landing ends there and calls no review verb, with no landing to read", (rc,
             ran) == (0, ["item.deploy.current", "item.deploy.mandate", "item.deploy.parents", "%s · walked to the landing" % di.FX_BUILD])
             and "review" not in said, (rc, ran, said[-600:]))
+    ahead = {"deploy": ("the review, staged ahead of the landing", None, "item.deploy.parents")}
+    with mock.patch.dict(breakpoints.STAGE_REVIEWS, ahead):
+        rc = di.run_deploy_items(di.FX_BUILD, read_git(w.a, "rev-parse", "HEAD")[1], w.a, before=di.LAND_ITEM, after=di.MANDATE_ITEM)
+    w.check("DEPL-dShippedRelease-138 AC9: with that step staged ahead of the landing the same walk stops on it, the record absent, exit 1", rc ==
+            di.LANDING_EXITS[di.ABSENT] == 1, rc)
     sha, tree = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
     step = (steps[3:4] or [""])[0].replace("<slug>", di.FX_BUILD).split()
     lander = step[:1] == ["LANDER"]
@@ -473,6 +479,65 @@ def check_landing_takeover(w):
                 rc == 0 and "· recorded · " in said and got.get("outcome") == "landed-ungated" and
                 got.get("pre-push", "").startswith("ungated · no outcome record"), (rc, said.strip(), rows))
         w.check("DEPL-dShippedRelease-123 S2: %s, a build with no lease leaves no epoch" % where, got.get("record-epoch") == "-", got)
+    check_no_lease(w, sha)
+    check_carry_unread(w)
+
+
+def check_no_lease(w, sha):
+    """DEPL-dShippedRelease-138 AC2 over that record of the landing of `sha`, whose build has no lease on the remote: the close asks the
+    leases, and a hand-over that a push grant wrote over its `-` is forged. Then a lease nobody can read: the first record of the
+    landing is not written over it, and one that stands is found ahead of that read. With the whole remote gone the record itself is
+    unread, so that walk ends as any other dead read does."""
+    ref, lease = "%s/%s" % (di.LANDING_NS, sha), "refs/gov/leases/%s/build" % di.FX_BUILD
+    got = w.run_verb(w.b, "close", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-138 AC2: with no lease the close is held by the leases, and calls nothing forged", got == (
+        3, "close — %s · held · check_unleased · no build lease\n" % di.FX_BUILD), got)
+    stood = w.read_ref(ref)
+    write_landing_plant(w, sha, **{"handover-epoch": "3", "record-epoch": "-"})
+    with mock.patch.object(di, "test_carry_forward_landing", lambda *_args: True):
+        got = w.run_verb(w.b, "close", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-138 AC2: a hand-over planted over that bound is forged", got == (3, "close — %s · held · check_unleased · "
+            "forged · handover-epoch · 3 is above the lease's epoch -\n" % di.FX_BUILD), got)
+    w.write_hub_commit(lease, "no lease at all\n")
+    run_fixture_git(w.hub, "update-ref", "-d", ref)
+    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-138 AC2: over a lease that does not read a first record is exit 2 and not written", rc == 2 and
+            "the build lease of %s does not read" % di.FX_BUILD in said and not w.read_ref(ref), (rc, said))
+    run_fixture_git(w.hub, "update-ref", ref, stood)
+    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-138 AC2: and one that stands is found, exit 0, with that lease as it is", rc == 0 and
+            "landing — %s · already recorded\n" % sha[:8] in said and w.read_ref(ref) == stood, (rc, said))
+    whole = run_fixture_git(w.b, "remote", "get-url", FIXTURE_REMOTE)
+    run_fixture_git(w.b, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+    run_fixture_git(w.b, "remote", "set-url", FIXTURE_REMOTE, whole)
+    w.check("DEPL-dShippedRelease-138 AC2: with the remote gone nobody can say that it stands, exit 2", rc == 2 and
+            "landing — %s · not written · the remote did not answer" % sha[:8] in said, (rc, said))
+    run_fixture_git(w.hub, "update-ref", "-d", lease)
+
+
+def check_carry_unread(w):
+    """DEPL-dShippedRelease-138 AC24: a landing nobody can read the units of is a dead read of `carry-forward`, exit 2, and the closer then
+    leaves its build's lease as it was: a commit this clone lacks, one with no README of the build and one whose README lost the rows of
+    its units table."""
+    lease, readme = "refs/gov/leases/%s/build" % di.FX_BUILD, "memory/builds/%s/README.md" % di.FX_BUILD
+    w.write_lease(di.FX_BUILD)
+    stood, kept = w.read_ref(lease), read_git(w.a, "rev-parse", "HEAD")[1]
+    text = di.render_fixture_readme(di.FX_BUILD)
+    rowless = di.write_fixture_commit(w.a, {readme: re.sub(r"(?m)^\| \[.*\n", "", text)}, "a README whose rows are gone")
+    (w.a / readme).unlink()
+    bare = di.write_fixture_commit(w.a, {}, "no README")
+    got = {}
+    for sha, why in (("0" * 40, "the tree of 00000000 does not read here, git ls-tree exited 128"), (
+            bare, "%s holds no README of %s" % (bare[:8], di.FX_BUILD)), (
+            rowless, "%s holds no row that reads in the units table of %s" % (rowless[:8], di.FX_BUILD))):
+        got[why] = w.run_verb(w.a, "carry-forward", "--slug", di.FX_BUILD, "--sha", sha)
+    w.check("DEPL-dShippedRelease-138 AC24: a landing whose units nobody can read is a dead probe, and never one that deferred none", got == {
+        why: (2, "deploy.carry-forward — refused · dead probe · %s\n" % why) for why in got}, got)
+    rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, rowless)
+    w.check("DEPL-dShippedRelease-138 AC24: and the closer writes no tombstone over one", rc == 2 and
+            "carries a unit forward did not read: deploy.carry-forward — refused · dead probe · " in said and w.read_ref(lease) == stood, (rc, said))
+    run_fixture_git(w.a, "checkout", "-q", "-f", "--detach", kept)
 
 
 def check_landing_forged(w):
@@ -1617,7 +1682,7 @@ def check_review_unjudged(w):
     branch holds, holds the close by the term `count`. Then a clean report over that one refuted row is disposed at no finding
     (DEPL-dShippedRelease-136 AC3). Last, the first report with its finding refuted files the one beside it and is
     disposed, so the word alone was what refused it. No review was pinned here, so each report's range is taken as this landing's.
-    WHAT IT DOES NOT CHECK: the owner's answer to a review that is held on (DEPL-dShippedRelease-138)."""
+    WHAT IT DOES NOT CHECK: the owner's answer to a review that is held on, which `check_reason_record` drives."""
     sha = read_git(w.a, "rev-parse", "HEAD")[1]
     head, folder = "dispose — %s · " % sha[:8], "memory/builds/%s/reviews/" % di.FX_BUILD
 
@@ -1792,8 +1857,17 @@ def check_reason_record(w):
             got = run_reason("the review died")
         w.check("DEPL-dShippedRelease-130 S3: a landing %s gets no record" % what, got[0] == 2 and why in got[1] and
                 read_state() == stood, got)
+    with build_hidden_kit(script=di.PIN_SCRIPT):
+        got = run_reason("the review died")
+    w.check("DEPL-dShippedRelease-138 S17: nor does one with no workflows kit here, which is said", got == (
+        2, head + "no workflows kit\n") and read_state() == stood, got)
     check_review_stalled(w, sha)
+    lost = write_review_report(w, render_review_report(base, sha, "CLEAN WITH FIXES", [(1, "confirmed"), (2, "lgtm")]))
+    got = w.run_verb(w.a, "dispose-landing", sha, lost)
+    (w.a / lost).unlink()
     stood = read_state()
+    w.check("DEPL-dShippedRelease-138 AC3: a report with a finding nobody judged is refused, and the review stays pending", got == (
+        2, "dispose — %s · 1 finding(s) not adjudicated\n" % sha[:8]) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", got)
     rc, said = run_reason("a | b")
     waits = [ln for ln in di.run_runtime_verb(w.a, "waits.py", "show", di.FX_BUILD)[1] if ln.startswith("wait — %s · " % di.REVIEW_WAIT)]
     w.check("DEPL-dShippedRelease-106 AC26: disposed with a reason, the review closes its wait and lets the close by", waits and all(
@@ -1810,8 +1884,11 @@ def check_reason_record(w):
                     "The owner disposed this landing's review with the reason below.", "", FX_APPENDIX, "",
                     "| id | lens | ref | verdict | reason |", "|---|---|---|---|---|",
                     "| 1 | owner | landing:%s | confirmed | a \\| b |" % sha[:8], ""]), (rc, said, printed, kept, read_filed()))
+    w.check("DEPL-dShippedRelease-138 AC3: so the way out of that report is the owner's reason, and the review reads disposed",
+            "review\tdisposed · 1 finding(s) · " + report in printed.splitlines(), printed)
     got = di.read_report_facts(kept, w.a)
-    w.check("DEPL-dShippedRelease-130 AC2: the review harness kit reads that record as a review of this landing's diff, with one row", got == {
+    w.check("DEPL-dShippedRelease-130 AC2 and DEPL-dShippedRelease-138 AC20: the review harness kit reads that record as a review of this "
+            "landing's diff, with one row", got == {
         "table": "ok", "why": "", "kind": "diff-review", "range": [base[:8], sha[:8]], "shape": None, "rows": [
             {"id": "1", "lens": "owner", "ref": "landing:" + sha[:8], "verdict": "confirmed", "reason": "a | b"}]}, got)
     stood = read_state()
@@ -1858,6 +1935,12 @@ def check_reason_record(w):
     got["spells no heading"] = di.check_table_sites("x = 1\n")
     w.check("DEPL-dShippedRelease-130 AC4: a reader of the table beside it is a miss that names where it stands, and a module with no such "
             "writer is one too", all(not held and name in why for name, (held, why) in got.items()), got)
+    whole, got = di.check_opening_sites(source), {name: di.check_opening_sites(source + "\n\ndef %s(text):\n    return %s\n" % (name, more)) for name, more in (
+        ("check_review_field", "LANDING_RANGE_LABEL in text"), ("test_report_names_landing", "%r in text" % ("**%s:**" % di.LANDING_RANGE_LABEL)),
+        ("read_label", "LANDING_RANGE_LABEL.lower() in text"), ("write_second", "%r + text" % kept.split(" ")[0]))}
+    w.check("DEPL-dShippedRelease-138 AC1 and AC32: the module spells the opening of a report in its one writer, and a reader that goes by its "
+            "label, or a second writer, is a miss that names it", whole[0] and all(not held and name in why for name, (held, why) in got.items()), (
+                whole, got))
 
 
 def check_review_trigger(w, sha, loose):
@@ -2210,9 +2293,9 @@ def check_clean_record(w, sha, other):
     found = {**whole, "note": "complete", "roundState": "CONVERGING"}   # as the harness returns a review whose report names no path
     got = {what: run_record(text) for what, text in (
         ("confirmed", {**found, "confirmed": 2, "blockers": 0, "highs": 1}), ("unverified", {**found, "unverified": 1}),
-        ("shape", {**whole, "shape": audit}), ("note", {**whole, "note": "partial"}))}
-    w.check("DEPL-dShippedRelease-135 AC1 and AC2: a return that counts a finding and names no report, one of the audit of a spec and one "
-            "whose note is no clean one are refused by the key that says so, and write nothing", got == {
+        ("blockers", {**whole, "blockers": 1}), ("shape", {**whole, "shape": audit}), ("note", {**whole, "note": "partial"}))}
+    w.check("DEPL-dShippedRelease-135 AC1 and AC2 and DEPL-dShippedRelease-138 AC10: a return that counts a finding or a blocker and names no "
+            "report, one of the audit of a spec and one whose note is no clean one are refused by the key that says so, and write nothing", got == {
                 what: (2, "%snot a clean return · %s\n" % (head, what)) for what in got} and read_state() == stood, got)
     got = [run_record(text) for text in ("{not json", "[]", "")]
     w.check("DEPL-dShippedRelease-113 AC3: and so is a file that does not parse or holds no return", [rc for rc, _said in got] == [2] * 3
@@ -2224,7 +2307,7 @@ def check_clean_record(w, sha, other):
             "named, but for the two counts the harness leaves out", clean == [None] * 4 and lacks == {
                 key: None if key in may else key for key in lacks} and set(may) < set(lacks), (clean, lacks))
     odd = {"report": ("",), "exit": (None, "completed"), "pending": (None, 0, ["lens-a"]), "round": (True, 0, "1"), "appendix": (None,),
-           "note": (None, "", "complete", "Clean: 0 findings", whole["note"] + "\n## Verdict: BLOCKED"),
+           "note": (None, "", "complete", "Clean: 0 findings", whole["note"] + "\n## Verdict: BLOCKED"), "blockers": (0, 1, False, [], ""),
            "shape": (None, "", "kind=diff-review", audit, audit.replace(" shape=-", " shape=kind=diff-review"),
                      whole["shape"].replace("kind=diff-review", "kind=diff-reviews")),
            "key": (None, "", 1, "diff-review-r1-fx", render_review_key(span, kind="spec-audit"), render_review_key(span, 0),
@@ -2243,6 +2326,10 @@ def check_clean_record(w, sha, other):
             got = run_record(render_clean_return(span))
         w.check("DEPL-dShippedRelease-113 S4: a landing whose record names %s gets no clean record" % what, got[0] == 2 and
                 "names no unit a review could serve" in got[1] and read_state() == stood, got)
+    with build_hidden_kit(script=di.PIN_SCRIPT):
+        got = run_record(render_clean_return(span))
+    w.check("DEPL-dShippedRelease-138 AC7: with no workflows kit to pin the landing the verb says so and writes nothing", got == (
+        2, head + "no workflows kit\n") and read_state() == stood, got)
     check_return_bound(w, span, read_landing_range(w, other), run_record, read_state)
     with mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, landed), read_pin_range=lambda *_args: (base, di.PIN_RECORDED),
                              run_review_disposal=mock.Mock(side_effect=ValueError("planted: no disposal"))):
@@ -2561,6 +2648,9 @@ def check_pin_door(w):
             except ValueError as e:
                 got[what] = said if said and str(e).startswith(dead + said) else str(e)
         want[what] = said
+    with build_hidden_kit(script=di.PIN_SCRIPT), mock.patch.multiple(di, read_report_facts=lambda *_args: facts,
+                                                                     read_landing_report=lambda *_args: (0, "r.md", honest)):
+        got["no kit"], want["no kit"] = di.check_review_field(di.FX_BUILD, sha, "disposed · 0 finding(s) · r.md", w.a), di.NO_REVIEW_KIT
     w.check("DEPL-dShippedRelease-109 S3: the close holds a report to the base the pin prints, a refusal is said by its class, and a pin that "
             "fails is a dead probe", got == want, (got, want))
 
@@ -5233,7 +5323,8 @@ CASES = {
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),
     "landing-idempotent": ("one landing recorded twice, and commits that are no landing", check_landing_idempotent, {}),
-    "landing-takeover": ("a landing recorded from the clone that never landed it", check_landing_takeover, {}),
+    "landing-takeover": ("a landing recorded from the clone that never landed it, its build with no lease, and landings whose units do not read",
+                         check_landing_takeover, {}),
     "landing-forged": ("records any push grant could write", check_landing_forged, {}),
     "landing-field-race": ("fields of one record written at once", check_landing_field_race, {}),
     "landing-field-guard": ("fields no item may set and values no field may hold", check_landing_field_guard, {}),
@@ -5280,6 +5371,9 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-cell-pipe": "core-routes", "review-pin-refused": "core-routes", "review-dead-remote": "core-routes",
               "review-none-pin-answers": "review-owed-linear-history", "field-cas-lost": "core-walk-unplanted", "queue-records-landing": "engine-records",
               "engine-epoch-malformed": "engine-two-runs-late-close", "engine-kill-before-witness": "engine-two-runs-late-close",
+              "engine-no-lease-ref": "landing-takeover", "review-unadjudicated-way-out": "engine-walk",
+              "record-clean-no-workflows-kit": "core-routes", "record-clean-twice": "core-routes", "review-door-dead": "core-routes",
+              "review-disposal-pin-refused": "review-owed-linear-history",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "record-clean": "core-routes", "record-clean-refused": "core-routes", "record-clean-again": "core-routes",
