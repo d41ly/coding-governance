@@ -133,7 +133,7 @@ if [[ ${DRIVER_T0_US+${DRIVER_T0_US@a}} == *r* ]]; then :
 elif [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.169 # gov:kit unattended@1.169 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.170 # gov:kit unattended@1.170 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -17948,6 +17948,29 @@ render_land_command() { # slug -> the command that lands a build closed under `i
   else printf '%s --land --slug %s' "$LANDER" "$1"; fi
 }
 
+# THE CLOSE RENDERS ITS OWN VIEWS (TOOL-aSelfIndexedClose-1). A flake or leg-tail record staged as the bar is
+# read moves the build README's generated region, and an adopter's pre-commit may grade the index and not
+# render it. What is rendered and staged is `render_index_views`'s to decide. A miss is named and refuses
+# nothing: a hand render repairs it, and the hook still decides.
+write_close_views() { # -> 0 always; one line on how the render went
+  local why="" left fix=""
+  render_index_views own || :
+  if [ -n "$IV_WHY" ]; then why=$IV_WHY
+  elif [ "$IV_RC" != 0 ]; then why="the generator exited $IV_RC after ${RB_TOOK}s"
+  elif [ "$IV_STAGED" = 0 ]; then
+    # the views on disk are fresh here, so a second render would move nothing and stage nothing
+    why="git could not stage the $IV_COUNT path(s) the render moved: $IV_PATHS"; fix="stage them by hand"
+  fi
+  left=${IV_LEFT:+; left unstaged, changed outside this render: $IV_LEFT}
+  if [ -z "$why" ]; then
+    echo "unattended: --close — re-rendered the generated views and staged $IV_COUNT path(s): ${IV_PATHS:-none}$left"
+    return 0
+  fi
+  echo "unattended: --close — the generated views were not re-rendered and staged: $why; until they are, the commit of this record meets a stale index — repair: ${fix:-$IV_FIX$(derive_index_repair)}$left"
+  [ "$IV_RC" = 0 ] || [ -z "${RB_OUT:-}" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
+  return 0
+}
+
 # S5 - THE CLOSE COMMITS ITS OWN RECORD, under `in-place` and only there. TOOL-dUnstalledConvoy-24
 # is the defect this closes: a LANDING evaluated in one tree has to TRAVEL, and a staged-but-
 # uncommitted phase carries the OLDER phase into any merge. Under `in-place` there is no other tree
@@ -17969,6 +17992,7 @@ write_close_commit() { # slug · run-state file
     echo "unattended: close OK - every declared DoD item met; the record already reads LANDING and this close changed no byte of it, so nothing was committed. The close record is already committed at ${_c:-an earlier commit}. Land the prepared merge with: $(render_land_command "$1")"
     return 0
   fi
+  write_close_views
   # BOUNDED like every other command this driver runs that is not git plumbing: the pre-commit hook
   # is a gate leg in some adopters and takes minutes. NEVER with the declared bypass flag - the
   # gate greps this path for it, and a close that bypassed its own hooks would be the run certifying
@@ -18351,7 +18375,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # THE COMMIT IS NAMED because this verb only STAGES the phase. A run that merges from another
   # tree without committing carries the older phase into the merge, and `--landed` then refuses a
   # run whose Definition of Done was in fact evaluated. TOOL-dUnstalledConvoy-24.
-  echo "unattended: close OK — every declared DoD item met; phase LANDING. COMMIT the run-state file, then land with: $LANDER"
+  # The views go into the same stage first, so the commit the operator owes carries them.
+  write_close_views
+  echo "unattended: close OK — every declared DoD item met; phase LANDING. COMMIT everything this close staged, the run-state file and the views with it, in one commit, then land with: $LANDER"
   return 0
 }
 # TOOL-dIndexedDesign-3 S8: both list sites hand the list the revision `review.design` was decided at, from the
