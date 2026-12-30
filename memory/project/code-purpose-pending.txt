@@ -1015,6 +1015,7 @@ tools/check-wiring.test.sh::seed_ssh_fixture	none	1	a052fc6b1c3de8f630a8aa83d166
 tools/check-wiring.test.sh::skill_run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::write_json_edit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/check-wiring.test.sh::write_landing_ref	none	1	5011f58edb7d4aa8854e7b6d713cddc644f74d74	seeded
+tools/check-wiring.test.sh::write_merge_stub	none	1	e36f8ec0c75f66227bf629ceea2a3a15c2d286ff	seeded
 tools/check-wiring.test.sh::write_source_edit	none	1	e04be55261e03ffd2fdcf4748105df20974f6ab8	seeded
 tools/codebase-map/adopt-codebase-map.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/adopt-codebase-map.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4793,6 +4794,7 @@ tools/runtime/commit_queue.py::run_plant_ordering.run_ticket	none	1	2a8455a8a737
 tools/runtime/commit_queue.py::run_plant_ordering.run_ticket.add_arrival	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/conformance.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/conformance.py::resolve_binary.check_path	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/dispatch.js::checkFileHeld.real	none	1	e36f8ec0c75f66227bf629ceea2a3a15c2d286ff	seeded
 tools/runtime/dispatch.js::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/dispatch.js::readStdin	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/dispatch.js::renderOutput	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

@@ -18,7 +18,8 @@ its last commit and prints one JSON object: `rows`, the composed rows; `states`,
 `widens` or `narrows`; and `pins`, each gov row's eight-hex pin, the one an `amends` or `supersedes`
 names. It exits 1 with each line of a refusal, and 2 naming `unarmed` and the path where the kind is
 not registered with a schema, its schema file is absent, or your last commit holds no copy of the
-kind's gov rows yet, as right after a first install, before its commit. The report a render prints passes over
+kind's gov rows yet, as right after a first install, before its commit. A `schema` that names a file outside your repository, by an
+absolute path, a `..` or a link, is refused by name, exit 1, and nothing of that file is read. The report a render prints passes over
 a kind with no schema or no rows, and where you have staged something it reads what you staged.
 
 `compose --kind <kind> --rows -` also reads a JSON array of rows on standard input and adds them after

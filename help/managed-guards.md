@@ -85,6 +85,12 @@ at the same release:
   folder. That was read in its messages and not seen at work, and none of them says that a hook of the machine waits for that too.
 - **`GOV_SETTINGS_JSON` is set**, because your project's settings sit outside the repository. That file is then taken for the managed
   one: the install refuses it, and the check says `note` for ever. Unset the variable for the install.
+- **`GOV_SETTINGS_JSON` names a managed file.** Unset it before you install or update your kits. They read the variable as your
+  project's settings, and your project's hooks must not go into a file that serves the whole machine. So the update refuses that
+  file and leaves it as it is, and names each hook it did not wire. Run `apply` without the variable to wire them.
+- **A guard's program is outside your repository**, through a `..` or a link. The install is refused and names the guard, because
+  every other repository on the machine would run that program too. Where a machine's list holds such a guard already, it is passed
+  over like one your project lacks.
 
 ## What this does not protect
 

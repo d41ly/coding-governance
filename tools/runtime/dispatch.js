@@ -28,8 +28,8 @@
 // path fixed here, holds the core guards' rows as an operator installed them, and `GOV_GUARD_PACKS` names a second
 // such table, for a fixture. Each table's rows for the event run ahead of the project's and take the place of its
 // rows of their names, the fixed path's ahead of and over the named one's, so neither a project nor a variable
-// takes a managed guard out or gets a pack in before it. A row whose hook file this project does not hold is
-// passed over, and a table that cannot be read is left out, each with one line on stderr: the project's own rows
+// takes a managed guard out or gets a pack in before it. A row whose hook file this project does not hold, one
+// outside its folder among them, is passed over, and a table that cannot be read is left out, each with one line on stderr: the project's own rows
 // stand, and no session is locked out by a file it cannot repair. An absent table changes nothing.
 //
 // PermissionRequest (S8) is the gated tools' only allow path: a pack's `allow` or `deny` is the answer;
@@ -95,12 +95,20 @@ function readEventPacks(root, event, file) {
   return rows;
 }
 
+/** True when `file` is there and lies inside `root`, links followed: a `..` or a link out of a project is not its file. */
+function checkFileHeld(file, root) {
+  if (!fs.existsSync(file)) return false;
+  const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
+  const rel = path.relative(real(root), real(file));
+  return !/^\.\.([\\/]|$)/.test(rel) && !path.isAbsolute(rel);
+}
+
 /** True when this project holds the hook file a row's command names, and the program its first argument names beside it. */
 function checkRowHeld(row, root) {
   const m = COMMAND_RE.exec((row && row.command) || "");
   if (!m) return false;
   const script = path.join(root, m[2]), first = m[3].trim().split(" ")[0];
-  return fs.existsSync(script) && (!/^[\w.-]+\.(py|js|sh)$/.test(first) || fs.existsSync(path.join(path.dirname(script), first)));
+  return checkFileHeld(script, root) && (!/^[\w.-]+\.(py|js|sh)$/.test(first) || checkFileHeld(path.join(path.dirname(script), first), root));
 }
 
 /** S9: `packs`, the project's rows for the event, with the guard tables' rows ahead of them and over their names. */

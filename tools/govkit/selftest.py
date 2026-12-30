@@ -1066,7 +1066,8 @@ def check_playbook_hole_modes(tmp: pathlib.Path) -> None:
     """DEPL-aRepatriatedFork-1 AC9, S5 — the `[charter]` table's two govkit halves. Fixture-driven
     through `check`, asserted on its lines. The placeholder hole's two modes left with the seed rule it
     probed (PLAY-dOrderedCharter-31 S5), so the `[charter]` arm answers `kickoff-manifest`'s
-    `manifest_path`, a token a selected kit's destination names."""
+    `manifest_path`, a token a selected kit's destination names. The trailer's half is asked over that token too: an
+    `[answers]` key no selected kit names reaches no substitution and is graded by none (TOOL-dSafePassage-8 S3)."""
     def run_fixture(name: str, kits: list[str], deploy: str) -> subprocess.CompletedProcess:
         t = build_target(tmp / name, deploy)
         (t / ".governance" / "install.json").write_text(
@@ -1080,11 +1081,14 @@ def check_playbook_hole_modes(tmp: pathlib.Path) -> None:
     p = run_fixture("pb-charter", ["kickoff-manifest"], km + '\n[charter]\nmanifest_path = "docs/SESSION-KICKOFF.md"\n')
     check("[aRF-1 S5] a [charter] key a selected kit's destination needs is a finding",
           "[charter] manifest_path names a token" in p.stdout, p.stdout)
-    p = run_fixture("pb-trailer", ["playbook"], head + 'kits = ["playbook"]\n\n[answers]\n'
-                    'commit_trailer = "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"\n')
-    check("[aRF-1 AC9] the same trailer under [answers] is still refused",
-          p.returncode != 0 and "answers.commit_trailer" in p.stdout + p.stderr,
+    trailer = "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+    p = run_fixture("pb-trailer", ["kickoff-manifest"], km.replace("docs/SESSION-KICKOFF.md", trailer))
+    check("[aRF-1 AC9] the same trailer under an [answers] key a selected kit names is still refused",
+          p.returncode != 0 and "answers.manifest_path" in p.stdout + p.stderr and trailer in p.stdout + p.stderr,
           p.stdout + p.stderr)
+    p = run_fixture("pb-unnamed", ["kickoff-manifest"], km + f'commit_trailer = "{trailer}"\n')
+    check("[dSP-8 S3] ...and under a key no selected kit names it is not graded",
+          "govkit check — " in p.stdout and trailer not in p.stdout + p.stderr, p.stdout + p.stderr)
 
 
 def check_skill_home(tmp: pathlib.Path) -> None:
@@ -1511,7 +1515,9 @@ def check_answers_parity(tmp: pathlib.Path) -> None:
     """TOOL-aRepatriatedFork-42 rev-3 (review C4). The playbook engine's `--answers` states, for
     `kit.<entry>.<key>`, the value `target_context` interpolates for that entry's `{<key>}` token.
     The engine ships without govkit and cannot import it, so the one copy of the overlay it carries
-    is pinned HERE against the original, over a target answering each key in both tables."""
+    is pinned HERE against the original, over a target answering each key in both tables. TOOL-dSafePassage-8 S3
+    lets an `[answers]` value in only for an entry whose descriptor names the token, so each entry is asked under a
+    descriptor that names its key, which is the token the engine's answer is about."""
     spec = importlib.util.spec_from_file_location(
         "render_playbook_parity", KIT_DIRS["playbook"] / "render_playbook.py")
     rp = importlib.util.module_from_spec(spec)
@@ -1528,7 +1534,7 @@ def check_answers_parity(tmp: pathlib.Path) -> None:
              ("memory-tree", "manifest_path")]
     got = rp.resolve_answers(KIT_DIRS["playbook"], GOV_ROOT, t,
                              [f"kit.{e}.{k}" for e, k in pairs])
-    want = {f"kit.{e}.{k}": G.target_context(t, deploy, e, {}).get(k) for e, k in pairs}
+    want = {f"kit.{e}.{k}": G.target_context(t, deploy, e, {"argv": [f"{{{k}}}"]}).get(k) for e, k in pairs}
     check("[aRF-42 rev-3 AC9] --answers kit.<entry>.<key> agrees with target_context on every "
           "overlay and fallback", got == want and want["kit.kickoff-manifest.manifest_path"] == "x.md"
           and want["kit.review-harness.memory_root"] == "docs/mem", f"engine {got!r} govkit {want!r}")

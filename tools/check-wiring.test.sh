@@ -2899,6 +2899,24 @@ open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("MANAGED_SETTINGS =
   read_guards
   ck "DEPL24 AC7 one entry's command changed, the guard is UNWIRED and the checker exits 1" \
      "$([ "$RC" = 1 ] && [ "$_rc0" = 0 ] && [ "$(grep -c '' <<<"$OUT")" = 1 ] && [[ $OUT == "UNWIRED  guards    — format-guard Stop · "* ]] && echo 1 || echo 0)"
+  # The closing review's round 1, M6 and L2: a verb that dies is one UNWIRED and never clean, and a settings-merge with
+  # no such verb is a note. The stub hands every other verb to the real file, so the guards line alone tells them apart.
+  mv "$_sm" "./${KP}real-merge.py"
+  write_merge_stub() { # the flag it answers, and the exit it answers with
+    printf '%s\n' 'import pathlib, runpy, sys' "if \"$1\" in sys.argv: sys.exit($2)" \
+      'sys.argv[0] = str(pathlib.Path(__file__).with_name("real-merge.py"))' \
+      'runpy.run_path(sys.argv[0], run_name="__main__")' > "$_sm"
+  }
+  for _x in 1 2; do
+    write_merge_stub --check-guards "$_x"
+    read_guards
+    ck "DEPL24 M6 a --check-guards that exits $_x and prints nothing is NOT graded, one UNWIRED and exit 1" \
+       "$([ "$RC" = 1 ] && [ "$OUT" = "UNWIRED  guards    — settings-merge.py --check-guards exited $_x, so the managed guards were NOT graded" ] && echo 1 || echo 0)"
+  done
+  write_merge_stub --no-such-verb 2
+  read_guards
+  ck "DEPL24 L2 a settings-merge older than the verb is one note, and the exit is unchanged" \
+     "$([ "$RC" = "$_rc0" ] && [ "$(grep -c '' <<<"$OUT")" = 1 ] && [[ $OUT == "note     guards    — "*"settings-merge.py is older than its --check-guards verb, so install.guards was not read" ]] && echo 1 || echo 0)"
   cleanup
 else
   echo "skip DEPL24 AC7 — settings-merge.py, the format-guard fragment or the policy kit is not beside this suite; no pass counted"
