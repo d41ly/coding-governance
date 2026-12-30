@@ -249,8 +249,6 @@ Cite ids, never line numbers.
 | [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
 | [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
-| [TOOL-aProppedDoor-15](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
-| [TOOL-aProppedDoor-16](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
@@ -662,6 +660,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
 | [TOOL-dIndexedDesign-66](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | TWO READERS END A SPEC'S ACCEPTANCE SECTION AT A HEADING INSIDE A… |
 | [TOOL-dIndexedDesign-67](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE BEHAVIOURS STAND BESIDE THE SHARED FORM THEY REPEAT.… |
+| [TOOL-dIndexedDesign-76](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-30 | NO SUITE ARM COVERS A SESSION RESOLVED BY A COMMIT.… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |

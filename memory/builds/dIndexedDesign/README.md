@@ -4,7 +4,7 @@ node: d
 opened: 2026-10-21
 streams: tooling
 roster: TOOL
-ids: TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25 TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55 TOOL-dIndexedDesign-56 TOOL-dIndexedDesign-57 TOOL-dIndexedDesign-58 TOOL-dIndexedDesign-59 TOOL-dIndexedDesign-60 TOOL-dIndexedDesign-61 TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dIndexedDesign-65 TOOL-dIndexedDesign-66 TOOL-dIndexedDesign-67 TOOL-dIndexedDesign-68 TOOL-dIndexedDesign-69 TOOL-dIndexedDesign-70 TOOL-dIndexedDesign-71 TOOL-dIndexedDesign-72 TOOL-dIndexedDesign-73 TOOL-dIndexedDesign-74 TOOL-dIndexedDesign-75
+ids: TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25 TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55 TOOL-dIndexedDesign-56 TOOL-dIndexedDesign-57 TOOL-dIndexedDesign-58 TOOL-dIndexedDesign-59 TOOL-dIndexedDesign-60 TOOL-dIndexedDesign-61 TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dIndexedDesign-65 TOOL-dIndexedDesign-66 TOOL-dIndexedDesign-67 TOOL-dIndexedDesign-68 TOOL-dIndexedDesign-69 TOOL-dIndexedDesign-70 TOOL-dIndexedDesign-71 TOOL-dIndexedDesign-72 TOOL-dIndexedDesign-73 TOOL-dIndexedDesign-74 TOOL-dIndexedDesign-75 TOOL-dIndexedDesign-76
 parents: dDeclaredLoop dTotalRecall dKeptSession dBoundRoles dLinkedLibrary dFurnishedOrders
 may: PLAY-dClosedLoop-3
 ---
@@ -83,7 +83,7 @@ ids TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dI
 ids TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49
 ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55 TOOL-dIndexedDesign-56 TOOL-dIndexedDesign-57 TOOL-dIndexedDesign-58 TOOL-dIndexedDesign-59 TOOL-dIndexedDesign-60 TOOL-dIndexedDesign-61
 ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dIndexedDesign-65 TOOL-dIndexedDesign-66 TOOL-dIndexedDesign-67 TOOL-dIndexedDesign-68 TOOL-dIndexedDesign-69 TOOL-dIndexedDesign-70 TOOL-dIndexedDesign-71 TOOL-dIndexedDesign-72 TOOL-dIndexedDesign-73
-ids TOOL-dIndexedDesign-74 TOOL-dIndexedDesign-75
+ids TOOL-dIndexedDesign-74 TOOL-dIndexedDesign-75 TOOL-dIndexedDesign-76
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -130,7 +130,7 @@ ids TOOL-dIndexedDesign-74 TOOL-dIndexedDesign-75
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 534 bound to this build, across 4 record folder(s).
+Records: 538 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -206,17 +206,17 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-dIndexedDesign-8-2-spec-writer.md`, `2026-12-27-prompt-TOOL-dIndexedDesign-8-1-prompt-writer.md` and 162 more under prompts/ |
+| briefs | `2026-12-30-prompt-TOOL-dIndexedDesign-14-session-cause.md`, `2026-12-30-prompt-TOOL-dIndexedDesign-14-2-builder.md` and 165 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-TOOL-dIndexedDesign-9-deviation-707.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md` and 216 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
-| red-fix | `2026-12-27-build-TOOL-dIndexedDesign-9-red-fix-11.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md` and 9 more under build/ |
+| red-fix | `2026-12-30-build-TOOL-dIndexedDesign-14-red-fix-12.md`, `2026-12-27-build-TOOL-dIndexedDesign-9-red-fix-11.md` and 10 more under build/ |
 | disposition | `2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md` |
 | widen | `2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-widen-34.md` and 45 more under build/ |
 | leg-tail | `2026-12-27-build-TOOL-dIndexedDesign-1-leg-tail-7.md`, `2026-12-27-build-TOOL-dIndexedDesign-1-leg-tail-6.md` and 5 more under build/ |
 | flake | `2026-12-28-build-TOOL-dIndexedDesign-1-flake-2.md`, `2026-12-27-build-TOOL-dIndexedDesign-1-flake-1.md` |
 | research | `2026-12-29-build-TOOL-dIndexedDesign-14-design-pilot.py`, `2026-12-29-build-TOOL-dIndexedDesign-14-design-pilot-variants.md` and 23 more under build/ |
 | logs | `2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md`, `2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md` and 51 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->
