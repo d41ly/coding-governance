@@ -138,8 +138,9 @@ and files a `HELD` read as one owner item, reused while it stays open.
 
 ## Setting the pin
 
-`verdict.remote.pin-scope` names the pinned files, for `remote-ci` and `peer-node` alike. `workflow`, the default, pins
-`.github/workflows/remote-ci.yml`. `dispatch-closure` adds `tools/run-gates/run-gates.sh`,
+`verdict.remote.pin-scope` names the pinned files, for `remote-ci`, `peer-node` and [the platforms' `ci`](platforms.md) alike.
+`workflow`, the default, pins each of `.github/workflows/remote-ci.yml` and `.github/workflows/gov-bar.yml` that the commit holds, so
+one pin serves both. `dispatch-closure` adds `tools/run-gates/run-gates.sh`,
 `tools/gate-legs.json` and `.githooks/gate-env.sh`.
 
 `verdict.remote.pin` holds one object id: `git hash-object --stdin` over one `<path> <blob id>` line

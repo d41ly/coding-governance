@@ -9,6 +9,9 @@ kind = "dir"
 installable = false
 why_not_installable = "gov-internal: copy-installed kits carry its primitives inline, so nothing reaches for this directory in a target"
 version_from = { none = "it ships no byte, so no install can hold a vintage of it" }
+policies = [
+  "retrofit.unseeded", "tests.fixture-templates", "tests.history-verdicts",
+]
 requires = []
 
 [[files]]

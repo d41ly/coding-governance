@@ -320,7 +320,7 @@ fi
 # THE KIT FACTORY'S ARMS (DEPL-dShippedRelease-10, its New arm line). Each row runs `kit_factory.py --fixture` over
 # one plant in its own scratch tree, the same row shape: each conformance arm's failing case, an empty population
 # refused, a tree holding neither registry not red, `none` admitted only on a kit shipping nothing, a sibling
-# edge graded both ways, the factory's kit passing its own gate and its refusals, a kit with no purpose, a kit
+# edge graded both ways and so a policy key, the factory's kit passing its own gate and its refusals, a kit with no purpose, a kit
 # marked not installable that ships a file, says no reason or declares a leg, and one that does none of those, a `requires` cycle
 # named, and a floor declaration of one number refused. `none` is the control.
 _uk=; check_sibling_kit memory-tree import_walk.py || _uk=memory-tree
@@ -337,6 +337,9 @@ wrong-type|1|key `requires` is str 'alpha', not list
 no-descriptors|2|refused · no kit descriptor under
 unresolved-record|1|records names 'no-such-record', which no row of record-kinds.toml holds
 unresolved-policy|1|policies names 'no.such.key', which no row of catalogue.toml holds
+undeclared-policy|1|tools/beta/part.py line 5 quotes the policy key a.b, which `policies` leaves out
+declared-policy|0|conform · green
+undeclared-policy-lib|1|tools/lib/reader.py line 4 quotes the policy key a.b, which `policies` leaves out
 no-registries|0|not graded here · arm records
 no-registries|0|not graded here · arm policies|kit-factory: red ·
 none-version|1|version_from declares none and the kit ships

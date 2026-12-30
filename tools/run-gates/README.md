@@ -1477,7 +1477,8 @@ verdict stands only once the owner sets `dispatch-closure` and pins under it.
 **The witness rule**, `remote_verdict.py`. KEY: a push run whose `head_sha` is the SHA, the SHA's tree
 resolved in this clone. WRITER: the run's check suite app slug `github-actions`, its `path` the row's
 `workflow`, its event `push`, and the row's `job`. LIVENESS: that job's `step` concluded `success`,
-never `skipped`. SOURCE: the files `verdict.remote.pin-scope` names (`workflow`: the workflow;
+never `skipped`. SOURCE: the files `verdict.remote.pin-scope` names (`workflow`: each declared workflow
+the SHA holds, the row's and the emitted `gov-bar.yml` whose jobs `platforms.verify = ci` reads;
 `dispatch-closure`: also `run-gates.sh`, the leg manifest and `.githooks/gate-env.sh`) derive, at the
 SHA, the id `verdict.remote.pin` holds: `git hash-object --stdin` over their sorted `<path> <blob id>`
 lines, through `check_pin_source`. `verdict.remote.trust` = `pinned-workflow` or `owner-reviews-workflow-change` reads differing
@@ -1485,7 +1486,8 @@ files `HELD`; `app-only` skips the source and reads a pass `GREEN` with witness 
 keys are read at the landed revision; no pin reads `HELD`, `no pin`; a failed read is `DEAD PROBE`.
 Every GET goes through `read_api`: https to `api.github.com` only, no redirect, no credential, 30 s,
 4 MiB. `--responses <dir>` points it at canned files named by `derive_response_name`, an arm seam.
-`python remote_verdict.py pin` prints the pinned lines and id at HEAD and writes nothing.
+`python remote_verdict.py pin` prints the pinned lines and the one id at HEAD, for every reader of the
+key, and writes nothing.
 
 **The held reader** moved here too: `python remote_verdict.py held <anchor URL> <workflow file>`,
 `read_held_runs`, prints what the unattended kit's retired `read_held_reds` printed, one TAB row per

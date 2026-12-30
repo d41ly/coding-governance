@@ -13,7 +13,8 @@ policies = [
   "leases.queued-claim-days", "leases.renewal", "mailbox.fetch-seconds", "mailbox.notice",
   "review.design.rounds", "review.recommendation", "review.recommendation.source",
   "review.spec-audit.chain-ceiling", "review.spec-audit.chain-stop", "review.spec-audit.disposal",
-  "runtime.act-ceiling", "runtime.harnesses", "transitions.record", "verdict.blocks",
+  "runtime.act-ceiling", "runtime.harnesses", "tests.history-verdicts", "transitions.record",
+  "verdict.blocks",
 ]
 resolves = ["policy", "run-gates", "runtime"]
 # No `toolchain` and no `settings-merge` since TOOL-dWellOiledMachine-28 S1: its four hooks and their fragments

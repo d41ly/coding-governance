@@ -7,7 +7,9 @@ layer = "layer.flow.leg-packs"
 scope = "repo"
 version_from = { file = "sh_hygiene.py", pattern = "^KIT_GATE_LINT_VERSION = " }
 records = ["baseline"]
-policies = []
+policies = [
+  "retrofit.unseeded",
+]
 requires = []
 sentinel = "ps-hygiene.py"
 

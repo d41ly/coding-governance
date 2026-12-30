@@ -16,8 +16,9 @@ policies = [
   "budgets.enforce", "charter.override", "charter.practices", "core.bypass", "core.exceptions",
   "instructions.checks", "instructions.edit", "instructions.exclude", "instructions.legacy",
   "instructions.proof", "memory.code-budget", "memory.code-enrich", "memory.code-languages",
-  "memory.load-budget", "memory.map-purpose", "policy-file.guard", "tags.bare-refs", "tags.bundle", "tags.bundle-rows",
-  "tags.positional", "tags.retired-cites", "tags.slice",
+  "memory.load-budget", "memory.map-purpose", "policy-file.guard", "roles.effort.default",
+  "tags.bare-refs", "tags.bundle", "tags.bundle-rows", "tags.positional", "tags.retired-cites",
+  "tags.slice",
 ]
 resolves = ["loop", "roles"]
 
