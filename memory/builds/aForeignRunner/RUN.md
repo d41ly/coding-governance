@@ -37,3 +37,7 @@ base: b709f77b2e186feffc3dc4e500c2aa8f4f9fc439
 2026-12-30T10:58:43Z dispatch · item cfaf8d46 TOOL-aForeignRunner-2 · reason tools/check-wiring.sh tools/check-wiring.test.sh tools/gate-lint/fork-count.sh tools/gate-lint/README.md memory/project/shell-role.txt memory/map/generated/symbols.json
 
 2026-12-30T10:58:46Z brief · item TOOL-aForeignRunner-2 · reason 241fe3cd8b79 memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md
+
+2026-12-30T11:17:46Z dispatch · item 10fe3123 TOOL-aForeignRunner-3 · reason tools/unattended/lib-unattended.sh tools/unattended/check-brief-recorded.sh tools/unattended/check-pass-order.sh tools/unattended/check-brief-recorded.test.sh tools/unattended/check-pass-order.test.sh tools/unattended/check-unattended.test.sh memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-30T11:17:49Z brief · item TOOL-aForeignRunner-3 · reason c1f0f91ecd5d memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md

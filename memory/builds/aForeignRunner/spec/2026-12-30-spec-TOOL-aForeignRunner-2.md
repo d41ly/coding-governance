@@ -1,13 +1,15 @@
 # TOOL-aForeignRunner-2 — the wiring check forks alike on every machine
 
-**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-30-build-TOOL-aForeignRunner-1-causes.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-causes.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-3 |
+| [2026-12-30-build-TOOL-aForeignRunner-2-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aForeignRunner-2-deviation-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-deviation-1.md) | deviation | — |
+| [2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-3 |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md) | research | — |

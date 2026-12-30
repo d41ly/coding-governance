@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit
 
-**Status:** OPEN · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
