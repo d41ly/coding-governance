@@ -2816,8 +2816,9 @@ routes = { next = "end", exit = "end", dropped = "end" }
 # needs. Read by guard.py's `check_expansion_value` alone: where no core row of the playbook kit's
 # layers.toml declares the point, policy-file.on-missing-expansion says whether the value is refused
 # or read as its catalogue default. No check of this file reads the table. A row whose value an adapter of an
-# optional kit fills adds `filled-by`, `<kit home>/<file>`: where no installed kit holds that file, the same key
-# decides (DEPL-dShippedRelease-22 S9). A row without it asks for the point alone.
+# optional kit fills adds `kit`, that kit's home, and `anchor`, one file of it, as an adapter row spells them: where no
+# installed kit holds that file, the same key decides (DEPL-dShippedRelease-22 S9). A row without them asks for the
+# point alone.
 [[selects]]
 key = "policy-file.proof"
 value = "signed"
@@ -2857,4 +2858,5 @@ point = "point.flow.release"
 key = "integrations.tracker"
 value = "mirror-out"
 point = "point.memory.ask-mirror"
-filled-by = "integrations/tracker_mirror.py"
+kit = "integrations"
+anchor = "tracker_mirror.py"

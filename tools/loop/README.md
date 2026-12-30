@@ -1439,9 +1439,9 @@ its directory put first on `sys.path` so its `guard` is never this kit's file of
   kit's minimal guard wherever this kit resolves; the push arm, `--push-range <base>..<tip>`, which
   the pre-push hook runs over a default-branch update; and the expansion rule,
   `check_expansion_value(key, value, points)`, over this definition's `[[selects]]` rows, each a key,
-  a value and the layer point that value needs, and with `filled-by` the file of the optional kit that
-  fills it, `<kit home>/<file>`, whose absence from this install is refused as an undeclared point is
-  (DEPL-dShippedRelease-22 S9), printed by the verb `--expansion`, which judges each
+  a value and the layer point that value needs, and with `kit` and `anchor` the home of the optional kit
+  that fills it and one file of that kit, whose absence from this install is refused as an undeclared point
+  is (DEPL-dShippedRelease-22 S9), printed by the verb `--expansion`, which judges each
   `<key>=<toml value>` line on stdin by that rule, prints one `loop-guard: refused · stdin:<n> · <why>`
   line per refused pair or unreadable line, and exits 2 on any, else 0, so the policy kit's
   `presets.py load` reaches the rule by subprocess and copies none of it (KICK-dKeptSession-1 S8). One

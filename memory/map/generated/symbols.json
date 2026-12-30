@@ -8443,6 +8443,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "check_answer_dash",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "check_answered_range",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"

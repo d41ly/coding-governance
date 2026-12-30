@@ -86,11 +86,11 @@ THE EXPANSION RULE, `check_expansion_value(key, value, points)`. A `[[selects]]`
 rows of the playbook kit's `layers.toml` declare, lack it, `policy-file.on-missing-expansion` decides:
 `refuse` raises LoopError naming the key, the value and the point, `fallback-reported` prints one
 `loop-guard: fallback` line and returns the catalogue default. A row missing a string `key`, `value`
-or `point` is a LoopError naming it. A row may carry `filled-by`, `<kit home>/<file>`, the file of the
-kit whose adapter fills the point for that value (DEPL-dShippedRelease-22 S9): where the point is
-declared and this install holds no such file, the same key decides, the line naming the file too. The
-file is only looked for, by `resolve_kit_dir`, and whether it fills the point is not checked. A
-`filled-by` of another shape is a LoopError.
+or `point` is a LoopError naming it. A row may carry `kit` and `anchor`, as an `[[adapter]]` row does: the
+home of the kit whose adapter fills the point for that value, and one file of it (DEPL-dShippedRelease-22
+S9). Where the point is declared and this install holds no such file, the same key decides, the line naming
+both too. The file is only looked for, by `resolve_kit_dir`, and whether it fills the point is not checked.
+One of the two without the other, or either of another shape, is a LoopError.
 
 THE EXPANSION VERB, `--expansion` (KICK-dKeptSession-1 S8, TOOL-dDeclaredLoop-2 S8): each non-blank
 `<key>=<toml value>` line on stdin judged by `check_expansion_value(key, value, read_core_points(), top)`,
@@ -211,16 +211,16 @@ def read_core_points():
     return {p for r in rows if isinstance(r, dict) and r.get("kind") == "core" for p in r.get("declares") or ()}
 
 
-#: a `[[selects]]` row's `filled-by`: a kit's home and one file of it
-FILLED_BY = re.compile(r"[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*")
+#: the two fields of a `[[selects]]` row that name the kit filling its value: that kit's home and one file of it
+FILLED_BY = {"kit": re.compile(r"[A-Za-z0-9_-]+"), "anchor": re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*")}
 
 
 def check_expansion_value(key, value, points, root="."):
-    """`value` for `key`, where no `[[selects]]` row ties it to a point `points` lacks or to a `filled-by`
-    file no installed kit holds; else, as `policy-file.on-missing-expansion` at `root`'s landed revision
+    """`value` for `key`, where no `[[selects]]` row ties it to a point `points` lacks or to a kit and an
+    anchor this install does not hold; else, as `policy-file.on-missing-expansion` at `root`'s landed revision
     says, a LoopError naming the key, the value, the point and that file under `refuse`, or the catalogue
     default, one line printed, under `fallback-reported`. A `[[selects]]` row missing a string `key`,
-    `value` or `point`, or whose `filled-by` is no `<kit home>/<file>`, is a LoopError."""
+    `value` or `point`, or whose `kit` and `anchor` are not a kit home and a file name, is a LoopError."""
     data, where = read_definition(KIT)
     rows = data.get("selects", [])
     if not isinstance(rows, list):
@@ -229,23 +229,23 @@ def check_expansion_value(key, value, points, root="."):
         missing = [f for f in ("key", "value", "point") if not isinstance(row, dict) or not isinstance(row.get(f), str)]
         if missing:
             raise LoopError(where, "[[selects]] row %d carries no string %s" % (n, ", ".join(missing)))
-        if "filled-by" in row and not (isinstance(row["filled-by"], str) and FILLED_BY.fullmatch(row["filled-by"])):
-            raise LoopError(where, "[[selects]] row %d carries a filled-by that is no <kit home>/<file>" % n)
+        if any(f in row for f in FILLED_BY) and not all(
+                isinstance(row.get(f), str) and rx.fullmatch(row[f]) for f, rx in FILLED_BY.items()):
+            raise LoopError(where, "[[selects]] row %d carries a kit and an anchor that are no kit home and no file name of it" % n)
     hit = next((r for r in rows if r["key"] == key and r["value"] == value), None)
     if hit is None:
         return value
     said = "%s = %s selects %s, " % (key, value, hit["point"])
     if hit["point"] not in points:
         said += "which no core row of the playbook kit's layers.toml declares"
-    elif "filled-by" not in hit:
+    elif "kit" not in hit:
         return value
     else:
-        home, _slash, anchor = hit["filled-by"].partition("/")
         try:
-            resolve_kit_dir(home, anchor, KIT)
+            resolve_kit_dir(hit["kit"], hit["anchor"], KIT)
             return value
         except LookupError:
-            said += "which %s fills, and no kit of this install holds that file" % hit["filled-by"]
+            said += "which %s of the %s kit fills, and no kit of this install holds that file" % (hit["anchor"], hit["kit"])
     policy, _guard = read_policy_modules()
     try:
         on = policy.resolve("policy-file.on-missing-expansion", str(root)).value
@@ -755,7 +755,8 @@ PLANTS = {
     "proof-signed-refuse": "policy_edit.py set policy-file.proof signed under refuse",
     "proof-signed-fallback": "policy_edit.py set policy-file.proof signed under fallback-reported",
     "filled-by-kit": "a scratch copy of the kits with no integrations kit: integrations.tracker = mirror-out under "
-                     "refuse, a row with no filled-by, mirror-out under fallback-reported, then with its file there, and two malformed filled-by",
+                     "refuse, a row that names no kit, mirror-out under fallback-reported, then with its file there, and "
+                     "a kit that is no string, a kit with no anchor and an anchor that is a path",
     "set-run-live": "owner-only: policy_edit.py set on a live run's branch, then raise",
     "set-run-open": "agents-within-mandate: policy_edit.py set on a live run's branch, a key then a floor member",
     "floor-readers": "an unlisted actor witness and an unrecorded transition, under the floor on, then off",
@@ -1005,8 +1006,8 @@ def run_guard_plant(case, top):
                          "policy-file.guard = owner-only admits an agent's write only as")
     elif case == "filled-by-kit":
         # DEPL-dShippedRelease-22 S9: the shipped row, over copies of the kits that hold no integrations kit
-        row = next(r for r in read_definition(KIT)[0]["selects"] if "filled-by" in r)
-        bare = next(r for r in read_definition(KIT)[0]["selects"] if "filled-by" not in r and r["point"] in read_core_points())
+        row = next(r for r in read_definition(KIT)[0]["selects"] if "kit" in r)
+        bare = next(r for r in read_definition(KIT)[0]["selects"] if "kit" not in r and r["point"] in read_core_points())
         layers = resolve_kit_dir("playbook", "layers.toml", KIT) / "layers.toml"
         write_fixture_files(top, dict(read_kit_copies(), **{
             "fx/%s/%s" % ("playbook", layers.name): layers.read_text(encoding="utf-8")}))
@@ -1015,21 +1016,22 @@ def run_guard_plant(case, top):
 
         def run_rule(name, asked, owed, needle):
             run_scenario(name, [sys.executable, "-B", "-c", FX_RULE, "fx/%s" % "loop", asked["key"], asked["value"]], owed, needle)
-        gone = "%s = %s selects %s, which %s fills, and no kit of this install holds that file" % (
-            row["key"], row["value"], row["point"], row["filled-by"])
+        gone = "%s = %s selects %s, which %s of the %s kit fills, and no kit of this install holds that file" % (
+            row["key"], row["value"], row["point"], row["anchor"], row["kit"])
         run_rule("refuse", row, 2, "%s; policy-file.on-missing-expansion is refuse" % gone)
-        run_rule("a row with no filled-by", bare, 0, "answers %s\n" % bare["value"])
+        run_rule("a row that names no kit", bare, 0, "answers %s\n" % bare["value"])
         write_staged(top, {mguard.POLICY: add_text('\n[policy-file]\non-missing-expansion = "fallback-reported"\n')})
         run_fixture_git(top, "commit", "-q", "-m", "fallback-reported")
         run_rule("fallback-reported", row, 0, "%s: fallback · %s · read as the catalogue default none, as "
                  "policy-file.on-missing-expansion = fallback-reported says\nanswers none\n" % (SAY, gone))
-        write_fixture_files(top, {"fx/%s" % row["filled-by"]: ""})
+        write_fixture_files(top, {"fx/%s/%s" % (row["kit"], row["anchor"]): ""})
         run_rule("the file there", row, 0, "answers %s\n" % row["value"])
-        spelled = 'filled-by = "%s"' % row["filled-by"]
-        for name, bad in (("a filled-by that is no string", "filled-by = 7"),
-                          ("one that names no kit", spelled.replace(row["filled-by"].partition("/")[0] + "/", ""))):
+        named, anchored = 'kit = "%s"\n' % row["kit"], 'anchor = "%s"\n' % row["anchor"]
+        spelled = named + anchored
+        for name, bad in (("a kit that is no string", "kit = 7\n" + anchored), ("a kit with no anchor", named),
+                          ("an anchor that is a path", named + 'anchor = "sub/%s"\n' % row["anchor"])):
             write_staged(top, {"fx/%s/loop.toml" % "loop": lambda t, bad=bad: t.replace(spelled, bad)})
-            run_rule(name, bare, 2, "[[selects]] row %d carries a filled-by that is no <kit home>/<file>\n" % (
+            run_rule(name, bare, 2, "[[selects]] row %d carries a kit and an anchor that are no kit home and no file name of it\n" % (
                 read_definition(KIT)[0]["selects"].index(row) + 1))
             run_reset()
     elif case == "landed-unread":

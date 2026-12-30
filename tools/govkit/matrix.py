@@ -25,6 +25,8 @@ descriptors' outcome probes exist to resolve.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -118,7 +120,7 @@ SCRATCH_EXPECT = {
 #: The deploy-tail factory, `INSTALL_ANSWERS`, `derive_bullet_placeholders` and `render_deploy_tail`,
 #: lives in `fixture_target.py` beside `build_target` since its second consumer, the deployer
 #: suite's recall closure (TOOL-dTotalRecall-21 S11).
-from fixture_target import (INSTALL_ANSWERS, derive_bullet_placeholders,  # noqa: E402,F401 — re-exported
+from fixture_target import (INSTALL_ANSWERS, build_target, derive_bullet_placeholders,  # noqa: E402,F401 — re-exported
                             render_deploy_tail, set_backlog_moved)
 
 
@@ -790,8 +792,53 @@ def check_moved_kit(tmp: pathlib.Path) -> None:
           was != now and f"mint: {eid} · {was} -> {now}" in lines, f"{was} -> {now}{NL}{p.stdout}{p.stderr}")
 
 
-#: The cases of `mint`, each a clone of this repository and so gov's alone: this file travels nowhere.
-MINT_CASES = {"mint-moved-kit": check_moved_kit}
+def check_answer_dash(tmp: pathlib.Path) -> None:
+    """`mint-answer-dash` (DEPL-dShippedRelease-126 AC3): no answer of the root's `deploy.toml` reaches the mint.
+
+    A scratch gov of one kit, whose `stream_ownership` holds an em dash and whose descriptor names it through
+    `MINT_PLANT`. The kit's home is not its id, and both its regenerate argv and the probe of its accepted stop name a
+    file by `{kit}`, so the two are read in one context or the stop is refused. `cmd_mint` runs in this process, and a
+    Refusal is exit 2 here as it is from `main`. The first row says that the plant refuses at all.
+    """
+    eid, home = "dash", f"{PFX}dash-home"
+    fx = build_target(tmp, "[answers]" + NL + 'stream_ownership = "a — b"' + NL, "mint-answer-dash", {
+        f"{PFX}{KIT_NAMES['govkit']}/registry.toml":
+            "[[entry]]" + NL + f'id = "{eid}"' + NL + 'descriptor = "{prefix}/dash-home/kit.toml"' + NL,
+        f"{home}/kit.toml":
+            f'id = "{eid}"' + NL + 'home = "dash-home"' + NL
+            + 'version_from = { file = "dash.sh", pattern = "^KIT_DASH_VERSION=" }' + NL + NL
+            + "[[files]]" + NL + 'include = ["dash.sh", "stop.py"]' + NL + 'role = "engine"' + NL + NL
+            + "[[regenerate]]" + NL + f'argv = [{json.dumps(sys.executable)}, "{{kit}}/stop.py"]' + NL + NL
+            + "[[outcome]]" + NL + "code = 3" + NL + 'probe = { must_exist = "{kit}/stop.py" }' + NL
+            + 'means = "asked-nothing"' + NL + "ok = true" + NL + MINT_PLANT,
+        f"{home}/dash.sh": "KIT_DASH_VERSION=1.0" + NL,
+        f"{home}/stop.py": "raise SystemExit(3)" + NL})
+    base = git(fx, "rev-parse", "HEAD").stdout.strip()
+    with open(fx / home / "stop.py", "a", encoding="utf-8", newline=NL) as fh:
+        fh.write("# moved by a case" + NL)
+    git(fx, "commit", "-qam", "move the kit")
+
+    def read_refusal(call) -> tuple:
+        """What `call` returned and what it printed, or 2 and the text of the Refusal it raised."""
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                return call(), out.getvalue()
+        except govkit.Refusal as e:
+            return 2, out.getvalue() + str(e)
+
+    desc = govkit.read_shipped_descriptors(fx)[eid][0]
+    rc, said = read_refusal(lambda: govkit.target_context(fx, govkit.load_deploy(fx), eid, desc))
+    check("mint-answer-dash: the answer is one that a target's context refuses, for this kit",
+          rc == 2 and "answers.stream_ownership" in said, f"exit {rc} · {said[:360]}")
+    rc, said = read_refusal(lambda: govkit.cmd_mint(fx, base, None))
+    check("mint-answer-dash: `mint` reads no answer, goes on past the kit's stop and exits 0",
+          rc == 0 and said.splitlines() == [f"mint: {eid} · 1.0 -> 1.1", f"mint: {eid} · asked-nothing · regenerate stopped"],
+          f"exit {rc} · {said[:360]}")
+
+
+#: The cases of `mint`, gov's alone, since this file travels nowhere: each over a clone of this repository or a scratch gov.
+MINT_CASES = {"mint-moved-kit": check_moved_kit, "mint-answer-dash": check_answer_dash}
 
 
 def print_verdict() -> int:
