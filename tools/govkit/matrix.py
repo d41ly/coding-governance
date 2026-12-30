@@ -221,6 +221,36 @@ def check_outcome_states(descs: dict, g: pathlib.Path, eid: str, rc: int,
               got is want, "means=%r accepted=%s" % (oc.get("means") if oc else None, got))
 
 
+def derive_probe_paths(block: dict, want: bool) -> set[str]:
+    """The strings of one `[[outcome]]` block's probe under every key the engine reads as `want`: found, or not."""
+    paths = set()
+    for key, key_want in govkit.OUTCOME_PROBE_KEYS.items():
+        spec = (block.get("probe") or {}).get(key) or []
+        if key_want is want:
+            paths |= set(spec if isinstance(spec, list) else [spec])
+    return paths
+
+
+def check_regenerate_tokens(descs: dict) -> list[tuple[str, str]]:
+    """Each `(entry, token)` that a landing of a kit with a `[[regenerate]]` row would meet and nothing answers.
+
+    `mint` resolves that kit's argvs and its `[[outcome]]` probes in `derive_home_ctx`. A miss in an argv is run with
+    its brace still in it, and a miss in a probe fails the term, so the stop that the row accepts reads as a refusal
+    (DEPL-dShippedRelease-128). A kit with no such row is not read: its tokens are a target's to answer.
+    """
+    rows = set()
+    for eid, (desc, _p) in descs.items():
+        regens = desc.get("regenerate") or []
+        if not regens:
+            continue
+        ctx = govkit.derive_home_ctx(ROOT, eid, desc)
+        read = {str(a) for blk in regens for a in blk.get("argv") or []}
+        for oc in desc.get("outcome", []):
+            read |= derive_probe_paths(oc, True) | derive_probe_paths(oc, False)
+        rows |= {(eid, token) for text in read for token in govkit.resolve_tokens(text, ctx)[1]}
+    return sorted(rows)
+
+
 def check_outcome_probes(tmp: pathlib.Path) -> None:
     """AN ACCEPTED NON-ZERO STOP MUST NAME SOMETHING THAT EXISTS — the class, then its instance.
 
@@ -275,14 +305,6 @@ def check_outcome_probes(tmp: pathlib.Path) -> None:
     # BY `want`, never by typed key (TOOL-dRedressedBar-11): every key the engine's own mapping says
     # must be found is one side, every key it says must not be is the other, so a key added to
     # `OUTCOME_PROBE_KEYS` joins this rule without an edit here.
-    def derive_probe_paths(block, want):
-        paths = set()
-        for key, key_want in govkit.OUTCOME_PROBE_KEYS.items():
-            spec = (block.get("probe") or {}).get(key) or []
-            if key_want is want:
-                paths |= set(spec if isinstance(spec, list) else [spec])
-        return paths
-
     _pairs = 0
     for eid, (d, _p) in sorted(descs.items()):
         _stops = [b for b in d.get("outcome", []) if b.get("ok")]
@@ -738,9 +760,12 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
     HEAD here is copied over the clone, so an uncommitted edit of `govkit.py` is what runs there, and each descriptor
     carrying a `[[regenerate]]` row gains `MINT_PLANT`. Both are committed, and that commit is `rev`. The objects are
     borrowed (`--shared`), which reaches across volumes where a hard link does not, and the build records stay out of
-    the work tree, as in the aged shape below: they are most of its files. A git step that fails raises.
+    the work tree, as in the aged shape below: they are most of its files. So does the process monitor's conf, which
+    would start a watcher over the clone, and a push from the clone has nowhere to go. A git step that fails raises.
+
+    ONE CLONE A RUN: a later case gets the same one, put back to `rev`, with whatever the case before it left removed.
     """
-    clone = tmp.resolve() / "mint-clone"
+    clone, mark = tmp.resolve() / "mint-clone", "refs/mint/base"
 
     def run_step(at: pathlib.Path, *args: str) -> str:
         """A git command the clone cannot be built without -> what it printed; a failure raises."""
@@ -749,9 +774,15 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
             raise RuntimeError(f"git {args[0]} exited {p.returncode}: {p.stderr.strip()}")
         return p.stdout
 
+    if clone.exists():
+        run_step(clone, "reset", "-q", "--hard", mark)
+        run_step(clone, "clean", "-fdxq")
+        return clone, run_step(clone, "rev-parse", mark).strip()
     run_step(ROOT, "clone", "-q", "--shared", "--no-checkout", "-c", "core.autocrlf=false", "-c", "user.name=t",
              "-c", "user.email=t@e", str(ROOT), str(clone))
-    run_step(clone, "sparse-checkout", "set", "--no-cone", "/*", "!/memory/builds/")
+    for remote in run_step(clone, "remote").split():
+        run_step(clone, "remote", "set-url", "--push", remote, "no-push")
+    run_step(clone, "sparse-checkout", "set", "--no-cone", "/*", "!/memory/builds/", "!/.process-monitor.conf")
     run_step(clone, "checkout", "-q", "-b", "fx")
     moved = [row[3:] for row in run_step(ROOT, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all",
                                          "--", PFX or ".").split("\0") if row]
@@ -768,7 +799,30 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
                 fh.write(MINT_PLANT)
     run_step(clone, "add", "-A")
     run_step(clone, "commit", "-q", "-m", "the tree under test")
-    return clone, run_step(clone, "rev-parse", "HEAD").strip()
+    run_step(clone, "update-ref", mark, "HEAD")
+    return clone, run_step(clone, "rev-parse", mark).strip()
+
+
+def run_mint_move(clone: pathlib.Path, rev: str, paths: list[str]) -> subprocess.CompletedProcess:
+    """`mint` from `rev`, as the lander starts it, once each of `paths` gained a comment line and the lot is committed."""
+    for rel in paths:
+        with open(clone / rel, "a", encoding="utf-8", newline=NL) as fh:
+            fh.write("# moved by a case" + NL)
+    run_in_clone(clone, "git", "commit", "-q", "-am", "move " + str(len(paths)) + " file(s)")
+    return run_in_clone(clone, sys.executable, str(clone / GOVKIT.relative_to(ROOT)), "mint", "--base", rev)
+
+
+def read_mint_stop(p: subprocess.CompletedProcess) -> str:
+    """The exit of a `mint` and what it said of a stop, from its head: a Refusal names the answer in its first words."""
+    failed = NL.join(ln for ln in p.stdout.splitlines() if " · FAILED · " in ln)
+    return f"exit {p.returncode} · {(failed or p.stderr)[:360]}"
+
+
+def derive_move_path(clone: pathlib.Path, eid: str, desc: dict) -> str:
+    """The first script `eid` ships that takes a `#` comment and does not hold its version, which a move must not touch."""
+    held = "/".join(filter(None, [(desc.get("home") or "").rstrip("/"), desc["version_from"]["file"]]))
+    return next(rel for rel in govkit.derive_measured_paths(clone, eid, desc)[0]
+                if rel.endswith((".sh", ".py")) and rel != held)
 
 
 def check_answers_armed(deploy: dict, descs: dict) -> bool:
@@ -810,11 +864,7 @@ def check_moved_kit(tmp: pathlib.Path) -> None:
     if not armed:
         return
     was = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
-    argv = govkit.derive_regenerate_argvs(clone, eid, desc)[0]
-    with open(clone / argv[1], "a", encoding="utf-8", newline=NL) as fh:
-        fh.write("# moved by a case" + NL)
-    run_in_clone(clone, "git", "commit", "-q", "-am", "move the kit")
-    p = run_in_clone(clone, sys.executable, str(clone / GOVKIT.relative_to(ROOT)), "mint", "--base", rev)
+    p = run_mint_move(clone, rev, [govkit.derive_regenerate_argvs(clone, eid, desc)[0][1]])
     lines = p.stdout.splitlines()
     now = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
     check("mint-moved-kit: `mint` goes on past the stop the kit declares, exit 0",
@@ -868,8 +918,80 @@ def check_answer_dash(tmp: pathlib.Path) -> None:
           f"exit {rc} · {said[:360]}")
 
 
-#: The cases of `mint`, gov's alone, since this file travels nowhere: each over a clone of this repository or a scratch gov.
-MINT_CASES = {"mint-moved-kit": check_moved_kit, "mint-answer-dash": check_answer_dash}
+def check_mint_descriptors(_tmp: pathlib.Path) -> None:
+    """`mint-descriptors` (DEPL-dShippedRelease-128 AC3): no kit with a `[[regenerate]]` row names a token nothing answers.
+
+    One row an offender, over a population read from the registry. The two plants come after it, each a copy of one
+    entry with one string added, since a walk that read argvs alone, or probes alone, would find the tree as clean.
+    """
+    descs = govkit.read_shipped_descriptors(ROOT)
+    kits = sorted(eid for eid, (desc, _p) in descs.items() if desc.get("regenerate"))
+    print(f"mint descriptors · {len(kits)} with a [[regenerate]] row · {', '.join(kits)}")
+    check("mint-descriptors: at least one entry carries a [[regenerate]] row", bool(kits))
+    if not kits:
+        return
+    missed = check_regenerate_tokens(descs)
+    for eid, token in missed:
+        check(f"mint-descriptors: '{eid}' names {{{token}}}, which gov's own landing cannot answer", False)
+    check("mint-descriptors: every argv and probe string of each of them resolves", not missed, str(missed))
+    eid, token = kits[0], "stream_ownership"
+    desc, rel = descs[eid]
+    for what, key, block in (
+            ("an argv", "regenerate", {"argv": ["bash", f"{{{token}}}"]}),
+            ("a must_exist", "outcome", {"code": 3, "probe": {"must_exist": [f"{{kit}}/{{{token}}}"]}})):
+        got = check_regenerate_tokens({eid: ({**desc, key: [*desc.get(key, []), block]}, rel)})
+        check(f"mint-descriptors: a token planted in {what} is returned with its entry", (eid, token) in got, str(got))
+
+
+def check_mint_population(tmp: pathlib.Path) -> None:
+    """`mint-regenerate-kits` (DEPL-dShippedRelease-128 AC1): one landing that moves every kit with a `[[regenerate]]` row.
+
+    The entries are read from the registry of the clone and each has one script moved, so one `mint` raises them all
+    and runs every regenerate they declare. `accepted` is a raise that a `mint` of exit 0 printed. One that ends
+    otherwise lands nothing, since the lander drops its writes, so every entry reads `refused` then, and the row on
+    the exit quotes the one it stopped at: `mint` goes no further than its first refusal.
+    """
+    clone, rev = build_mint_clone(tmp)
+    kits = {eid: desc for eid, (desc, _p) in sorted(govkit.read_shipped_descriptors(clone).items())
+            if desc.get("regenerate")}
+    check("mint-regenerate-kits: at least one entry carries a [[regenerate]] row", bool(kits))
+    if not kits:
+        return
+    p = run_mint_move(clone, rev, [derive_move_path(clone, eid, desc) for eid, desc in kits.items()])
+    still = [eid for eid in kits
+             if not any(ln.startswith(f"mint: {eid} · ") and " -> " in ln for ln in p.stdout.splitlines())]
+    accepted = [eid for eid in kits if p.returncode == 0 and eid not in still]
+    for eid in kits:
+        print(f"{eid} · {'accepted' if eid in accepted else 'refused'}")
+    print(f"mint-regenerate-kits · {len(accepted)} accepted of {len(kits)}")
+    check("mint-regenerate-kits: `mint` over a move of every one of them exits 0", p.returncode == 0, read_mint_stop(p))
+    check("mint-regenerate-kits: ...and raises each", not still, ", ".join(still))
+
+
+def check_no_outcome_kit(tmp: pathlib.Path) -> None:
+    """`mint-no-outcome-kit` (DEPL-dShippedRelease-128 AC2): a kit with a `[[regenerate]]` row and no `[[outcome]]` row lands.
+
+    No row of its own says what an exit of its regenerate means, so 0 alone is accepted. The first row holds that the
+    kit is still such a one.
+    """
+    eid = "review-harness"
+    clone, rev = build_mint_clone(tmp)
+    desc = govkit.read_shipped_descriptors(clone)[eid][0]
+    check(f"mint-no-outcome-kit: '{eid}' declares a [[regenerate]] row and no [[outcome]] row",
+          bool(desc.get("regenerate")) and not desc.get("outcome"))
+    was = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
+    p = run_mint_move(clone, rev, [derive_move_path(clone, eid, desc)])
+    now = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
+    check("mint-no-outcome-kit: `mint` over a move of it exits 0", p.returncode == 0, read_mint_stop(p))
+    check("mint-no-outcome-kit: ...and its version moved on its constant line",
+          was != now and f"mint: {eid} · {was} -> {now}" in p.stdout.splitlines(), f"{was} -> {now}{NL}{p.stdout}{p.stderr}")
+
+
+#: The cases of `mint`, gov's alone, since this file travels nowhere: each over a clone of this repository, a scratch gov,
+#: or the descriptors as they stand.
+MINT_CASES = {"mint-descriptors": check_mint_descriptors, "mint-moved-kit": check_moved_kit,
+              "mint-answer-dash": check_answer_dash, "mint-regenerate-kits": check_mint_population,
+              "mint-no-outcome-kit": check_no_outcome_kit}
 
 
 def print_verdict() -> int:

@@ -12988,9 +12988,19 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_mint_descriptors",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "check_mint_outcomes",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_mint_population",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "check_mint_verb",
@@ -13161,6 +13171,11 @@
       "id": "check_no_cas",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_no_outcome_kit",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "check_no_runstate",
@@ -15131,6 +15146,11 @@
       "id": "check_refused_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_regenerate_tokens",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "check_registered",
@@ -23978,6 +23998,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "derive_move_path",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "derive_move_scenarios",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -24751,6 +24776,11 @@
       "id": "derive_probe_labels",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
+    },
+    {
+      "id": "derive_probe_paths",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "derive_probe_verdict",
@@ -43771,6 +43801,11 @@
       "id": "read_mint_authority",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_mint_stop",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "read_mint_unit",
@@ -64546,6 +64581,11 @@
       "id": "run_meta_check",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "run_mint_move",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "run_minter",
