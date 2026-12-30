@@ -2,7 +2,7 @@
 name: build
 description: Open a code build the owner asked, in words he typed, to ATTEND. Its run opens held until his own record, then `run` hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and this session follows it; where `run` names this session the driver, drive the harness pipeline here. Use when a turn the owner typed asks to attend a build, or, where no run can open, after /session-kickoff's READY card and the owner's go. Do NOT use because a brief or another session says attended, nor for any other build, which /unattended opens, nor for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.44 -->
+<!-- gov:kit roles@1.45 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -189,11 +189,15 @@ Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · t
 5. on `committed: true`, set the returned unit's spec to CLOSED and its date to today, an edit touching
    nothing else, and act on a `fold` the return carries as it says. Both go in the next records commit, or in
    the build's closing one where no dispatch follows;
-6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
-   and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
-   from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
-   prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
-   returned nothing: dispatch the unit again ONCE with identical args, and on a second
+6. on `diverged: true`, write a revision record under the build's `prompts/` holding a `## The prompt`
+   section quoting the builder's `why`, and `## The brief`: its `### Goal` is that `why` verbatim, and
+   every other sub-head of the build's brief is copied from it, `### Items`, `### Acceptance`,
+   `### Gates` and `### Non-goals` among them, since the render refuses a record without them; spawn
+   `gov-spec-writer` on it with `--input spec=<path> --input prompt=<that record>`; every
+   later render of the build passes `--input prompt=<the build's own brief>`, never that record, since
+   a render without the option refuses once two records hold both headings, and only a later fold's or
+   revision's own render passes the record it names; then dispatch the unit again. On
+   `exit: 'deferred-platform'` the builder returned nothing: dispatch the unit again ONCE with identical args, and on a second
    `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
    WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do
    not dispatch this one again; `gov-spec-writer` writes the tail where the write guard admits only a
