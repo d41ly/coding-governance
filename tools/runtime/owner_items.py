@@ -102,7 +102,8 @@ SAY = "owner item"
 #: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4); and the order of one landing under
 #: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3); and a landing which that
 #: queue neither admitted nor held back, `landing-admission`, and a landing's review that was fired and never disposed,
-#: `landing-review-stalled`, which waits.py raises (DEPL-dShippedRelease-106 S11, S49); and the full
+#: `landing-review-stalled`, which waits.py raises, and the loop kit's `deploy_items.py` where none can run
+#: (DEPL-dShippedRelease-106 S11, S49, DEPL-dShippedRelease-125 S31); and the full
 #: bar on a landed commit that was refused twice, gave no verdict in its time or could not be published, which the loop
 #: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7); and the four of a commit's promotion into an environment, which
 #: the integrations kit's release program raises (DEPL-dShippedRelease-15): its approval, an engine or a verify that gave no

@@ -173,7 +173,8 @@
 # `nothing-pushed` takes its build out of the queue through `deploy_items.py queue-exit --why landed`. The landing
 # stands either way: a row that could not be written prints `queue exit not written · <why>` and moves no exit code.
 # One the queue admitted and a later step `refused` takes its build out too, `--why refused`, so a landing typed by hand
-# holds nobody back (DEPL-dShippedRelease-106 S56); the loop kit's `land` writes that row itself, so it is left to it.
+# holds nobody back (DEPL-dShippedRelease-106 S56); the loop kit's `land` writes that row itself, so it is left to it. A landing of a
+# build's records alone writes neither row (DEPL-dShippedRelease-125 S34).
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
 PUSH_MAIN_VERSION=1.12   # gov:kit push-main@1.12 — the deployer's read
@@ -1936,6 +1937,7 @@ print_ticket_breach() { # the tip this landing stood on, or empty for none known
 # goes on. WHAT THIS DOES NOT CHECK: that a queue which did not answer would have held this build back.
 QUEUE_ASKED=""
 QUEUE_ADMITTED=""  # set once the queue admitted this landing
+QUEUE_RECORDS=""   # set where it is a landing of the build's records alone, which took no place in the queue
 QUEUE_RC=""        # `resolve_queue_program`'s answer, empty before it is asked
 QUEUE_PY=""        # the python that runs the queue's program, and that program
 QUEUE_PROGRAM=""
@@ -1972,7 +1974,8 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
   out=${out//$'\r'/}
   printf '%s\n' "$out" >&2
   case "$rc" in
-    0) QUEUE_ADMITTED=1; return 0 ;;
+    0) QUEUE_ADMITTED=1; [ "${out##*$'\n'}" != "admit — $SLUG · records-only · no queue order" ] || QUEUE_RECORDS=1
+       return 0 ;;
     3) read_landing_ticket || :   # an unread ticket is read once more by the drop itself
        TICKET_DROP=1
        echo "push-main: the landing queue holds '$SLUG' back, so nothing was pushed (exit 5). Run the same command again once it is this build's turn." >&2
@@ -1992,10 +1995,12 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
 # before this line. A landing the queue admitted and a later step refused takes each of its trees out as well, unless the
 # loop kit's `land` runs this lander, which names GOV_ADMIT_MARK and writes that row itself (DEPL-dShippedRelease-106 S56). What
 # was landed or refused stands whatever happens here, so a failure is one line and never the exit. WHAT THIS DOES NOT DO:
-# write a row for a landing that admission stopped, whose build keeps its place, or for one that names no build.
+# write a row for a landing that admission stopped, whose build keeps its place, for one that names no build, or for one of a
+# build's records alone, landed or refused: it took no place, and an entry of the build is its next run's (DEPL-dShippedRelease-125 S34).
 write_queue_leave() { # -> 0 always; the row's line, or why it was not written
   local out rc stands="The landing stands" why=landed
   local -a tree=()
+  [ -z "$QUEUE_RECORDS$RECORDS_AFTER_CLOSE" ] || return 0
   case "$LAND_CLASS" in
     landed-gated|landed-ungated|nothing-pushed) tree=(--tree "$(git rev-parse -q --verify "$LAND_SHA^{tree}" 2>/dev/null)") ;;
     refused) [ -n "$QUEUE_ADMITTED" ] && [ -z "${GOV_ADMIT_MARK:-}" ] || return 0

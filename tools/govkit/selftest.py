@@ -11137,6 +11137,7 @@ PUBLIC_REMOTE_PLANTS = (
     # The receipt step's case `remote-survives` runs the `apply` over it.
     ("dSR-63 S1, dSR-99 AC1", "https://{host}/g?x=https://{pw}@{host}/g", True, None, False),
     ("dSR-98 S1", "https://{host}/g?x=ssh://user:{pw}@{host}/g", True, None, False),
+    ("dSR-125 AC30", "ssh://git@{host}/g?x=https://{pw}@{host}/g", True, None, False),
     # No credential: the address stands as it is, an `@` in its path with it.
     ("dSR-63 AC2", "ssh://git@{host}/g", False, "ssh://git@{host}/g", True),
     ("dSR-96 AC2", "git+ssh://git@{host}/g", False, "git+ssh://git@{host}/g", False),

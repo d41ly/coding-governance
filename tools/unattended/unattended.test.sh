@@ -23297,6 +23297,11 @@ cl_out=$( LANDER=echo; RUN_CLAIMS=on; resolve_position_engine() { :; }; render_l
 same "DSR159 a close lands through the queue, and by the lander alone with the claims off or no loop kit" "${cl_out#*unattended.sh }" "--deploy land tFix
 echo --land --slug tFix
 echo --land --slug tFix"
+# ---- DEPL-dShippedRelease-125 S6: the recipe a hand-off writes for its owner lands the same way. Staged: the lander's own `--land`
+# ---- back in the recipe, whatever the claims read.
+cl_out=$( LANDER=echo; LANDER_MODE=in-place; RUN_CLAIMS=on; resolve_position_engine() { :; }; render_handoff_recipe tFix none )
+same "DSR125 S6 a hand-off's recipe lands through the queue" "$(sed -E 's#bash [^ ]*unattended\.sh#DRIVER#g' <<<"$cl_out")" \
+  "in the run worktree: echo --prepare --slug tFix && DRIVER --deploy land tFix && DRIVER --settle tFix"
 # ---- DEPL-dShippedRelease-58: the recommendation of a landing is refused before the scoring where the commit is not
 # ---- here, and where the index holds anything else, which its own commit would carry.
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix nosuch 2>&1); cl_rc=$?

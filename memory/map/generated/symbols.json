@@ -2278,6 +2278,11 @@
       "file": "tools/workflows/check-verifier-fanout.test.sh"
     },
     {
+      "id": "arm_adapter_defaults",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "arm_add_level_1",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -8511,6 +8516,11 @@
       "id": "check_answer_dash",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "check_answer_lost",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_answered_range",
@@ -15768,6 +15778,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_unpinned",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_values",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -16194,6 +16209,11 @@
     },
     {
       "id": "check_same_tree",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_same_tree_admit",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -24801,6 +24821,11 @@
       "id": "derive_pin_index",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
+    },
+    {
+      "id": "derive_pin_refusal",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_pin_state",
@@ -37376,6 +37401,11 @@
       "id": "read_adapter_argv",
       "kind": "function",
       "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "read_adapter_defaults",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_adapter_rows",
@@ -71173,6 +71203,11 @@
       "file": "tools/unattended/check-playbook.test.sh"
     },
     {
+      "id": "seed_adapter_default",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "seed_adopter",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -74386,6 +74421,11 @@
       "id": "test_per_id_reds_alone",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_pin_excused",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_platform_refusal",
@@ -79441,6 +79481,11 @@
       "id": "write_pin_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_pin_item",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_pinned_driver",

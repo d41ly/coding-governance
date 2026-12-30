@@ -42,6 +42,11 @@ graph answers no tip for is refused. A diff review
 takes no `preset`, so its lenses are the diff kind's defaults until a row of `lenses.toml` names `landing`, and `lenses`
 says which it is.
 
+A refusal of `--landing` that says something of the landing opens on a class after the flag, one word and ` · `: `linear-history` where the
+history holds no prepared merge to tell the tip before it by, `unlanded`, `no-tip` and `no-range` where the tip its record names is no commit
+here or is that commit itself, `run-records` where its range writes no one run record, and `no-loop-kit`. The loop kit reads that word
+(DEPL-dShippedRelease-125 S30). A refusal with none is a read that did not answer, and says nothing of the landing.
+
 Exit 0 = printed · 2 = refused, one stderr line naming the flag, the backslash or `SPEC_SUBJECT_PATH`.
 
 WHAT IT DOES NOT CHECK: whether an `optIn` key is a shipped opt-in lens of the preset, or its value a
@@ -148,14 +153,14 @@ def read_landing_prior(sha, root):
         p = subprocess.run([sys.executable, str(script), "outcome", sha], cwd=root, stdin=subprocess.DEVNULL,
                            capture_output=True, encoding="utf-8", errors="replace", timeout=OUTCOME_BOUND_S)
     except LookupError as e:
-        raise Refused("--landing: %s" % e)
+        raise Refused("--landing: no-loop-kit · %s" % e)
     except subprocess.TimeoutExpired:
         raise Refused("--landing: %s outcome did not answer within %d s" % (anchor, OUTCOME_BOUND_S))
     said = dict(ln.split(": ", 1) for ln in p.stdout.splitlines() if ": " in ln)
     source = RECORDED if said.get("from") == "record" else said.get("prior-source", "")
     if said.get("from") == "remote" and source != DERIVED:
-        raise Refused("--landing: this node holds no outcome record of %s, and the tip before it is not derived: %s" % (
-            sha[:8], source or "it is " + said.get("class", "of no class")))
+        raise Refused("--landing: %s · this node holds no outcome record of %s, and the tip before it is not derived: %s" % (
+            "linear-history" if source else "unlanded", sha[:8], source or "it is " + said.get("class", "of no class")))
     if p.returncode != 0 or source not in (RECORDED, DERIVED):
         raise Refused("--landing: %s outcome exited %d: %s" % (
             anchor, p.returncode, ((p.stdout + p.stderr).strip().splitlines() or ["no reason"])[-1]))
@@ -163,9 +168,9 @@ def read_landing_prior(sha, root):
     try:
         base = read_git(root, "rev-parse", "--verify", "--end-of-options", tip + "^{commit}")
     except Refused:
-        raise Refused("--landing: the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
+        raise Refused("--landing: no-tip · the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
     if base == sha:   # a landing run again over a commit the default branch held already
-        raise Refused("--landing: the outcome record of %s names that commit itself as the tip before it, so there is no range to review" % sha[:8])
+        raise Refused("--landing: no-range · the outcome record of %s names that commit itself as the tip before it, so there is no range to review" % sha[:8])
     return base, source
 
 
@@ -176,7 +181,7 @@ def read_landing_pin(sha, root):
     closed = set(read_git(root, "log", "-1", "--format=", "--name-only", "%s..%s" % (base, head), "--",
                           ":(top,glob)**/builds/*/RUN.md").splitlines())
     if len(closed) != 1:
-        raise Refused("--landing: the newest commit of %s..%s on a run record writes %d of them, so whose review this is "
+        raise Refused("--landing: run-records · the newest commit of %s..%s on a run record writes %d of them, so whose review this is "
                       "stays unsaid" % (base[:8], head[:8], len(closed)))
     return {"kind": "diff-review", "base": base, "base-source": source, "head": head,
             "reviewDir": os.path.dirname(closed.pop()) + "/reviews",

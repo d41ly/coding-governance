@@ -1046,7 +1046,7 @@ def check_late_lease(w, sha):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": sid}):
             rc, said = w.run_verb(clone, "late-records", "--slug", name)
         got.append((label, rc, said.strip()))
-        want.append((label, code, "late-records — %s · %s" % (name, line)))
+        want.append((label, code, ("deploy.late-records — refused · dead probe · " if code == 2 else "late-records — %s · " % name) + line))
     run_ask("carried, held by another run", 0, "carry-forward · live-holder")
     run_ask("carried, held by this session", 1, mine, w.b, FX_SID_NEXT)
     with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}), mock.patch.multiple(
@@ -1061,9 +1061,15 @@ def check_late_lease(w, sha):
                             ("exit 2", 2, "lease not written — the slug has no shape")):
         with mock.patch.multiple(di, read_build_leases=lambda _root: {name: di.LEASE_HANDED}, test_newest_carried=lambda *_args: True,
                                  run_queue_driver=lambda _root, _script, *_args, rc=rc, line=line: (rc, [line])):
-            run_ask("carried, the fence read " + label, 1, "refused · the fence read names no other holder, exit %d: %s" % (rc, line))
+            run_ask("carried, the fence read " + label, 2, "the fence read names no other holder, exit %d: %s" % (rc, line))
     w.write_hub_commit(lease, "no lease at all\n")
-    run_ask("carried, a lease nobody can read", 1, "refused · its build lease reads 'unknown', and nobody can say whose it is")
+    unread = "the build lease of %s reads 'unknown', and nobody can say whose it is" % name
+    run_ask("carried, a lease nobody can read", 2, unread)
+    with mock.patch.multiple(di, check_unleased=lambda *_args: (True, "planted"), check_close_due=lambda *_args: None,
+                             print_standing_close=lambda *_args: False):
+        rc, said = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-125 AC9: over it a close whose terms hold is held as a dead probe, and owes no landing", (rc, said) == (
+        3, "close — %s · held · test_late_records_lease · dead probe · %s\n" % (name, unread)), (rc, said))
     run_fixture_git(w.hub, "update-ref", "-d", lease)
     run_ask("carried, no lease on the remote", 0, "carry-forward · none")
     run_fixture_git(w.hub, "update-ref", lease, live)
@@ -1075,7 +1081,7 @@ def check_late_lease(w, sha):
         w.write_lease(name, "landed")
         run_ask("finished, terminal", 0, di.LEASE_OVER)
     run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
-    run_ask("the remote gone", 1, "refused · the build leases do not read: ")
+    run_ask("the remote gone", 2, "the build leases do not read: ")
     run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, whole)
     for (label, code, line), (_label, rc, said) in zip(want, got):
         w.check("DEPL-dShippedRelease-94 AC2: %s, late-records exits %d" % (label, code), rc == code and (
@@ -1099,17 +1105,17 @@ def check_fence_causes(w):
     causes that name another holder or none, no lease, and every other, a cause nobody here knows among them."""
     tail = " · %s/build · %s · node a" % (di.FX_BUILD, di.FX_BUILD)
     rows = [(1, ["lease refused — " + cause + tail], cause) for cause in di.FENCE_CAUSES]
-    rows += [(0, ["fence — none · no lease on the remote"], di.LEASE_NONE)] + [(rc, said, "") for rc, said in (
+    rows += [(0, ["fence — none · no lease on the remote"], di.LEASE_NONE),
+             (0, ["fence — refs/gov/leases/%s/build %s %s" % (di.FX_BUILD, "1" * 40, "2" * 40)], "")] + [(rc, said, di.DEAD) for rc, said in (
         (1, ["lease refused — offline" + tail]), (1, ["lease refused — epoch-fence" + tail]), (1, ["lease refused — nobody" + tail]),
         (1, ["lease refused — "]), (0, ["lease refused — live-holder" + tail]), (2, ["lease refused — live-holder" + tail]),
         (1, ["a warning", "lease refused — live-holder" + tail]), (1, ["lease refused — live-holder" + tail, "a warning"]),
         (1, ["fence — none · no lease on the remote"]), (0, ["fence — none · leases are off"]),
-        (0, ["fence — refs/gov/leases/%s/build %s %s" % (di.FX_BUILD, "1" * 40, "2" * 40)]),
         (2, ["lease not written — no shape"]), (0, ["no output, exit 0"]))]
     got = [di.derive_fence_cause(rc, said) for rc, said, _cause in rows]
     w.check("DEPL-dShippedRelease-94 S1: a fence read lets records by on a cause that names another holder or none, and on "
-            "nothing else, each other one said", [g[0] for g in got] == [r[2] for r in rows] and all(
-                bool(g[0]) != bool(g[1]) for g in got), got)
+            "nothing else, each other one said, and a dead probe but for the lease this session holds (DEPL-dShippedRelease-125 S18)",
+            [g[0] for g in got] == [r[2] for r in rows] and all((g[0] in ("", di.DEAD)) == bool(g[1]) for g in got), got)
 
 
 def read_landing_range(w, sha):
@@ -1313,7 +1319,7 @@ def check_range_reads(w, base, merge, close, onto, off):
     def read_named(facts, pin, sha=onto):
         with mock.patch.object(di, "read_pin_range", lambda *_args: pin):
             try:
-                return di.test_report_names_landing(facts, sha, w.a)
+                return di.test_report_names_landing(facts, "CLEAN", sha, w.a)
             except (di.RangeUnpinned, di.RangeUnreadable) as e:
                 return str(e)
     past = "this node holds no outcome record of %s, and its review starts at %%s, past the tip %s that is derived here" % (
@@ -1749,8 +1755,7 @@ def check_reason_record(w):
     the build's transition by, and the close reads it on the default branch as no forgery (AC3). Then each reason of `FX_REASONS` leaves
     one row and one verdict, and a node that can tell no range writes a report without one only where such a report disposes. Last, the
     walk over this module's own text, and over it with a reader of the table put in each of three ways (AC4).
-    WHAT IT DOES NOT CHECK: the driver and the lander around that records landing, which `landing-written` walks with a clean record, and
-    which landing a report with no range disposes (DEPL-dShippedRelease-131)."""
+    WHAT IT DOES NOT CHECK: the driver and the lander around that records landing, which `landing-written` walks with a clean record."""
     unit, folder = "TOOL-%s-1" % di.FX_BUILD, "memory/builds/%s/reviews/" % di.FX_BUILD
     sha = write_core_landing(w, files=di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]))
     write_core_plant(w, sha, "GREEN")
@@ -1774,8 +1779,8 @@ def check_reason_record(w):
     for what, fields, pin, why in (
             ("whose record names no unit", {"units": "-"}, None, "names no unit a review could serve"),
             ("whose range the pin did not answer", {}, ValueError("dead probe · planted"), "refused · dead probe · planted"),
-            ("this node can tell no range of", {}, di.RangeUnpinned("planted: no pin"),
-             "%sno range · planted: no pin\n%sno report without a range disposes this landing\n" % (head, head))):
+            ("whose pin refused and then answered", {}, [di.PinRefused("planted", "no pin"), (base, di.PIN_RECORDED)],
+             "%sno range · planted · no pin\n%sno report without a range disposes this landing\n" % (head, head))):
         with mock.patch.multiple(di, read_landing=lambda *_args, fields=fields: (di.RECORDED, {**landed, **fields}),
                                  read_pin_range=mock.Mock(side_effect=pin, return_value=(base, di.PIN_RECORDED))):
             got = run_reason("the review died")
@@ -1832,9 +1837,10 @@ def check_reason_record(w):
         got[reason] = rows[0]["reason"] if len(rows) == 1 and text.count("\n") == kept.count("\n") else (text, rows)
     w.check("DEPL-dShippedRelease-130 S2: whatever a reason holds, its record has one row, one verdict and as many lines", got == FX_REASONS,
             got)
-    bare = render_given("a | b", side_effect=di.RangeUnpinned("planted: no pin"))
+    bare = render_given("a | b", side_effect=di.PinRefused("planted", "no pin"))
     w.check("DEPL-dShippedRelease-130 S1: a report with no range is the same one without that line, and is written where it disposes",
-            bare == "".join(ln for ln in kept.splitlines(True) if "Reviewed range" not in ln) != kept, bare)
+            bare == "".join(ln for ln in kept.replace("landing:" + sha[:8], di.PIN_REF + "planted").splitlines(True) if (
+                "Reviewed range" not in ln)) != kept, bare)
     source = pathlib.Path(di.__file__).read_text(encoding="utf-8")
     heading, sites = di.read_table_sites(source)
     w.check("DEPL-dShippedRelease-130 AC4: the module spells the heading of the table in its writer alone, in no comparison",
@@ -2016,6 +2022,39 @@ def check_review_unfired(w, sha):
             "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
 
 
+def check_review_unpinned(w, sha):
+    """DEPL-dShippedRelease-125 AC21 over the green landing of `sha`, whose own tree owes it a review, on a node with no outcome record of
+    it: no prepared merge is under it, so the pin refuses. Two walks fire nothing, leave the field and raise one owner item, which
+    names the class. The owner's reason disposes the landing by a report that states no range, and the close's term takes that report
+    while the pin refuses with that class, and no longer once it answers. Every plant is taken back, the field `unfired` again."""
+    record, unit = di.resolve_outcome_path(sha, w.a), "TOOL-%s-1" % di.FX_BUILD
+    kept = record.read_bytes()
+    record.unlink()
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    stood = w.read_ref(ref)
+    write_landing_plant(w, sha, units=unit, core="green")
+    got = [w.run_verb(w.a, "review", di.FX_BUILD, sha) for _walk in range(2)]
+    items, folder = di.read_build_items(di.REVIEW_ITEM, di.FX_BUILD, w.a, "%s-linear-history" % sha[:12]), "memory/builds/%s/reviews" % di.FX_BUILD
+    w.check("DEPL-dShippedRelease-125 AC21: over a refused pin no walk fires a review, the field stays, and one item names the class", all(
+        rc == 3 and "review — %s · unfired · pin refused · linear-history · this node holds no outcome record of " % sha[:8] in said and
+        '"trigger": ' not in said for rc, said in got) and dict(read_record(w, w.b, sha)[2])["review"] == "unfired" and
+        len(items) == 1, (got, items))
+    rc, said = w.run_verb(w.a, "dispose-with-reason", sha, "--reason", "no merge is here to review")
+    field = dict(read_record(w, w.b, sha)[2])["review"]
+    [path] = (w.a / folder).glob("*-landing-%s.md" % sha[:8])
+    text = path.read_text(encoding="utf-8")
+    with mock.patch.object(di, "read_landing_report", lambda *_args: (1, path.name, text)):
+        held = [di.check_review_field(di.FX_BUILD, sha, field, w.a)]
+        record.write_bytes(kept)
+        held.append(di.check_review_field(di.FX_BUILD, sha, field, w.a))
+    w.check("DEPL-dShippedRelease-125 AC21: the owner's reason disposes it, its report placed at that class, and the term takes the report "
+            "only while the pin refuses so", rc == 0 and field == "disposed · 1 finding(s) · %s/%s" % (folder, path.name) and
+            "| 1 | owner | pin:linear-history | confirmed | " in text and "Reviewed range" not in text and
+            held == ["", "forged · landing"], (rc, said, field, held, text))
+    path.unlink()
+    run_fixture_git(w.hub, "update-ref", ref, stood)
+
+
 def check_clean_record(w, sha, other):
     """DEPL-dShippedRelease-113 over the green landing of `sha`, whose review nobody disposed yet. The return of a review that found
     nothing is written down as a clean record of this landing and disposed (AC1). Asked again the verb prints what stands, and a
@@ -2168,7 +2207,7 @@ def check_return_bound(w, span, other, run_record, read_state):
     got = run_record(whole)
     outcome.write_bytes(kept)
     w.check("DEPL-dShippedRelease-142 AC3: a landing this node can pin no range of is refused in the pin's words, and writes nothing", got == (
-        2, "%spin refused · this node holds no outcome record of %s, and the tip before it is not derived: prior-underived · no merge the "
+        2, "%spin refused · linear-history · this node holds no outcome record of %s, and the tip before it is not derived: prior-underived · no merge the "
            "lander prepared is on the first-parent line of %s\n" % (head, sha[:8], sha)) and read_state() == stood, got)
     older, wrote = run_fixture_git(w.a, "commit-tree", sha + "^{tree}", "-m", "an older tip"), []
     with mock.patch.multiple(di, read_pin_range=lambda *_args: (older, di.PIN_RECORDED), derive_landing_prior_tip=lambda *_args: base,
@@ -2378,8 +2417,8 @@ def check_facts_door(w):
 
 def check_pin_door(w):
     """DEPL-dShippedRelease-109 S3 with no landing: what the close makes of each answer of the review harness kit's pin, a stand-in for
-    that script in its place. The base it prints decides, its refusal is this node's `unpinned` in its own words, and every other
-    answer is a dead probe, which is neither."""
+    that script in its place. The base it prints decides, a refusal with a class holds by that class and never as a forgery, and every
+    other answer is a dead probe, a refusal with no class among them (DEPL-dShippedRelease-125 S30)."""
     home, sha, got, want = w.top / "pin", "1" * 40, {}, {}
     honest = render_review_report("2" * 40, sha, "CLEAN")
     dead = "dead probe · %s --landing read no pin, " % di.PIN_SCRIPT
@@ -2387,7 +2426,9 @@ def check_pin_door(w):
     for what, body, said in (
             ("the base stated", pinned % ("2" * 40, di.PIN_RECORDED), ""),
             ("a refusal", "sys.exit('%sno tip')" % di.PIN_REFUSED, "exit 1 · "),
-            ("a refusal at its own exit", "sys.stderr.write('%sno tip\\n'); sys.exit(2)" % di.PIN_REFUSED, "unpinned · no tip"),
+            ("a refusal at its own exit", "sys.stderr.write('%sno-tip · none here\\n'); sys.exit(2)" % di.PIN_REFUSED,
+             "pin refused · no-tip · none here"),
+            ("a refusal with no class", "sys.stderr.write('%sgit log did not answer: x\\n'); sys.exit(2)" % di.PIN_REFUSED, "exit 2 · "),
             ("another exit", "sys.exit(3)", "exit 3 · "), ("a usage error", "sys.exit(2)", "exit 2 · "),
             ("prose", "print('no pin')", "exit 0 · no pin"),
             ("an empty base", pinned % ("", di.PIN_RECORDED), "exit 0 · {"), ("no such source", pinned % ("2" * 40, "x"), "exit 0 · {")):
@@ -2401,7 +2442,7 @@ def check_pin_door(w):
             except ValueError as e:
                 got[what] = said if said and str(e).startswith(dead + said) else str(e)
         want[what] = said
-    w.check("DEPL-dShippedRelease-109 S3: the close holds a report to the base the pin prints, a refusal is unpinned, and a pin that "
+    w.check("DEPL-dShippedRelease-109 S3: the close holds a report to the base the pin prints, a refusal is said by its class, and a pin that "
             "fails is a dead probe", got == want, (got, want))
 
 
@@ -2422,7 +2463,8 @@ def check_review_report(w, sha, landed, report, text, held):
     `count` (DEPL-dShippedRelease-117 AC1), and so does one that found something and lost its appendix a field of none
     (DEPL-dShippedRelease-115 AC4). With the workflows kit hidden, an honest report holds the close by that kit's
     absence (DEPL-dShippedRelease-116 AC3). A node with no outcome record and no prepared merge to read can tell no
-    range, and calls the honest report unpinned and not forged. Last, that landing disposed by a report whose range line is spelled
+    range, and calls the honest report `pin refused` and not forged. A tip that does not read is a dead probe, and no forgery either
+    (DEPL-dShippedRelease-125 AC20). Last, that landing disposed by a report whose range line is spelled
     as another review wrote it, two dots between short ends, is held by no term of the close (DEPL-dShippedRelease-109 AC3)."""
     folder, name = "memory/builds/%s/reviews/", "2026-01-01-review-%s.md"
     other = folder % di.FX_TWO + name % "real"
@@ -2481,9 +2523,19 @@ def check_review_report(w, sha, landed, report, text, held):
     got = di.check_review_field(di.FX_BUILD, sha, value + own + name % "audit", w.a, tip)
     w.check("DEPL-dShippedRelease-112 AC1: and so does one that names an audit of a spec", got == "forged · landing", got)
     got = [di.check_review_field(di.FX_BUILD, sha, value + own + name % "real", clone, tip) for clone in (w.a, w.b)]
-    w.check("DEPL-dShippedRelease-90 S2: an honest report passes on the node that landed, and on one that can tell no range it is "
-            "unpinned and never forged", got == ["", "unpinned · this node holds no outcome record of %s, and the tip before it is not "
+    w.check("DEPL-dShippedRelease-90 S2 and DEPL-dShippedRelease-125 AC20: an honest report passes on the node that landed, and on one that "
+            "can tell no range the pin is refused by its class, never forged", got == ["", "pin refused · linear-history · this node holds no outcome record of %s, and the tip before it is not "
             "derived: prior-underived · no merge the lander prepared is on the first-parent line of %s" % (sha[:8], sha)], got)
+    write_landing_plant(w, sha, core="green", review=value + own + name % "real")
+    with mock.patch.object(di, "read_advertised_tip", lambda _root: (None, "planted: the remote did not answer")):
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+        try:
+            got = di.check_review_field(di.FX_BUILD, sha, value + own + name % "real", w.a)
+        except ValueError as e:
+            got = str(e)
+    w.check("DEPL-dShippedRelease-125 AC20: with the remote gone the close is held on a dead probe, and so is the read of that report alone, "
+            "and neither says forged", rc == 3 and "dead probe" in said and "forged" not in said and
+            got == "dead probe · the advertised tip is unread: planted: the remote did not answer", (rc, said, got))
     got = di.check_review_field(di.FX_BUILD, landed, held, w.a, tip)
     w.check("DEPL-dShippedRelease-85 AC2: and the field the verb wrote by that report stands", got == "" and held ==
             "disposed · 2 finding(s) · " + report, (got, held))
@@ -3434,6 +3486,7 @@ def check_core_routes(w):
         w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
+    check_review_unpinned(w, green)
     check_review_unfired(w, green)
     check_clean_record(w, green, red)
     check_review_report(w, green, red, *disposed)
@@ -4051,6 +4104,15 @@ def check_records_range(w, held, tip):
         run_fixture_git(w.a, "reset", "-q", "--hard", held)
     w.check("DEPL-dShippedRelease-106 AC14: the index the commit hook renders again is records, a file moved in from outside is none, and a "
             "merge that adds one is seen in the tree, its commits being records alone", got == [(True, True), (False, False), (2, True), (2, False)], got)
+    run_fixture_git(w.a, "reset", "-q", "--hard", tip)
+    moved, got = di.write_fixture_commit(w.a, {"own/y": "y\n"}, "TOOL-%s-1: another build's landing" % di.FX_TWO), []
+    with mock.patch.object(di, "read_advertised_tip", lambda _root: (moved, "")):
+        for at in (held, merge):
+            run_fixture_git(w.a, "reset", "-q", "--hard", at)
+            got.append(di.test_records_landing(name, w.a))
+    run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    w.check("DEPL-dShippedRelease-125 AC33: with the default branch moved on, what another build landed there is no change of this landing, "
+            "and the merge by hand that adds a file is still seen", got == [True, False], got)
 
 
 def check_records_order(w, sha, carded):
@@ -4081,13 +4143,14 @@ def check_records_order(w, sha, carded):
     w.check("DEPL-dShippedRelease-59 AC1: by position it is admitted past the build ahead of it", rc == 0 and said.splitlines() ==
             ["admit — %s · records-only · no queue order" % di.FX_BUILD], (rc, said))
     write_main_commit(w, {".governance/policy.toml": '[landing]\norder = "%s"\n' % di.OWNER_ORDER})
+    di.write_queue_entry(di.FX_BUILD, "7" * 40, "8" * 40, w.a)   # as the build's next run queues it, on another node
     rc, said = di.run_queue_driver(w.a, FX_RECORDS, di.FX_BUILD, sha)
     entries = [(e["slug"], e["left"]) for e in di.read_queue_entries(w.b)[2]]
     w.check("DEPL-dShippedRelease-59 AC1 and AC2: with a build queued ahead, under owner-orders and no order given, it reaches main "
             "and every other entry stands", rc == 0 and "records — landed · %s" % di.FX_BUILD in said and
             "admit — %s · records-only · no queue order" % di.FX_BUILD in said and
             read_git(w.hub, "merge-base", "--is-ancestor", held, "main")[0] == 0 and
-            entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, "")], (rc, said[-6:], entries))
+            entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, ""), (di.FX_BUILD, "")], (rc, said[-6:], entries))
     paths = read_git(w.hub, "diff", "--name-only", sha, "main", "--", "memory")[1].splitlines()
     w.check("DEPL-dShippedRelease-92 AC1: the snapshot and the recommendation reach main in that landing, a build queued ahead",
             [sum(kind in p for p in paths) for kind in ("-card-", "-recommendation-")] == [1, 1], paths)
@@ -4177,6 +4240,9 @@ def check_late_close(w, sha):
             "notice —" not in said and made and "release-outcome=verified" in read_git(
                 w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made)[1] and
             paths and all(p.startswith("memory/builds/%s/" % name) for p in paths), (rc, said[-1500:], made, paths))
+    entries = [(e["slug"], e["left"]) for e in di.read_queue_entries(w.b)[2]]
+    w.check("DEPL-dShippedRelease-125 AC24: neither records landing took the entry of the build's next run out of the queue", entries[-1:] == [
+        (name, "")], entries)
     w.check("DEPL-dShippedRelease-73 S1: a review owed since the landing leaves its honest not-placed as it was",
             "landing review — %s · not placed · review.deploy=opt-in\n" % sha[:8] in said, said[:900])
     w.check("DEPL-dShippedRelease-68 S2: the turn is given back, the lease unmoved, its worktree gone, a killed one's too, the other "
@@ -5068,6 +5134,9 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-row-unplaced": "engine-walk",
               "review-reason-record": "engine-walk",
               "review-trigger-landed": "core-routes",
+              "review-cell-pipe": "core-routes", "review-pin-refused": "core-routes", "review-dead-remote": "core-routes",
+              "review-owed-linear-history": "core-routes", "queue-records-landing": "engine-records",
+              "engine-epoch-malformed": "engine-two-runs-late-close", "engine-kill-before-witness": "engine-two-runs-late-close",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "record-clean": "core-routes", "record-clean-refused": "core-routes", "record-clean-again": "core-routes",

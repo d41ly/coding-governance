@@ -2160,6 +2160,8 @@ tools/loop/deploy_fixture.py::run_hold_sweep.run_loop_verb	none	1	c1c89672a182de
 tools/loop/deploy_fixture.py::run_node_death	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
+tools/loop/deploy_items.py::PinRefused.__init__	none	1	834684462c3f4f161b032969b6f170eb53c37429	seeded
+tools/loop/deploy_items.py::check_same_tree_admit.read_admits	none	1	834684462c3f4f161b032969b6f170eb53c37429	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::derive_report_path.render_plain	none	1	c469b58454b9e010d8f04cdbaa28c1667f964f2e	seeded
 tools/loop/deploy_items.py::read_prepared_merge.test_held	none	1	dc59756d32544eaf892284f2fe8adc65c8640d6f	seeded
@@ -6048,7 +6050,6 @@ tools/unattended/unattended.test.sh::resolve_health_log	none	1	a052fc6b1c3de8f63
 tools/unattended/unattended.test.sh::resolve_index_generator	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_kit_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_ln_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/unattended/unattended.test.sh::resolve_position_engine	none	1	204358730ac63c52d192a57ec6bc7a5644c986b5	seeded
 tools/unattended/unattended.test.sh::resolve_python	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_runtime_tool	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/unattended/unattended.test.sh::restore_dd_origin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

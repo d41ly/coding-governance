@@ -856,7 +856,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `not-placed · review.deploy=<value>`, exit 0. Where one is placed, by `review.deploy`, `review.breakpoints` or the owner's
     request, it fires `--trigger <slug> --subject landing:<sha>`, sets `review` to `pending` and prints the arguments
     `review_pin.py --landing <sha>` pins, exit 3: the review never holds the push, and holds the close. A refused trigger is
-    its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Run the review into the build's
+    its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Where the pin refuses, since the landing has
+    no range here, nothing fires: `review — <sha8> · unfired · pin refused · <class> · <why>`, exit 3, and the owner gets the item
+    `landing-review-stalled` below, `dispose-with-reason` recommended (DEPL-dShippedRelease-125). Run the review into the build's
     `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report> --root <the return's root>`, in the tree
     that holds the landing: it files each confirmed finding as a patch request, by the text `landing-review <sha> <finding id>`,
     and sets `disposed · <n> finding(s) · <report>`, the report's path from the root (DEPL-dShippedRelease-133). `--root` is the
@@ -922,7 +924,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `LANDER --land --slug <slug> --records-after-close`, which passes the fence only where `--claims` reads the build
     lease terminal, or its newest landing defers a unit and the lease is another run's or nobody's
     (DEPL-dShippedRelease-94), and nothing but the build's records would land. Where the lease lets nothing by, `close` is
-    held on `test_late_records_lease` before any worktree is made. `records — held`, exit 3, is asked again, and
+    held on `test_late_records_lease` before any worktree is made, and as a `dead probe` where that was not read. `records — held`, exit 3, is asked again, and
     `records — not landed`, exit 2, names what stands in the way, such as a path or a branch of that name which is not
     its own.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it

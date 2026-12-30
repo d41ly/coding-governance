@@ -50,7 +50,7 @@ the budget a build shares with every patch after it, for the kit's `budget.py` (
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
 remote that did not answer; `records-landing` 0 for a landing of records alone, 1 for any other; `late-records` 0 where the
-build's lease lets a landing of them go without a fence, 1 where it does not or was not read; `land` 0 for a landing the
+build's lease lets a landing of them go without a fence, 1 where it does not; `land` 0 for a landing the
 remote holds, 3 for one that waits or that admission stopped, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
 `check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
@@ -58,7 +58,7 @@ landing record or left for the record's own write to copy, 3 while the bar runs,
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
 authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
-disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, 3 for a review
+disposed, or for a landing whose pin refuses, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `record-clean` as `dispose-landing`, 3 for a review
 that deferred, and 0 for one that is disposed already; `dispose-with-reason` as `dispose-landing`, and 0 for a review that is disposed
 already; `released` 0 where the build waits for no release, or its release ended, or `build.release-hold` holds the close alone, 3
 where it holds the whole build; `released-wake` and `release-hold` 0 for a step taken, else the exit that kept it from being
@@ -339,6 +339,9 @@ TABLE_UNREAD = "its table of findings does not read: "
 #: The review harness kit's script that pins the review of a landing, what its refusal opens on, and where a pin's base is from:
 #: the lander's record on this node, or the graph.
 PIN_SCRIPT, PIN_REFUSED, PIN_RECORDED = "review_pin.py", "review_pin: REFUSED, --landing: ", "recorded"
+#: The class that a refusal of it opens on, where it says something of the landing, and what a report nobody could hold to a range gives
+#: its one finding as the place of: this, then the class.
+PIN_CLASS, PIN_REF = re.compile(r"([a-z]+(?:-[a-z]+)*) · (.+)"), "pin:"
 #: What the disposal and the close say in an install without that kit.
 NO_REVIEW_KIT = "no workflows kit"
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
@@ -417,6 +420,8 @@ SET_CARRIES_SH = '( load_driver_conf && main --deploy carries "$2" )'
 SPEC_RUN_SH = '( load_driver_conf && main --spec-run "$2" ) 2>/dev/null'
 #: The wait on a review that was fired (DEPL-dShippedRelease-106 S49): past its deadline the runtime kit's `waits.py` asks the owner.
 REVIEW_WAIT = "landing-review"
+#: The owner item of a review nobody finished, as that kit's `waits.py` raises it too, and its two answers.
+REVIEW_ITEM, REVIEW_OPTIONS = "landing-review-stalled", ("re-fire", "dispose-with-reason")
 #: The driver's one review trigger, asked for a landing: `$2` the build, `$3` the landed sha and `$4` the breakpoint's cause.
 TRIGGER_REVIEW_SH = '( load_driver_conf && main --trigger "$2" --subject "landing:$3" --cause "$4" )'
 READ_PATCHES_SH = r'''load_driver_conf || exit 2
@@ -554,7 +559,12 @@ class RangeUnpinned(ValueError):
 
 
 class PinRefused(RangeUnpinned):
-    """The review harness kit pins no range of a landing on this node, so there is no tip to compare a review's with."""
+    """The review harness kit pins no range of a landing on this node, so there is no tip to compare a review's with. Its text is
+    `<cls> · <why>`, `cls` the word that kit classes the refusal by (DEPL-dShippedRelease-125 S30)."""
+
+    def __init__(self, cls, why):
+        super().__init__("%s · %s" % (cls, why))
+        self.cls = cls
 
 
 class RangeUnreadable(ValueError):
@@ -1035,14 +1045,14 @@ def read_landing_parents(build, root):
 def test_parents_admit(build, root, rows=None):
     """Whether the parents of `build` admit its landing, true exactly where `run_deploy_parents` answers `land`: every
     row of `read_landing_parents` admits, a build with no parent and a spec run having none. `rows` are that reader's
-    where the caller holds them. Without them they are read here with nothing printed, and a refused read or a missing
-    kit is false, since the verb answers no `land` on one."""
+    where the caller holds them. Without them they are read here with nothing printed, and a read that gave no answer is none here
+    either (DEPL-dShippedRelease-125 S33): ValueError on a refused one, `RemoteUnanswered` where the advertised tip is unread, which
+    the verb holds on, and LookupError where a kit is missing."""
     if rows is None:
-        try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                rows = read_landing_parents(build, root)[2]
-        except (ValueError, LookupError):
-            return False
+        with contextlib.redirect_stdout(io.StringIO()):
+            _value, tip, rows = read_landing_parents(build, root)
+        if rows and not tip:
+            raise RemoteUnanswered("the parents of %s do not read: %s" % (build, rows[0][0][-1][2]))
     return all(admits for _chain, admits, _why in rows)
 
 
@@ -1160,14 +1170,21 @@ def write_queue_entry(slug, tree, sha, root):
     -> what was done, one line. One that left by an exit row is passed over for good, so the same tree joins again at the
     tail (DEPL-dShippedRelease-103). The entry carries no authority: it names a build, a tree, a commit and a node. Its
     `ADMIT_KEY` is `test_parents_admit`'s answer over the checkout `root`, the one that holds the build's rows and head,
-    asked before the queue is read so no slow read stands between that read and the write."""
-    admits = ADMITS if test_parents_admit(slug, root) else "no"
+    asked before the queue is read so no slow read stands between that read and the write. Where that gives no answer nothing is written
+    and it raises, since a `no` nobody meant would stand for the tree. Where the newest standing entry of the build carries the other
+    answer, one more is appended with this one, and the build keeps the place of its first: a parent's verdict turns with no new tree
+    (DEPL-dShippedRelease-125 S33). A build whose README `root` does not hold is asked nothing and reads `no`: the queue takes whoever
+    asks (DEPL-dShippedRelease-59 S2), and only a checkout that holds the build can answer for it."""
+    held = (pathlib.Path(root) / resolve_memory_root(root) / "builds" / slug / "README.md").is_file()
+    admits = ADMITS if held and test_parents_admit(slug, root) else "no"
 
     def derive_entry(entries):
         place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"], e["left"]) == (slug, tree, "")), None)
-        return (None, "already queued, entry %d" % place) if place else (
-            "slug: %s\ntree: %s\nsha: %s\n%s: %s" % (slug, tree, sha, ADMIT_KEY, admits),
-            "queued, entry %d" % (len(entries) + 1))
+        said = [e[ADMIT_KEY] for e in entries if e["slug"] == slug and not e["left"]][-1:]
+        if place and said == [admits]:
+            return None, "already queued, entry %d" % place
+        return "slug: %s\ntree: %s\nsha: %s\n%s: %s" % (slug, tree, sha, ADMIT_KEY, admits), "queued, entry %d%s" % (
+            len(entries) + 1, ", its place kept: %s reads %s now" % (ADMIT_KEY, admits) if place else "")
     return write_queue_row(slug, root, derive_entry)
 
 
@@ -1416,34 +1433,39 @@ def test_newest_carried(slug, root):
 
 def derive_fence_cause(rc, said):
     """`(cause, why)` of the driver's one fence read, which exited `rc` and said the lines `said`: the cause where it names a
-    lease this session does not hold, one of `FENCE_CAUSES`, or `LEASE_NONE` for no lease on the remote, else empty with why.
-    A fence line says this session holds it; leases off, `offline`, a cause not listed, an exit and a line that do not
-    belong together and more lines than one are each no such answer."""
+    lease this session does not hold, one of `FENCE_CAUSES`, or `LEASE_NONE` for no lease on the remote; empty with why for a fence
+    line, which says that this session holds it; and `DEAD` with why for any other. Leases off, `offline`, a cause not listed, an exit
+    and a line that do not belong together and more lines than one are each no answer."""
     line = said[0] if len(said) == 1 else ""
     if (rc, line) == (0, FENCE_NO_LEASE):
         return LEASE_NONE, ""
     if rc == 0 and line.startswith(FENCE_HELD):
         return "", "this session holds its build lease, so the landing without the flag is its route"
     cause = line.removeprefix(FENCE_REFUSED).split(" ")[0] if rc == 1 and line.startswith(FENCE_REFUSED) else ""
-    return (cause, "") if cause in FENCE_CAUSES else ("", "the fence read names no other holder, exit %d: %s" % (rc, said[-1]))
+    return (cause, "") if cause in FENCE_CAUSES else (DEAD, "the fence read names no other holder, exit %d: %s" % (rc, said[-1]))
 
 
 def test_late_records_lease(slug, root):
     """Whether the build lease of `slug` lets a landing of its records go without a fence, one line saying how or why not
     (DEPL-dShippedRelease-94 S1). `--claims` reads it terminal; or its newest landing carries units forward, so that the lease
     is another run's or nobody's, and the driver's fence read says so by its cause. A lease this session holds is fenced
-    instead, and whatever was not read, the claims, the landings or the fence, lets nothing by. What it does not check: a lease
+    instead. ValueError, a dead probe, on whatever was not read, the claims, a lease nobody can read, the landings or the fence: it lets
+    nothing by, and it is no answer that the lease does not (DEPL-dShippedRelease-125 S18). What it does not check: a lease
     written after the read, which `test_records_landing` confines to the build's own records."""
     try:
         word = read_build_leases(root).get(slug, LEASE_NONE)
-        how, why = LEASE_OVER if word == LEASE_OVER else "", "its build lease reads '%s', and nobody can say whose it is" % word
-        if word not in (LEASE_OVER, LEASE_UNKNOWN):
+        if word == LEASE_UNKNOWN:
+            raise ValueError("the build lease of %s reads '%s', and nobody can say whose it is" % (slug, word))
+        how, why = LEASE_OVER if word == LEASE_OVER else "", ""
+        if not how:
             why = "its build lease reads '%s', not terminal, and its newest landing hands no unit to another run" % word
             if test_newest_carried(slug, root):
                 cause, why = derive_fence_cause(*run_queue_driver(root, READ_FENCE_SH, slug))
+                if cause == DEAD:
+                    raise ValueError(why)
                 how = cause and "%s · %s" % (LATE_CARRIED, cause)
     except ValueError as e:
-        how, why = "", str(e)
+        raise ValueError("%s · %s" % (DEAD, e)) from None
     print("late-records — %s · %s" % (slug, how or "refused · %s" % why))
     return bool(how)
 
@@ -3205,12 +3227,23 @@ def write_review_wait(slug, sha, root, again=False):
     return write_deploy_wait(REVIEW_WAIT, sha, slug, "-", read_policy_value("flow.wait-ceiling", root), root)
 
 
+def write_pin_item(slug, sha, refusal, root):
+    """The owner item `REVIEW_ITEM` of the landing of the full `sha`, whose review nothing can run since the pin gives `refusal`, a
+    `PinRefused` -> the line it said (DEPL-dShippedRelease-125 S31). Its key names the class, so a walk run again asks nothing twice, and
+    the answer that ends such a review is the one recommended. Nothing runs when it is answered."""
+    _rc, said = run_runtime_verb(root, "owner_items.py", "raise", REVIEW_ITEM, slug, "--option", *REVIEW_OPTIONS,
+                                 "--recommend", REVIEW_OPTIONS[1], "--key", "%s-%s" % (sha[:12], refusal.cls))
+    return next((ln for ln in said if ln.startswith("owner item — ")), said[-1])
+
+
 def run_deploy_review(slug, sha, root, refire=False):
     """The landing review of `sha` placed, or said not to be (DEPL-dShippedRelease-14 S1) -> 0 with the record's `review` set to
     `not-placed` and the policy value that placed none; 3 with a review fired through the driver's `--trigger`, the field
     `pending`, and the arguments of its run printed, for the walk to hold on until `dispose-landing` answers it. A trigger that
     refuses is its own exit and leaves the field as it was; the pin is read ahead of it, so no review is fired that nobody could
-    run. ValueError on another build's landing and on a refused read.
+    run. Where the pin refuses with a class, the landing has no range on this node: nothing fires, the field stays, the owner has one
+    item by `write_pin_item`, and it is 3 again, for the disposal which that item names to end (DEPL-dShippedRelease-125 S31).
+    ValueError on another build's landing and on a refused read.
     The field is read first (DEPL-dShippedRelease-60), so a walk run again fires nothing: a review disposed or not placed is
     printed as it stands -> 0, and one fired already is held on again -> 3, its arguments printed, or why this node cannot pin
     them, and its wait, by `write_review_wait`. Only the value the record starts with goes on to fire, or one fired already where `refire`
@@ -3244,6 +3277,11 @@ def run_deploy_review(slug, sha, root, refire=False):
         return EXITS["land"]
     rc, pin = run_kit_verb(root, "workflows", PIN_SCRIPT, "--landing", full)
     if not waiting:
+        refusal = derive_pin_refusal(rc, pin)
+        if refusal is not None:
+            print(write_pin_item(slug, full, refusal, root))
+            print("review — %s · %s · pin refused · %s" % (full[:8], held, refusal))
+            return EXITS["awaiting"]
         if rc != 0:
             raise ValueError("the landing %s is not pinned, so no review of it is fired: %s" % (full[:8], pin[-1]))
         rc, said = run_queue_driver(root, TRIGGER_REVIEW_SH, slug, full, cause)
@@ -3405,14 +3443,22 @@ def parse_confirmed_findings(text, facts):
     return derive_confirmed_rows(facts, verdict)
 
 
+def derive_pin_refusal(rc, said):
+    """The `PinRefused` of a run of `PIN_SCRIPT` that exited `rc` and said the lines `said`, None where it did not refuse, or refused with
+    no class: that one is a read which did not answer, and says nothing of the landing."""
+    refused = PIN_CLASS.fullmatch(said[-1][len(PIN_REFUSED):]) if rc == 2 and said[-1].startswith(PIN_REFUSED) else None
+    return PinRefused(*refused.groups()) if refused else None
+
+
 def read_pin_range(sha, root):
     """`(base, source)` of the range a review of the landing of the full `sha` is pinned to on this node, `source` either
     `PIN_RECORDED` or `PRIOR_DERIVED`: what the review harness kit's `PIN_SCRIPT` answers in a process of its own (DEPL-dShippedRelease-109).
-    PinRefused with why where it refuses. ValueError on a dead probe: it does not start or answer in time, exits otherwise, or
-    prints no such pin."""
+    PinRefused, by `derive_pin_refusal`, where it refuses. ValueError on a dead probe: it does not start or answer in time, exits
+    otherwise, refuses with no class, or prints no such pin."""
     rc, said = run_kit_verb(root, "workflows", PIN_SCRIPT, "--landing", sha)
-    if rc == 2 and said[-1].startswith(PIN_REFUSED):
-        raise PinRefused(said[-1][len(PIN_REFUSED):])
+    refusal = derive_pin_refusal(rc, said)
+    if refusal is not None:
+        raise refusal
     try:
         pin = json.loads(said[-1]) if rc == 0 else None
     except ValueError:
@@ -3457,15 +3503,33 @@ def test_range_names_landing(start, end, sha, root):
     return False
 
 
-def test_report_names_landing(facts, sha, root):
+def test_pin_excused(facts, verdict, sha, root):
+    """Whether a report that states no range, by its `facts` and its `verdict`, is the one that `dispose-with-reason` writes of a landing
+    this node can pin no range of: it reads `BLOCKED` on one confirmed finding, whose place names the class the pin of the full `sha`
+    refuses with now (DEPL-dShippedRelease-125 S31). Where the pin answers, or refuses with another class, no such report stands. The
+    pin is asked last, and `read_pin_range`'s ValueError of a dead one is no answer here either."""
+    found = [row["ref"] or "" for row in facts["rows"] if row["verdict"] == "confirmed"]
+    if (facts["range"], verdict, len(found)) != ("none", "BLOCKED", 1) or not found[0].startswith(PIN_REF):
+        return False
+    try:
+        read_pin_range(sha, root)
+    except PinRefused as e:
+        return found[0] == PIN_REF + e.cls
+    return False
+
+
+def test_report_names_landing(facts, verdict, sha, root):
     """Whether the opening of a review report, by its `facts`, states the range of the landing of the full `sha` and no other: there is
-    one, and `test_range_names_landing` finds that it is this landing's, or raises what that raises. A report that is no
+    one, and `test_range_names_landing` finds that it is this landing's, or raises what that raises. One that states none names it only
+    where `test_pin_excused` finds so by its `verdict`. A report that is no
     `test_report_bound` one names no landing. RangeUnreadable where its range has an end that is a name: that is no answer on any
     node, and no other landing's range either (DEPL-dShippedRelease-112)."""
     if not test_report_bound(facts):
         return False
     if facts["range"] == "symbolic":
         raise RangeUnreadable("range unreadable")
+    if test_pin_excused(facts, verdict, sha, root):
+        return True
     return facts["range"] not in FACTS_RANGES and test_range_names_landing(*facts["range"], sha, root)
 
 
@@ -3553,7 +3617,7 @@ def run_review_disposal(sha, report, root, base_dir=None):
             print("dispose — %s · report carries no diff-review binding" % full[:8])
             return EXIT_REFUSED
         rows = parse_confirmed_findings(text, facts)
-        named = test_report_names_landing(facts, full, root)
+        named = test_report_names_landing(facts, read_report_verdict(text), full, root)
     except RangeUnreadable as e:
         print("dispose — %s · %s · symbolic end" % (full[:8], e))
         return EXIT_REFUSED
@@ -3734,7 +3798,7 @@ def write_reason_record(sha, reason, ref, root, base):
             "The owner disposed this landing's review with the reason below.", "", "## Appendix — every finding", "",
             "| %s |" % " | ".join(REASON_COLUMNS), "|%s" % ("---|" * len(REASON_COLUMNS)),
             "| %s |" % " | ".join(render_cell(cell) for cell in ("1", "owner", ref, "confirmed", reason.strip()))]))
-    if base is None and not test_report_names_landing(read_report_facts(text, root), sha, root):
+    if base is None and not test_report_names_landing(read_report_facts(text, root), read_report_verdict(text), sha, root):
         print("%s — %s · no report without a range disposes this landing" % (say, sha[:8]))
         return EXIT_REFUSED
     return write_landing_report(say, sha, got, text, root)
@@ -3779,7 +3843,8 @@ def check_table_sites(source):
 def run_reason_disposal(sha, reason, root):
     """`dispose-with-reason` (DEPL-dShippedRelease-130): the review of the landing of `sha` ended by a person's `reason`, for one whose
     agents never came back or that nobody can run -> `write_reason_record`'s exit. A review disposed already is printed and stays, exit
-    0, ahead of any read of its range. Where this node cannot tell that range, why is printed and the report states none. ValueError,
+    0, ahead of any read of its range. Where this node cannot tell that range, why is printed and the report states none, its finding
+    placed at the class of that refusal, by which `test_pin_excused` lets it stand. ValueError,
     nothing written, on a reason that is blank or reads `-`, the harness's word for an empty cell, and where the pin does not answer."""
     if reason.strip() in ("", "-"):
         raise ValueError("the reason is empty, and it is all that the record says")
@@ -3788,11 +3853,11 @@ def run_reason_disposal(sha, reason, root):
     if got is None:
         return ended
     try:
-        base = read_pin_range(full, root)[0]
-    except RangeUnpinned as e:
-        base = None
+        base, ref = read_pin_range(full, root)[0], "landing:" + full[:8]
+    except PinRefused as e:
+        base, ref = None, PIN_REF + e.cls
         print("dispose-with-reason — %s · no range · %s" % (full[:8], e))
-    return write_reason_record(full, reason, "landing:" + full[:8], root, base)
+    return write_reason_record(full, reason, ref, root, base)
 
 
 # ------------------------------------------------------------------------------------------ the close
@@ -3912,7 +3977,7 @@ def read_landing_report(slug, value, root, rev=None):
     if rev is None:
         rev, why = read_advertised_tip(root)
         if not rev:
-            raise ValueError("the advertised tip is unread: %s" % why)
+            raise ValueError("%s · the advertised tip is unread: %s" % (DEAD, why))
     rc, text = read_git(root, "cat-file", "blob", "%s:%s" % (rev, passed["report"]))
     return (int(passed["count"]), passed["report"], text) if rc == 0 else None
 
@@ -3928,7 +3993,8 @@ def check_review_field(slug, sha, value, root, rev=None):
     table (DEPL-dShippedRelease-115), nor one whose table has no row, or no confirmed one beside another verdict than CLEAN
     (DEPL-dShippedRelease-136), nor one with a finding nobody judged (DEPL-dShippedRelease-118); `landing`, it is
     a diff's review and its opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where
-    this node cannot tell that range the answer is `unpinned` and why, and `range unreadable` where the report's own has an end that is
+    this node cannot tell that range the answer is `unpinned` and why, `pin refused`, a class and why where nothing here pins one
+    (DEPL-dShippedRelease-125 S30), and `range unreadable` where the report's own has an end that is
     a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. It is `NO_REVIEW_KIT` where this install has no
     reader of the report (DEPL-dShippedRelease-116). Any other value is forged. ValueError where the placement, the advertised tip,
     that reader or the pin does not answer: no answer either."""
@@ -3953,7 +4019,9 @@ def check_review_field(slug, sha, value, root, rev=None):
     if listed != count:
         return "forged · count"
     try:
-        return "" if test_report_names_landing(facts, sha, root) else "forged · landing"
+        return "" if test_report_names_landing(facts, verdict, sha, root) else "forged · landing"
+    except PinRefused as e:
+        return "pin refused · %s" % e
     except RangeUnpinned as e:
         return "unpinned · %s" % e
     except RangeUnreadable as e:
@@ -4104,9 +4172,13 @@ def run_deploy_close(slug, sha, root):
             raise ValueError("the advertised tip is unread: %s" % why)
         if print_standing_close(slug, full, tip, root):
             return NOTHING_OWED
-        if test_late_records_lease(slug, root):
-            return 0
-        term = ("test_late_records_lease", "no lander would land its record now")
+        why = "no lander would land its record now"
+        try:
+            if test_late_records_lease(slug, root):
+                return 0
+        except ValueError as e:
+            why = str(e)
+        term = ("test_late_records_lease", why)
     print("%s — %s · held · %s · %s" % (SAY_CLOSE, slug, *term))
     if term[0] == "check_core_settled" and term[1].startswith("filed "):
         print("%s — %s · %s" % (SAY_CLOSE, slug, write_core_wait(slug, full, root)))
@@ -4332,7 +4404,8 @@ ABORTED_PLANTS = ("parent-withdrawn", "parent-deferred", "parent-incomplete")
 ONE_RULE = "parents-one-rule"
 RULE_ROWS = (("parent-landed", None, 0), ("parent-superseded", None, 0), ("parent-held", None, 3),
              ("parent-withdrawn", None, 4), ("spec-run-landing", None, 0), ("spec-run-one-closed", None, 3),
-             ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2))
+             ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2),
+             ("remote-gone", None, 3))
 #: The cases that run `check_verdict_set` over this tree and build no repository. Each: the constant and its members, the kit and the
 #: script that state the same words, and how to read that script for `(what it does, the members)`.
 VERDICT_SETS = {
@@ -4514,20 +4587,25 @@ def check_parents_at_head(build, root):
 
 def check_parents_rule(case, value, owed):
     """One row of `RULE_ROWS`: the plant `case` built and asked twice, `test_parents_admit` then the verb, a line printed
-    -> whether the verb exits `owed`, the test is true on exit 0 alone, and the test printed nothing, declared no wait
-    and wrote no file, where the verb declares one on a hold."""
+    -> whether the verb exits `owed`, the test is true on exit 0 alone and gives no answer where the verb refuses or the remote is
+    gone, and the test printed nothing, declared no wait and wrote no file, where the verb declares one on a hold."""
     from unittest import mock
     top, waits, said = pathlib.Path(tempfile.mkdtemp(prefix="dp-")), [], io.StringIO()
     try:
         root, build = write_deploy_plant(top, case, value)
         with mock.patch.dict(globals(), {"write_parent_wait": lambda *args: waits.append(args) or "a wait"}):
             with contextlib.redirect_stdout(said):
-                admits = test_parents_admit(build, root)
+                try:
+                    admits = test_parents_admit(build, root)
+                except ValueError:
+                    admits = None
             quiet = not (said.getvalue() or waits or run_fixture_git(root, "status", "--porcelain"))
             rc = main(["parents", "--build", build, "--root", str(root)])
     finally:
         remove_tree(top)
-    held = rc == owed and admits is (rc == EXITS["land"]) and quiet and bool(waits) == (rc == EXITS["awaiting"])
+    gone = case == "remote-gone"   # with no tip to read a parent at, a hold has nothing to wait on
+    held = rc == owed and admits is (None if rc == EXIT_REFUSED or gone else rc == EXITS["land"]) and quiet and bool(waits) == (
+        rc == EXITS["awaiting"] and not gone)
     print("deploy: fixture · %s · %s · %s %s · exit %d · test_parents_admit %s%s" % (
         ONE_RULE, "ok" if held else "MISSED", case, value or "unset", rc, admits,
         "" if quiet else " · not quiet"), flush=True)
@@ -4828,6 +4906,40 @@ def check_queue_answer(w):
         w.check("the same entry with no key is passed over", rc == 3 and "its parent %s reads held" % FX_PARENT in said, rc)
 
 
+def check_same_tree_admit(w):
+    """DEPL-dShippedRelease-125 AC23: the head's parent is held, and then it admits the head's tree as it stands, as a verdict that turns
+    green does under `test-decides`. Asked again the build gets one more entry that says so, keeps the place of its first and lands
+    ahead of the build behind it; a third time nothing is written. A read of the parents that is refused, and one that the remote did not
+    answer, write no entry."""
+    from unittest import mock
+    w.write_queue(FX_BUILD, FX_TWO)
+    head, tree = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+
+    def read_admits():
+        return [(e["slug"], e["tree"] == tree, e[ADMIT_KEY], e["left"]) for e in read_queue_entries(w.b)[2]]
+    held = w.run_verb(w.b, "admit", "--slug", FX_BUILD)[0]
+    with mock.patch.dict(globals(), {"test_parents_admit": lambda *_args: True}):
+        said = [write_queue_entry(FX_BUILD, tree, head, w.a) for _ask in range(2)]
+    want = [(FX_BUILD, True, "no", ""), (FX_TWO, True, ADMITS, ""), (FX_BUILD, True, ADMITS, "")]
+    w.check("the turned answer is one more entry of the same tree, and is written once", said == [
+        "queued, entry 3, its place kept: %s reads %s now" % (ADMIT_KEY, ADMITS), "already queued, entry 1"] and read_admits() == want, (said, read_admits()))
+    got = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (FX_TWO, FX_BUILD)]
+    w.check("held before, the build is the head now", (held, got) == (3, [3, 0]), (held, got))
+    whole, got = run_fixture_git(w.a, "remote", "get-url", FIXTURE_REMOTE).strip(), []
+    for plant in ("a refused read", "the remote gone"):
+        if plant == "the remote gone":
+            run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+        refused = {"read_parent_edges": mock.Mock(side_effect=ValueError("planted: a README that does not read"))}
+        with mock.patch.dict(globals(), refused if plant == "a refused read" else {}):
+            try:
+                got.append(write_queue_entry(FX_BUILD, "9" * 40, head, w.a))
+            except ValueError as e:
+                got.append((type(e).__name__, str(e).partition(": ")[0]))
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, whole)
+    w.check("a read of the parents that gave no answer writes no entry", got == [("ValueError", "planted"), (
+        "RemoteUnanswered", "the parents of %s do not read" % FX_BUILD)] and read_admits() == want, (got, read_admits()))
+
+
 def check_spec_rule(w):
     """DEPL-dShippedRelease-106 AC15: the one rule of a spec run's landing, asked by `parents` past a held parent. A retired unit beside the
     deferred one passes, and so does a closed one where the landing moves a ceiling alone. That ceiling's row with its command moved too, a
@@ -4854,6 +4966,11 @@ def check_spec_rule(w):
             write_fixture_commit(w.a, files, label)
             rc, said = w.run_verb(w.a, "parents", "--build", FX_BUILD)
             w.check("%s exits %d" % (label, owed), rc == owed and needle in said, (rc, said.strip()))
+        run_fixture_git(w.a, "rm", "-q", "--", folder + "RUN.md")
+        write_fixture_commit(w.a, readme("DEFERRED", "DEFERRED"), "no run-state file")
+        rc, said = w.run_verb(w.a, "parents", "--build", FX_BUILD)
+        w.check("DEPL-dShippedRelease-125 AC11: no run-state file exits 3, and says so", rc == 3 and
+                no_run + "spec-run — %s · unread · there is no run-state file " % FX_BUILD in said, (rc, said.strip()))
 
 
 def check_row_status(text):
@@ -5484,6 +5601,8 @@ LANDING_PLANTS = {
                        {"parent": FX_PARENT, "rows": LANDING_ROWS["spec-run-landing"]}),
     "queue-one-closed": ("queue-spec-run on fixtureTwo, one of its two rows CLOSED", check_queue_answer,
                          {"parent": FX_PARENT, "child": FX_TWO, "rows": LANDING_ROWS["spec-run-one-closed"]}),
+    "queue-same-tree-admit": ("the first queued build's parent not landed, then admitting the same tree", check_same_tree_admit,
+                              {"parent": FX_PARENT}),
     "spec-run-rule": ("a spec run landing past a held parent, over each set of rows the one rule tells apart", check_spec_rule,
                       {"parent": FX_PARENT, "rows": LANDING_ROWS["spec-run-landing"]}),
     "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),

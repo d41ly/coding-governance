@@ -703,12 +703,15 @@ A queue entry carries its own parents' answer. When a build joins, its machine a
 and writes `parents-admit: yes` in the entry when the answer is `land`, else `parents-admit: no`. On `yes` the queue
 never passes the build over for a parent, so a landing of specs alone, or one `test-decides` lets go ahead, takes its
 turn. On `no`, or with no such line, the build is passed over until each of its parents reads `landed`. The answer is
-the one from the moment the build joined and is not asked again for that tree.
+the one from the moment the build joined. `land` asks again each time you run it. If the answer has changed, for example
+because the bar has turned green, the build gets a second entry with the new answer and keeps its place. If the parents could not
+be read, no entry is written.
 
 Three things take a build out while it is still running, and each leaves a row in the queue that says why:
 
 - **It landed.** The lander writes the row, `landed`, whether you ran `land` or the lander itself with `--slug`. It takes
-  out every tree the build had in the queue. A build whose plan lands first and whose work is built later joins again
+  out every tree the build had in the queue. A landing of a build's records alone writes no row, so a later run of the same build
+  keeps its place. A build whose plan lands first and whose work is built later joins again
   at the end. If the row cannot be written, the landing still stands: the lander prints `queue exit not written`, the reason
   and the command that writes the row.
 - **Its landing was refused.** `land` writes the row, `refused`, and so does the lander itself with `--slug`. The builds behind it can

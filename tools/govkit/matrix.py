@@ -411,6 +411,21 @@ def check_outcome_probes(tmp: pathlib.Path) -> None:
                               ("a hook only the receipt locates", [adopter, guard], False, receipt),
                               ("a receipt row whose path is absent", [adopter], True, receipt)])
 
+    # AND OVER integrations' CODE-3 STOP (DEPL-dShippedRelease-125 S1): a project that asks for no workflow. The presence term is
+    # what tells that stop from an emitter that is gone, and the absence term from a workflow a render left behind. The emitter's
+    # path is the one it lands at here, and the workflow's the one the row itself forbids.
+    _ci = descs["integrations"][0]
+    emitter = [dest for dest, w in govkit.resolve_entry(ROOT, _ci, govkit.target_context(g, deploy, "integrations", _ci))["writes"].items()
+               if str(w["src"]).endswith("/ci/ci_emit.py")]
+    workflow = sorted(p for b in _ci.get("outcome", []) if b.get("code") == 3 for p in derive_probe_paths(b, False))
+    check("integrations exit 3: the emitter lands at one path, and the row forbids one workflow",
+          len(emitter) == len(workflow) == 1, "%s, %s" % (emitter, workflow))
+    if len(emitter) == len(workflow) == 1:
+        check_outcome_states(descs, g, "integrations", 3,
+                             [("a project that asked for no workflow", emitter, True),
+                              ("a run whose emitter is gone", [], False),
+                              ("a run over a workflow a render left behind", emitter + workflow, False)])
+
 
 #: The fixture kit, in two vintages. The FIRST is what the target installs from; the SECOND is the
 #: same descriptor with one destination carved out as `project-owned`. Stated as data rather than
