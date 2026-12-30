@@ -1346,7 +1346,6 @@ tools/govkit/kit_release.py::check_owner_case.run_day	none	1	3aa719fe7614867a414
 tools/govkit/kit_release.py::derive_cut_due.render_none	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/govkit/kit_release.py::main	none	1	3aa719fe7614867a414aeffc26993333132c90e4	seeded
 tools/govkit/matrix.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/matrix.py::check_outcome_probes.derive_probe_paths	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
