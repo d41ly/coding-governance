@@ -2,6 +2,7 @@
 slug: aSelfIndexedClose
 opened: 2026-12-29
 ids: TOOL-aSelfIndexedClose-1 TOOL-aSelfIndexedClose-2
+caused-by: 81b2aa47-1a9a-4c2d-bf59-da971690c082
 ---
 
 # aSelfIndexedClose — an unattended close commits its own record, and a fold brief renders as its instructions say
@@ -50,7 +51,7 @@ ids TOOL-aSelfIndexedClose-1 TOOL-aSelfIndexedClose-2
 | [TOOL-aSelfIndexedClose-2 — the fold and revision instructions order a brief the renderer takes](spec/2026-12-29-spec-TOOL-aSelfIndexedClose-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 28 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +83,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-30-prompt-TOOL-aSelfIndexedClose-2-fix-round1.md`, `2026-12-30-prompt-TOOL-aSelfIndexedClose-2-4-builder.md` and 14 more under prompts/ |
 | reviews | `2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-3.md`, `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md` and 1 more under build/ |
-| widen | `2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-2.md`, `2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md` |
+| red-fix | `2026-12-30-build-TOOL-aSelfIndexedClose-2-red-fix-1.md` |
+| widen | `2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-3.md`, `2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-2.md` and 1 more under build/ |
 | logs | `2026-12-30-build-TOOL-aSelfIndexedClose-2-acceptance-ledger.md`, `2026-12-30-build-TOOL-aSelfIndexedClose-1-role-metrics.tsv` and 2 more under build/ |
 | card ref | `refs/gov/builds/aSelfIndexedClose/card` |
 <!-- /gen:build-routes -->
