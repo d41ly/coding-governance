@@ -672,3 +672,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T15:14:11Z dispatch · item 69cfaaa4 DEPL-dShippedRelease-24 · reason tools/settings-merge.py tools/check-wiring.sh tools/check-wiring.test.sh tools/runtime/dispatch.js tools/runtime/dispatch.test.sh tools/playbook/overlay_rows.py tools/playbook/render_playbook.py tools/govkit/selftest.py help/managed-guards.md help/overlay-rows.md
 
 2026-12-30T15:14:13Z brief · item DEPL-dShippedRelease-24 · reason 2cdd382cc22d memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-fix-brief.md
+
+2026-12-30T15:38:56Z dispatch · item 2d5ab099 DEPL-dShippedRelease-178 · reason tools/govkit/offer.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md help/offers.md tools/govkit/selftest.py tools/govkit/subject-pins.tsv memory/map/features/govkit.md
+
+2026-12-30T15:38:58Z brief · item DEPL-dShippedRelease-178 · reason 983ebfccbbd5 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md
