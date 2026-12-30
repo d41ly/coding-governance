@@ -53,12 +53,12 @@ ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aForeignRunner-1 — a cause this clone cannot know is not judged, and is said](spec/2026-12-30-spec-TOOL-aForeignRunner-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-30 |
+| [TOOL-aForeignRunner-1 — a cause this clone cannot know is not judged, and is said](spec/2026-12-30-spec-TOOL-aForeignRunner-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-30 |
 | [TOOL-aForeignRunner-2 — the wiring check forks alike on every machine](spec/2026-12-30-spec-TOOL-aForeignRunner-2.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-30 |
-| [TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit](spec/2026-12-30-spec-TOOL-aForeignRunner-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-30 |
+| [TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit](spec/2026-12-30-spec-TOOL-aForeignRunner-3.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 36 bound to this build, across 4 record folder(s).
+Records: 40 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md` and 16 more under prompts/ |
+| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md` and 20 more under prompts/ |
 | reviews | `2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md`, `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md` and 4 more under build/ |
 | widen | `2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md`, `2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md` and 2 more under build/ |

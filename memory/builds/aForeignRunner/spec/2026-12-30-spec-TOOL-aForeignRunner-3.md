@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit
 
-**Status:** CLOSED · rev-2 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
+**Status:** CLOSED · rev-3 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-3-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-3-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-4-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md) | research | — |
@@ -101,13 +103,17 @@ An associative array the caller declares: unit id to the commits whose attributi
 legs already build it beside `_SUBJ`, as `BR_CANDS` and `PO_CANDS`, and each is renamed to it. `build_commit` honours it
 only where `_SUBJ` and `_BC_MEMO` are declared too, because all three rest on a HEAD that does not move.
 
-`build_commit` finds each cache by its name, once per call and before the walk, with `compgen -A arrayvar`: the two old
-ones, this map and `_BC_FILES`. That lists an array only where it was declared with a value, an empty one included, so a
-caller opts in with `declare -A <name>=()`, and a bare `declare -A <name>` does not opt in. `declare -p`, which asked for
-the two old ones before, prints the whole array to answer. That costs the 13 ms of the table for the subjects and more
-for the memo's lists, on every call this unit exists to make cheap.
+`build_commit` finds each cache by its exact name, once per call and before the walk, with
+`compgen -A arrayvar -X '!<name>' <name>`: the two old ones, this map and `_BC_FILES`. `compgen` completes a prefix, and
+the `-X` filter drops every longer name, so an array named as a cache with a suffix opts into nothing. It lists an array
+only where it was declared with a value, an empty one included, so a caller opts in with `declare -A <name>=()`, and a
+bare `declare -A <name>` does not opt in. `declare -p`, which asked for the two old ones before, prints the whole array to
+answer. That costs the 13 ms of the table for the subjects and more for the memo's lists, on every call this unit exists
+to make cheap.
 
-1. The range list comes from `_BC_MEMO`, under today's key, which `check-pass-order.sh` also reads.
+1. The range list comes from `_BC_MEMO`, under today's key, which `check-pass-order.sh` also reads. Where the index of
+   step 2 is of that same key and covered, the memo is not read, since even asking it for a key copies the list. An empty
+   memo is one its caller reset, so there the list is read afresh, and a fresh list drops the index.
 2. The list is indexed once per key into `_BC_AT`, commit to place, with the length beside it. One index is held, for the
    last key asked. Units come grouped by build, so an index serves a whole build.
 3. While it indexes, a commit that `_SUBJ` lacks marks the key as not covered. That is a range outside HEAD's
@@ -122,14 +128,15 @@ for the memo's lists, on every call this unit exists to make cheap.
 
 `read_commit_paths <sha>…` runs one `GIT show --pretty=format:%H%x09 --name-only --stdin` over the distinct commits it is
 given, and nothing at all for none, because `git show` with an empty list shows HEAD. It finds `_BC_FILES` by the same
-`compgen`, and returns with nothing read where the caller has not opted in. It must be `show`: `log` prints no diff for a
-merge, where `show` prints the combined one that `build_commit` reads today.
+filtered `compgen`, and returns with nothing read where the caller has not opted in. It must be `show`: `log` prints no
+diff for a merge, where `show` prints the combined one that `build_commit` reads today.
 
 - A line that ends in a raw tab opens a commit. Git quotes a path that holds a tab, so no path can read as one.
 - The output is captured whole and split in memory, with globbing off. A `read` loop on a pipe takes one byte per call,
   about 2 ms for each KB here (PINNED 2026-12-30).
 - On a non-zero status nothing is kept. On zero, each commit that printed its line gets an entry, an empty one where it
-  changed nothing. A commit without an entry is read alone, as today.
+  changed nothing. An answer short of commits was cut, so the last list it opened is dropped too. A commit without an
+  entry is read alone, as today. A cut inside the very last list, by a `git` that exits 0, is not seen.
 
 ### `check_build_paths`
 
@@ -154,10 +161,12 @@ It runs once, after the store's lookup and before the grading loop, over the uni
   batch share that text. It finds the row as `grep -F` and `tail -1` do, the last line holding
   ` brief · item <id> · reason `.
 - It frames objects by their byte size, so it runs under `LC_ALL=C` and with `BINMODE=3`. Without the second, GNU awk on
-  this node drops the CR of a CRLF line (`KICK-aFullMint-2`), and the count would run into the next object. A line that is no object header
-  where one is due ends the program.
-- It prints a unit's five lines only once the object is whole. A stream cut short therefore leaves the later units
-  unanswered, and never one half read.
+  this node drops the CR of a CRLF line (`KICK-aFullMint-2`), and the count would run into the next object.
+- Where an object header is due, a line ending in ` missing` is an absent object: it is skipped and the program goes on.
+  Any other line that is no header ends the program.
+- It prints a unit's six lines only once the object is whole: the unit's number, the claim's three values, the row, and
+  the number again. The reader keeps nothing before the sixth, and nothing where its number is not the unit's. A stream
+  cut short, or a filter killed inside a row, therefore leaves its units unanswered, and never one half read.
 - A `--batch-check` answer that is not a blob is not trusted. Today's `ls-tree` runs, because it reads a path that ends in
   a slash or opens with a dot in its own way. The names go in on stdin, so no shell rewrites `<commit>:<path>`.
 - The grading loop takes each kept answer where it is set, and today's read where it is not. A stored body that
@@ -327,15 +336,24 @@ leg at most one function for the prefetch, `read_unit_batches`. Functions are gr
 
 `brief-recorded` · `pass-order history` · `unattended kit gate` · `routed-commits selftest` · `memory hygiene` · `recall floor` · `recall floor arms`
 
-New arm: tools/unattended/check-unattended.test.sh · covers AC2 AC4 · the visits taken in the map's order, the cap read against the count of candidates, the not-covered mark dropped, and an entry kept from a failed batch · the suite's assertion floor, raised by the arms' count
-New arm: tools/unattended/check-brief-recorded.test.sh · covers AC3 AC5 · one read put back into the loop, `BINMODE` dropped, and a missing answer read as empty · none
-New arm: tools/unattended/check-pass-order.test.sh · covers AC6 · the call of `read_commit_paths` taken out · none
+New arm: tools/unattended/check-unattended.test.sh · covers AC2 AC4 · the visits taken in the map's order, the cap read against the count of candidates, the not-covered mark dropped, an entry kept from a failed batch, and the `-X` filter dropped from a cache's test · the suite's assertion floor, raised by the arms' count
+New arm: tools/unattended/check-brief-recorded.test.sh · covers AC3 AC5 · one read put back into the loop, `BINMODE` dropped, a missing answer read as empty, the claim and the row kept at the fifth line, an `awk` put back for each unit, and the map declared under another name · none
+New arm: tools/unattended/check-pass-order.test.sh · covers AC6 · the call of `read_commit_paths` taken out, a process put into `build_commit`'s visit, and the map declared under another name · none
 
 The first line's arms read each answer with the caches and without, over a merge commit, a commit naming two units, a
 unit whose earlier candidate touches only records, a capped walk that truncates, one that ends exactly at its cap, a base
-that HEAD does not reach, a surface prefix that is no plain path, and a batch that fails. The second counts `git` calls
-through a stub on `PATH`, over a fixture of two sizes, as the walk memo's arm does. The main loop sees each arm RED at its staged
-break and GREEN after, by a direct run of its block. The suites wait for the owner's typed opt-in.
+that HEAD does not reach, a surface prefix that is no plain path, and a batch that fails. One more declares arrays named as
+the caches with a suffix. The second counts `git` calls through a stub on `PATH`, over a fixture of two sizes, as the walk
+memo's arm does.
+
+The second and the third also count every fork of their leg over two sizes, through the gate-lint kit's `fork-count.sh`,
+which `measure_leg_cost` in `tools/unattended/fixture-kits.sh` runs. In the second the two totals are equal. In the third
+no site of the library grows, and the leg's own sites do, which proves the reading can move. The same trace shows that
+every walk took the candidate map and visited only commits naming its unit. Where no gate-lint kit resolves, both suites
+print a skip line, and neither the count nor the walk is observed.
+
+The main loop sees each arm RED at its staged break and GREEN after, by a direct run of its block. The suites wait for the
+owner's typed opt-in.
 
 ## 8. Open questions
 
@@ -367,12 +385,16 @@ break and GREEN after, by a direct run of its block. The suites wait for the own
 - rev-2 · 2026-12-30 · two deviations of the built unit folded into §4 and §10, by
   `2026-12-30-build-TOOL-aForeignRunner-3-deviation-2` and `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3`: an
   `opened:` value ending in a CR keeps the pipeline it had, and each cache is found by name with `compgen -A arrayvar`.
+- rev-3 · 2026-12-30 · one more deviation of the built unit folded into §4, §7 and §10, by
+  `2026-12-30-build-TOOL-aForeignRunner-3-deviation-6`: a unit's batch answer ends in its own number, each cache opts in
+  by its exact name, and two suites count every fork and read the walks. Three loose sentences of §4 made to say what the
+  code does: the last list of a short answer, the memo skipped where the index answers, and the ` missing` line.
 
 ## 10. Reuse audit
 
 The seam is `build_commit` in `tools/unattended/lib-unattended.sh` with its two opt-in caches, `_SUBJ` and `_BC_MEMO`. The
-new caches opt in the same way, and `build_commit` now finds all four by name with `compgen -A arrayvar`, so an array
-declared with no value does not opt in. §4 holds why `declare -p` is too dear for that. No reuse scout ran for this unit,
+new caches opt in the same way, and `build_commit` now finds all four by exact name with a filtered `compgen -A arrayvar`,
+so an array declared with no value does not opt in. §4 holds why `declare -p` is too dear for that. No reuse scout ran for this unit,
 so the finding rests on reading that function, both legs and the coprocess verbs whole. The candidate maps and the batched short-sha read with its fallback are already in the legs
 (`TOOL-dQuietDisk-2`, `TOOL-dQuietDisk-3`), and the counting `git` stub is in the walk memo's arm (`TOOL-aSparedSpawn-11`).
 No existing seam fits a batched read of file lists: nothing in the kit reads more than one commit's list at a time.
