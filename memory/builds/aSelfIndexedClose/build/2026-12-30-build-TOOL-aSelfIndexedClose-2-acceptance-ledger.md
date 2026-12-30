@@ -15,14 +15,17 @@ main loop made those of AC1 and AC4 again. No gate, suite or bar ran. `<arm>` is
 - AC4 — `git grep -l 'other four sub-heads'` — prints nothing. The suite's `QF5` rows, its fold block run alone, pass over the fix, and the route row fails
   over the base harness.
 - AC5 — `grep -c 'The prompt' help/deviation-close.md tools/workflows/README.md` — 1 for each. Both passages were read whole.
+- seen-red — `roles render selftest` — red `c4623b6c69` — green `c4623b6c69` — the prompt heading taken out of the fold text, the items heading out of step 6, the option left bare in the fold text, and its value turned to the record in step 6, one at a time by a direct call of the arm
 
 ## One suite row the pass left red
 
 The same direct run of the fold block ended `executed 15 assertions, st=1`. The row `FF3 AC6 ...orders a record whose Goal opens FOLD:` still
 looks for the base's words, "Its Goal opens", which the new text spells with the heading `### Goal`. The base suite over the base harness ends
 `st=0`, so the pass caused it. The bar holds that suite back, so no gate would name it. The build's fix pass owes the repair.
+It made it: see below.
 
-The whole of `unattended-build.test.sh` and of `render_agents.py --selftest` is owed. The first waits for the owner's typed opt-in.
+The whole of `unattended-build.test.sh` is owed and waits for the owner's typed opt-in. The main loop ran `render_agents.py --selftest` over
+`c4623b6c69`, and it passed.
 
 ## Round 1's repairs
 

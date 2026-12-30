@@ -1,6 +1,6 @@
 # TOOL-aSelfIndexedClose-2 — the fold and revision instructions order a brief the renderer takes
 
-**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -33,17 +33,20 @@ the renderer refuses it, because the role's `reads` need more than that.
 - **S1** — The `fold` text of `tools/workflows/unattended-unit.js` orders a `## The prompt` section quoting
   the lines the fold command printed. Under `## The brief` it orders the `### Goal` as today and every other
   sub-head copied from the build's brief, naming the ones the renderer requires. The count "four" goes.
-  Observed by AC1 and AC2.
+  It also states the rule for later renders: every later render of the build passes
+  `--input prompt=<the build's own brief>`, never that record, and only a later fold's or revision's own render
+  passes the record it names. Observed by AC1 and AC2.
 - **S2** — Step 6 of the hosted build in `tools/roles/SKILL.template.md` orders the same record for a
-  revision, its `## The prompt` quoting the builder's `why`. It also says that every later render of the
-  build passes `--input prompt=`. `.claude/skills/build/SKILL.md` is its render. Observed by AC1, AC2 and AC3.
-- **S3** — `QF5_ROUTE` in `tools/workflows/unattended-build.test.sh` pins the new wording of the fold text.
-  Observed by AC4.
+  revision, its `## The prompt` quoting the builder's `why`. It also states S1's rule for later renders, in
+  the same words. `.claude/skills/build/SKILL.md` is its render. Observed by AC1, AC2 and AC3.
+- **S3** — `QF5_ROUTE` in `tools/workflows/unattended-build.test.sh` pins the new wording of the fold text,
+  and the `FF3 AC6` row on the record's Goal reads it. Observed by AC4.
 - **S4** — A new arm in the self-test of `tools/roles/render_agents.py`, `check_brief_texts_arm`, joins both
-  texts to the renderer: each names every `brief:` key the role requires, and a brief built from the sections
-  it names renders. The keys come from the role file. Observed by AC1 and AC2.
-- **S5** — `help/deviation-close.md` and `tools/workflows/README.md` say what the fold record holds.
-  Observed by AC5.
+  texts to the renderer: each names every `brief:` key the role requires, a brief built from the sections it
+  names renders, and both state one rule for later renders. The keys come from the role file. Observed by AC1
+  and AC2.
+- **S5** — `help/deviation-close.md` and `tools/workflows/README.md` say what the fold record holds
+  and what a later render passes. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -72,16 +75,20 @@ The heading was left out on purpose. `KICK-aOrientedCast-2` §8 F4 kept it out s
 `tools/roles/handoff.py#resolve_brief_record`, would find one record holding both headings. The role has
 required `brief:prompt` since `TOOL-dPavedRoad-3`, so that record cannot render at all. The price of the
 heading is that a render with no `--input prompt=` refuses over two such records and names both. Both texts
-already pass the option, and S2 says it for later renders.
+already pass the option on the record's own render, and S1 and S2 say what every later render passes.
 
 ### The two texts
 
-The fold text, from `It holds` to `Render the spec writer`:
+The fold text, from `It holds` to `When it returns, the spec`:
 
 > It holds `**Serves:** research <unit>`, `**Caused-by:** <unit>`, a `## The prompt` section quoting the lines
 > the fold command printed, and `## The brief`. Its `### Goal` opens `FOLD:` and names each listed record by
 > its path; every other sub-head of the build's brief is copied from it, `### Items`, `### Acceptance`,
-> `### Gates` and `### Non-goals` among them, since the render refuses a record without them.
+> `### Gates` and `### Non-goals` among them, since the render refuses a record without them. Render the spec
+> writer on it as a revision's is rendered, with `--input spec=<path> --input prompt=<that record>`, and spawn it
+> in the background, beside the next dispatch. Every later render of the build passes
+> `--input prompt=<the build's own brief>`, never that record, since a render without the option refuses once two
+> records hold both headings, and only a later fold's or revision's own render passes the record it names.
 
 Step 6 of the Skill, from its start to the second dispatch:
 
@@ -89,13 +96,17 @@ Step 6 of the Skill, from its start to the second dispatch:
 > quoting the builder's `why`, and `## The brief`: its `### Goal` is that `why` verbatim, and every other
 > sub-head of the build's brief is copied from it, `### Items`, `### Acceptance`, `### Gates` and
 > `### Non-goals` among them, since the render refuses a record without them; spawn `gov-spec-writer` on it
-> with `--input spec=<path> --input prompt=<that record>`, and pass `--input prompt=` on every later render of
-> the build, since one without it refuses once two records hold both headings; then dispatch the unit again.
+> with `--input spec=<path> --input prompt=<that record>`; every later render of the build passes
+> `--input prompt=<the build's own brief>`, never that record, since a render without the option refuses once two
+> records hold both headings, and only a later fold's or revision's own render passes the record it names; then
+> dispatch the unit again.
 
 - "The lines the fold command printed" covers each way in: exit 1, exit 2, and a kit with no `fold` verb,
   whose own usage line is what it printed.
 - The Goal still opens `FOLD:` or `DIVERGENCE:`, which the deviation join reads. That join reads the Goal
   alone (`tools/memory-tree/deviation_join.py`), so the added section moves nothing there.
+- The rule for later renders carries its value. With a bare option a session could pass the record on, and
+  nothing would report it.
 - The sub-heads are typed in the two texts, a copy of the role's keys. The arm is what holds the copy.
 
 ### The arm
@@ -105,8 +116,8 @@ Step 6 of the Skill, from its start to the second dispatch:
 1. Read the required keys from `lib.load_roles(KIT_DIR)["gov-spec-writer"]["keys"]["reads"]` through
    `lib.parse_read_key`: each `brief:` key that is not optional. None at all is a failure.
 2. Cut the fold text out of `unattended-unit.js`, found by `lib.resolve_kit_dir("workflows", …)`, after joining
-   the literals that `' +` and a line break split. Cut step 6 out of `SKILL.template.md`. Each cut runs between
-   the two phrases quoted above. A phrase that is not there is a failure that names it.
+   the literals that `' +` and a line break split and reading each escaped quote as a quote. Cut step 6 out of
+   `SKILL.template.md`. Each cut runs between the two phrases quoted above. A phrase that is not there is a failure that names it.
 3. Collect each backticked `## <name>` and `### <name>` of a cut, leaving out one that follows the word `no`.
    A required key with no such name is a failure that names the text and the key.
 4. Build a brief from those names alone, one line of filler in each, in a git fixture. Render it with
@@ -114,6 +125,10 @@ Step 6 of the Skill, from its start to the second dispatch:
    as the input. A refusal is a failure that prints it.
 5. Then, for each required key, take its name out of the cut and assert that step 3 reports that key and that
    step 4 refuses it. That is the arm's proof that it can fail.
+6. Read the rule for later renders out of each cut, its value `<the build's own brief>`. A cut that states none,
+   or leaves an `--input prompt=` bare, is a failure that names the text, and two texts that state it in different
+   words are a failure too. The rule taken out, its option left bare and its value turned to `<that record>` must
+   each read as no rule.
 
 The policy reader is bound to answer None for the fixture and restored, as the arms beside it do. With no
 workflows kit beside this one, the arm prints one note and grades the Skill's text alone.
@@ -139,15 +154,18 @@ One function, `check_brief_texts_arm`, graded by the `py.function` cell of `.lex
 ### Files touched (estimate)
 
 - `tools/workflows/unattended-unit.js` — the fold text
-- `tools/workflows/unattended-build.test.sh` — `QF5_ROUTE`, one line changed and none added
+- `tools/workflows/unattended-build.test.sh` — `QF5_ROUTE` and the `FF3 AC6` row on the Goal, no line added
 - `tools/workflows/README.md` — the bullet on the fold order
 - `tools/roles/SKILL.template.md` — step 6
 - `.claude/skills/build/SKILL.md` — rendered by the roles kit's adopter
 - `tools/roles/render_agents.py` — the arm and its call
 - `help/deviation-close.md` — the paragraph on the fold record
 - `memory/map/generated/symbols.json` — rendered
+- `memory/LIVE.md` — rendered by the index generator, since the arm's docstring names this unit in product source
+  and that moves the build's Landed-unclosed count. The same render moves the build's README and this spec's
+  record table
 
-The last one is a rendered file that unit 1 moves as well. Whichever lands second renders it again.
+The last two are rendered files that unit 1 moves as well. Whichever lands second renders it again.
 
 ### Bug classes
 
@@ -171,7 +189,7 @@ The last one is a rendered file that unit 1 moves as well. Whichever lands secon
 - perf / scale — the arm renders a brief once per text and once per required key and text, each over a small
   fixture.
 - error / empty / loading states — a build whose brief lacks a required sub-head still refuses by name.
-- observability — a failure names the text and the key it lacks.
+- observability — a failure names the text and the key or the rule it lacks.
 - risks — a prompt-mode build's first preflight grades every record holding `## The prompt` as the owner's
   request, at checks 112 and 119. A build hosted with no run, whose fold record landed first, would meet that.
   Records committed with the heading already carry the same risk, and this unit does not widen the check.
@@ -211,9 +229,10 @@ python -B -c 'import sys; sys.path.insert(0, "tools/roles"); import render_agent
 
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `workflow script syntax` · `unattended-build self-test` · `govkit selftest` · `policy fixtures` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `check-wiring self-test` · `runtime selftest` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `memory hygiene`
 
-New arm: tools/roles/render_agents.py · covers AC1 AC2 · each text put back to its base wording, one at a time, and each required name taken out of a cut by the arm itself · none
+New arm: tools/roles/render_agents.py · covers AC1 AC2 · each text put back to its base wording, one at a time, each required name taken out of a cut by the arm itself, and in each text the rule for later renders taken out, its option left bare and its value turned to the record · none
 
-The moved rows are `QF5_ROUTE` alone, in the build harness suite. No assertion is added there, so its floor stays.
+The moved rows are `QF5_ROUTE` and the `FF3 AC6` row on the Goal, both in the build harness suite. No assertion is added
+there, so its floor stays.
 
 ## 8. Open questions
 
@@ -222,6 +241,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-29 · initial draft.
+- rev-2 · 2026-12-30 · §2 · §4 The defect, observed · §4 The two texts · §4 The arm · §4 Files touched (estimate) ·
+  §5 · §7 · folds `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1` and
+  `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-3`: the pass commit holds the rendered live index, and both
+  texts state one rule for later renders, with its value, which the arm holds. The second moved row is named.
 
 ## 10. Reuse audit
 

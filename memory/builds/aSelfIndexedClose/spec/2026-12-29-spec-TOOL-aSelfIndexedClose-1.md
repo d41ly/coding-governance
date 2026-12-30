@@ -1,6 +1,6 @@
 # TOOL-aSelfIndexedClose-1 — an unattended close renders and stages the views its records move before it commits
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,8 @@
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-3-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-4-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-4-builder.md) | log | — |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-5-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-5-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-6-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-6-spec-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md) | journal | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fold.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fold.md) | research | TOOL-aSelfIndexedClose-2 |
 | [2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md](../reviews/2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md) | diff-review | TOOL-aSelfIndexedClose-2 |
@@ -41,8 +43,9 @@ every Definition-of-Done item met.
   that changed no byte of the record still renders nothing and commits nothing. Observed by AC1 and AC5.
 - **S3** — Under `primary`, `--close` calls it just before the last line, which names the commit the
   operator owes, so that commit carries the views too. Observed by AC2.
-- **S4** — New arms in `tools/unattended/unattended.test.sh`, over the fixture of the view-render arms,
-  hold S1 to S3. Observed by AC1 to AC5, each of which its arm repeats.
+- **S4** — New arms in `tools/unattended/unattended.test.sh` hold S1 to S3: over the fixture of the
+  view-render arms, and for a stage git refused through `run_render_helper`, after that block. Observed by
+  AC1 to AC5, each of which an arm repeats.
 - **S5** — `tools/unattended/README.md` and `help/commit-render.md` say that the close renders its own
   views, whatever the hook does. Observed by AC6.
 
@@ -75,13 +78,15 @@ its own policy file sets `memory.staged-render` to `on` and its hook renders int
 
 ```bash
 write_close_views() { # -> 0 always; one line on how the render went
-  local why=""
+  local why="" left fix=""
   render_index_views own || :
   if [ -n "$IV_WHY" ]; then why=$IV_WHY
   elif [ "$IV_RC" != 0 ]; then why="the generator exited $IV_RC after ${RB_TOOK}s"
-  elif [ "$IV_STAGED" = 0 ]; then why="git could not stage the $IV_COUNT path(s) the render moved: $IV_PATHS"
+  elif [ "$IV_STAGED" = 0 ]; then
+    why="git could not stage the $IV_COUNT path(s) the render moved: $IV_PATHS"; fix="stage them by hand"
   fi
-  ...   # one of the two lines below, then the generator's own output, indented, where it exited non-zero
+  left=${IV_LEFT:+; left unstaged, changed outside this render: $IV_LEFT}
+  ...   # one of the lines below, then the generator's own output, indented, where it exited non-zero
   return 0
 }
 ```
@@ -89,12 +94,15 @@ write_close_views() { # -> 0 always; one line on how the render went
 | State | The line, after `unattended: --close — ` |
 |---|---|
 | rendered and staged | `re-rendered the generated views and staged <n> path(s): <paths, or none>` |
-| any miss | `the generated views were not re-rendered and staged: <why>; until they are, the commit of this record meets a stale index — repair: <IV_FIX><derive_index_repair>` |
-| either, with `IV_LEFT` not empty | the line, then `; left unstaged, changed outside this render: <paths>` |
+| a dirty input, no generator, or a generator that failed | `the generated views were not re-rendered and staged: <why>; until they are, the commit of this record meets a stale index — repair: <IV_FIX><derive_index_repair>` |
+| rendered, and git refused the stage | the same line, ending `repair: stage them by hand` |
+| any of these, with `IV_LEFT` not empty | the line, then `; left unstaged, changed outside this render: <paths>` |
 
 - `own` stages only a path that still holds the blob the generator said it wrote, so a file another process
   saved during the render is named and never staged. `render_index_views` also renders nothing over a dirty
   input. Both rules live there, and this helper repeats neither.
+- A refused stage has its own repair, in the words `write_ask_views` prints for that state. The views on disk
+  are fresh there, so a second render would move nothing and stage nothing, and the hook would still refuse.
 - The line on a miss does not hold the words `re-rendered the generated views`, which an existing arm
   asserts are absent over a dirty README.
 - Write no apostrophe inside a `${IV_LEFT:+…}` expansion. Two of them, one per branch of an `if`, pair up
@@ -171,11 +179,11 @@ key, no verb, no check number and no file.
 ### Files touched (estimate)
 
 - `tools/unattended/unattended.sh` — the helper and its two calls
-- `tools/unattended/unattended.test.sh` — the arms, their skip count and the floors
+- `tools/unattended/unattended.test.sh` — the arms, `run_render_helper`, the block's skip count and the floors
 - `tools/unattended/README.md` — the paragraph on what a clean close renders
 - `help/commit-render.md` — a short section on the unattended close
-- `memory/project/shell-role.txt` — the rows of the two shell files, raised to their new counts through a
-  widen record in this build's `build/` folder
+- `memory/project/shell-role.txt` — the rows of the two shell files, raised to their new counts through
+  widen records in this build's `build/` folder
 - `memory/map/generated/symbols.json` — rendered
 
 The last one is a rendered file that unit 2 moves as well. Whichever lands second renders it again.
@@ -183,7 +191,8 @@ The last one is a rendered file that unit 2 moves as well. Whichever lands secon
 ### Bug classes
 
 - `fixture-passes-by-finding-nothing` — a close that leaves no record, or a hook that renders, passes at the
-  base too. Each arm asserts that the flake record is in the commit or in the stage.
+  base too. Each arm of the block that reads a commit or a stage finds the flake record in it. The arm over a
+  refused stage reads the whole line, which names the path the render moved.
 - `failed-stage-reads-as-nothing-staged` — the helper reads `IV_STAGED` and never reports a stage git refused.
 - `two-answers-to-one-question` — the staging rules stay in `render_index_views`, and nothing here copies them.
 
@@ -204,14 +213,14 @@ The last one is a rendered file that unit 2 moves as well. Whichever lands secon
   generator's check took 29 s over this repository, PINNED on node a on 2026-12-29. A close that filed an ask
   renders twice.
 - error / empty / loading states — no generator, a dirty input, a generator that fails and a stage git refuses
-  each print the miss line with the repair, and the close goes on. With no memory-tree kit at all no close
+  each print the miss line with its repair, and the close goes on. With no memory-tree kit at all no close
   runs, at the base too: `load_slug_class` finds no slug grammar and check 1 refuses. So the state this helper
   can meet is a kit that lacks its generator.
 - observability — one line per close says what was staged or why nothing was.
 - risks — under `in-place` a render that also meets another process's change leaves that path unstaged and the
   tree dirty, and the line names it.
-- testing — the probe above, and the arms by a direct run of their block. The suite itself waits for the
-  owner's typed opt-in.
+- testing — the probe above, and the arms by a direct run of their block and of the helper's arms after it.
+  The suite itself waits for the owner's typed opt-in.
 - migration — none. The kit's next update carries it, and no conf key moves.
 - user docs — `help/commit-render.md`.
 
@@ -251,9 +260,18 @@ The last one is a rendered file that unit 2 moves as well. Whichever lands secon
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC5 · each call taken out in turn, the call moved above the nothing-staged return, and a miss made to return 1 into the close · the suite's assertion floor and its shard's, raised by the arms' count
 
-The arms go in the view-render block. `build_rv_fixture` takes a second argument for a green bar and a planted
-`flakes` verb, committed before the hook is armed, as the probe plants them. The block's skip branch counts the
-new assertions too. The main loop observes the block RED at the base and GREEN after, by a direct run of it.
+New arm: tools/unattended/unattended.test.sh · covers none · `own` taken out of the render's call, the `IV_LEFT` suffix emptied, the `IV_RC` branch deleted, the `IV_STAGED` branch deleted, and the repair of a refused stage taken out · the same two floors, raised by these arms' count
+
+The first line's arms go in the view-render block, and so do the second's over a file another process saves
+during the render, under each landing mode, and over a generator that fails. The arm over a stage git refused
+sits after the block, among the arms of `run_render_helper`, which slices `render_index_views` for it and whose
+`git` shim spells none of the pins the driver's wrapper puts first.
+
+`build_rv_fixture` takes a second argument for a green bar and a planted `flakes` verb, committed before the
+hook is armed, as the probe plants them. The block's skip branch counts the block's new assertions too, and not
+those of the arm after it. AC2's arm also reads the close's last line, and the older arms that read its former
+words read the new ones. The main loop observes the block and the helper's arms RED at the base and GREEN after,
+by a direct run of each.
 
 ## 8. Open questions
 
@@ -262,6 +280,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-29 · initial draft.
+- rev-2 · 2026-12-30 · §2 S4 · §4 The helper · §4 Files touched (estimate) · §4 Bug classes · §5 · §7 · folds
+  `2026-12-30-build-TOOL-aSelfIndexedClose-1-deviation-2`: a stage git refused has staging as its repair. The arms
+  round 1 of the closing review added are named, with where each sits.
 
 ## 10. Reuse audit
 
