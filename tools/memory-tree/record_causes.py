@@ -5,7 +5,7 @@
     python <prefix>/memory-tree/record_causes.py --measure             # the legacy population's causes rows
     python <prefix>/memory-tree/record_causes.py --print-stand-ins     # the made-by-stand-in class's members
     python <prefix>/memory-tree/record_causes.py --print-record-keys   # the record-key class's members
-    python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's
+    python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's and HEAD's commits'
     python <prefix>/memory-tree/record_causes.py --print-act-ids       # the act class's members, this clone's
     python <prefix>/memory-tree/record_causes.py --print-intake-keys   # the intake-key class's members, this node's
     python <prefix>/memory-tree/record_causes.py --backfill            # write the cause line the causes check lacks
@@ -49,13 +49,15 @@ red, and such a README or claim roots nothing in the orphan walk. One dated befo
 resolves as a family id, a record key, or a member of one of `CAUSE_NATIVES`, the `intake-key`, `act` and
 `session` classes, their patterns and `--print-*` resolvers the namespace registry's `[[native]]` rows read
 through the playbook kit's `edge_grammar.py --native-classes`; such a native cause is a root of its own.
-A native cause lives in one clone, so it is judged only where this clone holds a session binding of the build's node,
+A native cause can be held by one clone alone, so an absent one is judged only where this clone holds a session binding of the build's node,
 the slug's first letter (`check_graded_cause`, TOOL-aForeignRunner-1): there, one its resolver does not print is a
 causes red. In any other clone, a fresh one and CI's alike, it is not judged, no red, and it roots what it caused;
 `--check` names each and counts them, at zero too. A family id, a record key and an id of no class are graded
 everywhere, and the record door, which asks `check_cause_target`, refuses every cause it cannot resolve.
 `--print-intake-keys` prints the `intake-key` class's members: each `<git-common-dir>/requests/*.intake` key
-this node holds and each `refs/gov/requests/<key>` this clone holds.
+this node holds and each `refs/gov/requests/<key>` this clone holds. `--print-session-ids` prints the `session`
+class's: each session this node holds a binding of, and each a `Gov-Session` trailer of a commit HEAD reaches
+names, so a session another machine ran resolves in every clone that holds such a commit.
 
 THE WRITER CENSUS (`check_cause_writers`, TOOL-dTotalRecall-36 S7). Every tracked `*.py`, `*.sh` or `*.js`
 file under the tool root, the alias census's walk (`record_kinds.read_code_paths`), test-named files
@@ -117,6 +119,7 @@ names who really wrote it, a forged act id with a real binding passing; a legacy
 whether a census file that spells `Caused-by` writes the line at run time, since the census grades spelling;
 whether a census marker's lead opens a comment in its line's language, or still sits on an open literal;
 whether a pinned row's glob names the records its instrument really writes; its ask's liveness past HEAD;
+whether a session a `Gov-Session` trailer names ever ran, the trailer being text;
 whether the keep registry is registered at all, under which fields, or stands at either home; a claim this
 clone's cache does not hold, since the orphan check fetches nothing: a clone that fetched no claim has no claim
 root; whether a native cause it says was not judged exists at all. A second clone on the build's own node judges as
@@ -358,9 +361,17 @@ def read_binding_paths(root) -> list:
 
 
 def read_session_ids(root) -> list:
-    """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stems of `read_binding_paths`, this
-    clone's alone."""
-    return [p.stem for p in read_binding_paths(root)]
+    """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stem of each of `read_binding_paths`,
+    this clone's, and each value of a `Gov-Session` trailer of the commits HEAD reaches, any node's, that
+    SESSION_ID_RE matches whole, so a salted digest is none; no fetch is made. The trailers are not read where no
+    trailer key table registers the key."""
+    import commit_trailers   # noqa: E402  the kit's one trailer reader
+    ids = {p.stem for p in read_binding_paths(root)}
+    if "Gov-Session" in commit_trailers.read_key_table()[0]:
+        ids |= {v for c in commit_trailers.read_commits(root, ["HEAD"], ("Gov-Session",), run=lambda repo, argv:
+                                                        run_git(repo, *argv).stdout.encode("utf-8"))
+                for v in c["trailers"]["Gov-Session"]}
+    return sorted(i for i in ids if SESSION_ID_RE.fullmatch(i))
 
 
 def read_binding_nodes(root) -> set:
@@ -484,7 +495,8 @@ def check_cause_target(root, target, keys=None, ids=None) -> str | None:
         ids = read_defined_ids(root) if ids is None else ids
         return None if target in ids else f"the corpus defines no {target}"
     if cls is not None:
-        return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}"
+        return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}" + (
+            ", and no commit HEAD reaches names it in a Gov-Session trailer" if cls == "session" else "")
     return f"{target} is neither a family id, a record key nor a {', '.join(CAUSE_NATIVES)} id"
 
 
@@ -1771,7 +1783,9 @@ def check_cause_plant(root, plant) -> tuple:
         elif state == "own":
             want = [f"{SAY}: 0 cause(s) not judged", f"{SAY}: 3 causeless · 3 orphan(s)"]
             want += [f"{SAY}: causes · {name} · {'c' if name.endswith('/README.md') else 'C'}aused-by {target} does not "
-                     f"resolve: this node holds no {cls} {target}" for name, cls, target in planted]
+                     f"resolve: this node holds no {cls} {target}"
+                     + (", and no commit HEAD reaches names it in a Gov-Session trailer" if cls == "session" else "")
+                     for name, cls, target in planted]
             want += [f"{SAY}: orphans · {name} · no root reaches it through its cause"
                      for name in (CAUSE_NATIVE_RECORD, planted[1][0], planted[2][0])]
             ok = rc == 1
@@ -1783,7 +1797,7 @@ def check_cause_plant(root, plant) -> tuple:
         if plant == "cause-not-local" and state == "none":
             door = check_cause_target(root, CAUSE_SESSION)
             out.append(f"{SAY}: fixture {plant} · door · {door}")
-            ok = ok and door == f"this node holds no session {CAUSE_SESSION}"
+            ok = ok and door.startswith(f"this node holds no session {CAUSE_SESSION}")
         if not ok or any(lines.count(ln) != 1 for ln in want):
             bad.append(f"{state} exit {rc}")
     out.append(f"{SAY}: fixture {plant} · {'FAIL' if bad else 'PASS'} · {', '.join(bad) or 'every state'} · a native cause "

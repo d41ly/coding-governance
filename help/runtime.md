@@ -1751,13 +1751,14 @@ memory-tree kit's folder lists them), an act or a session. `gov_record.py new bu
 `caused-by:` for you: the claim's content key where it carries one, else your session's id. Anything
 dated before the drain date stays a root, so nothing already landed turns red.
 
-**A clone judges only the causes it could know.** An intake key, an act and a session stay in the clone that made
-them, so `record_causes.py --check` looks one up only where this clone has held a session on the build's node, the
-first letter of its slug. There, one it cannot find turns red: `this node holds no session <id>`. On CI, in a fresh
-clone or on another node it prints two lines and stays green:
+**A clone judges only the causes it could know.** An intake key and an act stay in the clone that made them, and so
+does a session until a commit in your history names it in its `Gov-Session` trailer. One that `record_causes.py --check`
+finds is green in any clone. One it does not find turns red only where this clone has held a session on the build's
+node, the first letter of its slug: `this node holds no intake-key <id>`. On CI, in a fresh clone or on another node it
+prints two lines and stays green:
 
 ```
-record causes: not judged · memory/builds/<slug>/README.md · caused-by session <id>
+record causes: not judged · memory/builds/<slug>/README.md · caused-by intake-key <id>
 record causes: 1 cause(s) not judged · this clone holds no session binding of node a
 ```
 
@@ -2448,7 +2449,8 @@ commit — 1a2b3c4d
 - **Two native-id classes name them.** `act` (an id `act-` and twelve hex digits) and `session` (a
   lowercase UUID) are rows of the playbook kit's `namespaces.toml`, so an edge naming either resolves:
   the `act` class's members are the `refs/gov/bindings/<act>` this clone holds, and the `session` class's
-  are this machine's session bindings.
+  are this machine's session bindings and the sessions that the `Gov-Session` trailers of the commits `HEAD`
+  reaches name. So a session another machine ran resolves here once a commit naming it is in your history.
 - **`show act-<12 hex>`** answers the session the act ran in where a binding on this machine names it.
   An act bound on another machine, its binding reading `node b`, answers `not-local: node b`; one whose
   binding is malformed, or that only an act record names, answers `not-local: node unknown`; and an id

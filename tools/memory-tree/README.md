@@ -603,8 +603,8 @@ that fails is red as `Made-by <act> does not resolve: <answer>`. Any other `Made
 a legacy record's. `--check` prints `<n> act id(s) in Made-by · <k> resolved` on every run, so zero act ids
 reads as nothing checked. It does not prove that the act wrote the record.
 
-A session, an act and an intake key live in the clone that made them, and no push carries them, so such a cause is
-judged by some clones alone (TOOL-aForeignRunner-1). A clone holding a session binding of the build's node, the slug's
+An act and an intake key live in the clone that made them, and so does a session no `Gov-Session` trailer of a commit
+HEAD reaches names, so a cause of these three that does not resolve is judged by some clones alone (TOOL-aForeignRunner-1). A clone holding a session binding of the build's node, the slug's
 first letter, reds one it cannot find, `this node holds no <class> <id>`. Every other clone, a fresh one and CI's
 included, prints `not judged · <file> · caused-by <class> <id>`, reads it as no red and lets it root what it caused,
 then prints `<n> cause(s) not judged · this clone holds no session binding of node <x>`; the count prints at zero
