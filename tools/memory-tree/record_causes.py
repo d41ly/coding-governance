@@ -180,7 +180,7 @@ PLANTS = ("legacy", "causeless", "typed-causeless", "orphan", "claim-root", "non
           "build-slug-traversal", "build-slug-absent", "kept-row-multiword", "kept-row-arity",
           "kept-row-unknown-census", "kept-row-duplicate", "kept-home-rooted", "kept-home-trailing-root",
           "kept-root-blank", "legacy-drained", "made-by-bound", "made-by-not-local", "cause-not-local",
-          "cause-malformed")
+          "cause-malformed", "cause-in-trailer")
 #: TOOL-dTotalRecall-47 S1: the causes check's absent-cause rule, the one finding `--backfill` selects;
 #: TOOL-dTotalRecall-53 S4: it names its remedy, and stays the one spelling the backfill selects by
 ABSENT_CAUSE = "names no Caused-by, and its kind is no root; run record_causes.py --backfill"
@@ -254,7 +254,9 @@ MADE_BY_PLANTS = {
 #: the act whose binding the `made-by-not-local` plant's remote holds, so its `not-local` is read off a live namespace
 MADE_BY_OTHER = "act-9a0b1c2d3e4f"
 #: TOOL-aForeignRunner-1 S6: each cause plant's `(file, class, target)`, a cause no fixture clone holds or none; a
-#: README is of a build opened on CAUSE_UNTIL, the `root-until` of the fixture's `build-readme` row
+#: README is of a build opened on CAUSE_UNTIL, the `root-until` of the fixture's `build-readme` and `claim` rows, and
+#: `claims/<slug>` is a cached claim naming the target its `content-key`. `cause-in-trailer`'s one session is held by
+#: no binding and named by a `Gov-Session` trailer of the plant's commit, the read that resolves it in every clone
 CAUSE_UNTIL = "2026-01-02"
 CAUSE_SESSION = "4d1c0f52-7a36-4e1b-9c58-2b6f0a913d7e"
 CAUSE_NATIVE_UNIT = "TOOL-fNative-1"
@@ -263,12 +265,15 @@ CAUSE_PLANTS = {
     "cause-not-local": (
         ("memory/builds/fNative/README.md", "session", CAUSE_SESSION),
         ("memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-by-act.md", "act", "act-1b2c3d4e5f60"),
-        ("memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-by-request.md", "intake-key", "0a1b2c3d4e5f")),
+        ("memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-by-request.md", "intake-key", "0a1b2c3d4e5f"),
+        ("claims/fKeyed", "intake-key", "f0e1d2c3b4a5")),
     "cause-malformed": (("memory/builds/fWrong/README.md", None, "not-an-id"),
                         ("memory/builds/fBare/README.md", None, None)),
+    "cause-in-trailer": (("memory/builds/fNative/README.md", "session", CAUSE_SESSION),),
 }
-#: the states each is graded under: the node of the one session binding held, and the node its card line names
-CAUSE_STATES = {"none": None, "other": ("a", "f"), "own": ("f", "a")}
+#: the states each is graded under: the node the header of the one session binding held names, or None where that
+#: header holds no `node:` line, and the node its card line names
+CAUSE_STATES = {"none": None, "other": ("a", "f"), "card": (None, "f"), "own": ("f", "a")}
 #: TOOL-dTotalRecall-49 S2 S3: the kept reason of a literal whose one output is a pinned instrument's bytes,
 #: which the as-built view's renderer marks (its path, spelled in parts: the install-prefix ban reads a kit
 #: path, is where the fixture plants it); the census reds the reason where DESIGN_VIEW is no legacy record
@@ -1387,13 +1392,14 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
         roots.add("spec-audit")
     if plant in CAUSE_PLANTS:   # TOOL-aForeignRunner-1 S6: fRoot, opened a day before its root-until, stays a root
         rows["build-readme"] = (f"{memory}/builds/*/README.md", '["slug", "opened", "ids", "caused-by"]')
-        roots.add("build-readme")
+        rows["claim"] = ("refs/gov/claims/**", '["content-key"]')
+        roots |= {"build-readme", "claim"}
     conf = f'MEMORY_ROOT="{memory}"\nFAMILIES="tooling:TOOL"\n' + ('BACKLOG_MODE="builds"\n' if plant in PINNED_PLANTS else "")
     write_file(".memory-tree.conf", conf)
     write_file(f"{kit_rel}/{record_kinds.REGISTRY}", "".join(
         f'[[record-kind]]\nname = "{n}"\nhome = "{h}"\nschema = {{ form = "fields", fields = {f} }}\n'
         + ("root = true\n" if n in roots else "")
-        + (f'root-until = "{CAUSE_UNTIL}"\n' if n == "build-readme" else "") + "\n" for n, (h, f) in rows.items()))
+        + (f'root-until = "{CAUSE_UNTIL}"\n' if n in ("build-readme", "claim") else "") + "\n" for n, (h, f) in rows.items()))
     sibling = "/".join(("govkit", "registry.toml"))   # spelled in parts: the install-prefix ban reads a kit path
     split = ""
     if plant in ("kept-home-rooted", "kept-home-trailing-root"):   # TOOL-dTotalRecall-73 S4, TOOL-dTotalRecall-87 S3
@@ -1493,9 +1499,14 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
                 write_file(name, f"---\nslug: {slug}\nopened: {CAUSE_UNTIL}\nids: "
                            + (CAUSE_NATIVE_UNIT if slug in CAUSE_NATIVE_UNIT else "")
                            + (f"\ncaused-by: {target}" if target else "") + f"\n---\n\n# {slug}\n")
+            elif name.startswith("claims/"):   # a claim as this clone's cache holds one, its one commit made now
+                tip = run_git(root, "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "commit-tree", "-m",
+                              f"content-key: {target}", run_git(root, "mktree").stdout.strip()).stdout.strip()
+                if run_git(root, "update-ref", f"refs/gov/remote/{name}", tip or "0").returncode:
+                    raise ValueError(f"the fixture's {name} was not written")
             else:
                 write_file(name, f"# Caused\n\n**Serves:** research {FIXTURE_UNIT}\n**Caused-by:** {target}\n")
-        if plant == "cause-not-local":   # the unit its README names, and a record that unit caused
+        if plant != "cause-malformed":   # the unit its README names, and a record that unit caused
             write_file(f"memory/builds/fNative/spec/2026-01-02-spec-{CAUSE_NATIVE_UNIT}.md",
                        f"# {CAUSE_NATIVE_UNIT} — the fixture's unit\n\n**Status:** OPEN · rev-1 · 2026-01-02 · node f · Tier-1 · base 00000000\n")
             write_file(CAUSE_NATIVE_RECORD, f"# Caused\n\n**Serves:** research {CAUSE_NATIVE_UNIT}\n**Caused-by:** {CAUSE_NATIVE_UNIT}\n")
@@ -1552,7 +1563,7 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
         rel, text, _red = CENSUS_PLANTS[plant]
         write_file(f"{tool_rel}/{rel}" if tool_rel else rel,
                    text.format(s=SERVES_LITERAL, c=CAUSE_LITERAL, k="# census: kept"))
-    run_commit(f"record-causes fixture: {plant}")
+    run_commit(f"record-causes fixture: {plant}" + (f"\n\nGov-Session: {CAUSE_SESSION}" if plant == "cause-in-trailer" else ""))
     if plant == "kept-row-untracked":   # TOOL-dTotalRecall-66 AC1: the kept script, never added to git
         write_file(KEPT_SCRIPT, KEPT_HIT)
     if plant == "claim-root" or plant in MADE_BY_PLANTS:   # a bare remote of the fixture's own
@@ -1755,10 +1766,11 @@ def check_drained_plant(root, plant) -> tuple:
 def check_cause_plant(root, plant) -> tuple:
     """TOOL-aForeignRunner-1 S6: `--check` over a cause plant's `root` under each of CAUSE_STATES. -> `(lines, ok)`:
     each run's lines, prefixed `check <state> · `, `cause-not-local`'s `door` line, the record door's own question
-    asked where no binding stands, then one PASS or FAIL line. The not-local plant passes when `none` and `other`
-    exit 0, name its three causes as not judged and find no orphan, and `own` exits 1 with each a causes red, none
-    unjudged, and an orphan behind each; the malformed one when both READMEs are red and none is unjudged in every
-    state."""
+    asked where no binding stands, then one PASS or FAIL line. The not-local plant passes when `none`, `other` and
+    `card`, whose binding names the build's node in its card alone, exit 0, name its four causes as not judged and find
+    no orphan, and `own` exits 1 with each a causes red, none unjudged, and an orphan behind each but the claim; the
+    malformed one when both READMEs are red and none is unjudged in every state; the trailer one when every state
+    exits 0 with no cause unjudged and no orphan."""
     root, planted, out, bad = pathlib.Path(root), CAUSE_PLANTS[plant], [], []
     home = root / ".git" / "gov" / "session-bindings"
     home.mkdir(parents=True)
@@ -1770,7 +1782,7 @@ def check_cause_plant(root, plant) -> tuple:
             keys = {"session": sid, "owner": "yes", "build": "none", "act": "none", "node": nodes[0],
                     "started-utc": "2026-01-02T00:00:00Z", "after": "none", "source": "none", "transcript": "none",
                     "bound-utc": "none"}   # the runtime kit's `build_header`, field for field
-            (home / f"{sid}.md").write_bytes(("".join(f"{k}: {v}\n" for k, v in keys.items())
+            (home / f"{sid}.md").write_bytes(("".join(f"{k}: {v}\n" for k, v in keys.items() if v)
                                               + f"\nnode: {nodes[1]}\n").encode("utf-8"))
         for key in [k for k in _NATIVE_READ if k[0] == str(root)]:   # no state answers for another
             del _NATIVE_READ[key]
@@ -1780,9 +1792,11 @@ def check_cause_plant(root, plant) -> tuple:
             want = [f"{SAY}: 0 cause(s) not judged"]
             ok = rc == 1 and all(sum(ln.startswith(f"{SAY}: causes · {name} · ") for ln in lines) == 1
                                  for name, _cls, _target in planted)
+        elif plant == "cause-in-trailer":
+            want, ok = [f"{SAY}: 0 cause(s) not judged", f"{SAY}: 0 causeless · 0 orphan(s)"], rc == 0
         elif state == "own":
-            want = [f"{SAY}: 0 cause(s) not judged", f"{SAY}: 3 causeless · 3 orphan(s)"]
-            want += [f"{SAY}: causes · {name} · {'c' if name.endswith('/README.md') else 'C'}aused-by {target} does not "
+            want = [f"{SAY}: 0 cause(s) not judged", f"{SAY}: 4 causeless · 3 orphan(s)"]
+            want += [f"{SAY}: causes · {name} · {'C' if '/build/' in name else 'c'}aused-by {target} does not "
                      f"resolve: this node holds no {cls} {target}"
                      + (", and no commit HEAD reaches names it in a Gov-Session trailer" if cls == "session" else "")
                      for name, cls, target in planted]
@@ -1790,7 +1804,7 @@ def check_cause_plant(root, plant) -> tuple:
                      for name in (CAUSE_NATIVE_RECORD, planted[1][0], planted[2][0])]
             ok = rc == 1
         else:
-            want = [f"{SAY}: 3 cause(s) not judged · this clone holds no session binding of node f",
+            want = [f"{SAY}: 4 cause(s) not judged · this clone holds no session binding of node f",
                     f"{SAY}: 0 causeless · 0 orphan(s)"]
             want += [f"{SAY}: not judged · {name} · caused-by {cls} {target}" for name, cls, target in planted]
             ok = rc == 0
@@ -1801,7 +1815,8 @@ def check_cause_plant(root, plant) -> tuple:
         if not ok or any(lines.count(ln) != 1 for ln in want):
             bad.append(f"{state} exit {rc}")
     out.append(f"{SAY}: fixture {plant} · {'FAIL' if bad else 'PASS'} · {', '.join(bad) or 'every state'} · a native cause "
-               "is judged where this clone holds a session binding of its build's node, and any other cause everywhere")
+               "is judged where this clone holds a session binding of its build's node, and any other cause, or one a "
+               "Gov-Session trailer resolves, everywhere")
     return out, not bad
 
 

@@ -785,6 +785,10 @@ JSON
   _nohome=$(mktemp -d)
   ck "RQ5 AC9 a wired gate on a machine without the skill -> UNWIRED skill naming the runbook" \
      "$(HOME="$_nohome" chk --check | grep -q '^UNWIRED  skill     — .*WIRE-INTO-PROJECT.md §1' && echo 1 || echo 0)"
+  # TOOL-aForeignRunner-1, the closing review's L1 — the run's kept answer to "is the write gate wired" starts blank
+  # whatever the environment exports. Staged red by keeping an inherited `_WG`: the skill arm then falls silent.
+  ck "RQ5 AC9 an exported _WG=no answers for nothing: the skill arm still says UNWIRED" \
+     "$(_WG=no HOME="$_nohome" chk --check | grep -q '^UNWIRED  skill ' && echo 1 || echo 0)"
   # TOOL-aRoutedQuill-12 AC3 — the marker on the Bash-only command guard and the SubagentStart context
   # gates no write: neither the routed nor the skill arm may call that the wired write gate.
   # The pack table settings-merge rendered is part of the view (TOOL-dWellOiledMachine-10 S3), so it

@@ -1148,6 +1148,16 @@ for q in "file lists| show | --stdin " "records| cat-file| --batch=" "paths| cat
     same "batched reads: the batch of $q_n ${how%%|*} and no line moves" "$(<"$FB1/.git/fb/hit") $o2" "reached $o"
   done
 done
+# TOOL-aForeignRunner-1, the closing review's M1: the `awk` between the two gits dies INSIDE the last row it was
+# printing, mid-path, where the row still reads as whole and grades its unit `nopath`. The unit is read alone
+# instead. Staged red by setting the claim and the row at the `r` line.
+: > "$FB1/.git/fb/hit"; rm -f "$FB1/.git/fb/git"
+printf '#!/usr/bin/env bash\ncase " $* " in *" BINMODE=3 "*) echo reached >> "%s"; o=$("%s" "$@"); t=${o##* · reason }; printf "%%s" "${o%% · reason *} · reason ${t:0:24}"; exit 0 ;; esac\nexec "%s" "$@"\n' \
+  "$FB1/.git/fb/hit" "$(command -v awk)" "$(command -v awk)" > "$FB1/.git/fb/awk"
+chmod +x "$FB1/.git/fb/awk"
+o2=$(cd "$FB1" && PATH="$FB1/.git/fb:$PATH" bash "$LEG" 2>&1)
+same "batched reads: the records' awk is cut inside its last row and no line moves" "$(<"$FB1/.git/fb/hit") $o2" "reached $o"
+rm -f "$FB1/.git/fb/awk"
 for T in "$FB1" "$FB3"; do
   mkdir -p "$T/.git/fb"
   printf '#!/usr/bin/env bash\necho g >> "%s"\nexec "%s" "$@"\n' "$T/.git/fb/log" "$FB_GIT" > "$T/.git/fb/git"
@@ -1157,6 +1167,29 @@ done
 q_n=$(grep -c g "$FB1/.git/fb/log"); q_m=$(grep -c g "$FB3/.git/fb/log")
 same  "batched reads: the counting git was reached" "$([ "${q_n:-0}" -gt 0 ] && echo some)" "some"
 same  "batched reads: two more conforming units start no more git" "$q_m" "$q_n"
+# ...and no more process of ANY kind, with every walk through the candidate map (M7): the `git` count above misses an
+# `awk` or a `grep` put back per unit, and a leg that stops opting in, whose walk reads every commit in bash. Staged
+# red by a per-unit `awk "$CLAIM_AWK"` in the grading loop, and by the map declared under another name.
+_fcdir=$(resolve_kit_dir "$_rkd_py" gate-lint fork-count.sh "$HERE" 2>/dev/null) || _fcdir=""
+if [ -n "$_fcdir" ]; then
+  o=$(measure_leg_cost "${HERE%"$KIT_REL"}$_fcdir/fork-count.sh" "$LEG" "$FB1" "$FB3")
+  read -r _ q_n q_m _ <<<"$o"
+  same "batched reads: two more conforming units fork no more at all" "${q_m:-no count}" "$q_n"
+  same "batched reads: every walk took the map and visited its unit's candidates alone" "${o##*$'\n'}" "walk ok"
+else
+  echo "skip batched reads: the whole fork count and the walks' visits — no gate-lint kit holding fork-count.sh resolves here; no arm counted"
+fi
+# ...and an `opened:` ENDING IN A CR keeps the answer this platform's `sed` gives it (the closing review's L2): graded
+# where `sed` drops the CR, as on Windows, and counted under the cutoff where it stays. The unit has no brief row, so a
+# graded build names it. Staged red on Windows by dropping the leg's CR branch.
+sed -i 's/$/\r/' "$FB1/memory/builds/tC/README.md"
+( cd "$FB1" && git add -A && git commit -q -m "a README in CRLF" --no-verify ) >/dev/null 2>&1
+q_n=skipped; [ "$(printf 'opened: 2026-06-01\r\n' | sed -n 's/^opened:[[:space:]]*//p' | head -1)" != 2026-06-01 ] || q_n=graded
+o=$(cd "$FB1" && bash "$LEG" 2>&1)
+case "$(git -C "$FB1" show HEAD:memory/builds/tC/README.md | grep -c $'^opened: 2026-06-01\r$') $o" in
+  0*) q_m="no CR in the README" ;; *"ARCH-tC-1 — BUILT at"*) q_m=graded ;; *"1 build(s) skipped by the"*) q_m=skipped ;; *) q_m=neither ;;
+esac
+same  "a README in CRLF is graded or skipped as this platform's sed reads its date" "$q_m" "$q_n"
 rm -rf "$FB1" "$FB3"
 
 echo "--- $n arms, exit $st"

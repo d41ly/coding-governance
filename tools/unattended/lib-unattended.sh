@@ -1971,7 +1971,7 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
 read_commit_paths() { # commit… -> 0 always; `_BC_FILES` holds the newline-joined paths of each commit answered
   local _cp_c="" _cp_l _cp_out
   local -A _cp_ask=()
-  compgen -A arrayvar _BC_FILES >/dev/null || return 0
+  compgen -A arrayvar -X '!_BC_FILES' _BC_FILES >/dev/null || return 0
   for _cp_l in "$@"; do [ -n "${_BC_FILES[$_cp_l]+set}" ] || _cp_ask[$_cp_l]=1; done
   # An empty request would answer for HEAD.
   [ "${#_cp_ask[@]}" -gt 0 ] || return 0
@@ -2082,11 +2082,12 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   # Which caches does the caller declare? Asked ONCE, outside the walk, and by NAME: `declare -p` prints
   # the whole array to answer, 13 ms for the 17426 subjects and more for the memo's lists (PINNED 2026-12-30).
   # `compgen` sees an array only where it was declared with a value, so opt in as `declare -A <name>=()`.
+  # It completes a prefix, so `-X '!<name>'` drops every longer name: an array `_SUBJ_OLD` opts into nothing.
   _bc_cache=0; _bc_memo=0; _bc_map=0; _bc_files=0
-  if compgen -A arrayvar _SUBJ >/dev/null; then _bc_cache=1; fi
-  if compgen -A arrayvar _BC_MEMO >/dev/null; then _bc_memo=1; fi
-  if [ "$_bc_cache$_bc_memo" = 11 ] && compgen -A arrayvar _BC_CANDS >/dev/null; then _bc_map=1; fi
-  if compgen -A arrayvar _BC_FILES >/dev/null; then _bc_files=1; fi
+  if compgen -A arrayvar -X '!_SUBJ' _SUBJ >/dev/null; then _bc_cache=1; fi
+  if compgen -A arrayvar -X '!_BC_MEMO' _BC_MEMO >/dev/null; then _bc_memo=1; fi
+  if [ "$_bc_cache$_bc_memo" = 11 ] && compgen -A arrayvar -X '!_BC_CANDS' _BC_CANDS >/dev/null; then _bc_map=1; fi
+  if compgen -A arrayvar -X '!_BC_FILES' _BC_FILES >/dev/null; then _bc_files=1; fi
   # THE ANSWER IS ALSO LEFT IN `_BC_OUT` (TOOL-aSparedSpawn-11 S5), so a caller can call this in its
   # own shell and read the answer without a `$(…)`. It must, to keep a memo: a memo written inside a
   # command substitution dies with the subshell.

@@ -591,7 +591,7 @@ the content key.
 ```
 python <prefix>/memory-tree/record_causes.py --check               # the record causes leg (gov's own)
 python <prefix>/memory-tree/record_causes.py --measure             # the legacy population's causes rows
-python <prefix>/memory-tree/record_causes.py --fixture --plant legacy|causeless|typed-causeless|orphan|claim-root|none|made-by-bound|made-by-not-local|cause-not-local|cause-malformed
+python <prefix>/memory-tree/record_causes.py --fixture --plant legacy|causeless|typed-causeless|orphan|claim-root|none|made-by-bound|made-by-not-local|cause-not-local|cause-malformed|cause-in-trailer
 ```
 
 The causes check reds a tracked Markdown record with no `<path> -` row of the `record-kinds-legacy`

@@ -10,6 +10,7 @@
 | [2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md) | deviation | — |
+| [2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |

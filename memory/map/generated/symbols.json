@@ -29558,6 +29558,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "measure_leg_cost",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "id": "measure_legs_retried_after_timeout",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"

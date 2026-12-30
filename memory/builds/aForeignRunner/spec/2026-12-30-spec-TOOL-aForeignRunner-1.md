@@ -8,8 +8,11 @@
 |---|---|---|
 | [2026-12-30-build-TOOL-aForeignRunner-1-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-causes.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-causes.md) | research | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |
+| [2026-12-30-build-TOOL-aForeignRunner-1-deviation-4.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-deviation-4.md) | deviation | — |
+| [2026-12-30-build-TOOL-aForeignRunner-1-deviation-5.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-deviation-5.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md) | widen | — |
+| [2026-12-30-build-TOOL-aForeignRunner-1-widen-4.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-widen-4.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |

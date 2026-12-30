@@ -1186,6 +1186,7 @@ done
 # ---- not answer is asked of one `git show`, so the leg starts no `git show --name-only` per unit. A `git`
 # ---- first on PATH logs each such call, over a build of two units and over one of four. Staged red by
 # ---- taking the leg's call of `read_commit_paths` out: the lone reads then grow with the units.
+L_TREES=()
 for k in 2 4; do
   T=$(mktemp -d) || exit 2
   ( cd "$T" || exit 2
@@ -1211,8 +1212,22 @@ for k in 2 4; do
   has   "file lists: a build of $k units is graded" "$o" "graded $k closed unit"
   has   "file lists: its last unit is named at its build commit" "$o" "ARCH-tL-$k — BUILT at"
   same  "file lists: $k units take one batch and no lone read" "$(<"$T/.git/po/log")" "batch"
-  rm -rf "$T"
+  L_TREES+=("$T")
 done
+# ...and nothing in the library forks more over four units than over two, with every walk through the candidate map
+# (TOOL-aForeignRunner-1, the closing review's M7). The leg's own total grows per unit by design, so a site of
+# its own must show as grown, which proves the reading can move. Staged red by a process put into
+# `build_commit`'s visit, and by the map declared under another name.
+_fcdir=$(resolve_kit_dir "$_rkd_py" gate-lint fork-count.sh "$HERE" 2>/dev/null) || _fcdir=""
+if [ -n "$_fcdir" ]; then
+  o=$(measure_leg_cost "${HERE%"$KIT_REL"}$_fcdir/fork-count.sh" "$LEG" "${L_TREES[@]}")
+  has   "walk cost: the leg's own sites grow with the units" "$o" " check-pass-order.sh:"
+  hasnt "walk cost: no site of the library grows with the units" "$o" " lib-unattended.sh:"
+  same  "walk cost: every walk took the map and visited its unit's candidates alone" "${o##*$'\n'}" "walk ok"
+else
+  echo "skip walk cost: the library's fork sites and the walks' visits — no gate-lint kit holding fork-count.sh resolves here; no arm counted"
+fi
+rm -rf "${L_TREES[@]}"
 
 echo "--- $n arms, exit $st"
 exit $st

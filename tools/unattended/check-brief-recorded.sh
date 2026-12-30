@@ -755,9 +755,11 @@ declare -a U_PICK=() U_CLAIM=() U_ROW=() U_BLOB=()
 # THE BATCH'S PROGRAM. Each header line is asked for as `<object> <type> <size> <unit number> <id>`, so
 # an answer names its own unit, and objects are framed by their size in bytes, which is why it runs under
 # `LC_ALL=C` and with `BINMODE=3`: GNU awk on Windows otherwise drops the CR of a CRLF line and the
-# count runs into the next object. A unit's five lines are printed only once its object is whole. An
-# absent object is skipped, and any other line where a header is due ends the program. Every printed
-# line opens with a letter, so none is empty and the reader can split on newlines.
+# count runs into the next object. A unit's six lines are printed only once its object is whole, and the
+# last is `e<unit number>`, which the reader waits for: a filter that dies mid-write leaves a line cut
+# short, and a row cut in its path or its hash reads as a whole one. An absent object is skipped, and any
+# other line where a header is due ends the program. Every printed line opens with a letter, so none is
+# empty and the reader can split on newlines.
 UNIT_AWK="$CLAIM_FN"'
   !left {
     if ($0 ~ / missing$/) next
@@ -771,11 +773,11 @@ UNIT_AWK="$CLAIM_FN"'
     if (left < 0) exit
     read_claim($0)
     if (index($0, need)) row = $0
-    if (!left && type == "blob") printf "u%s\nb%s\np%s\nw%s\nr%s\n", k, b, p, w, row
+    if (!left && type == "blob") printf "u%s\nb%s\np%s\nw%s\nr%s\ne%s\n", k, b, p, w, row, k
   }'
 
 read_unit_batches() { # -> the four arrays above filled for every unit the store did not answer
-  local _k=0 _b _i _id _l _p _q="" _c=""
+  local _k=0 _b _i _id _l _p _q="" _c="" _r=""
   local -a _uk=() _ub=() _ui=() _uc=()
   for ((_b = 0; _b < nb; _b++)); do
     for _id in ${B_IDS[_b]}; do
@@ -798,7 +800,7 @@ read_unit_batches() { # -> the four arrays above filled for every unit the store
   # the one-unit read passes its row through: on Windows it drops a line's trailing CR and elsewhere it
   # keeps it, so a CRLF record reads the same way from both.
   _l=$(printf '%s' "$_q" | GIT cat-file --batch='%(objectname) %(objecttype) %(objectsize) %(rest)' 2>/dev/null \
-    | LC_ALL=C awk -v BINMODE=3 "$UNIT_AWK" | LC_ALL=C grep '^[ubpwr]')
+    | LC_ALL=C awk -v BINMODE=3 "$UNIT_AWK" | LC_ALL=C grep '^[ubpwre]')
   _q=""; _k=""
   local - IFS=$'\n'; set -f
   for _l in $_l; do
@@ -806,12 +808,15 @@ read_unit_batches() { # -> the four arrays above filled for every unit the store
       u*) _k=${_l#u}; _c="" ;;
       b*) _c=${_l#b} ;;
       p*|w*) _c+=$BR_N${_l#?} ;;
-      r*)
-        U_CLAIM[_k]="$_c$BR_N."; U_ROW[_k]=${_l#r}
+      r*) _r=${_l#r} ;;
+      e*)
+        # Nothing is set before this line, and its number is held whole against the unit's.
+        [ "$_l" = "e$_k" ] || continue
+        U_CLAIM[_k]="$_c$BR_N."; U_ROW[_k]=$_r
         # Only a path both readers spell one way is asked for: one holding a blank would be cut by
         # `%(rest)`, and one opening with a dot, ending in a slash or holding a backslash is `ls-tree`'s.
-        [ "$_l" != r ] || continue
-        _p=${_l#* · reason }; _p=${_p#* }
+        [ -n "$_r" ] || continue
+        _p=${_r#* · reason }; _p=${_p#* }
         case $_p in ''|.*|*/|*[[:space:]\\]*) ;; *) _q+="${U_PICK[_k]}:$_p $_k$BR_N" ;; esac ;;
     esac
   done

@@ -58,7 +58,7 @@ ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3
 | [TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit](spec/2026-12-30-spec-TOOL-aForeignRunner-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,8 +89,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md` and 14 more under prompts/ |
 | reviews | `2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md`, `2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md` and 1 more under build/ |
-| widen | `2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md`, `2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md` and 1 more under build/ |
+| deviation | `2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md`, `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md` and 4 more under build/ |
+| widen | `2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md`, `2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md` and 2 more under build/ |
 | research | `2026-12-30-build-TOOL-aForeignRunner-1-causes.md` |
 | logs | `2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md`, `2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/aForeignRunner/card` |

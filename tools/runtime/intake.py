@@ -745,7 +745,9 @@ def run_case_act_proposes(_plant):
 def run_case_drain(_plant):
     """TOOL-dWellOiledMachine-27 AC4: the memory-tree kit's causes check over its own fixture tree, the `build-readme`
     row carrying the shipped row's `root-until`: a README opened the day before passes with no cause, one opened on
-    it reds, and one opened on it naming a planted intake key as its `caused-by` passes."""
+    it reds, and one opened on it naming a planted intake key as its `caused-by` passes. The fixture clone holds a session
+    binding of the builds' node, so each cause is judged there, and a sibling naming a key nobody planted reds: the pass
+    is the key resolving and never a cause left unjudged (TOOL-aForeignRunner-1)."""
     import datetime  # noqa: E402
     import tomllib  # noqa: E402
     kit = launch.resolve_kit_dir("memory-tree", "record_causes.py", HERE)
@@ -769,7 +771,12 @@ def run_case_drain(_plant):
         home = resolve_requests_dir(root)
         home.mkdir(parents=True, exist_ok=True)
         (home / f"{key}.intake").write_bytes(b"origin=mailbox sender=s1 tag=a message=m-1 proof=none\n")
-        for slug, opened, cause in (("fBefore", before, None), ("fOnIt", until, None), ("fCaused", until, key)):
+        bound = session_binding.resolve_bindings_dir(root)   # the header's `node:` is the one line the causes check reads
+        bound.mkdir(parents=True, exist_ok=True)
+        (bound / "00000000-0000-4000-8000-000000000001.md").write_bytes(b"node: f\n\n")
+        lost = "f0e1d2c3b4a5"
+        for slug, opened, cause in (("fBefore", before, None), ("fOnIt", until, None), ("fCaused", until, key),
+                                    ("fLost", until, lost)):
             (root / "memory" / "builds" / slug).mkdir(parents=True, exist_ok=True)
             (root / "memory" / "builds" / slug / "README.md").write_bytes(
                 (f"---\nslug: {slug}\nopened: {opened}\nids:\n" + (f"caused-by: {cause}\n" if cause else "")
@@ -777,12 +784,14 @@ def run_case_drain(_plant):
         subprocess.run(["git", "-C", str(root), "add", "-A"], capture_output=True, encoding="utf-8", timeout=60,
                        check=True)
         reds = record_causes.check_causes(root)
-        named = {s: [r for r in reds if f"/builds/{s}/README.md" in r] for s in ("fBefore", "fOnIt", "fCaused")}
+        named = {s: [r for r in reds if f"/builds/{s}/README.md" in r] for s in ("fBefore", "fOnIt", "fCaused", "fLost")}
         return [(f"AC4 the README opened {before}, the day before root-until, passes with no cause", not named["fBefore"],
                  named),
                 (f"AC4 the README opened {until}, on root-until, with no cause reds", len(named["fOnIt"]) == 1
                  and "names no caused-by" in named["fOnIt"][0], named),
-                ("AC4 the README opened on it naming a planted intake key passes", not named["fCaused"], (named, reds))]
+                ("AC4 the README opened on it naming a planted intake key passes", not named["fCaused"], (named, reds)),
+                ("AC4 the README opened on it naming an intake key nobody planted reds", len(named["fLost"]) == 1
+                 and f"this node holds no intake-key {lost}" in named["fLost"][0], (named, reds))]
     finally:
         remove_tree(top)
 

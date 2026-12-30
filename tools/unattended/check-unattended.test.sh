@@ -5152,6 +5152,18 @@ same "the batch of lists answers for every commit" "$(grep -c '^lists \([0-9]*\)
 same "build_commit answers them alike where the batch fails, which keeps no list" "${_bc_got#*$'\n==\n'}" "$_bc_want
 lists 0 of $(git rev-list --count HEAD)"
 rm -rf "$TMP/bc-bin"
+# ...and a cache is found by its EXACT name (TOOL-aForeignRunner-1, the closing review): `compgen` completes a
+# prefix, so an array named as a cache with a suffix must opt into nothing, in either reader, while the four
+# caches declared empty all do. Staged red by dropping the `-X` filter from any one of the five tests.
+_bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && {
+  declare -A _SUBJ_X=([a]=1) _BC_MEMO_X=([a]=1) _BC_CANDS_X=([a]=1) _BC_FILES_X=([a]=1)
+  read_commit_paths "$_bc_two"; declare -p _BC_FILES >/dev/null 2>&1 && echo "lists kept"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files $_BC_OUT"
+  declare -A _SUBJ=() _BC_MEMO=(); build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files"
+  declare -A _BC_CANDS=() _BC_FILES=(); build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files"; } 2>&1)
+same "an array named as a cache with a suffix opts into no cache" "$_bc_got" "0000 $_bc_two
+1100
+1111"
 
 # ---- THE SKIPS ANNOUNCE. A run with no declaration would otherwise be green over nothing, and the
 # ---- default run must still print nothing.
@@ -8041,7 +8053,9 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- RAISED 1225 -> 1229 by exactly the arms, TOOL-aForeignRunner-3: eight walks of `build_commit` read with and
 # ---- without its map and its lists, four `same` in region 8, so FLOOR_SHARD_8 carries the same +4. COUNTED off the
 # ---- block's own lines; this pass runs no suite, and its RED-first observation is the close's.
-FLOOR_ASSERTIONS=1229
+# ---- RAISED 1229 -> 1230 by exactly the arm, the fix pass of TOOL-aForeignRunner-1: a cache found by its exact name,
+# ---- one `same` in region 8, so FLOOR_SHARD_8 carries the same +1. COUNTED by a direct run of the block; no suite ran.
+FLOOR_ASSERTIONS=1230
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -8053,7 +8067,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=148
 FLOOR_SHARD_7=303
-FLOOR_SHARD_8=309
+FLOOR_SHARD_8=310
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

@@ -63,8 +63,9 @@ given to `callers` or `tests`, or a record that cannot be built, such as a ctags
 
 Each `show` line ends with the definition's purpose, one line saying what it is for. A purpose is derived
 first, from a Python definition's docstring or, in another language, the `#` or `//` comment block right
-above it: its first sentence, cut to 120 bytes at a word, and never a text that only repeats the name. The
-policy key [`memory.code-enrich`](reference/policy.md#memorycode-enrich) says where the rest come from:
+above it: its first sentence, cut to 120 bytes at a word, and never a text that only repeats the name. A
+comment that ends a line of code belongs to that line and is no purpose of what follows. The policy
+key [`memory.code-enrich`](reference/policy.md#memorycode-enrich) says where the rest come from:
 
 - `symbol-hash-slots`, the default: a slot an agent wrote in `memory/project/code-purposes.tsv`, keyed to
   the definition's body hash;
