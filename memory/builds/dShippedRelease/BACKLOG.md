@@ -75,25 +75,25 @@
 - SEV · DEPL-dShippedRelease-48 · MED · gov's own receipt reds at receipt integrity under schema 5
 - DEFERRED · DEPL-dShippedRelease-32 · until DEPL-dShippedRelease-144 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order carries `closes` for it
 - CLOSED · DEPL-dShippedRelease-33 · by c9bbbb37d · `run_cadence_row` reads a row's `events` and a landing wakes the row that names `landed`, the plant `landed-wake` planting it; the session period is TOOL-dWellOiledMachine-13 S8's `every-session`
-- DEFERRED · DEPL-dShippedRelease-34 · until DEPL-dShippedRelease-4 · DEPL-dShippedRelease-4's build run needs it from dPlacedRequest, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-35 · until DEPL-dShippedRelease-4 · DEPL-dShippedRelease-4's build run needs it from dWellOiledMachine, which holds this ask until its own build takes it
+- CLOSED · DEPL-dShippedRelease-34 · by ad23698c8 · neither arm of `--landed` writes the build lease, so it stays live until `deploy.unlease`; the case `landing-takeover` has a second node finish the walk of a holder that is gone
+- CLOSED · DEPL-dShippedRelease-35 · by ad23698c8 · `run_unlease` is the one body under `--unlease` and `--deploy unlease`, called `--as withdrawn` by the first, and `door_fixture.py --case closing-build` reads both
 - DEFERRED · DEPL-dShippedRelease-36 · until DEPL-dShippedRelease-5 · DEPL-dShippedRelease-5's build run needs it from dWellOiledMachine, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-37 · until DEPL-dShippedRelease-5 · DEPL-dShippedRelease-5's build run needs it from dKeptSession, which holds this ask until its own build takes it
+- KEEP · DEPL-dShippedRelease-37 · no unit of this build owns the mailbox's life after its close; the target named in the ask holds it
 - DEFERRED · DEPL-dShippedRelease-38 · until DEPL-dShippedRelease-7 · DEPL-dShippedRelease-7's build run needs it from dDeclaredLoop, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-39 · until DEPL-dShippedRelease-9 · DEPL-dShippedRelease-9's build run needs it from dOrderedCharter, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-40 · until DEPL-dShippedRelease-9 · DEPL-dShippedRelease-9's build run needs it from dWellOiledMachine, which holds this ask until its own build takes it
+- CLOSED · DEPL-dShippedRelease-39 · by fc094af64 · the runbook scope writes no lock row, so `.governance/instructions.lock` holds none for `WIRE-INTO-PROJECT.md` and `lock --check` stays green over a narrative edit, observed by the plant `runbook-lock`
+- KEEP · DEPL-dShippedRelease-40 · the runbook half is built and the allocator's half is another kit's; the target named in the ask holds it
 - DEFERRED · DEPL-dShippedRelease-41 · until DEPL-dShippedRelease-13 · DEPL-dShippedRelease-13's build run needs it from dWellOiledMachine, which holds this ask until its own build takes it
 - DEFERRED · DEPL-dShippedRelease-42 · until DEPL-dShippedRelease-21 · DEPL-dShippedRelease-21's build run needs it from dOrderedCharter, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-43 · until DEPL-dShippedRelease-22 · DEPL-dShippedRelease-22's build run needs it from dDeclaredLoop, which holds this ask until its own build takes it
+- CLOSED · DEPL-dShippedRelease-43 · by e3585c4f3 · a `[[selects]]` row names the kit that fills its value, and `check_expansion_value` refuses the value where no installed kit does; the plant `filled-by-kit` reads it
 - DEFERRED · DEPL-dShippedRelease-44 · until DEPL-dShippedRelease-23 · DEPL-dShippedRelease-23's build run needs it from dBoundRoles, which holds this ask until its own build takes it
-- DEFERRED · DEPL-dShippedRelease-45 · until DEPL-dShippedRelease-27 · DEPL-dShippedRelease-27's build run needs it from dWellOiledMachine, which holds this ask until its own build takes it
+- CLOSED · DEPL-dShippedRelease-45 · by ea98a910f · `.githooks/prepare-commit-msg` says of the filler alone that it never runs for a merge or a squash source, beside the squash arm
 - DEFERRED · DEPL-dShippedRelease-46 · until DEPL-dShippedRelease-30 · DEPL-dShippedRelease-30's build run needs it from dDeclaredLoop, which holds this ask until its own build takes it
 - DEFERRED · DEPL-dShippedRelease-47 · until DEPL-dShippedRelease-30 · DEPL-dShippedRelease-30's build run needs it from dPlacedRequest, which holds this ask until its own build takes it
 - CLOSED · DEPL-dShippedRelease-48 · by bb7da1b35 · gov's own source receipt is written at schema 5 with `source_remote` and `install_from`, the case `gov-first` reading it after a walk
 - SEV · DEPL-dShippedRelease-107 · LOW · a run hit by a limit at disposal dispatches the disposal by hand, and a reader of the harness's return sees no deferral
-- DEFERRED · DEPL-dShippedRelease-107 · until DEPL-dShippedRelease-106 · the hand-dispatched disposal of this build's round 2 stands in for it, and dWellOiledMachine's harness specs hold this ask until their build takes it
+- KEEP · DEPL-dShippedRelease-107 · no unit of this build owns the spec harness's disposal stage; the target named in the ask holds it
 - SEV · DEPL-dShippedRelease-139 · MED · a role boundary the hook states holds only for the Edit and Write tools, and a main loop can pass it with no refusal and no record
-- DEFERRED · DEPL-dShippedRelease-139 · until DEPL-dShippedRelease-138 · the disclosure in this build's round-4 commit stands in for it, and dBoundRoles' specs hold this ask until their build takes it
+- KEEP · DEPL-dShippedRelease-139 · no unit of this build owns the role hook's reading of a shell write; the target named in the ask holds it
 - SEV · DEPL-dShippedRelease-146 · HIGH · an adopter without the unattended kit cannot finish an update, and half of DEPL-dShippedRelease-10 AC11 stays unmet
 - KEEP · DEPL-dShippedRelease-146 · filed by an unattended run; no unit of this build owns the step
 - SEV · DEPL-dShippedRelease-147 · LOW · one arm of a held suite stays red, and no landed behaviour is wrong

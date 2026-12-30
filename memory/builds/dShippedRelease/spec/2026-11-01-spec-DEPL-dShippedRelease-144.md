@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched
 
-**Status:** INPROGRESS · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · closes DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -24,8 +24,10 @@
 | [2026-12-30-build-DEPL-dShippedRelease-144-deviation-1362.md](../build/2026-12-30-build-DEPL-dShippedRelease-144-deviation-1362.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-144-deviation-1363.md](../build/2026-12-30-build-DEPL-dShippedRelease-144-deviation-1363.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-144-triage.md](../build/2026-12-30-build-DEPL-dShippedRelease-144-triage.md) | research | — |
+| [2026-12-30-build-DEPL-dShippedRelease-144-widen-82.md](../build/2026-12-30-build-DEPL-dShippedRelease-144-widen-82.md) | widen | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 |
 | [2026-12-30-prompt-DEPL-dShippedRelease-144-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-144-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
