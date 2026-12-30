@@ -2859,5 +2859,30 @@ else
   echo "skip DW12 AC2 — settings-merge.py or the runtime kit's session-binding.fragment.json is not beside this suite; no pass counted"
 fi
 
+# ---- TOOL-aForeignRunner-2 AC1: THE CHECK FORKS ALIKE WITH THE KICKOFF SKILL INSTALLED AND WITHOUT IT -----
+# The skill arm once asked whether the write gate is wired in a pipeline of its own, on the branch only a
+# machine without the skill takes, so CI counted two forks more than a developer's node. The SHIPPED script
+# is counted, once per home, and the two counts are compared: a figure typed here would restate the spawn
+# budget's ceiling and would not hold on another bash. Not seen here: a fork both homes gained.
+_fcdir=$(resolve_kit_dir "$_rkd_py" gate-lint fork-count.sh "$HERE" 2>/dev/null) || _fcdir=""
+if [ -n "$_fcdir" ]; then
+  # The counter drops every GIT_* name, so the row's repository declares its own identity.
+  _fcs='git init -q . && git config user.email t@t.test && git config user.name t && git config core.autocrlf false && git commit -q -m seed --allow-empty'
+  _fcw=$(mktemp -d)
+  for _f in no-skill skill; do
+    [ "$_f" = no-skill ] || _fcs="$_fcs && mkdir -p .claude/skills/session-kickoff"
+    printf '%s\t%s\t1\t%s\tHOME="$SCRATCH" bash "$ROOT/%scheck-wiring.sh" --check\t1\tabcdef12\tseeded\n' \
+      "$_f" "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" "$_fcs" "$KP"
+  done > "$_fcw/rows.txt"
+  out=$(bash "$REPO/$_fcdir/fork-count.sh" "$_fcw/rows.txt" "$REPO" 2>&1); rm -rf "$_fcw"
+  _n1=""; _n2=""
+  [[ $out =~ " no-skill · measured "([0-9]+) ]] && _n1=${BASH_REMATCH[1]}
+  [[ $out =~ " skill · measured "([0-9]+) ]] && _n2=${BASH_REMATCH[1]}
+  ck "FR2 AC1 --check forks alike without the kickoff skill and with it (${_n1:-no count} and ${_n2:-no count})" \
+     "$([ "${_n1:-0}" -gt 1 ] && [ "$_n1" = "$_n2" ] && echo 1 || echo 0)"
+else
+  echo "skip FR2 AC1 the fork counts with and without the kickoff skill — no gate-lint kit holding fork-count.sh resolves here; no pass counted"
+fi
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

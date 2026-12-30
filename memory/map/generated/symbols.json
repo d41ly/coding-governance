@@ -16213,6 +16213,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "check_write_gate",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
+    },
+    {
       "id": "check_write_plant",
       "kind": "function",
       "file": "tools/memory-tree/plan_streams.py"

@@ -40,12 +40,12 @@ tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widene
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-testsuite-counts.test.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-wiring.sh	1724	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
-tools/check-wiring.test.sh	2034	d05b6384444915629624e73dc3d7b0a426beabdc	widened:2026-12-28-build-TOOL-aNamedLanding-1-widen-1
+tools/check-wiring.sh	1732	261736400215a7d03dc06204764b78548ba58178	widened:2026-12-30-build-TOOL-aForeignRunner-2-widen-2
+tools/check-wiring.test.sh	2052	261736400215a7d03dc06204764b78548ba58178	widened:2026-12-30-build-TOOL-aForeignRunner-2-widen-2
 tools/codebase-map/adopt-codebase-map.sh	277	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	394	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/drift-audit/adopt-drift-audit.sh	279	7f2f11e52c71438bf2b770b1c97dd24faacf4336	widened:2026-12-25-build-TOOL-dBridgedDrive-1-widen-1
-tools/gate-lint/fork-count.sh	352	7ecd44a64181908faf1516b03239ef729e0fa08c	widened:2026-12-03-build-TOOL-aLoweredFloor-12-widen-4
+tools/gate-lint/fork-count.sh	361	261736400215a7d03dc06204764b78548ba58178	widened:2026-12-30-build-TOOL-aForeignRunner-2-widen-2
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/format-guard.test.sh	621	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/hooks/scratch-guard.test.sh	3023	071e22772acf5f4c2ca765c0100aa12199c6f70d	widened:2026-12-27-build-TOOL-aDistantLatch-1-widen-1
