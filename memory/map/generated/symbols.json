@@ -33968,11 +33968,6 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
-      "id": "observe_anchor",
-      "kind": "function",
-      "file": "tools/unattended/unattended.test.sh"
-    },
-    {
       "id": "observe_remote",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -50671,11 +50666,6 @@
       "id": "refuse_if_terminal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
-    },
-    {
-      "id": "refuse_if_terminal",
-      "kind": "function",
-      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "refuse_waive_unless_preflight",
