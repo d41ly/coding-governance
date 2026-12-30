@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands
 
-**Status:** CLOSED · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-10 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-122-deviation-1256.md](../build/2026-12-30-build-DEPL-dShippedRelease-122-deviation-1256.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-122-deviation-1257.md](../build/2026-12-30-build-DEPL-dShippedRelease-122-deviation-1257.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-122-deviation-1258.md](../build/2026-12-30-build-DEPL-dShippedRelease-122-deviation-1258.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-122-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-122-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-122-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-122-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-125 |
@@ -36,10 +38,16 @@ third caller what `update` already knows.
 
 - **S1** — The route. `cmd_mint` classifies each regenerate exit by `classify_outcome(root, desc, ctx, rc)`
   and `outcome_accepted(rc, oc, declares_outcome_for(desc, rc))`, as `update` does in
-  `tools/govkit/govkit.py#_cmd_update`. A refused exit prints the `FAILED` line and returns 1, as today.
-  Observed by AC1, AC2, AC3.
-- **S2** — The context. `ctx` is `target_context(root, deploy, eid, desc)`, `deploy` read once from
-  `root`'s `.governance/deploy.toml`. An accepted non-zero exit prints
+  `tools/govkit/govkit.py#_cmd_update`. An exit of 0 takes the route too: one whose own row asks for a result
+  that is not there is refused, as `update` refuses it, where `mint` accepted every 0 before. A refused exit
+  prints the `FAILED` line, then a line naming the entry whose declared outcomes accept no such exit, since
+  `regenerate exited 0` alone does not read as a failure, then the end of the argv's output, and returns 1.
+  S31 of DEPL-dShippedRelease-138, still to be built, asks for every exit 0 to stand again and for a key on
+  the row that `mint` may accept. Observed by AC1, AC2, AC3, and at an exit 0 by the first arm of §7.
+- **S2** — The context. `ctx` is `derive_home_ctx(root, eid, desc)`, the context `derive_regenerate_argvs`
+  resolves the argv by, built for each raised entry ahead of its regenerate loop. So a probe names the kit
+  folder the argv it judges ran from. `cmd_mint` calls neither `load_deploy` nor `target_context`, so no answer
+  of gov's own `.governance/deploy.toml` can end a landing. An accepted non-zero exit prints
   `mint: <eid> · <means> · regenerate stopped` and goes on. Observed by AC1.
 - **S3** — Every caller, named. `update` already classifies, `selfcheck --fix` prints the argvs and runs
   none, and `tools/run-gates/regen.py` reads a `[[regenerate]]` row only when it carries `stage`, which
@@ -56,22 +64,24 @@ third caller what `update` already knows.
 - **consumes-from** `DEPL-dShippedRelease-87` — `EXIT_NOT_DECLARED`, the exit this unit routes
 - **consumes-from** `DEPL-dShippedRelease-8` — S6's `[[regenerate]]` row
 - **consumes-from** `DEPL-dShippedRelease-120` — the `code = 3` row, which accepts the exit in gov's own root
-- **hands-off** `DEPL-dShippedRelease-126` — S1's route and S2's `ctx`, which that unit supersedes (round-4 id 1)
+- **hands-off** `DEPL-dShippedRelease-126` — S1's route and S2's `ctx`, already the one S2 of that unit asks for, which it finds built (round-4 id 1)
 - **hands-off** `DEPL-dShippedRelease-127` — AC1, AC3 and §5, which that unit restates (round-4 id 21)
 - **hands-off** `DEPL-dShippedRelease-128` — S1's route, whose population that unit runs (round-4 id 54)
-- **hands-off** `DEPL-dShippedRelease-138` — the text and code the batch repairs (round-4 ids 45, 46)
-- **hands-off** `DEPL-dShippedRelease-140` — AC1's `mint-moved-kit` and §7's arm, which that unit moves (round-5 id 23)
-- **hands-off** `DEPL-dShippedRelease-145` — S1's route, which that unit's population runs (round-5 id 3)
-- **hands-off** `DEPL-dShippedRelease-144` — AC1 and AC3 grade at order 31, after unit 126 S1 and S2 land, and the batch restates them (round-5 ids 4, 20, 24, 48)
+- **hands-off** `DEPL-dShippedRelease-138` — the text and code the batch repairs, S1's reading of an exit 0 among them (round-4 ids 45, 46)
+- **hands-off** `DEPL-dShippedRelease-140` — AC1's `mint-moved-kit`, `MINT_CASES` and the door `--case`, which that unit finds built in `tools/govkit/matrix.py`, so this unit leaves it no case to move out of the emitter (round-5 id 23)
+- **hands-off** `DEPL-dShippedRelease-145` — S1's route, which that unit's population runs, and S2's `ctx` ahead of the loop and AC1's `build_mint_clone`, which it finds built (round-5 id 3)
+- **hands-off** `DEPL-dShippedRelease-144` — AC1 and AC3, observed in this unit's own pass and graded again at order 31 by unit 127's proof; the batch restates them, and its S22 gives AC3's run an arm (round-5 ids 4, 20, 24, 48)
 
 ## 4. Design
 
 ### Evidence
 
-- The regenerate loop of `tools/govkit/govkit.py#cmd_mint` returns 1 on any `rc != 0`.
+- Before this unit's pass, the regenerate loop of `tools/govkit/govkit.py#cmd_mint` returned 1 on any `rc != 0` and accepted every exit 0.
 - `tools/push-main.sh#write_prepared_merge`: a failed `run_minter` resets the merge and returns 1, and the attended landing holds the second call.
 - `--prepare` takes the landing ticket on the remote first (`tools/push-main.sh#run_ticket_take`), since `.unattended.conf` reads `RUN_CLAIMS="on"`, so a scratch lander run needs a scratch remote. The slug grammar admits three letters or more, so `fx` is refused, exit 2, before any write.
 - `tools/govkit/govkit.py#derive_regenerate_argvs`'s docstring names `selfcheck --fix` and `mint` as its readers.
+- `tools/govkit/govkit.py#derive_home_ctx` reads `{kit}` as the entry's own home, where `target_context` can name another folder than the argv ran from.
+- `tools/integrations/ci/ci_emit.py` ships and an adopter has no `mint`, so a case of `mint` there would red a bar that is not gov's. `tools/govkit/matrix.py` travels nowhere.
 - `tools/run-gates/regen.py#build_items`: a `[[regenerate]]` row carrying no `stage` is not an item, and one carrying a `check` and no `stage` is refused.
 - `.governance/deploy.toml` exists at gov's root and holds no `gate_runner` key, and `.github/workflows/` holds only `remote-ci.yml`, so `render` exits 3 there and the row's `must_not_exist` holds.
 
@@ -83,8 +93,11 @@ third caller what `update` already knows.
 ### Files touched (estimate)
 
 - `tools/govkit/govkit.py`: S1, S2
-- `tools/govkit/selftest.py`: the regenerate arm of §7
-- `tools/integrations/ci/ci_emit.py`: the fixture of §6
+- `tools/govkit/selftest.py`: `#check_mint_outcomes`, the first arm of §7
+- `tools/govkit/matrix.py`: the case of AC1, `#check_moved_kit`, on the clone of `#build_mint_clone`, with `MINT_CASES` and the door `--case`
+- `tools/integrations/ci_import.py`: its scratch project calls its one remote by the constant `FX_HUB`, where two lines spelled the common name, the repair of a red DEPL-dShippedRelease-19 left in the check on remote literals
+
+The emitter, `ci_emit.py`, is not changed.
 
 ### Alternatives rejected
 
@@ -94,18 +107,19 @@ third caller what `update` already knows.
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — N/A — one probe per minted kit's regenerate argv.
-- error / empty / loading states — a descriptor declaring no `[[outcome]]` keeps today's reading, since `outcome_accepted` refuses every non-zero exit with no block.
-- observability — S2's line prints on the stop, and the `FAILED` line on a refusal.
-- risks — `read_descriptors` now feeds a target context in `mint`; a `target_context` refusal in gov's own root is a loud exit 1 the lander already routes.
+- error / empty / loading states — a descriptor declaring no `[[outcome]]` keeps today's reading, since `outcome_accepted` refuses every non-zero exit with no block and accepts an exit 0 with none. An exit 0 whose own row asks for a result that is not there is refused.
+- observability — S2's line prints on the stop, and on a refusal the `FAILED` line, with the line under it that names the entry whose rows accept no such exit.
+- risks — an exit 0 that `mint` accepted before can now refuse a landing, where the kit's own row asks for a result its render did not leave. It is a loud exit 1 the lander already routes. No target context is built in `mint`, so no answer of gov's own file is a risk to it.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python ci_emit.py --fixture --case mint-moved-kit` edits a file under the kit in a scratch
+- **AC1** — When `python tools/govkit/matrix.py --case mint-moved-kit` edits a file under the kit in a scratch
   clone with no `[gate_runner.ci]` and runs `python tools/govkit/govkit.py mint --base <rev>`, it exits 0
-  printing `ci-not-declared`, and the kit's version moved.
+  printing `ci-not-declared`, and the kit's version moved. The clone is `build_mint_clone`'s: it borrows its
+  objects, carries this tree's uncommitted edits and leaves the build records out of its work tree.
   Red when: a declared stop reads as a failed regenerate.
 - **AC2** — When the case stubs a regenerate argv to exit 1 on a kit with no matching row, `mint` exits 1
   printing `FAILED`.
@@ -120,9 +134,13 @@ third caller what `update` already knows.
 
 `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest` · `emitted ci self-test` · `run-gates adopter e2e`
 
-New arm: tools/govkit/selftest.py · covers AC2 · a stub regenerate argv, its failing case every exit accepted · none
+New arm: tools/govkit/selftest.py · covers AC2 · `check_mint_outcomes`, a stub regenerate argv and a row a case, an exit 0 with no result among them, its failing case every exit accepted · none
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC3 · `mint-moved-kit`, its failing case `rc != 0` restored · none
+New arm: tools/govkit/matrix.py · covers AC1 · `mint-moved-kit`, its failing case `rc != 0` restored · none
+
+No arm covers AC3. A probe observed it once, `--prepare` in a scratch clone with a bare scratch remote, and the
+unit's acceptance ledger holds the run. S22 of DEPL-dShippedRelease-144 gives it an arm beside arm 24 of the
+lander's own suite, `tools/push-main.test.sh`.
 
 ## 8. Open questions
 
@@ -142,10 +160,12 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC3 · `mint-moved-kit`,
 - rev-7 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-9 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-10 · 2026-12-30 · §2 S1 and S2, §3's edges to units 126, 138, 140, 145 and 144, §4 Evidence and Files touched, §5's error, observability and risks lines, §6 AC1, §7's arms, §10 · the built unit's deviation records folded, each checked against the pass commit `2c6ebe6cf6`: 2026-12-30-build-DEPL-dShippedRelease-122-deviation-1254 (the exit is read in `derive_home_ctx` and no answer of a target is read), 2026-12-30-build-DEPL-dShippedRelease-122-deviation-1255 (the case lives in the deployer's matrix, on one clone builder), 2026-12-30-build-DEPL-dShippedRelease-122-deviation-1256 (no arm covers AC3, which a probe observed), 2026-12-30-build-DEPL-dShippedRelease-122-deviation-1257 (an exit 0 is judged too, and a refusal names the entry) and 2026-12-30-build-DEPL-dShippedRelease-122-deviation-1258 (the fixture of the imported CI jobs names its own remote, and the emitter is not changed); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-122-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is `tools/govkit/govkit.py#classify_outcome` and `#outcome_accepted`, called as `#_cmd_update` calls them there.
+The context is the landed `#derive_home_ctx` of the same file, which `#derive_regenerate_argvs` reads, and the case of AC1 extends `tools/govkit/matrix.py#main`.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names
 `classify_outcome` as a seam, the one this unit calls, as the since-retired `reuse_lookup` probe did, and it holds at `04fefcde5c`. The recall probe surfaced unit 3 and
 TOOL-dRedressedBar-9, whose helper this is, which agree with this reading.
