@@ -1,0 +1,19 @@
+# **Serves:** log TOOL-aSelfIndexedClose-1 TOOL-aSelfIndexedClose-2
+# **Caused-by:** TOOL-aSelfIndexedClose-1
+role	item	task-sha	agent	class	count
+gov-builder	item.build.unit-pass	5455129e1d76	a8be5cadba1c4c7c5	state	9
+gov-builder	item.build.unit-pass	5455129e1d76	a8be5cadba1c4c7c5	locate	1
+gov-builder	item.build.unit-pass	5455129e1d76	a8be5cadba1c4c7c5	method	8
+gov-builder	item.build.unit-pass	5455129e1d76	a8be5cadba1c4c7c5	content	23
+gov-prompt-writer	-	b66c7fd26d74	af365036a587e2e68	state	1
+gov-prompt-writer	-	b66c7fd26d74	af365036a587e2e68	locate	0
+gov-prompt-writer	-	b66c7fd26d74	af365036a587e2e68	method	0
+gov-prompt-writer	-	b66c7fd26d74	af365036a587e2e68	content	7
+gov-builder	item.build.unit-pass	8800d0fe32a7	aa83ae39cec1a0c7e	state	7
+gov-builder	item.build.unit-pass	8800d0fe32a7	aa83ae39cec1a0c7e	locate	1
+gov-builder	item.build.unit-pass	8800d0fe32a7	aa83ae39cec1a0c7e	method	1
+gov-builder	item.build.unit-pass	8800d0fe32a7	aa83ae39cec1a0c7e	content	59
+gov-prompt-writer	-	725fc6f7d766	aa6f3811492f54a60	state	1
+gov-prompt-writer	-	725fc6f7d766	aa6f3811492f54a60	locate	0
+gov-prompt-writer	-	725fc6f7d766	aa6f3811492f54a60	method	1
+gov-prompt-writer	-	725fc6f7d766	aa6f3811492f54a60	content	4

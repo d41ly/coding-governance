@@ -7,6 +7,8 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-30-build-TOOL-aSelfIndexedClose-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-acceptance-ledger.md) | log | — |
+| [2026-12-30-build-TOOL-aSelfIndexedClose-1-agent-ledger.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-agent-ledger.md) | log | TOOL-aSelfIndexedClose-2 |
+| [2026-12-30-build-TOOL-aSelfIndexedClose-1-role-metrics.tsv](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-role-metrics.tsv) | log | TOOL-aSelfIndexedClose-2 |
 | [2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md) | widen | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md) | log | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-2-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-2-spec-writer.md) | log | — |
