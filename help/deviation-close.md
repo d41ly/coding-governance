@@ -100,8 +100,11 @@ Where it exits 3, every listed record is already folded, so nothing is owed and 
 
 Where it exits 1, its `the spec writer folds it` lines, or exits 2, its `refused` line naming what it
 could not fold, or the kit has no `fold` verb, the main loop writes a fold record under the build's
-`prompts/`, its Goal opening `FOLD:`, and spawns the spec writer on it in the background, beside the
-next dispatch. When the spec writer returns, the spec and the fold record ride the next records commit.
+`prompts/` and spawns the spec writer on it in the background, beside the next dispatch. The fold record
+holds two sections. `## The prompt` quotes the lines the fold command printed. `## The brief` has a
+`### Goal` that opens `FOLD:` and names each listed record by its path, and every other sub-head of the
+build's brief, copied from that brief. The render refuses a record that lacks one the spec writer requires.
+When the spec writer returns, the spec and the fold record ride the next records commit.
 So every listed record
 is folded by the verb or by the spec writer, and none is dropped. The spec writer bumps the rev
 once, writes one section 9 line naming each record, and rewrites each section a record departs from

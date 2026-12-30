@@ -50,7 +50,7 @@ ids TOOL-aSelfIndexedClose-1 TOOL-aSelfIndexedClose-2
 | [TOOL-aSelfIndexedClose-2 — the fold and revision instructions order a brief the renderer takes](spec/2026-12-29-spec-TOOL-aSelfIndexedClose-2.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,6 +80,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md`, `2026-12-30-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md` and 3 more under prompts/ |
+| deviation | `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md` |
 | widen | `2026-12-30-build-TOOL-aSelfIndexedClose-1-widen-1.md` |
 | logs | `2026-12-30-build-TOOL-aSelfIndexedClose-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSelfIndexedClose/card` |

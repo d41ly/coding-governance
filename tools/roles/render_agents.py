@@ -2086,6 +2086,93 @@ def check_brief_heads_arm(state):
                 os.environ["CLAUDE_CODE_SESSION_ID"] = saved[5]
 
 
+def check_brief_texts_arm(state):
+    """Arm 31 (TOOL-aSelfIndexedClose-2 AC1, AC2): the two texts that order a record for `gov-spec-writer`, the fold
+    text of `unattended-unit.js` and step 6 of `SKILL.template.md`, each name every `brief:` key the role file
+    requires, and a brief built from the backticked headings a text names alone renders for the role over a git
+    fixture. The keys are read from the role file, and none at all fails, as does a cut whose opening or closing
+    phrase is gone. Each required heading is then taken out of its cut, and the arm must name that key and the
+    render refuse it. With no workflows kit beside this one, a note prints and the Skill's text is graded alone.
+    WHAT IT DOES NOT CHECK: whether a session writes the record as told, whether the copied sub-heads hold
+    anything, and a third text that would state the same rule."""
+    import handoff
+    role = "gov-spec-writer"
+    entries = [e for e in lib.load_roles(KIT_DIR)[role]["keys"]["reads"].split(",")
+               if lib.parse_read_key(e)[0].startswith("brief:") and not lib.parse_read_key(e)[1]]
+    wanted = {}   # key -> the heading that carries it, lower-cased, since the renderer minds no case in a sub-head
+    for entry in entries:
+        key = lib.parse_read_key(entry)[0]
+        wanted[key] = "## the prompt" if key == "brief:prompt" else "### " + key[len("brief:"):]
+    check_arm(state, 31, wanted, "%s requires no brief: key, so neither text was graded" % role)
+    # text -> its file's text, the phrase its cut opens with and the phrase that closes it
+    texts = {"SKILL.template.md": (lib.load_text(KIT_DIR / "SKILL.template.md"),
+                                   "6. on `diverged: true`", "dispatch the unit again")}
+    harness = "unattended-unit.js"
+    try:
+        source = lib.load_text(lib.resolve_kit_dir("workflows", harness, KIT_DIR) / harness)
+        texts[harness] = (re.sub(r"' \+[ \t]*\n[ \t]*'", "", source), "It holds `**Serves:**", "Render the spec writer")
+    except LookupError as e:
+        print("render_agents selftest: note — arm 31 grades the Skill's text alone: %s" % e)
+
+    def scan_heads(cut):
+        """The headings `cut` names in backticks, one after the word `no` left out."""
+        return re.findall(r"(?<!\bno )`(#{2,3} [^`]+)`", cut)
+
+    def scan_missing(cut):
+        """The required keys whose heading `cut` does not name."""
+        named = {h.lower() for h in scan_heads(cut)}
+        return [key for key, head in wanted.items() if head not in named]
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = pathlib.Path(tmp)
+        subprocess.run(["git", "init", "-q", str(root)], capture_output=True, stdin=subprocess.DEVNULL,
+                       env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        kit, _tool_root = build_fixture(root, {role: ("workflow: w1\nreads: %s\nwrites: none\n" % ",".join(entries), "")})
+        brief = root / "mem" / "builds" / "fxFix" / "prompts" / "brief.md"
+        brief.parent.mkdir(parents=True)
+
+        def render_brief(cut):
+            """What the render refused of a brief holding the headings `cut` names and a line in each; "" for nothing."""
+            heads = sorted(dict.fromkeys(scan_heads(cut)), key=lambda h: (h.startswith("### "), h == "## The brief"))
+            brief.write_text("# Brief\n\n" + "".join("%s\n\nfiller\n\n" % h for h in heads), encoding="utf-8")
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    handoff.render_handoff(root, "mem", root / "DOC.md", role, lib.load_roles(kit)[role]["keys"],
+                                           "fxFix", "PLAY-fxFix-1", None,
+                                           {"prompt": brief.relative_to(root).as_posix()}, None, [])
+            except lib.RolesError as e:
+                return str(e)
+            return ""
+
+        saved = handoff.KIT_DIR, handoff.WORK_ORDER, lib.read_policy_setting
+        handoff.KIT_DIR, handoff.WORK_ORDER = kit, KIT_DIR / lib.WORK_ORDER_REL
+        lib.read_policy_setting = lambda key, at, with_default=False: None
+        try:
+            for name, (text, opens, closes) in texts.items():
+                text = " ".join(text.split())   # a phrase or a heading may wrap
+                _before, found, cut = text.partition(opens)
+                check_arm(state, 31, found, "%s holds no %r, the phrase its cut opens with" % (name, opens))
+                cut, ended, _after = cut.partition(closes)
+                check_arm(state, 31, ended, "%s holds no %r after %r, the phrase its cut closes with" % (name, closes, opens))
+                if not (found and ended):
+                    continue
+                missing = scan_missing(cut)
+                for key in wanted:
+                    check_arm(state, 31, key not in missing, "%s names no `%s`, which %s requires as %s" % (
+                        name, wanted[key], role, key))
+                said = render_brief(cut)
+                check_arm(state, 31, not said, "%s: a brief of the headings it names was refused: %s" % (name, said))
+                for key in [k for k in wanted if k not in missing]:   # the arm's own failing case, per key
+                    less = re.sub("`%s`" % re.escape(wanted[key]), "", cut, flags=re.I)
+                    said = render_brief(less)
+                    check_arm(state, 31, scan_missing(less) == [k for k in wanted if k in missing or k == key]
+                              and any(ln.startswith(key + " — ") for ln in said.split("\n")),
+                              "%s: with `%s` taken out, the arm named %r and the render said %r" % (
+                                  name, wanted[key], scan_missing(less), said))
+        finally:
+            handoff.KIT_DIR, handoff.WORK_ORDER, lib.read_policy_setting = saved
+
+
 #: Arm 4's guide (TOOL-dFurnishedOrders-8 S7): two `##` sections, the first holding a fenced `## ` line and a
 #: heading of its own, so a cut at every heading line ends the first early.
 FIXTURE_GUIDE = ("# Guide\n\n## One\n\nFirst line.\n\n### Inner\n\n```\n## not a heading\n```\n\nLast line.\n\n"
@@ -2574,6 +2661,7 @@ def run_selftest():
     check_orienting_arm(state)
     check_spawn_commands_arm(state)
     check_brief_heads_arm(state)
+    check_brief_texts_arm(state)
     check_metrics_file_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:

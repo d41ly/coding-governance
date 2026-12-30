@@ -888,8 +888,10 @@ const fold = foldOwed
     'exits 2, its `refused` line naming what it could not fold, or the kit has no `fold` verb, write a fold ' +
     'record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
     'numbered `-fold-2` and on past the first. It holds `**Serves:** research ' + cfg.unitId + '`, ' +
-    '`**Caused-by:** ' + cfg.unitId + '`, `## The brief` and no `## The prompt`. Its Goal opens `FOLD:` and ' +
-    'names each listed record by its path; its other four sub-heads are copied from the build\'s brief. ' +
+    '`**Caused-by:** ' + cfg.unitId + '`, a `## The prompt` section quoting the lines the fold command printed, ' +
+    'and `## The brief`. Its `### Goal` opens `FOLD:` and names each listed record by its path; every other ' +
+    'sub-head of the build\'s brief is copied from it, `### Items`, `### Acceptance`, `### Gates` and ' +
+    '`### Non-goals` among them, since the render refuses a record without them. ' +
     'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
     ' --input prompt=<that record>`, and spawn it in the background, beside the next dispatch. When it ' +
     'returns, the spec and the fold record ride the next records commit. ' + foldCommit

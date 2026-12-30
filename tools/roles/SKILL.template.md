@@ -189,10 +189,13 @@ Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · t
 5. on `committed: true`, set the returned unit's spec to CLOSED and its date to today, an edit touching
    nothing else, and act on a `fold` the return carries as it says. Both go in the next records commit, or in
    the build's closing one where no dispatch follows;
-6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
-   and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
-   from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
-   prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
+6. on `diverged: true`, write a revision record under the build's `prompts/` holding a `## The prompt`
+   section quoting the builder's `why`, and `## The brief`: its `### Goal` is that `why` verbatim, and
+   every other sub-head of the build's brief is copied from it, `### Items`, `### Acceptance`,
+   `### Gates` and `### Non-goals` among them, since the render refuses a record without them; spawn
+   `gov-spec-writer` on it with `--input spec=<path> --input prompt=<that record>`, and pass `--input
+   prompt=` on every later render of the build, since one without it refuses once two records hold
+   both headings; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
    returned nothing: dispatch the unit again ONCE with identical args, and on a second
    `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
    WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do

@@ -8408,6 +8408,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_brief_texts_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_budget",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"

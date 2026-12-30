@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md) | deviation | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md) | research | TOOL-aSelfIndexedClose-1 |
 
 <!-- /gen:spec-records -->
