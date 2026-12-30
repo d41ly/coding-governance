@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch
 
-**Status:** DEFERRED · rev-11 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-12 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,9 @@
 | [2026-12-28-prompt-DEPL-dShippedRelease-138-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-138-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-138-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-138-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md) | journal | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-138-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-138-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md) | journal | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 |
 
 <!-- /gen:spec-records -->
@@ -123,7 +126,7 @@ Every id: M1 3, 25, 33; M2 7, 48, 63; M3 8; M4 9, 44, 59; M5 10, 26, 40; M6 11, 
 - **consumes-from** `DEPL-dShippedRelease-131` — S3's exception, beside which id 62 states every other refused pin
 - **consumes-from** `DEPL-dShippedRelease-132` — the fold, whose AC1 plant id 60 adds
 - **consumes-from** `DEPL-dShippedRelease-135` — S1's key table, which id 16 extends
-- **consumes-from** `DEPL-dShippedRelease-140` — AC18's and AC19's cases, whose home is that unit's `MINT_CASES` and never `tools/integrations/ci/ci_emit.py`
+- **consumes-from** `DEPL-dShippedRelease-140` — AC18's and AC19's cases, which that unit left to this one, whose home is `MINT_CASES` of `tools/govkit/matrix.py` and never `tools/integrations/ci/ci_emit.py`
 - **hands-off** `DEPL-dShippedRelease-141` — S27, AC15 and §8 F4, which that unit restates (round-5 id 29)
 - **hands-off** `DEPL-dShippedRelease-144` — AC1's and AC32's walks exclude `run_selftest` by name, the label one module constant, S24's carry already stands by unit 134's pass, and the batch restates the rest (round-5 ids 1, 2, 5, 11, 12, 16, 18, 22, 27, 28, 30, 31, 36, 38, 42, 43, 48)
 
@@ -189,7 +192,7 @@ Read at `04fefcde5c`.
 - `tools/unattended/SKILL.template.md`, `.claude/skills/unattended/SKILL.md`
 - `tools/unattended/VERBS.template.md`, `memory/guides/UNATTENDED-VERBS.md`
 - `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`
-- `tools/integrations/kit.toml`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/release.py`, `tools/integrations/release_fixture.py`
+- `tools/integrations/kit.toml`, `tools/integrations/release.py`, `tools/integrations/release_fixture.py`
 - `tools/lib/resolve-python.test.sh`
 - `tools/govkit/registry.toml`, `tools/gate-legs.json`
 - `help/deploy.md`, `help/release.md`
@@ -242,9 +245,9 @@ Read at `04fefcde5c`.
   Red when: the arm reds or skips on an adopter.
 - **AC17** — When `python -c` reads the `## Land` section of `tools/unattended/SKILL.template.md`, it holds `--prepare`, `--land` and `--deploy land`, ``git grep -n -F -- '--land --slug <slug>`' -- tools/unattended/SKILL.template.md`` prints nothing, and `bash tools/check-template-size.sh .claude/skills/unattended/SKILL.md` prints no `BUDGET WARN` line; a scratch copy with `--land` cut from the section fails check 44's `grep -qF`.
   Red when: the verb's move reds check 44, or the Skill crosses its budget.
-- **AC18** — When `python ci_emit.py --fixture --case mint-no-descriptor` runs `mint` on a fixture with no `.governance/deploy.toml` and a moved kit with a `[[regenerate]]` row, it exits 0.
+- **AC18** — When `python tools/govkit/matrix.py --case mint-no-descriptor` runs `mint` on a fixture with no `.governance/deploy.toml` and a moved kit with a `[[regenerate]]` row, it exits 0.
   Red when: `mint` reads a file its own fixture does not hold.
-- **AC19** — When `python ci_emit.py --fixture --case mint-memory-tree-stop` stubs that kit's render to exit 3 in a gov clone, `mint` exits 1 printing `FAILED`, and `--case mint-moved-kit` still exits 0.
+- **AC19** — When `python tools/govkit/matrix.py --case mint-memory-tree-stop` stubs that kit's render to exit 3 in a gov clone, `mint` exits 1 printing `FAILED`, and `--case mint-moved-kit` still exits 0.
   Red when: a stop written for `[adopt]` moves a version over an unrendered doc.
   cost: a scratch clone under `%TEMP%`, a minute.
 - **AC20** — When `python deploy_fixture.py --case review-stalled` answers `dispose-with-reason`, `python review_replay.py --facts <that report>` prints `kind` `diff-review`.
@@ -292,7 +295,7 @@ New arm: tools/govkit/matrix.py · covers AC6 · the two states, its failing cas
 
 New arm: tools/govkit/harness_census.py · covers AC26 AC30 · one planted file per row, its failing case the `+` arm cut out · none
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC18 AC19 · `mint-memory-tree-stop`, its failing case `applies` unread · none
+New arm: tools/govkit/matrix.py · covers AC18 AC19 · two entries of `MINT_CASES`, which a run with no argument takes too: `mint-no-descriptor`, its failing case a read of `.governance/deploy.toml` put back in `cmd_mint`, and `mint-memory-tree-stop`, its failing case `applies` unread · none
 
 New arm: tools/integrations/release_fixture.py · covers AC8 AC13 AC25 · each plant, its failing case the raise left unrouted · none
 
@@ -335,6 +338,7 @@ its stop are read by AC4 alone.
 - rev-9 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-10 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-11 · 2026-12-30 · §2 S8 to S10, §3's edges to units 25, 62 and 121, §4 Why one unit, What an order-36 batch cannot reach, Inventory and Files touched, §6 AC4, §7's arm lines · unit 121 holds every row of `CASES` to the rule in place of a list, by its record 2026-12-29-build-DEPL-dShippedRelease-121-deviation-1153, so ids 9, 44 and 59 are served there but for the order id 9 corrects, which S8 states; the `env` column is not minted, `tools/govkit/steps/receipt_schema_5.py` leaves the write set, and AC4 reads what `run_env_grading` prints at e5c9f664b3 and a planted case it stops at; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status, label or number moved.
+- rev-12 · 2026-12-30 · §3's edge to unit 140, §4 Files touched, §6 AC18 and AC19, §7's arm line for the two · their commands are spelled on `tools/govkit/matrix.py` by `--case`, whose `MINT_CASES` is the home of every case of `mint` and to which unit 140 left `mint-no-descriptor` and `mint-memory-tree-stop`; the arm line names both, with the failing case AC18 states; the emitter leaves the write set, since no other item writes it, and the leg line stands, since `tools/integrations/kit.toml` still trips each leg the emitter did; read at 1797a98cb9, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief. No status, scope item, label or number moved.
 
 ## 10. Reuse audit
 

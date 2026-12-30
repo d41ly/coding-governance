@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file
 
-**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -40,10 +40,11 @@ DEPL-dShippedRelease-144.
 ## 2. Scope (IN)
 
 - **S1** — The door. `python tools/govkit/matrix.py --case <name>` runs one entry of `MINT_CASES`, a dict in that file,
-  and exits as that case does. With no argument `main` runs, after `check_outcome_probes`, every entry but those of
-  `MINT_HELD`, which holds `mint-regenerate-kits` alone, the one that takes minutes. That run names it as `NOT RUN` on a
-  line of its own, with the command that runs it, and again on its last line. An unknown name exits 2 naming it.
-  Observed by AC1. NOT OBSERVED by a criterion: what the run with no argument leaves out.
+  and exits as that case does. With no argument `main` runs, after `check_outcome_probes`, every entry of
+  that dict, `mint-regenerate-kits` too, the one that takes minutes. This unit's pass left that one out, by a constant
+  `MINT_HELD`, and printed it as not run. DEPL-dShippedRelease-145 took the constant and those lines out of the same
+  file, since without the case the leg saw no kit whose own regenerate stops a landing. An unknown name exits 2 naming
+  it. Observed by AC1. NOT OBSERVED by a criterion: that the run with no argument takes every entry.
 - **S2** — The home. `mint-moved-kit` (units 122 and 127), `mint-answer-dash` (unit 126), `mint-regenerate-kits` and
   `mint-no-outcome-kit` (unit 128) stand in `MINT_CASES`, where those units wrote them, so none is moved here and
   `tools/integrations/ci/ci_emit.py` is not changed. `mint-moved-kit` prints the lines of `mint` for its kit, held or
@@ -99,7 +100,7 @@ DEPL-dShippedRelease-144.
 
 ### Supersedes
 
-- The four built units were built to the rows below on them, and their own specs say so now. Unit 138's row still stands ahead of it.
+- The four built units were built to the rows below on them, and their own specs say so now. Unit 138's spec says so since its rev-12.
 - Unit 122 AC1's and AC3's `python ci_emit.py --fixture --case`, and §7's second New arm: the door of S1, with AC3's run at id 24's arm.
 - Unit 126 AC3's command and §7's New arm: the door of S1.
 - Unit 127 AC1's and AC2's command: the door of S1, and §7's New arm reads `tools/govkit/matrix.py`. Its S2 stands: the term is called on the clone, as S3 here says.
@@ -114,13 +115,12 @@ DEPL-dShippedRelease-144.
 | `check_answers_armed` | function, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-127 | `py.function`, OK by `--suggest` at writing |
 | `MINT_CASES` | constant, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 | none |
 | `--case` | flag of `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 | none |
-| `MINT_HELD` | constant, `tools/govkit/matrix.py` | none |
 | `check_adopter_fixture` | function, `tools/govkit/matrix.py` | `py.function`, OK by `--suggest` at the fold |
 | `mint-not-shipped` | key of `MINT_CASES` | none |
 
 ### Files touched (estimate)
 
-- `tools/govkit/matrix.py`: S1's `MINT_HELD` with `#main` and `#print_verdict`, the lines `#check_moved_kit` prints for S2, and `#check_adopter_fixture`, the arm of AC4
+- `tools/govkit/matrix.py`: the lines `#check_moved_kit` prints for S2, and `#check_adopter_fixture`, the arm of AC4. The case this unit's pass left out in `#main` and `#print_verdict` is back by DEPL-dShippedRelease-145, S1
 
 The emitter, `ci_emit.py`, is not changed.
 
@@ -133,10 +133,10 @@ The emitter, `ci_emit.py`, is not changed.
 ## 5. Production-readiness checklist
 
 - security — N/A — fixture code in one gov file, which travels nowhere.
-- perf / scale — the clone cases run in the leg whose ceiling is 7030 and never in the one priced at seconds. S1 runs one case alone, and a run with no argument leaves out the one that takes minutes.
+- perf / scale — the clone cases run in the leg whose ceiling is 7030 and never in the one priced at seconds. S1 runs one case alone, and a run with no argument takes every one, the one that takes minutes too, since DEPL-dShippedRelease-145.
 - error / empty / loading states — S1 names the unknown case, and each case has its own failures.
-- observability — each case prints the lines its unit states, and a run names each case it left out.
-- risks — a case of `mint` written into `ci_emit.py` later reds AC3 and `mint-not-shipped`. The leg does not see a kit whose own regenerate stops a landing: `--case mint-regenerate-kits` shows it, and the leg still holds the route, its context and the tokens by `mint-moved-kit`, `mint-no-outcome-kit` and `mint-descriptors`.
+- observability — each case prints the lines its unit states.
+- risks — a case of `mint` written into `ci_emit.py` later reds AC3 and `mint-not-shipped`. The leg sees a kit whose own regenerate stops a landing by `mint-regenerate-kits` alone, and holds the route, its context and the tokens by `mint-moved-kit`, `mint-no-outcome-kit` and `mint-descriptors`.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -194,6 +194,7 @@ need the deployer to install itself.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-30 · §1, §2 S1 to S4, §3's last non-goal and its edges to units 122, 126, 127, 128 and 138, §4 Evidence, Supersedes, Inventory and Files touched, §5's security, perf, error, observability and risks lines, §6 AC2 and AC4, §7's leg line and arms, §10 · the built unit's deviation records folded, each checked against the pass commit `bc92b01674`: 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1276 (a run with no argument leaves out `mint-regenerate-kits` and names it), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1277 (the units before wrote each case in the matrix, so none moves and the emitter is not changed), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1278 (the liveness term plants nothing and reads what its caller hands it), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279 (the emitter keeps `load_deployer` for its own install cases) and 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280 (the arm of AC4 is `mint-not-shipped`, and its `apply` names every required kit); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-140-fold. No status and no criterion's label or number moved.
+- rev-8 · 2026-12-30 · §2 S1, §4 Supersedes, Inventory and Files touched, §5's perf, observability and risks lines · a run with no argument takes every entry of `MINT_CASES`, `mint-regenerate-kits` too: DEPL-dShippedRelease-145 reversed the exception that rev-7 folded and took out its constant and its lines, by its record 2026-12-30-build-DEPL-dShippedRelease-145-deviation-1283; unit 138's spec spells its two cases on the door of S1 since its rev-12; read against `tools/govkit/matrix.py` at 1797a98cb9, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief. No status and no criterion moved.
 
 ## 10. Reuse audit
 

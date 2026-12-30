@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it
 
-**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-145-deviation-1284.md](../build/2026-12-30-build-DEPL-dShippedRelease-145-deviation-1284.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-145-deviation-1285.md](../build/2026-12-30-build-DEPL-dShippedRelease-145-deviation-1285.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-145-deviation-1286.md](../build/2026-12-30-build-DEPL-dShippedRelease-145-deviation-1286.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-145-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-145-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-145-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-145-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-fold.md) | research | — |
 
@@ -23,38 +25,53 @@
 
 ## 1. Goal
 
-Close finding id 3 of `reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md`, HIGH, item H1. Unit 128 S1 grades
-each entry at rc 0 under `derive_home_ctx` and never enters `cmd_mint`, so its §7 failing case,
-`target_context` restored in `cmd_mint`, cannot red `mint-regenerate-kits`. The audit's probe at gov's root printed
+Close finding id 3 of `reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md`, HIGH, item H1. At that audit
+unit 128 S1 graded each entry at rc 0 under `derive_home_ctx` and never entered `cmd_mint`, so its §7 failing case,
+`target_context` restored in `cmd_mint`, could not red `mint-regenerate-kits`. The audit's probe at gov's root printed
 11 entries accepted while `target_context` raised for all 11, PINNED at the audit. At `04fefcde5c` it raises for
-none, since no descriptor names a refused answer, so S1's clone plants one (DEPL-dShippedRelease-126 §8 F2). AC2 is the only criterion entering `mint`, on a clone whose
-`govkit.py` is the committed one, and the arm omits `mint-no-outcome-kit`, which it claims. This unit runs the
-population through `cmd_mint` on a clone carrying the working tree, and repairs unit 128, order 31, at the next
-step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dShippedRelease-144.
+none, since no descriptor names a refused answer, so S1's clone plants one (DEPL-dShippedRelease-126 §8 F2). AC2 of
+unit 128 was the only criterion entering `mint`, on a clone whose `govkit.py` was the committed one, and its arm omitted
+`mint-no-outcome-kit`, which it claimed. This unit has the population run through `cmd_mint` on a clone carrying the
+working tree. Units 122 and 128, orders 30 and 31, were told to write that shape at once, so the clone, the context
+ahead of the loop and both cases stood when this unit's pass began, and it does not change the engine. Its own part is the place of the
+case in the leg, the read of a `FAILED` line, and the names of what the clone copied. The same failing case is ids 19, 50
+and 31, items M13 and M17, in DEPL-dShippedRelease-144.
 
 ## 2. Scope (IN)
 
-- **S1** — The clone. `build_mint_clone(tmp)` in `tools/govkit/matrix.py` runs `git clone` of `ROOT` into a
-  scratch folder, with no `--local`, which dies where the scratch folder sits on another volume, and `git
-  checkout -b fx`, sets `user.name`, `user.email` and `core.autocrlf false` in the clone,
-  copies every path `git status --porcelain` lists under the install prefix at `ROOT` over the clone, adds
-  DEPL-dShippedRelease-126 §8 F2's `[mint-plant]` table to the descriptor of each entry carrying a
-  `[[regenerate]]` row, and commits them on `fx`. That commit is `<rev>`, and the tracked `.governance/deploy.toml` stays as cloned. So an uncommitted
-  edit to `tools/govkit/govkit.py` runs in the clone. Observed by AC2, AC3.
-- **S2** — The context ahead of the loop. `cmd_mint` builds `ctx = derive_home_ctx(root, eid, descs[eid][0])`
-  for each minted entry ahead of that entry's `[[regenerate]]` argv loop, and every read of an exit in the loop takes
-  that value. So a context that raises reds a run whose every argv exits 0. Observed by AC2, AC3, AC4.
+- **S1** — The clone. `build_mint_clone(tmp)` in `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 and
+  DEPL-dShippedRelease-128, clones `ROOT` into a scratch folder by `git clone --shared`, which borrows its objects and
+  so reaches across volumes, where `--local` dies. Its `user.name`, `user.email` and `core.autocrlf=false` are set as
+  it is made. The build records and `.process-monitor.conf` stay out of its work tree, since a clone that holds that
+  conf would start a watcher, and its remote takes no push. On the branch `fx` it copies every path `git status
+  --porcelain` lists under the install prefix at `ROOT` over the clone, adds DEPL-dShippedRelease-126 §8 F2's
+  `[mint-plant]` table to the descriptor of each entry carrying a `[[regenerate]]` row, and commits them. That commit is
+  `<rev>`, and the tracked `.governance/deploy.toml` stays as cloned. So an uncommitted edit to
+  `tools/govkit/govkit.py` runs in the clone. This unit adds the name of each path copied to the line
+  `mint clone · overlay`, so a staged break is seen to be what ran. Observed by AC2, AC3.
+- **S2** — The context ahead of the loop. `cmd_mint` builds `ctx = derive_home_ctx(root, eid, desc)` for each raised
+  entry ahead of that entry's `[[regenerate]]` argv loop, and every read of an exit in the loop takes that value. So a
+  context that raises reds a run whose every argv exits 0. DEPL-dShippedRelease-122 built it, and this unit does not
+  touch `tools/govkit/govkit.py`. Observed by AC2, AC3, AC4.
 - **S3** — The run. `--case mint-regenerate-kits` lists the entries carrying a `[[regenerate]]` row by
   `read_descriptors`, never typed. In one clone it appends one comment line to one shell or Python file of each
   entry's epoch set, the `version_from` file excluded, commits, and runs `python tools/govkit/govkit.py mint --base
   <rev>` once as a child from the clone. It prints `<eid> · accepted` for each entry whose
-  `mint: <eid> · <old> -> <new>` line printed, then the count. A non-zero exit, a `FAILED` line, a listed entry with
-  no such line, or an empty list exits 1 naming it. Observed by AC1, AC2.
-- **S4** — The second arm. `mint-no-outcome-kit` carries its own `New arm:` line in §7 and runs on S1's clone, so
-  `target_context` restored in `cmd_mint` reaches it as an uncommitted edit. Observed by AC3.
-- **S5** — What the count reads. Every listed entry is minted, so every one reaches S2's context, and the count is
-  how many entries the break can reach. `mint` stops at its first refusal, so a break names one entry and not
-  each. Observed by AC2.
+  `mint: <eid> · <old> -> <new>` line printed in a `mint` that exited 0. Where `mint` ended otherwise each entry reads
+  `<eid> · refused`, since `mint` prints every raise of a round before the first regenerate and such a run lands
+  nothing. The count follows. The row on the exit misses on a non-zero exit, and on a `FAILED` line whatever the exit.
+  A miss there, a listed entry with no raise line, or an empty list exits 1 naming it. The case is in the leg: `main`
+  with no argument runs every entry of `MINT_CASES`, this one too, though it takes minutes, since no other case sees a
+  kit whose own regenerate stops a landing. `MINT_HELD`, by which DEPL-dShippedRelease-140 left it out, is deleted with
+  the lines that named a case left out. Observed by AC1, AC2. NOT OBSERVED by a criterion: the run with no argument,
+  and a `FAILED` line at exit 0.
+- **S4** — The second arm. `mint-no-outcome-kit`, a case DEPL-dShippedRelease-128 built, carries its own `New arm:` line
+  in §7 and runs on S1's clone, so `target_context` restored in `cmd_mint` reaches it as an uncommitted edit. Observed
+  by AC3.
+- **S5** — What the count reads. Its line is `mint-regenerate-kits · <accepted> accepted of <listed>`. Every listed entry
+  is raised, so `<listed>` is how many entries a break of `cmd_mint` can reach. Over such a break `<accepted>` is none,
+  and the row on the exit quotes where `mint` stopped. `mint` stops at its first refusal, so a break names one entry and
+  not each. Observed by AC2.
 
 ## 3. Non-goals (OUT)
 
@@ -66,10 +83,10 @@ step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dSh
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-122` — S1's route, which this unit's population runs
+- **consumes-from** `DEPL-dShippedRelease-122` — S1's route, which this unit's population runs, with S2's context and the first form of `build_mint_clone`, which it finds built
 - **consumes-from** `DEPL-dShippedRelease-126` — `derive_home_ctx`, the context S2 places, and §8 F2's plant
-- **consumes-from** `DEPL-dShippedRelease-128` — S1, AC1 and §7, which this unit restates
-- **consumes-from** `DEPL-dShippedRelease-140` — `MINT_CASES` and `--case`, the home of S3's case; the two share `tools/govkit/matrix.py`, so that unit's pass runs first
+- **consumes-from** `DEPL-dShippedRelease-128` — S1, AC1 and §7, which this unit restates, and whose two cases and one clone a run it finds built in `tools/govkit/matrix.py`
+- **consumes-from** `DEPL-dShippedRelease-140` — `MINT_CASES` and `--case`, the home of S3's case, and `MINT_HELD`, which this unit deletes; the two share `tools/govkit/matrix.py`, so that unit's pass runs first
 - **hands-off** `DEPL-dShippedRelease-144` — `build_mint_clone` and the two arms, which ids 16, 19, 31, 32, 48 and 50 read
 
 ## 4. Design
@@ -81,15 +98,18 @@ step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dSh
 - Arm 24 of `tools/push-main.test.sh` is a clone of `$SRC` at its committed HEAD, so a clone that does not overlay reads no staged break.
 - A read-only probe on a scratch clone at `e4c33972` appended one line to one epoch file of each of the 11 entries, committed, and ran `mint --base <rev>`: `git clone --local` took 4.6 s, `mint` exited 0 in 13.6 s, and it printed 11 `->` lines. PINNED at `e4c33972`.
 - The same probe at `04fefcde5c`, with the plant on each of the 12 entries: a plain clone across two volumes took 44 s, `mint` exited 0 in 264 s beside other sessions and printed 12 `->` lines, and with `target_context` restored ahead of the loop it exited 2 naming `answers.stream_ownership`. PINNED at `04fefcde5c`.
-- `git clone --local` from one volume to another fails, `fatal: failed to create link`, where a plain clone copies.
+- `git clone --local` from one volume to another fails, `fatal: failed to create link`, where a plain clone copies and a `--shared` one borrows.
+- At `31a8faeea1`, this unit's parent, `tools/govkit/govkit.py#cmd_mint` built its context ahead of the loop and `tools/govkit/matrix.py` held the clone and both cases, with `mint-regenerate-kits` left out of the run with no argument.
+- Until this unit the tuple `RUNBOOK_COLUMNS` of `tools/playbook/render_playbook.py` read to `govkit.py selfcheck` as a sentence on `update` that leaves out `GOVKIT_RERENDER`, and the `markers` arm of `tools/memory-tree/annotations.py` found two marker words with no row, both left by DEPL-dShippedRelease-9.
 - `tools/govkit/govkit.py#outcome_accepted` returns true at rc 0 for a descriptor declaring no block, so an rc 0 read of such an entry can read nothing else (report ids 19 and 50).
 
 ### Inventory
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `build_mint_clone` | function, `tools/govkit/matrix.py` | `py.function`, OK by `--suggest` at writing |
-| `check_mint_population` | function, `tools/govkit/matrix.py` | `py.function`, OK by `--suggest` at writing |
+| `build_mint_clone` | function, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 | `py.function`, OK by `--suggest` at writing |
+| `check_mint_population` | function, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-128 | `py.function`, OK by `--suggest` at writing |
+| `RUNBOOK_KEYS` | constant, `tools/playbook/render_playbook.py` | none |
 
 ### Supersedes
 
@@ -97,11 +117,16 @@ step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dSh
 - Unit 128 AC1: AC1 and AC2 here.
 - Unit 128 §7's first New arm: the two lines of §7 here.
 - Unit 128 S2's "in a gov clone": S1's clone.
+- Unit 140 S1's `MINT_HELD`, and deviation 1276 of that unit: S3 here.
 
 ### Files touched (estimate)
 
-- `tools/govkit/matrix.py`: S1, S3, S4
-- `tools/govkit/govkit.py`: S2
+- `tools/govkit/matrix.py`: S1's line in `#build_mint_clone`, S3's row on the exit in `#check_mint_population`, and `#main` with `#print_verdict`, which lose `MINT_HELD`
+- `tools/playbook/render_playbook.py`: the columns of the runbook table and the descriptor keys they read are two tuples, `RUNBOOK_COLUMNS` and `RUNBOOK_KEYS`
+- `tools/memory-tree/marker-words.toml`: the row of `runbook-order`
+- `tools/playbook/instruction_units.py`: the fixture of `#arm_runbook_refusals` joins its planted marker word at run time
+
+The last three repair the two reds of DEPL-dShippedRelease-9 that Evidence names, and the runbook keeps every byte. The engine, `govkit.py`, is not changed.
 
 ### Alternatives rejected
 
@@ -111,10 +136,11 @@ step. The same failing case is ids 19, 50 and 31, items M13 and M17, in DEPL-dSh
 
 ## 5. Production-readiness checklist
 
-- security — N/A — fixture code under a scratch folder, and one context built earlier.
-- perf / scale — S3 costs one clone and one `mint`, 18 seconds on this node at `e4c33972` and about five minutes beside other sessions at `04fefcde5c`, inside a leg whose ceiling is 7030.
+- security — N/A — fixture code under a scratch folder, whose clone takes no push.
+- perf / scale — S3 costs one clone and one `mint`, 18 seconds on this node at `e4c33972` and about five minutes beside other sessions at `04fefcde5c`.
+  The case took 388 s beside other sessions, PINNED at `31a8faee`. Every run of `govkit acceptance matrix` pays it, since a run with no argument holds the case, inside that leg's ceiling of 7030, which has room for it.
 - error / empty / loading states — S3 names the four failures, and an empty list is one of them.
-- observability — one line per entry, then the count, and on red the child's own line.
+- observability — one line naming each path the clone copied, one per entry, `accepted` or `refused`, then the count, and on red the child's own line.
 - risks — a kit whose regenerate needs a state a clone lacks reds here, and a real landing would refuse the same way. `mint` stops at its first refusal, so S5's count is reach and never a per-entry verdict.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
@@ -156,10 +182,12 @@ none
 - rev-2 · 2026-12-26 · §1, §2 S1 and S2, §3, §4, §5, §6 AC1 and AC4, §10 · re-grounded on HEAD `04fefcde5c`: the regenerate context is the landed `derive_home_ctx`, `target_context` refuses no gov kit until a descriptor names an answer, so S1's clone plants one and AC2 and AC3 keep their red, observed in a scratch clone, the clone drops `--local`, which dies across volumes, the run-gates kit joined the population, the cost is re-measured, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-4 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-30 · §1, §2 S1 to S5, §3's edges to units 122, 128 and 140, §4 Evidence, Inventory, Supersedes and Files touched, §5's security, perf and observability lines, §10 · the built unit's deviation records folded, each checked against the pass commit `e13455738d`: 2026-12-30-build-DEPL-dShippedRelease-145-deviation-1283 (the run with no argument mints every kit with a regenerate row again, and `MINT_HELD` is deleted), 2026-12-30-build-DEPL-dShippedRelease-145-deviation-1284 (units 122 and 128 built the clone, the context ahead of the loop and both cases, so the engine is not changed), 2026-12-30-build-DEPL-dShippedRelease-145-deviation-1285 (an entry is accepted only where `mint` exited 0, and a `FAILED` line misses at any exit) and 2026-12-30-build-DEPL-dShippedRelease-145-deviation-1286 (three files beyond the list repair two reds of DEPL-dShippedRelease-9); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-145-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
-The seams extended are `tools/govkit/govkit.py#cmd_mint` and the `MINT_CASES` home DEPL-dShippedRelease-140 gives `tools/govkit/matrix.py`.
+The seam extended is `tools/govkit/matrix.py`: `#check_mint_population` and `#build_mint_clone`, which DEPL-dShippedRelease-128 and
+DEPL-dShippedRelease-122 built, and `#main`, which runs `MINT_CASES`. `tools/govkit/govkit.py#cmd_mint` is what they run, and it is not changed.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, names `cmd_mint` as a seam and not arm 24,
 which source shows; both hold at `04fefcde5c`, and the since-retired `reuse_lookup` probe ranked neither. The recall probe surfaced unit 3's scout and unit 126, which agree with this reading.
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-87 — `ci_emit.py render` exits a reserved code when no table is declared
 
-**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-10 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -36,11 +36,14 @@ probe can read the table. This unit makes the two exits differ.
 
 ## 2. Scope (IN)
 
-- **S1** — The code. `ci_emit.py render` with no `[gate_runner.ci]` prints `ci emit — not declared` and
-  exits `EXIT_NOT_DECLARED`, 3, and writes nothing. Exit 0 means it wrote the file. Observed by AC1.
+- **S1** — The code. `ci_emit.py render` with no `[gate_runner.ci]` and no `gov-bar.yml` there prints
+  `ci emit — not declared` and exits `EXIT_NOT_DECLARED`, 3, and writes nothing. S2 has what it does over a file
+  that is there. Exit 0 means the file is there, written by that run or left as it was. Observed by AC1.
 - **S2** — The refusal stands. Where the table is declared, exit 2 keeps unit 8 S3's meaning, a destination
-  holding no `# gov:ci-emit` marker. With no table `render` reads no destination, so it refuses none and
-  S1's exit stands. Observed by AC2.
+  holding no `# gov:ci-emit` marker. With no table `render` refuses no destination and changes none. Since
+  DEPL-dShippedRelease-89 S2 it reads whose file is there: one that a render left exits 3 with a line that
+  calls it stale, and any other exits 4, `EXIT_NOT_OURS`, which the row `ci-file-not-ours` accepts. Observed by
+  AC2, but for the stale file, which is that unit's.
 - **S3** — The row that reads the code. The `[[outcome]]` row `ci-not-declared` of
   `tools/integrations/kit.toml` states `code = 3`, and its probe is `must_exist` on the emitter. This unit
   landed that term alone. The row also carries `must_not_exist = ".github/workflows/gov-bar.yml"`, which
@@ -98,19 +101,19 @@ probe can read the table. This unit makes the two exits differ.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
-- risks — a caller reading `render`'s exit outside `apply` sees 3 where unit 8 said 0; `update`'s `[[regenerate]]` row reads the same outcome block.
+- risks — a caller reading `render`'s exit outside `apply` sees 3, or 4 over a project's own file, where unit 8 said 0; `update`'s `[[regenerate]]` row reads the same outcome block.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python ci_emit.py render --target <scratch>` runs with no `[gate_runner.ci]`, it
-  prints `ci emit — not declared`, exits 3 and writes no file; with the table it exits 0 and writes
+- **AC1** — When `python ci_emit.py render --target <scratch>` runs with no `[gate_runner.ci]` and no
+  `gov-bar.yml` there, it prints `ci emit — not declared`, exits 3 and writes no file; with the table it exits 0 and writes
   `gov-bar.yml`.
   Red when: exit 0 means two things, so the row cannot tell a stop from a loss.
 - **AC2** — When it runs with the table declared and a `gov-bar.yml` holding no marker, it exits 2 and the
-  bytes are unchanged. With no table it exits 3 over the same file, and the bytes are unchanged.
+  bytes are unchanged. With no table it exits 4 over the same file, and the bytes are unchanged.
   Red when: the reserved code swallowed the refusal of a declared table, or a run that no table asked for
   touched the file.
 
@@ -139,6 +142,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers none · the case `apply-not-
 - rev-7 · 2026-12-29 · §2 S2 and S3, §3 and its edge to unit 88, §4 Files touched, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `d4f3c68a28`: 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1231 (the row `ci-not-declared` states the reserved code in this pass, its probe names the emitter alone, and `ci-rendered` stands) and 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1232 (the refusal of a file with no marker is read under a declared table alone); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-fold. No status and no criterion's label moved.
 - rev-8 · 2026-12-30 · §3's first non-goal and its edge to unit 88 · the row `ci-rendered` stands, and unit 88 is who looked at it, by its record 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233; read against `tools/integrations/kit.toml` and `outcome_accepted` at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
 - rev-9 · 2026-12-30 · §2 S3 and §3's second non-goal · the row `ci-not-declared` carries the workflow's absence beside the emitter's presence since DEPL-dShippedRelease-89 S2, and a project's own file takes the row of `code = 4` that unit added; read against `tools/integrations/kit.toml` at e5c9f664b3, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status and no criterion moved.
+- rev-10 · 2026-12-30 · §2 S1 and S2, §5's risks line, §6 AC1 and AC2 · with no table `render` reads whose file is there since DEPL-dShippedRelease-89 S2, by its record 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1236: no file exits 3, a render's own exits 3 with the stale line, and any other exits 4, so AC2's file with no marker reads 4 and not 3; an exit of 0 covers a render that changed nothing too; read against `read_undeclared` and `write_workflow` of `tools/integrations/ci/ci_emit.py` at 1797a98cb9, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief. No status and no criterion's label moved.
 
 ## 10. Reuse audit
 
