@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-128 — every kit with a `[[regenerate]]` row reads accepted, and a token outside the context reds
 
-**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-128-deviation-1275.md](../build/2026-12-30-build-DEPL-dShippedRelease-128-deviation-1275.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-128-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-128-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-128-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-3-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-128-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-128-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-128-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief.md) | journal | — |
@@ -35,11 +37,17 @@ regenerate row and no outcome row, and grades the class: a token the context can
 
 ## 2. Scope (IN)
 
-- **S1** — The population. `--case mint-regenerate-kits` lists every registry entry carrying a `[[regenerate]]`
-  row, read through `read_descriptors` and never typed, and prints `accepted` or `refused` per entry for
-  rc 0 under `tools/govkit/govkit.py#derive_home_ctx`. Any `refused`, or an empty list, exits 1. Observed by AC1.
-- **S2** — No outcome row. `mint` over a moved `review-harness`, which carries a `[[regenerate]]` row and no
-  `[[outcome]]` row, exits 0 in a gov clone. Observed by AC2.
+- **S1** — The population. `python tools/govkit/matrix.py --case mint-regenerate-kits` lists every registry entry
+  carrying a `[[regenerate]]` row, read through `read_shipped_descriptors` and never typed. It moves one script of
+  each in a clone, and one `mint` raises them all and runs every regenerate they declare. An entry reads `accepted`
+  where its raise was printed and that `mint` exited 0. Where it exited otherwise every entry reads `refused`, since
+  the lander drops the whole of its writes, and the row on the exit quotes where it stopped. Any `refused`, or an
+  empty list, exits 1. The clone is the one of `build_mint_clone`, which `mint-moved-kit`, S1 and S2 share: a run
+  builds it once and puts it back to its first commit between cases. It leaves `.process-monitor.conf` out of its
+  work tree, and its remote takes no push. Observed by AC1.
+- **S2** — No outcome row. `python tools/govkit/matrix.py --case mint-no-outcome-kit` first asserts that
+  `review-harness` carries a `[[regenerate]]` row and no `[[outcome]]` row, then moves a script of it in S1's clone,
+  where `mint` exits 0. Observed by AC2.
 - **S3** — The class. `check_regenerate_tokens(descs)` in `tools/govkit/matrix.py` returns each entry and token
   where a `[[regenerate]]` argv or an `[[outcome]]` probe string of such an entry misses under
   `derive_home_ctx`. `classify_outcome` fails a term on a miss, so an uncovered token would otherwise
@@ -53,18 +61,20 @@ regenerate row and no outcome row, and grades the class: a token the context can
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-122` — S1's route, whose population this unit runs
+- **consumes-from** `DEPL-dShippedRelease-122` — S1's route, whose population this unit runs, and `build_mint_clone` with `MINT_CASES`, which it finds built in `tools/govkit/matrix.py`
 - **consumes-from** `DEPL-dShippedRelease-126` — `derive_home_ctx`, the context each entry reads
-- **hands-off** `DEPL-dShippedRelease-140` — S1, S2 and §7's first arm, which that unit moves (round-5 id 23)
-- **hands-off** `DEPL-dShippedRelease-145` — S1, AC1 and §7, which that unit restates (round-5 id 3)
+- **hands-off** `DEPL-dShippedRelease-140` — S1, S2 and §7's first arm, which that unit finds built in `MINT_CASES` of `tools/govkit/matrix.py`, so this unit leaves it no case to move out of the emitter (round-5 id 23)
+- **hands-off** `DEPL-dShippedRelease-145` — S1, AC1 and §7, which that unit restates, and whose one `mint` over the population it finds built (round-5 id 3)
 - **hands-off** `DEPL-dShippedRelease-144` — S1, S2, S3, AC1 to AC3 and §7, which the batch restates (round-5 ids 8, 16, 19, 25, 31, 32, 48, 49, 50, 51)
 
 ## 4. Design
 
 ### Evidence
 
-- A read-only probe printed 12 entries with a `[[regenerate]]` row: branch-reconcile, drift-audit, lexicon, memory-recall, memory-tree, playbook-render, policy, review-harness, roles, run-gates, runlog, unattended. Under `derive_home_ctx` each read accepted at rc 0. PINNED at `04fefcde5c`.
-- `review-harness` and `playbook-render` declare no `[[outcome]]` block, so `declares_outcome_for` is false for rc 0.
+- A read-only probe printed 12 entries with a `[[regenerate]]` row: branch-reconcile, drift-audit, lexicon, memory-recall, memory-tree, playbook-render, policy, review-harness, roles, run-gates, runlog, unattended. Under `derive_home_ctx` each read accepted at rc 0. PINNED at `04fefcde5c`. The population holds `integrations` too since, 13 entries, PINNED at `5fb21a13c8`, and `mint-descriptors` prints it.
+- `review-harness` is the one entry of them that declares no `[[outcome]]` block, so `declares_outcome_for` is false for it at every exit. `playbook-render` was a second at `04fefcde5c` and declares one now, so `mint-no-outcome-kit` asserts it of `review-harness` before it mints: the case would prove nothing once that kit gained a row.
+- An exit 0 read outside `cmd_mint` cannot see the failing case of §7, which is a change of `cmd_mint`, so S1 runs `mint` itself.
+- `tools/integrations/ci/ci_emit.py` ships and an adopter has no `mint`, so the cases live in `tools/govkit/matrix.py`, which travels nowhere.
 - The same probe resolved the 66 argv and probe strings of those 12 entries with no miss, `{skill_home}` among them, which `canonical_ctx` reads at the default harnesses, and `tools/codebase-map/kit.toml` alone holds `{map_root}` in an `[[outcome]]` probe. PINNED at `04fefcde5c`.
 - `tools/govkit/govkit.py#classify_outcome` loops the blocks, and a `miss` from `resolve_tokens` sets `ok` false, the deny-by-default the docstring states.
 
@@ -76,13 +86,14 @@ regenerate row and no outcome row, and grades the class: a token the context can
 
 ### Files touched (estimate)
 
-- `tools/govkit/matrix.py`: S3
-- `tools/integrations/ci/ci_emit.py`: S1, S2
+- `tools/govkit/matrix.py`: S1's `#check_mint_population`, S2's `#check_no_outcome_kit`, S3 with its case `#check_mint_descriptors`, and `#build_mint_clone`, which one run now builds once
+
+The emitter, `ci_emit.py`, is not changed.
 
 ## 5. Production-readiness checklist
 
 - security — N/A — a read over descriptors.
-- perf / scale — one classify per entry, and S2's clone under `%TEMP%`.
+- perf / scale — S1 and S2 share one clone a run, under `%TEMP%`, and each runs one `mint`, S1's over the whole population. S3 reads descriptors and builds no clone.
 - error / empty / loading states — S1 fails on an empty list, so a registry read that found nothing is not green.
 - observability — S1 prints one line per entry, and S3 names the entry and token.
 - risks — a `[[regenerate]]` row added later with a new token reds S3 at its own landing, the intended direction.
@@ -92,13 +103,14 @@ regenerate row and no outcome row, and grades the class: a token the context can
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python ci_emit.py --fixture --case mint-regenerate-kits`, the kit's own script, runs at gov's
-  root, it prints one `accepted` line per entry and a count equal to the entries `read_descriptors` lists
-  with a `[[regenerate]]` row, and exits 0.
+- **AC1** — When `python tools/govkit/matrix.py --case mint-regenerate-kits` runs at gov's root, it prints one
+  `accepted` line per entry and a count equal to the entries `read_shipped_descriptors` lists with a
+  `[[regenerate]]` row, and exits 0.
   Red when: a regenerate kit reads refused, or the list is empty.
-  figure: DERIVED at observation; 12, PINNED at `04fefcde5c`, and `integrations` joins at order 27.
-- **AC2** — When `--case mint-no-outcome-kit` edits a file of `tools/workflows/` in a gov clone and runs
-  `mint --base <rev>`, it exits 0 and `review-harness`'s version moved.
+  figure: DERIVED at observation; 13, PINNED at `5fb21a13c8`, `integrations` among them.
+  cost: a scratch clone under `%TEMP%` and one `mint` over every entry.
+- **AC2** — When `python tools/govkit/matrix.py --case mint-no-outcome-kit` edits a script of `tools/workflows/` in the
+  clone of `build_mint_clone` and runs `mint --base <rev>`, it exits 0 and `review-harness`'s version moved.
   Red when: a kit with a regenerate row and no outcome row is refused.
   cost: a scratch clone under `%TEMP%` and one `mint`.
 - **AC3** — When `python -c` calls `check_regenerate_tokens` on the tree it returns no row, and over a
@@ -107,11 +119,11 @@ regenerate row and no outcome row, and grades the class: a token the context can
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `emitted ci self-test` · `run-gates adopter e2e`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `offer selftest` · `kit walk selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `mint-regenerate-kits`, its failing case `target_context` restored in `cmd_mint` over DEPL-dShippedRelease-126 §8 F2's plant · none
+New arm: tools/govkit/matrix.py · covers AC1 AC2 · `mint-regenerate-kits` and `mint-no-outcome-kit`, their failing case `target_context` restored in `cmd_mint` over DEPL-dShippedRelease-126 §8 F2's plant · none
 
-New arm: tools/govkit/matrix.py · covers AC3 · a planted probe token, its failing case the walk reading argvs alone · none
+New arm: tools/govkit/matrix.py · covers AC3 · `mint-descriptors`, a token planted in an argv and one in a `must_exist`, its failing case the walk reading argvs alone · none
 
 ## 8. Open questions
 
@@ -126,10 +138,12 @@ none
 - rev-5 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-8 · 2026-12-30 · §2 S1 and S2, §3's edges to units 122, 140 and 145, §4 Evidence and Files touched, §5's perf line, §6 AC1 and AC2, §7's leg line and arms, §10 · the built unit's deviation records folded, each checked against the pass commit `5fb21a13c8`: 2026-12-30-build-DEPL-dShippedRelease-128-deviation-1273 (both landing cases and the arm of S3 live in the deployer's matrix, over one clone a run, and the emitter is not changed), 2026-12-30-build-DEPL-dShippedRelease-128-deviation-1274 (one `mint` lands the whole population, and no entry is graded at a supposed exit 0) and 2026-12-30-build-DEPL-dShippedRelease-128-deviation-1275 (`review-harness` is the one kit with a regenerate row and no outcome row, and `integrations` is in the population); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is `tools/govkit/matrix.py#check_outcome_probes`, a class rule over descriptors, with `resolve_tokens` as the read.
+S1 and S2 are two more entries of `MINT_CASES` there, over the `build_mint_clone` that DEPL-dShippedRelease-122 built.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the
 outcome grammar and no walk that grades a token set, and at `04fefcde5c`
 `tools/govkit/govkit.py#check_generated_attributes` grades rendered destinations under that context and no
