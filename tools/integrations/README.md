@@ -98,8 +98,8 @@ ask of its own. The spool's `sha` says which commit the asks were read at, and e
 read the `sha` before you take the asks for current. Such an adapter reaches outside, so it carries a grant of its own. It is a new
 word of `TRACKER_TARGETS` in `adapters.py`, or a row at another point.
 
-A row of the loop kit's `[[selects]]` table names the file of this kit that fills a policy value, in `filled-by`. Give yours one, and
-the value is refused where this kit is not installed.
+A row of the loop kit's `[[selects]]` table names this kit and the file of it that fills a policy value, in `kit` and `anchor`, as an
+adapter row does. Give yours one, and the value is refused where this kit is not installed.
 
 ## What the program guarantees, and what it does not
 
