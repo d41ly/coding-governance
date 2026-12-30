@@ -87,7 +87,7 @@ code stood is answered by the ledger of the unit named there.
 - AC54 — `unverified` — the plant `leg` reds a record past its days naming the age, and `hung-remote` ends inside the read's own bound.
 - AC55 — `DEAD PROBE` — `engine-current-verdicts`, a name of `engine-walk`: it, `HELD` and `NONE` each exit 2 and leave no comparison.
 - AC56 — `two-nodes-one-turn` — the second landing starts inside the first one's push, by the hook that holds it.
-- AC57 — `python ci_import.py --fixture --case conclusions` — the reader is DEPL-dShippedRelease-19's; `cd app && pytest` is a row of its table.
+- AC57 — `python ci_import.py --fixture --case leg` and `--case test-table` — the reader is DEPL-dShippedRelease-19's; `cd app && pytest` is a row of the second. Corrected by the driver: the pass named a case `conclusions`, and that program holds none.
 - AC58 — `grep -n CLAUDE_PROJECT_DIR managed-guards.md` — it prints the rule, with what the harness's own messages say at the version installed here.
 - AC59 — `--conform` — both ledgers cite the count it prints.
 - AC60 — `stale · compare-and-swap refused` — printed for both roads, held by `stale-rollback` and `out-of-band-move`.
