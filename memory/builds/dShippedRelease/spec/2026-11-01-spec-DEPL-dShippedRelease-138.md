@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch
 
-**Status:** DEFERRED · rev-10 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-11 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 36 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -39,9 +39,9 @@ Every id: M1 3, 25, 33; M2 7, 48, 63; M3 8; M4 9, 44, 59; M5 10, 26, 40; M6 11, 
 - **S5** — id 48, M2, landing on unit 123 S2, S5 and §4 "The honest path". An absent answer writes `record-epoch: -`. In S5 a `-` bound with a `handover-epoch` that is not `-` prints `forged · handover-epoch`, and with a field of `-` it takes unit 4 S11's path, §8 F2. Observed by AC2.
 - **S6** — id 63, M2, landing on units 1, 53, 56 and 125 S26. An attended `--slug` landing with no lease ref writes its record, as TOOL-dPlacedRequest-15 S2's `fence — none` lets it push. Unit 1's `landing-written` and `landing-idempotent` and the record cases of units 53 and 56 run with no lease plant, and read through S4. Observed by AC2.
 - **S7** — id 8, M3, landing on unit 118 S5, AC2 and unit 106 AC26. Unit 118 AC2 stops at the refusal, and its way-out clause moves to AC3 here, graded after the verb and its item both stand. Observed by AC3.
-- **S8** — id 9, M4, landing on unit 121 S2. `GRADING_CASES`, which holds `rollback-prior` since unit 121's rev-3, gains `refused-clean` (unit 62 AC1) and `install-from` (unit 25 AC4), and AC2's fixture note reads `update-untagged` at order 19 (unit 62 AC2). Observed by AC4.
-- **S9** — id 44, M4, landing on unit 121 S2, S3. Membership is derived: each row of the fixture's case table carries `env`, one of `grades`, `assigns` or `neutral`, and `GRADING_CASES` is computed from it, the third value for a case such as `update-fields`. Observed by AC4.
-- **S10** — id 59, M4, landing on unit 121 S3. `--case env-grading` walks the case table, prints each name, and exits 1 on a row with no `env`, so S3 stops reading listed names alone. Observed by AC4.
+- **S8** — id 9, M4, landing on unit 121 S2, AC2. The two missing names are served by unit 121 S2: every row of `CASES` in `tools/govkit/steps/receipt_schema_5.py` is held to the rule, `refused-clean` (unit 62 AC1) and `install-from` (unit 25 AC4) among them, and no list of grading cases is kept. What is left is the order in the fixture note of unit 121 AC2, corrected here: `update-untagged` is the case of unit 62 AC2, so it stands from order 19 and not 33. The names are observed by AC4. The order is NOT OBSERVED: a correction of a record.
+- **S9** — id 44, M4, landing on unit 121 S2, S3. Served by unit 121 S2: `CASES` is the population, so a case added later is graded the day it lands. The guard compares what each child was handed with what its case told it, and never asks what the case grades, so no row carries a class, and a case such as `update-fields` needs none. Observed by AC4.
+- **S10** — id 59, M4, landing on unit 121 S3. Served by unit 121 S3: `--case env-grading` walks `CASES`, prints each name with its last observation, and stops with exit 1 at the first case that misses it, so the guard reads no list of names. Observed by AC4.
 - **S11** — id 10, M5, landing on unit 125 S6. The no-byte-changed arm of `tools/unattended/unattended.sh#write_close_commit` joins S6's sites with the same two-way print, keeping its fallback arm. Observed by AC5.
 - **S12** — id 26, M5, landing on unit 125 S6. The check 80 line of `tools/unattended/unattended.sh#verb_landed` that names the lander's `--land` joins S6's sites, and its pin in `tools/unattended/unattended.test.sh` joins S6's pin list, true where no loop kit resolves. Observed by AC5.
 - **S13** — id 40, M5, landing on unit 125 AC4. AC4's shell clause takes the retired literal and not one sentence's wording: AC5 here stands in its place. Observed by AC5.
@@ -94,10 +94,10 @@ Every id: M1 3, 25, 33; M2 7, 48, 63; M3 8; M4 9, 44, 59; M5 10, 26, 40; M6 11, 
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-1` — the text and code the batch repairs (ids 7, 48, 63)
-- **consumes-from** `DEPL-dShippedRelease-25` — the text and code the batch repairs (ids 9, 44)
+- **consumes-from** `DEPL-dShippedRelease-25` — the case `install-from`, which AC4 reads (ids 9, 44)
 - **consumes-from** `DEPL-dShippedRelease-53` — the record case the batch repairs (id 63)
 - **consumes-from** `DEPL-dShippedRelease-56` — the record case the batch repairs (id 63)
-- **consumes-from** `DEPL-dShippedRelease-62` — the text and code the batch repairs (ids 9, 44, 59)
+- **consumes-from** `DEPL-dShippedRelease-62` — the case `refused-clean`, which AC4 reads, and the order of `update-untagged` (ids 9, 44, 59)
 - **consumes-from** `DEPL-dShippedRelease-80` — S3's `absent`, which ids 15 and 50 stage
 - **consumes-from** `DEPL-dShippedRelease-95` — `read_lease_epoch`, which ids 7 and 37 repair
 - **consumes-from** `DEPL-dShippedRelease-106` — the text and code the batch repairs (ids 8, 19, 34, 41, 47, 52, 67); its S44 reads the Land sentence of this unit's S50
@@ -113,7 +113,7 @@ Every id: M1 3, 25, 33; M2 7, 48, 63; M3 8; M4 9, 44, 59; M5 10, 26, 40; M6 11, 
 - **consumes-from** `DEPL-dShippedRelease-118` — AC2's way out, which id 8 grades here
 - **consumes-from** `DEPL-dShippedRelease-119` — the text and code the batch repairs (ids 19, 38, 67, 68)
 - **consumes-from** `DEPL-dShippedRelease-120` — the `code = 3` row, beside which ids 11, 28, 42 and 46 repair
-- **consumes-from** `DEPL-dShippedRelease-121` — the text and code the batch repairs (ids 9, 44, 59)
+- **consumes-from** `DEPL-dShippedRelease-121` — the rule over every row of `CASES` and its guard, which serve ids 9, 44 and 59
 - **consumes-from** `DEPL-dShippedRelease-122` — the text and code the batch repairs (ids 45, 46)
 - **consumes-from** `DEPL-dShippedRelease-123` — S2, S4 and S5, which ids 7, 20, 48 and 63 repair
 - **consumes-from** `DEPL-dShippedRelease-124` — the text and code the batch repairs (ids 14, 31)
@@ -136,15 +136,14 @@ moves ids 14, 31 and 66 alone, whose writes are `tools/integrations/release.py`,
 `tools/lib/resolve-python.test.sh` and `help/release.md`. It fails clause 2: the other half writes
 `tools/integrations/kit.toml` (S14, S31), the conf of the kit this half writes, and a descriptor `tools/govkit/govkit.py#selfcheck` grades against the
 `tools/gate-legs.json` that half moves (S27). Any wider cut fails clause 2 as well:
-`tools/govkit/steps/receipt_schema_5.py`'s cases spawn the `tools/govkit/govkit.py` S31 writes, and
 `tools/govkit/harness_census.py` reads every tracked `.py` file as an acceptance input. The batch builds last, so a
 second unit would buy three ids of concurrency.
 
 ### What an order-36 batch cannot reach
 
 M4 forbids a fold, so a sentence a lower order needs rides that unit's §3 edge, and this item observes it. S16 and S29
-are the two: unit 125's dispatch and unit 106's Land line each happen before this pass. Every other item repairs built
-code at this pass, and the builder re-reads it against source.
+are the two: unit 125's dispatch and unit 106's Land line each happen before this pass. S8 to S10 write no code, since
+unit 121 serves them. Every other item repairs built code at this pass, and the builder re-reads it against source.
 
 ### What the census reads, added to unit 119 §4
 
@@ -181,7 +180,6 @@ Read at `04fefcde5c`.
 | `check_late_close_lock_stale` | function, `tools/unattended/unattended.sh` | `sh.function`, OK by `--suggest` at writing |
 | `ReportReadDead` | exception, `tools/loop/deploy_items.py` | none |
 | `applies` | `[[outcome]]` key | none |
-| `env` | fixture case table column, `tools/govkit/steps/receipt_schema_5.py` | none |
 
 ### Files touched (estimate)
 
@@ -190,7 +188,7 @@ Read at `04fefcde5c`.
 - `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`
 - `tools/unattended/SKILL.template.md`, `.claude/skills/unattended/SKILL.md`
 - `tools/unattended/VERBS.template.md`, `memory/guides/UNATTENDED-VERBS.md`
-- `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`, `tools/govkit/steps/receipt_schema_5.py`
+- `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`
 - `tools/integrations/kit.toml`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/release.py`, `tools/integrations/release_fixture.py`
 - `tools/lib/resolve-python.test.sh`
 - `tools/govkit/registry.toml`, `tools/gate-legs.json`
@@ -215,8 +213,8 @@ Read at `04fefcde5c`.
   Red when: a legal landing stops the walk, or a bare field reads as a hand-over.
 - **AC3** — When `python deploy_fixture.py --case review-unadjudicated-way-out` runs unit 118 AC2's `lgtm` refusal and then `dispose-with-reason`, `read-landing` prints `disposed · 1 finding(s)`.
   Red when: the refusal has no way out.
-- **AC4** — When `GOVKIT_INSTALL_FROM=any-commit python receipt_schema_5.py --fixture --case env-grading` runs, it exits 0 printing each name of S8's and S9's `GRADING_CASES`, `rollback-prior` among them, and a row added with no `env` exits 1 naming it.
-  Red when: a grading case sits outside the guard.
+- **AC4** — When `GOVKIT_INSTALL_FROM=any-commit python receipt_schema_5.py --fixture --case env-grading` runs, it exits 0 and prints one `ok` line for each row of `CASES`, `refused-clean`, `install-from` and `rollback-prior` among them. When `python -c` imports that program, puts ahead of `CASES` a row `planted` whose child is given no environment, and calls `run_env_grading()`, it returns 1, and its one line reads `FAILED · planted` and says the child was handed `any-commit`.
+  Red when: a grading case sits outside the guard, or a case whose child inherited the override passes it.
 - **AC5** — When `git grep -n -F -e '--land --slug' -e "the lander's --land" -- tools/unattended/unattended.sh` runs at the close, every printed line sits in the no-loop-kit fallback arm of a site that also prints `--deploy land`; a scratch copy with one arm's condition cut reds naming that line.
   Red when: a line prints the lander's verb with `deploy_items.py` resolvable, which bypasses `run_deploy_land`.
 - **AC6** — When `python -c` calls `check_outcome_states` for `integrations` exit 4 over its two states, the first is ACCEPTED and the second REFUSED, and `check_outcome_probes` reports no pair on that descriptor.
@@ -290,8 +288,6 @@ New arm: tools/loop/deploy_items.py · covers AC1 AC10 AC24 AC32 · the scratch 
 
 New arm: tools/workflows/review_replay.py · covers AC12 AC16 AC21 AC27 · the inline plants, their failing case the first shape line read · `ARMS_DECLARED` rises by four
 
-New arm: tools/govkit/steps/receipt_schema_5.py · covers AC4 · `env-grading`, its failing case a row with no `env` · none
-
 New arm: tools/govkit/matrix.py · covers AC6 · the two states, its failing case the presence term cut out · none
 
 New arm: tools/govkit/harness_census.py · covers AC26 AC30 · one planted file per row, its failing case the `+` arm cut out · none
@@ -301,6 +297,10 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC18 AC19 · `mint-memory-tr
 New arm: tools/integrations/release_fixture.py · covers AC8 AC13 AC25 · each plant, its failing case the raise left unrouted · none
 
 New arm: tools/unattended/unattended.test.sh · covers AC5 AC31 · the sites and the act, their failing case one arm's condition cut · none
+
+AC4 has no new arm, since unit 121's stand: `tools/govkit/selftest.py#check_receipt_source` reads the last observation of every
+row of `CASES`, and `#check_case_env` there plants the cases that miss it. No arm calls `run_env_grading`, so its walk and
+its stop are read by AC4 alone.
 
 ## 8. Open questions
 
@@ -334,6 +334,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC5 AC31 · the sites and
 - rev-8 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-9 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-10 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-11 · 2026-12-30 · §2 S8 to S10, §3's edges to units 25, 62 and 121, §4 Why one unit, What an order-36 batch cannot reach, Inventory and Files touched, §6 AC4, §7's arm lines · unit 121 holds every row of `CASES` to the rule in place of a list, by its record 2026-12-29-build-DEPL-dShippedRelease-121-deviation-1153, so ids 9, 44 and 59 are served there but for the order id 9 corrects, which S8 states; the `env` column is not minted, `tools/govkit/steps/receipt_schema_5.py` leaves the write set, and AC4 reads what `run_env_grading` prints at e5c9f664b3 and a planted case it stops at; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status, label or number moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing
 
-**Status:** DEFERRED · rev-14 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-15 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -64,10 +64,13 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S11** — id 66, M6, landing on units 5, 22, 24 and 26. Each such edge carries a `resolves` row,
   with the descriptor named. `kit conformance` is named in prose here and not on §7's line until it
   exists. Observed by AC6.
-- **S12** — id 13, M7, landing on units 7, 11, 12, 16, 17, 19, 22 and 26. `deploy items` also runs
-  `deploy_items.py --selftest`, and legs `offer selftest`, `kit walk selftest` and
-  `tracker mirror selftest` join by `leg_factory.py new`, the first two with `--exempt`; units 7, 19 and 26 put their fixture on
-  their own leg's argv. Observed by AC7.
+- **S12** — id 13, M7, landing on units 7, 11, 12, 16, 17, 19, 22 and 26. What is left is the
+  plants of units 11 and 12, which no leg runs: the leg `deploy items` also runs `deploy_items.py --selftest`. S34 holds
+  that leg's argv at `deploy_fixture.py`, `--all`, so a case of that fixture, `items-selftest`, starts the program and
+  fails on its non-zero exit, inside `CASE_BOUND_S` and the leg's ceiling. The rest is served: the legs `offer selftest`,
+  `kit walk selftest` and `tracker mirror selftest` stand, by units 16, 17 and 22, and units 7, 19 and 26 run their
+  fixtures on legs of their own, `currency (releases behind gov)`, `ci import fixtures` and `platform matrix`.
+  Observed by AC7.
 - **S13** — id 14, M8, landing on unit 27. `run_deploy_items` calls the `carries` write after
   `deploy.record`, so a real landing's `carries` is written. Observed by AC8.
 - **S14** — id 15, M9, landing on units 1 and 12. Unit 1 S2 writes a record only for `landed-gated`,
@@ -276,7 +279,7 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 
 ### Why one unit and not two
 
-M4 admits two batches only when the minors split into two disjoint write sets by M6. They do not: `tools/loop/deploy_items.py` is read as a contract by nearly every item, `tools/gate-legs.json` is written by S12, S36 and S37 with its generator, and `memory/HYGIENE.md` and the map move with both halves. The rule never requires the split, and the batch builds after every other unit, so a second unit buys no concurrency.
+M4 admits two batches only when the minors split into two disjoint write sets by M6. They do not: `tools/loop/deploy_items.py` is read as a contract by nearly every item, `tools/gate-legs.json` is written by S36 and S37 with its generator, and `memory/HYGIENE.md` and the map move with both halves. The rule never requires the split, and the batch builds after every other unit, so a second unit buys no concurrency.
 
 ### Evidence
 
@@ -345,8 +348,9 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC6** — When `python kit_factory.py --conform` and `python check_layers.py` run at the close
   each exits 0, and a planted `resolve_kit_dir` edge with no row exits 1 naming the file.
   Red when: a new edge sits undeclared, or a core kit's probe reaches a non-core home.
-- **AC7** — When `python -c` loads `tools/gate-legs.json` by `json.load`, `deploy items` argv holds
-  `--selftest` and the three new legs exist.
+- **AC7** — When `python deploy_fixture.py --case items-selftest` runs in a scratch copy whose
+  `deploy_items.py#run_selftest` is stubbed to return 1, it exits 1 naming `--selftest`; stubbed to return 0, it exits 0.
+  When `python -c` loads `tools/gate-legs.json` by `json.load`, the six legs S12 names as standing exist.
   Red when: a named arm runs in no leg, so a regression passes the bar.
 - **AC8** — When `python deploy_fixture.py --case carries-walk` walks a landing, `read-landing`
   prints a `carries` value that is not `-`.
@@ -529,7 +533,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 
 `codebase-map coverage + freshness` · `govkit selfcheck` · `kit/dogfood doc parity` · `govkit runbook parity` · `every held leg is budgeted, every budget row resolves` · `dead-path carriers (deleted files still named)` · `unattended protocol size` · `unattended kit gate` · `check-wiring self-test` · `push-main self-test` · `policy fixtures` · `policy check` · `govkit selftest` · `manifest-check self-test` · `scratch-guard self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `record door fixtures` · `adopt instructions selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `kit walk selftest` · `emitted ci self-test` · `run-gates adopter e2e` · `tracker mirror selftest`
 
-New arm: tools/loop/deploy_fixture.py · covers AC8 AC9 AC15 AC20 AC21 AC25 AC41 AC42 AC43 AC55 · one planted case per criterion, its failing case each item's change cut out in turn · none
+New arm: tools/loop/deploy_fixture.py · covers AC7 AC8 AC9 AC15 AC20 AC21 AC25 AC41 AC42 AC43 AC55 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
 New arm: tools/push-main.test.sh · covers AC17 AC26 AC56 · a stubbed loop kit and the truth table of S36, its failing case a differing reader · none
 
@@ -564,6 +568,7 @@ New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the p
 - rev-12 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-13 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-14 · 2026-12-30 · §7 · the leg line gains tracker mirror selftest, whose guard Files touched trips since DEPL-dShippedRelease-22's mirror, as the spec-token checker named it at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief; nothing else moved.
+- rev-15 · 2026-12-30 · §2 S12, §4 Why one unit and not two, §6 AC7, §7's first arm line · the legs `offer selftest`, `kit walk selftest` and `tracker mirror selftest` stand, since 7614cecde6, 298cfa0fa8 and e3585c4f3e, and so do the fixtures of units 7, 19 and 26 on their own legs, so what is left of S12 is the plants of `tools/loop/deploy_items.py`, which no leg of `tools/gate-legs.json` runs at e5c9f664b3; AC7 asked that leg's argv for a word AC24 leaves no room for, and now reads a case; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status, label or number moved.
 
 ## 10. Reuse audit
 

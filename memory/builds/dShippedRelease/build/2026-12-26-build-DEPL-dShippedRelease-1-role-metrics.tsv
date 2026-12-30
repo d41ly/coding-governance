@@ -1637,3 +1637,11 @@ gov-spec-writer	-	9d48ee948b97	a471cb294bf1242a4	state	4
 gov-spec-writer	-	9d48ee948b97	a471cb294bf1242a4	locate	0
 gov-spec-writer	-	9d48ee948b97	a471cb294bf1242a4	method	1
 gov-spec-writer	-	9d48ee948b97	a471cb294bf1242a4	content	12
+gov-prompt-writer	-	e747353a3a74	aabc488b4716bb0d3	state	1
+gov-prompt-writer	-	e747353a3a74	aabc488b4716bb0d3	locate	0
+gov-prompt-writer	-	e747353a3a74	aabc488b4716bb0d3	method	0
+gov-prompt-writer	-	e747353a3a74	aabc488b4716bb0d3	content	6
+gov-spec-writer	-	abc50523f4b5	a9ff1751552658478	state	9
+gov-spec-writer	-	abc50523f4b5	a9ff1751552658478	locate	0
+gov-spec-writer	-	abc50523f4b5	a9ff1751552658478	method	1
+gov-spec-writer	-	abc50523f4b5	a9ff1751552658478	content	25

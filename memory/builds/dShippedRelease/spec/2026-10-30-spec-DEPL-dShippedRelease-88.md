@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-88 — The `ci-not-declared` row keys on the reserved code, so exit 0 is a render again
 
-**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -37,11 +37,12 @@ project's install and its updates.
 ## 2. Scope (IN)
 
 - **S1** — The row. `tools/integrations/kit.toml`'s `[[outcome]]` is `code = 3`,
-  `probe = { must_exist = "{kit}/ci/ci_emit.py" }`, `means = "ci-not-declared"`, `ok = true`.
-  DEPL-dShippedRelease-87 landed it, and it stands. `classify_outcome` accepts it, the kit joins
-  `stopped_ok`, and OBSERVE prints the row as not rendered. The probe says nothing of the workflow: its
-  absence is left to DEPL-dShippedRelease-89, which gives a file left behind its line, and
-  `tools/govkit/matrix.py#check_outcome_probes` refuses an absence that stands alone. Observed by AC1.
+  `probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }`,
+  `means = "ci-not-declared"`, `ok = true`. DEPL-dShippedRelease-87 landed it with the presence alone, and this
+  unit left it so. DEPL-dShippedRelease-89 S2 added the absence, with the line a file left behind gets.
+  `tools/govkit/matrix.py#check_outcome_probes` refuses an absence that stands alone, so the presence stays beside
+  it. `classify_outcome` accepts the row, the kit joins `stopped_ok`, and OBSERVE prints the row as not
+  rendered. Observed by AC1.
 - **S2** — An opting run. The row `ci-rendered` stays at `code = 0`, its probe
   `must_exist = ".github/workflows/gov-bar.yml"`, with no `ok`. A working opting run satisfies it, on an
   install and on an update. An update whose render exits 0 over no file does not, so
@@ -61,7 +62,7 @@ project's install and its updates.
 - **consumes-from** `DEPL-dShippedRelease-87` — `EXIT_NOT_DECLARED`, and S1's row, which keys on it
 - **consumes-from** `DEPL-dShippedRelease-74` — S1 and S2, which this unit supersedes
 - **consumes-from** `DEPL-dShippedRelease-8` — S6's `rendered` row and the kit's `[adopt]` argv
-- **hands-off** `DEPL-dShippedRelease-89` — the row, which that unit's stages grade, and the absence its probe leaves out
+- **hands-off** `DEPL-dShippedRelease-89` — the row, which that unit's stages grade, and the absence its probe left out until that unit added it
 - **hands-off** `DEPL-dShippedRelease-120` — S1's row, which stood already when that unit was built, and whose presence term its case shows at work (round-3 id 21)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 36, 72)
 
@@ -125,6 +126,7 @@ none
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §1, §2 S1 and S2, §3 and its edges to units 87 and 89, §4 Evidence and Files touched, §5 risks, §6 AC2, §7's arm line · the built unit's deviation records folded, each checked against the pass commit `91c91ac364`: 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233 (the row `ci-rendered` stays at exit 0, since nothing else refuses a lost render on update), 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1234 (the stop's probe names the emitter, and the workflow's absence is left to unit 89) and 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1235 (the opting case drives two updates too, and this kit reads `landed-unmeasured`); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-88-fold. No status and no criterion's label moved.
 - rev-8 · 2026-12-30 · §3's edge to unit 120, §4 Evidence's third bullet · the row `seed-and-stop` carries a presence beside its absence, by the record 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252, and S1's row stood before unit 120's pass, which supersedes nothing of it, by the record 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1250; read against the two descriptors at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
+- rev-9 · 2026-12-30 · §2 S1 and §3's edge to unit 89 · the row `ci-not-declared` carries the workflow's absence beside the emitter's presence since DEPL-dShippedRelease-89 S2; read against `tools/integrations/kit.toml` at e5c9f664b3, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status and no criterion moved.
 
 ## 10. Reuse audit
 

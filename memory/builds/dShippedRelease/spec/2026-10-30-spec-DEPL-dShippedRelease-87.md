@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-87 — `ci_emit.py render` exits a reserved code when no table is declared
 
-**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -42,7 +42,9 @@ probe can read the table. This unit makes the two exits differ.
   holding no `# gov:ci-emit` marker. With no table `render` reads no destination, so it refuses none and
   S1's exit stands. Observed by AC2.
 - **S3** — The row that reads the code. The `[[outcome]]` row `ci-not-declared` of
-  `tools/integrations/kit.toml` states `code = 3`, and its probe is `must_exist` on the emitter alone.
+  `tools/integrations/kit.toml` states `code = 3`, and its probe is `must_exist` on the emitter. This unit
+  landed that term alone. The row also carries `must_not_exist = ".github/workflows/gov-bar.yml"`, which
+  DEPL-dShippedRelease-89 S2 added.
   Left at 0, `apply`, `install` and `update` would each end at exit 1 over a project that asked for
   nothing. NOT OBSERVED by a criterion of this unit: the case `apply-not-declared` of the leg
   `emitted ci self-test` reads it, §7.
@@ -53,7 +55,8 @@ probe can read the table. This unit makes the two exits differ.
   it: an `update` whose render exits 0 over no file is refused by that row alone. The row `ci-not-declared` is
   this unit's, S3.
 - A probe that wants the workflow absent. A project may hold a file of that name and have asked for
-  nothing, and `apply` and `update` accept it.
+  nothing, and `apply` and `update` accept it. DEPL-dShippedRelease-89 added that probe to S3's row, and an exit
+  and a row of its own, `ci-file-not-ours` at `code = 4`, by which such a file is still accepted.
 - The stale-file case: DEPL-dShippedRelease-89.
 - `OUTCOME_PROBE_KEYS`: a term reading the table is §8 F1's rejected option.
 
@@ -135,6 +138,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers none · the case `apply-not-
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §2 S2 and S3, §3 and its edge to unit 88, §4 Files touched, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `d4f3c68a28`: 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1231 (the row `ci-not-declared` states the reserved code in this pass, its probe names the emitter alone, and `ci-rendered` stands) and 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1232 (the refusal of a file with no marker is read under a declared table alone); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-fold. No status and no criterion's label moved.
 - rev-8 · 2026-12-30 · §3's first non-goal and its edge to unit 88 · the row `ci-rendered` stands, and unit 88 is who looked at it, by its record 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233; read against `tools/integrations/kit.toml` and `outcome_accepted` at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
+- rev-9 · 2026-12-30 · §2 S3 and §3's second non-goal · the row `ci-not-declared` carries the workflow's absence beside the emitter's presence since DEPL-dShippedRelease-89 S2, and a project's own file takes the row of `code = 4` that unit added; read against `tools/integrations/kit.toml` at e5c9f664b3, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status and no criterion moved.
 
 ## 10. Reuse audit
 

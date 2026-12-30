@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it
 
-**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -47,12 +47,12 @@ an install whose adopter exits as the declared stop, with the kit's file gone, f
 - **S3** — The leg. `govkit acceptance matrix` joins §7 here, and reads as joining §7 of units 74, 88 and 89,
   since its guard holds no path under `tools/integrations/` and the join owes it nowhere. NOT OBSERVED:
   a leg line, which the close's bar reads.
-- **S4** — The records. Two sentences of CLOSED specs are corrected here, and neither spec is edited. Unit 89
-  §3's first non-goal calls the rule "a gate of its own", one "which no clause of this build names": the gate is there,
-  `check_outcome_probes`, which refuses an accepted stop declared by an absence alone at every exit code. Unit
-  88 §4's third Evidence bullet cites the `seed-and-stop` row of `tools/memory-tree/kit.toml` as the grammar:
-  that row carries `must_exist` beside its `must_not_exist`, so the grammar has a presence in it. NOT OBSERVED:
-  a correction of two records.
+- **S4** — The records. Two sentences of CLOSED specs read wrong at this unit's pass, which edited neither spec and gave
+  the correction here. Each spec has been reworded since, at its rev-8, and both sentences now say what the code does.
+  Unit 89 §3's first non-goal says the gate is there, `check_outcome_probes`, which refuses an accepted stop declared
+  by an absence alone at every exit code. Unit 88 §4's third Evidence bullet says the `seed-and-stop` row of
+  `tools/memory-tree/kit.toml` carries `must_exist` beside its `must_not_exist`, so the grammar has a presence in
+  it. Nothing of the correction is left. NOT OBSERVED: a reading of two records.
 
 ## 3. Non-goals (OUT)
 
@@ -81,10 +81,10 @@ an install whose adopter exits as the declared stop, with the kit's file gone, f
 
 ### Supersedes
 
-- Unit 88 §4's third Evidence bullet, in the corrected reading of S4. Its S1's `probe` is changed by no act of
+- Unit 88 §4's third Evidence bullet, as it read before that spec's rev-8 (S4). Its S1's `probe` is changed by no act of
   this unit, since the units S1 names above left the row as S1 states it.
 - Unit 88 AC1 and unit 74 AC1 stand as written, reached through this row.
-- Unit 89 §3's first non-goal, in the corrected reading of S4.
+- Unit 89 §3's first non-goal, as it read before that spec's rev-8 (S4).
 
 ### Files touched (estimate)
 
@@ -141,6 +141,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `stop-kit-file-ab
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-30 · §1, §2 S1 and S4, §3's edge to unit 88, §4 Evidence, Supersedes and Files touched, §6 AC2, §10 · the built unit's deviation records folded, each checked against the pass commit `7c5a63684f`: 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1250 (the row stood already and the descriptor is not written), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1251 (the kit has a second accepted stop, and the two agree about each path), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252 (the two corrections stand here and neither spec is edited) and 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1253 (the case installs once with the emitter there before it takes it away); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-120-fold. No status and no criterion's label or number moved.
 - rev-8 · 2026-12-30 · §2 S2 · `apply` reads the matched row's `ok` itself, and `outcome_accepted` is what `update` and `mint` ask of that exit, as `_cmd_apply`, `_cmd_update` and `cmd_mint` of `tools/govkit/govkit.py` read at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. The outcome S2 states, each status and each criterion stand.
+- rev-9 · 2026-12-30 · §2 S4, §4 Supersedes · the two sentences S4 corrects have both been reworded, in units 88 and 89 at rev-8 of each, so S4 says what stands there now; read against both specs, `tools/govkit/matrix.py#check_outcome_probes` and the row `seed-and-stop` of `tools/memory-tree/kit.toml` at e5c9f664b3, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status and no criterion moved.
 
 ## 10. Reuse audit
 
