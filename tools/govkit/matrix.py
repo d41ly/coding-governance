@@ -19,7 +19,8 @@ never an exit code alone — an exit code shared by six unrelated outcomes is th
 descriptors' outcome probes exist to resolve.
 
 `--case <name>` runs one entry of `MINT_CASES` alone, the cases of gov's own landing step, which no adopter has
-(DEPL-dShippedRelease-122). With no argument every one of them runs beside the shapes.
+(DEPL-dShippedRelease-122). With no argument they run beside the shapes, but for those of `MINT_HELD`, which take
+minutes each: a run names every one it left out, on a line of its own and on its last line (DEPL-dShippedRelease-140).
 """
 
 from __future__ import annotations
@@ -867,6 +868,7 @@ def check_moved_kit(tmp: pathlib.Path) -> None:
     p = run_mint_move(clone, rev, [govkit.derive_regenerate_argvs(clone, eid, desc)[0][1]])
     lines = p.stdout.splitlines()
     now = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
+    print(NL.join(ln for ln in lines if ln.startswith(f"mint: {eid} · ")))
     check("mint-moved-kit: `mint` goes on past the stop the kit declares, exit 0",
           p.returncode == 0 and f"mint: {eid} · ci-not-declared · regenerate stopped" in lines, p.stdout + p.stderr)
     check("mint-moved-kit: ...and the kit's version moved on its constant line",
@@ -987,19 +989,52 @@ def check_no_outcome_kit(tmp: pathlib.Path) -> None:
           was != now and f"mint: {eid} · {was} -> {now}" in p.stdout.splitlines(), f"{was} -> {now}{NL}{p.stdout}{p.stderr}")
 
 
+def check_adopter_fixture(tmp: pathlib.Path) -> None:
+    """`mint-not-shipped` (DEPL-dShippedRelease-140 AC4): at an adopter the integrations kit's own cases hold, none of `mint`.
+
+    The project holds the files that an install of the kit and of all it requires lands, read from `resolve_entry` as
+    `apply` reads them, and no adopter runs: the cases ask for none. The kit's emitter then runs its `--fixture` there,
+    as that project's own bar does. The first row holds that no program of this kit is among what landed, and the last
+    that the emitter found no deployer and said so. The playbook kit does take the descriptors that stand here, as data.
+    """
+    descs, install = govkit.read_shipped_descriptors(ROOT), [MINT_KIT]
+    while gap := govkit.derive_unsatisfied_requires(install, descs, None):
+        install += sorted({dep for _eid, dep in gap})
+    deploy, landed = {"prefix": TARGET_PREFIX[:-1], "kits": install, "answers": INSTALL_ANSWERS}, {}
+    for eid in install:
+        ctx = govkit.target_context(tmp, deploy, eid, descs[eid][0])
+        landed |= {dest: row["src"] for dest, row in govkit.resolve_entry(ROOT, descs[eid][0], ctx)["writes"].items()
+                   if row["src"] and not dest.startswith("~")}
+    own = [src for src in landed.values() if src.startswith(f"{PFX}{KIT_NAMES['govkit']}/") and src.endswith(".py")]
+    check("mint-not-shipped: an install of the kit and of all it requires lands no program of the deployer",
+          bool(landed) and not own, f"{len(landed)} file(s), {own}")
+    fx = build_target(tmp, None, "mint-not-shipped", {dest: (ROOT / src).read_bytes() for dest, src in landed.items()})
+    emitter = next(dest for dest in landed if dest.endswith("/ci_emit.py"))
+    p = run_in_clone(fx, sys.executable, emitter, "--fixture")
+    said = p.stdout + p.stderr
+    check("mint-not-shipped: the emitter's own cases hold there, exit 0", p.returncode == 0, said)
+    check("mint-not-shipped: ...and none of them is a case of `mint`", " · held · " in said and "mint-" not in said, said)
+    check("mint-not-shipped: ...and one that needs the deployer says that it was not driven",
+          f" · NOT DRIVEN · no {KIT_NAMES['govkit']} kit is in this tree" in said, said)
+
+
 #: The cases of `mint`, gov's alone, since this file travels nowhere: each over a clone of this repository, a scratch gov,
-#: or the descriptors as they stand.
+#: or the descriptors as they stand. The last holds that none of them reached an adopter.
 MINT_CASES = {"mint-descriptors": check_mint_descriptors, "mint-moved-kit": check_moved_kit,
               "mint-answer-dash": check_answer_dash, "mint-regenerate-kits": check_mint_population,
-              "mint-no-outcome-kit": check_no_outcome_kit}
+              "mint-no-outcome-kit": check_no_outcome_kit, "mint-not-shipped": check_adopter_fixture}
+#: Those of them that a run with no argument leaves out, since each takes minutes. What the run then does not see is a
+#: kit whose own regenerate stops a landing: the route itself is held by the two cases that move one kit each.
+MINT_HELD = ("mint-regenerate-kits",)
 
 
-def print_verdict() -> int:
-    """The run's last line, off `FAILURES`, and the exit it stands for."""
+def print_verdict(held: tuple[str, ...] = ()) -> int:
+    """The run's last line, off `FAILURES` and the cases it left out, and the exit it stands for."""
+    left = f" · NOT RUN: {', '.join(held)}" if held else ""
     if FAILURES:
-        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]))
+        print(f"govkit-matrix: {len(FAILURES)} FAILED — " + "; ".join(FAILURES[:3]) + left)
         return 1
-    print("govkit-matrix: all arms held")
+    print("govkit-matrix: all arms held" + left)
     return 0
 
 
@@ -1018,8 +1053,11 @@ def main() -> int:
         # the accepted-stop hole says so in milliseconds rather than after five scratch installs.
         check_outcome_probes(tmp)
         check_role_move(tmp)
-        for run_case in MINT_CASES.values():
-            run_case(tmp)
+        for name, run_case in MINT_CASES.items():
+            if name in MINT_HELD:
+                print(f"NOT RUN — {name} · it takes minutes · {PFX}{HERE.name}/matrix.py --case {name} runs it")
+            else:
+                run_case(tmp)
         # TOOL-dFurnishedOrders-61 AC7. EXPECTED: an empty prefix is spelled `tools/`, a set one unchanged,
         # and the engine reads the same out of the descriptor each one writes.
         for pfx, want in (("", "tools/"), ("x/", "x/")):
@@ -1372,7 +1410,7 @@ def main() -> int:
         if shapes == 0:
             print("govkit-matrix: NO shape ran — a matrix over nothing is not a matrix")
             return 1
-    return print_verdict()
+    return print_verdict(MINT_HELD)
 
 
 if __name__ == "__main__":
