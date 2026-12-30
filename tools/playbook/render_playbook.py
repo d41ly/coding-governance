@@ -560,11 +560,13 @@ HARNESS_RENDER = '''function renderHarnessPrompt(key, slots) {
     throw new Error(`harness prompt ${key}: ${e.message}`)
   }
 }'''
-#: DEPL-dShippedRelease-9: the runbook table's columns, each with the descriptor keys its cells read, and an argv's
-#: tokens but `{kit}`, which each descriptor's own `home` fills.
-RUNBOOK_COLUMNS = (('#', ('installable',)), ('Kit', ('id',)), ('Purpose', ('purpose',)), ('Requires', ('requires',)),
-                   ('Install', ('adopt', 'home', 'selectable', 'why_not_installable')),
-                   ('Update', ('regenerate', 'home')), ('Verify', ('check', 'home')))
+#: DEPL-dShippedRelease-9: the runbook table's columns, in order.
+RUNBOOK_COLUMNS = ('#', 'Kit', 'Purpose', 'Requires', 'Install', 'Update', 'Verify')
+
+#: The descriptor keys that each of those columns' cells read, one row a column in the same order.
+RUNBOOK_KEYS = (('installable',), ('id',), ('purpose',), ('requires',),
+                ('adopt', 'home', 'selectable', 'why_not_installable'), ('regenerate', 'home'), ('check', 'home'))
+#: An argv's tokens but `{kit}`, which each descriptor's own `home` fills.
 RUNBOOK_TOKENS = {t: f'<{t}>' for t in ('prefix', 'memory_root', 'map_root', 'preset')}
 CANON = 'AGENTS.md'
 ALIAS_PATHS = {'claude': 'CLAUDE.md', 'gemini': 'GEMINI.md', 'copilot': '.github/copilot-instructions.md',
@@ -4681,7 +4683,7 @@ def render_runbook_order(rows: list[dict]) -> str:
         return (render_runbook_argv(source, descs[source], argv) if argv
                 else 'conditional' if descs[kit].get('selectable') == 'conditional' else '—')
 
-    out = ['| ' + ' | '.join(name for name, _keys in RUNBOOK_COLUMNS) + ' |', '|---' * len(RUNBOOK_COLUMNS) + '|']
+    out = ['| ' + ' | '.join(RUNBOOK_COLUMNS) + ' |', '|---' * len(RUNBOOK_COLUMNS) + '|']
     placed = 0
     for kit in sorted(descs, key=lambda k: descs[k].get('installable') is False):   # stable: the order within each
         desc = descs[kit]
@@ -4710,7 +4712,7 @@ def build_runbook_region(root: Path, marks: tuple[str, str]) -> str:
     try:
         fields = overlay_rows.read_schema_file(root, schema, kf.KIND, (*overlay_rows.FIELD_KEYS, 'type', 'required'),
                                                seat_owed=False)['fields']
-        for name, keys in RUNBOOK_COLUMNS:
+        for name, keys in zip(RUNBOOK_COLUMNS, RUNBOOK_KEYS, strict=True):
             for key in keys:
                 if key not in fields:
                     raise Refusal(f'runbook · the column {name} reads the descriptor key `{key}`, which {schema} '

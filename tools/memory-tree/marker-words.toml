@@ -287,3 +287,10 @@ reader = "{prefix}/runtime/secret_scan.py"
 reads = "the Windows credential target `gov:<secret name>` the scan composes, for the secret `adopter-<key>` a read of a private project takes"
 kind = "label"
 owner = "DEPL-dShippedRelease-54"
+
+[[marker]]
+word = "runbook-order"
+reader = "{prefix}/playbook/render_playbook.py"
+reads = "read_runbook_target: the pair around the runbook's rendered operator order, named by the `region` of its row in renderers.toml"
+kind = "pair"
+owner = "DEPL-dShippedRelease-9"
