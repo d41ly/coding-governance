@@ -990,6 +990,11 @@
     {
       "id": "RegionError",
       "kind": "class",
+      "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "RegionError",
+      "kind": "class",
       "file": "tools/govkit/govkit.py"
     },
     {
@@ -1191,6 +1196,11 @@
       "id": "Span",
       "kind": "class",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "Span",
+      "kind": "class",
+      "file": "tools/govkit/check_runbook_parity.py"
     },
     {
       "id": "Span",
@@ -3096,6 +3106,41 @@
       "id": "arm_ruling_unproven",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "arm_runbook_hand_edit",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_lock",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_not_installable",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_order",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_refusals",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_stale",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_runbook_tokens",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "arm_schema",
@@ -6151,6 +6196,11 @@
       "id": "build_run_usage",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "build_runbook_region",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "build_runstate",
@@ -12765,6 +12815,11 @@
     {
       "id": "check_marker_line",
       "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "check_marker_line",
+      "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
     {
@@ -15986,6 +16041,21 @@
       "id": "check_run_verdicts",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_runbook_order",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_runbook_population",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_runbook_refused",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "check_runner",
@@ -46130,6 +46200,11 @@
     {
       "id": "read_region",
       "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "read_region",
+      "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
     {
@@ -47191,6 +47266,21 @@
       "id": "read_run_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_runbook",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_runbook_rows",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "read_runbook_target",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "read_runlog_acts",
@@ -54806,6 +54896,16 @@
       "id": "render_run_line",
       "kind": "function",
       "file": "tools/integrations/ci/ci_emit.py"
+    },
+    {
+      "id": "render_runbook_argv",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_runbook_order",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "render_runner_argv",
@@ -67133,6 +67233,11 @@
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
+      "id": "run_runbook",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
       "id": "run_runlog",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -69755,6 +69860,11 @@
     {
       "id": "scan_family",
       "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "scan_family",
+      "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
     {
@@ -70110,6 +70220,11 @@
     {
       "id": "scan_pair",
       "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
+    },
+    {
+      "id": "scan_pair",
+      "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
     {
@@ -70316,6 +70431,11 @@
       "id": "scan_regions",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_regions",
+      "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
     },
     {
       "id": "scan_regions",
@@ -71746,6 +71866,11 @@
       "id": "set_region",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "set_region",
+      "kind": "function",
+      "file": "tools/govkit/check_runbook_parity.py"
     },
     {
       "id": "set_region",
@@ -80151,6 +80276,21 @@
       "id": "write_run_state",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "write_runbook_kit",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "write_runbook_order",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "write_runbook_tree",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "write_runlog_end",

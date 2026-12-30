@@ -1,12 +1,13 @@
 # renderers.toml — the renderer-of-record table (PLAY-dOrderedCharter-20). Read by instruction_units.read_renderers.
 #
 # One [[target]] row per instruction-file population: `paths`, globs whose `*` holds within one segment, with
-# `{charter}` the conf's CHARTER and `{memory_root}` its MEMORY_ROOT; `renderer`, one of `playbook:charter` and
-# `playbook:entry-files` (a scope of render_playbook.py), `kit-adopter` (a kit's adopter renders the file from
+# `{charter}` the conf's CHARTER and `{memory_root}` its MEMORY_ROOT; `renderer`, one of `playbook:charter`,
+# `playbook:entry-files` and `playbook:runbook` (a scope of render_playbook.py), `kit-adopter` (a kit's adopter renders the file from
 # that kit's template or role files and holds it by its own `--check`) or `hand` (no renderer writes it).
 # `render_playbook.py --check-render` reds an instruction file two rows claim or none, and a path claiming no
 # file, so each instruction file has exactly one renderer of record. A file of `kit-adopter` under a glob `hand`
-# also covers is named by path.
+# also covers is named by path. The `playbook:runbook` row claims no instruction file: `region` names the one marker pair
+# it writes in a file people write, whose parity that scope's own check grades, and no other row may carry the key.
 
 [[target]]
 paths = ["{charter}"]
@@ -15,6 +16,11 @@ renderer = "playbook:charter"
 [[target]]   # under `--card` the scope's pointer also imports the session's orientation card
 paths = ["CLAUDE.md"]
 renderer = "playbook:entry-files"
+
+[[target]]   # gov's install runbook: the operator order between its markers, one row per kit descriptor; no adopter holds it
+paths = ["WIRE-INTO-PROJECT.md"]
+renderer = "playbook:runbook"
+region = "gov:runbook-order"
 
 [[target]]   # each from its kit's template or role files, by that kit's adopter
 paths = [".claude/agents/*.md", ".claude/skills/*/SKILL.md",
