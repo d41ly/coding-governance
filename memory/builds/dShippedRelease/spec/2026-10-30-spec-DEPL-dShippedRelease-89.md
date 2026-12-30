@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-89 — A render that writes nothing fails `apply`, and a stale workflow says so
 
-**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -57,8 +57,9 @@ It also tells a file the emitter wrote from one of the project's own, which is n
 
 ## 3. Non-goals (OUT)
 
-- A kit-conformance rule refusing `ok = true` at `code = 0` with only absence probes: the audit's
-  left-shift item, a gate of its own (BUILD-METHOD M2), which no clause of this build names.
+- A kit-conformance rule refusing `ok = true` at `code = 0` with only absence probes, the audit's
+  left-shift item. That gate is there and this unit adds nothing to it: `tools/govkit/matrix.py#check_outcome_probes`
+  refuses an accepted stop declared by an absence alone, at every exit code.
 - Deleting a stale file on the operator's behalf: `render` writes one path and refuses to overwrite,
   and it deletes nothing.
 
@@ -130,6 +131,7 @@ none
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-30 · §1, §2 S1 and S2, §3's edges to units 88, 120 and 125, §4, §5 error states, risks and user docs, §7's arm lines · the built unit's deviation records folded, each checked against the pass commit `c8f2a814ed`: 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1236 (an unmarked workflow with no table is the project's own, by an exit and a row of its own), 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1237 (the absence joins the row of exit 3, beside the presence it had), 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1238 (the emptied render is a second loss of a case that stood, and the row of exit 0 does not match it), 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1239 (the stale line says who wrote the file and which act fits which wish) and 2026-12-29-build-DEPL-dShippedRelease-89-deviation-1240 (the descriptor and the help page are written too); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-89-fold. No status and no criterion moved.
+- rev-8 · 2026-12-30 · §3's first non-goal · the gate it describes is `check_outcome_probes`, by the record 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252 and read at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
 
 ## 10. Reuse audit
 

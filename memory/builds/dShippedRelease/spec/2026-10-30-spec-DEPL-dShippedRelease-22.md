@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects
 
-**Status:** CLOSED · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-10 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0432@e42728b4 whole
 **Carries:** node:policy-key.integrations.tracker
@@ -23,6 +23,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-22-deviation-1265.md](../build/2026-12-30-build-DEPL-dShippedRelease-22-deviation-1265.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-22-deviation-1266.md](../build/2026-12-30-build-DEPL-dShippedRelease-22-deviation-1266.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-30-prompt-DEPL-dShippedRelease-22-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-22-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-22-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-22-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-9 |
@@ -41,8 +43,8 @@ is named and no external dependency arrives.
 Landed at `04fefcde5c`, and called rather than built: TOOL-dWellOiledMachine-20's
 `tools/runtime/points.toml`, TOOL-dWellOiledMachine-17's grant check, TOOL-dWellOiledMachine-59's
 `point.cadence-items`, TOOL-dDeclaredLoop-2's `[[selects]]` rows, `gen_build_index.py --asks --json` and
-`policy.py get`. Unbuilt there: DEPL-dShippedRelease-15's kit and header check, and the token fill of a cadence
-row's argv, DEPL-dShippedRelease-3 S8's.
+`policy.py get`. Unbuilt there, and landed before this unit's pass: DEPL-dShippedRelease-15's kit and header check,
+and the fill of a cadence row's argv through `tools/runtime/supervise.py#render_adapter_argv`, that unit's too.
 
 - **S1** — The key's row. `integrations.tracker` gains `summary` and `usage` on its one row of
   `tools/policy/catalogue.toml`, its name leaves `tools/policy/unsummarised-keys.txt` by
@@ -51,34 +53,44 @@ row's argv, DEPL-dShippedRelease-3 S8's.
   while it stays. Allowed values `none` and `mirror-out` and the default `none` stay the row's.
   Observed by AC6.
 - **S2** — The reader. `derive_ask_mirror(root)` in `tools/integrations/tracker_mirror.py` runs
-  `gen_build_index.py --asks --all --json`, the kit found through the inline `resolve_kit_dir`, so the asks
-  and their fold come from `tools/memory-tree/backlog.py` and no journal is read. The verb prints one object,
+  `gen_build_index.py --asks --all --json --at <the sha of HEAD>`, the kit found through the inline
+  `resolve_kit_dir`, so the asks and their fold come from `tools/memory-tree/backlog.py` and no journal is read.
+  The asks are those of the commit the file's `sha` names, and an edit nobody committed is not among them, since
+  two worktrees share the file. The index prints one object,
   `asks`, `examined` and `mode`, and each `asks` row keeps `id`, `home`,
   `status`, `sev`, `filed`, `summary`, the index's excerpt, and `pointer`, sorted by `id`. A non-zero exit, or no ask read from a
-  tree holding a `BACKLOG.md`, is a dead probe and refuses. Observed by AC2 and AC4.
-- **S3** — The program. `python tracker_mirror.py sync` asks `read_policy_value("integrations.tracker", root)`, the kit's one
-  policy read, which DEPL-dShippedRelease-15 brings and which answers from the landed revision. Under
+  commit holding a `BACKLOG.md`, is a dead probe and refuses. So is an answer that is not that object's shape, and
+  a `mode` of `shards`, by a line of its own: that layout keeps the asks where the index does not read them, so it
+  answers an empty list at exit 0. Observed by AC2 and AC4, and the last two by the first arm of §7.
+- **S3** — The program. `python tracker_mirror.py sync` asks `read_policy_value("integrations.tracker", root)`, imported
+  from the loop kit's `tools/loop/deploy_items.py`, as the release program reads its own keys, which answers from the
+  landed revision. Under
   `none` it prints `tracker mirror — none, nothing mirrored`, writes nothing and exits 0. Under `mirror-out`
-  it writes the row's declared target and prints one line with the count and the HEAD SHA. The same tree
+  it writes the row's declared target and prints one line with the count and the HEAD SHA. The same commit
   writes the same bytes. `python tracker_mirror.py probe` prints the target and whether the spool's SHA
-  is HEAD, and refuses a target it does not know. Observed by AC1, AC2, AC3 and AC5.
+  is HEAD. Both verbs read the row through `check_adapter_header`, so a target S4 does not list is refused by each,
+  and `sync` under `none` reads no row. Observed by AC1, AC2, AC3 and AC5.
 - **S4** — The adapter row. One `[[adapter]]` row at a new point `point.memory.ask-mirror`, whose `[[point]]` row
   with its `purpose` and `contract` this unit adds, in
   `tools/runtime/points.toml`, `name = "mirror-out"`, made by `adapters.py new`, carrying the header
-  `check_adapter_header` grades: `kind = "tracker"`,
+  `check_adapter_header` grades: `kind = "tracker"`, `kit = "integrations"`, `anchor = "tracker_mirror.py"`,
+  `run = ["{python}", "{tool}", "sync"]`,
   `grant = { service = "local", scopes = [], secret = "anonymous" }`,
-  `witness-source`, `probe`, and `fallback = "the ask backlog"`, the `tenancy = "local"`,
+  `witness-source`, `probe = ["{python}", "{tool}", "probe"]`, and `fallback = "the ask backlog"`, the `tenancy = "local"`,
   `retention = "forever"` and `region = "local"` that `tools/runtime/points.py#check_points` demands of every
   adapter row, and one field of its own, `target = "spool"`. `tracker` joins `ADAPTER_KINDS` in `tools/integrations/adapters.py`, whose list
-  DEPL-dShippedRelease-15 S2 leaves to each later kind. `spool` is the one value and writes
+  DEPL-dShippedRelease-15 S2 leaves to each later kind. `check_adapter_header` grades a `tracker` row's `target`
+  against `TRACKER_TARGETS` of the same file, and `adapters.py new` takes `--target`, so one check answers the leg
+  `integrations adapters`, the factory, `sync` and `probe`. `spool` is the one value and writes
   `<git-common-dir>/tracker-mirror/asks.json`. A later service adapter reads that file. Observed by AC5.
 - **S5** — The selection. One `[[selects]]` row in `tools/loop/loop.toml`, key `integrations.tracker`, value
   `mirror-out`, point `point.memory.ask-mirror`, and that word in the `declares` of `layer.memory` and
   the `uses` of `layer.integrations` in `tools/playbook/layers.toml`. Observed by AC7.
 - **S6** — The cadence. One `[[adapter]]` row at `point.cadence-items`, `host-key = "kits.host"`, `period =
-  "daily"`, `run = ["{python}", "{prefix}/integrations/tracker_mirror.py", "sync"]`, whose tokens the tick fills
-  by DEPL-dShippedRelease-3 S8, `events = []`, and S4's `grant`, `tenancy`, `retention` and `region`, so a node
-  with a host runs it. Observed by AC8.
+  "daily"`, S4's `kit`, `anchor` and `run`, `events = []`, and S4's `grant`, `tenancy`, `retention` and `region`.
+  The tick fills `{tool}` through `render_adapter_argv` from the installed place of the kit, so a kit an adopter
+  homed elsewhere still resolves, and a row whose kit is absent prints `not installed` and runs nothing. One node of
+  those sharing the remote runs a period. Observed by AC8.
 - **S7** — One-way. The module opens no network and writes nothing under the memory root. Observed by AC9.
 - **S8** — The docs. `help/tracker-mirror.md`, with its row in `help/README.md`, states what a value does,
   where the file lands and that nothing returns from a tracker, and each `tracker_mirror.py` verb it shows has a
@@ -92,8 +104,9 @@ row's argv, DEPL-dShippedRelease-3 S8's.
   `policy-file.on-missing-expansion` read, a `LoopError` naming the key, the value, the point and the
   `filled-by` value under `refuse`, the catalogue default and one line under `fallback-reported`. A row
   with no `filled-by` is graded as today, so the `[[selects]]` rows already in `tools/loop/loop.toml`
-  do not move; a `filled-by` that is not a string is a `LoopError`, as a missing `key` is. Observed by
-  AC11.
+  do not move; a `filled-by` that is not a string, or is a string and no `<kit home>/<file>`, is a
+  `LoopError`, as a missing `key` is: it would resolve to no kit in any tree, and the refusal would blame the
+  install. Observed by AC11, and the malformed row by the second arm of §7.
 
 ## 3. Non-goals (OUT)
 
@@ -109,7 +122,7 @@ row's argv, DEPL-dShippedRelease-3 S8's.
 
 - **consumes-from** `DEPL-dShippedRelease-15` — `check_adapter_header`, which grades S4's row; without it the row has no header check
 - **consumes-from** external — `tools/runtime/points.toml`, `point.cadence-items` and `[[selects]]`, each landed at `04fefcde5c` by dWellOiledMachine and dDeclaredLoop
-- **hands-off** `DEPL-dShippedRelease-78` — the cadence row and its adapter, which the minors batch repairs (review ids 13, 53, 55, 66)
+- **hands-off** `DEPL-dShippedRelease-78` — the cadence row and its adapter, which the minors batch repairs, and the leg `tracker mirror selftest`, which S12 of that unit finds standing (review ids 13, 53, 55, 66)
 
 ## 4. Design
 
@@ -118,7 +131,7 @@ row's argv, DEPL-dShippedRelease-3 S8's.
 ```text
 kits.host tick → tracker_mirror.py sync → read_policy_value("integrations.tracker", root)
   none        → one line, nothing written
-  mirror-out  → gen_build_index.py --asks --all --json → its asks, sorted → the spool
+  mirror-out  → the row, its header and target graded → gen_build_index.py --asks --all --json --at <HEAD> → its asks, sorted → the spool
 ```
 
 The spool holds `{"sha": "<HEAD>", "asks": [ ... ]}`. It sits under the git common dir because a mirror is
@@ -129,7 +142,7 @@ timestamp, which is what makes a re-run byte-identical. A write goes through a t
 
 The clause asks for "the adapter", and the records name no service. An HTTP call to a declared URL would add
 an outbound surface that M3's veto 3 prices and that no reader of this repository could name a target for.
-So `target` is a closed field whose one value is a local file. A service adapter, when one is chosen, is a new
+So `target` is a closed field, listed in `TRACKER_TARGETS`, whose one value is a local file. A service adapter, when one is chosen, is a new
 `target` value or a row reading the spool, and neither changes this module.
 
 ### The missing-expansion case
@@ -144,7 +157,10 @@ the rows that fill no adapter today.
 
 ### The cadence
 
-A daily row keeps the file near the backlog without any hook on a landing. At the default `kits.host`
+A daily row keeps the file near the backlog without any hook on a landing, in one clone. The period's lease is on
+the remote and one node of those sharing it takes the period (`tools/runtime/cadence.py#run_cadence_period`), while
+the file is in a clone, so it is fresh in that node's clone alone. Another node makes its own copy with `sync`. The
+page and the row's comment say so. At the default `kits.host`
 `session-start`, the host row DEPL-dShippedRelease-3 registers runs it. No criterion rests on that row's host:
 AC8 reads the row, and every other criterion calls the verb.
 
@@ -157,7 +173,8 @@ AC8 reads the row, and every other criterion calls the verb.
 | `point.memory.ask-mirror` | point | `tools/runtime/points.toml`, `tools/playbook/layers.toml` |
 | `mirror-out` | adapter row | `tools/runtime/points.toml` |
 | `tracker-mirror` | cadence row | `tools/runtime/points.toml` |
-| `target = "spool"` | adapter field | the row |
+| `target = "spool"`, `TRACKER_TARGETS` | adapter field and its list | the row, `tools/integrations/adapters.py` |
+| `tracker mirror selftest` | gate leg | `tools/integrations/kit.toml` |
 | `filled-by` | `[[selects]]` row field | `tools/loop/loop.toml`, read by `check_expansion_value` |
 | `tracker-mirror/asks.json` | spool file | the git common dir |
 
@@ -176,7 +193,9 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 
 - `tools/integrations/tracker_mirror.py`
 - `tools/integrations/adapters.py`
-- `tools/integrations/kit.toml`
+- `tools/integrations/kit.toml`: the leg `tracker mirror selftest`, which runs the module's cases, held as the kit's others are
+- `tools/gate-legs.json`: rendered from that leg's row
+- `tools/integrations/README.md`, `tools/loop/README.md`: the mirror and its `target`, and `filled-by`
 - `tools/runtime/points.toml`
 - `tools/loop/loop.toml`
 - `tools/loop/guard.py`: S9
@@ -185,6 +204,9 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - `tools/policy/unsummarised-keys.txt`
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S1
 - `tools/govkit/usage.toml`: S8
+- `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt`: the leg's pin and its budget
+- `memory/map/features/integrations.md`: the feature dossier
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's audit stamp alone
 - `help/tracker-mirror.md`
 - `help/README.md`
 
@@ -204,14 +226,15 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - security: no network, no secret, no write under the memory root. Ask summaries reach a file under the git
   common dir, readable by that node's user and never pushed. A connector that sends the file on is outside
   this unit and answers for its own grant.
-- perf / scale: one `--asks --all --json` per day, 42 s over 1666 asks, PINNED at `04fefcde5c`, and one file write.
-- error / empty / loading states: a refused index run, a zero read and an unwritable target each exit 1 by name,
-  leaving the previous spool in place through the rename. A refused policy read exits 2.
+- perf / scale: one run of S2's command per day, and one file write. Without `--at` it took 42 s over 1666 asks, PINNED at `04fefcde5c`.
+- error / empty / loading states: a refused index run, an answer of another shape, the shards layout, a zero read and
+  an unwritable target each exit 1 by name, leaving the previous spool in place through the rename. A refused policy
+  read and a refused adapter row, its `target` included, exit 2.
 - observability: the one line per run, with the count and the SHA, and `probe`, which prints the target and
   whether the last spool's SHA is HEAD.
-- risks: the spool is stale between runs, and a reader outside gov may take it as current, so the file carries
+- risks: the spool is stale between runs, and in every clone whose node did not run the period, and a reader outside gov may take it as current, so the file carries
   its SHA. On a tree without the kit the value is refused, or read as its default with a line (S9).
-- testing: the probes of §6 and the module's in-file arms (§7).
+- testing: the probes of §6 and the module's in-file arms, which the leg `tracker mirror selftest` runs (§7).
 - migration: §4 "### Migration".
 - user docs: `help/tracker-mirror.md`, S8.
 
@@ -262,10 +285,12 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 
 ## 7. Gates
 
-`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `loop guard fixtures` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `run-gates adopter e2e` · `emitted ci self-test`
+`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `loop guard fixtures` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `offer selftest` · `run-gates adopter e2e` · `emitted ci self-test` · `tracker mirror selftest` · `run-gates gov canary` · `run-gates canary` · `measure-legs selftest`
 
-New arm: tools/integrations/tracker_mirror.py · covers AC1 AC2 AC3 AC4 AC5 · a fixture backlog under each value of the key, a failing index run, an emptied backlog and a planted target · none
-New arm: tools/loop/guard.py · covers AC11 · a scratch tree with no integrations kit under `refuse`, its failing case `mirror-out` returned there · none
+New arm: tools/integrations/tracker_mirror.py · covers AC1 AC2 AC3 AC4 AC5 · a fixture backlog under each value of the key, a failing index run, an answer of another shape, an emptied backlog, the shards layout and a planted target · none
+New arm: tools/loop/guard.py · covers AC11 · a scratch tree with no integrations kit under `refuse`, its failing case `mirror-out` returned there, and a `filled-by` of each wrong shape · none
+
+The first arm's cases run as the leg `tracker mirror selftest`, held on an automatic bar as the kit's other suites are.
 
 What these do not check: that any outside reader consumes the spool, that a summary is free of a secret, or that a
 `filled-by` file names the kit whose adapter row truly fills the point: S9 reads that the file resolves, not
@@ -301,12 +326,13 @@ what it does.
 - rev-7 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-9 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-26 widened it, as the spec-token checker named it at 86d666a40e, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-spec-legs-brief; nothing else moved.
+- rev-10 · 2026-12-30 · §2 preconditions, S2, S3, S4, S6 and S9, §3's edge to unit 78, §4 The flow, Why an abstract row, The cadence, Inventory and Files touched, §5's perf, error, risks and testing lines, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `e3585c4f3e`: 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1259 (both rows name their kit and anchor, and `{tool}` in their argv), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1260 (the asks are read at the commit the mirror names), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1261 (the shards layout and an answer of another shape are dead probes), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1262 (`target` is graded with the header), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1263 (the policy read is the loop kit's), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1264 (a `filled-by` of the wrong shape is refused), 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1265 (one node a period holds a fresh file) and 2026-12-30-build-DEPL-dShippedRelease-22-deviation-1266 (the leg `tracker mirror selftest`, and the files beside those listed); the leg line gains that leg and the three whose guards the leg manifest trips; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-22-fold. No status and no criterion's text, label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is the published fold of `tools/memory-tree/backlog.py`, read as `gen_build_index.py --asks --all
---json`, whose rows carry `id`, `home`, `status`, `sev`, `filed`, `summary` and `pointer` (run at `04fefcde5c`:
-1666 asks over 199 builds, PINNED there). The scout's record,
+--json --at <the sha of HEAD>`, whose rows carry `id`, `home`, `status`, `sev`, `filed`, `summary` and `pointer` (run without `--at` at `04fefcde5c`:
+1666 asks over 199 builds, PINNED there). The policy read is the loop kit's `tools/loop/deploy_items.py#read_policy_value`. The scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, named `tools/memory-tree/backlog.py#parse_file`, which reads
 true, and this spec takes one step up from it, for the status fold, through
 `tools/memory-tree/gen_build_index.py#cmd_asks`. For the outward spool no existing seam fits. The recall probe found scout C's row and the clause, and research-integrations-a:149

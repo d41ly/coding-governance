@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-88 — The `ci-not-declared` row keys on the reserved code, so exit 0 is a render again
 
-**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -62,7 +62,7 @@ project's install and its updates.
 - **consumes-from** `DEPL-dShippedRelease-74` — S1 and S2, which this unit supersedes
 - **consumes-from** `DEPL-dShippedRelease-8` — S6's `rendered` row and the kit's `[adopt]` argv
 - **hands-off** `DEPL-dShippedRelease-89` — the row, which that unit's stages grade, and the absence its probe leaves out
-- **hands-off** `DEPL-dShippedRelease-120` — S1's row, which this unit supersedes (round-3 id 21)
+- **hands-off** `DEPL-dShippedRelease-120` — S1's row, which stood already when that unit was built, and whose presence term its case shows at work (round-3 id 21)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 36, 72)
 
 ## 4. Design
@@ -71,7 +71,7 @@ project's install and its updates.
 
 - `tools/govkit/govkit.py#_cmd_apply` adds the kit to `stopped_ok` on an outcome whose `ok` is true at any rc, and prints `[accepted stop]` beside a non-zero one; its OBSERVE step then prints `not rendered` and goes on.
 - `tools/govkit/govkit.py#outcome_accepted`'s docstring reads rc 0 with nothing declared as accepted and rc 0 declared and unsatisfied as refused, and the regenerate step of `#_cmd_update` there is that refusal for this kit. `#run_kit_check` there reads a row only after a `[check]` argv has run, and this kit declares none.
-- The `seed-and-stop` row of `tools/memory-tree/kit.toml` is the grammar of an `ok = true` non-zero row.
+- The `seed-and-stop` row of `tools/memory-tree/kit.toml` is the grammar of an `ok = true` non-zero row. It carries `must_exist` beside its `must_not_exist`, so that grammar has a presence in it.
 
 ### Supersedes
 
@@ -124,6 +124,7 @@ none
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §1, §2 S1 and S2, §3 and its edges to units 87 and 89, §4 Evidence and Files touched, §5 risks, §6 AC2, §7's arm line · the built unit's deviation records folded, each checked against the pass commit `91c91ac364`: 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233 (the row `ci-rendered` stays at exit 0, since nothing else refuses a lost render on update), 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1234 (the stop's probe names the emitter, and the workflow's absence is left to unit 89) and 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1235 (the opting case drives two updates too, and this kit reads `landed-unmeasured`); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-88-fold. No status and no criterion's label moved.
+- rev-8 · 2026-12-30 · §3's edge to unit 120, §4 Evidence's third bullet · the row `seed-and-stop` carries a presence beside its absence, by the record 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252, and S1's row stood before unit 120's pass, which supersedes nothing of it, by the record 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1250; read against the two descriptors at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
 
 ## 10. Reuse audit
 

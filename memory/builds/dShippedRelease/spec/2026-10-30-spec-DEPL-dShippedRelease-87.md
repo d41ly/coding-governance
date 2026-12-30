@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-87 — `ci_emit.py render` exits a reserved code when no table is declared
 
-**Status:** CLOSED · rev-7 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -49,8 +49,9 @@ probe can read the table. This unit makes the two exits differ.
 
 ## 3. Non-goals (OUT)
 
-- Taking out the `[[outcome]]` row `ci-rendered`, which stands here: DEPL-dShippedRelease-88. The row
-  `ci-not-declared` is this unit's, S3.
+- The `[[outcome]]` row `ci-rendered`, which stands. DEPL-dShippedRelease-88 looked at taking it out and kept
+  it: an `update` whose render exits 0 over no file is refused by that row alone. The row `ci-not-declared` is
+  this unit's, S3.
 - A probe that wants the workflow absent. A project may hold a file of that name and have asked for
   nothing, and `apply` and `update` accept it.
 - The stale-file case: DEPL-dShippedRelease-89.
@@ -60,7 +61,7 @@ probe can read the table. This unit makes the two exits differ.
 
 - **consumes-from** `DEPL-dShippedRelease-8` — `ci_emit.py render`, whose no-table exit this unit moves
 - **consumes-from** `DEPL-dShippedRelease-74` — the fork this unit re-opens by evidence, its S1 and S2
-- **hands-off** `DEPL-dShippedRelease-88` — `EXIT_NOT_DECLARED` with the row `ci-not-declared`, which keys on it here, and the row `ci-rendered`, which that unit takes out
+- **hands-off** `DEPL-dShippedRelease-88` — `EXIT_NOT_DECLARED` with the row `ci-not-declared`, which keys on it here, and the row `ci-rendered`, which that unit looked at and kept
 - **hands-off** `DEPL-dShippedRelease-122` — `EXIT_NOT_DECLARED`, the exit this unit routes (round-3 id 47)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 18)
 
@@ -133,6 +134,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers none · the case `apply-not-
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §2 S2 and S3, §3 and its edge to unit 88, §4 Files touched, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `d4f3c68a28`: 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1231 (the row `ci-not-declared` states the reserved code in this pass, its probe names the emitter alone, and `ci-rendered` stands) and 2026-12-29-build-DEPL-dShippedRelease-87-deviation-1232 (the refusal of a file with no marker is read under a declared table alone); by the brief 2026-12-29-prompt-DEPL-dShippedRelease-87-fold. No status and no criterion's label moved.
+- rev-8 · 2026-12-30 · §3's first non-goal and its edge to unit 88 · the row `ci-rendered` stands, and unit 88 is who looked at it, by its record 2026-12-29-build-DEPL-dShippedRelease-88-deviation-1233; read against `tools/integrations/kit.toml` and `outcome_accepted` at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. No status, scope item or criterion moved.
 
 ## 10. Reuse audit
 

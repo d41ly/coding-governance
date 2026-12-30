@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it
 
-**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-8 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -40,8 +40,10 @@ an install whose adopter exits as the declared stop, with the kit's file gone, f
   `means = "ci-not-declared"`, `ok = true`. It stood so before this unit's pass, which writes nothing there:
   DEPL-dShippedRelease-74 gave it the presence, DEPL-dShippedRelease-87 its code and DEPL-dShippedRelease-89
   its absence. What this unit builds is the case of S2. Observed by AC1, AC2.
-- **S2** — An exit 3 with the kit's file absent matches no row, so `outcome_accepted` refuses it, and
-  `apply` reports a failure in place of `not rendered`. Observed by AC2.
+- **S2** — An exit 3 with the kit's file absent matches no row. The CONFIGURE step of `apply` reads the matched
+  row's `ok` itself, so with no row it accepts no stop, and `apply` reports a failure in place of `not rendered`.
+  `outcome_accepted` is not on that path: `update` and `mint` ask it of that exit, and it refuses it there.
+  Observed by AC2.
 - **S3** — The leg. `govkit acceptance matrix` joins §7 here, and reads as joining §7 of units 74, 88 and 89,
   since its guard holds no path under `tools/integrations/` and the join owes it nowhere. NOT OBSERVED:
   a leg line, which the close's bar reads.
@@ -138,6 +140,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `stop-kit-file-ab
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-30 · §1, §2 S1 and S4, §3's edge to unit 88, §4 Evidence, Supersedes and Files touched, §6 AC2, §10 · the built unit's deviation records folded, each checked against the pass commit `7c5a63684f`: 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1250 (the row stood already and the descriptor is not written), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1251 (the kit has a second accepted stop, and the two agree about each path), 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1252 (the two corrections stand here and neither spec is edited) and 2026-12-30-build-DEPL-dShippedRelease-120-deviation-1253 (the case installs once with the emitter there before it takes it away); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-120-fold. No status and no criterion's label or number moved.
+- rev-8 · 2026-12-30 · §2 S2 · `apply` reads the matched row's `ok` itself, and `outcome_accepted` is what `update` and `mint` ask of that exit, as `_cmd_apply`, `_cmd_update` and `cmd_mint` of `tools/govkit/govkit.py` read at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief. The outcome S2 states, each status and each criterion stand.
 
 ## 10. Reuse audit
 
