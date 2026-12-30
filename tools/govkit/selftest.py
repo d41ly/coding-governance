@@ -1041,8 +1041,6 @@ kits = ["memory-tree"]
 
 [answers]
 memory_root = "memory"
-playbook_path = "docs/PARALLEL.md"
-playbook_dir = "docs"
 manifest_path = "docs/SESSION-KICKOFF.md"
 user_skills = "~/.claude/skills"
 preset = "standard"
@@ -1143,8 +1141,9 @@ def check_codex_targets() -> None:
     an apply, silent over an update that moves no hook, and left as one order row by one that does, with target code declined too.
     Red against an update that moves a hook and writes no `codex-retrust` row. DEPL-dShippedRelease-75 AC1 and AC2 ride the case
     `trust-changed`: that row whole, its order of the one shape, open to the adopter's own grader and found by `check`, which fails
-    once the file is gone. Red against a row with no `path`."""
-    for case in ("install", "trust-install", "trust-unchanged", "trust-changed", "trust-offer"):
+    once the file is gone. Red against a row with no `path`. The closing review's M3 and H6 are the cases of an update that died, went
+    back or wired a hook late, and `unwired`, a hook no settings file runs, by each harness and each verb."""
+    for case in govkit_module().load_sibling("codex_targets").CASES:
         p = subprocess.run([sys.executable, str(HERE / "codex_targets.py"), "--fixture", "--case", case], capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         check(f"[dShippedRelease-27 AC10-AC12] codex targets, case {case}",
@@ -1270,6 +1269,97 @@ def check_version_exemption() -> None:
     kind, text, _mover, _n = gk.derive_epoch_state(root, "govkit", {k: v for k, v in desc.items() if k != "installable"}, head)
     check("[dSR-78 AC19] ...and with the mark gone the constant of a kit that lands no file is a finding",
           kind == "broken" and text.startswith("FAILED · no ") and text.endswith(" source to measure"), text)
+
+
+def check_version_line_refusals(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-78, the closing review's L1: each refusal of `check_version_line` by a descriptor planted for it alone, over a
+    scratch tree that holds one kit; beside them the same descriptor with its constant landed, which reads clean, and the two that owe
+    none: a `none` with a reason, and an entry marked not installable whose rules land nothing."""
+    gk = govkit_module()
+    root = build_target(tmp / "vl", None, files={f"{PFX}vl/v.sh": "KIT_VL_VERSION=1.0\n", f"{PFX}vl/other.txt": "x\n"})
+    line = {"file": "v.sh", "pattern": "^KIT_VL_VERSION="}
+
+    def read_findings(version, include=("v.sh",), **more) -> list[str]:
+        """What the rule says of a descriptor whose `version_from` is `version`, None for none, its one rule landing `include`."""
+        desc = {"id": "vl", "home": f"{PFX}vl", "files": [{"include": list(include), "role": "engine"}], **more}
+        return gk.check_version_line(root, "vl", desc if version is None else {**desc, "version_from": version})
+    for what, got, want in (
+            ("no version_from", read_findings(None), "entry 'vl' declares no version_from — declare the constant"),
+            ("a none with an empty reason", read_findings({"none": " "}), "entry 'vl' declares version_from.none with an empty reason"),
+            ("no file", read_findings({"pattern": "x"}), "entry 'vl' version_from needs both `file` and `pattern`"),
+            ("no pattern", read_findings({"file": "v.sh"}), "entry 'vl' version_from needs both `file` and `pattern`"),
+            ("a file that is not there", read_findings({**line, "file": "gone.sh"}),
+             "entry 'vl' version_from names a file that does not exist: gone.sh"),
+            ("a pattern that is no regular expression", read_findings({**line, "pattern": "("}),
+             "entry 'vl' version_from pattern is no regular expression: "),
+            ("a constant no rule lands", read_findings(line, include=("other.txt",)),
+             f"entry 'vl' declares its version constant in '{PFX}vl/v.sh', which its own [[files]] rules do not land")):
+        check(f"[dSR-78 L1] {what} is one finding, by its own words", len(got) == 1 and got[0].startswith(want), str(got))
+    for what, got in (("the same constant, landed", read_findings(line)), ("a none with its reason", read_findings({"none": "it ships no constant"})),
+                      ("a constant not landed, in an entry marked not installable", read_findings(line, include=("other.txt",), installable=False))):
+        check(f"[dSR-78 L1] {what} reads clean", got == [], str(got))
+
+
+def check_guard_state_read(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-78, the closing review's M6: `print_guard_state` over a stand-in for the target's `settings-merge.py`. An exit
+    1 with no `UNWIRED` line is a check that crashed, so it reads as not graded and never as content."""
+    gk = govkit_module()
+    t, program = tmp / "gs", f"{PFX}settings-merge.py"
+    (t / PFX).mkdir(parents=True)
+    unwired, note, fine = "UNWIRED  guards    — a Stop · x", "note     guards    — b Stop · x", "ok       guards    — c Stop · held"
+    for what, code, lines, err, want in (
+            ("one that crashed says so", 1, [], "TypeError: 'int' object is not iterable", "guards: not read (exit 1): TypeError: 'int' object is not iterable"),
+            ("one that crashed past its first lines says so too", 1, [fine, note], "boom", "guards: not read (exit 1): boom"),
+            ("one that found a guard unwired counts it", 1, [unwired, note, fine], "", "guards: 2 core guard(s) are not in this machine's"),
+            ("one with a note alone counts that", 0, [note, fine], "", "guards: 1 core guard(s) are not in this machine's"),
+            ("one that is content prints nothing", 0, [fine], "", ""),
+            ("one that was refused says why", 2, [], "settings-merge: no such file", "guards: not read (exit 2): settings-merge: no such file"),
+            ("one older than the verb prints nothing", 2, [], "error: unrecognized arguments: --check-guards", "")):
+        (t / program).write_text(f"import sys\nprint({chr(10).join(lines)!r})\nsys.stderr.write({err!r})\nsys.exit({code})\n", encoding="utf-8", newline="\n")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            gk.print_guard_state(t, [{"path": program, "kit": "settings-merge"}], "update")
+        said = out.getvalue()
+        check(f"[dSR-78 M6] the guards' check: {what}", said.startswith(f"govkit update — {want}") if want else said == "", said)
+
+
+def check_intake_answers(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-78, the closing review's H3: an answer the owner gives is recorded or refused by its name, never dropped. Over the
+    real memory-tree kit, `install --answer memory_root=docs` lands and renders under `docs/` in its one pass, the conf the kit seeded
+    holding it, and the same command again is accepted. A key no kit names is exit 2 with nothing written, by both verbs."""
+    t = build_target(tmp / "ia-root", None)
+    argv = ("--target", str(t), "--kits", "memory-tree", "--answer", "memory_root=docs")
+    for turn in ("the first run", "the same command again"):
+        p = run("install", *argv)
+        check(f"[dSR-78 H3] {turn} ends as an install with nothing wrong ends",
+              p.returncode == 0 and p.stdout.splitlines()[-1] == "govkit install — outcome: attended", (p.stdout + p.stderr)[-1500:])
+        settle(t, "what the install left")
+    deploy, conf = ((t / rel).read_text(encoding="utf-8") for rel in (".governance/deploy.toml", ".memory-tree.conf"))
+    check("[dSR-78 H3] the answer stands in the descriptor and in the conf the kit seeded",
+          'memory_root = "docs"\n' in deploy and "\nMEMORY_ROOT=docs\n" in conf, deploy + conf[:600])
+    check("[dSR-78 H3] and the kit's files are under it, none under the default", (t / "docs/HYGIENE.md").is_file() and not (t / "memory").exists(),
+          str(sorted(f.name for f in t.iterdir())))
+    t = build_target(tmp / "ia-strange", None)
+    for verb in ("install", "intake"):
+        p = run(verb, "--target", str(t), "--kits", "memory-tree", "--answer", "nosuch=x")
+        left = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=t, capture_output=True, text=True).stdout
+        check(f"[dSR-78 H3] {verb} refuses a key nobody reads by its name and writes nothing",
+              p.returncode == 2 and "--answer nosuch: no kit of gov reads it" in p.stderr and left == "", p.stdout + p.stderr + left)
+    for name, kit, answer, want in (("ia-held", "run-gates", "memory_root=memory", 'memory_root = "memory"'),
+                                    ("ia-later", "gate-lint", "manifest_path=docs/K.md", 'manifest_path = "docs/K.md"')):
+        t = build_target(tmp / name, None)
+        p = run("intake", "--target", str(t), "--kits", kit, "--answer", answer)
+        text = (t / ".governance/deploy.toml").read_text(encoding="utf-8") if p.returncode == 0 else ""
+        check(f"[dSR-78 H3] {kit}, which does not name it, still records {answer}", want in text, p.stdout + p.stderr + text)
+    gk, conf = govkit_module(), tmp / "ia-conf"
+    desc = {"config": {"file": "x.conf", "defaults": {"MEMORY_ROOT": "memory"}}}
+    conf.mkdir(parents=True)
+    for held, ctx, want in (("MEMORY_ROOT=memory  # where\r\nB=1\r\n", {"memory_root": "docs"}, "MEMORY_ROOT=docs  # where\r\nB=1\r\n"),
+                            ('MEMORY_ROOT="memory"\n', {"memory_root": "my docs"}, 'MEMORY_ROOT="my docs"\n'),
+                            ("MEMORY_ROOT=mine\n", {"memory_root": "docs"}, "MEMORY_ROOT=mine\n"), ("MEMORY_ROOT=memory\n", {}, "MEMORY_ROOT=memory\n")):
+        (conf / "x.conf").write_bytes(held.encode("utf-8"))
+        said = gk.write_answered_defaults(conf, desc, ctx)
+        check(f"[dSR-78 H3] a seeded conf of {held!r} under {ctx} reads {want!r}", (conf / "x.conf").read_bytes() == want.encode("utf-8") and
+              len(said) == (held != want), str(said))
 
 
 def check_not_installable_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
@@ -3543,7 +3633,8 @@ def check_update_safety(tmp: pathlib.Path) -> None:
               '[adopt]\nargv = ["bash", "{kit}/gen.sh"]\nmutates_index = false\n')
     gen = ('d="$(dirname "$0")"\nmkdir -p docs\n'
            'for f in out.md declared.txt stray.txt; do cat "$d/eng.txt" > "docs/$f"; done\n'
-           'cat "$d/eng.txt" > .governance/instructions.lock\n')
+           'cat "$d/eng.txt" > .governance/instructions.lock\n'
+           f"printf '%s\\n' '  {'unchanged':<18} [{'gov:demo':<13}] demo.unchanged'\n")
     g, _a = build_gov17("rb", kit_rb, {"eng.txt": "v1\n", "gen.sh": gen,
                                        "check.sh": "grep -q v1 docs/out.md\n", "tpl.md": "tpl\n"})
     t = build_target17(g, "rb")
@@ -3559,6 +3650,10 @@ def check_update_safety(tmp: pathlib.Path) -> None:
           read_row17(t, "docs/out.md") == _rb_before
           and "receipt: KEPT [rendered] docs/out.md — its kit was rolled back" in p.stdout,
           p.stdout[-1500:] + str(read_row17(t, "docs/out.md")) + str(_rb_before))
+    check("[dSR-78 L3] the tally over a report read before a kit went back ends by naming the kit and what to run", any(
+        ln.startswith("govkit update — composition — unchanged 1 · ") and
+        ln.endswith(" · read before demo went back, so run the update again to see what stands") for ln in p.stdout.splitlines()),
+        str([ln for ln in p.stdout.splitlines() if "composition" in ln]))
     check("[aRF-17 AC1] LIVENESS the run really rolled the kit back",
           "ROLLED BACK" in p.stdout and read_bytes17(t / PFX / "demo" / "eng.txt") == b"v1\n",
           p.stdout[-1500:])
@@ -11818,6 +11913,9 @@ def main() -> int:
         check_retired_selection()
         check_not_installable_selection()
         check_version_exemption()
+        check_version_line_refusals(tmp / "vlr")
+        check_guard_state_read(tmp / "gsr")
+        check_intake_answers(tmp / "ian")
         check_malformed_only_block()
         check_answers_parity(tmp / "ap")
         check_declared_default(tmp / "dd")

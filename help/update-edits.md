@@ -1,6 +1,6 @@
 # What `update` does with your edits
 
-**What it is.** `govkit update --write` moves your installed kits to a newer gov vintage. Three cases
+**What it is.** `govkit update --write` moves your installed kits to a newer gov vintage. These cases
 used to pass silently; each now keeps your bytes and says what it did.
 
 ## A file you edited that gov stopped shipping
@@ -45,6 +45,24 @@ with those bytes, line endings aside: an edit made before your first `update` is
 the same way, and a file whose only change is CRLF or LF line endings reads unedited. A rendered
 file git cannot hash through its own filters, a required clean filter that fails say,
 cannot be proven unedited, so it reads `render-edited` too.
+
+## A file whose gov version nobody knows
+
+A row of your receipt can say `evidence: "unattributed"`: the file was there before gov's record of it, and no version of gov's
+explains its bytes. `update` leaves such a file alone. It cannot grade it either, so it does not move the receipt: your install is
+still recorded at the version you had, and the next reading of it counts you as behind.
+
+The other kits are updated all the same, and the exit is 0. The last line then says `no outcome: the install receipt did not move`
+with the number of such rows, never `outcome: applied`. Say which version each file came from, then update again:
+
+<!-- run: no — it needs a gov checkout and a row of your own receipt -->
+```bash
+python <gov>/tools/govkit/govkit.py adopt --target . --re-adopt --suggest-pins
+python <gov>/tools/govkit/govkit.py adopt --target . --re-adopt --pin <path>=<rev> --write
+```
+
+The first command proposes a version for each row. If the program is your own and never was gov's, say so with
+[an `[[own]]` row](../WIRE-INTO-PROJECT.md#saying-this-program-is-ours-not-govs--the-own-declaration).
 
 ## A hook gov withdrew
 

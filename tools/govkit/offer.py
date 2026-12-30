@@ -41,6 +41,7 @@ import ast
 import contextlib
 import functools
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -227,13 +228,15 @@ def run_update_offer(root, target, release, scratch, engine="govkit.py") -> tupl
         return status, out, None
 
 
-def derive_offer_disposition(report) -> str:
-    """S6's table, over the update's report: `update`, `order` where it ended with a finding or left an upgrade step waiting, and
-    `undeliverable` where there is none or its exit is another. An exit 3, a change of the adopter's gone, says nothing of the findings
-    beside it, so they are asked for by name; with none the update stands, and its order names what it took."""
+def derive_offer_disposition(report, commit) -> str:
+    """S6's table, over the update's report: `update`, `order` where it ended with a finding, left an upgrade step waiting, or left the
+    adopter's receipt at another commit than `commit`, the release's, and `undeliverable` where there is none or its exit is another. An
+    exit 3, a change of the adopter's gone, says nothing of the findings beside it, so they are asked for by name; with none the update
+    stands, and its order names what it took. A receipt that did not move is no update, whatever the exit: the adopter that landed it
+    would read as behind and be offered every later release the same way."""
     if report is None or report["exit"] not in (0, 1, 3):
         return "undeliverable"
-    return "order" if report["exit"] == 1 or report["findings"] or report["steps"]["attended"] else "update"
+    return "order" if report["exit"] == 1 or report["findings"] or report["steps"]["attended"] or report["gov_commit"] != commit else "update"
 
 
 def read_offer_composition(root, clone, scratch) -> tuple:
@@ -264,8 +267,21 @@ def render_own_update(release) -> str:
     return f"python <gov>/{KIT.parent.name}/{KIT.name}/govkit.py update --target <this repository> --to {release} --write"
 
 
+def render_unmoved(report) -> list:
+    """Why the update left the adopter's receipt where it was though it ended with no finding, and what the adopter runs ahead of the
+    update, `[]` where the receipt moved or something else is said of it."""
+    if report["findings"] or report["steps"]["attended"] or report["gov_commit"] == report["commit"]:
+        return []
+    held = f"your install receipt stays at `{str(report['gov_commit'])[:12]}`"
+    if not report["unstamped"]:
+        return [f"{held}, and the update did not say why"]
+    adopt = f"python <gov>/{KIT.parent.name}/{KIT.name}/govkit.py adopt --target <this repository> --re-adopt"
+    return [f"{held}: {report['unstamped']} row(s) of it read `unattributed`, so no update can grade those files. Say first which gov version each "
+            f"one came from: `{adopt} --pin <path>=<rev> --write`. `{adopt} --suggest-pins` proposes one for each"]
+
+
 def write_offer_order(report, clone) -> pathlib.Path:
-    """S7: `update-offer-<release>.md` in the clone's outbox, from `report` with its `release`, its `disposition`, the receipt's new
+    """S7: `update-offer-<release>.md` in the clone's outbox, from `report` with its `release` and that one's `commit`, its `disposition`, the receipt's new
     `orders`, `read_kit_hooks`' answer, `hooks` and `notes`, and `read_offer_composition`'s, `composition` and `unread`, beside what the
     update wrote: what the branch holds, then what became of the adopter's own rows, then each kind left unrun and what runs it, then
     each hook an update owes and no run of gov's starts (DEPL-dShippedRelease-20 S3), then those rows."""
@@ -279,7 +295,7 @@ def write_offer_order(report, clone) -> pathlib.Path:
         lines += [f"Gov could not make the update of your kits to `{release}` for you. This branch holds this file and the ones it names, and",
                   "changes none of your kits. From a gov checkout at that release, run:", "", f"    {render_own_update(release)}", "",
                   "Then delete this branch. What stopped gov:", "",
-                  *(f"- {' '.join(f.split())}" for f in report["findings"] or ["upgrade steps wait for you"])]
+                  *(f"- {' '.join(f.split())}" for f in report["findings"] or render_unmoved(report) or ["upgrade steps wait for you"])]
         if report["unrun"]["step"]:
             lines += ["", "Your own run walks these upgrade steps, and where one needs your own code it stops and says what to run:", "",
                       *(f"- `{r['subject']}`" for r in report["unrun"]["step"])]
@@ -404,7 +420,7 @@ def run_offer(root, key, release) -> dict:
     row = read_offer_row(root, key)
     if not kit_release.TAG_RE.fullmatch(release):
         raise govkit.Refusal(f"{SAY} — refused · {release!r} is no release tag")
-    govkit.upgrade_steps.resolve_rev(root, f"refs/tags/{release}")   # a Refusal where this clone holds none
+    commit = govkit.upgrade_steps.resolve_rev(root, f"refs/tags/{release}")   # a Refusal where this clone holds none
     with govkit.upgrade_steps.build_scratch_dir(prefix="of-") as made:
         scratch = pathlib.Path(made).resolve()
         try:
@@ -424,7 +440,7 @@ def run_offer(root, key, release) -> dict:
                 raise Undelivered("its branch was not cloned, git clone " + ("did not end in time" if status == "TIMEOUT" else f"exited {status}"),
                                   "check that the remote answers, and that the grant may read it")
             status, said, report = run_update_offer(root, clone, release, scratch)
-            disposition = derive_offer_disposition(report)
+            disposition = derive_offer_disposition(report, commit)
             if disposition == "undeliverable":
                 last = remove_local_paths((said.strip().splitlines() or ["it said nothing"])[-1], root, clone, scratch)
                 raise Undelivered(f"the update ended at exit {status}: {last[:300]}", "put right what that line names")
@@ -432,7 +448,7 @@ def run_offer(root, key, release) -> dict:
             composition, unread = read_offer_composition(root, clone, scratch) if disposition == "update" else ([], "")
             report["lost"] += [ln for ln in govkit.derive_lost_lines(composition) if ln not in report["lost"]]
             hooks, notes = govkit.read_kit_hooks("update", json.loads((clone / RECEIPT).read_text(encoding="utf-8")), govkit.load_deploy(clone))
-            report |= {"release": release, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files),
+            report |= {"release": release, "commit": commit, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files),
                        "hooks": hooks, "notes": notes, "composition": composition, "unread": unread}
             order = write_offer_order(json.loads(remove_local_paths(json.dumps(report), root, clone, scratch)), clone)
             write_offer_branch(row, clone, release, grant, plain, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
@@ -1131,6 +1147,34 @@ def check_lost_case(w):
     w.check("LIVENESS: the leg is back on the branch", [row["name"] for row in json.loads(w.read_file(bare, w.walk.FX_LEGS))] == [w.walk.FX_LEG], w.read_file(bare, w.walk.FX_LEGS))
 
 
+def check_unattributed_case(w):
+    """The closing review's H4: the adopter's receipt holds one row nobody can attribute, so the update ends at exit 0 with no finding and the
+    receipt where it was. That is no update of its kits: the branch holds orders alone, and the order says why and what to run first. And
+    each key of the update's report is read here, or a thing the engine says of a run would reach nobody."""
+    receipt = json.loads((w.installs["plain"] / ".governance" / "install.json").read_text(encoding="utf-8"))
+    row = next(r for r in receipt["files"] if r["path"].endswith("demo/one.txt"))
+    row["evidence"] = "unattributed"
+    bare = w.write_adopter("unattributed", files={RECEIPT: json.dumps(receipt, indent=2) + "\n"})
+    rc, _said, report = w.run_target(w.build_tree("unattributed-alone"))
+    w.check("LIVENESS: the same update over the install as it stands moves its receipt", rc == 0 and report["unstamped"] == 0 and
+            report["gov_commit"] == w.git(w.root, "rev-parse", f"{FX_TAG}^{{commit}}"), report)
+    t = w.build_tree("unattributed-one")
+    (t / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+    w.case.write_target_commit(t)
+    rc, _said, report = w.run_target(t)
+    w.check("LIVENESS: over the one row it exits 0 with no finding, the receipt where it was, and counts the row", (rc, report["findings"], report["gov_commit"],
+            report["unstamped"]) == (0, [], receipt["gov_commit"], 1), report)
+    readers = "".join(inspect.getsource(f) for f in (derive_offer_disposition, render_unmoved, write_offer_order, run_offer))
+    unread = [key for key in report if f'report["{key}"]' not in readers]
+    w.check("each key of the report has a reader", not unread, unread)
+    rc, said = w.run_offer("unattributed")
+    changed = w.git(bare, "diff", "--name-only", "main", FX_BRANCH).splitlines() if FX_BRANCH in w.read_heads(bare) else []
+    w.check("the branch holds orders and nothing else", rc == 0 and "· order ·" in said and FX_ORDER in changed and all(c.startswith(OUTBOX) for c in changed), (rc, said, changed))
+    order = w.read_file(bare, FX_ORDER) if changed else ""
+    w.check("its order says that the receipt stays, for how many rows, and what to run first", f"- your install receipt stays at `{receipt['gov_commit'][:12]}`: 1 row(s) of it "
+            "read `unattributed`" in order and "adopt --target <this repository> --re-adopt --pin <path>=<rev> --write`" in order and "upgrade steps wait" not in order, order)
+
+
 def check_orphaned_case(w):
     """DEPL-dShippedRelease-78 AC50: a patch of the adopter's whose gov row the release ends. Gov's own renderer says it over the staged
     tree, as data, with the change record of the ended row in gov's checkout alone; and the order and the line of the run name it."""
@@ -1306,8 +1350,10 @@ def check_no_secret_case(w):
 def check_table_case(w):
     """The table of the disposition, a refused key, a refused release, and a remote that is gone."""
     rows = [(None, "undeliverable"), ((2, []), "undeliverable"), ((1, []), "order"), ((0, ["a"]), "order"), ((0, []), "update"),
-            ((3, []), "update"), ((3, ["a"]), "order"), ((3, [], ["f"]), "order"), ((4, []), "undeliverable")]
-    got = [derive_offer_disposition(r and {"exit": r[0], "steps": {"attended": r[1]}, "findings": (*r, [])[2]}) for r, _want in rows]
+            ((3, []), "update"), ((3, ["a"]), "order"), ((3, [], ["f"]), "order"), ((4, []), "undeliverable"),
+            ((0, [], [], "old"), "order"), ((3, [], [], "old"), "order"), ((2, [], [], "old"), "undeliverable")]
+    got = [derive_offer_disposition(r and {"exit": r[0], "steps": {"attended": r[1]}, "findings": (*r, [])[2] if len(r) > 2 else [],
+                                           "gov_commit": r[3] if len(r) > 3 else "new"}, "new") for r, _want in rows]
     w.check("each end of an update has its disposition", got == [want for _r, want in rows], got)
     made = {"release": FX_TAG, "disposition": "update", "findings": [], "lost": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
             "unrun": {"wiring": [{"subject": "a.json", "argv": ["python", "m.py", "s.json", "--unwire", "--fragment", "a.json"]}], "check": [{"subject": "demo", "argv": []}]},
@@ -1367,7 +1413,7 @@ CASES = {
     "step-attended": functools.partial(check_order_case, key="heavy", stopped="heavy/by-hand", fired={"stepup", "stepwitness"}, install="heavy"),
     "steps-attended-policy": functools.partial(check_order_case, key="policy", stopped="demo/move",
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
-    "conflict": check_conflict_case, "lost-leg": check_lost_case, "lost-orphaned": check_orphaned_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
+    "conflict": check_conflict_case, "lost-leg": check_lost_case, "unattributed": check_unattributed_case, "lost-orphaned": check_orphaned_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
     "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
     "hooks-unrun": functools.partial(check_hooks_case, key="hooks", install="plain", word="update", hooks=("seed", "adopt"), lines=()),
     "no-memory-tree": functools.partial(check_hooks_case, key="lacks", install="heavy", word="order", hooks=("adopt",),

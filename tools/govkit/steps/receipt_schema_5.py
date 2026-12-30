@@ -15,9 +15,9 @@ It reads no policy, since it installs nothing: the `update` that walks it writes
 moves to. On gov's own source-mode receipt it writes `source` and `.`, never a tag and never an address.
 
 THE DOWN exits 0 at schema 4 or below without the fields; exits 1, writing nothing, above schema 5 or while `steps`
-holds an applied row after this step's own, whose down is owed first; and otherwise takes the fields out, sets schema 4 and puts
-`gov_source` back where it stood, the path of the gov checkout running it, or `.` on a source receipt. Those are the up's
-input bytes for every receipt that checkout wrote. It reads no before-image: the walk writes the receipt again after
+holds an applied row of a step declared after this one, or of one gov does not know, whose down is owed first, wherever the
+row stands; and otherwise takes the fields out, sets schema 4 and puts `gov_source` back where it stood, the path of the
+gov checkout running it, or `.` on a source receipt. Those are the up's input bytes for every receipt that checkout wrote. It reads no before-image: the walk writes the receipt again after
 every step, so an image's after-hash would never match. THE WITNESS exits 0 at schema 5 or above with a valid `install_from`.
 
 Every write is `json.dumps(receipt, indent=2) + "\\n"` through the one atomic writer beside govkit, so a kill leaves one
@@ -71,18 +71,18 @@ def cmd_up(receipt: dict):
 
 
 def derive_later_steps(receipt: dict) -> list[str]:
-    """The ids `receipt` records applied after this step. Its own row says where that is, since a row moves to the end
-    each time it is written; with no row of its own, gov's declared order does, an id gov does not declare being later."""
-    rows = [r for r in receipt.get("steps") or [] if isinstance(r, dict)]
-    ids = [r.get("id") for r in rows]
-    if STEP_ID in ids:
-        rows = rows[ids.index(STEP_ID) + 1:]
-    elif rows:
-        root = govkit.repo_root()
-        order = [r.id for r in steps.read_steps(root, None, steps.resolve_landed_ref(root) or "")]
-        before = set(order[:order.index(STEP_ID)]) if STEP_ID in order else set()
-        rows = [r for r in rows if r.get("id") not in before]
-    return [str(r.get("id")) for r in rows if r.get("state") == "applied"]
+    """The ids `receipt` records applied that this down has to wait for, by gov's declared order alone: a step declared after this one,
+    or an id that gov neither declares nor retired. A row's place in `steps` says nothing, since `set_step_state` moves a row to the
+    end each time it writes it, so a step declared before this one stands after it once a kit was added later. An id that a
+    `[[retired]]` row names holds nothing: `derive_reverse_steps` has settled whether its down is owed before any down runs."""
+    applied = [str(r.get("id")) for r in receipt.get("steps") or [] if isinstance(r, dict) and r.get("state") == "applied"]
+    if not applied:
+        return []
+    root = govkit.repo_root()
+    order = [r.id for r in steps.read_steps(root, None, steps.resolve_landed_ref(root) or "")]
+    passed = {STEP_ID, *(order[:order.index(STEP_ID)] if STEP_ID in order else ())}
+    passed |= {r.id for r in steps.read_retired(root, None, None)}
+    return [i for i in applied if i not in passed]
 
 
 def cmd_down(receipt: dict):
@@ -95,7 +95,7 @@ def cmd_down(receipt: dict):
         return 1, f"schema {s} is a later step's; run its down first", None
     later = derive_later_steps(receipt)
     if later:
-        return 1, f"`steps` holds applied row(s) after this step's own, {', '.join(later)}; run their downs first", None
+        return 1, f"`steps` holds applied row(s) of what is declared after this step, {', '.join(later)}; run their downs first", None
     own = receipt.get("mode") == "source"
     receipt["schema"] = min(s, SCHEMA - 1)
     out = {}
@@ -344,7 +344,7 @@ def run_step_bytes(w: CaseWorld) -> None:
     w.check("a second up writes what the first wrote", w.run_step("up", t) == 0 and (t / RECEIPT).read_bytes() == up)
     later = {"id": "demo/later", "introduced": None, "state": "applied"}
     own = {"id": STEP_ID, "introduced": None, "state": "applied"}
-    owed = "`steps` holds applied row(s) after this step's own, demo/later; run their downs first"
+    owed = "`steps` holds applied row(s) of what is declared after this step, demo/later; run their downs first"
     old = build_old_receipt(w.gov, sha)
     for what, verb, planted, why in (
             ("a later applied step beside this step's own", "down", {**got, "steps": got["steps"] + [own, later]}, owed),
@@ -358,6 +358,39 @@ def run_step_bytes(w: CaseWorld) -> None:
         rc = w.run_step(verb, t)
         w.check(f"{verb} refuses {what} by name, writing nothing",
                 (rc, w.err) == (1, why) and (t / RECEIPT).read_bytes() == held, (rc, w.err))
+
+
+def run_down_order(w: CaseWorld) -> None:
+    """The down waits by gov's declared order and never by a row's place in `steps`, which `set_step_state` changes at each write: the
+    row of a step declared before this one stands after it once a kit was added later, and that rollback still ends."""
+    sha = w.build_gov(rows=SCHEMA_STEPS)
+    reg = w.kit / steps.REGISTRY_FILE
+    reg.write_text(reg.read_text(encoding="utf-8") + '\n[[retired]]\nid = "demo/gone"\nsuccessor = "none"\nsurfaces = []\n',
+                   encoding="utf-8", newline="\n")
+    t = w.build_target("t")
+    write_receipt(t, build_old_receipt(w.gov, sha, SCHEMA_STEPS[:1]))
+    w.check("the up lifts the receipt", w.run_step("up", t) == 0, w.err)
+    got = read_receipt(t)
+    earlier, own, gone, later = ({"id": i, "introduced": None, "state": "applied"} for i in (*SCHEMA_STEPS, "demo/gone", "demo/later"))
+    for what, rows, want in (
+            ("a step declared earlier, recorded after this one", [own, earlier], 0),
+            ("a retired id recorded after this one", [earlier, own, gone], 0),
+            ("a retired id recorded before this one", [gone, earlier, own], 0),
+            ("a retired id with no row of this step's", [earlier, gone], 0),
+            ("an id gov does not know, recorded after this one", [earlier, own, later], 1),
+            ("an id gov does not know, recorded before this one", [later, earlier, own], 1),
+            ("such an id that was rolled back", [later | {"state": "rolled-back"}, earlier, own], 0)):
+        write_receipt(t, {**got, "steps": rows})
+        rc = w.run_step("down", t)
+        w.check(f"over {what} the down exits {want}", rc == want and read_receipt(t)["schema"] == (SCHEMA if want else SCHEMA - 1),
+                (rc, w.err, read_receipt(t)["schema"]))
+    second = '[[upgrade]]\nid = "demo/moves"\n' + "".join(f'{v} = ["python", "{{gov}}/{w.kit.name}/steps/receipt_schema_4.py", "{v}", "{{target}}"]\n'
+                                                          for v in ("up", "down", "witness")) + "surfaces = []\nneeds-target = false\n"
+    kit = w.tools / "demo" / "kit.toml"
+    kit.write_text(kit.read_text(encoding="utf-8") + "\n" + second, encoding="utf-8", newline="\n")
+    write_receipt(t, {**got, "steps": [later | {"id": "demo/moves"}, earlier, own]})
+    rc = w.run_step("down", t)
+    w.check("over a step declared after this one, recorded before it, the down exits 1 naming it", rc == 1 and "demo/moves" in w.err, (rc, w.err))
 
 
 def run_update_fields(w: CaseWorld) -> None:
@@ -812,7 +845,7 @@ def run_killed_walk(w: CaseWorld) -> None:
             (rc_up, rc) == (0, 0) and test_shape(got) and own.get("state") == "applied" and "via" not in own, out[-900:])
 
 
-CASES = {"step-bytes": run_step_bytes, "update-fields": run_update_fields, "install-from": run_install_from,
+CASES = {"step-bytes": run_step_bytes, "down-order": run_down_order, "update-fields": run_update_fields, "install-from": run_install_from,
          "tagged-clone": run_tagged_clone, "remote-survives": run_remote_survives, "refused-clean": run_refused_clean,
          "update-untagged": run_update_untagged, "adopt-untagged": run_adopt_untagged, "update-preview": run_update_preview,
          "update-no-to": run_update_no_to, "rollback-prior": run_rollback_prior, "source-update": run_source_update, "source-receipt": run_source_receipt, "gov-first": run_gov_first, "step-modes": run_step_modes,
