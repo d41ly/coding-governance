@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential
 
-**Status:** SPECCED · rev-2 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-2 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,7 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-adopt-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-adopt-brief.md) | journal | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-legs-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->

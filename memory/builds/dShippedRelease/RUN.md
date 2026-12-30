@@ -676,3 +676,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T15:38:56Z dispatch · item 2d5ab099 DEPL-dShippedRelease-178 · reason tools/govkit/offer.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md help/offers.md tools/govkit/selftest.py tools/govkit/subject-pins.tsv memory/map/features/govkit.md
 
 2026-12-30T15:38:58Z brief · item DEPL-dShippedRelease-178 · reason 983ebfccbbd5 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md
+
+2026-12-30T16:03:34Z dispatch · item 9d64b7c9 DEPL-dShippedRelease-179 · reason tools/integrations/ci_import.py tools/run-gates/remote_verdict.py tools/run-gates/platform_matrix.py help/ci-import.md tools/runtime/dispatch.js
+
+2026-12-30T16:03:36Z brief · item DEPL-dShippedRelease-179 · reason b0dad10a4d4b memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md
