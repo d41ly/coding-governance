@@ -61,7 +61,12 @@ what you will get.
 | `unruled`, or `ruled <ruling>` | you have not ruled on the job, or you ruled something other than `import` |
 | `host not registered` | the job is of GitLab or Azure. Only GitHub Actions can be read |
 | `not a test job` | no command of its steps is a test runner the kits know, such as `pytest`, `npm test` or `go test`. A runner started through another command, as in `make test`, does not count, and neither does a job that calls a reusable workflow |
-| `its name is an expression` | its `name:` holds `${{ }}`, so its runs cannot be found by name. Give it a fixed name |
+| `its name is an expression` | its `name:` holds `${{ }}`, or is written in a way the kits do not read, such as over several lines. Its runs cannot be found by name. Give it a fixed name on one line |
+| `the job <id> may show the same name` | GitHub reports a job by the name it shows, and that other job of the file could show this one's. Its result could then be taken for yours |
+
+For the last one, give the other job a name with a fixed part of its own. `${{ matrix.suite }}` can be any name, so it stops the
+import of every job in the file, and `suite ${{ matrix.suite }}` does not. A job with a matrix shows its name with a bracket behind
+it, as in `test (3.12)`, so no other job may be called `test (docs only)` beside it.
 
 ## What the leg says
 
@@ -78,21 +83,38 @@ ci-import: leg · unit-tests · GREEN · 1a2b3c4d5e6f, 2 behind · run 4242
 
 <!-- usage: script:tools/integrations/ci_import.py#leg 6085f31d -->
 
-It looks for a run of the job at HEAD, then at the commits before it on your branch, 32 in all, and takes the first one it finds.
-The line names that commit and how far behind HEAD it is.
+It looks for a run of the workflow at HEAD, then at the commits before it on your branch, 32 in all, and takes the first one that
+says something about the job. The line names that commit and how far behind HEAD it is.
+
+It goes past a commit only where the job was left out there: the run has ended, and it skipped the job or its file held no such job.
+A run that has not ended, or that failed before the job, stops the search.
 
 | State | Means | The leg |
 |---|---|---|
 | `GREEN` | the job succeeded there. A matrix is green where each of its jobs is, but for the ones that were skipped | passes |
-| `RED` | it failed, timed out, was cancelled, or ended in any other way than a success, `neutral` among them | fails |
-| `NONE` | no run was found in those commits, or the run has not ended | fails |
-| `DEAD PROBE` | GitHub did not answer, or the token is missing or not accepted | fails |
+| `RED` | it failed, timed out, was cancelled, or ended in any other way than a success, `neutral` among them. Or the run ended badly and the job never started: the workflow file is broken, the run was cancelled, or a job it names under `needs:` failed | fails |
+| `NONE` | no run was found in those commits, or the run has not ended. That holds even where the job itself is done already | fails |
+| `DEAD PROBE` | nothing certain could be read. The line says why, and the table below what to do | fails |
+
+| A `DEAD PROBE` that says | What to do |
+|---|---|
+| `answered HTTP <code>`, `did not answer`, or `the secret <name> does not resolve` | GitHub is out of reach, or the token is missing or not accepted. See step 4 above |
+| `the job <id> of <file> may show the same name` | rename that other job, as [above](#why-a-job-is-skipped) |
+| `run <id> lists no <job>, and the file at <commit> holds it` | the run has ended and names no such job, so the kits do not know the name it shows. Give the job a fixed `name:` on one line |
+| `declares <n> workflow_runs and <m> were read` | GitHub holds more runs than it listed, so a red one may be missing. Run the leg again |
+| `is not a github.com repository` | your git remote points somewhere else, or its address holds a user name, a token or a password |
+| `cannot choose a remote` | you have several remotes. Name the one to read: `export GOV_REMOTE=<remote>` |
+
+**Keep a token out of the remote's address.** The leg does not read through an address such as `https://<token>@github.com/...`, and
+it does not print one. Take the token out with `git remote set-url <remote> https://github.com/<owner>/<repo>.git`, and let git's
+credential helper hold it.
 
 **Before you import a job**, know what that costs you:
 
 - **Your bar now needs GitHub.** While GitHub or your connection is down, the bar is red.
 - **The verdict is of an earlier commit.** The commit you are about to land has no run yet. A job that breaks on it is seen by the
   next bar. A job that is red on your default branch stops every landing until a green run is there.
+- **A later run counts too.** A scheduled run at HEAD that fails before the job starts makes the leg red. Run it again on GitHub.
 - **Landing twice in a row has to wait.** Until the run of your last push has ended the leg reads `NONE`.
 - Only a run started by a push, a schedule, a merge queue or by hand counts. A pull request's run judges another commit, so a job
   that runs on pull requests alone reads `NONE`.

@@ -11,6 +11,13 @@ this file does, and the integrations kit's reader of an imported CI job alone do
 A non-200, an oversize body or a non-JSON body is a DEAD PROBE. `--responses <dir>` points it at canned JSON files named by `derive_response_name` of the request
 path, a missing file answering 404: an arm seam, never a conf key.
 
+A WHOLE LIST, `read_listing`: page after page until it holds as many rows as the host's `total_count`. A list that stops
+short, runs past `LIST_PAGES` or states no total is a DEAD PROBE, so a row that is missing is a fact and no cut. The held
+reader and the integrations kit's reader of an imported CI job ask it (DEPL-dShippedRelease-179).
+
+THE REPOSITORY, `read_remote_repo`: the ladder's remote, its address, and the owner and name in it. No message repeats an
+address, since one may hold a credential: `read_anchor` says that it does and how to take it out.
+
 THE WITNESS RULE, `read_remote_verdict`, for the SHA judged: KEY, a push run of the row's declared
 workflow whose `head_sha` is the SHA, the SHA's tree resolved in this clone; WRITER, the run's check suite
 app slug `github-actions`, its `path` the declared workflow and its `event` `push`, and the declared job;
@@ -57,6 +64,8 @@ SAY = "remote-verdict"
 API = "https://api.github.com"
 CAP = 4 << 20
 GET_BOUND = 30
+#: The pages of one list that are read, at most.
+LIST_PAGES = 50
 APP_SLUG = "github-actions"
 TRUST = ("pinned-workflow", "owner-reviews-workflow-change", "app-only")
 SCOPES = ("workflow", "dispatch-closure")
@@ -221,13 +230,58 @@ def read_api(path, responses=None, token=None):
         raise DeadProbe(f"GET {path} answered something that is not JSON") from None
 
 
+def read_listing(read, path, key):
+    """Every row of the list `key` that `path` answers page by page, `read` a one-argument read over `read_api`; a DeadProbe
+    where a page holds no list of objects, or where the rows are not as many as the host's own `total_count`."""
+    rows = []
+    for page in range(1, LIST_PAGES + 1):
+        got = read(f"{path}&page={page}")
+        batch = got.get(key) if isinstance(got, dict) else None
+        if not isinstance(batch, list) or not all(isinstance(row, dict) for row in batch):
+            raise DeadProbe(f"GET {path} answered no list of {key}")
+        rows += batch
+        total = got.get("total_count")
+        if not batch or type(total) is not int or len(rows) >= total:
+            break
+    if type(total) is not int or len(rows) != total:
+        raise DeadProbe(f"GET {path} declares {total} {key} and {len(rows)} were read")
+    return rows
+
+
+def check_userinfo(text):
+    """Whether `text`, or an address that is one word of it, holds a user name, a token or a password ahead of a host. The
+    kit's own reader of an address says so. It is imported here, since a fixture may copy this file without that one."""
+    from receipt_fields import test_remote_userinfo  # noqa: PLC0415
+    return any(test_remote_userinfo(word) for word in (text, *text.split()))
+
+
 def read_anchor(url):
-    """(owner, repo) of a github.com repository URL; a DeadProbe otherwise."""
+    """(owner, repo) of a github.com repository URL; a DeadProbe otherwise, which never repeats the URL."""
     m = ANCHOR.fullmatch((url or "").strip())
-    if not m:
-        raise DeadProbe("the anchor URL is not a github.com repository, so there is no public run listing to read: "
-                        + (url or "(none)"))
-    return m.group(1), m.group(2)
+    if m:
+        return m.group(1), m.group(2)
+    if check_userinfo(url or ""):
+        raise DeadProbe("the remote's address is not a github.com repository as this reads one: it holds a user name, a token or "
+                        "a password ahead of its host. Take it out: git remote set-url <remote> <address without it>")
+    raise DeadProbe("the remote's address is not a github.com repository, so there is no public run listing to read")
+
+
+def read_remote_repo(root):
+    """(owner, repo) of the remote the ladder resolves for the repository at `root`; a DeadProbe with the ladder's own refusal,
+    or naming what is missing. A refusal that quotes an address with a credential in it is not repeated."""
+    remote, _branch, _observed, refusal = resolve_remote(root)
+    if refusal and check_userinfo(refusal):
+        raise DeadProbe("the remote this repository is set to use is an address, and one that holds a user name, a token or a "
+                        "password. Give a remote's name in its place: export GOV_REMOTE=<remote>, or git config "
+                        "branch.<branch>.remote <remote>")
+    if refusal:
+        raise DeadProbe(refusal)
+    if not remote:
+        raise DeadProbe("this repository has no remote, so there is no public run listing to read")
+    rc, url = run_git(root, "remote", "get-url", remote)
+    if rc != 0 or not url:
+        raise DeadProbe(f"the remote {remote} has no address, so there is no public run listing to read")
+    return read_anchor(url)
 
 
 # ------------------------------------------------------------------------------------------ the held reader
@@ -249,16 +303,7 @@ def read_held_runs(anchor_url, workflow, responses=None):
         if not re.fullmatch(r"[0-9a-f]{40}", sha) or not isinstance(rid, int):
             raise DeadProbe("the latest completed scheduled run carries no 40-hex head sha or integer id: %r %r"
                             % (sha, rid))
-        jobs, total, page = [], None, 1
-        while True:
-            got = read_api(f"{base}/runs/{rid}/jobs?per_page=100&page={page}", responses)
-            total, batch = got.get("total_count"), got.get("jobs") or []
-            jobs += batch
-            if not batch or not isinstance(total, int) or len(jobs) >= total or page >= 50:
-                break
-            page += 1
-        if not isinstance(total, int) or len(jobs) != total:
-            raise DeadProbe("run %s declares %s job(s) and %d were read" % (rid, total, len(jobs)))
+        jobs = read_listing(lambda path: read_api(path, responses), f"{base}/runs/{rid}/jobs?per_page=100", "jobs")
         held = [j for j in jobs if str(j.get("name") or "").startswith("held ") and str(j.get("name"))[5:].strip()]
         if not held:
             raise DeadProbe("run %s at %s carries %d job(s) and none is named held <suite>" % (rid, sha[:8], len(jobs)))
@@ -348,9 +393,7 @@ def read_remote_verdict(backend, sha, tree, repo=".", responses=None):
         trust, _scope, pin = keys
         if trust != "app-only" and not pin:
             return check_pin_source(backend, sha, keys, repo)
-        remote, _branch, _observed, refusal = resolve_remote(repo)
-        rc, url = run_git(repo, "remote", "get-url", remote) if remote else (1, refusal)
-        owner, name = read_anchor(url if rc == 0 else "")
+        owner, name = read_remote_repo(repo)
         workflow = backend.get("workflow") or ".github/workflows/remote-ci.yml"
         base = f"/repos/{owner}/{name}"
         runs = read_api(f"{base}/actions/workflows/{workflow.rsplit('/', 1)[-1]}/runs?head_sha={sha}&event=push"

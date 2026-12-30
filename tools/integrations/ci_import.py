@@ -12,8 +12,9 @@
 THE PLAN prints one line a CI job of the census, in rank order, `import` or `skipped · <why>`, and writes nothing. A job is
 `import` only where every one of these holds, tested in this order: the census's own reader gives its text at HEAD no refusing
 reason and its newest census record reads `importable`; the owner's ruling on it is `import`; its file is a GitHub workflow; one
-command of its `run` steps is a row of `CI_TEST_PATTERNS`; and its name is text, no `${{ }}` expression, since a run of it could
-not be found by name. The census and the rulings are the memory-tree kit's records, read through its `adopt_program.py`.
+command of its `run` steps is a row of `CI_TEST_PATTERNS`; its name is text, no `${{ }}` expression, since a run of it could
+not be found by name; and no other job of the file may show the same name, since a row of that one could be read as its own. The
+census and the rulings are the memory-tree kit's records, read through its `adopt_program.py`.
 
 THE WORKFLOW IS UNTRUSTED TEXT. It is read at HEAD, or at the commit a leg asks about, by indentation. Nothing in it is run or
 expanded. What this reader cannot place is no test command, so a job it cannot read is skipped.
@@ -23,13 +24,24 @@ beside this file grades, and the leg, a `[[gate-leg]]` row of the overlay, throu
 the kinds register gives that kind no `schema` no overlay may hold one: it prints `held:`, writes nothing and exits 2.
 
 THE LEG reads the conclusion the job reached on GitHub, by the commit's sha: at HEAD, then at each first-parent ancestor, `JOB_WALK`
-commits in all, up to the first one where the job ran. `GREEN` is exit 0. `RED`, `NONE`, where no commit of the walk holds a run
-or the run has not ended, and `DEAD PROBE`, where a read failed, are exit 1. A run counts where its event is one of `RUN_EVENTS`,
-which run the file of that very commit; a pull request's run judges another one. `--rows` answers each read from a file in place
-of the network.
+commits in all, up to the first one whose run says something of the job. `GREEN` is exit 0, and each other word is exit 1:
+
+    NONE        the newest run at that commit has not ended, whatever its jobs say already; or no commit of the walk holds a run
+    RED         the job ended as no success; or the run ended outside `RUN_PASSED` and never ran it, a job skipped behind one
+                that it `needs:` among them
+    DEAD PROBE  a read failed; a list is not whole; another job may show the same name; or the run lists no row of a job that the
+                file at that commit holds
+
+The walk goes on to the parent only past a run that has ended and skipped the job, or one whose file held no such job. A run counts
+where its event is one of `RUN_EVENTS`, which run the file of that very commit; a pull request's run judges another one. `--rows`
+answers each read from a file in place of the network.
+
+A ROW IS THE JOB'S where a form of its name takes the name the row shows, by `derive_row_forms`. The matrix form, the name and
+` (` behind it, is one only where the job declares a matrix.
 
 THE SECRET is a reference. The value is resolved in this process alone, sent to the one host of the run-gates kit's `read_api`,
-and never printed; every `GOV_SECRET_*` variable leaves this process's environment before it starts a child.
+and never printed; every `GOV_SECRET_*` variable leaves this process's environment before it starts a child. No line repeats the
+address of a git remote, and each line passes through the runtime kit's `render_redacted` as well.
 
 THE CHECK holds the two files, the rulings and the workflows at HEAD together, both ways: a row whose job the plan no longer reads
 `import`, a refused header, a row with no leg and an imported leg with no row are each a line and exit 1. A project that imported
@@ -38,7 +50,8 @@ nothing reads `searched-empty`, exit 0.
 Exit 0 done, 1 refused or not green, 2 held, a usage refusal or an input that does not read.
 
 WHAT IT DOES NOT CHECK: that a test runner's name in a step means that the step tests anything, or that the step runs; that a
-verdict covers the commit being landed, since the leg says how far behind its run sits; that the credential holds no scope
+verdict covers the commit being landed, since the leg says how far behind its run sits; that a commit with no run has none coming,
+since a run GitHub has not made yet and a commit nobody pushed look alike; that the credential holds no scope
 beyond `actions:read`; a run of another workflow file, or of a host other than GitHub; that a push carries the token, since the
 runtime kit's scan of a push reads the secrets of its own point registry and not of `.governance/ci-imports.toml`.
 """
@@ -65,6 +78,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import adapters  # noqa: E402  which puts the loop and the runtime kit on the import path
 import points  # noqa: E402
+import redaction  # noqa: E402
 import secret_scan  # noqa: E402
 from adapters import resolve_kit_dir  # noqa: E402
 from loop_witness import read_git  # noqa: E402
@@ -88,6 +102,11 @@ CI_TEST_PATTERNS = ("pytest", "python -m pytest", "python -m unittest", "npm tes
 GITHUB_WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 #: The events that run the workflow file of the commit they name.
 RUN_EVENTS = ("push", "schedule", "workflow_dispatch", "merge_group")
+#: The conclusions of a run that failed nothing: past one of these alone a job with no verdict of its own is a job left out.
+RUN_PASSED = ("success", "neutral", "skipped")
+#: What a job shows where its name cannot be read here, and the expression that stands for any text in a name.
+UNREAD_NAME = "${{ }}"
+EXPRESSION = re.compile(r"\$\{\{.*?(?:\}\}|$)")
 #: One token of a shell line: a comment, an operator, or a word with its quotes kept, so a quoted word is never a command.
 SHELL_TOKEN = re.compile(r"""\s*(?:(#.*)|([;&|()]+)|((?:[^\s;&|()'"\\]|\\.|'[^']*'|"(?:[^"\\]|\\.)*")+))""")
 KEY_LINE = re.compile(r"^\s*([\w.-]+):(?:\s+(.*))?$")
@@ -105,9 +124,9 @@ def derive_shown(text):
     return "".join(c if c.isprintable() else "\\u%04x" % ord(c) for c in str(text))
 
 
-def print_said(verb, *words):
-    """One line of `verb`, whatever a workflow or a record put in `words`."""
-    print("%s: %s · %s" % (SAY, verb, derive_shown(" · ".join(str(word) for word in words))))
+def print_said(verb, *words, file=None):
+    """One line of `verb`, whatever a workflow or a record put in `words`: each secret in it is replaced, and it is one line."""
+    print("%s: %s · %s" % (SAY, verb, derive_shown(redaction.render_redacted(" · ".join(str(word) for word in words)))), file=file)
 
 
 # ------------------------------------------------------------------------------------------- the kits it reads
@@ -171,15 +190,30 @@ def read_keys(lines):
     return out
 
 
-def read_job_block(text, job):
-    """The lines under the key `job` of a GitHub workflow's `jobs:`, or None where it holds no such job."""
+def read_unread_lines(lines):
+    """`[(line index, line)]` of the lines at the own indent of the mapping `lines` hold that `read_keys` reads no key from: a quoted
+    key, a merge, an alias or a mapping on one line. An item of a list and the end of a bracket are none of them."""
+    least = min((read_indent(line) for line in lines if not check_blank(line)), default=0)
+    return [(i, line) for i, line in enumerate(lines) if not check_blank(line) and read_indent(line) == least
+            and not KEY_LINE.match(line) and line.lstrip()[0] not in "-]}"]
+
+
+def read_jobs_block(text):
+    """The lines under `jobs:` of a GitHub workflow, or None where it holds no such key."""
     lines = [line.rstrip() for line in text.removeprefix("\ufeff").replace("\r\n", "\n").split("\n")]
-    at = next((i for i, line in enumerate(lines) if re.match(r"^jobs:\s*$", line)), None)
+    at = next((i for i, line in enumerate(lines) if re.match(r"^jobs:\s*(?:#.*)?$", line)), None)
+    return None if at is None else read_block(lines, at)
+
+
+def read_job_block(text, job):
+    """The lines under the key `job` of a GitHub workflow's `jobs:`, or None where it holds no such job. What stands on the key's own
+    line, an alias or a mapping on one line, is the first of them, and no reader finds a key in it."""
+    jobs = read_jobs_block(text) or []
+    at, inline = read_keys(jobs).get(job, (None, ""))
     if at is None:
         return None
-    jobs = read_block(lines, at)
-    head = read_keys(jobs).get(job)
-    return None if head is None else read_block(jobs, head[0])
+    inline = read_scalar(re.sub(r"^&\S+", "", inline))
+    return [" " * (read_indent(jobs[at]) + 1) + inline] * bool(inline) + read_block(jobs, at)
 
 
 def read_scalar(text):
@@ -256,8 +290,48 @@ def check_test_job(lines):
 
 
 def read_job_name(text, job):
-    """The name a run of `job` shows on GitHub: the job's own `name:`, else its id."""
-    return read_scalar(read_keys(read_job_block(text, job) or []).get("name", (0, ""))[1]) or job
+    """The name a run of `job` shows on GitHub: the job's own `name:`, else its id. `UNREAD_NAME` where the job names itself in a way
+    this reader does not follow: a value that goes on below its line, a block, an alias, an anchor, a tag, an escape or a quoted key."""
+    body = read_job_block(text, job) or []
+    at, value = read_keys(body).get("name", (None, ""))
+    if at is None:
+        return UNREAD_NAME if read_unread_lines(body) else job
+    name = read_scalar(value)
+    escaped = value[:1] in ("'", '"') and ("''" in name or not name and not re.match(r"""(?:''|"")\s*(?:#.*)?$""", value))
+    if escaped or value[:1] in tuple("|>*&!") or any(not check_blank(line) for line in read_block(body, at)):
+        return UNREAD_NAME
+    return name or job
+
+
+@functools.lru_cache(maxsize=1024)   # each job of a workflow asks for the forms of every other
+def derive_row_forms(text, job):
+    """The names GitHub can show for the rows of `job` of a workflow's `text`, each `${{ }}` in one standing for any text: its name,
+    the name and ` (` where it declares a matrix, and the name and ` / ` where it calls a reusable workflow."""
+    body, name = read_job_block(text, job) or [], read_job_name(text, job)
+    keys = read_keys(body)
+    at, inline = keys.get("strategy", (None, ""))
+    matrix = at is not None and (re.search(r"\bmatrix\b", inline) or "matrix" in read_keys(read_block(body, at)))
+    return (name, *(["%s (%s" % (name, UNREAD_NAME)] if matrix else []), *(["%s / %s" % (name, UNREAD_NAME)] if "uses" in keys else []))
+
+
+def check_row_name(form, shown):
+    """Whether `form`, a name of `derive_row_forms`, takes the name `shown`."""
+    return fnmatch.fnmatchcase(shown, "*".join(re.sub(r"([*?[])", r"[\1]", part) for part in EXPRESSION.split(form)))
+
+
+def derive_shared_job(text, job):
+    """The id of the first other job of the workflow `text` that could show a name one of `job`'s own forms takes, or None. A line
+    where a job's id stands that this reader reads no id from is a job of any name, named here by its line."""
+    def check_shared(mine, theirs):
+        """Whether one name could be of both forms. Two that each hold an expression are held apart by what stands ahead of it alone."""
+        if not EXPRESSION.search(mine):
+            return check_row_name(theirs, mine)
+        ahead, other = EXPRESSION.split(mine)[0], EXPRESSION.split(theirs)[0]
+        return other.startswith(ahead) or bool(EXPRESSION.search(theirs)) and ahead.startswith(other)
+    jobs, forms = read_jobs_block(text) or [], derive_row_forms(text, job)
+    others = [(at, name, derive_row_forms(text, name)) for name, (at, _inline) in read_keys(jobs).items() if name != job]
+    others += [(at, line.strip().rstrip(":"), (UNREAD_NAME,)) for at, line in read_unread_lines(jobs)]
+    return next((name for _at, name, theirs in sorted(others) if any(check_shared(m, t) for m in forms for t in theirs)), None)
 
 
 # ------------------------------------------------------------------------------------------- the census and the plan
@@ -305,7 +379,8 @@ def derive_skip(root, job, record, records):
         return "not a test job"
     if "${{" in read_job_name(text, name):
         return "its name is an expression, so no run of it can be found"
-    return None
+    shared = derive_shared_job(text, name)
+    return "the job %s may show the same name" % shared if shared else None
 
 
 def derive_plan(root):
@@ -470,45 +545,60 @@ def resolve_token(ref, held):
     return value
 
 
-def read_listing(host, path, key):
-    """The list `key` of the object one read of `path` answers; a DeadProbe where it holds no such list, or more than it lists."""
-    dead = load_remote().DeadProbe
-    got = host.read(host.base + path)
-    rows = got.get(key) if isinstance(got, dict) else None
-    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-        raise dead("GET %s answered no list of %s" % (host.base + path, key))
-    return rows, got.get("total_count")
-
-
 def read_job_runs(row, sha, host):
-    """The runs of the row's workflow at `sha` that ran the file of that commit, newest first. A DeadProbe where one has no number."""
-    path = "/actions/workflows/%s/runs?head_sha=%s&per_page=100" % (
-        urllib.parse.quote(row["workflow"].rsplit("/", 1)[-1], safe=""), sha)
-    runs = [run for run in read_listing(host, path, "workflow_runs")[0]
+    """The runs of the row's workflow at `sha` that ran the file of that commit, newest first. A DeadProbe where one has no number or
+    no status, or where the host holds more of them than were read."""
+    remote, path = load_remote(), "%s/actions/workflows/%s/runs?head_sha=%s&per_page=100" % (
+        host.base, urllib.parse.quote(row["workflow"].rsplit("/", 1)[-1], safe=""), sha)
+    runs = [run for run in remote.read_listing(host.read, path, "workflow_runs")
             if run.get("head_sha") == sha and run.get("event") in RUN_EVENTS
             and str(run.get("path") or "").split("@")[0] == row["workflow"]]
     if not all(type(run.get("id")) is int for run in runs):
-        raise load_remote().DeadProbe("GET %s answered a run with no number" % (host.base + path))
+        raise remote.DeadProbe("GET %s answered a run with no number" % path)
+    if not all(isinstance(run.get("status"), str) and run["status"] for run in runs):
+        raise remote.DeadProbe("GET %s answered a run with no status" % path)
     return runs
 
 
+def read_run_text(row, sha, root):
+    """The row's workflow as it stands at `sha`. A DeadProbe where this clone does not read it, or where another job in it may show
+    the job's name, so that no row of a run is surely the job's."""
+    rc, text = read_git(root, "show", "%s:%s" % (sha, row["workflow"]))
+    if rc or read_jobs_block(text) is None:
+        raise load_remote().DeadProbe("%s at %s does not read from this clone" % (row["workflow"], sha[:12]))
+    shared = derive_shared_job(text, row["job"])
+    if shared:
+        raise load_remote().DeadProbe("the job %s of %s at %s may show the same name as %s" % (
+            shared, row["workflow"], sha[:12], row["job"]))
+    return text
+
+
 def read_job_conclusion(row, sha, host):
-    """What the row's job concluded at `sha` -> `GREEN`, `RED`, or `NONE` where it has not ended, or None where the job did not run
-    there. A matrix is green where each of its jobs that was not skipped is, and any other end than a success is red. A DeadProbe where a read fails."""
-    name = None
+    """What the runs at `sha` say of the row's job, the newest first -> `GREEN`, `RED`, or `NONE` where one has not ended, or None
+    where each ended and left the job out, so the walk goes on. A matrix is green where each of its jobs that was not skipped is, and
+    any other end than a success is red. A DeadProbe where a read fails, or where a run that ended does not say what became of a job
+    the file holds."""
+    remote, text = load_remote(), None
     for run in read_job_runs(row, sha, host):
-        name = name or read_job_name(read_git(host.root, "show", "%s:%s" % (sha, row["workflow"]))[1], row["job"])
-        jobs, total = read_listing(host, "/actions/runs/%s/jobs?per_page=100" % run.get("id"), "jobs")
-        if total != len(jobs):
-            raise load_remote().DeadProbe("run %s declares %s jobs and %d were read" % (run.get("id"), total, len(jobs)))
-        ends = [str(job.get("conclusion") or "") for job in jobs
-                if job.get("name") == name or str(job.get("name") or "").startswith(name + " (")]
-        ends = [end for end in ends if end != "skipped"]
-        if not ends:
-            continue
+        rid, ended = run["id"], str(run.get("conclusion") or "")
+        if run["status"] != "completed":   # its list of jobs may still be filling, so no row of it is asked for
+            return Verdict("NONE", "run %s has not ended, its status is %s" % (rid, run["status"]))
+        text = read_run_text(row, sha, host.root) if text is None else text
+        block, forms = read_job_block(text, row["job"]), derive_row_forms(text, row["job"])
+        jobs = remote.read_listing(host.read, "%s/actions/runs/%s/jobs?per_page=100" % (host.base, rid), "jobs")
+        # A name that is an expression names no row as the job's, though its form would take one of any other name.
+        rows = [str(job.get("conclusion") or "") for job in jobs if not EXPRESSION.search(forms[0])
+                and any(check_row_name(form, str(job.get("name") or "")) for form in forms)]
+        ends = [end for end in rows if end != "skipped"]
         bad = next((end for end in ends if end not in ("", "success")), None)
-        return Verdict("RED", "run %s concluded %s" % (run.get("id"), bad)) if bad else Verdict(
-            "NONE", "run %s has not ended" % run.get("id")) if "" in ends else Verdict("GREEN", "run %s" % run.get("id"))
+        if ends:
+            return Verdict("RED", "run %s concluded %s" % (rid, bad)) if bad else Verdict(
+                "NONE", "run %s ended and gives no conclusion of %s" % (rid, row["job"])) if "" in ends else Verdict("GREEN", "run %s" % rid)
+        # `needs:` may stand in a line this reader reads no key from, and then the job counts as one that has it.
+        if ended not in RUN_PASSED and (not rows or "needs" in read_keys(block or []) or read_unread_lines(block or [])):
+            return Verdict("RED", "run %s ended %s and never ran %s" % (rid, ended or "with no conclusion", row["job"]))
+        if not rows and block is not None:
+            raise remote.DeadProbe("run %s lists no %s, and the file at %s holds it" % (rid, row["job"], sha[:12]))
     return None
 
 
@@ -516,8 +606,7 @@ def build_host(root, row, responses, held):
     """The `Host` a row is asked at, its secret resolved but for saved responses, which are sent nothing. ValueError where the
     secret does not resolve, a DeadProbe where the remote names no repository of GitHub."""
     remote = load_remote()
-    name, _branch, _observed, refusal = remote.resolve_remote(root)
-    owner, repo = remote.read_anchor(read_git(root, "remote", "get-url", name)[1] if name else refusal)
+    owner, repo = remote.read_remote_repo(root)
     token = None if responses is not None else resolve_token(row["grant"]["secret"], held)
     return Host(root, "/repos/%s/%s" % (owner, repo), functools.partial(remote.read_api, responses=responses, token=token))
 
@@ -533,7 +622,7 @@ def read_import_row(root, name):
 
 
 def read_walk(root, row, responses, held):
-    """The verdict of the nearest commit where the row's job ran, its sha, and how many commits behind HEAD it is."""
+    """The verdict of the nearest commit whose runs say something of the row's job, its sha, and how many commits behind HEAD it is."""
     try:
         rc, said = read_git(root, "rev-list", "--first-parent", "--max-count=%d" % JOB_WALK, "HEAD")
         if rc or not said:
@@ -563,7 +652,7 @@ def run_probe(root, name, responses, held):
     try:
         read_job_runs(row, read_git(root, "rev-parse", "HEAD")[1], build_host(root, row, responses, held))
     except (load_remote().DeadProbe, ValueError) as e:
-        print("%s: probe · %s · DEAD PROBE · %s" % (SAY, name, derive_shown(e)), file=sys.stderr)
+        print_said("probe", name, "DEAD PROBE", e, file=sys.stderr)
         return 1
     print(SCOPE)
     return 0
@@ -615,6 +704,7 @@ FX_BUILD, FX_UNIT, FX_DAY = "dAdoption", "TOOL-dAdoption-1", "2026-12-01"
 FX_HEAD = "on: push\npermissions:\n  contents: read\njobs:\n"
 FX_HUB, FX_REMOTE = "fx-hub", "https://github.com/acme/app.git"
 FX_TOKEN = "fixture-token-value"
+FX_MATRIX = "    strategy:\n      matrix:\n        os: [a, b]\n"
 
 
 def render_fixture_job(job, *runs, extra="", step=""):
@@ -700,13 +790,18 @@ class Bench:
                                                                for key, value in row.items())) for row in held)
                           for path, kind, held in texts}, "the import")
 
-    def write_answers(self, sha, *runs):
-        """The host's saved answers about `sha`: `runs` are `(run id, event, [(job name, conclusion)])`, newest first."""
+    def write_answers(self, sha, *runs, total=None, page=1):
+        """The host's saved answers about `sha`: `runs` are `(run id, event, [(job name, conclusion)])`, newest first, and behind
+        them the run's conclusion and its status where they are not what its jobs make of a run that has ended. They stand on `page`
+        of a list of `total` runs, as many as there are by default."""
         remote, base, name = load_remote(), "/repos/acme/app/actions", pathlib.PurePosixPath(FX_CI).name
-        listing = [{"id": rid, "head_sha": sha, "event": event, "path": FX_CI, "status": "completed"} for rid, event, _j in runs]
-        files = {"%s/workflows/%s/runs?head_sha=%s&per_page=100" % (base, name, sha): {"workflow_runs": listing}}
-        files.update({"%s/runs/%s/jobs?per_page=100" % (base, rid): {"total_count": len(jobs), "jobs": [
-            {"name": job, "conclusion": end} for job, end in jobs]} for rid, _event, jobs in runs})
+        listing = [{"id": rid, "head_sha": sha, "event": event, "path": FX_CI, "status": more[1] if more[1:] else "completed",
+                    "conclusion": more[0] if more else "failure" if {end for _job, end in jobs} - {"success", "skipped"} else "success"}
+                   for rid, event, jobs, *more in runs]
+        files = {"%s/workflows/%s/runs?head_sha=%s&per_page=100&page=%d" % (base, name, sha, page): {
+            "total_count": len(runs) if total is None else total, "workflow_runs": listing}}
+        files.update({"%s/runs/%s/jobs?per_page=100&page=1" % (base, rid): {"total_count": len(jobs), "jobs": [
+            {"name": job, "conclusion": end} for job, end in jobs]} for rid, _event, jobs, *_more in runs})
         folder = self.top / "answers"
         folder.mkdir(exist_ok=True)
         for path, answer in files.items():
@@ -742,6 +837,32 @@ def check_plan(b):
     b.check_run("and one of them whole is that one", ("import", FX_NIGHT + "#unit-tests"), 1, FX_NIGHT + "#", "HEAD holds no such job")
     b.check("the newest census is read", (read_job_ruling(b.root, FX_CI + "#new"), read_job_ruling(b.root, "none#such")),
             ("import", None))
+    any_name, docs = ("    name: %s\n" % name for name in ("${{ matrix.suite }}", "test (docs only)"))
+    test, matrix = render_fixture_job("test", "pytest"), render_fixture_job("test", "pytest", extra=FX_MATRIX)
+    shared = {"any": test + render_fixture_job("suites", "make", extra=any_name),
+              "matrix": matrix + render_fixture_job("docs", "make", extra=docs),
+              "plain": test + render_fixture_job("docs", "make", extra=docs)}
+    at = ".github/workflows/%s.yml"
+    b.write_files({at % name: FX_HEAD + jobs for name, jobs in shared.items()})
+    b.write_records(*((at % name + "#test", "import") for name in shared))
+    for name, said in (("any", "skipped · the job suites may show the same name"), ("plain", "import"),
+                       ("matrix", "skipped · the job docs may show the same name")):
+        b.check_run("the job beside a sibling, %s" % name, ("plan",), 0, at % name + "#test · " + said)
+    b.check_run("one whose name another may show is not imported", ("import", at % "any" + "#test"), 1,
+                "skipped · the job suites may show the same name", "nothing written")
+    b.check("and nothing is written of it", (b.read_state(), (b.root / IMPORTS).exists()), ("", False))
+    for text, jobs, want in (
+            ("a quoted id is a job of any name", test + '  "a job":\n    runs-on: x\n', '"a job"'),
+            ("so is a job that is an alias", test + "  copy: *test\n", "copy"),
+            ("and one that is a mapping on its line", test + "  copy: {name: test, runs-on: x}\n", "copy"),
+            ("and one whose name key is quoted", test + '  copy:\n    "name": test\n    runs-on: x\n', "copy"),
+            ("one that shows the job's own name", test + "  copy:\n    name: test # it\n", "copy"),
+            ("a matrix of the same head", matrix + "  copy:\n    name: te${{ matrix.x }}\n", "copy"),
+            ("a workflow called under the same name", test + "  te:\n    name: test\n    uses: ./x.yml\n", "te"),
+            ("an expression with another head is none", matrix + "  copy:\n    name: lint ${{ matrix.x }}\n", None),
+            ("nor is a name that only starts the same", matrix + "  copy:\n    name: test suite\n", None),
+            ("nor is the end of a bracket", test + "  copy:\n    needs: [\n      a\n    ]\n    runs-on: x\n", None)):
+        b.check(text, derive_shared_job(FX_HEAD + jobs, "test"), want)
 
 
 def check_refusals(b):
@@ -789,7 +910,19 @@ def check_test_table(b):
         "jobs:\n  j:\n    steps:\n    - name: a\n      run: pytest\n    -\n      run: go test\n", "j"), ["pytest", "go test"])
     b.check("a job no file holds has no line", (read_job_lines("", "j"), read_job_lines(FX_HEAD, "j")), ([], []))
     b.check("a job is named by its name key, else its id", [read_job_name(FX_HEAD + render_fixture_job("j", "x", extra=extra), "j")
-                                                           for extra in ("    name: 'Unit tests' # all\n", "")], ["Unit tests", "j"])
+                                                           for extra in ("    name: 'Unit tests' # all\n", "", "    name: ''\n", "    name: # x\n")],
+            ["Unit tests", "j", "j", "j"])
+    for extra in ("|\n      Unit", ">-\n      Unit", "Unit\n      tests", "\n      Unit", "*unit", "&a Unit", "!!str Unit", '"Unit\\x20"',
+                  "'it''s'", "'Unit", '"Unit" tests'):
+        b.check("the name %r is one this reader does not know" % extra, read_job_name(
+            FX_HEAD + render_fixture_job("j", "x", extra="    name: %s\n" % extra), "j"), UNREAD_NAME)
+    b.check("the forms of a job: its name, a matrix, a workflow it calls", [derive_row_forms(FX_HEAD + render_fixture_job(
+        "j", "x", extra=extra), "j") for extra in ("", FX_MATRIX, "    strategy: {matrix: {os: [a]}}\n", "    strategy:\n      fail-fast: false\n",
+                                                   "    uses: ./x.yml\n")], [
+        ("j",), ("j", "j (${{ }}"), ("j", "j (${{ }}"), ("j",), ("j", "j / ${{ }}")])
+    b.check("a form takes any text where its expression stands, and no other", [check_row_name(form, shown) for form, shown in (
+        ("j (${{ }}", "j (a, b)"), ("j", "j"), ("${{ a }} [x] ${{ b", "q [x] r"), ("j (${{ }}", "j"), ("j", "j (a)"), ("j[ab]", "ja"))],
+            [True, True, True, False, False, False])
 
 
 def check_leg(b):
@@ -798,14 +931,21 @@ def check_leg(b):
     b.build_tree({FX_CI: FX_HEAD + render_fixture_job("unit-tests", "pytest", extra="    name: Unit tests\n")})
     b.write_import_files(FX_CI + "#unit-tests")
     first = b.run_git("rev-parse", "HEAD")
-    b.write_files({}, "HEAD")
-    head = b.run_git("rev-parse", "HEAD")
+
+
+    def write_head(extra="", *others):
+        """HEAD, one commit past the first: the job with the `extra` lines of its own, and the jobs `others` beside it."""
+        b.run_git("reset", "-q", "--hard", first)
+        b.write_files({FX_CI: FX_HEAD + render_fixture_job("unit-tests", "pytest", extra="    name: Unit tests\n" + extra) + "".join(others)},
+                      "HEAD")
+        return b.run_git("rev-parse", "HEAD")
+    head = write_head(FX_MATRIX)
     b.check_run("no saved answer is a dead probe", argv, 1, "DEAD PROBE", "HTTP 404")
     for text, ends, code, words in (
             ("success is green", [(job, "success"), ("lint", "failure")], 0, ("GREEN", head[:12], "at HEAD", "run 7")),
             ("failure is red", [(job, "failure")], 1, ("RED", head[:12], "run 7 concluded failure")),
             ("cancelled is red", [(job, "cancelled")], 1, ("RED", "run 7 concluded cancelled")),
-            ("a run that has not ended is none", [(job, None)], 1, ("NONE", head[:12], "run 7 has not ended")),
+            ("a run that ended and concludes nothing of it is none", [(job, None)], 1, ("NONE", head[:12], "gives no conclusion")),
             ("a matrix is green where each is", [(job + " (a)", "success"), (job + " (b)", "success")], 0, ("GREEN",)),
             ("and red where one is not", [(job + " (a)", "success"), (job + " (b)", "timed_out")], 1, ("concluded timed_out",)),
             ("one that was skipped says nothing of a matrix", [(job + " (a)", "success"), (job + " (b)", "skipped")], 0, ("GREEN", "at HEAD", "run 7")),
@@ -817,12 +957,62 @@ def check_leg(b):
     b.check_run("a pull request's run is passed over, and the walk goes on", argv, 0, "GREEN", first[:12], "1 behind")
     b.write_answers(head, (9, "push", [(job, "skipped")]))
     b.check_run("so is a job that was skipped", argv, 0, "GREEN", first[:12], "1 behind", "run 6")
+    b.write_answers(head, (9, "push", [(job, "skipped")], "skipped"))
+    b.check_run("in a run that was skipped whole too", argv, 0, "GREEN", first[:12], "1 behind", "run 6")
+    # B1: each run at HEAD that says nothing of the job yet, or will say nothing, over the parent's green.
+    for text, run, state, words in (
+            ("in progress with a sibling's row alone", ([("build", "success")], None, "in_progress"), "NONE", "has not ended, its status is in_progress"),
+            ("queued with no jobs", ([], None, "queued"), "NONE", "has not ended, its status is queued"),
+            ("in progress, the job a success already", ([(job, "success")], None, "in_progress"), "NONE", "has not ended"),
+            ("ended before it started a job", ([], "startup_failure"), "RED", "ended startup_failure and never ran unit-tests"),
+            ("ended with a word nobody knows", ([], "melted"), "RED", "ended melted and never ran unit-tests"),
+            ("ended with no word", ([], None), "RED", "ended with no conclusion and never ran unit-tests"),
+            ("ended a success, the job in no row of it", ([("build", "success")], "success"), "DEAD PROBE", "lists no unit-tests")):
+        b.write_answers(head, (7, "push", *run))
+        b.check_run("a run %s stops the walk" % text, argv, 1, state, "run 7 " + words, *([] if state == "DEAD PROBE" else [head[:12], "at HEAD"]))
+    b.write_answers(head, (7, "push", [("build", "failure"), (job, "skipped")]))
+    b.check_run("a job skipped in a failed run it waits for nothing in is one left out", argv, 0, "GREEN", first[:12], "1 behind")
+    for extra in ("    needs: build\n", "    needs:\n      - build\n", '    "needs": build\n'):
+        head = write_head(extra)
+        b.write_answers(head, (7, "push", [("build", "failure"), (job, "skipped")]))
+        b.check_run("one behind a job it needs, as %r, is red" % extra.strip(), argv, 1, "RED", "at HEAD", "run 7 ended failure and never ran")
+    b.write_answers(head, (7, "push", [("build", "success"), (job, "skipped")]))
+    b.check_run("and one left out of a run that succeeded is left out", argv, 0, "GREEN", first[:12], "1 behind")
+    b.run_git("reset", "-q", "--hard", first)
+    b.write_files({FX_CI: FX_HEAD + render_fixture_job("build", "make")}, "HEAD")
+    head = b.run_git("rev-parse", "HEAD")
+    b.write_answers(head, (7, "push", [("build", "success")]))
+    b.check_run("a commit whose file holds no such job sends the walk on", argv, 0, "GREEN", first[:12], "1 behind")
     b.write_answers(first, (6, "push", [(job, "failure")]))
     b.check_run("and red behind HEAD is red", argv, 1, "RED", first[:12], "1 behind")
+    # H2: whose row it is.
+    head = write_head("", render_fixture_job("docs", "make", extra="    name: Unit tests (docs only)\n"))
+    b.write_answers(head, (7, "push", [(job, "skipped"), (job + " (docs only)", "success")]))
+    b.check_run("the success of a job named alike is not the job's", argv, 1, "RED", first[:12], "1 behind")
+    head = write_head("", render_fixture_job("suites", "make", extra="    name: ${{ matrix.suite }}\n"))
+    b.write_answers(head, (7, "push", [(job, "success")]))
+    b.check_run("a sibling of any name leaves no row surely the job's", argv, 1, "DEAD PROBE", "the job suites of", "may show the same name")
+    b.run_git("reset", "-q", "--hard", first)
+    b.write_files({FX_CI: FX_HEAD + render_fixture_job("unit-tests", "pytest", extra="    name: ${{ github.ref }}\n")}, "HEAD")
+    head = b.run_git("rev-parse", "HEAD")
+    b.write_answers(head, (7, "push", [("main", "success")]))
+    b.check_run("nor does a name that is an expression", argv, 1, "DEAD PROBE", "run 7 lists no unit-tests")
+    # H3: a list the host cut.
+    head = write_head()
+    b.write_answers(first, (6, "push", [(job, "success")]))
+    b.write_answers(head, (9, "pull_request", [(job, "success")]), total=2)
+    for verb in ("leg", "probe"):
+        b.check_run("a second page of runs that does not answer is dead, %s" % verb, (verb, *argv[1:]), 1, "DEAD PROBE", "HTTP 404")
+    b.write_answers(head, page=2, total=2)
+    for verb in ("leg", "probe"):
+        b.check_run("and so is one that is empty, %s" % verb, (verb, *argv[1:]), 1, "DEAD PROBE", "declares 2 workflow_runs and 1 were read")
+    b.write_answers(head, (8, "push", [(job, "failure")]), page=2, total=2)
+    b.check_run("a red run on it is red at HEAD", argv, 1, "RED", head[:12], "at HEAD", "run 8 concluded failure")
     listing = b.top / "answers" / load_remote().derive_response_name(
-        "/repos/acme/app/actions/workflows/ci.yml/runs?head_sha=%s&per_page=100" % head)
-    named = adapters.json.dumps({"workflow_runs": [{"id": "7/../8", "head_sha": head, "event": "push", "path": FX_CI}]})
-    for text in ("[]", "{}", '{"workflow_runs": null}', "not json", named):
+        "/repos/acme/app/actions/workflows/ci.yml/runs?head_sha=%s&per_page=100&page=1" % head)
+    run = {"id": "7/../8", "head_sha": head, "event": "push", "path": FX_CI, "status": "completed", "conclusion": "success"}
+    named, unsaid = (adapters.json.dumps({"total_count": 1, "workflow_runs": [row]}) for row in (run, {**run, "id": 7, "status": None}))
+    for text in ("[]", "{}", '{"workflow_runs": null}', '{"workflow_runs": []}', '{"workflow_runs": [], "total_count": "0"}', "not json", named, unsaid):
         listing.write_text(text, encoding="utf-8")
         b.check_run("an answer of %s is a dead probe" % text[:40], argv, 1, "DEAD PROBE")
     b.write_answers(head, (9, "push", [(job, "success")]))
@@ -873,7 +1063,8 @@ def check_secret(b):
         """The host's stand-in: it keeps the request and answers one run that is green."""
         asked.append((request.full_url, request.get_header("Authorization"), timeout))
         answer = {"total_count": 1, "jobs": [{"name": "unit-tests", "conclusion": "success"}], "workflow_runs": [
-            {"id": 3, "head_sha": b.run_git("rev-parse", "HEAD"), "event": "push", "path": FX_CI}]}
+            {"id": 3, "head_sha": b.run_git("rev-parse", "HEAD"), "event": "push", "path": FX_CI, "status": "completed",
+             "conclusion": "success"}]}
         body = io.BytesIO(adapters.json.dumps(answer).encode())
         body.status = 200
         return body
@@ -902,6 +1093,50 @@ def check_secret(b):
         b.check_run("a secret that does not resolve is a dead probe", ("leg", "unit-tests"), 1, "DEAD PROBE",
                     "the secret %s does not resolve" % DEFAULT_SECRET)
         b.check("and nothing was asked without it", asked, [])
+    check_address(b, remote)
+
+
+def check_address(b, remote):
+    """H1: a credential in the address of a remote, over the three programs that say why it does not read."""
+    from unittest import mock
+    import platform_matrix as matrix   # the kit `remote` stands in is on the import path
+    world = types.SimpleNamespace(policy={matrix.VERIFY_KEY: "ci", matrix.SUPPORTED_KEY: ["linux"], remote.TRUST_KEY: "app-only"})
+
+    def read_value(repo, key, every=False):
+        """The policy reader's stand-in: with no pin, and trust as it ships, a check stops before it reads the remote."""
+        return matrix.MatrixWorld.read_planted_value(world, repo, key, every)
+
+    def check_said(text, *words, absent=()):
+        """Each of the three fails, holds every one of `words`, and holds neither the token nor the address nor `absent`."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), contextlib.chdir(b.root), mock.patch.object(
+                matrix, "read_policy_value", read_value), mock.patch.object(remote, "read_policy_value", read_value):
+            code = matrix.main(["verify", "--sha", "HEAD"])
+        for name, (rc, said) in (("leg", b.run("leg", "unit-tests")), ("probe", b.run("probe", "unit-tests")), ("verify", (code, out.getvalue()))):
+            b.check("%s, %s" % (text, name), (rc, [word for word in words if word not in said], [
+                word for word in (FX_TOKEN, "acme/app", *absent) if word in said]), (1, [], []))
+    b.run_git("branch", "-M", "main")
+    address = "https://%s@github.com/acme/app.git"
+    for text, user in (("a token as a password", "x-access-token:" + FX_TOKEN), ("a token alone as the user", FX_TOKEN)):
+        b.run_git("remote", "set-url", FX_HUB, address % user)
+        check_said(text, "DEAD PROBE", "is not a github.com repository", "git remote set-url")
+    b.run_git("remote", "set-url", FX_HUB, FX_REMOTE)
+    for held in (address % ("x-access-token:" + FX_TOKEN), "deploy:%s@example.invalid:acme/app.git" % FX_TOKEN):
+        b.run_git("config", "branch.main.remote", held)
+        check_said("an address where a remote's name is due, %s" % held.partition(":")[0], "DEAD PROBE", "Give a remote's name",
+                   "GOV_REMOTE=<remote>")
+    b.run_git("config", "--unset", "branch.main.remote")
+
+    def read_echo(_url):
+        """A source that repeats the address: only the printers stand between it and the line."""
+        raise remote.DeadProbe("no repository at " + "https://x-access-token:%s@example.invalid/a" % FX_TOKEN)
+    with mock.patch.object(remote, "read_anchor", read_echo):
+        check_said("a message that repeats an address", "DEAD PROBE", "<redacted:url-userinfo>")
+    b.run_git("remote", "add", "other", FX_REMOTE)
+    check_said("two remotes and none chosen", "DEAD PROBE", "cannot choose a remote", "GOV_REMOTE", absent=("not a github.com repository",))
+    for name in ("other", FX_HUB):
+        b.run_git("remote", "remove", name)
+    check_said("no remote at all", "DEAD PROBE", "this repository has no remote")
 
 
 def check_registration(b):
