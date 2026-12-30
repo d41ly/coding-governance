@@ -1729,3 +1729,11 @@ gov-builder	-	-	a08a2c42dbe9a5b96	state	23
 gov-builder	-	-	a08a2c42dbe9a5b96	locate	2
 gov-builder	-	-	a08a2c42dbe9a5b96	method	10
 gov-builder	-	-	a08a2c42dbe9a5b96	content	171
+gov-prompt-writer	-	b9fef77ccb4c	a3e12b1e7bb743cfc	state	1
+gov-prompt-writer	-	b9fef77ccb4c	a3e12b1e7bb743cfc	locate	0
+gov-prompt-writer	-	b9fef77ccb4c	a3e12b1e7bb743cfc	method	0
+gov-prompt-writer	-	b9fef77ccb4c	a3e12b1e7bb743cfc	content	5
+gov-spec-writer	-	47461bb062c2	a23967fa42aa26c7e	state	7
+gov-spec-writer	-	47461bb062c2	a23967fa42aa26c7e	locate	0
+gov-spec-writer	-	47461bb062c2	a23967fa42aa26c7e	method	2
+gov-spec-writer	-	47461bb062c2	a23967fa42aa26c7e	content	32
