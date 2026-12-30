@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-2 — the wiring check forks alike on every machine
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-3 |
+| [2026-12-30-prompt-TOOL-aForeignRunner-2-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-2-2-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md) | research | — |
@@ -34,7 +36,8 @@ the operator's home.
 - **S3** — In `tools/gate-lint/fork-count.sh` a row's setup and its traced command both run with `HOME` set to the row's
   own scratch directory. Observed by AC2.
 - **S4** — New arms, one in `run_selftest` of `tools/gate-lint/fork-count.sh` and one in `tools/check-wiring.test.sh`.
-  Observed by AC1 and AC2, which each arm repeats.
+  The first repeats AC2. The second runs the two rows of AC1 and passes where both counts are read, above 1 and equal.
+  It types no 46: the suite ships to adopters on other bash versions, where the count differs. Observed by AC1 and AC2.
 - **S5** — The header of `tools/gate-lint/fork-count.sh` and its section in `tools/gate-lint/README.md` say what `HOME` is
   for a row and what still reaches a count. Observed by AC5.
 
@@ -141,3 +144,5 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-30 · initial draft.
+- rev-2 · 2026-12-30 · §2 S4 · folds `2026-12-30-build-TOOL-aForeignRunner-2-deviation-1`: the wiring arm compares its
+  two counts and pins no figure.

@@ -54,11 +54,11 @@ ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aForeignRunner-1 — a cause this clone cannot know is not judged, and is said](spec/2026-12-30-spec-TOOL-aForeignRunner-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-30 |
-| [TOOL-aForeignRunner-2 — the wiring check forks alike on every machine](spec/2026-12-30-spec-TOOL-aForeignRunner-2.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-30 |
+| [TOOL-aForeignRunner-2 — the wiring check forks alike on every machine](spec/2026-12-30-spec-TOOL-aForeignRunner-2.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-30 |
 | [TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit](spec/2026-12-30-spec-TOOL-aForeignRunner-3.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 3 record folder(s).
+Records: 20 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md` and 8 more under prompts/ |
+| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md` and 10 more under prompts/ |
 | deviation | `2026-12-30-build-TOOL-aForeignRunner-2-deviation-1.md` |
 | widen | `2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md`, `2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md` |
 | research | `2026-12-30-build-TOOL-aForeignRunner-1-causes.md` |
