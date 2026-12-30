@@ -43,12 +43,14 @@ Cite ids, never line numbers.
 | [DEPL-dSealedTally-6](../builds/dSealedTally/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | THE _decided LOOP EXISTS TWICE and only an arm keeps the copies honest:… |
 | [DEPL-dSettledRoster-1](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | govkit apply appends its eol=lf pins LAST to a target's .gitattributes… |
 | [DEPL-dSettledRoster-2](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | a govkit apply against a kind = "manifest" target runs that target's… |
+| [DEPL-dShippedRelease-32](../builds/dShippedRelease/BACKLOG.md) | INPROGRESS | MED | DEPL-dShippedRelease-144 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [DEPL-dShippedRelease-37](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-10-30 | A POST AFTER A CLOSED MAILBOX RECREATES ITS REF. Under close-only the… |
 | [DEPL-dShippedRelease-40](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-10-30 | THE ISOLATE HALF OF A RUNBOOK GAP HAS NO CARRIER. gap-deploy-08's… |
 | [DEPL-dShippedRelease-107](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-11-01 | A DISPOSAL KILLED BY A LIMIT HAS NO WAY BACK INTO THE HARNESS.… |
 | [DEPL-dShippedRelease-139](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-11-01 | THE ROLE GUARD SEES AN EDIT OF A SPEC AND NOT A SCRIPT'S WRITE OF ONE.… |
 | [DEPL-dShippedRelease-147](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE REGION CENSUS NAMES TWO MARKER FINDS OUTSIDE THE FACTORY. The… |
 | [DEPL-dShippedRelease-148](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE POSITION ENGINE NEVER COUNTS A PASS BUILT IN A WORKTREE OF ITS OWN.… |
+| [DEPL-dShippedRelease-149](../builds/dShippedRelease/BACKLOG.md) | INPROGRESS | LOW | DEPL-dShippedRelease-144 | 2026-12-26 | A LANDING BURIED WHILE ITS OWN LANDER RETURNS READS REFUSED.… |
 | [DEPL-dShippedRelease-152](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The… |
 | [DEPL-dShippedRelease-154](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE AUDIT CALLS A LIVE PASS IN A WORKTREE STALLED.… |
 | [DEPL-dShippedRelease-155](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | NO SUITE ROW REACHES A POST-MERGE BAR THAT DID NOT START.… |

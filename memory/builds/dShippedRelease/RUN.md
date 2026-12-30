@@ -692,3 +692,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T16:28:58Z brief · item DEPL-dShippedRelease-26 · reason bca451c636e6 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-26-fix-brief.md
 
 2026-12-30T17:34:36Z review · item dShippedRelease · reason verdict BLOCKED · blockers 2 · round-highs 21 · round-minors 38
+2026-12-30T18:00:08Z draw · fix-pass · DEPL-dShippedRelease-144 · 25/256 · 20261230T180008Z-82ca05
+
+2026-12-30T18:00:09Z dispatch · item fb72e8b7 DEPL-dShippedRelease-144 · reason tools/runtime/owner_items.py tools/runtime/owner_fixture.py tools/runtime/intake.py tools/runtime/selftest.py tools/runtime/README.md tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/loop_parents.py tools/loop/README.md tools/push-main.sh tools/push-main.test.sh tools/memory-tree/door_fixture.py help/runtime.md help/deploy.md
+
+2026-12-30T18:00:12Z brief · item DEPL-dShippedRelease-144 · reason e23eeb5789b5 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-fix-round2.md

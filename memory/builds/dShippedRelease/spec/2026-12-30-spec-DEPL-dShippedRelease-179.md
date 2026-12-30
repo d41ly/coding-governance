@@ -25,6 +25,7 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-legs-brief.md) | journal | — |
+| [2026-12-30-review-DEPL-dShippedRelease-22-closing-diff-review-round2.md](../reviews/2026-12-30-review-DEPL-dShippedRelease-22-closing-diff-review-round2.md) | diff-review | DEPL-dShippedRelease-22 DEPL-dShippedRelease-24 DEPL-dShippedRelease-26 DEPL-dShippedRelease-78 DEPL-dShippedRelease-125 DEPL-dShippedRelease-144 DEPL-dShippedRelease-178 |
 
 <!-- /gen:spec-records -->
 
