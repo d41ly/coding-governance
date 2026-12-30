@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-30-build-TOOL-aForeignRunner-1-causes.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-causes.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
+| [2026-12-30-build-TOOL-aForeignRunner-1-runlog-72b06bdd.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-runlog-72b06bdd.md) | log | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
 | [2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-2.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md) | deviation | — |
