@@ -78,6 +78,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| run state | `RUN.md` |
 | briefs | `2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md` and 1 more under prompts/ |
 | card ref | `refs/gov/builds/aForeignRunner/card` |
 <!-- /gen:build-routes -->
