@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv
 
-**Status:** CLOSED · rev-8 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-126-deviation-1269.md](../build/2026-12-30-build-DEPL-dShippedRelease-126-deviation-1269.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-126-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-126-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-126-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-3-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-126-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-126-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-126-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief.md) | journal | — |
@@ -28,21 +30,23 @@
 ## 1. Goal
 
 Close finding id 1 of `reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md`, BLOCKER, which shares item B1 with
-ids 21 and 54 (DEPL-dShippedRelease-127, -128). Unit 122 S2 builds `ctx` with `target_context` over gov's
+ids 21 and 54 (DEPL-dShippedRelease-127, -128). Unit 122 S2, as that audit read it, built `ctx` with `target_context` over gov's
 own `.governance/deploy.toml`. That function's `[answers]` loop refused the em dash of that file's
 `stream_ownership`, so at the audit every kit in gov's root raised, and the route that exists to accept the integrations kit's exit 3
 ends in the reset it was written to prevent. TOOL-dSafePassage-8 S3 has since narrowed that loop to an answer
-the entry's own descriptor names, so at `04fefcde5c` no kit raises there and the outage is latent: a
+the entry's own descriptor names, so at `04fefcde5c` no kit raises there and the outage is latent: over that context a
 descriptor naming one of those answers brings it back, and `target_context` still reads another `{kit}` than
-the argv it classifies. This unit takes `ctx` from the one resolution `mint` already runs its argvs by.
+the argv it classifies. `ctx` comes from the one resolution `mint` already runs its argvs by. DEPL-dShippedRelease-122
+built it so in its own pass, and this unit adds the case that holds it.
 
 ## 2. Scope (IN)
 
 - **S1** — The one context, landed. `tools/govkit/govkit.py#derive_home_ctx`, `(root, eid, desc)`, returns
   `{**canonical_ctx(eid), "kit": (desc.get("home") or "").rstrip("/") or derive_tool_root(root)}`, and
   `#derive_regenerate_argvs` calls it, so this item writes nothing and mints no second name. Observed by AC1.
-- **S2** — `mint` reads it. Unit 122 S2's `ctx` is S1's return, the `deploy` read leaves that item, and
-  `cmd_mint` calls neither `load_deploy` nor `target_context`. Observed by AC2, AC3.
+- **S2** — `mint` reads it. DEPL-dShippedRelease-122 built this item in its own pass, so this unit leaves
+  `tools/govkit/govkit.py` as it was: `ctx` is S1's return, and `cmd_mint` calls neither `load_deploy` nor
+  `target_context`. What this unit writes is the case that holds it. Observed by AC2, AC3.
 - **S3** — What `{kit}` reads. In `mint`, the integrations row's `{kit}/ci/ci_emit.py` resolves to
   `tools/integrations/ci/ci_emit.py` through the descriptor's `home`, which
   `tools/govkit/govkit.py#resolve_descriptor_paths` joined to the tool root at load. Observed by AC1.
@@ -57,11 +61,11 @@ the argv it classifies. This unit takes `ctx` from the one resolution `mint` alr
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-122` — S1's route and S2's `ctx`, which this unit supersedes
+- **consumes-from** `DEPL-dShippedRelease-122` — S1's route and S2's `ctx`, which this unit finds built by `derive_home_ctx` and holds by a case
 - **hands-off** `DEPL-dShippedRelease-127` — `derive_home_ctx` in `cmd_mint`, which that unit's proof runs, and §8 F2's plant
 - **hands-off** `DEPL-dShippedRelease-128` — `derive_home_ctx`, whose tokens that unit grades
 - **hands-off** `DEPL-dShippedRelease-138` — S2's dropped `deploy` read, on which ids 45 and 46 rest
-- **hands-off** `DEPL-dShippedRelease-140` — AC3's `mint-answer-dash` and §7's arm, which that unit moves (round-5 id 23)
+- **hands-off** `DEPL-dShippedRelease-140` — AC3's `mint-answer-dash` and §7's arm, which that unit finds built in `MINT_CASES` of `tools/govkit/matrix.py`, so this unit leaves it no case to move out of the emitter (round-5 id 23)
 - **hands-off** `DEPL-dShippedRelease-145` — `derive_home_ctx`, which that unit places ahead of the loop, and §8 F2's plant (round-5 id 3)
 - **hands-off** `DEPL-dShippedRelease-144` — the fixture and §1, which the batch reads (round-5 ids 15, 24, 32)
 
@@ -75,20 +79,26 @@ the argv it classifies. This unit takes `ctx` from the one resolution `mint` alr
 - At that commit `target_context` reads `{kit}` as `tools/playbook-render` and `tools/review-harness`, two paths the tree lacks, where `derive_home_ctx` reads `tools/playbook` and `tools/workflows`.
 - `tools/govkit/govkit.py#main` turns a `Refusal` into exit 2, `tools/push-main.sh#run_minter` turns any non-zero into a refused minter, and `#write_prepared_merge` there resets the merge.
 - `derive_regenerate_argvs`' docstring promises one resolution, so a probe and the argv it classifies read one `{kit}`.
+- `tools/integrations/ci/ci_emit.py` ships and an adopter has no `mint`, so the case lives in `tools/govkit/matrix.py`, which travels nowhere.
 
 ### Supersedes
 
-- Unit 122 S2's first sentence, and its `deploy` read.
+- Nothing that stands: unit 122 S2 states the `ctx` it built, with no `deploy` read.
 - Unit 122 §4's Evidence stands. `.governance/deploy.toml` still decides that `render` exits 3 there.
 
 ### Inventory
 
-None: `derive_home_ctx` is landed, and the plant of §8 F2 is a fixture's own table.
+`check_answer_dash`, a function of `tools/govkit/matrix.py`, and `mint-answer-dash`, its key in `MINT_CASES` there.
+`derive_home_ctx` is landed, and so is the plant of §8 F2, `MINT_PLANT` of that file, a fixture's own table.
 
 ### Files touched (estimate)
 
-- `tools/govkit/govkit.py`: S2
-- `tools/integrations/ci/ci_emit.py`: the fixture of §6
+- `tools/govkit/matrix.py`: the case of AC3, `#check_answer_dash`, in `MINT_CASES`
+- `tools/loop/loop.toml`, `tools/loop/guard.py`, `tools/loop/README.md`: the repair of a red DEPL-dShippedRelease-22 left, a shipped `[[selects]]` row that spelled a kit folder and now holds `kit` and `anchor`, as an adapter row does
+- `tools/integrations/README.md`: its line on that row follows, and no open unit holds the file
+- `tools/run-gates/selftest-budgets.txt`: the repair of a second red of that unit, the row `loop guard fixtures`, whose count of plants was behind
+
+Neither the engine, `govkit.py`, nor the emitter, `ci_emit.py`, is changed.
 
 ### Alternatives rejected
 
@@ -98,13 +108,13 @@ None: `derive_home_ctx` is landed, and the plant of §8 F2 is a fixture's own ta
 ## 5. Production-readiness checklist
 
 - security — N/A — the context carries gov's own derived tokens, and no target's answer reaches `mint`.
-- perf / scale — N/A — one dict per regenerate argv.
+- perf / scale — N/A — no engine line changes, and the case builds one small scratch repository and calls `mint` in its own process.
 - error / empty / loading states — a probe token this context cannot resolve fails its term, so the block does not match, and DEPL-dShippedRelease-128 grades that population.
 - observability — unit 122 S2's line prints on an accepted stop, and the `FAILED` line on a refusal.
 - risks — `canonical_ctx` carries `opt_in_all`, which no probe string reads, and `skill_home`, read under the default `runtime.harnesses`, where gov's own tree sits; DEPL-dShippedRelease-128's token walk shows both.
 - testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- migration — N/A — the row field the first repair replaces landed in this same build, so no installed state moves.
+- user docs — N/A — `help/tracker-mirror.md` quotes no line of the refusal the first repair rewords, so no word of it changes.
 
 ## 6. Acceptance criteria
 
@@ -114,17 +124,20 @@ None: `derive_home_ctx` is landed, and the plant of §8 F2 is a fixture's own ta
   Red when: a probe and the argv it classifies resolve `{kit}` from two contexts.
 - **AC2** — When `python -c` walks `cmd_mint` by `ast`, it finds no call of `load_deploy` or `target_context`.
   Red when: a target's answers reach the lander again.
-- **AC3** — When `python ci_emit.py --fixture --case mint-answer-dash` runs `mint` over
-  a fixture whose `.governance/deploy.toml` holds `stream_ownership = "a — b"`, whose moved kit's descriptor
-  names `{stream_ownership}` by §8 F2's table, and whose regenerate stub exits 3 on a satisfied `ok = true`
-  row, it exits 0 printing `regenerate stopped`.
-  Red when: `target_context` restored, the case exits 2 on `answers.stream_ownership`.
+- **AC3** — When `python tools/govkit/matrix.py --case mint-answer-dash` calls `cmd_mint` in its own process over
+  a scratch gov whose `.governance/deploy.toml` holds `stream_ownership = "a — b"`, whose moved kit's descriptor
+  names `{stream_ownership}` by §8 F2's table, whose moved kit has a home that is not its id, and whose regenerate
+  stub exits 3 on a satisfied `ok = true` row, `mint` returns 0 printing `regenerate stopped`, and the case exits 0.
+  Its first row asserts that a target's context refuses the planted answer for this kit at all.
+  Red when: `target_context` restored, `mint` ends on a Refusal, which the case reads as the exit 2 `main` gives it,
+  and the case exits 1 quoting `answers.stream_ownership`. A context with the answers left out misses too, since it
+  reads `{kit}` by the kit's id.
 
 ## 7. Gates
 
 `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `playbook render selftest` · `emitted ci self-test` · `run-gates adopter e2e`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC3 · `mint-answer-dash`, its failing case `target_context` restored in `cmd_mint` · none
+New arm: tools/govkit/matrix.py · covers AC3 · `mint-answer-dash`, its failing case `target_context` restored in `cmd_mint` · none
 
 ## 8. Open questions
 
@@ -153,10 +166,12 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC3 · `mint-answer-dash`, i
 - rev-6 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-7 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-8 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-9 · 2026-12-30 · §1, §2 S2, §3's edges to units 122 and 140, §4 Evidence, Supersedes, Inventory and Files touched, §5's perf, migration and user docs lines, §6 AC3, §7's arm, §10 · the built unit's deviation records folded, each checked against the pass commit `0547343294`: 2026-12-30-build-DEPL-dShippedRelease-126-deviation-1267 (the case lives in the deployer's matrix and calls the mint in its own process) and 2026-12-30-build-DEPL-dShippedRelease-126-deviation-1268 (DEPL-dShippedRelease-122 built S2, so the engine and the emitter are not changed, and the files are those of the case and of two repairs); 2026-12-30-build-DEPL-dShippedRelease-126-deviation-1269 departs from S9 of DEPL-dShippedRelease-22 and is left to that spec; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is `tools/govkit/govkit.py#derive_home_ctx`, the context `#derive_regenerate_argvs` there already reads, landed since this spec was written.
+The case of AC3 extends `MINT_CASES` of `tools/govkit/matrix.py`, on `tools/govkit/fixture_target.py#build_target`.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, names
 `cmd_mint` as a seam and not that function, which source shows, as the since-retired `reuse_lookup` probe missed it. The recall probe surfaced
 this round's report and unit 122, which agree with this reading.

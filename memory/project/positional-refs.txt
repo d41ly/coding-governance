@@ -21019,6 +21019,19 @@ memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-crossc
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
 memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M2	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M4	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M6	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M2	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M4	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M6	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M2	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M4	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M6	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M2	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M4	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M6	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
+memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	tools/unattended/unattended.sh:353	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	check-playbook.sh:668	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	gen_build_index.py:1621	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -30288,7 +30301,6 @@ memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-106.md	B
 memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-106.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-78.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-78.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-89.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/spec/2026-11-01-spec-DEPL-dShippedRelease-125.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/spec/2026-11-01-spec-DEPL-dShippedRelease-125.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/spec/2026-11-01-spec-DEPL-dShippedRelease-138.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35495,16 +35507,3 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M2	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M4	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M6	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M2	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M4	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md	BUILD-METHOD M6	1	1be8bb049fe513558b3447aa7a24b3d7f1d0bb3e	widened:2026-12-27-build-TOOL-dIndexedDesign-1-widen-41
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M2	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M4	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md	BUILD-METHOD M6	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M2	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M4	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	BUILD-METHOD M6	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
-memory/builds/dIndexedDesign/build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md	tools/unattended/unattended.sh:353	1	c43f03ff1109496838f68d1c46d4dc6b3fb77a5e	widened:2026-12-28-build-TOOL-dIndexedDesign-1-widen-44
