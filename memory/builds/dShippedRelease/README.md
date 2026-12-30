@@ -225,7 +225,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-89 — A render that writes nothing fails `apply`, and a stale workflow says so](spec/2026-10-30-spec-DEPL-dShippedRelease-89.md) | 29 | 2 | CLOSED | rev-8 | 2026-12-30 |
 | [DEPL-dShippedRelease-120 — the `ci-not-declared` stop names a file that exists, so the acceptance matrix passes it](spec/2026-11-01-spec-DEPL-dShippedRelease-120.md) | 30 | 2 | CLOSED | rev-9 | 2026-12-30 |
 | [DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands](spec/2026-11-01-spec-DEPL-dShippedRelease-122.md) | 30 | 2 | CLOSED | rev-10 | 2026-12-30 |
-| [DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects](spec/2026-10-30-spec-DEPL-dShippedRelease-22.md) | 30 | 2 | INPROGRESS | rev-11 | 2026-12-30 |
+| [DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects](spec/2026-10-30-spec-DEPL-dShippedRelease-22.md) | 30 | 2 | CLOSED | rev-11 | 2026-12-30 |
 | [DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv](spec/2026-11-01-spec-DEPL-dShippedRelease-126.md) | 31 | 2 | CLOSED | rev-9 | 2026-12-30 |
 | [DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`](spec/2026-11-01-spec-DEPL-dShippedRelease-127.md) | 31 | 2 | CLOSED | rev-7 | 2026-12-30 |
 | [DEPL-dShippedRelease-128 — every kit with a `[[regenerate]]` row reads accepted, and a token outside the context reds](spec/2026-11-01-spec-DEPL-dShippedRelease-128.md) | 31 | 2 | CLOSED | rev-8 | 2026-12-30 |
@@ -243,7 +243,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | CLOSED | rev-3 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 1602 bound to this build, across 4 record folder(s).
+Records: 1603 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -365,7 +365,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 650 more under prompts/ |
+| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 651 more under prompts/ |
 | reviews | `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md` (BLOCKED), `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 686 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
