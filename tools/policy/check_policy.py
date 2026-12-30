@@ -17,6 +17,8 @@ list: `arm_schema` grades each file key with the value check, `arm_shape` audits
 rows, `arm_summaries` grades the list as `policy.py lists --check` does, `arm_direction` reds a
 loop bound or deadline row that does not declare `direction = "raise-loosens"` (TOOL-dGroundRules-11),
 and `arm_on_invalid` reds what `policy.py check` refuses at HEAD (TOOL-dGroundRules-4).
+`arm_adapter_defaults` reds a row of a kit's own `POLICY_DEFAULTS` that is not its catalogue row's default
+(DEPL-dShippedRelease-125).
 `arm_reader_coverage` reds a catalogue key whose owner build has landed by `derive_landed_builds`
 (every spec's status header terminal, read at the landed revision, or a build-kind run record with a
 first-parent landing merge, TOOL-dLandedOwners-1), and that no call of READER_SHAPES in the tracked code reads,
@@ -1463,6 +1465,56 @@ def arm_single_reader(repo, path, reader_dir, const=""):
     return len(files), f"{len(files)} tracked code file(s) outside {prefix or 'the kit'}, the memory root, help/ and the self-tests", out
 
 
+# The table a kit holds the catalogue's defaults in, for an install with no policy kit to ask.
+DEFAULTS_TABLE = "POLICY_DEFAULTS"
+
+
+def read_adapter_defaults(text):
+    """-> [(line, key, value)] of each row of a module-level `DEFAULTS_TABLE = {...}` of the Python `text`, a row's part spelled by a
+    module constant read as the string that constant is given; a part that is neither is None, as both are for a table that is no
+    dict written in place. A SyntaxError raises."""
+    body = ast.parse(text).body
+    names = {n.targets[0].id: n.value.value for n in body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+             and isinstance(n.value, ast.Constant)}
+    rows = []
+    for node in body:
+        if any(isinstance(t, ast.Name) and t.id == DEFAULTS_TABLE for t in getattr(node, "targets", [getattr(node, "target", None)])):
+            pairs = list(zip(node.value.keys, node.value.values)) if isinstance(node.value, ast.Dict) else [(None, None)]
+            rows += [(node.lineno, *(getattr(part, "value", None) if isinstance(part, ast.Constant) else names.get(getattr(part, "id", ""))
+                                     for part in pair)) for pair in pairs]
+    return rows
+
+
+def arm_adapter_defaults(repo, kit):
+    """Each row of a `DEFAULTS_TABLE` of the tracked Python files of `derive_code_files` whose value is not the `default` of its catalogue
+    row, whose key no row names, or which `read_adapter_defaults` cannot read (DEPL-dShippedRelease-125 S27): a kit that says its key's
+    default where no policy kit resolves would print a stale one. The population is the rows. WHAT IT DOES NOT CHECK: a default a kit
+    holds under another name, or one it holds in shell or JavaScript."""
+    rows, bad = load_rows(kit)
+    if bad:
+        return 0, "the catalogue did not parse", [bad]
+    owed = {r.get("name"): str(r["default"]) for r in rows if "default" in r}
+    n, tables, out = 0, 0, []
+    for f in (f for f in derive_code_files(repo, kit) if f.endswith(".py")):
+        text = policy.read_text_or_none(Path(repo, f))
+        if text is None or DEFAULTS_TABLE not in text:
+            continue
+        try:
+            held = read_adapter_defaults(text)
+        except SyntaxError as exc:
+            out.append((f, f"does not parse, so no row of its {DEFAULTS_TABLE} is read: {exc}"))
+            continue
+        n, tables = n + len(held), tables + bool(held)
+        for line, key, value in held:
+            if key is None or value is None:
+                out.append((f"{f}:{line}", f"a row of {DEFAULTS_TABLE} is no literal and no constant of the module, so it is not read"))
+            elif key not in owed:
+                out.append((key, f"no catalogue row names this key with a default, and {f} holds one for it"))
+            elif str(value) != owed[key]:
+                out.append((key, f"its default reads {value!r} in {f} and {owed[key]!r} in the catalogue: write the catalogue's there"))
+    return n, f"{n} row(s) of {tables} {DEFAULTS_TABLE} table(s) against the catalogue", out
+
+
 def derive_reader_modules(reader):
     """The file names of the modules `reader` imports from its own directory, sorted: every import
     statement of the file, one inside a function included, whose `<name>.py` sits beside it."""
@@ -1763,6 +1815,7 @@ ARMS = [
     Arm("arm_limits_readers", lambda repo, kit: arm_single_reader(repo, budgets.LIMITS_NAME, kit, "LIMITS_NAME"),
         empty="announce", why="a tree with no tracked code is legal"),
     Arm("arm_kit_copies", arm_kit_copies, empty="announce", why="a tree with no tracked code is legal"),
+    Arm("arm_adapter_defaults", arm_adapter_defaults, empty="announce", why="a tree where no kit holds a default of its own is legal"),
     Arm("arm_cap_census", arm_cap_census, empty="finding", why="the census ships in the kit, so it always has rows"),
     Arm("arm_presets", arm_presets, empty="finding", why="the presets ship in the kit, so the store always holds them"),
     Arm("arm_purposes", arm_purposes, empty="finding",
@@ -3452,6 +3505,16 @@ def seed_mirror_direct_reader(repo, kit, rows):
     """The tracked consumer outside the kit made to read the mirror with readFileSync."""
     Path(repo, *CONSUMER_FILE).write_text(DIRECT_READER, encoding="utf-8", newline="\n")
     return "/".join(CONSUMER_FILE), "reads policy.json"
+
+
+def seed_adapter_default(repo, kit, rows, key=None):
+    """A tracked module outside the kit whose table holds `key`, or the first catalogue key with a default, at a value no catalogue row
+    gives, its key spelled by a constant as a kit spells one; -> the finding's key and what it says."""
+    known = next(r["name"] for r in rows if "default" in r)
+    f = Path(repo, "consumer", "defaults.py")
+    f.write_text(f'THE_KEY = "{key or known}"\n{DEFAULTS_TABLE} = {{THE_KEY: "planted"}}\n', encoding="utf-8", newline="\n")
+    run_fixture_git(repo, "add", "--", f.relative_to(repo).as_posix())
+    return key or known, "no catalogue row names this key" if key else "its default reads 'planted'"
 
 
 def build_landed_repo(rows):
@@ -8555,6 +8618,8 @@ CASES = [
     ("mirror-hand-edited", ARM["arm_mirror_parity"], seed_mirror_hand_edited),
     ("mirror-absent", ARM["arm_mirror_parity"], seed_mirror_absent),
     ("mirror-direct-reader", ARM["arm_mirror_readers"], seed_mirror_direct_reader),
+    ("adapter-default-stale", ARM["arm_adapter_defaults"], seed_adapter_default),  # a kit's own copy of a default (DEPL-dShippedRelease-125),
+    ("adapter-default-unknown", ARM["arm_adapter_defaults"], lambda repo, kit, rows: seed_adapter_default(repo, kit, rows, "zz.unknown")),
     ("kit-copies", None, run_kit_copies),  # an outcome case: typed copies of this kit, short and whole (TOOL-dFullSatchel-2)
     ("mirror-worktree-loosened", None, run_mirror_landed),  # outcome cases: the helper over a landed L
     ("mirror-stale-last-valid", None, run_mirror_landed),

@@ -607,7 +607,10 @@ build that landed. It prints no `preset`, which a diff review refuses, so the di
 It exits 2 naming `--landing` on a SHA that names no commit here, on a range that writes no run record, where the loop kit
 does not resolve, and on a recorded tip that is `-` or no commit here. With no outcome record on this node it exits 2 too on
 a commit the default branch lacks, on one no landing ended on, and on one with no merge the lander prepared under it, naming
-which. None of them falls back to the first parent. The unattended kit's `--deploy review` runs it. What it does not check:
+which. Each of those refusals opens on its class, one word: `linear-history` where no prepared merge says the tip, `unlanded`,
+`no-tip`, `no-range` for a recorded tip that is that commit itself, `run-records`, and `no-loop-kit`. The loop kit holds a review to that
+word (DEPL-dShippedRelease-125); a refusal with none, a git read that failed among them, is a pin that did not answer. None of them falls
+back to the first parent. The unattended kit's `--deploy review` runs it. What it does not check:
 that a commit with an outcome record landed.
 
 `--design-audit-runs` and `--design-audit-seed` are `review.design-audit.runs` and

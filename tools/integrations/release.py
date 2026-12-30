@@ -513,7 +513,7 @@ def read_release_line(environment, root):
 def read_line_release(sha, environment, releases, root):
     """The fields of the release record of `sha` in `environment` among `releases`, None where there is none. ValueError where
     one stands and is no record, `ReleaseReadDead` where it does not read: a commit nobody can say the end of is neither one the
-    environment has nor one it lacks."""
+    environment has nor one it is without."""
     at = releases.get(derive_release_ref(sha, environment).split("/", 3)[3])
     if not at:
         return None
@@ -544,7 +544,7 @@ def check_line_green(sha, at, root):
 
 def read_pick_candidate(environment, before, root):
     """`(landing, newest)`: the landing record of the newest commit of the first-parent line that is green and that
-    `environment` lacks, among those verified in the environment `before` it where there is one, else None; and `(sha,
+    `environment` is without, among those verified in the environment `before` it where there is one, else None; and `(sha,
     fields)` of the newest commit that has a release record here, else None. The walk ends there, whatever the record's
     outcome, so it never goes under `derive_pick_floor`: every commit under it was passed over by that release and is
     superseded here. One under a `rolled-forward` is older than what the environment runs. An environment with no record has
@@ -584,8 +584,8 @@ def check_approval_owed(environment, root):
 
 
 def run_release_pick(environment, root):
-    """`item.release.pick`: the environment's lease taken, a stale one taken over, and under it the newest landed commit it
-    lacks with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
+    """`item.release.pick`: the environment's lease taken, a stale one taken over, and under it the newest landed commit it is
+    without, with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
     held elsewhere or the environment is halted; `nothing`, the lease handed over and the release that ended the walk named,
     where there is one. The pass this node had under way at the same epoch goes on instead. Every setting and both adapters
     are read, and both probes run, before the lease is asked for. ValueError on a refusal and `ReleaseReadDead` on a read that did

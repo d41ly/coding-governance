@@ -1340,6 +1340,10 @@ key = "SessionStart {prefix}/runtime/session-binding.sh"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
+key = "SessionStart {prefix}/runtime/session-tick.sh"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
 key = "Stop {prefix}/hooks/format-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 

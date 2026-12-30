@@ -52,7 +52,8 @@ FX_OTHER = df.FX_SID_NEXT
 FX_POLICY = ".governance/policy.toml"
 #: The stub engine: a deployment an environment in `state.json`, its `file` the commit last written there, each call a line of
 #: `calls`, and `mode.json` what goes wrong: the exits its next calls of a verb take, or `blind`. A planned 5 is a swap that was
-#: made and does not run, the new deployment down, or with `old-runs` the one before it still up.
+#: made and does not run, the new deployment down, or with `old-runs` the one before it still up; a planned 40 or 45 is a swap whose
+#: answer never came back, exit 4, the new deployment up or down.
 FX_ENGINE = '''import json, pathlib, sys
 here = pathlib.Path(__file__).parent
 def read(name):
@@ -67,12 +68,13 @@ if mode.get(verb):
     (here / "mode.json").write_text(json.dumps(mode))
 if verb == "read-back" and not plan:
     code = 0 if rest[0] == now["sha"] and not now.get("down") else 2
-elif verb in ("promote", "rollback") and plan in (0, 5):
+elif verb in ("promote", "rollback") and plan in (0, 5, 40, 45):
     if rest[2] != now["id"] and not mode.get("blind"):
         code = 3
     else:
+        code = 4 if plan > 5 else plan
         made = state["made"] = state.get("made", 0) + 1
-        new = {"id": "dep-%d" % made, "sha": rest[0], "down": plan == 5}
+        new = {"id": "dep-%d" % made, "sha": rest[0], "down": plan % 10 == 5}
         now = state[env] = {**(now if plan == 5 and mode.get("old-runs") else new), "file": rest[0]}
         (here / "state.json").write_text(json.dumps(state))
 if verb != "probe":
@@ -989,6 +991,7 @@ def check_restart_fails(w):
     w.check("the next landing goes over it, and an exit of no known meaning is unreachable and tried again", rc == 0 and
             "promote · unreachable · exit 6" in said and read_outcome(w, fix) == "verified" and
             read_written(w) == (fix, False), said.strip().splitlines()[-1:])
+    check_answer_lost(w)
     stop = write_landing(w)
     write_mode(w, **{"read-current": [5]})
     rc, said = run_release(w, "tick")
@@ -1001,6 +1004,28 @@ def check_restart_fails(w):
     w.check("halt-and-alert halts it with one owner item", rc == 0 and (got.get("outcome"), got.get("route")) == (
         "halted", "halt-and-alert") and read_written(w)[1] and len(read_items(w, "release-halted")) == 1, got)
     w.check("and nobody was asked to retry", not read_items(w, "release-retry"), read_items(w, "release-retry"))
+
+
+def check_answer_lost(w):
+    """DEPL-dShippedRelease-125 AC28, with a budget free to draw on: a promotion whose swap was made and whose answer never came back. Where
+    it runs, the retry reads it back and it is verified, asked for once. Where it is down, the retry's id is stale, so nothing is
+    recorded, and the next pass promotes over what stands there and its red goes to the route."""
+    runs = write_landing(w)
+    write_mode(w, promote=[40])
+    rc, _said = run_release(w, "tick")
+    w.check("a swap whose answer was lost and that runs is verified by one promote", rc == 0 and read_outcome(w, runs) == "verified" and
+            sum(runs in ln for ln in read_calls(w, "promote")) == 1, read_calls(w, "promote")[-1:])
+    down = write_landing(w)
+    write_mode(w, promote=[45])
+    rc, said = run_release(w, "tick")
+    held = read_state(w)[0]
+    w.check("one that is down makes the retry stale, which records nothing", rc == 0 and "stale · compare-and-swap refused" in said and
+            read_outcome(w, down) is None and read_written(w) == (down, True), said.strip().splitlines()[-1:])
+    write_mode(w, promote=[5])
+    rc, said = run_release(w, "tick")
+    w.check("and the next pass promotes over it, and its red goes to the route", rc == 0 and "promote staging %s --expect %s = 5" % (
+        down, held) in read_calls(w, "promote") and "red · %s · written and not running" % down[:8] in said and
+            read_outcome(w, down) == "rolled-forward", (read_calls(w, "promote")[-1:], read_outcome(w, down)))
 
 
 def check_restart_fails_taken(w):
@@ -1063,6 +1088,11 @@ def check_restart_fails_first(w):
     write_mode(w, rollback=[5])
     _rc, said = run_release(w, "tick")
     check_halted("a rollback of a failed verify that does not run", again, said, 1)
+    mute = write_landing(w)
+    write_verify_exit(w, mute, 1)
+    write_mode(w, rollback=[4, 4])
+    _rc, said = run_release(w, "tick")
+    check_halted("a rollback whose engine never answers", mute, said, 2)
     blind = write_landing(w)
     write_mode(w, promote=[5])
     for name in ("pick", "approve-auto", "promote"):
@@ -1203,7 +1233,8 @@ CASES = {
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
 CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
-              "pick-never-fetched": "pick-dead-read", "rollback-floor": "on-fail"}
+              "pick-never-fetched": "pick-dead-read", "rollback-floor": "on-fail", "promote-drop-after-write": "promote-restart-fails",
+              "rollback-exits": "promote-restart-fails-first"}
 
 
 def run_case(case, blind):

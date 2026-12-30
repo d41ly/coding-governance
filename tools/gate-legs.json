@@ -3328,6 +3328,7 @@
       "{prefix}/lib/legacy_ledger.py",
       "{prefix}/lib/compare_base.py",
       "{prefix}/lib/coverage_join.py",
+      "{prefix}/lib/remote_userinfo.py",
       "{prefix}/lib/resolve_bash.py",
       "{prefix}/lib/resolve_kit_dir.py",
       "{prefix}/lib/resolve_prefix_token.py",

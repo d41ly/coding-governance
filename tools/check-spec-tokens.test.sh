@@ -184,7 +184,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # adding, not by a run; OWED: observed at the close.
 # RAISED 369 -> 371 by DEPL-dShippedRelease-106: its two arms over a DEFERRED spec after the ended-leg arms, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=371
+# RAISED 371 -> 373 by DEPL-dShippedRelease-125: its two arms over a DEFERRED spec after the ended-path arms, each
+# top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=373
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -636,6 +638,15 @@ arm "100 AC3 a path row whose successor is untracked REDS" 1 "$d" "STALE ENDED \
 git -C "$d" reset -q --hard "$ended"
 mkdir -p "$d/${PFX}x"; printf '#!/bin/sh\n' > "$d/$ep_p"; git -C "$d" add -A >/dev/null
 arm "100 AC3 a path row naming a tracked file REDS" 1 "$d" "STALE ENDED \`$ep_p\` — git ls-files still holds this path"
+git -C "$d" reset -q --hard "$ended"
+# DEPL-dShippedRelease-125 AC34: a DEFERRED spec leans on its path's row as on a leg's, and flipped to OPEN it is held by it. The staged
+# break: `ended-path` taken out of the kinds `read_carried_tokens` keeps, which reds the first arm.
+sed -i 's|^\*\*Status:\*\* OPEN|**Status:** DEFERRED|' "$d/$en_s"
+sed 's|`bash '"$ep_p"'` exits 0|`'"${PFX}gate-legs.json"'` exists|; s|^\*\*Status:\*\* DEFERRED|**Status:** OPEN|; s|tOne-1|tOne-2|g' "$d/$en_s" > "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-2.md"
+git -C "$d" add -A >/dev/null
+arm "125 AC34 a DEFERRED spec keeps the row of the path it names" 0 "$d" "ended-path join · 0 token(s) · 0 live spec(s) · 1 row(s)" "STALE ENDED"
+sed -i 's|^\*\*Status:\*\* DEFERRED|**Status:** OPEN|' "$d/$en_s"
+arm "125 AC34 and flipped to OPEN it is held by that row, no hit" 0 "$d" "ended-path join · 1 token(s) · 1 live spec(s) · 1 row(s)" "[path]"
 git -C "$d" reset -q --hard "$ended"
 
 # ---- TOOL-aRepatriatedFork-54: a REPO-ROOT install grades bare file names, whatever prefix this

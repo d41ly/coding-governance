@@ -471,8 +471,8 @@ renders the build index and commits first (DEPL-dShippedRelease-82). Asked ahead
 build, and where no row reads CLOSED one more line names the flip it owes. Asked again after it, it exits 0.
 
 `test_parents_admit(build, root)` is that `land` as a yes or no, for a caller that lands nothing: it is true exactly
-where the verb answers `land`, prints nothing, declares no wait and moves no link, and a refused read or a missing kit
-is false. Both take every read from `read_landing_parents`, and the verb takes its `land` from the test, so there is
+where the verb answers `land`, prints nothing, declares no wait and moves no link. A refused read, a tip the remote did not
+give and a missing kit are no answer, and raise (DEPL-dShippedRelease-125). Both take every read from `read_landing_parents`, and the verb takes its `land` from the test, so there is
 one rule. The plant `parents-one-rule` asks both over a table of builds.
 
 A refused read exits 2. Under `deps.landing = "test-decides"` a parent not landed admits the landing where
@@ -507,7 +507,9 @@ or one exit row with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, 
 unless the chain holds one of that slug and tree still standing: once an exit row has taken it out, the same tree joins
 again at the tail (DEPL-dShippedRelease-103). Its `parents-admit` is `yes` where `test_parents_admit` is true on
 the node that queues it, the one that holds the build's rows and head, and `no` otherwise; an entry without the key
-reads `no`, and nothing asks again for a tree whose entry stands. A spec run queued ahead of its flip reads `no`, and its
+reads `no`. Queued again on a tree whose entry stands, a build gets one more entry only where that answer has changed, as a verdict
+that turns green changes it under `test-decides`, and it keeps the place of its first; where the parents do not read, no entry is
+written (DEPL-dShippedRelease-125). A spec run queued ahead of its flip reads `no`, and its
 flip is a new tree, whose own entry is the build's newest and is the one judged.
 `write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
 slug and tree before it is passed over, and under the `why` `landed` every entry of that slug, whatever its tree; no entry
@@ -763,13 +765,15 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 wait, `landing-review`, which `write_review_wait` declares to `flow.wait-ceiling` and the disposal closes. Past it the runtime kit's
 sweep raises the owner item `landing-review-stalled`, and no walk declares it again. Its answers run nothing: `re-fire` is this verb
 with `--refire`, which fires a `pending` review once more and refuses any other, and `dispose-with-reason` is the verb below
-(DEPL-dShippedRelease-106):
+(DEPL-dShippedRelease-106). Where the pin refuses with a class, no review could run: nothing fires, the field stays, `write_pin_item`
+raises that same item once, its key naming the class and `dispose-with-reason` recommended, and the verb exits 3
+(DEPL-dShippedRelease-125):
 
 | `review` | what the verb does | exit |
 |---|---|---|
 | `disposed · …`, `not-placed · …`, as `REVIEW_PASSES` reads them | prints it | 0 |
 | `pending`, which only this verb writes, once the trigger exited 0 | prints `fired already` and the pin, or why this node cannot pin | 3 |
-| `unfired`, its value from `LANDING_UNSET` | asks for the breakpoint, as above | 0 or 3 |
+| `unfired`, its value from `LANDING_UNSET` | asks for the breakpoint, as above, and names the class of a pin that refuses | 0 or 3 |
 | any other value | names it, fires and writes nothing | 2 |
 | no record, or one that is refused | prints that state | 1 |
 | a dead probe | prints that state | 2 |
@@ -869,7 +873,7 @@ can write its key, and which round of this landing's review a return is of, sinc
 A review that nobody can finish has no report either: its agents died and are not run again, or a finding stays without a verdict.
 `run_reason_disposal(sha, reason, root)` (DEPL-dShippedRelease-130), the verb `dispose-with-reason <sha> --reason <text>`, ends it by a
 person's word. `write_reason_record(sha, reason, ref, root, base)` writes a report that reads `BLOCKED` over one confirmed finding, whose
-`reason` cell holds that text, whose `lens` is `owner` and whose `ref` is `landing:<sha8>`. So the reason is filed as one patch request,
+`reason` cell holds that text, whose `lens` is `owner` and whose `ref` is `landing:<sha8>`, or `pin:<class>` where the pin refuses. So the reason is filed as one patch request,
 and the field reads `disposed · 1 finding(s) · <record>`:
 
 | the reason, or the landing | `dispose-with-reason` | exit |
@@ -877,12 +881,13 @@ and the field reads `disposed · 1 finding(s) · <record>`:
 | any text, on a landing whose range the pin answers | writes the record and disposes it | the disposal's |
 | blank, or `-`, which the harness writes for an empty cell | says so | 2 |
 | a landing disposed already | prints the field | 0 |
-| a range the pin refuses | prints `no range · <why>`, and writes a report that states none only where `test_report_names_landing` admits one | 2 |
+| a range the pin refuses | prints `no range · <class> · <why>`, writes a report that states none and disposes it, as `test_pin_excused` admits | the disposal's |
 | a pin that is a dead probe, or a landing whose record names no unit | says so | 2 |
 | another record of this landing there already | as `record-clean` | as `record-clean` |
 
-It writes nothing in the rows that exit 2. `test_report_names_landing` admits no report without a range today, so on a node that cannot
-tell the range this verb is no way out yet: run it on the node that landed the commit. The one exception is DEPL-dShippedRelease-131's.
+It writes nothing in the rows that exit 2. `test_pin_excused(facts, verdict, sha, root)` is the one way a report without a range names a
+landing (DEPL-dShippedRelease-125): it reads `BLOCKED` on one confirmed finding whose `ref` is `pin:<class>`, and the pin refuses with that
+class now. On a node where the pin answers the same report is `forged · landing`, so run this verb first on the node that landed the commit.
 `render_cell` folds the reason as the review harness folds a cell, each run of line ends to a space and each bar escaped, so no reason
 makes a second row, a heading or a verdict of its own.
 
@@ -905,7 +910,8 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | `disposed · <n> finding(s) · <report>`, and each term of the table below holds | passes |
 | `pending`, `unfired` | held, the word itself |
 | `disposed` and any other text, where a term does not hold | held, `forged · <term>`, the first that fails |
-| `disposed`, each other term holding, on a node that cannot tell the landing's range | held, `unpinned · <why>` |
+| `disposed`, each other term holding, on a node whose pin refuses the landing | held, `pin refused · <class> · <why>` |
+| `disposed`, each other term holding, on a node that derives an older tip than the report starts at | held, `unpinned · <why>` |
 | `disposed`, each other term holding, over a report whose range has a name for an end | held, `range unreadable` |
 | `disposed`, `path` and `verdict` holding, in an install with no review harness kit | held, `no workflows kit` |
 | any other value, an empty or absent field, or a `not-placed` not borne out | held, `forged` |
@@ -1016,7 +1022,7 @@ rule answers which report, the first line that fits:
 On `AppendixMissing` and `FindingsMissing` `dispose-landing` prints the line, files nothing and exits 2, and the close reads
 `forged · count`. A field that counts 0 over a `BLOCKED` report is held ahead of them, by the term `verdict`.
 
-`test_report_names_landing(facts, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
+`test_report_names_landing(facts, verdict, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
 it has to be this landing's: its head a prefix of `<sha>`, its base a prefix of the tip before the landing, seven digits or more. A
 report that reads `none`, an end of fewer than seven digits among them, or `ambiguous`, a second range, names no landing, and
@@ -1026,9 +1032,9 @@ neither does one whose first line is no `diff-review` binding, whatever its rang
 close holds on it and never calls it forged. That is a word on the report, where `unpinned` is one on this node and another node may
 answer. The tip before the landing is the one the review was pinned from: `read_pin_range(sha, root)` (DEPL-dShippedRelease-109)
 asks the harness's own `review_pin.py --landing` for
-its `base` and where that is from. A refusal of the pin is this node's `unpinned`, with the pin's words, a landing whose range writes no one run
-record among them, and a pin that does not
-start, answer in time or print one is a dead probe, which `close` and `dispose-landing` refuse, exit 2. The pin takes the tip from
+its `base` and where that is from. A refusal of the pin raises `PinRefused`, its class first, a landing whose range writes no one run
+record among them, and the close holds on `pin refused · <class>` (DEPL-dShippedRelease-125). A pin that does not
+start, answer in time, name a class or print a base is a dead probe, which `close` and `dispose-landing` refuse, exit 2. The pin takes the tip from
 `outcome`, so two nodes can answer two of them for one landing, the one derived from the graph never the later:
 
 | the report starts at | the node whose lander recorded the tip | a node that derives it |
@@ -1038,7 +1044,7 @@ start, answer in time or print one is a dead probe, which `close` and `dispose-l
 | a commit between the derived tip and `<sha>` | `forged · landing` | `unpinned`: it may be the recorded tip |
 | any other commit | `forged · landing` | `forged · landing` |
 
-A node that has no record and derives no tip answers `unpinned` for every report that ends on `<sha>`. So an honest report of one
+A node that has no record and derives no tip answers `pin refused` for every report that ends on `<sha>`. So an honest report of one
 node is never called forged on another. `dispose-landing` refuses what reads `unpinned` too, exit 2, and says why.
 
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
@@ -1127,7 +1133,7 @@ that `check_unleased` finds over, or another run's, can fence nothing (DEPL-dShi
 WHOSE LEASE LETS IT BY (DEPL-dShippedRelease-94). `test_late_records_lease(slug, root)`, the verb `late-records --slug
 <slug>`, is asked by `close` before it owes the driver a landing, and by the lander before its turn and again before each
 push. It exits 0 or 1 and prints one line, `late-records — <slug> · terminal`, `· carry-forward · <cause>` or
-`· refused · <why>`:
+`· refused · <why>`, and 2 where a read is dead, on which the close holds as `dead probe` (DEPL-dShippedRelease-125):
 
 | the lease, by `--claims` and the driver's `--lease fence` | the newest landing defers a unit | exit |
 |---|---|---|
@@ -1136,7 +1142,7 @@ push. It exits 0 or 1 and prints one line, `late-records — <slug> · terminal`
 | another run's | yes | 0 |
 | this session's | either | 1, since the plain `--land` is fenced on it |
 | not terminal | no | 1 |
-| not read: `--claims`, `offline`, exit 2, a record that reads `unknown`, or a line or a cause it does not know | either | 1 |
+| not read: `--claims`, `offline`, exit 2, a record that reads `unknown`, or a line or a cause it does not know | either | 2 |
 
 A slug names no commit, so `test_newest_carried` takes the landing off the landing records: the one no other recorded landing
 of the build contains. What this does not check: a lease the next run takes between the last read and the push, beside which

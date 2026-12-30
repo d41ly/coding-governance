@@ -12725,6 +12725,8 @@ HO_ACTIVE=""; HO_UNITS=""; HO_ASKS=""; HO_RECIPE=""
 # free-text reason. One line, the commands joined with ` && `, prefixed by the tree they run in:
 # under `in-place` the lander prepares and lands from the run's own worktree; under `primary` the
 # run branch is merged `--no-ff` into the primary tree's default branch and the lander pushes it.
+# The landing itself is `render_land_command`'s, so it takes its turn in the landing queue where there is one
+# (DEPL-dShippedRelease-125 S6).
 # No machine path is written, because the line lands in a tracked record that other nodes read.
 #
 # TOOL-dUnstuckLanding-14 S9 - THE LAST COMMAND SETTLES THE RECORD, so the landing an owner runs also
@@ -12741,7 +12743,7 @@ render_handoff_recipe() { # slug · run-state file -> the recipe on stdout; 1 wh
   local slug=$1 rel=$2 br
   [ -n "$LANDER" ] || return 1
   if [ "$LANDER_MODE" = in-place ]; then
-    printf 'in the run worktree: %s --prepare --slug %s && %s --land --slug %s && %s' "$LANDER" "$slug" "$LANDER" "$slug" "$(read_settle_command "$slug")"
+    printf 'in the run worktree: %s --prepare --slug %s && %s && %s' "$LANDER" "$slug" "$(render_land_command "$slug")" "$(read_settle_command "$slug")"
     return 0
   fi
   fact "$rel" run-branch >/dev/null; br=$_fact; br=${br#refs/heads/}

@@ -3,6 +3,7 @@ AGENTS.md	23597
 coding-governance-agents.template.md	13695
 memory/builds/aQuarriedLantern/spec/2026-08-03-spec-aQuarriedLantern-1.md	63810
 memory/builds/dClosedLoop/spec/2026-10-20-spec-PLAY-dClosedLoop-1.md	122396
+memory/builds/dShippedRelease/spec/2026-10-30-spec-DEPL-dShippedRelease-106.md	77276
 memory/guides/BUILD-METHOD.md	28351
 memory/guides/UNATTENDED-PROTOCOL.md	66860
 skills/session-kickoff/SKILL.md	18369
