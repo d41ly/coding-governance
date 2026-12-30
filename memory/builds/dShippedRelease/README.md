@@ -243,7 +243,7 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | CLOSED | rev-3 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 1617 bound to this build, across 4 record folder(s).
+Records: 1621 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -369,9 +369,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-30-review-DEPL-dShippedRelease-22-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 688 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md`, `2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md` and 87 more under build/ |
+| widen | `2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md`, `2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md` and 90 more under build/ |
 | research | `2026-12-30-build-DEPL-dShippedRelease-78-triage.md`, `2026-12-30-build-DEPL-dShippedRelease-144-triage.md` and 25 more under build/ |
-| logs | `2026-12-30-build-DEPL-dShippedRelease-9-1-acceptance-ledger.md`, `2026-12-30-build-DEPL-dShippedRelease-78-fix-round1.md` and 137 more under build/ |
+| logs | `2026-12-30-build-DEPL-dShippedRelease-9-1-acceptance-ledger.md`, `2026-12-30-build-DEPL-dShippedRelease-78-fix-round1.md` and 138 more under build/ |
 | open asks | `BACKLOG.md`, 21 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->

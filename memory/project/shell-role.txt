@@ -80,7 +80,7 @@ tools/memory-tree/marker-contract.test.sh	681	170f869b856236e9df730ec020f21d26b5
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	596	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
-tools/playbook/adopt-playbook.sh	638	3f2fe690ff0f7b4c81fd808dc0baee26f0ab3810	widened:2026-12-30-build-DEPL-dShippedRelease-78-widen-71
+tools/playbook/adopt-playbook.sh	641	66cd6431392f545250b2caae0572bdaf9faeb3bc	widened:2026-12-30-build-DEPL-dShippedRelease-26-widen-89
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	237	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
@@ -92,7 +92,7 @@ tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c450
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
 tools/roles/adopt-roles.test.sh	5553	5fd8ea523b1011a6b328a37b40a6d17f860101e6	widened:2026-12-27-build-TOOL-aLeanOrder-1-widen-6
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/run-gates/adopt-run-gates.test.sh	418	17ecc8a1b915eeebdcb161fc4f7f278bc6187b26	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-68
+tools/run-gates/adopt-run-gates.test.sh	446	66cd6431392f545250b2caae0572bdaf9faeb3bc	widened:2026-12-30-build-DEPL-dShippedRelease-26-widen-90
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/orphan.sh	7	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/queued.sh	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -108,7 +108,7 @@ tools/run-gates/run-gates.evidence.test.sh	3213	7c0183cf8a695e90602c6a7a32367c8c
 tools/run-gates/run-gates.gov.test.sh	861	1fd4d6318f9c26209df455f6504b19fd298afc37	widened:2026-12-23-build-TOOL-dMendedMail-16-widen-3
 tools/run-gates/run-gates.runlog.test.sh	1048	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-24-widen-5
 tools/run-gates/run-gates.sh	4196	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
-tools/run-gates/run-gates.test.sh	4162	3a0b94c3a1bd8b38e5a7b9c0f0ac1ae61ae29f30	widened:2026-12-26-build-TOOL-aProppedDoor-1-widen-1
+tools/run-gates/run-gates.test.sh	4249	66cd6431392f545250b2caae0572bdaf9faeb3bc	widened:2026-12-30-build-DEPL-dShippedRelease-26-widen-91
 tools/run-gates/run-gates.turnstile.test.sh	1263	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/run-gates/run-held-wsl.sh	461	536bf37bafccd09132a20a619565d6b5ed6ec7c3	widened:2026-12-30-build-DEPL-dShippedRelease-22-widen-88
 tools/run-gates/run-selftests.sh	1777	d6fe0794c76da9cd21c4ab9d37d30cd165e7c76b	widened:2026-12-27-build-TOOL-dIndexedDesign-16-widen-40
