@@ -12,6 +12,7 @@
 | [2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md](../build/2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-3 |
+| [2026-12-30-prompt-TOOL-aForeignRunner-2-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md) | research | — |
 

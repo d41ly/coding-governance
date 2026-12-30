@@ -993,7 +993,6 @@ tools/check-wiring.sh::derive_health_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/check-wiring.sh::read_fragment_keys	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.sh::read_listed_attr	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.sh::read_listed_attrs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/check-wiring.sh::read_tree_listing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.sh::resolve_health_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.sh::resolve_remote_sh	none	1	5011f58edb7d4aa8854e7b6d713cddc644f74d74	seeded
 tools/check-wiring.sh::settings_json	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
