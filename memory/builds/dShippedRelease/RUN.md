@@ -604,3 +604,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T01:13:17Z dispatch · item 77f337fd DEPL-dShippedRelease-127 · reason tools/govkit/matrix.py tools/integrations/ci/ci_emit.py
 
 2026-12-30T01:13:19Z brief · item DEPL-dShippedRelease-127 · reason 11d9f4572bb2 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md
+
+2026-12-30T01:40:53Z dispatch · item a8d45e5d DEPL-dShippedRelease-128 · reason tools/govkit/matrix.py
+
+2026-12-30T01:40:55Z brief · item DEPL-dShippedRelease-128 · reason 63acdbf37516 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-128-build-brief.md
