@@ -1605,3 +1605,7 @@ gov-spec-writer	-	b3faa4e96c35	ad33990d9e8b8f1ea	state	4
 gov-spec-writer	-	b3faa4e96c35	ad33990d9e8b8f1ea	locate	0
 gov-spec-writer	-	b3faa4e96c35	ad33990d9e8b8f1ea	method	0
 gov-spec-writer	-	b3faa4e96c35	ad33990d9e8b8f1ea	content	9
+gov-builder	-	-	a75adf77a9087af76	state	9
+gov-builder	-	-	a75adf77a9087af76	locate	9
+gov-builder	-	-	a75adf77a9087af76	method	3
+gov-builder	-	-	a75adf77a9087af76	content	53
