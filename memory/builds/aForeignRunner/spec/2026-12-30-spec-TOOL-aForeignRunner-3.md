@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md](../build/2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md) | research | — |
@@ -78,6 +80,7 @@ All PINNED on node a on 2026-12-30, over HEAD's history of 17426 commits. The ro
 | one `cat-file --batch` and one `awk` over them | 1.3 s | PINNED |
 | a 289159-byte record through the coprocess, and through `git show` | 615 ms, and 93 ms | PINNED |
 | `opened:` read through `sed` and `head`, once per README | 76 ms each, about 23 s | PINNED |
+| one `declare -p _SUBJ` over the 17426 subjects, its output dropped | 13 ms | PINNED |
 | one `rev-list --reverse` over a range | about 0.1 s | PINNED |
 | C · a whole cold run | 1979 s: the walk 723, the grading 659, the run-state reads 427 | PINNED |
 | C · its first pass, the subject cache and the store | 136 s, 12 s and 13 s | PINNED |
@@ -95,6 +98,12 @@ An associative array the caller declares: unit id to the commits whose attributi
 legs already build it beside `_SUBJ`, as `BR_CANDS` and `PO_CANDS`, and each is renamed to it. `build_commit` honours it
 only where `_SUBJ` and `_BC_MEMO` are declared too, because all three rest on a HEAD that does not move.
 
+`build_commit` finds each cache by its name, once per call and before the walk, with `compgen -A arrayvar`: the two old
+ones, this map and `_BC_FILES`. That lists an array only where it was declared with a value, an empty one included, so a
+caller opts in with `declare -A <name>=()`, and a bare `declare -A <name>` does not opt in. `declare -p`, which asked for
+the two old ones before, prints the whole array to answer. That costs the 13 ms of the table for the subjects and more
+for the memo's lists, on every call this unit exists to make cheap.
+
 1. The range list comes from `_BC_MEMO`, under today's key, which `check-pass-order.sh` also reads.
 2. The list is indexed once per key into `_BC_AT`, commit to place, with the length beside it. One index is held, for the
    last key asked. Units come grouped by build, so an index serves a whole build.
@@ -109,8 +118,9 @@ only where `_SUBJ` and `_BC_MEMO` are declared too, because all three rest on a 
 ### `_BC_FILES`, the file lists
 
 `read_commit_paths <sha>…` runs one `GIT show --pretty=format:%H%x09 --name-only --stdin` over the distinct commits it is
-given, and nothing at all for none, because `git show` with an empty list shows HEAD. It must be `show`: `log` prints no
-diff for a merge, where `show` prints the combined one that `build_commit` reads today.
+given, and nothing at all for none, because `git show` with an empty list shows HEAD. It finds `_BC_FILES` by the same
+`compgen`, and returns with nothing read where the caller has not opted in. It must be `show`: `log` prints no diff for a
+merge, where `show` prints the combined one that `build_commit` reads today.
 
 - A line that ends in a raw tab opens a commit. Git quotes a path that holds a tab, so no path can read as one.
 - The output is captured whole and split in memory, with globbing off. A `read` loop on a pipe takes one byte per call,
@@ -153,8 +163,9 @@ It runs once, after the store's lookup and before the grading loop, over the uni
 - The probe behind the base, for a unit with no row, is `build_commit` again, so it starts no process past the range's
   one `rev-list`.
 - With no miss, no batch runs, so a warm run costs what it costs now, less the `opened:` reads.
-- `opened:` is the first README line that opens with it, its leading white space dropped, as `sed` and `head` give it. A
-  trailing CR stays, so a CRLF README is skipped as it is today.
+- `opened:` is the first README line that opens with it, its leading white space dropped, as `sed` and `head` give it. Bash
+  reads it, except a value that ends in a CR, which goes to the `sed` and `head` pipeline it had. On Windows `sed` drops
+  that CR and the README is graded, and elsewhere the CR stays and the README is skipped, so each platform keeps its answer.
 
 The leg's bytes and the library's are part of the store's key, so the first run on every node after this lands is cold.
 
@@ -350,12 +361,16 @@ break and GREEN after, by a direct run of its block. The suites wait for the own
 ## 9. Revision log
 
 - rev-1 · 2026-12-30 · initial draft.
+- rev-2 · 2026-12-30 · two deviations of the built unit folded into §4 and §10, by
+  `2026-12-30-build-TOOL-aForeignRunner-3-deviation-2` and `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3`: an
+  `opened:` value ending in a CR keeps the pipeline it had, and each cache is found by name with `compgen -A arrayvar`.
 
 ## 10. Reuse audit
 
 The seam is `build_commit` in `tools/unattended/lib-unattended.sh` with its two opt-in caches, `_SUBJ` and `_BC_MEMO`. The
-new caches opt in the same way. No reuse scout ran for this unit, so the finding rests on reading that function, both legs and
-the coprocess verbs whole. The candidate maps and the batched short-sha read with its fallback are already in the legs
+new caches opt in the same way, and `build_commit` now finds all four by name with `compgen -A arrayvar`, so an array
+declared with no value does not opt in. §4 holds why `declare -p` is too dear for that. No reuse scout ran for this unit,
+so the finding rests on reading that function, both legs and the coprocess verbs whole. The candidate maps and the batched short-sha read with its fallback are already in the legs
 (`TOOL-dQuietDisk-2`, `TOOL-dQuietDisk-3`), and the counting `git` stub is in the walk memo's arm (`TOOL-aSparedSpawn-11`).
 No existing seam fits a batched read of file lists: nothing in the kit reads more than one commit's list at a time.
 
