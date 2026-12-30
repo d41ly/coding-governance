@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** INPROGRESS · rev-11 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-11 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -25,8 +25,12 @@
 | [2026-12-30-build-DEPL-dShippedRelease-125-deviation-1335.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-deviation-1335.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-125-deviation-1336.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-deviation-1336.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-125-triage.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-triage.md) | research | — |
+| [2026-12-30-build-DEPL-dShippedRelease-125-widen-78.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-widen-78.md) | widen | — |
+| [2026-12-30-build-DEPL-dShippedRelease-125-widen-79.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-widen-79.md) | widen | — |
+| [2026-12-30-build-DEPL-dShippedRelease-125-widen-80.md](../build/2026-12-30-build-DEPL-dShippedRelease-125-widen-80.md) | widen | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-12-30-prompt-DEPL-dShippedRelease-125-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-125-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 |
 
 <!-- /gen:spec-records -->
