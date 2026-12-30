@@ -111,6 +111,7 @@ method carriers (every pointer declared)	6.4	1	d	2026-11-22	runner
 method-carriers self-test	32.0	2	a	2026-09-24	runner
 micro-format definitions	24.1	1	a	2026-09-06	runner
 micro-format gate selftest	101.5	2	a	2026-09-24	runner
+mint descriptors	0.5	1	d	2026-12-30	python <prefix>/govkit/matrix.py --case mint-descriptors over the worktree at c8482c22bd with the pass applied, timed by bash time, one run, build pass of DEPL-dShippedRelease-144
 offer selftest	342.0	1	d	2026-12-29	direct CLI, the leg's cases one after another over one world by offer.run_offer_cases, every one held, build pass of DEPL-dShippedRelease-16, box load not measured and the same cases took under half that an hour before; not a run of the leg
 pass-order history	1053.6	2	a	2026-09-24	runner
 placeholder-catalogue self-test	13.7	2	a	2026-09-24	runner

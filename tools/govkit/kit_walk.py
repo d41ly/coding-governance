@@ -850,6 +850,46 @@ def check_attend_retrust_case(w):
                 w.read_orders(t) == {row["id"]: "applied"}, (rc, w.read_fired(), out))
 
 
+def write_backlog_move(w, t, text):
+    """The move that the order `text` tells a person to make, made in the target `t` as it says, over a backlog of one open ask: each command
+    is the one printed there with its blanks filled, run from the root of the target, and each has to exit 0. The two answers a person
+    signs are signed with no verdict in them, since that backlog asks for none. The program is this checkout's own, because the target of
+    a case holds four files of that kit alone, and the last step is the one the program prints: the mode in the target's conf."""
+    folder, slug, unit = "memory/builds/fxMove", "fxMove", "TOOL-fxMove-1"
+    for rel, said in {"memory/backlog/TOOL.md": f"# TOOL backlog\n\n- {unit} · OPEN · an ask nothing closes\n",
+                      "memory/project/stale-header-waiver.txt": "# no waived header\n",
+                      f"{folder}/README.md": f"---\nslug: {slug}\nnode: a\nopened: 2026-01-01\nstreams: one\nroster: TOOL\nids:\nstatus: OPEN\n---\n\n# {slug}\n",
+                      ".memory-tree.conf": FX_SHARDS[".memory-tree.conf"] + 'MEMORY_ROOT=memory\nDISCIPLINES="one"\nFAMILIES="one:TOOL"\n'}.items():
+        (t / rel).parent.mkdir(parents=True, exist_ok=True)
+        (t / rel).write_text(said, encoding="utf-8", newline="\n")
+    w.case.write_target_commit(t)
+    home = govkit.resolve_kit_dir("memory-tree", "migrate_backlog.py", KIT)
+    plan, move = (re.search(rf"python \S+/migrate_backlog\.py ({flag} .*)", text)[1] for flag in ("--plan", "--write"))
+
+    def run_printed(flags):
+        """One printed command, its flags filled -> what it said."""
+        p = subprocess.run([sys.executable, str(home / "migrate_backlog.py"), *flags.split()], cwd=str(t), capture_output=True, encoding="utf-8",
+                           errors="replace", timeout=300)
+        w.check(f"the printed command `{flags.split()[0]}` exits 0", p.returncode == 0, (flags, p.returncode, p.stdout[-900:] + p.stderr[-900:]))
+        return p.stdout
+    run_printed(re.sub(r"<a build's folder[^>]*<slug>[^>]*>", f"{folder}/build", plan).replace("<unit id>", unit))
+    sheets = "".join(f"- the {kind} worksheet: `{rel}` · blob `{blob}`\n" for kind in ("same-id", "triage") for rel, blob in (
+        (path.relative_to(t).as_posix(), w.git(t, "hash-object", "--", path.relative_to(t).as_posix())) for path in (t / folder / "build").glob(f"*-{kind}.tsv")))
+    signed = {kind: f"{folder}/build/signed-{kind}.md" for kind in ("same-id", "triage")}
+    for rel in signed.values():
+        (t / rel).write_text(f"# signed\n\n{sheets}\n| Ask | Verdict | Field |\n|---|---|---|\n", encoding="utf-8", newline="\n")
+    w.case.write_target_commit(t)
+    move = move.replace("<slug>", slug)
+    for kind, rel in signed.items():
+        move = move.replace(f"{kind}=<path>", f"{kind}={rel}")
+    said = run_printed(move)
+    conf = t / ".memory-tree.conf"
+    conf.write_text(conf.read_text(encoding="utf-8").replace(*(files[".memory-tree.conf"].strip() for files in (FX_SHARDS, FX_BUILDS))), encoding="utf-8", newline="\n")
+    w.check("the move leaves the ask in its build's own file and no family file", unit in (t / folder / "BACKLOG.md").read_text(encoding="utf-8") and
+            not (t / "memory/backlog/TOOL.md").exists() and 'set BACKLOG_MODE="builds"' in said, said)
+    w.case.write_target_commit(t)
+
+
 def check_backlog_case(w):
     """AC8: over a target on shards the walk stops with an order that holds both commands of the move, and over one that has moved the step
     reads applied and leaves none. A blank mode reads as the kit's own reader says."""
@@ -870,10 +910,10 @@ def check_backlog_case(w):
                 rc == 1 and w.read_orders(t) == {FX_UPDATE_HOOKS[0]: "open"} and w.read_steps(t) == {FX_BACKLOG: "failed"} and w.read_items() == [] and
                 f"govkit attend — {FX_BACKLOG} · attended · it is yours to run as it says above, and it and what follows stay open: do it, commit, and run "
                 "this again, which takes it as done" in out.splitlines() and "· failed ·" not in out, (rc, w.read_steps(t), out))
-        (t / ".memory-tree.conf").write_text(FX_BUILDS[".memory-tree.conf"], encoding="utf-8")
+        write_backlog_move(w, t, (t / name).read_text(encoding="utf-8"))
         w.remove_fired()
         rc, out = w.run_attend(t)
-        w.check("once the tree has moved the step is taken as done and the hook runs", rc == 0 and w.read_steps(t) == {FX_BACKLOG: "applied"} and
+        w.check("once the tree has moved, by the printed commands (DEPL-dShippedRelease-144), the step is taken as done and the hook runs", rc == 0 and w.read_steps(t) == {FX_BACKLOG: "applied"} and
                 w.read_fired() == {"legacy_ledger": ["seed --all"]}, (rc, w.read_steps(t), out))
 
 

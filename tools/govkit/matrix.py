@@ -20,7 +20,9 @@ descriptors' outcome probes exist to resolve.
 
 `--case <name>` runs one entry of `MINT_CASES` alone, the cases of gov's own landing step, which no adopter has
 (DEPL-dShippedRelease-122). With no argument every one of them runs beside the shapes, `mint-regenerate-kits` too, which
-takes minutes: no other case sees a kit whose own regenerate stops a landing (DEPL-dShippedRelease-145).
+takes minutes: no other case sees a kit whose own regenerate stops a landing (DEPL-dShippedRelease-145). `--case mint-all`
+runs them all without the shapes, over the one clone. `--case mint-descriptors` is a leg of its own with no guard, since
+a row of any kit's descriptor, or an answer of gov's own, can red it (DEPL-dShippedRelease-144).
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 
 def derive_install_prefix() -> str:
@@ -240,16 +243,14 @@ def check_regenerate_tokens(descs: dict) -> list[tuple[str, str]]:
     its brace still in it, and a miss in a probe fails the term, so the stop that the row accepts reads as a refusal
     (DEPL-dShippedRelease-128). A kit with no such row is not read: its tokens are a target's to answer.
     """
-    rows = set()
-    for eid, (desc, _p) in descs.items():
-        regens = desc.get("regenerate") or []
-        if not regens:
-            continue
-        ctx = govkit.derive_home_ctx(ROOT, eid, desc)
-        read = {str(a) for blk in regens for a in blk.get("argv") or []}
-        for oc in desc.get("outcome", []):
-            read |= derive_probe_paths(oc, True) | derive_probe_paths(oc, False)
-        rows |= {(eid, token) for text in read for token in govkit.resolve_tokens(text, ctx)[1]}
+    kits = [eid for eid, (desc, _p) in descs.items() if desc.get("regenerate")]
+    ctxs = {eid: govkit.derive_home_ctx(ROOT, eid, descs[eid][0]) for eid in kits}
+    rows = {(eid, token) for eid, *_said, missing in govkit.scan_entry_argv(
+        descs, kits, ROOT, {}, ("[[regenerate]]",), lambda eid, _desc: ctxs[eid]) for token in missing}
+    for eid in kits:
+        for oc in descs[eid][0].get("outcome", []):
+            for text in derive_probe_paths(oc, True) | derive_probe_paths(oc, False):
+                rows |= {(eid, token) for token in govkit.resolve_tokens(text, ctxs[eid])[1]}
     return sorted(rows)
 
 
@@ -759,14 +760,42 @@ def check_role_move(tmp: pathlib.Path) -> None:
 
 
 # ------------------------------------------------------------------------------- gov's own landing step, `mint`
+# >>> git_env_leaks_py -- canonical copy: git_env_leaks.py in the gov lib dir (byte-identical; gated)
+# The eight location variables git EXPORTS to a hook, which reach any subprocess the hook starts and
+# name another tree than the one a reader was pointed at; and the four pathspec-mode variables a
+# caller can carry, which turn a `:(glob)` pathspec into a literal name that matches nothing.
+GIT_ENV_LEAKS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_NAMESPACE",
+    "GIT_PREFIX",
+    "GIT_LITERAL_PATHSPECS",
+    "GIT_GLOB_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+)
+# <<< git_env_leaks_py
+
 #: What a mint case's git and children run under: no config of this machine, so an identity, a signing rule or a
-#: hook path of the user's own cannot decide a case.
-MINT_ENV = dict(ROLE_ENV, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
-#: A table no verb reads, on each kit `mint` re-renders. Its one string is an answer of gov's own `deploy.toml` that a
-#: target's context refuses, so a `mint` that read an exit in that context would end there and not go on.
-MINT_PLANT = NL + "[mint-plant]" + NL + 'answer = "{stream_ownership}"' + NL
+#: hook path of the user's own cannot decide a case, and no variable by which a hook that started this run would
+#: send a case's git to another repository (DEPL-dShippedRelease-144 S31).
+MINT_ENV = {key: value for key, value in dict(ROLE_ENV, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull).items()
+            if key not in GIT_ENV_LEAKS}
 #: The kit that `mint-moved-kit` moves, and whose context `check_answers_armed` reads.
 MINT_KIT = "integrations"
+
+
+def render_mint_plant(deploy: dict) -> str:
+    """A table no verb reads, for the descriptor of each kit `mint` re-renders: it names every answer `deploy` holds.
+
+    A target's context grades an answer only where the entry's descriptor names it, and gov's own file holds some that it
+    refuses. So a `mint` that read an exit in that context would end there and not go on.
+    """
+    return NL + "[mint-plant]" + NL + "".join(f'{key} = "{{{key}}}"' + NL for key in deploy.get("answers") or {})
 
 
 def run_in_clone(clone: pathlib.Path, *argv: str) -> subprocess.CompletedProcess:
@@ -780,12 +809,13 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
 
     The tracked `.governance/deploy.toml` stays as cloned. Every path under the install prefix that differs from
     HEAD here is copied over the clone, so an uncommitted edit of `govkit.py` is what runs there, and each descriptor
-    carrying a `[[regenerate]]` row gains `MINT_PLANT`. Both are committed, and that commit is `rev`. The objects are
+    carrying a `[[regenerate]]` row gains `render_mint_plant`'s table. Both are committed, and that commit is `rev`. The objects are
     borrowed (`--shared`), which reaches across volumes where a hard link does not, and the build records stay out of
     the work tree, as in the aged shape below: they are most of its files. So does the process monitor's conf, which
     would start a watcher over the clone, and a push from the clone has nowhere to go. A git step that fails raises.
 
-    ONE CLONE A RUN: a later case gets the same one, put back to `rev`, with whatever the case before it left removed.
+    ONE CLONE A RUN: a later case gets the same one, put back to `rev`, with whatever the case before it left removed; one
+    that git still finds changed raises.
     """
     clone, mark = tmp.resolve() / "mint-clone", "refs/mint/base"
 
@@ -799,6 +829,8 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
     if clone.exists():
         run_step(clone, "reset", "-q", "--hard", mark)
         run_step(clone, "clean", "-fdxq")
+        if left := run_step(clone, "status", "--porcelain"):
+            raise RuntimeError(f"the clone still holds what a case left: {left.splitlines()[0]}")
         return clone, run_step(clone, "rev-parse", mark).strip()
     run_step(ROOT, "clone", "-q", "--shared", "--no-checkout", "-c", "core.autocrlf=false", "-c", "user.name=t",
              "-c", "user.email=t@e", str(ROOT), str(clone))
@@ -814,11 +846,12 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
             shutil.copyfile(ROOT / rel, clone / rel)
         else:
             (clone / rel).unlink(missing_ok=True)
-    print(" · ".join([f"mint clone · overlay · {len(moved)} path(s)", *moved]))
+    print(" · ".join([f"mint clone built · overlay · {len(moved)} path(s)", *moved]))
+    plant = render_mint_plant(govkit.load_deploy(clone))
     for desc, rel in govkit.read_shipped_descriptors(clone).values():
         if desc.get("regenerate"):
             with open(clone / rel, "a", encoding="utf-8", newline=NL) as fh:
-                fh.write(MINT_PLANT)
+                fh.write(plant)
     run_step(clone, "add", "-A")
     run_step(clone, "commit", "-q", "-m", "the tree under test")
     run_step(clone, "update-ref", mark, "HEAD")
@@ -847,24 +880,31 @@ def derive_move_path(clone: pathlib.Path, eid: str, desc: dict) -> str:
                 if rel.endswith((".sh", ".py")) and rel != held)
 
 
-def check_answers_armed(deploy: dict, descs: dict) -> bool:
-    """Whether a target's context over `deploy` refuses `MINT_KIT` for its `stream_ownership`, said on one line.
+def read_refused_answer(deploy: dict, descs: dict) -> tuple[str, str]:
+    """`(answers.<key>, the Refusal)`: the first answer of `deploy` that a target's context refuses for `MINT_KIT`.
 
-    False where nothing is refused, and where the refusal is of anything else: a `mint` that read a target's context
-    would then go through, or end for another reason, and a green case would say nothing of the answers. The kit's
-    descriptor in `descs` has to name the answer, as `MINT_PLANT` makes it, since no other answer is graded. ONE
-    ANSWER IS READ: with this one respelled the line is `not armed`, whatever else that file holds.
+    The key is empty where the Refusal is of anything else, and both are where nothing is refused. An answer is graded
+    only where the kit's descriptor in `descs` names it, as `render_mint_plant` makes it.
     """
-    said = "deploy.toml refuses nothing"
     try:
         govkit.target_context(ROOT, deploy, MINT_KIT, descs[MINT_KIT][0])
     except govkit.Refusal as e:
-        if "'answers.stream_ownership'" in str(e):
-            print("armed · deploy.toml refuses answers.stream_ownership")
-            return True
-        said = str(e)
-    print(f"not armed · {said}")
-    return False
+        named = re.search(r"'(answers\.[\w-]+)'", str(e))
+        return named[1] if named else "", str(e)
+    return "", ""
+
+
+def check_answers_armed(deploy: dict, descs: dict) -> bool:
+    """Whether a target's context over `deploy` refuses an answer of it, by `read_refused_answer`, said on one line.
+
+    False where nothing is refused, and where the refusal is of anything else: a `mint` that read a target's context
+    would then go through, or end for another reason, and a green case would say nothing of the answers. EVERY ANSWER
+    COUNTS (DEPL-dShippedRelease-144 S17): with one respelled the next that is refused is named, and `not armed` says that
+    none is left.
+    """
+    key, said = read_refused_answer(deploy, descs)
+    print(f"armed · deploy.toml refuses {key}" if key else f"not armed · {said or 'deploy.toml refuses nothing'}")
+    return bool(key)
 
 
 def check_moved_kit(tmp: pathlib.Path) -> None:
@@ -879,7 +919,7 @@ def check_moved_kit(tmp: pathlib.Path) -> None:
     clone, rev = build_mint_clone(tmp)
     descs = govkit.read_shipped_descriptors(clone)
     desc = descs[eid][0]
-    held, ours = (git(at, "rev-parse", f"{ref}:{answers}").stdout for at, ref in ((clone, rev), (ROOT, "HEAD")))
+    held, ours = (run_in_clone(at, "git", "rev-parse", f"{ref}:{answers}").stdout for at, ref in ((clone, rev), (ROOT, "HEAD")))
     check("mint-moved-kit: the clone holds gov's own tracked `deploy.toml`", held == ours, f"{held}{ours}")
     armed = check_answers_armed(govkit.load_deploy(clone), descs)
     check("mint-moved-kit: ...and a target's context refuses an answer of it, for this kit", armed)
@@ -910,12 +950,12 @@ def check_answer_dash(tmp: pathlib.Path) -> None:
     """`mint-answer-dash` (DEPL-dShippedRelease-126 AC3): no answer of the root's `deploy.toml` reaches the mint.
 
     A scratch gov of one kit, whose `stream_ownership` holds an em dash and whose descriptor names it through
-    `MINT_PLANT`. The kit's home is not its id, and both its regenerate argv and the probe of its accepted stop name a
+    `render_mint_plant`'s table. The kit's home is not its id, and both its regenerate argv and the probe of its accepted stop name a
     file by `{kit}`, so the two are read in one context or the stop is refused. `cmd_mint` runs in this process, and a
     Refusal is exit 2 here as it is from `main`. The first row says that the plant refuses at all.
     """
-    eid, home = "dash", f"{PFX}dash-home"
-    fx = build_target(tmp, "[answers]" + NL + 'stream_ownership = "a — b"' + NL, "mint-answer-dash", {
+    eid, home, answers = "dash", f"{PFX}dash-home", {"stream_ownership": "a — b"}
+    fx = build_target(tmp, "[answers]" + NL + f'stream_ownership = "{answers["stream_ownership"]}"' + NL, "mint-answer-dash", {
         f"{PFX}{KIT_NAMES['govkit']}/registry.toml":
             "[[entry]]" + NL + f'id = "{eid}"' + NL + 'descriptor = "{prefix}/dash-home/kit.toml"' + NL,
         f"{home}/kit.toml":
@@ -924,7 +964,7 @@ def check_answer_dash(tmp: pathlib.Path) -> None:
             + "[[files]]" + NL + 'include = ["dash.sh", "stop.py"]' + NL + 'role = "engine"' + NL + NL
             + "[[regenerate]]" + NL + f'argv = [{json.dumps(sys.executable)}, "{{kit}}/stop.py"]' + NL + NL
             + "[[outcome]]" + NL + "code = 3" + NL + 'probe = { must_exist = "{kit}/stop.py" }' + NL
-            + 'means = "asked-nothing"' + NL + "ok = true" + NL + 'applies = "regenerate"' + NL + MINT_PLANT,
+            + 'means = "asked-nothing"' + NL + "ok = true" + NL + 'applies = "regenerate"' + NL + render_mint_plant({"answers": answers}),
         f"{home}/dash.sh": "KIT_DASH_VERSION=1.0" + NL,
         f"{home}/stop.py": "raise SystemExit(3)" + NL})
     base = git(fx, "rev-parse", "HEAD").stdout.strip()
@@ -1004,6 +1044,9 @@ def check_mint_descriptors(_tmp: pathlib.Path) -> None:
 
     One row an offender, over a population read from the registry. The two plants come after it, each a copy of one
     entry with one string added, since a walk that read argvs alone, or probes alone, would find the tree as clean.
+    Last, whether gov's own `deploy.toml` still holds an answer that a target's context refuses, without which no case of
+    `mint` says anything of the answers (DEPL-dShippedRelease-144 S32), and that the line says `not armed` once each
+    such answer is out.
     """
     descs = govkit.read_shipped_descriptors(ROOT)
     kits = sorted(eid for eid, (desc, _p) in descs.items() if desc.get("regenerate"))
@@ -1022,6 +1065,15 @@ def check_mint_descriptors(_tmp: pathlib.Path) -> None:
             ("a must_exist", "outcome", {"code": 3, "probe": {"must_exist": [f"{{kit}}/{{{token}}}"]}})):
         got = check_regenerate_tokens({eid: ({**desc, key: [*desc.get(key, []), block]}, rel)})
         check(f"mint-descriptors: a token planted in {what} is returned with its entry", (eid, token) in got, str(got))
+    deploy = govkit.load_deploy(ROOT)
+    planted = {MINT_KIT: ({**descs[MINT_KIT][0], **tomllib.loads(render_mint_plant(deploy))}, descs[MINT_KIT][1])}
+    check("mint-descriptors: a target's context refuses an answer of gov's own `deploy.toml`", check_answers_armed(deploy, planted))
+    kept, dropped = dict(deploy.get("answers") or {}), []
+    while key := read_refused_answer({**deploy, "answers": kept}, planted)[0]:
+        dropped.append(key)
+        del kept[key.partition(".")[2]]
+    check(f"mint-descriptors: with the {len(dropped)} it refuses left out it refuses none, and the line says so",
+          bool(dropped) and not check_answers_armed({**deploy, "answers": kept}, planted), ", ".join(dropped))
 
 
 def check_mint_population(tmp: pathlib.Path) -> None:
@@ -1106,6 +1158,8 @@ MINT_CASES = {"mint-descriptors": check_mint_descriptors, "mint-moved-kit": chec
               "mint-answer-dash": check_answer_dash, "mint-no-descriptor": check_no_descriptor,
               "mint-memory-tree-stop": check_unrendered_stops, "mint-regenerate-kits": check_mint_population,
               "mint-no-outcome-kit": check_no_outcome_kit, "mint-not-shipped": check_adopter_fixture}
+#: What `--case` takes for every one of them, over the one clone.
+MINT_ALL = "mint-all"
 
 
 def print_verdict() -> int:
@@ -1119,12 +1173,13 @@ def print_verdict() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(prog="matrix.py", description="The deployer driven against repo shapes.")
-    ap.add_argument("--case", choices=list(MINT_CASES), metavar="<name>", help="run one case of `mint` alone")
+    ap.add_argument("--case", choices=[*MINT_CASES, MINT_ALL], metavar="<name>", help=f"run one case of `mint` alone, or {MINT_ALL}")
     case = ap.parse_args().case
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
         if case:
-            MINT_CASES[case](tmp)
+            for run_case in MINT_CASES.values() if case == MINT_ALL else [MINT_CASES[case]]:
+                run_case(tmp)
             return print_verdict()
         shapes = 0
 

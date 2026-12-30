@@ -104,7 +104,7 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 
 - status `building` · streams `deployer`, `tooling` · dossier `memory/map/features/govkit.md`
 - decisions 0
-- gate-legs 14: `kit version (one check)`, `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`, `install-from census`, `offer selftest`, `kit walk selftest`
+- gate-legs 15: `kit version (one check)`, `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`, `install-from census`, `offer selftest`, `kit walk selftest`, `mint descriptors`
 - kits 1: `govkit`
 - skill-engines 1: `deploy-governance`
 - gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`

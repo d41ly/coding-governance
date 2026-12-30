@@ -6997,5 +6997,28 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "mint descriptors",
+    "tag": "leg.gov.mint-descriptors",
+    "tests": [
+      "feature.govkit"
+    ],
+    "purpose": "resolves each token a landing's re-render names",
+    "argv": [
+      "python",
+      "{prefix}/govkit/matrix.py",
+      "--case",
+      "mint-descriptors"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 120,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

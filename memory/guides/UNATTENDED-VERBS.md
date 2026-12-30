@@ -862,8 +862,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report> --root <the return's root>`, in the tree
     that holds the landing: it files each confirmed finding as a patch request, by the text `landing-review <sha> <finding id>`,
     and sets `disposed · <n> finding(s) · <report>`, the report's path from the root (DEPL-dShippedRelease-133). `--root` is the
-    tree the review ran in, which an absolute `<report>` is stripped of, by default this one. A report outside it, or one this tree
-    does not hold, is exit 2, named: the verb reads it here and copies none from another tree. A report is
+    tree the review ran in, which an absolute `<report>` is stripped of, by default this one. A report that stands only there is
+    copied here, to the same path (DEPL-dShippedRelease-144). One outside it, not directly in this build's `reviews/`, in neither
+    tree, or with another file at its path here is exit 2, named, and nothing is copied. A report is
     exit 2 unless exactly one line of it opens `## Verdict:` and says `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED` and nothing
     more. `BLOCKED` with no confirmed finding is exit 2 too, and so is any verdict but `CLEAN` with no table of findings
     (DEPL-dShippedRelease-84). So is a report whose opening does not state this landing's one range, as `<base>...<head>`:
@@ -883,8 +884,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `pending` is held on again, exit 3, and prints `fired already` with the pin; `unfired`, its first value, goes on as above;
     any other is exit 2. So after the disposal run `--deploy run` again. A `pending` review has a wait, `landing-review`, to
     `flow.wait-ceiling` hours after it was fired: past it the owner gets one item, `landing-review-stalled`, whose two answers
-    run nothing (DEPL-dShippedRelease-106). `re-fire` is this verb with `--refire`, which fires a `pending` review once more and
-    refuses any other, exit 2; `dispose-with-reason` is the loop kit's `deploy_items.py dispose-with-reason <sha> --reason <text>`.
+    run nothing (DEPL-dShippedRelease-106). `re-fire` is this verb with `--refire`, which fires a `pending` review once more, and
+    one disposed with no range that `close` holds on `pin now answers`, and refuses any other, exit 2; `dispose-with-reason` is the loop kit's `deploy_items.py dispose-with-reason <sha> --reason <text>`.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy released <slug> [<sha>]` (DEPL-dShippedRelease-5): the release that `build.closes`, as the landing record holds

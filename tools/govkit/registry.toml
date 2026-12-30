@@ -3628,3 +3628,16 @@ ceiling = 1000
 subject = "repo"
 enforces = ["practice.gate"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "mint descriptors"
+tag = "leg.gov.mint-descriptors"
+why = "it runs `<prefix>/govkit/matrix.py --case mint-descriptors`: every `[[regenerate]]` argv and every `[[outcome]]` probe string of each kit that has a `[[regenerate]]` row, resolved as gov's own landing resolves them, so a token no landing can answer reds on the landing that writes it and not on the next one of that kit, and whether `.governance/deploy.toml` still holds an answer that a target's context refuses, without which no case of `mint` says anything of the answers. Its failing cases are two planted tokens, and that file with each such answer left out. It mints nothing and reads descriptors alone, in seconds. Its subject is each kit's descriptor and gov's own answers, neither of which one guard names, so it holds none and runs on every bar; the leg `govkit acceptance matrix` runs the same case beside the ones that mint. NOT a [[gate_leg]] in a descriptor: `mint` is gov's own, and no adopter has it. DEPL-dShippedRelease-144 S12 and S32."
+tests = ["feature.govkit"]
+purpose = "resolves each token a landing's re-render names"
+argv = ["python", "{prefix}/govkit/matrix.py", "--case", "mint-descriptors"]
+chunk = "declarations"
+ceiling = 120
+subject = "repo"
+enforces = ["practice.gate"]
+stage = ["step.test"]

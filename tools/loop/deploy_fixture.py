@@ -1475,17 +1475,21 @@ def check_review_owed(w, sha):
     return report, fired
 
 
-#: How `derive_report_path` answers each `(base_dir, report)`: the path left of it, or True where it is refused and named.
+#: How `derive_report_path` answers each `(base_dir, report)` over the toplevel `C:/x`: the path left of it, or True where it is refused
+#: and named. The first table holds on each platform, the others on the one that names them.
 FX_SPELLINGS = {
-    ("C:/x", "C:\\x\\memory\\a.md"): "memory/a.md", ("C:/x", "c:/x/memory/a.md"): "memory/a.md", ("C:/x", "/c/x/memory/a.md"): "memory/a.md",
-    ("c:\\x\\", "C:/x/memory/a.md"): "memory/a.md", ("/c/x/", "C:/x/memory/A.md"): "memory/A.md", ("C:\\", "c:/memory/a.md"): "memory/a.md",
-    ("/srv/x", "/srv/x/memory/a.md"): "memory/a.md", ("//host/x", "\\\\host\\x\\a.md"): "a.md",
-    ("C:/x", "memory/a.md"): "memory/a.md", ("C:/x", "memory\\a.md"): "memory\\a.md", ("C:/x", "../x/a.md"): "../x/a.md",
-    ("C:/x", "C:a.md"): "C:a.md", ("C:/x", "C:/x//memory/a.md"): "/memory/a.md", ("C:/x", "C:/x/memory/../a.md"): "memory/../a.md",
-    ("C:/x", "C:/x/a.md/"): "a.md/", ("C:/x", "C:/x2/memory/a.md"): True, ("C:/x", "C:/x"): True, ("C:/x", "D:/x/a.md"): True,
-    ("C:/x", "C:/y/../x/a.md"): True, ("C:/x", "C:/x/../y/a.md"): True, ("C:/x", "C:/x//..\\y/a.md"): True,
-    ("C:/x/LONGNA~1", "C:/x/long name here/a.md"): True, ("/srv/x", "/srv/X/a.md"): True, ("C:/x", "/x/a.md"): True,
-    (".", "C:/x/a.md"): True, ("", "C:/x/a.md"): True}
+    ("C:/x", "C:\\x\\memory\\a.md"): "memory/a.md", ("C:/x", "c:/x/memory/a.md"): "memory/a.md", ("C:/X", "C:/x/memory/a.md"): "memory/a.md",
+    ("c:\\x\\", "C:/x/memory/A.md"): "memory/A.md", ("C:\\", "c:/memory/a.md"): "memory/a.md", (".", "C:/x/memory/a.md"): "memory/a.md",
+    ("w", "C:/x/w/a.md"): "a.md", ("", "C:/x/a.md"): "a.md", ("/srv/x", "/srv/x/memory/a.md"): "memory/a.md",
+    ("//host/x", "\\\\host\\x\\a.md"): "a.md", ("C:/x", "memory/a.md"): "memory/a.md", ("C:/x", "memory\\a.md"): "memory/a.md",
+    ("C:/x", "./memory/a.md"): "memory/a.md", ("C:/x", "C:a.md"): "C:a.md", ("C:/x", "C:/x//memory/a.md"): "memory/a.md",
+    ("C:/x", "C:/x/memory/../a.md"): "a.md", ("C:/x", "C:/x/a.md/"): "a.md", ("C:/x", "C:/y/../x/a.md"): "a.md",
+    ("C:/x", "../x/a.md"): True, ("C:/x", "C:/x2/memory/a.md"): True, ("C:/x", "C:/x"): True, ("C:/x", "D:/x/a.md"): True,
+    ("C:/x", "C:/x/../y/a.md"): True, ("C:/x", "C:/x//..\\y/a.md"): True, ("C:/x/LONGNA~1", "C:/x/long name here/a.md"): True,
+    ("C:/x", "/x/a.md"): True}
+FX_SPELLINGS_OF = {
+    "nt": {("C:/x", "/c/x/memory/a.md"): "memory/a.md", ("/c/x/", "C:/x/memory/A.md"): "memory/A.md", ("/srv/x", "/srv/X/a.md"): "a.md"},
+    "posix": {("C:/x", "/c/x/memory/a.md"): True, ("/c/x", "/c/x/a.md"): "a.md", ("/c/x", "/c/X/a.md"): True, ("/srv/x", "/srv/X/a.md"): True}}
 
 
 def check_review_values(w):
@@ -1560,18 +1564,25 @@ def check_review_values(w):
                 if di.test_report_path(path, di.FX_BUILD, w.a)]
     w.check("DEPL-dShippedRelease-73 S2 and DEPL-dShippedRelease-83 S1: a report is named by a plain path directly under its build's "
             "reviews folder", spelled == ["r.md"], spelled)
-    got = {}
-    for base_dir, report in FX_SPELLINGS:
-        try:
-            got[base_dir, report] = di.derive_report_path(report, base_dir)
-        except ValueError as e:
-            got[base_dir, report] = str(e) == "report outside %s · %s" % (base_dir, report) or str(e)
-    w.check("DEPL-dShippedRelease-133 AC3: a report path in each spelling is reduced, left as it was or refused by its name", got ==
-            FX_SPELLINGS, {key: (said, FX_SPELLINGS[key]) for key, said in got.items() if said != FX_SPELLINGS[key]})
-    tails = ("r.md", "/r.md", "./r.md", "../reviews/r.md", "deep/r.md", "deep\\r.md", "r.md/", "r.md\\", "a:r.md", "r.txt", "")
-    taken = [name for name in tails for base_dir in ("C:/x", "/srv/x") if di.test_report_path(
-        di.derive_report_path("%s/%s%s" % (base_dir, folder, name), base_dir), di.FX_BUILD, w.a)]
-    w.check("DEPL-dShippedRelease-133 S1: no reduction makes a path of one that the path rule refuses", taken == ["r.md"] * 2, taken)
+    got, want = {}, {}
+    for platform, more in FX_SPELLINGS_OF.items():
+        want[platform], got[platform] = {**FX_SPELLINGS, **more}, {}
+        with mock.patch.object(os, "name", platform):
+            for base_dir, report in want[platform]:
+                try:
+                    got[platform][base_dir, report] = di.derive_report_path(report, base_dir, "C:/x")
+                except ValueError as e:
+                    got[platform][base_dir, report] = str(e) == "report outside %s · %s" % (
+                        di.derive_review_tree(base_dir, "C:/x"), report) or str(e)
+    w.check("DEPL-dShippedRelease-133 AC3 and DEPL-dShippedRelease-144 AC9: a report path in each spelling is reduced, or refused by its name, "
+            "and a folder of one letter is a drive on Windows alone", got == want, {
+                (platform, key): (said, want[platform][key]) for platform, row in got.items() for key, said in row.items() if said != want[platform][key]})
+    tails = {"r.md": "r.md", "/r.md": "r.md", "./r.md": "r.md", "../reviews/r.md": "r.md", "r.md/": "r.md", "deep/r.md": "", "deep\\r.md": "",
+             "a:r.md": "", "r.txt": "", "": "", "../r.md": "", "../../%s/reviews/r.md" % di.FX_TWO: ""}
+    taken = {name: [path.removeprefix(folder) if di.test_report_path(path, di.FX_BUILD, w.a) else "" for path in (
+        di.derive_report_path("%s/%s%s" % (base_dir, folder, name), base_dir, "C:/y") for base_dir in ("C:/x", "/srv/x"))] for name in tails}
+    w.check("DEPL-dShippedRelease-133 S1 and DEPL-dShippedRelease-144 S28: the path rule lets by a reduction that ends directly in the folder of "
+            "the build's reports, and no other", taken == {name: [left] * 2 for name, left in tails.items()}, taken)
     check_verdict_reads(w)
     run_fixture_git(w.a, "checkout", "-q", "--detach")
     specs = di.render_fixture_specs(di.FX_BUILD, ["CLOSED"])
@@ -1857,6 +1868,17 @@ def check_reason_record(w):
             got = run_reason("the review died")
         w.check("DEPL-dShippedRelease-130 S3: a landing %s gets no record" % what, got[0] == 2 and why in got[1] and
                 read_state() == stood, got)
+    with mock.patch.object(di, "run_review_disposal", side_effect=ValueError("planted: no disposal")):
+        got = run_reason("the review died")
+    w.check("DEPL-dShippedRelease-144 AC5: nor does one whose disposal fails, whose record is taken away again", got[0] == 2 and
+            "planted: no disposal" in got[1] and read_state() == stood, got)
+    earlier = "%s2026-01-01-review-%s-landing-%s.md" % (folder, unit, sha[:8])
+    write_fixture_files(w.a, {earlier: "## Verdict: CLEAN\n"})
+    kept, got = read_state(), run_reason("the review died")
+    w.check("DEPL-dShippedRelease-144 AC5: nor does one that has a record of another verdict already, which is named and stays", got == (
+        2, "deploy.dispose-with-reason — refused · %s is a record of this landing already and says something else, so it is not written "
+           "over\n" % earlier) and read_state() == kept != stood, got)
+    (w.a / earlier).unlink()
     with build_hidden_kit(script=di.PIN_SCRIPT):
         got = run_reason("the review died")
     w.check("DEPL-dShippedRelease-138 S17: nor does one with no workflows kit here, which is said", got == (
@@ -2055,10 +2077,11 @@ def check_review_disposed(w, sha, earlier):
     report = write_review_report(w, honest)
     blob = read_git(w.a, "hash-object", "--no-filters", "--", report)
     text = (w.a / report).read_text(encoding="utf-8")
-    rc, said = w.run_verb(w.a, "dispose-landing", sha, "./" + report)
+    other = report.replace("/%s/" % di.FX_BUILD, "/%s/" % di.FX_TWO)
+    rc, said = w.run_verb(w.a, "dispose-landing", sha, other)
     w.check("DEPL-dShippedRelease-73 S2: a path the close would call forged is refused before anything is filed", rc == 2 and
-            "by its path from the root" in said and read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired",
-            (rc, said))
+            said.startswith("dispose — %s · report outside reviews · %s: name a .md file directly under " % (sha[:8], other)) and
+            read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
     with build_hidden_kit():
         rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
     w.check("DEPL-dShippedRelease-116 AC3: with no workflows kit the disposal files nothing and says so", (rc, said) == (
@@ -2180,8 +2203,8 @@ def check_unranged_reports(w, sha, prior):
     write_fixture_files(outcome.parent, {sha: "class: landed-gated\nlanding_prior_tip: %s\nallow: %s\nrun: plant\nbar: default\n" % (prior, sha)})
     pinned, got, term = run_landing_pin(w, sha).returncode, run_disposal(wrote[0]), read_term(wrote[0])
     outcome.unlink()
-    w.check("DEPL-dShippedRelease-131 AC2: where the pin answers that report disposes nothing, printing none, and the close calls it forged", (
-        pinned, got[:2], term) == (0, unnamed, "forged · landing") and read_state() == stood, (pinned, got, term))
+    w.check("DEPL-dShippedRelease-131 AC2 and DEPL-dShippedRelease-144 S30: where the pin answers that report disposes nothing, printing none, "
+            "and the close says that the pin answers", (pinned, got[:2], term) == (0, unnamed, di.PIN_ANSWERS) and read_state() == stood, (pinned, got, term))
     check_shallow_pin(w, sha, prior, wrote[0], why, run_disposal, read_term)
     w.check("DEPL-dShippedRelease-131 S4: and nothing of it moved the record or filed a request", read_state() == stood and stood[2] ==
             "unfired", read_state())
@@ -2226,7 +2249,8 @@ def check_linear_landing(w):
     prepared merge under it from a node that holds no outcome record of it, so the pin refuses. The walk fires nothing, leaves the field and
     raises one owner item, which names the class, however often it is asked. Between that and the answer `check_unranged_reports`. The
     owner's reason then disposes the landing by a report that states no range, and the walk run again lands that report and closes the
-    build on it. Once the pin answers the close's term takes it no longer."""
+    build on it. Once the pin answers the close's term takes it no longer, says so and calls nothing forged, and the review can be fired
+    (DEPL-dShippedRelease-144 AC22)."""
     prior = write_engine_world(w, "in-place", policy=FX_OWED)
     sha = write_closed_run(w)
     run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
@@ -2251,10 +2275,19 @@ def check_linear_landing(w):
             "close — %s · closed · %s\n" % (di.FX_BUILD, sha[:8]) in said and "held" not in said and "forged" not in said and made and
             line.startswith("deploying -> landed · build=%s · item=%s" % (di.FX_BUILD, di.CLOSE_ITEM)) and
             "| pin:linear-history |" in read_git(w.hub, "show", "main:" + report)[1], (rc, said[-1500:], made, line))
+    refused = w.run_verb(w.a, "review", di.FX_BUILD, sha, "--refire")
+    w.check("DEPL-dShippedRelease-144 S30: while the pin still refuses a disposed review is not fired again", refused[0] == 2 and
+            "only one that reads pending is fired again" in refused[1] and dict(read_record(w, w.b, sha)[2])["review"] == field, refused)
     held = [di.check_review_field(di.FX_BUILD, sha, field, w.a)]
     write_fixture_files(di.resolve_outcome_path(sha, w.a).parent, {sha: "class: landed-gated\nlanding_prior_tip: %s\nrun: plant\n" % prior})
     held.append(di.check_review_field(di.FX_BUILD, sha, field, w.a))
-    w.check("DEPL-dShippedRelease-125 AC21: the close's term takes that report only while the pin refuses so", held == ["", "forged · landing"], held)
+    w.check("DEPL-dShippedRelease-125 AC21: the close's term takes that report only while the pin refuses so", held == ["", di.PIN_ANSWERS], held)
+    rc, said = run_reviewed_close(w, sha)
+    w.check("DEPL-dShippedRelease-144 AC22: the close is held by that word and never as forged", rc == 3 and "forged" not in said and
+            "close — %s · held · check_landing_review · pin now answers\n" % di.FX_BUILD in said, (rc, said))
+    rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha, "--refire")
+    w.check("DEPL-dShippedRelease-144 AC22: and the review is fired then, over the range the pin gives", rc == 3 and FX_FIRED in said and
+            '"base": "%s"' % prior in said and dict(read_record(w, w.b, sha)[2])["review"] == di.REVIEW_FIRED, (rc, said))
 
 
 def check_clean_record(w, sha, other):
@@ -2358,6 +2391,17 @@ def check_clean_record(w, sha, other):
     got = run_record(whole)
     w.check("DEPL-dShippedRelease-113 S1: a record of this landing that says something else is not written over, nor is a second one", got[
         0] == 2 and folder + early in got[1] and read_state() == stood and read_records() == {early: record}, got)
+    later = "2026-01-02" + tail
+    write_fixture_files(w.a, {folder + later: record})
+    two, got = read_state(), run_record(render_clean_return(span))
+    w.check("DEPL-dShippedRelease-144 AC19: two records of one landing dispose nothing, though each says what the return does, and both are "
+            "named", got == (2, "deploy.record-clean — refused · %s and %s are 2 records of this landing, and one is all it has: keep the one "
+                             "that stands\n" % (folder + early, folder + later)) and read_state() == two, got)
+    (w.a / folder / later).unlink()
+    with mock.patch.object(di, "run_review_disposal", side_effect=ValueError("planted: no disposal")):
+        got = run_record(render_clean_return(span))
+    w.check("DEPL-dShippedRelease-144 AC19: and a disposal that fails over a record which stood before the run leaves it as it was", got[0] == 2
+            and "planted: no disposal" in got[1] and read_state() == stood and read_records() == {early: record}, got)
     rc, said = run_record(render_clean_return(span))
     w.check("DEPL-dShippedRelease-113 S1 and S3: the record a run left the day before is the one disposed, and the only one", (
         rc, read_records()) == (0, {early: record}) and dict(read_record(w, w.a, sha)[2])["review"] ==
@@ -2689,7 +2733,10 @@ def check_review_report(w, sha, landed, report, text, held):
               "short": render_review_report(*stands, "CLEAN WITH FIXES", [(1, "confirmed"), (3, "confirmed")], render_report_fault(
                   FX_SHAPE, "confirmed=2", "confirmed=3")),
               "bare": render_report_fault(render_review_report(*stands, "CLEAN WITH FIXES", [(1, "confirmed"), (3, "confirmed")],
-                                                               FX_SHAPE), FX_APPENDIX, "## Findings")}
+                                                               FX_SHAPE), FX_APPENDIX, "## Findings"),
+              "rowless": render_rows_lost(*stands, "CLEAN WITH FIXES"),
+              "cut": render_report_fault(render_review_report(*stands, "CLEAN WITH FIXES", [(1, "confirmed"), (3, "confirmed")]),
+                                         "\n| 3 |", "\n\n| 3 |")}
     tip = write_main_commit(w, {
         other: whole, own + name % "real": whole, own + name % "mute": render_report_fault(whole, clean, "no verdict here"),
         own + "deep/r.md": whole, own + name % "spelled": spelled, **{own + name % what: said for what, said in stated.items()},
@@ -2714,7 +2761,10 @@ def check_review_report(w, sha, landed, report, text, held):
             "DEPL-dShippedRelease-117 AC1: a report whose table lost a row that the harness's line counts, beside a count of the rest,",
             "disposed · 2 finding(s) · " + own + name % "short"), (
             "DEPL-dShippedRelease-115 AC4: a report of two findings whose appendix goes by another heading, beside a count of 0,",
-            value + own + name % "bare")):
+            value + own + name % "bare"), (
+            "DEPL-dShippedRelease-144 AC24: a report that found something over a table with no row, beside a count of 0,", value + own + name % "rowless"), (
+            "DEPL-dShippedRelease-144 AC24: a report whose table a blank line cuts, beside a count of the rows above it,",
+            "disposed · 1 finding(s) · " + own + name % "cut")):
         write_landing_plant(w, sha, core="green", review=field)
         rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
         w.check("%s holds the close by its count" % what, rc == 3 and
@@ -2890,48 +2940,75 @@ def check_review_returned(w, sha):
 def check_review_elsewhere(w, sha):
     """DEPL-dShippedRelease-133 AC1 and AC2 over the landing of `sha`, walked to its close, its review planted `pending` again: what
     the harness returned of a review that found something, `report` an absolute path in the tree `root` that the review ran in. A
-    report outside that tree, one with no `root` to say which tree it is from, and one that stands only over there each file nothing,
-    and no byte of the last is copied here. Then the report is here too, with a finding more than the file over there: the one here
-    is read, the field holds its path from the root, and the close, which reads it on the default branch, calls nothing forged. Last,
-    the same report by its absolute path in this very tree, with no `root` named, writes that same field."""
+    report outside that tree, one with no `root` to say which tree it is from, one that neither tree holds and one that is not directly in
+    the reviews folder of this build, by each road that seems to lead there, each file nothing (DEPL-dShippedRelease-144 AC20). Then the one that
+    stands only over there is copied here, byte for byte, and disposed, and the close, which reads it on the default branch, calls nothing
+    forged; a filing that raises takes the copy away again, and another file at that path here is never written over (AC8). Last, that
+    report by a path that starts on `./`, by a root that ends on a slash, and by its absolute path in this very tree with no `root` named,
+    writes that same field."""
     top, (base, head) = read_git(w.a, "rev-parse", "--show-toplevel")[1], read_landing_range(w, sha)
     path = "memory/builds/%s/reviews/2026-01-01-review-TOOL-%s-1-elsewhere.md" % (di.FX_BUILD, di.FX_BUILD)
-    said_of, ref = "dispose — %s · " % sha[:8], "%s/%s" % (di.LANDING_NS, sha)
-    returned = render_clean_return((base, head), report="%s/%s" % (w.b.as_posix(), path), root=w.b.as_posix(), confirmed=1)
+    said_of, ref, there = "dispose — %s · " % sha[:8], "%s/%s" % (di.LANDING_NS, sha), w.b.as_posix()
+    returned = render_clean_return((base, head), report="%s/%s" % (there, path), root=there, confirmed=2)
     write_core_plant(w, sha, "GREEN")
     write_landing_plant(w, sha, core="green", review="pending")
-    write_fixture_files(w.b, {path: render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed")])})
+    found = render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed"), (2, "confirmed")])
+    other = path.replace("/%s/" % di.FX_BUILD, "/%s/" % di.FX_TWO)
+    nested = ".claude/worktrees/w/" + path
+    write_fixture_files(w.b, {path: found, other: found, nested: found})
+    write_fixture_files(pathlib.Path(there + "2"), {path: found})
 
     def read_state():
         """What a refusal has to leave as it was: the clone, the landing record's ref and the requests filed."""
         return read_session_tree(w), w.read_ref(ref), {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*")}
     stood = read_state()
     outside = (w.top / "gone" / path).as_posix()
+    foreign = "report outside reviews · %%s: name a .md file directly under memory/builds/%s/reviews/ by its path from the root" % di.FX_BUILD
     for what, root, report, line in (
-            ("outside the tree it is said to be from", returned["root"], outside, "report outside %s · %s" % (returned["root"], outside)),
+            ("outside the tree it is said to be from", there, outside, "report outside %s · %s" % (there, outside)),
             ("of another tree, with no root named,", None, returned["report"], "report outside %s · %s" % (top, returned["report"])),
-            ("that stands only in the tree the review ran in", returned["root"], returned["report"], "report not in this tree · " + path),
+            ("that climbs out of that tree", there, "%s/../gone/%s" % (there, path), "report outside %s · %s/../gone/%s" % (there, there, path)),
+            ("in a folder that only starts as that tree does", there, "%s2/%s" % (there, path), "report outside %s · %s2/%s" % (there, there, path)),
+            ("of a worktree nested in that tree", there, "%s/%s" % (there, nested), foreign % nested),
+            ("of another build", there, "%s/%s" % (there, other), foreign % other),
+            ("that stands in neither tree", there, path.replace("elsewhere", "nowhere"), "report not in this tree · " + path.replace("elsewhere", "nowhere")),
             ("that stands in no tree, by its path from the root,", None, path, "report not in this tree · " + path)):
-        got = w.run_verb(w.a, "dispose-landing", sha, report, *(["--root", root] if root else []))
-        w.check("DEPL-dShippedRelease-133 AC2: a report %s is refused by its own line, and files, writes and copies nothing" % what, got ==
-                (2, said_of + line + "\n") and read_state() == stood and not (w.a / path).exists(), got)
-    text = render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed"), (2, "confirmed")])
-    write_main_commit(w, {path: text}, "a report")
-    write_fixture_files(w.b, {path: render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed")])})
-    write_fixture_files(w.a, {path: text})
-    rc, said = w.run_verb(w.a, "dispose-landing", sha, returned["report"], "--root", returned["root"])
+        with mock.patch.object(di, "read_report_facts", side_effect=AssertionError("read")):
+            got = w.run_verb(w.a, "dispose-landing", sha, report, *(["--root", root] if root else []))
+        w.check("DEPL-dShippedRelease-133 AC2 and DEPL-dShippedRelease-144 AC20: a report %s is refused by its own line, and is neither read, filed "
+                "nor copied" % what, got == (2, said_of + line + "\n") and read_state() == stood and not (w.a / path).exists(), got)
+    for planted in (other, nested):
+        (w.b / planted).unlink()
+    with mock.patch.object(di, "write_patch_filing", side_effect=ValueError("planted: no filing")):
+        got = w.run_verb(w.a, "dispose-landing", sha, returned["report"], "--root", there)
+    w.check("DEPL-dShippedRelease-144 S14: a filing that raises takes the copy away again", got[0] == 2 and "planted: no filing" in got[1] and
+            read_state() == stood and not (w.a / path).exists(), got)
+    rc, said = w.run_verb(w.a, "dispose-landing", sha, returned["report"], "--root", there)
     printed, field = read_record(w, w.b, sha)[1], "disposed · 2 finding(s) · " + path
-    w.check("DEPL-dShippedRelease-133 AC1: the absolute report of a review run in another tree is read here, and the field holds its path "
-            "from the root", rc == 0 and said.endswith(said_of + field + "\n") and "review\t" + field in printed.splitlines(), (rc, said, printed))
+    w.check("DEPL-dShippedRelease-133 AC1 and DEPL-dShippedRelease-144 AC8: the absolute report of a review run in another tree is copied here, and "
+            "the field holds its path from the root", rc == 0 and said.startswith(said_of + "copied from the tree the review ran in · " + path) and
+            said.endswith(said_of + field + "\n") and "review\t" + field in printed.splitlines() and
+            (w.a / path).read_bytes() == (w.b / path).read_bytes(), (rc, said, printed))
+    (w.b / path).unlink()
+    write_main_commit(w, {path: found}, "a report")
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-133 AC1: and the close finds that report on the default branch, its term path and each other passed", rc in
             (0, di.NOTHING_OWED) and "held" not in said and "forged" not in said, (rc, said))
     write_landing_plant(w, sha, core="green", review="pending")
-    rc, said = w.run_verb(w.a, "dispose-landing", sha, "%s/%s" % (top, path))
-    (w.a / path).unlink()
+    held = (w.a / path).read_bytes()
+    write_fixture_files(w.b, {path: render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed")])})
+    stood = read_state()
+    got = w.run_verb(w.a, "dispose-landing", sha, returned["report"], "--root", there)
+    w.check("DEPL-dShippedRelease-144 AC8: where the two trees hold two reports at that path none is taken for the other", got == (
+        2, said_of + "report differs in this tree · %s\n" % path) and read_state() == stood and (w.a / path).read_bytes() == held, got)
     (w.b / path).unlink()
-    w.check("DEPL-dShippedRelease-133 S2: the tree the verb is called in is the one stripped where none is named", rc == 0 and dict(read_record(
-        w, w.a, sha)[2])["review"] == field, (rc, said))
+    for what, report, root in (("by a path that starts on `./`", "./" + path, None), ("of a root that ends on a slash", returned["report"], there + "/"),
+                               ("by its absolute path in the tree the verb is called in, with no root named,", "%s/%s" % (top, path), None)):
+        write_landing_plant(w, sha, core="green", review="pending")
+        rc, said = w.run_verb(w.a, "dispose-landing", sha, report, *(["--root", root] if root else []))
+        w.check("DEPL-dShippedRelease-133 S2 and DEPL-dShippedRelease-144 AC20: a report %s writes that same field" % what, rc == 0 and "copied" not in
+                said and dict(read_record(w, w.a, sha)[2])["review"] == field, (rc, said))
+    (w.a / path).unlink()
 
 
 def check_review_pin(w, sha, bare):
@@ -3940,7 +4017,7 @@ def check_items_wired(w, rows, verbs, planted):
     run_wired((1, refused % ("distill", "2 adapter rows for command:deploy.distill")), "so is an item two rows serve",
               adapters + [a for a in adapters if a not in less])
     run_wired((1, refused % ("land", "the adapter lander does not run --deploy land {slug}")), "so is a row that runs the lander alone",
-              build_rows("deploy.land", run=["bash", "{prefix}/push-main.sh"]))
+              build_rows("deploy.land", run=("bash", "{prefix}/push-main.sh")))
     run_wired((1, refused % ("land", "its adapter is owed dPlanted, and the driver holds --deploy land")),
               "so is a row still owed a verb that is here", build_rows("deploy.land", owed="dPlanted"))
     run_wired((1, refused % ("land", "no --deploy land in the driver")), "so is an item whose verb is gone",
@@ -5369,7 +5446,9 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-reason-record": "engine-walk",
               "review-trigger-landed": "core-routes",
               "review-cell-pipe": "core-routes", "review-pin-refused": "core-routes", "review-dead-remote": "core-routes",
-              "review-none-pin-answers": "review-owed-linear-history", "field-cas-lost": "core-walk-unplanted", "queue-records-landing": "engine-records",
+              "review-none-pin-answers": "review-owed-linear-history", "review-pin-answers-later": "review-owed-linear-history",
+              "reason-record-failures": "engine-walk", "record-clean-reuse": "core-routes", "review-count-at-term": "core-routes",
+              "review-other-worktree": "landing-written", "review-path-plants": "landing-written", "field-cas-lost": "core-walk-unplanted", "queue-records-landing": "engine-records",
               "engine-epoch-malformed": "engine-two-runs-late-close", "engine-kill-before-witness": "engine-two-runs-late-close",
               "engine-no-lease-ref": "landing-takeover", "review-unadjudicated-way-out": "engine-walk",
               "record-clean-no-workflows-kit": "core-routes", "record-clean-twice": "core-routes", "review-door-dead": "core-routes",

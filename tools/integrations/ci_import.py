@@ -494,7 +494,7 @@ def read_job_runs(row, sha, host):
 
 def read_job_conclusion(row, sha, host):
     """What the row's job concluded at `sha` -> `GREEN`, `RED`, or `NONE` where it has not ended, or None where the job did not run
-    there. A matrix is green where each of its jobs is. A DeadProbe where a read fails."""
+    there. A matrix is green where each of its jobs that was not skipped is, and any other end than a success is red. A DeadProbe where a read fails."""
     name = None
     for run in read_job_runs(row, sha, host):
         name = name or read_job_name(read_git(host.root, "show", "%s:%s" % (sha, row["workflow"]))[1], row["job"])
@@ -807,7 +807,9 @@ def check_leg(b):
             ("cancelled is red", [(job, "cancelled")], 1, ("RED", "run 7 concluded cancelled")),
             ("a run that has not ended is none", [(job, None)], 1, ("NONE", head[:12], "run 7 has not ended")),
             ("a matrix is green where each is", [(job + " (a)", "success"), (job + " (b)", "success")], 0, ("GREEN",)),
-            ("and red where one is not", [(job + " (a)", "success"), (job + " (b)", "timed_out")], 1, ("concluded timed_out",))):
+            ("and red where one is not", [(job + " (a)", "success"), (job + " (b)", "timed_out")], 1, ("concluded timed_out",)),
+            ("one that was skipped says nothing of a matrix", [(job + " (a)", "success"), (job + " (b)", "skipped")], 0, ("GREEN", "at HEAD", "run 7")),
+            ("one that ended neutral is no success of it", [(job + " (a)", "success"), (job + " (b)", "neutral")], 1, ("RED", "run 7 concluded neutral"))):
         b.write_answers(head, (7, "push", ends))
         b.check_run(text, argv, code, *words)
     b.write_answers(head, (8, "pull_request", [(job, "success")]))

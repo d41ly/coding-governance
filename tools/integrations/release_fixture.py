@@ -555,15 +555,43 @@ def check_pick_stop(w):
     write_release_plant(w, line[3], "staging", "rolled-forward")
     w.check("before the history is cut the floor is the first landing", rel.derive_pick_floor("staging", w.a) == line[0],
             line[0][:8])
-    run_fixture_git(w.a, "fetch", "-q", "--depth", "1", FIXTURE_REMOTE, "main")
+    check_other_branch(w, line)
+    run_fixture_git(w.a, "fetch", "-q", "--depth", "1", FIXTURE_REMOTE, "trunk")
+    dead = "shallow clone · the default branch's line is cut short here: run git fetch --unshallow"
     rc, said = run_release(w, "tick")
     try:
         got = rel.derive_pick_floor("staging", w.a)
-    except ValueError as e:
+    except rel.ReleaseReadDead as e:
         got = str(e)
-    w.check("a shallow clone is refused with its remedy, for the pick and for the floor", rc == 2 and all(
-        "this clone is shallow: run git fetch --unshallow" in str(text) for text in (said, got)) and
-        not read_calls(w, "promote") and read_lease_state(w)[0] == "released", (said.strip(), got))
+    w.check("DEPL-dShippedRelease-144 AC21: a shallow clone is a dead probe with its remedy, for the pick and for the floor, and the lease is "
+            "handed over", (rc, got) == (2, dead) and said.splitlines()[-1] == "release — staging · nothing · dead probe · " + dead and
+            not read_calls(w, "promote") and read_lease_state(w)[0] == "released", (rc, said.strip(), got))
+
+
+def check_other_branch(w, line):
+    """DEPL-dShippedRelease-144 AC16 over the landings `line`, the last rolled forward and the first verified: the default branch renamed to
+    `trunk` on the remote, a `main` left there at the first landing, so a read that names `main` would find the last release off its line.
+    The tick and the floor answer from the default branch, whatever its name. Where the ladder that names it refuses, or git does not
+    list the line, the tick is a dead probe that promotes nothing and hands the lease over (AC21)."""
+    for argv in (("branch", "trunk", line[-1]), ("symbolic-ref", "HEAD", "refs/heads/trunk"), ("branch", "-f", "main", line[0])):
+        run_fixture_git(w.hub, *argv)
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    run_fixture_git(w.a, "remote", "set-head", FIXTURE_REMOTE, "trunk")
+    rc, said = run_release(w, "tick")
+    w.check("AC16: with a default branch of another name the tick stops at the newest release on it, and the floor is the verified one", (
+        rc, said.splitlines()[-1]) == (0, render_stop(line[-1], "rolled-forward")) and rel.derive_pick_floor("staging", w.a) == line[0] and
+        not read_calls(w, "promote"), (rc, said.strip()))
+    real = rel.read_git
+    for what, patch, want in (
+            ("the ladder refuses", mock.patch.object(di, "resolve_remote", lambda _root: (None, None, None, "planted: two remotes")),
+             "the default branch does not read: planted: two remotes"),
+            ("git does not list the line", mock.patch.object(rel, "read_git", lambda root, *args: (1, "") if args[0] == "rev-list" else real(
+                root, *args)), "the line of %s does not read" % line[-1][:8])):
+        with patch:
+            rc, said = run_release(w, "tick")
+        w.check("AC16 and AC21: where %s the tick is a dead probe that promotes nothing" % what, rc == 2 and said.splitlines()[-1] ==
+                "release — staging · nothing · dead probe · " + want and not read_calls(w, "promote") and
+                read_lease_state(w)[0] == "released", (rc, said.strip()))
 
 
 def check_stopped(w, sha, outcome, under):
@@ -1253,7 +1281,7 @@ CASES = {
     "wake": ("a build whose lease is a tombstone", check_wake),
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
-CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
+CASE_NAMES = {"pick-other-branch": "pick-stop", "pick-shallow": "pick-stop", "pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor",
               "pick-never-fetched": "pick-dead-read", "rollback-floor": "on-fail", "promote-drop-after-write": "promote-restart-fails",
               "rollback-exits": "promote-restart-fails-first", "promote-down-dead-read": "route-dead-read"}
 

@@ -491,7 +491,7 @@ FX_KEYED_POLICY = ('[maintain]\ncadence = "weekly"\n\n[kits]\ncadence = "daily"\
 PLANTS = {"check": "malformed rows, the fx-loop row alone, two period rows, and no row, each through --check",
           "never-converges": "a program exiting 1, six ticks under best-effort-ending",
           "park": "a program exiting 1, six ticks under flow.on-exhausted = park-for-owner",
-          "converges": "a program exiting 0, three ticks",
+          "converges": "a program exiting 0 behind a row whose kit is not installed, three ticks",
           "next-period": "an exhausted period, then a tick a day later",
           "host-not-ready": "hosts.ready answering 1",
           "unreachable": "three ticks with the remote at a missing path, then one with it restored",
@@ -618,7 +618,12 @@ def run_cadence_plant(case) -> int:
                            "AC3 the fifth or sixth tick parked nothing")
                 check_case(chain[-1:] == ["released"], f"AC3 the chain's tip is {chain[-1:]}, not released")
         elif case == "converges":
+            absent = render_cadence_row("fx-absent", ["{python}", "{tool}"]) + 'kit = "fx-absent"\nanchor = "fx_absent.py"\n'
+            reg.write_text(FX_POINT + absent + row, encoding="utf-8", newline="\n")
             outs = [run_tick() for _ in range(3)]
+            taken = run_git("--git-dir", str(origin), "for-each-ref", "refs/gov/leases/run/fx-absent/").stdout
+            check_case(not taken and all(sum(ln.startswith("cadence — fx-absent · not installed · ") for ln in o.splitlines()) == 1 for o in outs),
+                       f"a row whose kit is not here did not say so once a tick, or took a lease: {taken!r}")
             check_case(measure_runs() == 1 and all("witnessed by" in o for o in outs[1:]),
                        f"AC4 a witnessed period ran again: {measure_runs()} run(s)")
         elif case == "next-period":

@@ -377,8 +377,8 @@ The `position` of a breakpoint does not move that step. A breakpoint whose `posi
 
 **When a review never comes back.** A started review has as long as the policy key `flow.wait-ceiling` allows. Past that you get one
 owner item, `landing-review-stalled`, and nothing runs when you answer it. For `re-fire`, start the review once more with the command
-below. It refuses, exit 2, a review that is not `pending`. For `dispose-with-reason`,
-end the review with the command `dispose-with-reason` further down this section.
+below. It refuses, exit 2, a review that is not `pending`, but for one that `close` calls `pin now answers`, below. For
+`dispose-with-reason`, end the review with the command `dispose-with-reason` further down this section.
 
 <!-- run: no — starts a review and writes a ref on the remote, and carries placeholders the shell reads as redirects -->
 ```bash
@@ -401,6 +401,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `disposed · …` | `range unreadable` | the opening of the report states a range with a name at one end, such as `<base>...HEAD`. A name moves, so no machine can say which commits were read. Repair it as a `forged` one. Running `close` on another machine does not help |
 | `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one |
 | `disposed · …` | `pin refused · <class> · <why>` | the same, on a machine that finds no range at all. `<class>` says why: `linear-history` when no merge of the lander is there to read, `run-records` when the landing changed no `RUN.md` of a build, which no machine can repair. End such a review with `dispose-with-reason` |
+| `disposed · …` | `pin now answers` | somebody ended the review with a reason, since no range of commits was there to review, and this machine finds one now. So the landing can be reviewed after all: start the review with the command above, `--refire`, and file its report. The record of that reason stays in the `reviews` folder. Where the new review finds nothing, `record-clean` refuses to write beside it and names it: delete that record, then run the command again |
 | `disposed · …` | `no workflows kit` | the review harness kit, `tools/workflows`, is not installed here, so nothing can read the report's table. It says nothing against the report: install the kit, or run `close` where it is installed |
 | anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
@@ -420,7 +421,9 @@ python tools/loop/deploy_items.py dispose-landing <sha> <report> --root <root>
 ```
 
 `<report>` and `<root>` are the values of `report` and `root` in what the review harness returned, each in quotes. Run the
-command in the repository that landed the commit: the report is read there, and the findings are filed there.
+command in the repository that landed the commit: the findings are filed there. Where the review ran in another worktree, and its
+report stands only there, the command copies the report to the same path here, prints
+`dispose — <sha> · copied from the tree the review ran in · <path>`, and goes on.
 
 Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
 again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
@@ -454,12 +457,15 @@ These reports are refused, exit 2, and `review` stays as it was:
   `dispose — <sha> · <rows> row(s) against confirmed=<n>`. The review wrote that line when it counted, and copied the table after it,
   so a row was lost or added on the way. Bring the table back from the review's own findings, or review the landing again. Do not
   change the number to fit. A report with no such line, or one that says `confirmed=-`, is counted by its table alone
-- one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
+- one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`. The line reads
+  `dispose — <sha> · report outside reviews · <path>` and names the folder. The file is not opened
 - one whose full path is not inside `<root>`. The line reads `dispose — <sha> · report outside <root> · <report>`. Copy both values
-  from the same return, in the same spelling. Without `--root`, the tree you run the command in is taken
-- one that is not in this tree. The line reads `dispose — <sha> · report not in this tree · <path>`. The review ran in another
-  worktree and wrote the report there. The command never copies it for you: copy the file to the same path in this tree, then
-  run the command again
+  from the same return. Without `--root`, the tree you run the command in is taken
+- one that is neither in this tree nor in `<root>`. The line reads `dispose — <sha> · report not in this tree · <path>`. If the review
+  ran in another worktree, name it with `--root`
+- one that is in this tree and in `<root>`, where the two files are not the same. The line reads
+  `dispose — <sha> · report differs in this tree · <path>`, and nothing is copied. Keep the one that the review wrote, at that path in
+  both, then run the command again
 - one whose first line does not start with `**Serves:** diff-review`, such as the audit of a spec. The line reads
   `dispose — <sha> · report carries no diff-review binding`. Name the report of the review of this landing
 - one whose opening, below the first line and above the `## Verdict:` line, does not state the range of this landing as
@@ -477,8 +483,8 @@ These reports are refused, exit 2, and `review` stays as it was:
 - any report the kit's reader failed on, or whose landing the kit's `review_pin.py` failed on: the line says `dead probe` and
   why. Nothing is wrong with the report. Repair what the line names and run it again. `close` prints the same words, exit 2
 
-You can also give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`. Then `--root` is
-not needed. `review` holds the path in that form, whichever one you gave.
+You can also give the path from the root of the repository: `memory/builds/<slug>/reviews/<file>.md`. Then `--root` is
+not needed for a report that is in this tree. `review` holds the path in that form, whichever one you gave.
 
 **When the review found nothing, there is no report.** The review harness writes a report only where a finding stands. Where
 nobody raised one, or each one was refuted, it returns `report: null`. Save what it returned as a JSON file, anywhere outside the
@@ -508,7 +514,7 @@ table of the refuted findings where there were any. Then it files that record as
 | `record-clean — <sha> · not a clean return · note`, `· round` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return. If you did, the review did not end in a way this command knows: run it again |
 | `record-clean — <sha> · not a clean return · key` | 2 | the return is of a review of other commits, for example of an earlier landing, or it does not say which commits. Give the command the return of the review of this landing. If you did, run that review again with the arguments that `review` prints |
 | `record-clean — <sha> · unpinned · <why>`, or `· pin refused · <why>` | 2 | this machine cannot tell where the range of the landing starts, and `<why>` says why. Most often another machine landed the commit. The return may be sound: run the command on the machine that landed it |
-| `deploy.record-clean — refused · <why>` | 2 | the file does not read, the script that tells the range of the landing did not answer, or another record of this landing is there already. The line says which |
+| `deploy.record-clean — refused · <why>` | 2 | the file does not read, the script that tells the range of the landing did not answer, or another record of this landing is there already. The line says which. Where it names two records or more, keep the one that stands, delete the others and run the command again |
 
 **A review that deferred is not a clean one.** The harness returns `exit: "deferred-platform"` where one of its agents died or hit a
 usage limit, with `report: null` as a clean review has. `close` keeps waiting on it. Run the review again with the same arguments,
@@ -540,7 +546,7 @@ looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
 | `dispose-with-reason — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
 | `dispose-with-reason — <sha> · no range · <class> · <why>`, then the two lines above | 0 | this machine finds no range of commits for the landing. Your reason is on record without one, and only a machine that finds none for the same `<class>` accepts it. If another machine landed the commit, run it there first |
 | `dispose-with-reason — <sha> · no workflows kit` | 2 | the review harness kit, `tools/workflows`, is not installed here. Install the kit, or run the command where it is installed |
-| `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, as in a shallow clone, or another record of this landing is there already. The line says which |
+| `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, as in a shallow clone, or another record of this landing is there already. The line says which. Where it names two records or more, keep the one that stands, delete the others and run the command again |
 
 Nothing is written where the exit is 2, except as below: a record stays where the last step alone did not finish, and the same command
 again takes it. The record says only what you typed. Nobody checks it, so use this when no review can be had, and never to pass by one

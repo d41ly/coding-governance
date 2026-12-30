@@ -286,19 +286,21 @@ def parse_float(value) -> float | None:
         return None
 
 
-def derive_path_key(path) -> str:
-    """A path in one spelling, so two copies of one path compare equal: the kit's one fold, read by the
-    worktree holds here and by `memory_measure.check_memory_word` (TOOL-dTotalRecall-53 S24 S33). Forward
+# >>> path_key_py -- canonical copy: path_key.py in the gov lib dir (byte-identical; gated)
+def derive_path_key(path, msys=True) -> str:
+    """A path in one spelling, so two copies of one path compare equal (TOOL-dTotalRecall-53 S24 S33). Forward
     slashes, no trailing slash, the MSYS `/c/` form folded to `c:/` and the drive letter lowercased on every
     platform, as a transcript written on Windows reads the same anywhere; and on Windows, whose paths are
-    case-blind, the whole path lowercased, not the drive letter alone."""
+    case-blind, the whole path lowercased, not the drive letter alone. Without `msys` a `/c/` stays what it says, a
+    folder of one letter at the root, for a caller whose paths are all of this platform (DEPL-dShippedRelease-144)."""
     s = str(path or "").replace("\\", "/").rstrip("/")
-    m = re.match(r"/([A-Za-z])(/|$)", s)
+    m = re.match(r"/([A-Za-z])(/|$)", s) if msys else None
     if m:
         s = f"{m.group(1)}:{s[2:]}"
     if re.match(r"[A-Za-z]:", s):
         s = s[0].lower() + s[1:]
     return s.lower() if os.name == "nt" else s
+# <<< path_key_py
 
 
 def run_git(root, args, stdin=None) -> bytes:

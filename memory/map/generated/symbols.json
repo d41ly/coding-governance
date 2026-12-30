@@ -13623,6 +13623,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_other_branch",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_ours",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -22348,6 +22353,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "derive_excused_class",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_exhausted_tail",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -24770,6 +24780,16 @@
     {
       "id": "derive_path_key",
       "kind": "function",
+      "file": "tools/lib/path_key.py"
+    },
+    {
+      "id": "derive_path_key",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_path_key",
+      "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
     },
     {
@@ -25941,6 +25961,11 @@
       "id": "derive_review_signals",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_review_tree",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_review_verdict",
@@ -42913,6 +42938,11 @@
       "file": "tools/govkit/kit_release.py"
     },
     {
+      "id": "read_landing_records",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_landing_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -46443,6 +46473,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_refused_answer",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "read_region",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -47051,6 +47086,11 @@
       "id": "read_review_bounds_line",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "read_review_bytes",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_review_cause",
@@ -54336,6 +54376,11 @@
       "id": "render_message_section",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_mint_plant",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "render_mirror",
@@ -74523,6 +74568,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_pin_answers",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_pin_excused",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -76471,6 +76521,11 @@
       "id": "write_b1_receipt",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "write_backlog_move",
+      "kind": "function",
+      "file": "tools/govkit/kit_walk.py"
     },
     {
       "id": "write_backlog_rows",
