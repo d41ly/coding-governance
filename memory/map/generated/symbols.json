@@ -8723,6 +8723,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_cause_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "check_cause_target",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -10306,6 +10311,11 @@
       "id": "check_grade_step",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_graded_cause",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "check_graders",
@@ -18791,6 +18801,11 @@
       "id": "derive_catalogue_rel",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "derive_cause_node",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "derive_census_rel",
@@ -34293,9 +34308,19 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_binding_nodes",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "read_binding_owner",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_binding_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_bindings",

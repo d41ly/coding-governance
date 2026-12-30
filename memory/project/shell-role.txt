@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
 tools/memory-tree/check-memory-hygiene.sh	2400	c37f82d7f7a941fb0b67a2020c65ab2828a1bd70	widened:2026-12-27-build-TOOL-dIndexedDesign-38-widen-35
-tools/memory-tree/check-memory-hygiene.test.sh	4414	170f869b856236e9df730ec020f21d26b558d02c	widened:2026-12-27-build-TOOL-dIndexedDesign-46-widen-39
+tools/memory-tree/check-memory-hygiene.test.sh	4424	f3632c3200f5a32df18042d3dc3c13441333f04e	widened:2026-12-30-build-TOOL-aForeignRunner-1-widen-1
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	371	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6

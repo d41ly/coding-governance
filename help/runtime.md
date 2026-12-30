@@ -1751,6 +1751,21 @@ memory-tree kit's folder lists them), an act or a session. `gov_record.py new bu
 `caused-by:` for you: the claim's content key where it carries one, else your session's id. Anything
 dated before the drain date stays a root, so nothing already landed turns red.
 
+**A clone judges only the causes it could know.** An intake key, an act and a session stay in the clone that made
+them, so `record_causes.py --check` looks one up only where this clone has held a session on the build's node, the
+first letter of its slug. There, one it cannot find turns red: `this node holds no session <id>`. On CI, in a fresh
+clone or on another node it prints two lines and stays green:
+
+```
+record causes: not judged · memory/builds/<slug>/README.md · caused-by session <id>
+record causes: 1 cause(s) not judged · this clone holds no session binding of node a
+```
+
+Run the check on the build's own node to have those causes judged. The count prints at zero too, so
+`0 cause(s) not judged` means every cause was looked up. A cause that is no known kind of id, or a README naming
+none, is red everywhere, and `gov_record.py new` still refuses a cause it cannot resolve. A second clone on the build's
+node reds a cause only the first one holds: run the check in the first.
+
 **An act id in `Made-by` needs its binding.** When a record's `Made-by` names an act, `record_causes.py --check`
 asks for that act's binding and turns red, `Made-by <act> does not resolve: not-local`, where neither this clone
 nor the remote holds it. On `not-local`:

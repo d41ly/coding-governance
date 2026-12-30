@@ -49,6 +49,11 @@ red, and such a README or claim roots nothing in the orphan walk. One dated befo
 resolves as a family id, a record key, or a member of one of `CAUSE_NATIVES`, the `intake-key`, `act` and
 `session` classes, their patterns and `--print-*` resolvers the namespace registry's `[[native]]` rows read
 through the playbook kit's `edge_grammar.py --native-classes`; such a native cause is a root of its own.
+A native cause lives in one clone, so it is judged only where this clone holds a session binding of the build's node,
+the slug's first letter (`check_graded_cause`, TOOL-aForeignRunner-1): there, one its resolver does not print is a
+causes red. In any other clone, a fresh one and CI's alike, it is not judged, no red, and it roots what it caused;
+`--check` names each and counts them, at zero too. A family id, a record key and an id of no class are graded
+everywhere, and the record door, which asks `check_cause_target`, refuses every cause it cannot resolve.
 `--print-intake-keys` prints the `intake-key` class's members: each `<git-common-dir>/requests/*.intake` key
 this node holds and each `refs/gov/requests/<key>` this clone holds.
 
@@ -114,7 +119,9 @@ whether a census marker's lead opens a comment in its line's language, or still 
 whether a pinned row's glob names the records its instrument really writes; its ask's liveness past HEAD;
 whether the keep registry is registered at all, under which fields, or stands at either home; a claim this
 clone's cache does not hold, since the orphan check fetches nothing: a clone that fetched no claim has no claim
-root.
+root; whether a native cause it says was not judged exists at all. A second clone on the build's own node judges as
+soon as it holds one session, so it reds a cause the first clone alone holds; one whose bindings read `node: none`,
+no fleet tag set, judges none.
 
 THE BACKFILL (`write_missing_causes`, TOOL-dTotalRecall-47). `--backfill` keeps the causes check's findings
 whose rule is the absent cause (`ABSENT_CAUSE`), so it selects what the check reds and never a copy of the
@@ -169,7 +176,8 @@ PLANTS = ("legacy", "causeless", "typed-causeless", "orphan", "claim-root", "non
           "kept-row-traversal", "kept-row-nested", "kept-row-docs-root", "pinned-ask-is-spec",
           "build-slug-traversal", "build-slug-absent", "kept-row-multiword", "kept-row-arity",
           "kept-row-unknown-census", "kept-row-duplicate", "kept-home-rooted", "kept-home-trailing-root",
-          "kept-root-blank", "legacy-drained", "made-by-bound", "made-by-not-local")
+          "kept-root-blank", "legacy-drained", "made-by-bound", "made-by-not-local", "cause-not-local",
+          "cause-malformed")
 #: TOOL-dTotalRecall-47 S1: the causes check's absent-cause rule, the one finding `--backfill` selects;
 #: TOOL-dTotalRecall-53 S4: it names its remedy, and stays the one spelling the backfill selects by
 ABSENT_CAUSE = "names no Caused-by, and its kind is no root; run record_causes.py --backfill"
@@ -242,6 +250,22 @@ MADE_BY_PLANTS = {
 }
 #: the act whose binding the `made-by-not-local` plant's remote holds, so its `not-local` is read off a live namespace
 MADE_BY_OTHER = "act-9a0b1c2d3e4f"
+#: TOOL-aForeignRunner-1 S6: each cause plant's `(file, class, target)`, a cause no fixture clone holds or none; a
+#: README is of a build opened on CAUSE_UNTIL, the `root-until` of the fixture's `build-readme` row
+CAUSE_UNTIL = "2026-01-02"
+CAUSE_SESSION = "4d1c0f52-7a36-4e1b-9c58-2b6f0a913d7e"
+CAUSE_NATIVE_UNIT = "TOOL-fNative-1"
+CAUSE_NATIVE_RECORD = f"memory/builds/fNative/build/2026-01-02-build-{CAUSE_NATIVE_UNIT}-caused.md"
+CAUSE_PLANTS = {
+    "cause-not-local": (
+        ("memory/builds/fNative/README.md", "session", CAUSE_SESSION),
+        ("memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-by-act.md", "act", "act-1b2c3d4e5f60"),
+        ("memory/builds/fRoot/build/2026-01-02-build-TOOL-fRoot-1-by-request.md", "intake-key", "0a1b2c3d4e5f")),
+    "cause-malformed": (("memory/builds/fWrong/README.md", None, "not-an-id"),
+                        ("memory/builds/fBare/README.md", None, None)),
+}
+#: the states each is graded under: the node of the one session binding held, and the node its card line names
+CAUSE_STATES = {"none": None, "other": ("a", "f"), "own": ("f", "a")}
 #: TOOL-dTotalRecall-49 S2 S3: the kept reason of a literal whose one output is a pinned instrument's bytes,
 #: which the as-built view's renderer marks (its path, spelled in parts: the install-prefix ban reads a kit
 #: path, is where the fixture plants it); the census reds the reason where DESIGN_VIEW is no legacy record
@@ -325,12 +349,33 @@ def read_stand_ins(root) -> set:
     return {"owner"} | {f"lease-{s}" for s in read_readme_slugs(root)}
 
 
-def read_session_ids(root) -> list:
-    """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stem of each
-    `<git-common-dir>/gov/session-bindings/*.md` that SESSION_ID_RE matches, this node's alone."""
+def read_binding_paths(root) -> list:
+    """The session bindings this clone holds: each `<git-common-dir>/gov/session-bindings/*.md` whose stem
+    SESSION_ID_RE matches."""
     common = run_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
     home = pathlib.Path(common, "gov", "session-bindings") if common else None
-    return sorted(p.stem for p in (home.glob("*.md") if home and home.is_dir() else []) if SESSION_ID_RE.fullmatch(p.stem))
+    return sorted(p for p in (home.glob("*.md") if home and home.is_dir() else []) if SESSION_ID_RE.fullmatch(p.stem))
+
+
+def read_session_ids(root) -> list:
+    """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stems of `read_binding_paths`, this
+    clone's alone."""
+    return [p.stem for p in read_binding_paths(root)]
+
+
+def read_binding_nodes(root) -> set:
+    """The nodes this clone's session bindings were written on (TOOL-aForeignRunner-1 S1): the first `node:` value of
+    each header, which ends at the first blank line. The card below repeats other nodes' facts and is not read; a
+    file that cannot be read adds none."""
+    nodes = set()
+    for path in read_binding_paths(root):
+        try:
+            text = path.read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        header = itertools.takewhile(str.strip, text.splitlines())
+        nodes.add(next((ln[len("node:"):].strip() for ln in header if ln.startswith("node:")), ""))
+    return nodes - {""}
 
 
 def read_act_ids(root) -> list:
@@ -441,6 +486,27 @@ def check_cause_target(root, target, keys=None, ids=None) -> str | None:
     if cls is not None:
         return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}"
     return f"{target} is neither a family id, a record key nor a {', '.join(CAUSE_NATIVES)} id"
+
+
+def derive_cause_node(g, name) -> str:
+    """The node of the build a graded `name` belongs to, its slug's first letter as `gen_build_index`'s
+    `derive_front_matter` reads it: `<memory root>/builds/<slug>/...`, or `claims/<slug>`."""
+    builds = f"{g['conf']['MEMORY_ROOT']}/builds/"
+    return name.removeprefix(builds if name.startswith(builds) else "claims/")[:1]
+
+
+def check_graded_cause(g, name, target) -> str | None:
+    """`check_cause_target` for the graders (TOOL-aForeignRunner-1 S2), whose one third answer it keeps: a
+    `CAUSE_NATIVES` target that does not resolve, in a clone holding no session binding of the node of `name`'s
+    build, is not judged. It is recorded in `g["unjudged"]`, `{(name, target): (class, node)}`, and reads None."""
+    why = check_cause_target(g["root"], target, g["keys"], g["ids"])
+    if why is None:
+        return None
+    cls, node = derive_target_class(g["root"], target), derive_cause_node(g, name)
+    if cls not in CAUSE_NATIVES or node in g["nodes"]:
+        return why
+    g["unjudged"][(name, target)] = (cls, node)
+    return None
 
 
 def check_act_binding(root, act) -> str | None:
@@ -589,8 +655,9 @@ def read_pinned_records(root, pinned) -> dict:
 def read_grading(root) -> dict:
     """Everything both checks read, once: the graded records (the Markdown ones, then each non-Markdown one
     whose first Serves line wears a comment prefix, TOOL-dTotalRecall-51 S3), their texts and bindings, the
-    two target sets, the registry's rows by kind, the legacy paths, `memory.legacy-anchors`, and the records
-    the standing pinned rows read (TOOL-dTotalRecall-50 S3). ValueError for a refused read."""
+    two target sets, the registry's rows by kind, the legacy paths, `memory.legacy-anchors`, the records
+    the standing pinned rows read (TOOL-dTotalRecall-50 S3), and the nodes whose native causes this clone
+    judges, beside the map of those it did not (TOOL-aForeignRunner-1). ValueError for a refused read."""
     import record_kinds   # noqa: E402  the registry's reader
     root = pathlib.Path(root)
     conf = read_conf(root)
@@ -623,7 +690,8 @@ def read_grading(root) -> dict:
          "keys": read_record_keys(root, [p for p in texts if p.endswith(".md")]), "ids": read_defined_ids(root) if legacy is not None else set(),
          "value": read_anchor_value(root),
          "pinned": {p for paths in read_pinned_records(root, read_pinned_rows(root) if legacy is not None else ())
-                    .values() for p in paths}}
+                    .values() for p in paths},
+         "nodes": read_binding_nodes(root) if legacy is not None else set(), "unjudged": {}}
     g["drain"] = read_drained_roots(g) if legacy is not None else {}
     return g
 
@@ -640,7 +708,7 @@ def read_drained_roots(g) -> dict:
     front matter's `opened:` is, named by its path, its cause its front matter's `caused-by:`; and each claim this
     clone's cache holds whose first commit's date is, named `claims/<slug>`, its cause its `content-key:` line, a
     claim carrying none being graded through its build's README alone. `why` is why the cause does not resolve,
-    None where it does or where there is none."""
+    None where it does, where there is none or where it is not judged here (`check_graded_cause`)."""
     import gen_build_index   # noqa: E402  the claim cache's one reader
     root, out = g["root"], {}
     until = read_root_until(g["rows"], "build-readme")
@@ -661,7 +729,7 @@ def read_drained_roots(g) -> dict:
                       if ln.startswith("content-key: ")), None)
         if first >= until and cause:
             out[f"claims/{slug}"] = (until, cause)
-    return {name: (until, cause, check_cause_target(root, cause, g["keys"], g["ids"]) if cause else None)
+    return {name: (until, cause, check_graded_cause(g, name, cause) if cause else None)
             for name, (until, cause) in out.items()}
 
 
@@ -721,7 +789,7 @@ def check_causes(root, g=None) -> list:
             out.append(f"{SAY}: causes · {path} · " + ("serves no unit, its kind's cause" if how == "serves"
                                                        else ABSENT_CAUSE))
         for t in targets:
-            why = check_cause_target(root, t, g["keys"], g["ids"])
+            why = check_graded_cause(g, path, t)
             if why:
                 out.append(f"{SAY}: causes · {path} · {'Serves' if how == 'serves' else 'Caused-by'} {t} does not "
                            f"resolve: {why}")
@@ -781,10 +849,10 @@ def derive_reached(g) -> set:
                 slugs[uid] = None
         return slugs[uid] in claims
 
-    def check_native_root(t):
-        """A `CAUSE_NATIVES` target this node resolves is a root of its own (TOOL-dWellOiledMachine-27 S5)."""
-        cls = derive_target_class(g["root"], t)
-        return cls in CAUSE_NATIVES and not check_cause_target(g["root"], t)
+    def check_native_root(path, t):
+        """A `CAUSE_NATIVES` target of the record at `path` is a root of its own where this clone resolves it
+        (TOOL-dWellOiledMachine-27 S5) or cannot judge it (TOOL-aForeignRunner-1 S3)."""
+        return derive_target_class(g["root"], t) in CAUSE_NATIVES and check_graded_cause(g, path, t) is None
 
     causes, reached = {}, set()
     for path in g["texts"]:
@@ -800,7 +868,7 @@ def derive_reached(g) -> set:
         for path, targets in causes.items():
             if path in reached:
                 continue
-            if any(t in keys if tree_lib.RECORD_KEY_RE.fullmatch(t) else check_unit_reached(t) or check_native_root(t)
+            if any(t in keys if tree_lib.RECORD_KEY_RE.fullmatch(t) else check_unit_reached(t) or check_native_root(path, t)
                    for t in targets):
                 reached.add(path)
                 keys.add(pathlib.PurePosixPath(path).stem)
@@ -1102,6 +1170,11 @@ def run_check(root) -> tuple:
              f"{SAY}: {len(g['texts']) - script} Markdown record(s) · {script} comment-headed · "
              f"{len(g['legacy'] & set(g['texts']))} legacy",
              f"{SAY}: {len(g['acts'])} act id(s) in Made-by · {sum(1 for why in g['acts'].values() if not why)} resolved"]
+    lines += [f"{SAY}: not judged · {name} · caused-by {cls} {target}"   # TOOL-aForeignRunner-1 S4
+              for (name, target), (cls, _node) in sorted(g["unjudged"].items())]
+    nodes = ", ".join(sorted({node for _cls, node in g["unjudged"].values()}))
+    lines.append(f"{SAY}: {len(g['unjudged'])} cause(s) not judged"
+                 + (f" · this clone holds no session binding of node {nodes}" if nodes else ""))
     lines += causes + orphans
     lines += [f"{SAY}: {ln}" for ln in writer_lines] + [f"{SAY}: RED {r}" for r in writer_reds]
     lines.append(f"{SAY}: {len(causes)} causeless · {len(orphans)} orphan(s)")
@@ -1300,11 +1373,15 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
     if plant == "backfill-selection":   # TOOL-dTotalRecall-47 AC1: a kind the registry marks root
         rows["spec-audit"] = (f"{memory}/builds/*/reviews/*.md", '["Serves"]')
         roots.add("spec-audit")
+    if plant in CAUSE_PLANTS:   # TOOL-aForeignRunner-1 S6: fRoot, opened a day before its root-until, stays a root
+        rows["build-readme"] = (f"{memory}/builds/*/README.md", '["slug", "opened", "ids", "caused-by"]')
+        roots.add("build-readme")
     conf = f'MEMORY_ROOT="{memory}"\nFAMILIES="tooling:TOOL"\n' + ('BACKLOG_MODE="builds"\n' if plant in PINNED_PLANTS else "")
     write_file(".memory-tree.conf", conf)
     write_file(f"{kit_rel}/{record_kinds.REGISTRY}", "".join(
         f'[[record-kind]]\nname = "{n}"\nhome = "{h}"\nschema = {{ form = "fields", fields = {f} }}\n'
-        + ("root = true\n" if n in roots else "") + "\n" for n, (h, f) in rows.items()))
+        + ("root = true\n" if n in roots else "")
+        + (f'root-until = "{CAUSE_UNTIL}"\n' if n == "build-readme" else "") + "\n" for n, (h, f) in rows.items()))
     sibling = "/".join(("govkit", "registry.toml"))   # spelled in parts: the install-prefix ban reads a kit path
     split = ""
     if plant in ("kept-home-rooted", "kept-home-trailing-root"):   # TOOL-dTotalRecall-73 S4, TOOL-dTotalRecall-87 S3
@@ -1397,6 +1474,19 @@ def write_fixture(top, plant, memory="memory") -> pathlib.Path:
         for act, state in MADE_BY_PLANTS[plant].items():
             write_file(f"{build}/2026-01-02-build-{FIXTURE_UNIT}-{state}.md",
                        f"# Made by an act\n\n**Serves:** research {FIXTURE_UNIT}\n**Made-by:** {act}\n**Caused-by:** {FIXTURE_UNIT}\n")
+    elif plant in CAUSE_PLANTS:   # TOOL-aForeignRunner-1 S6: causes no session binding, act or request here answers
+        for name, _cls, target in CAUSE_PLANTS[plant]:
+            if name.endswith("/README.md"):
+                slug = name.split("/")[2]
+                write_file(name, f"---\nslug: {slug}\nopened: {CAUSE_UNTIL}\nids: "
+                           + (CAUSE_NATIVE_UNIT if slug in CAUSE_NATIVE_UNIT else "")
+                           + (f"\ncaused-by: {target}" if target else "") + f"\n---\n\n# {slug}\n")
+            else:
+                write_file(name, f"# Caused\n\n**Serves:** research {FIXTURE_UNIT}\n**Caused-by:** {target}\n")
+        if plant == "cause-not-local":   # the unit its README names, and a record that unit caused
+            write_file(f"memory/builds/fNative/spec/2026-01-02-spec-{CAUSE_NATIVE_UNIT}.md",
+                       f"# {CAUSE_NATIVE_UNIT} — the fixture's unit\n\n**Status:** OPEN · rev-1 · 2026-01-02 · node f · Tier-1 · base 00000000\n")
+            write_file(CAUSE_NATIVE_RECORD, f"# Caused\n\n**Serves:** research {CAUSE_NATIVE_UNIT}\n**Caused-by:** {CAUSE_NATIVE_UNIT}\n")
     else:   # legacy, none and the writer plant: a new record caused by a unit, beside the legacy tree
         write_file(f"{build}/2026-01-02-build-{FIXTURE_UNIT}-caused.md",
                    f"# Caused\n\n**Serves:** research {FIXTURE_UNIT}\n**Made-by:** owner\n**Caused-by:** {FIXTURE_UNIT}\n")
@@ -1650,6 +1740,57 @@ def check_drained_plant(root, plant) -> tuple:
                              "leaves every record graded"], ok
 
 
+def check_cause_plant(root, plant) -> tuple:
+    """TOOL-aForeignRunner-1 S6: `--check` over a cause plant's `root` under each of CAUSE_STATES. -> `(lines, ok)`:
+    each run's lines, prefixed `check <state> · `, `cause-not-local`'s `door` line, the record door's own question
+    asked where no binding stands, then one PASS or FAIL line. The not-local plant passes when `none` and `other`
+    exit 0, name its three causes as not judged and find no orphan, and `own` exits 1 with each a causes red, none
+    unjudged, and an orphan behind each; the malformed one when both READMEs are red and none is unjudged in every
+    state."""
+    root, planted, out, bad = pathlib.Path(root), CAUSE_PLANTS[plant], [], []
+    home = root / ".git" / "gov" / "session-bindings"
+    home.mkdir(parents=True)
+    sid = "00000000-0000-4000-8000-000000000001"   # the one binding's session, which no cause names
+    for state, nodes in CAUSE_STATES.items():
+        for old in home.glob("*.md"):
+            old.unlink()
+        if nodes:
+            keys = {"session": sid, "owner": "yes", "build": "none", "act": "none", "node": nodes[0],
+                    "started-utc": "2026-01-02T00:00:00Z", "after": "none", "source": "none", "transcript": "none",
+                    "bound-utc": "none"}   # the runtime kit's `build_header`, field for field
+            (home / f"{sid}.md").write_bytes(("".join(f"{k}: {v}\n" for k, v in keys.items())
+                                              + f"\nnode: {nodes[1]}\n").encode("utf-8"))
+        for key in [k for k in _NATIVE_READ if k[0] == str(root)]:   # no state answers for another
+            del _NATIVE_READ[key]
+        lines, rc = run_check(root)
+        out += [f"{SAY}: fixture {plant} · check {state} · {ln}" for ln in lines]
+        if plant == "cause-malformed":
+            want = [f"{SAY}: 0 cause(s) not judged"]
+            ok = rc == 1 and all(sum(ln.startswith(f"{SAY}: causes · {name} · ") for ln in lines) == 1
+                                 for name, _cls, _target in planted)
+        elif state == "own":
+            want = [f"{SAY}: 0 cause(s) not judged", f"{SAY}: 3 causeless · 3 orphan(s)"]
+            want += [f"{SAY}: causes · {name} · {'c' if name.endswith('/README.md') else 'C'}aused-by {target} does not "
+                     f"resolve: this node holds no {cls} {target}" for name, cls, target in planted]
+            want += [f"{SAY}: orphans · {name} · no root reaches it through its cause"
+                     for name in (CAUSE_NATIVE_RECORD, planted[1][0], planted[2][0])]
+            ok = rc == 1
+        else:
+            want = [f"{SAY}: 3 cause(s) not judged · this clone holds no session binding of node f",
+                    f"{SAY}: 0 causeless · 0 orphan(s)"]
+            want += [f"{SAY}: not judged · {name} · caused-by {cls} {target}" for name, cls, target in planted]
+            ok = rc == 0
+        if plant == "cause-not-local" and state == "none":
+            door = check_cause_target(root, CAUSE_SESSION)
+            out.append(f"{SAY}: fixture {plant} · door · {door}")
+            ok = ok and door == f"this node holds no session {CAUSE_SESSION}"
+        if not ok or any(lines.count(ln) != 1 for ln in want):
+            bad.append(f"{state} exit {rc}")
+    out.append(f"{SAY}: fixture {plant} · {'FAIL' if bad else 'PASS'} · {', '.join(bad) or 'every state'} · a native cause "
+               "is judged where this clone holds a session binding of its build's node, and any other cause everywhere")
+    return out, not bad
+
+
 def run_fixture(plant) -> tuple:
     """`--fixture --plant <case>`: the plant's repository under the system temp directory, its population's
     rows printed, then `--check` run there, `--cause-writers` under a `REWRITTEN_ROOTS` plant
@@ -1675,6 +1816,9 @@ def run_fixture(plant) -> tuple:
                 return head + lines, 0 if ok else 1
             if plant in CENSUS_PLANTS:
                 lines, ok = check_census_plant(root, plant)
+                return head + lines, 0 if ok else 1
+            if plant in CAUSE_PLANTS:
+                lines, ok = check_cause_plant(root, plant)
                 return head + lines, 0 if ok else 1
             if plant == "legacy-drained":
                 lines, ok = check_drained_plant(root, plant)
