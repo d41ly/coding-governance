@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-131 — a refused pin has one way out, and `dispose-landing` admits it
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 35 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 35 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-131-deviation-1339.md](../build/2026-12-30-build-DEPL-dShippedRelease-131-deviation-1339.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-131-deviation-1340.md](../build/2026-12-30-build-DEPL-dShippedRelease-131-deviation-1340.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-131-deviation-1341.md](../build/2026-12-30-build-DEPL-dShippedRelease-131-deviation-1341.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-131-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-131-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-131-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-131-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-131-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-131-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-131-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-131-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-138 |
@@ -34,65 +36,97 @@ This unit states the one exception, keyed so it cannot admit anything else.
 
 ## 2. Scope (IN)
 
+S1 to S5 are SUPERSEDED by DEPL-dShippedRelease-125, deviation 1328, whose own AC21 needed the disposal to end the
+term: they state what stands in `tools/loop/deploy_items.py`, which this unit does not touch, and this unit proves each
+by the case of §6. S6 and S7 are what it builds beside that case.
+
 - **S1** — The landing. Unit 125 S31 lands on unit 110 S2 too, and this unit's edges carry that. Observed by AC1.
-- **S2** — The report. On a refused pin `dispose-with-reason` passes `render_landing_record` a `base` of None and
-  `write_reason_record` a `ref` of `pin:<class>`, so the report states no range and names the class that
-  refused. Observed by AC1.
-- **S3** — The admission. `test_report_names_landing` is true on a `range` of `none` only when `read_pin_range`
-  refuses naming a class, the report's verdict is `BLOCKED`, and its one confirmed row's `ref` reads
-  `pin:<that class>`. Unit 110 S2 calls that function for its `none` refusal, so the skip and the term read one
-  test. Observed by AC1, AC2, AC3.
+- **S2** — The report. On a refused pin `dispose-with-reason` passes `write_reason_record` a `base` of None and a
+  `ref` of `pin:<class>`, so the report states no range and names the class that refused. Observed by AC1.
+- **S3** — The admission. `test_pin_excused` is true on a `range` of `none` only when the report's verdict is
+  `BLOCKED`, it has one confirmed row, that row's `ref` reads `pin:<class>`, and `read_pin_range` refuses naming that
+  class. `test_report_names_landing(facts, verdict, sha, root)` asks it, and unit 110 S2 and the close's `landing`
+  term both call that one function, so the skip and the term read one test. Observed by AC1, AC2, AC3.
 - **S4** — Everything else stands. A `none` report while the pin answers is refused by unit 110 S2, printing
-  `none`, and a `none` report under any other verdict, or naming another class, is no admission. Observed by
-  AC2, AC3.
-- **S5** — The term. Unit 125 S30's `pin refused` hold fires on a report S3 does not admit. A field naming an
-  admitted report passes `landing`, so S30 and S31 no longer contradict each other. Observed by AC1.
+  `none`, and a `none` report under any other verdict, or naming another class, is no admission: it is refused by
+  that same line, and reads `forged · landing` at the close. Observed by AC2, AC3.
+- **S5** — The term. A field naming an admitted report passes `landing`, so S30 and S31 no longer contradict each
+  other. Unit 125 S30's `pin refused` hold fires on a report that states a range ending on this landing, which a
+  node with no pin cannot compare. Observed by AC1, AC3.
+- **S6** — A clone cut short. In a shallow clone the pin answered `linear-history`, and a report with no range
+  disposed the landing there. `tools/workflows/review_pin.py#derive_history_refusal` gives `linear-history`, `no-tip`
+  and `run-records` no class there, so each is a dead read, exit 2, that names `git fetch --unshallow`. The disposal,
+  the owner's verb and the close are each a dead read too. Observed by no criterion: the rows of the case AC1 runs.
+- **S7** — By the build brief, a case and two repairs of other units. Observed by no criterion: the arms of §7.
+  - The case `field-cas-lost`, a name of `core-walk-unplanted`, for DEPL-dShippedRelease-106 AC27. Another clone's
+    write goes ahead of each push of the core item's own, so the setter exits 3 and the item exits 2, `not recorded`.
+    The script `FX_BEATEN` is beaten once for each value it is given.
+  - The plant `receipt` of `tools/run-gates/check_currency.py` looks for the one sentence DEPL-dShippedRelease-98 left.
+  - `seed_adapter_default` of `tools/policy/check_policy.py`, which DEPL-dShippedRelease-125 made, names the argument
+    every seed is handed `_kit`, since it never reads it.
 
 ## 3. Non-goals (OUT)
 
 - The line `dispose-landing` prints on a refused pin for any other report: review id 62, in the minors batch.
-- The pin's refusal classes: unit 14 S3's pin and the `linear-history` class of unit 125 AC20 stand.
+- The names of the pin's refusal classes: unit 14 S3's pin and the classes of unit 125 S30 stand. S6 changes only when a
+  shallow clone names one.
 - A batch unit's `landing on` list being checked against what it contradicts: the audit's left-shift item.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-125` — S30 and S31, which this unit reconciles
+- **consumes-from** `DEPL-dShippedRelease-125` — S30 and S31, which this unit reconciles, and the admission S3 states, built there
 - **consumes-from** `DEPL-dShippedRelease-110` — S2's refusal of `none`, which gains its one exception
 - **consumes-from** `DEPL-dShippedRelease-109` — `test_report_names_landing` and `read_pin_range`, which S3 reads
 - **consumes-from** `DEPL-dShippedRelease-130` — `render_landing_record` and `write_reason_record`, which S2 calls
 - **hands-off** `DEPL-dShippedRelease-138` — S3's exception, beside which id 62 states every other refused pin
-- **hands-off** `DEPL-dShippedRelease-144` — S3 calls `test_report_names_landing(facts, verdict, sha, root)`, `verdict` from `read_report_verdict`, and the batch restates S2 and §5 (round-5 ids 4, 6, 7, 18, 21, 30, 47)
+- **hands-off** `DEPL-dShippedRelease-144` — S3 calls `test_report_names_landing(facts, verdict, sha, root)`, `verdict` from `read_report_verdict`, and the batch restates S2 and §5; the signature stands since unit 125 (round-5 ids 4, 6, 7, 18, 21, 30, 47)
 
 ## 4. Design
 
 ### Evidence
 
 - Unit 125 S31: "Its disposal is `dispose-with-reason` alone, whose report states no range, and `test_report_names_landing` admits that only while the pin refuses with that class."
-- Unit 110 S2 refuses a `range` of `none` with exit 2 and calls no such test, so the two texts disagree (report ids 5 and 62).
-- Unit 125 S30 prints `held · check_landing_review · pin refused · <class>` with no condition, and §4 of unit 109 runs `landing` last, so the hold fires after the report passed every other term.
+- At the audit unit 110 S2 refused a `range` of `none` with exit 2 and called no such test, so the two texts disagreed (report ids 5 and 62).
+- At the audit unit 125 S30 printed `held · check_landing_review · pin refused · <class>` with no condition, and §4 of unit 109 runs `landing` last, so the hold fired after the report passed every other term.
 - A row's `ref` is a cell the door already returns (DEPL-dShippedRelease-116 S2), so the class needs no new `--facts` key.
-- At `04fefcde5c` neither `tools/loop/deploy_items.py` nor `--landing` of `tools/workflows/review_pin.py` stands, and units 109, 110, 125 and 130, re-read as revised, still say what this spec quotes.
+- Since unit 125 the admission stands: `tools/loop/deploy_items.py#test_pin_excused` admits the report, and `dispose-landing` and the close both ask it by `test_report_names_landing`.
+- `tools/loop/deploy_items.py#test_range_names_landing` asks the pin for a report that states a range ending on the landing, and raises its refusal.
 
 ### The refused pin, by report
 
 | `range` | Verdict | Row `ref` | `read_pin_range` | `test_report_names_landing` |
 |---|---|---|---|---|
-| `none` | `BLOCKED` | `pin:<class>` | refuses with that class | true |
-| `none` | `BLOCKED` | `pin:<class>` | refuses with another, or answers | false |
-| `none` | any other | any | refuses | false |
-| a pair | any | any | refuses | false |
+| `none` | `BLOCKED` | `pin:<class>`, the one confirmed row | refuses with that class | true |
+| `none` | `BLOCKED` | `pin:<class>`, the one confirmed row | refuses with another, or answers | false |
+| `none` | `BLOCKED` | `pin:<class>`, the one confirmed row | a dead read, a shallow clone's among them | raises the dead read |
+| `none` | `BLOCKED` | any other, or a second confirmed row | not asked | false |
+| `none` | any other | any | not asked | false |
+| a pair ending on this landing | any | any | refuses | raises the pin's refusal |
+| a pair ending elsewhere | any | any | not asked | false |
+
+- **false** on `none` — the disposal prints `report states none`, exit 2, and the close reads `forged · landing`. No
+  writer writes such a report, which is what makes it forged.
+- **the pin's refusal** — the close holds on `pin refused · <class> · <why>`, and the disposal prints the class and why,
+  exit 2. Nobody on that node can compare the pair, so an honest report of the node that landed the commit does not
+  read as forged.
+- **the dead read** — the disposal and the close both refuse, exit 2, printing the `dead probe` line.
 
 ### Supersedes
 
 - Unit 125 S31's landing list, which gains unit 110 S2.
-- Unit 125 S30's unconditional hold, which reads as S5 states.
+- Unit 125 S30's hold, which fires on no admitted report, as S5 states.
 - Unit 110 S2's refusal of `none`, which reads as S3 and S4 state.
 - Unit 125 AC21 stands, reached by S3.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S2, S3, S5
-- `tools/loop/deploy_fixture.py`: the cases of §6
+As the pass commit `6c25f8d253` holds them; `deploy_items.py`, where S2, S3 and S5 stand, is not among them:
+
+- `tools/loop/deploy_fixture.py`: the case of §6 and its other name, S6's rows, and S7's `field-cas-lost`
+- `tools/workflows/review_pin.py`, `tools/workflows/README.md`: S6
+- `tools/run-gates/check_currency.py`, `tools/policy/check_policy.py`: S7's repairs
+- `tools/loop/README.md`, `help/deploy.md`: the user docs of §5
+- the generated map `memory/map/generated/symbols.json`
 
 ### Alternatives rejected
 
@@ -103,31 +137,40 @@ This unit states the one exception, keyed so it cannot admit anything else.
 
 - security — the exception is keyed on the live pin's refusal, the verdict and the class, so a report cannot admit itself where the pin answers. A session able to land a report through this route is the exposure units 83 to 90 §5 state, and the report names itself `BLOCKED`.
 - perf / scale — N/A — one read on a path that runs once per landing.
-- error / empty / loading states — §4's table states each report, and §6 plants the admitted one and two refused ones.
+- error / empty / loading states — §4's table states each report, and the case of §6 plants the admitted one and the refused ones.
 - observability — the term prints its line on each state, and an admitted report's row names the class.
-- risks — a dead pin read is no refusal, so it admits nothing, and id 62's line holds it.
-- testing — the criteria of §6 and the arm of §7.
+- risks — a dead pin read is no refusal, so it admits nothing, and id 62's line holds it. A shallow clone is one: what it lacks may hold the merge, so its history is no word on the landing (S6).
+- testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — unit 106 S49's item is what an operator meets.
+- user docs — `help/deploy.md` says, in the rows of the two verbs a dead read refuses, that a shallow clone is one. `tools/loop/README.md` and `tools/workflows/README.md` take S4 and S6.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_fixture.py --case review-owed-linear-history` runs under `review.deploy = "owed"`
-  and answers `dispose-with-reason`, it exits 0, `read-landing` prints `review<TAB>disposed · 1 finding(s)`, the
-  record's row `ref` reads `pin:linear-history`, and `--deploy close` records its transition.
+  over a landing pushed with no prepared merge, in a world of its own, the driver's walk is held on the refused pin.
+  `dispose-with-reason` then exits 0, the record's `review` reads `disposed · 1 finding(s) · <report>`, the
+  report's row `ref` reads `pin:linear-history`, and the walk run again lands that report with the build's
+  transition and prints `close — fixture · closed · <sha8>`. The check of DEPL-dShippedRelease-125 AC21 is in this case,
+  moved out of `core-routes`.
   Red when: unit 110 S2 refuses the owner's one option, so the close holds for ever.
-- **AC2** — When `--case review-none-pin-answers` runs that report on a landing whose pin answers,
-  `dispose-landing` exits 2 printing `none`, the case unit 110 AC2 names.
+- **AC2** — When `--case review-none-pin-answers`, a name of that case, plants the lander's record of the landing, so
+  the pin answers, `dispose-landing` over that same report exits 2 printing `none`, the case unit 110 AC2 names, and
+  the close's term reads `forged · landing`.
   Red when: the exception reaches a landing with a usable pin.
-- **AC3** — When the case runs a `CLEAN WITH FIXES` report stating no range, and a `BLOCKED` report naming
-  another class, on a refused pin, each exits 2, and `review` keeps its value.
+- **AC3** — When rows of that case give a `CLEAN WITH FIXES` report stating no range, and a `BLOCKED` report naming
+  another class, on the refused pin, each exits 2 printing `report states none`, one that states the landing's
+  range exits 2 printing the pin's own refusal, and `review` keeps its value.
   Red when: a report other than the owner's disposal passes on a refused pin.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release` · `govkit selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `recall floor` · `recall floor arms`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-none-pin-answers`, its failing case the admission keyed on the `BLOCKED` verdict alone · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-owed-linear-history`, a case with a world of its own, since a close needs a landing the driver can walk, which `review-none-pin-answers` also names; its failing case the admission keyed on the `BLOCKED` verdict alone · none
+
+New arm: tools/loop/deploy_fixture.py · covers none · `field-cas-lost`, a name of `core-walk-unplanted`, its failing case the setter given one more try · none
+
+New arm: tools/run-gates/check_currency.py · covers none · the plant `receipt`, its failing case the sentence cut out of a scratch copy · none
 
 ## 8. Open questions
 
@@ -142,10 +185,11 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-none-pin-
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the units this one reconciles were re-read as revised, and the retired reuse lookup gives way to the scout's record; no scope, criterion or gate moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-30 · §2 S2 to S7, §3 Non-goals and Edges, §4 Evidence, the table, Supersedes and Files touched, §5 error states, risks, testing and user docs, §6 AC1 to AC3, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `6c25f8d253`: 2026-12-30-build-DEPL-dShippedRelease-131-deviation-1337 (S1 to S5 stood since DEPL-dShippedRelease-125, and the case proves them), 2026-12-30-build-DEPL-dShippedRelease-131-deviation-1338 (a report with a range over a refused pin raises the pin's own refusal, and one with none that is not admitted is forged), 2026-12-30-build-DEPL-dShippedRelease-131-deviation-1339 (the case has a world of its own, walked to its close), 2026-12-30-build-DEPL-dShippedRelease-131-deviation-1340 (a clone cut short is a dead read, S6), 2026-12-30-build-DEPL-dShippedRelease-131-deviation-1341 (`field-cas-lost` and two repairs of other units, S7). The leg line gains the legs whose guards the new Files touched trips.
 
 ## 10. Reuse audit
 
-The seam extended is `test_report_names_landing` (unit 109 S4), the function unit 125 S31 names.
+The seam is `test_report_names_landing` (unit 109 S4), the function unit 125 S31 names, which unit 125 extended.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no reader of a
 report's binding to a landing, and at `04fefcde5c` the landed loop kit holds none, so no existing seam fits
 outside that function. The recall probe

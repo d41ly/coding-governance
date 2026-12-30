@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing
 
-**Status:** CLOSED · rev-16 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-17 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -253,8 +253,8 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S66** — id 106, M56, landing on units 1 and 12. The race fixtures hold the first process on a
   sentinel inside a stub push, and assert overlap from the writes. Observed by AC56.
 - **S67** — id 107, M57, landing on unit 19. All rows for a job at a SHA must read `success` for
-  GREEN, each other conclusion has a state, in-progress is `NONE`, and S3 reads each line and `&&`
-  part of `run`. Observed by AC57.
+  GREEN, a `skipped` one left out first; any other conclusion is `RED`, in-progress is `NONE`, and where every row is
+  skipped the job did not run there and the walk goes on. S3 reads each line and `&&` part of `run`. Observed by AC57.
 - **S68** — id 108, M58, landing on unit 24. `help/managed-guards.md` states what a managed hook
   runs from a repository, its dispatcher over the joined pack tables (unit 24 F6), with the probe's reading at the pinned harness version. Observed by AC58.
 - **S69** — id 19, L1, landing on units 9 and 21. Both figures read as derived at the pass, no typed
@@ -352,7 +352,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/loop.toml`
 - `tools/push-main.sh`, `tools/push-main.test.sh`, `tools/unattended/unattended.sh`, `.claude/hook-packs.json`
 - `tools/runtime/waits.py`, `tools/runtime/points.toml`, `tools/runtime/kits_cut.py`, `tools/runtime/kit.toml`, `tools/playbook/kit-schema.toml`, `tools/playbook/kit_factory.py`, `tools/playbook/adopt_declarations.py`, `tools/playbook/render_playbook.py`
-- `tools/lib/kit.toml`, `tools/govkit/registry.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/kit_release.py`, `tools/govkit/offer.py`, `tools/govkit/kit_walk.py`, `tools/govkit/adopter_reading.py`
+- `tools/lib/kit.toml`, `tools/govkit/registry.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/kit_release.py`, `tools/govkit/offer.py`, `tools/govkit/kit_walk.py`, `tools/govkit/adopter_reading.py`, `tools/govkit/matrix.py`
 - `tools/govkit/check_runbook_parity.py`, `tools/govkit/subject-pins.tsv`, `tools/integrations/release.py`, `tools/integrations/release_fixture.py`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/ci_import.py`
 - `tools/integrations/kit.toml`, `tools/integrations/tracker_mirror.py`, `tools/integrations/engines/compose_systemd.py`, `tools/run-gates/kit_wiring.py`, `tools/run-gates/platform_matrix.py`, `tools/run-gates/remote_verdict.py`, `tools/run-gates/check_currency.py`, `tools/run-gates/selftest-budgets.txt`
 - `tools/gate-legs.json`, rendered by `leg_factory.py --write`
@@ -449,8 +449,9 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC21** — When `outcome <sha>` runs on `deploy_fixture.py --case review-range-second-node`, it
   prints T^1.
   Red when: a take-over node names a one-commit range.
-- **AC22** — When `python adopter_reading.py --fixture --case helper-spawned` has git call the
-  helper against a credentialed stub on this node, the read answers.
+- **AC22** — When `python adopter_reading.py --fixture --plant credential` has git call the helper, by `git credential fill`
+  over a planted store whose path holds a space, git gets the secret of the row's host, and none for another host, for `http`
+  or for a reference that resolves to nothing. No case makes an https read that needs a secret.
   Red when: a backslash path mangles under sh and reads as an access refusal.
 - **AC23** — When `python tools/playbook/render_playbook.py --check-render --scope runbook` runs on
   a CRLF copy it exits 0, and `git diff --stat` over bytes outside the pair prints nothing.
@@ -531,8 +532,8 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC47** — When `python offer.py --fixture --plant census` runs on the shipped engine, it exits 0;
   `--plant census-unguarded`, a guard whose answer decides nothing, exits 1 naming the function.
   Red when: a dead read passes the arm, or a correct build reds.
-- **AC48** — When `python receipt_schema_5.py --fixture --case tagless-clone` plants tags on the
-  remote and none in the clone, `apply` at an untagged commit exits 2 naming the fetch.
+- **AC48** — When `python receipt_schema_5.py --fixture --case tagged-clone` runs, its second clone, made with `--no-tags`
+  of a remote that holds a release tag, holds none: `apply` from it exits 2 naming the fetch and writes nothing.
   Red when: a CI checkout defeats `install.from`.
 - **AC49** — When `python release_fixture.py --case out-of-band-move` plants an operator's move under a promotion and
   under a rollback, each pass ends with its lease handed back and another session picks at once, with no
@@ -562,9 +563,11 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   process sits on the sentinel inside the stub push before the second starts, and the overlap reads
   from the writes.
   Red when: the criterion passes with no race.
-- **AC57** — When `python ci_import.py --fixture --case conclusions` plants a matrix with one
-  failure, `skipped`, `cancelled`, `neutral`, `timed_out` and in-progress, none reads GREEN, and
-  `cd app && pytest` passes the test-job read.
+- **AC57** — When `python ci_import.py --fixture --case leg` runs, a job that concluded `failure` or `cancelled` and a matrix
+  with one `timed_out` row read `RED`, and a run that has not ended reads `NONE`; a job that was `skipped` gives no answer of
+  its own, and the commit before it answers. With `--case test-table`, `cd app && pytest` passes the test-job read. No case
+  plants `neutral`, or one skipped row in a matrix: by that program's `read_job_conclusion` the first is `RED`,
+  and the second is left out, so the other rows decide.
   Red when: a failing matrix reads green.
 - **AC58** — When `grep -n CLAUDE_PROJECT_DIR managed-guards.md` runs it prints the operator's rule,
   and §5 of this unit states the probe's reading.
@@ -626,6 +629,7 @@ New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the p
 - rev-14 · 2026-12-30 · §7 · the leg line gains tracker mirror selftest, whose guard Files touched trips since DEPL-dShippedRelease-22's mirror, as the spec-token checker named it at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief; nothing else moved.
 - rev-15 · 2026-12-30 · §2 S12, §4 Why one unit and not two, §6 AC7, §7's first arm line · the legs `offer selftest`, `kit walk selftest` and `tracker mirror selftest` stand, since 7614cecde6, 298cfa0fa8 and e3585c4f3e, and so do the fixtures of units 7, 19 and 26 on their own legs, so what is left of S12 is the plants of `tools/loop/deploy_items.py`, which no leg of `tools/gate-legs.json` runs at e5c9f664b3; AC7 asked that leg's argv for a word AC24 leaves no room for, and now reads a case; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status, label or number moved.
 - rev-16 · 2026-12-30 · §2 S12, S17, S19, S24, S30, S36, S40, S42, S44, S49, S52, S54, S56, S57, S59 to S63, S65, S70 and S77, §3's edge to unit 28, §4 Files touched, §5's user docs line, §6 AC10 to AC12, AC16, AC20, AC26, AC30, AC32, AC34, AC39, AC41 to AC47, AC49 to AC55, AC60, AC61 and AC63, §7's arm lines for the lander, the offer and the release fixture · the built unit's deviation records folded, each checked against the pass commit `f395ed15b6`: 2026-11-03-build-DEPL-dShippedRelease-78-deviation-781 (S59's lease-epoch surface, which rev-4 wrote and which stands), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1287 (the driver's copy answers `GATE_POST_MERGE`, and the lander gains no verb), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1288 (a dotted name is read under a quoted key), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1289 (the reader of an imported job stays its own), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1290 (the integrations kit calls the loop kit's reader, and run-gates keeps two), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1291 (this host's record under `bar` is the verdict its runner writes), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1292 (a merge under a commit that moves more than records is stale, and an unread verdict exits 2), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1293 (the program's own self-test runs its plants side by side; AC7 stands as it read), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1294 (a landing's record gains the line `again`), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1295 (the census grades each spawn in its own function), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1296 (the hook ids, the link and the trailer are as units 16 and 17 chose), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1297 (a refused record is left out of the notes with a line), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1298 (the cadence itself says that a kit is absent), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1299 (a recipe says so by its exit), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1300 (a child process of gov's renderer makes the offered report), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1301 (a pass whose swap was refused hands its lease back), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1302 (the hash stands on the ruling's Subject), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1303 (gov's own table holds the session tick), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1304 (a remote is named by its flag, and moves under one), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1305 (each criterion it names is spelled on the case that holds it, by the acceptance ledger) and 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1306 (the files beyond the list); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-78-fold. No status and no criterion's label or number moved.
+- rev-17 · 2026-12-30 · §2 S67, §4 Files touched, §6 AC22, AC48 and AC57 · each says what the code at 506d4a27c0 does: the cases AC22, AC48 and AC57 named are in no program, so AC22 names the plant `credential`, AC48 the case `tagged-clone`, and AC57 the cases `leg` and `test-table`, with what no case plants said in words; S67 states the skipped row as unit 19 built it, left out before the rest are judged, where it asked `success` of every row; Files touched gains `tools/govkit/matrix.py`, which the pass commit `f395ed15b6` changed; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief. No status, label or number moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** CLOSED · rev-12 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-13 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -84,7 +84,7 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S33** — id 55, M23, landing on units 81, 12, 82 and 103. `test_parents_admit` gains a third answer: an unanswerable read writes no entry. A refused read exits 2 at `admit`, and a tip the remote did not give is `RemoteUnanswered`, exit 4 there, which the lander says to ask again. `write_queue_entry` with a differing `parents-admit` on a present (slug, tree) appends a new entry, which keeps the place of the build's first one, and its line says so. Observed by AC23.
 - **S34** — id 56, M24, landing on units 93, 59 and 103. A landing `test_records_landing` calls true writes no `landed` row, since it takes no queue place. Observed by AC24.
 - **S35** — id 58, M25, landing on units 94, 68, 69 and 106 S65. SUPERSEDED by DEPL-dShippedRelease-94, deviation 930: `late-records` takes no SHA, and the lander and the close both read the newest landing of the build, by `tools/loop/deploy_items.py#test_newest_carried`, so the two processes read one input. The lease follows that landing, whichever one is closed. `carry-forward` takes `--sha <sha>` since DEPL-dShippedRelease-69, and this unit adds no flag. Observed by AC25.
-- **S36** — id 60, M26, landing on unit 95 and DEPL-dShippedRelease-123. `run_unlease` on a true test with the field `-` finds the `released` record at or above `record-epoch`, by `--lease released build <slug> --from <record-epoch>`, and writes that epoch with no lease write. Observed by AC26.
+- **S36** — id 60, M26, landing on unit 95 and DEPL-dShippedRelease-123. As those two built it (deviations 950 and 956), `run_unlease` under `landed` reads the lease's history ahead of every write, by `tools/loop/deploy_items.py#read_handover_epoch`, for the newest record whose `handover:` line names this landing. Where there is one, it writes that record's epoch to `handover-epoch` with no lease write; one that is no release ends the verb, exit 2. `record-epoch` bounds the field at the close, by `#check_handed_over`, and not this read. The driver's `--lease released build <slug> <epoch>`, whose epoch is a plain argument, says which landing handed the lease over at that epoch, and `run_unlease` does not call it. Observed by AC26.
 - **S37** — id 61, M27, landing on unit 98. `{prefix}/lib/remote_userinfo.py` joins the `govkit selftest` guard on its `[[exempt_leg]]` row of `tools/govkit/registry.toml`, from which `leg_factory.py --write` renders `tools/gate-legs.json`. Observed by AC27.
 - **S38** — id 62, M28, landing on units 102, 84 and 106 S15. `install-from census` and `deploy items selftest` each carry `guard = []`, as unit 106 S15 left them and as the §3 edge to DEPL-dShippedRelease-144 asks: a leg with no guard skips no edit. Observed by AC27.
 - **S39** — id 65, M29, landing on units 105, 6, 15, 77 and 106 S27. After the override or env file is written, a failed `daemon-reload`, `restart` or `up -d` exits 5. Unit 15 S8's retry after exit 4 stays `promote`. What a retry exiting 3 does is SUPERSEDED by DEPL-dShippedRelease-78, deviation 1301, and DEPL-dShippedRelease-77 AC4: the pass ends as stale and records nothing, and the next one promotes over what stands, whose red goes to `release.route`. The release program holds a commit and no digest, so it cannot tell its own lost answer from another person's deployment. Observed by AC28.
@@ -101,7 +101,7 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S50** — id 28, L4, landing on units 86 and 55. Unit 55 S3's `lacks` term retires under the stop: unit 86 §4's column goes, and unit 55 AC2 observes the stop alone. Observed by AC35.
   **Readers:** by name: READER NOT IN TREE, the term is specced and unbuilt; by value: NO VALUE READERS, a grep of the set found units 15, 55 and 86 alone.
 - **S51** — id 45, L5, landing on unit 93. The lander's arm gains its `New arm:` line, §7 here. NOT OBSERVED: a declaration, and unit 93 AC1 and AC3 observe the arm.
-- **S52** — id 46, L6, landing on unit 106. §4 "The size crossing" records it, and `bash tools/check-template-size.sh --bump <unit 106's path>` adds its row. Observed by AC36.
+- **S52** — id 46, L6, landing on unit 106. §4 "The size crossing" records it. `bash tools/check-template-size.sh --bump <unit 106's path>` added its row at the pass, and the row went out after it, for the reason stated there. Observed by AC36.
 
 ## 3. Non-goals (OUT)
 
@@ -195,7 +195,9 @@ PINNED at `04fefcde5c` by an `ast` walk of `tools/govkit/govkit.py`: a dict lite
 
 ### The size crossing
 
-Unit 106 measured 57112 bytes, CR-stripped, at the audited rev (PINNED), against the `memory/builds/*/spec/` row of 49152 in `tools/template-size-limits.txt`; `--bump` records it as it stands. It is one unit by its §4, a batch of 79 items, and the crossing is a recorded high-water and no raise, because that row is a class row. This unit is written under the ceiling.
+Unit 106 measured 57112 bytes, CR-stripped, at the audited rev (PINNED), against the `memory/builds/*/spec/` row of 49152 in `tools/template-size-limits.txt`; `--bump` records it as it stands. It is one unit by its §4, a batch of 79 items, and the crossing was a recorded high-water and no raise, because that row is a class row.
+
+No row of unit 106 stands now. The pass commit `0b1c7ab36b` added it and `8bf995a15d` took it out: unit 106 was CLOSED already, and `tools/check-spec-tokens.py#scan_spec_sizes` measures live specs alone and reds the row of a terminal one as stale. This unit's own spec was drafted under the ceiling and has been over it since rev-5. It holds no row either: while it was live the join warned of it, `budgets.enforce` being `warn`, and closed it is not measured.
 
 ### Supersedes
 
@@ -219,7 +221,6 @@ Read at `04fefcde5c`.
 | `CENSUS_NOT_A_HARNESS` | module constant, `tools/govkit/harness_census.py` | none |
 | `test_pin_excused` | function, `tools/loop/deploy_items.py` | `py.function` |
 | `arm_adapter_defaults` | function, `tools/policy/check_policy.py` | `py.function` |
-| `--from` | a flag | none |
 | `pin refused` | a close-term line | none |
 | `linear-history`, `unlanded`, `no-tip`, `no-range`, `run-records`, `no-loop-kit` | the classes of a refused pin, `tools/workflows/review_pin.py` | none |
 
@@ -330,8 +331,8 @@ of S22, S23 and S32, which are AC13, AC14 and AC22, stay as they were specced an
   Red when: a row goes stale while a carried spec still names the path.
 - **AC35** — When `python release_fixture.py --case pick-stop` runs, each plant prints `nothing`, and `grep -c 'lacks' release.py` prints 0.
   Red when: a column reads as coverage of a term no SHA reaches.
-- **AC36** — When `git grep -c 'dShippedRelease-106' -- tools/template-size-highwater.txt` runs at the close, it prints one `path:count` line, its count 1.
-  Red when: the crossing stays unrecorded.
+- **AC36** — When `git grep -c 'dShippedRelease-106' 0b1c7ab36b -- tools/template-size-highwater.txt` reads the pass commit, it prints one line, its count 1. Without the commit it reads the tree and prints nothing, since the row of a closed spec is stale (§4 "The size crossing").
+  Red when: the crossing stays unrecorded, or the row outlives its spec's close.
 
 ## 7. Gates
 
@@ -355,7 +356,7 @@ New arm: tools/integrations/release_fixture.py · covers AC28 AC29 AC35 · each 
 
 New arm: tools/policy/check_policy.py · covers AC17 · `adapter-default-stale` and `adapter-default-unknown`, their failing case the compare cut out · none
 
-New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carrier flipped to OPEN, its failing case the row population read from LIVE · none
+New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carrier flipped to OPEN, its failing case the row population read from LIVE · FLOOR_ASSERTIONS by two
 
 ## 8. Open questions
 
@@ -396,6 +397,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - rev-10 · 2026-12-29 · §7 · the leg line gains playbook render selftest, whose guard Files touched trips since DEPL-dShippedRelease-29's report, as the spec-token checker named it at 8b9ddfbb7b, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-18-spec-legs-brief; nothing else moved.
 - rev-11 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-12 · 2026-12-30 · §2 S2, S5, S6, S20, S22, S23, S27, S30 to S33, S35, S38, S39, S42 and S43, §3 Edges, §4 the one-unit reason, Supersedes, Inventory and Files touched, §5 security, perf and user docs, §6 lead, AC1, AC3, AC4, AC9 to AC11, AC16, AC17, AC20, AC21, AC23, AC25 to AC28 and AC31 to AC33, §7, §8 F2 and F4 · the built unit's deviation records folded, each checked against the pass commit `0b1c7ab36b`: 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1325 (the guide keeps the lander's line once, and the hand-off recipe is two-way), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1326 (S22, S23 and S32 superseded by units 105, 92 and 73), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1327 (the pin names a class, and a dead read is a dead probe, exit 2), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1328 (the report with no range is admitted here, by `test_pin_excused`), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1329 (an unread parent writes no entry, and a turned answer keeps the build's place), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1330 (the late route reads the build's newest landing and takes no SHA), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1331 (the lock and the cleanup of a late landing are unit 68's), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1332 (a promotion whose answer was lost is stale, and the next pass goes over it), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1333 (both deploy legs hold an empty guard), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1334 (`arm_adapter_defaults` in the policy check), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1335 (criteria held by names of cases that stood), 2026-12-30-build-DEPL-dShippedRelease-125-deviation-1336 (the files the pass touched and those it did not); the leg line gains the legs whose guards `tools/runtime/owner_items.py` and `tools/workflows/review_pin.py` of Files touched trip; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-125-fold. AC13, AC14 and AC22, which no record names, keep their text; no status and no criterion's label moved.
+- rev-13 · 2026-12-30 · §2 S36 and S52, §4 The size crossing and Inventory, §6 AC36, §7's arm line on `tools/check-spec-tokens.test.sh` · each says what the code at 506d4a27c0 does: `--lease released` takes its epoch as a plain argument, so the Inventory loses the flag `--from`, which no such act takes, and S36 names the read `run_unlease` makes, which is not that act; the pass raised `FLOOR_ASSERTIONS` by its two arms; this spec is over the size ceiling; and unit 106's row was added at the pass and taken out by `8bf995a15d`, since the checker reds a terminal spec's row, so AC36 reads the pass commit and the tree; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief. No status, label or number moved.
 
 ## 10. Reuse audit
 
