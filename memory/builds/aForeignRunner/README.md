@@ -55,7 +55,7 @@ ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 1 record folder(s).
+Records: 7 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -79,6 +79,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md` and 1 more under prompts/ |
+| briefs | `2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md`, `2026-12-30-prompt-TOOL-aForeignRunner-2-spec-brief.md` and 4 more under prompts/ |
+| research | `2026-12-30-build-TOOL-aForeignRunner-1-causes.md` |
 | card ref | `refs/gov/builds/aForeignRunner/card` |
 <!-- /gen:build-routes -->
