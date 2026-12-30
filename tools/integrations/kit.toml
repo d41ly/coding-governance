@@ -143,7 +143,8 @@ stage = ["step.test"]
 chunk = "selftests"
 
 # THE PROGRAM'S CASES, a leg of this kit's own code: held on an automatic bar, as each kit's own suite is, and run by hand
-# where that code changes. Its cases drive the unattended kit's driver, the loop kit's landings and the runtime kit's items.
+# where that code changes. Its cases drive the unattended kit's driver, the loop kit's landings, routes and budget and the runtime
+# kit's items, rows and locks, so it carries no guard.
 [[gate_leg]]
 tag = "leg.integrations.integrations-release"
 tests = ["feature.integrations"]
@@ -152,14 +153,15 @@ name = "integrations release"
 subject = "kit"
 purpose = "drives a landed commit through stub environments"
 argv = ["python", "{kit}/release_fixture.py", "--all"]
-guard = ["{kit}/", "{prefix}/loop/deploy_items.py", "{prefix}/runtime/points.toml", "{prefix}/runtime/owner_items.py"]
+unguarded_why = "what the cases import and run reaches most of the kits, and a guard over less would skip an edit of it, so they run whole whenever GATE_SELFTESTS asks"
 ceiling = 1500
 stage = ["step.test"]
 
 [gate_leg.gov]
 chunk = "selftests"
 
-# THE ENGINE'S CASES, held as the program's are: stub daemons on a scratch PATH, and no real one is asked.
+# THE ENGINE'S CASES, held as the program's are: stub daemons on a scratch PATH, and no real one is asked. The cases of `adapters.py`
+# run in it too. It carries no guard, since they import the loop, policy and runtime kits.
 [[gate_leg]]
 tag = "leg.integrations.compose-systemd-engine-fixtures"
 tests = ["feature.integrations"]
@@ -168,7 +170,7 @@ name = "compose-systemd engine fixtures"
 subject = "kit"
 purpose = "drives the compose-systemd engine over stub daemons"
 argv = ["python", "{kit}/engines/compose_systemd.py", "--fixture", "--all"]
-guard = ["{kit}/engines/", "{kit}/adapters.py"]
+unguarded_why = "what the cases import and run reaches most of the kits, and a guard over less would skip an edit of it, so they run whole whenever GATE_SELFTESTS asks"
 ceiling = 900
 stage = ["step.test"]
 
@@ -196,14 +198,15 @@ guard = []
 chunk = "declarations"
 
 # THE RENDER'S CASES, held as the engine's are: a scratch copy of this folder and scratch projects. Its cases install this kit by
-# its descriptor, so the outcome rows above select it as the emitter does (DEPL-dShippedRelease-74).
+# its descriptor, so the outcome rows above select it as the emitter does (DEPL-dShippedRelease-74). They also hold the workflow to
+# the names the run-gates kit reads, to the runtime kit's runner rows and to what the currency leg asks, so it carries no guard.
 [[gate_leg]]
 name = "emitted ci self-test"
 tag = "leg.integrations.emitted-ci-self-test"
 tests = ["feature.integrations"]
 purpose = "drives the emitted workflow past each thing it refuses"
 argv = ["python", "{kit}/ci/ci_emit.py", "--fixture"]
-guard = ["{kit}/ci/", "{kit}/kit.toml"]
+unguarded_why = "what the cases import and run reaches most of the kits, and a guard over less would skip an edit of it, so they run whole whenever GATE_SELFTESTS asks"
 ceiling = 120
 subject = "kit"
 enforces = ["practice.gate"]

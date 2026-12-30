@@ -44,7 +44,10 @@ Windows runner under Git's bash, and `bar-linux` on Ubuntu. A platform with no r
 1. It checks out the full history and leaves no token in the clone.
 2. It points `origin/HEAD` at the branch.
 3. It installs Python at the kits' [floor](python-floor.md), as your install receipt records it.
-4. It runs `run-gates.sh` with every leg guard ignored, since a landed commit does not differ from its own base.
+4. It asks the kits' repository how many releases your install is behind and keeps the answer in its clone. Under
+   [`currency.on-behind = "red"`](currency.md#what-happens-when-you-are-too-far-behind) the bar grades that answer. This step
+   never fails the job and never asks your owner anything.
+5. It runs `run-gates.sh` with every leg guard ignored, since a landed commit does not differ from its own base.
 
 It reads no secret, and its token may only read the contents of your repository. Each action it uses is named by the full sha of
 a commit, so a tag that somebody moves cannot change what you run.

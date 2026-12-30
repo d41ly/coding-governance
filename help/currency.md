@@ -53,13 +53,17 @@ releases. [`currency.on-behind`](reference/policy.md#currencyon-behind) says wha
 
 <!-- usage: script:tools/run-gates/check_currency.py b210a244 -->
 The leg asks no network: it reads the record `measure` left in the clone, for this commit or the nearest one before it. A fresh CI
-clone has none, and under `red` that fails too. So measure first, in the same job:
+clone has none, and under `red` that fails too. [The workflow the kits render](emitted-ci.md) measures first by itself. In a job of
+your own, measure first too:
 
 <!-- run: no — it asks the kits' own repository over the network -->
 ```bash
 python tools/run-gates/check_currency.py measure
 python tools/run-gates/check_currency.py --leg
 ```
+
+With `--record-only` after `measure`, the count is recorded and printed, and no owner item is raised, whatever `currency.on-behind`
+says. The rendered workflow measures so, since a runner is no place to ask your owner from.
 
 Under `red` an `unverified` record also fails. A job that measures an install made from no release needs the full history, not a
 shallow clone. Under `note` and `owner-item` the leg prints `currency — not armed: currency.on-behind is <value>` and passes.

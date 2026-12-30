@@ -5,7 +5,8 @@ This kit holds what gov needs to reach a service outside the repository: one hea
 release program, which promotes a landed commit through a project's environments. `help/release.md` is the page for a project
 that wants releases. This file is for whoever writes an adapter.
 
-- `adapters.py` — the header, its check and the command that adds a row.
+- `adapters.py` — the header, its check, the command that adds a row and the one that runs an adapter, with its cases, `--fixture`,
+  which the leg `compose-systemd engine fixtures` runs.
 - `release.py` — the release program: one pass for one environment.
 - `release_fixture.py` — the program's cases, over a stub engine, a stub verify and a bare remote.
 - `ci_import.py` — a project's own CI job as a leg of its bar: the plan, the import, the leg and the check of what is imported, with
@@ -24,7 +25,8 @@ that wants releases. This file is for whoever writes an adapter.
   below its `jobs:` line is one job, rendered once for each supported platform that has a row of `point.flow.platform-runners`. A new
   token is a row of `ACTION_TOKENS`, `VALUE_TOKENS` or, where it differs from job to job, `JOB_TOKENS` in `ci_emit.py`, and a name in
   the `placeholders` of `kit.toml`. The step `the merge bar` and the job's name `bar-<platform>` are what the run-gates kit's
-  `platform_matrix.py` reads a platform's verdict by.
+  `platform_matrix.py` reads a platform's verdict by. The step before it runs that kit's `check_currency.py measure --record-only`,
+  since the bar's currency leg reads a record that a fresh clone does not hold.
 
 ## Writing an adapter
 
@@ -45,7 +47,14 @@ carries the header. The row of an imported CI job names a project's own workflow
 
 `python adapters.py new <point> <name> --kind <k> ...` appends a row and refuses one whose header is incomplete.
 `python adapters.py --check` grades every row that carries a `kind`. Name an adapter for the engine it drives, never for the
-project that uses it: a project's own values go in its policy file, and `points.toml` is replaced at every update.
+project that uses it: a project's own values go in its policy file.
+
+**A row that a project adds edits a file of the runtime kit.** `points.toml` is that kit's, and it is the one place a deploy engine
+or a verify is read from, so a project that registers one changes an installed file. The leg `receipt sync` of its bar reds from then
+on, since the file is not the one the install receipt records. An update keeps the edit and never writes over it: where the release
+changed the file too, it merges the two and moves the receipt with them, so the leg is green again. Where they do not merge, as when
+each side added a row at the end of the file, it leaves the file, writes an order and fails. After an update, look that the row is
+there, and add it again where it is not. An imported CI job has none of this, since its row is in a file of the project's own.
 
 **A secret is named and never written.** `grant.secret` is a reference, the name the secret is kept under where
 `runtime.secret-home` says, or `anonymous`. The value is resolved into the adapter's own process alone: every other adapter's
@@ -54,6 +63,10 @@ secret variable is taken out of its environment.
 **A read that failed is a dead probe, and a dead probe is never green.** An adapter that timed out, lost its credential or
 printed nothing says so by its exit. Never print a green, an empty id or a default where you could not ask. The program treats
 any exit outside a kind's own list as no answer.
+
+**What a failing probe prints is redacted.** The last line it wrote to standard error is part of the refusal, and so of the tick's
+log, with every value that looks like a secret taken out by the runtime kit's `redaction.tsv`. A credential of a shape that table
+does not know would stay, so print none.
 
 ## The two kinds a release needs
 

@@ -36,6 +36,15 @@ python tools/integrations/adapters.py new point.flow.release my-check --kind ver
 
 <!-- usage: script:tools/integrations/adapters.py#new 62d47420 -->
 
+**This edits a file of the runtime kit.** There is no file of your own for such a row yet, so know what it costs:
+
+- The leg `receipt sync` of your merge bar fails from then on: `points.toml` is no longer the file your install receipt records.
+- An update of the kits keeps your row and never writes over it. Where the new release changed the file too, the update merges
+  the two, and the leg passes again. Where they do not merge, it leaves the file as it was, writes an order that says how to
+  merge it by hand, and fails.
+- Look for your row after every update. If it is gone, no release can run: each tick prints `refused` with `no verify adapter
+  named my-check is registered`. Run the command above again.
+
 Then name your environments in `.governance/policy.toml`, in the order a commit goes through them:
 
 ```toml
@@ -65,7 +74,13 @@ are refused, and so is a name spelled as a day, such as `2026-01-31`.
 - When a landed commit's full bar is green, the node that read it starts a release tick. The deploy
   step prints `release slot — 1 runner(s)`. What the tick said is in `release/slot-<sha>.log`, under
   the git common directory.
-- Once a day, the node tick runs one more. It meets a commit whose first tick never ran.
+- Once a day, one more runs when a session opens. It meets a commit whose first tick never ran. One machine of
+  those that share your remote runs it, and what it said is in `gov/session-tick.log`, under the git common
+  directory. On a day when nobody opens a session, none runs.
+
+[`kits.host`](reference/policy.md#kitshost) says where that daily tick runs. `session-start`, the default, is the
+[start of a session](runtime.md#the-tick-of-a-sessions-start). Under `os-scheduler` it is the scheduled task of your
+machine. That task holds no session, so it cannot take the lease of the day: the tick prints `not taken` and runs nothing.
 
 You can run one by hand:
 

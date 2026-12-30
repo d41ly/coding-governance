@@ -798,6 +798,13 @@ def check_dead_probe(w):
     w.check("and is dead where it does not", why.split(" · ")[0], "its probe is dead, exit 4")
 
 
+def check_adapter_cases(w):
+    """What every caller of an adapter rests on: the cases of `adapters.py`, which no leg of its own runs."""
+    rc, said = w.run_kit(HERE.parent / "adapters.py", "--fixture")
+    print(said, end="", flush=True)
+    w.check("every case of the header, its factory and a run holds", (rc, said.rstrip().endswith(" case(s) · 0 missed")), (0, True))
+
+
 def check_cas_rule(w):
     """AC9: where an engine that cannot compare and swap may run, over a planted registry."""
     row = {"point": di.RELEASE_POINT, "name": "planted", "kind": "deploy-engine", "run": ["x"], "witness-source": "x",
@@ -892,6 +899,7 @@ CASES = {
     "two-replicas": ("containers of two digests, and a file with none", check_two_replicas),
     "hand-change": ("a deployment a person replaced", check_hand_change),
     "dead-probe": ("the registered row, its header and its probe", check_dead_probe),
+    "adapter-cases": ("the header's refusals, its factory, and what a run may see", check_adapter_cases),
     "cas-rule": ("an engine with no compare-and-swap under each deploy.runs", check_cas_rule),
     "hostile-words": ("shell metacharacters through every argument", check_hostile_words),
     "adopter-names": ("the shipped files against the adopter list", check_adopter_names),

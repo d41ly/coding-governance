@@ -229,7 +229,7 @@ CHECK_JOBS = [("platform", "runner")]
 RUNNER_KIT, RUNNER, MATRIX = "run-gates", "run-gates.sh", "platform_matrix.py"
 #: The registry of the platform runners, and its point; the module that reads a policy value; and the one that reads gov's floor.
 REGISTRY_KIT, REGISTRY, POINT = "runtime", "points.toml", "point.flow.platform-runners"
-POLICY_KIT, POLICY_READER = "loop", "deploy_items.py"
+POLICY_KIT, POLICY_READER, POLICY_KIT_HOME = "loop", "deploy_items.py", "policy"
 FLOOR_KIT, FLOOR_READER = "playbook", "kit_factory.py"
 TOKEN = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -1190,6 +1190,110 @@ def run_apply_plants(top, case):
                    (ends[1], "ci-rendered", "ci-not-declared"))
 
 
+#: The one kit file a case takes its measure from, the kits its copy reads beside it, and a mailbox that keeps what it was asked.
+CURRENCY = "check_currency.py"
+MAILBOX = "import pathlib, sys\npathlib.Path(__file__).with_name('posted.txt').write_text(' '.join(sys.argv[1:]))\n"
+#: A runner that is the bar's one leg on the releases behind: it says that it ran, and its exit is the leg's.
+CURRENCY_BAR = "echo the bar ran\npython \"$(dirname \"$0\")/%s\" --leg\n" % CURRENCY
+
+
+def read_job_steps(root):
+    """Each `run:` of the first job of the workflow at `root`, in its order."""
+    text = (root / DEST).read_text(encoding="utf-8").partition(JOBS)[2]
+    return re.findall(r"(?m)^        run: (.+)$", text.partition("\n  bar-")[0])
+
+
+def write_measured_project(world, on_behind, release):
+    """The project of `world`, a scratch install of the run-gates kit, landed on its remote with the run-gates and policy kits it runs,
+    the bar's runner a stub, and the workflow a render of it wrote. Its policy says `on_behind` and its receipt `release`."""
+    root = world.root
+    for home in (RUNNER_KIT, POLICY_KIT_HOME):
+        kit = resolve_kit_dir(home, {RUNNER_KIT: CURRENCY, POLICY_KIT_HOME: "policy.py"}[home], HERE.parent)
+        shutil.copytree(kit, root / PREFIX / home, ignore=shutil.ignore_patterns("__pycache__", "*.test.sh", "fixtures"))
+    (root / PREFIX / RUNNER_KIT / RUNNER).write_text(CURRENCY_BAR, encoding="utf-8", newline="\n")
+    (root / PREFIX / REGISTRY_KIT).mkdir()
+    (root / PREFIX / REGISTRY_KIT / "owner_items.py").write_text(MAILBOX, encoding="utf-8", newline="\n")
+    for path, text in (("gate-legs.json", "[]\n"), ("%s/windows-only-legs.txt" % RUNNER_KIT, "# none\n")):   # which name gov's own legs
+        (root / PREFIX / path).write_text(text, encoding="utf-8", newline="\n")
+    world.write_tags()
+    world.write_receipt(release=release, prefix=PREFIX, python_floor=FLOOR)
+    (root / DEPLOY).write_text("[gate_runner.ci]\nsystem = \"github-actions\"\n", encoding="utf-8", newline="\n")
+    world.write_commit("[currency]\non-behind = \"%s\"\n" % on_behind)
+    check_fixture_baseline(["render", "--target", root])
+    world.write_commit(message="the workflow")
+
+
+def run_measured_clone(world, address, bash):
+    """A fresh clone of the project of `world`, whose receipt names the kits' repository at `address`, as a runner's checkout leaves it,
+    and the workflow's own lines after that run in it by `bash` -> `(the clone, the exit and the lines of each)`."""
+    clone = world.top / "clone"
+    for words in (("clone", "-q", "-o", REMOTE, world.origin.as_uri(), str(clone)),
+                  ("-C", str(clone), "config", "url.%s.insteadOf" % world.hub.as_posix(), address)):
+        subprocess.run(["git", *words], check=True, capture_output=True)
+    return clone, [run_job_line(clone, bash, line) for line in read_job_steps(clone)[2:]]
+
+
+def run_job_line(clone, bash, line):
+    """`(exit, its lines)` of one `run:` line in `clone`, by `bash` with the options a runner gives it."""
+    p = subprocess.run([bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", line], cwd=clone, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.splitlines()
+
+
+def run_measure_plants(top, _case):
+    """The workflow's own lines in a fresh clone, which holds no record: under `red` the bar's leg grades the count, an install within its
+    bound passes and one over it fails by its number, and under `owner-item` over the bound nothing is raised and the bar runs. A kit
+    without the program, and a program that fails, end no job. Then the plain bar of `run-held-wsl.sh`, over the same clone."""
+    from unittest import mock
+    currency = load_kit_module(RUNNER_KIT, CURRENCY)
+    bash = load_kit_module(REGISTRY_KIT, "hosts.py").resolve_bash()
+    (top / "bin").mkdir()   # the interpreter the job's own setup step puts on the path
+    (top / "bin/python").write_text("#!/bin/sh\nexec \"%s\" \"$@\"\n" % pathlib.Path(sys.executable).as_posix(), encoding="utf-8", newline="\n")
+    (top / "bin/python").chmod(0o755)
+    config = {"GIT_CONFIG_COUNT": str(len(currency.FX_CONFIG)), **{"GIT_CONFIG_%s_%d" % (part, n): pair[at] for n, pair in enumerate(
+        currency.FX_CONFIG) for at, part in enumerate(("KEY", "VALUE"))}}
+    ran, tags = "the bar ran", currency.FX_TAGS
+    with mock.patch.dict(os.environ, {**config, "PATH": os.pathsep.join((str(top / "bin"), os.environ.get("PATH", "")))}):
+        for n, (label, value, release, want, line) in enumerate((
+                ("red, one release behind", "red", tags[4], 0, "currency — within · behind 1 · from %s · newest %s" % (tags[4], tags[5])),
+                ("red, five releases behind", "red", tags[0], 1, "currency — RED · behind 5, over currency.max-behind 2 · from %s · newest %s" % (
+                    tags[0], tags[5])),
+                ("owner-item, five releases behind", "owner-item", tags[0], 0, "currency — not armed: currency.on-behind is owner-item"))):
+            (top / str(n)).mkdir()
+            world = currency.CurrencyWorld(label, top / str(n))
+            write_measured_project(world, value, release)
+            clone, (*measured, bar) = run_measured_clone(world, currency.FX_ADDRESS, bash)
+            posted = clone / PREFIX / REGISTRY_KIT / "posted.txt"
+            if any(status for status, _said in measured) or bar != (want, [ran, line]) or posted.exists():
+                raise AssertionError("%s · the measure %r · the bar %r · an item %s" % (label, measured, bar, "raised" if posted.exists() else "not raised"))
+            print("%s: fixture · %s · the bar's leg %d" % (SAY, label, bar[0]))
+            if n == 0:
+                run_half_plant(world, clone, bash, line)
+        program = clone / PREFIX / RUNNER_KIT / CURRENCY
+        for label, act in (("a program that fails", lambda: program.write_text("raise SystemExit(1)\n", encoding="utf-8", newline="\n")),
+                           ("no program", program.unlink)):
+            act()
+            status, said = run_job_line(clone, bash, read_job_steps(clone)[2])
+            if status:
+                raise AssertionError("%s ended the job by %d · %r" % (label, status, said))
+            print("%s: fixture · %s · the step 0" % (SAY, label))
+
+
+def run_half_plant(world, clone, bash, line):
+    """The function `run_half` of the held runner over `clone`, its record deleted first, by the word `bar`: the leg grades what it
+    measured."""
+    shutil.rmtree(clone / ".git/govkit")
+    out = world.top / "half"
+    kit = "%s/%s" % (PREFIX, RUNNER_KIT)
+    script = "set +e +o pipefail\neval \"$(sed -n '/^run_half() {/,/^}/p' %s/run-held-wsl.sh)\"\nPYBIN=python KITREL=%s MANIFEST_REL=%s/gate-legs.json\n" \
+             "run_half linux \"$PWD\" '%s' bar fx\n" % (kit, kit, PREFIX, out.as_posix())
+    status, said = run_job_line(clone, bash, script)
+    bar = (out / "stdout").read_text(encoding="utf-8").splitlines() if (out / "stdout").is_file() else []
+    if status or bar[-1:] != [line]:
+        raise AssertionError("the plain bar of the held runner · exit %d · %r · %r" % (status, said, bar))
+    print("%s: fixture · the plain bar of the held runner · the bar's leg graded" % SAY)
+
+
 CASES = {
     "pins": ("a uses: that is not its row", run_check_plants),
     "permissions": ("a token wider than read", run_check_plants),
@@ -1197,6 +1301,7 @@ CASES = {
     "malformed": ("a declaration or a template that does not hold", run_check_plants),
     "render": ("a project that opted in, and two that did not", run_render_plants),
     "platforms": ("a job for each platform, at the floor", run_platform_plants),
+    "currency": ("a fresh clone whose bar grades the releases behind", run_measure_plants),
     "refusals": ("what a render leaves as it is", run_refusal_plants),
     "values": ("a branch and a path that are more than text", run_value_plants),
     "apply-not-declared": ("an install that asked for no workflow", run_apply_plants),

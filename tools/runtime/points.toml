@@ -710,11 +710,12 @@ purpose = "a program with its host key, its period, its lease and its events"
 contract = "an [[adapter]] row carries host-key, period or period-key, run and events (TOOL-dWellOiledMachine-59 S1)"
 
 # The release tick, once a day (DEPL-dShippedRelease-15 S13): it meets a landed commit whose release slot never ran, its node
-# gone before the bar ended. Its own run lease is `release/<day>`, and it holds each environment's as `release/<name>`.
+# gone before the bar ended. Its own run lease is `release/<day>`, and it holds each environment's as `release/<name>`. Its host
+# is `kits.host`, whose default is a session's start: the scheduled node tick holds no session, so it can take no lease.
 [[adapter]]
 point = "point.cadence-items"
 name = "release"
-host-key = "run.host"
+host-key = "kits.host"
 period = "daily"
 kit = "integrations"
 anchor = "release.py"

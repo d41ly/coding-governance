@@ -11,7 +11,8 @@ the case's own, and so is the policy file, which is committed and pushed, since 
 landing and its core verdict are planted on the remote as the writers of the loop kit's own cases leave them.
 
 `--blind` gives the case an engine that ignores `--expect`: `stale-rollback` must then miss, which shows that the case reads
-the compare-and-swap and not the lease alone.
+the compare-and-swap and not the lease alone. `--all` runs it so once more, and is red where that run held, or missed by anything
+but its line `BLIND_LINE`.
 
 One line per check, exit 0 where every one held, else 1; a case that raises is a miss. `--all` runs `CASE_JOBS` cases at once,
 each in a process and a temp directory of its own, and one that passes `CASE_BOUND_S` is a miss by name.
@@ -46,7 +47,10 @@ import points  # noqa: E402
 import release as rel  # noqa: E402
 from loop_witness import FIXTURE_REMOTE, read_git, run_fixture_git, write_fixture_files  # noqa: E402
 
+SAY = "release-fixture"
 CASE_JOBS, CASE_BOUND_S = 6, 1200
+#: The case that `--all` runs with a blind engine too, and the one check of it that such an engine must miss.
+BLIND_CASE, BLIND_LINE = "stale-rollback", "the engine was asked with the old id and refused it"
 #: The session of the second holder, another than the world's own.
 FX_OTHER = df.FX_SID_NEXT
 FX_POLICY = ".governance/policy.toml"
@@ -385,7 +389,7 @@ def check_stale_rollback(w):
     rc, said = run_release(w, "item", "route", "staging")
     w.check("the stale holder's rollback says so in the words a promotion does, and hands back no lease that is another's", rc == 0 and
             said.splitlines()[-1:] == ["release — staging · stale · compare-and-swap refused"], said.strip().splitlines()[-2:])
-    w.check("the engine was asked with the old id and refused it", read_calls(w, "rollback") == [
+    w.check(BLIND_LINE, read_calls(w, "rollback") == [
         "rollback staging %s --expect %s = 3" % (first, ours[0])], read_calls(w, "rollback"))
     w.check("and the environment runs what the new holder put there", read_state(w) == theirs, read_state(w))
     w.check("no record names it, the lease stands, and nothing is under way here", read_outcome(w, second) is None and
@@ -394,6 +398,119 @@ def check_stale_rollback(w):
         run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
     w.check("the new holder ends its own pass", read_outcome(w, third) == "verified" and read_lease_state(w)[0] == "released",
             read_lease_state(w))
+
+
+def write_takeover(w, *items):
+    """The clone `a` runs `items` of a pass of `staging`, over one landing. Then the clone `b` sees its lease, takes it over once that is
+    aged, and promotes the same commit -> `(the commit, what b's environment runs)`."""
+    set_policy(w)
+    sha = write_landing(w)
+    for name in items:
+        run_release(w, "item", name, "staging")
+    run_release(w, "item", "pick", "staging", clone=w.b, session=FX_OTHER)
+    write_lease_age(w.b)
+    for name in ("pick", "approve-auto", "promote"):
+        run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
+    w.check("another session holds the lease now, and its pass is of the same commit", read_state(w)[1] == sha and read_lease_state(w) ==
+            ("live", "2") and rel.read_pass("staging", w.b).get("epoch") == "2", (read_state(w), read_lease_state(w)))
+    return sha, read_state(w)
+
+
+def check_taken(w, sha, theirs):
+    """What a holder that was taken over leaves: its own pass gone, no record of the commit, and the new holder's lease and deployment as
+    they were."""
+    w.check("its pass is gone, nothing is recorded, and the lease and the deployment are the new holder's", rel.read_pass(
+        "staging", w.a) == {} and read_outcome(w, sha) is None and not w.read_ref("refs/gov/release-exit/%s" % sha) and
+        read_lease_state(w) == ("live", "2") and read_state(w) == theirs, (read_outcome(w, sha), read_lease_state(w), read_state(w)))
+
+
+def check_taken_record(w):
+    """A holder taken over after its verify was green records nothing: a record it wrote would end the release of a commit whose pass
+    another session holds."""
+    sha, theirs = write_takeover(w, "pick", "approve-auto", "promote", "verify")
+    w.check("the first holder's verify is green and its record owed", rel.read_pass("staging", w.a).get("verdict") == "green", sha[:8])
+    rc, said = run_release(w, "item", "record", "staging")
+    w.check("its record is dropped by the lease's epoch", (rc, said) == (
+        0, "release — staging · dropped · the lease moved past epoch 1, and nothing is recorded\n"), said.strip())
+    check_taken(w, sha, theirs)
+
+
+def check_taken_promote(w):
+    """A holder taken over before its promotion, over an environment where the next holder promoted the same commit: it finds the commit
+    there and does not take it for its own work."""
+    sha, theirs = write_takeover(w, "pick", "approve-auto")
+    rc, said = run_release(w, "item", "promote", "staging")
+    w.check("its promotion is refused by the engine and is not done by another's", (rc, said) == (
+        0, "release — staging · stale · compare-and-swap refused\n"), said.strip())
+    check_taken(w, sha, theirs)
+
+
+def check_taken_retry(w):
+    """The same of a holder whose first try failed and whose next one waits for its draw: that try finds the commit there too."""
+    w.write_lease(di.FX_BUILD)   # the build that landed holds its budget's lease, so the draw waits and the try stays owed
+    write_mode(w, promote=[4])
+    sha, theirs = write_takeover(w, "pick", "approve-auto", "promote")
+    w.check("the first holder's retry is owed and not drawn", rel.read_pass("staging", w.a).get("retry") == rel.RETRY_OWED,
+            rel.read_pass("staging", w.a).get("retry"))
+    w.write_lease(di.FX_BUILD, "landed")
+    rc, said = run_release(w, "item", "promote", "staging")
+    w.check("its retry is refused by the engine and is not done by another's", rc == 0 and said.splitlines()[-1:] == [
+        "release — staging · stale · compare-and-swap refused"] and "promoted" not in said, said.strip())
+    check_taken(w, sha, theirs)
+
+
+def check_probe_secret(w):
+    """A probe that fails and prints the credential it sent is dead by its exit, and its credential is in no line of the tick, for a verify
+    and for an engine alike."""
+    set_policy(w)
+    write_landing(w)
+    token, held = "ghp_" + "x7" * 18, (w.top / "points.toml").read_text(encoding="utf-8")   # joined here, so no file holds one
+    says = "import sys\nprint('sent Authorization: Bearer %s', 'and token %s', file=sys.stderr)\nsys.exit(1)" % (token[4:], token)
+    for name, kind, script, more in (("stub", "deploy-engine", "engine.py", {"cas": "native"}), ("stub-verify", "verify", "verify.py", {})):
+        row = render_row(name, kind, w.top / script, **more)
+        w.check("the registry holds the row of %s" % name, row in held, name)
+        write_fixture_files(w.top, {"points.toml": held.replace(row, render_row(name, kind, w.top / script, **{
+            **more, "probe": [sys.executable, "-c", says]}))})
+        rc, said = run_release(w, "tick")
+        w.check("a dead %s refuses the pick, and what it printed is redacted" % kind, rc == 2 and token[4:] not in said and
+                "the %s adapter %s cannot answer: its probe is dead, exit 1 · sent Authorization: Bearer <redacted:" % (kind, name) in said and
+                read_lease_state(w) == (None, None), said.replace(token[4:], "THE TOKEN").strip())
+
+
+#: One tick of the cadence program over a registry of the one row, on the host its second word names and on no other.
+FX_CADENCE = """import sys
+sys.path.insert(0, sys.argv[1])
+import cadence
+cadence.hosts.check_host_ready = lambda name, path=None: int(name != sys.argv[2])
+sys.exit(cadence.main(["tick", "--now", sys.argv[3]]))
+"""
+
+
+def run_cadence_tick(w, host, now, session):
+    """What `cadence.py tick` prints in the clone `a` over the shipped row `release` alone, on `host`, with the id `session` or none."""
+    row = next(row for row in points.read_points(adapters.RUNTIME / "points.toml")[1] if (
+        row["point"], row["name"]) == ("point.cadence-items", "release"))
+    write_fixture_files(w.top, {"cadence.toml": "[[adapter]]\n" + "".join("%s = %s\n" % (
+        k, adapters.render_toml_value(v)) for k, v in row.items())})
+    env = {**{k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}, "GOV_CADENCE_POINTS": str(w.top / "cadence.toml"),
+           **({"CLAUDE_CODE_SESSION_ID": session} if session else {})}
+    status, said, _err = adapters.run_bounded([sys.executable, "-c", FX_CADENCE, str(adapters.RUNTIME), host, now], str(w.a), 600, env=env,
+                                              merge=True)
+    print(said, end="", flush=True)
+    return status, said
+
+
+def check_cadence_row(w):
+    """The daily tick of the shipped cadence row: it runs on the host a session's start is, the default of `kits.host`, and under
+    `os-scheduler`, whose tick holds no session, it takes no lease and runs nothing."""
+    _rc, said = run_cadence_tick(w, "session-start", "2026-10-27T12:00:00Z", di.FX_SID)
+    w.check("a session's start runs it, and its day is witnessed", "release — no environments\n" in said and
+            "cadence — release 2026-10-27 · ran · exit 0 · landed\n" in said and read_lease_state(w, "2026-10-27")[0] == "landed",
+            said.strip())
+    set_policy_text(w, '[kits]\nhost = "os-scheduler"\n')
+    _rc, said = run_cadence_tick(w, "os-scheduler", "2026-10-28T12:00:00Z", None)
+    w.check("the scheduled task's tick, with no session, takes no lease and runs nothing", "cadence — release 2026-10-28 · not taken · " in
+            said and "release — no environments" not in said and read_lease_state(w, "2026-10-28") == (None, None), said.strip())
 
 
 def check_out_of_band(w):
@@ -1260,6 +1377,11 @@ CASES = {
     "slot": ("the core's green road over one runner and none", check_slot),
     "environments": ("names and keys that are refused, and no environment", check_environments),
     "stale-rollback": ("a holder taken over between its promotion and its rollback", check_stale_rollback),
+    "taken-record": ("a holder taken over between its verify and its record", check_taken_record),
+    "taken-promote": ("a holder taken over before its promotion of a commit the next one promoted", check_taken_promote),
+    "taken-retry": ("the same, its first try failed and its next one owed", check_taken_retry),
+    "probe-secret": ("a probe that prints its credential and fails", check_probe_secret),
+    "cadence-row": ("the daily row with a session and with none", check_cadence_row),
     "out-of-band-move": ("an operator's own move under a promotion and under a rollback", check_out_of_band),
     "pick": ("three landings, two environments and a second holder", check_pick),
     "pick-floor": ("five landings, each way a release ends and a record that does not read", check_pick_floor),
@@ -1317,10 +1439,11 @@ def run_case(case, blind):
         df.remove_tree(top)
 
 
-def run_case_child(case):
-    """`(missed, its lines)` of the case in a process of its own; one cut off, or one with no closing line, is a miss."""
+def run_case_child(case, *flags):
+    """`(missed, its lines)` of the case in a process of its own, `flags` after its name; one cut off, or one with no closing line, is a
+    miss."""
     try:
-        status, said, _err = adapters.run_bounded([sys.executable, str(pathlib.Path(__file__).absolute()), "--case", case], None,
+        status, said, _err = adapters.run_bounded([sys.executable, str(pathlib.Path(__file__).absolute()), "--case", case, *flags], None,
                                                   CASE_BOUND_S, merge=True)
     except OSError as e:
         status, said = "did not start: %s" % e, ""
@@ -1329,14 +1452,30 @@ def run_case_child(case):
     return True, "%s\ndeploy: fixture · %s · MISSED · exit %s\n" % (said.rstrip("\n"), case, status)
 
 
+def run_blind_control():
+    """`(missed, its lines)` of `BLIND_CASE` run with a blind engine in a process of its own. It is held where that run came to its end,
+    exited 1 and missed `BLIND_LINE`. One that held shows that the case reads no compare-and-swap, and one that ended any other way
+    shows nothing."""
+    _miss, said = run_case_child(BLIND_CASE, "--blind")
+    head = "deploy: fixture · %s · MISSED · " % BLIND_CASE
+    lost = [ln.removeprefix(head) for ln in said.splitlines() if ln.startswith(head)]
+    held = lost[-1:] == ["exit 1"] and any(re.fullmatch(r"\d+ check\(s\)", ln) for ln in lost) and any(
+        ln.startswith(BLIND_LINE + " · ") for ln in lost)
+    return not held, "%s: %s with a blind engine · %s\n" % (SAY, BLIND_CASE, "held, it missed the line it is for" if held else
+                                                             "MISSED · it did not miss the line it is for: " + (" | ".join(lost) or "it held"))
+
+
 def run_every_case():
-    """Every case, `CASE_JOBS` at once, each one's lines whole and in the order declared -> 1 where one missed, else 0."""
+    """Every case, `CASE_JOBS` at once, each one's lines whole and in the order declared, then the blind control -> 1 where one missed,
+    else 0."""
     missed = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=CASE_JOBS) as pool:
-        for case, (miss, said) in zip(CASES, pool.map(run_case_child, CASES)):
+        runs = [*((case, pool.submit(run_case_child, case)) for case in CASES), (BLIND_CASE + "-blind", pool.submit(run_blind_control))]
+        for name, run in runs:
+            miss, said = run.result()
             print(said, end="", flush=True)
-            missed += [case] if miss else []
-    print("release-fixture: %d case(s) · %d missed%s" % (len(CASES), len(missed), (": " + " ".join(missed)) if missed else ""))
+            missed += [name] if miss else []
+    print("%s: %d case(s) · %d missed%s" % (SAY, len(runs), len(missed), (": " + " ".join(missed)) if missed else ""))
     return 1 if missed else 0
 
 
