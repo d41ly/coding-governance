@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file
 
-**Status:** INPROGRESS · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,7 @@
 | [2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279.md](../build/2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280.md](../build/2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-140-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-140-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
