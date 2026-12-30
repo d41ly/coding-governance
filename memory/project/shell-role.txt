@@ -34,7 +34,7 @@ tools/check-playbook-parity.sh	347	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seed
 tools/check-playbook-parity.test.sh	420	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-remote-literals.sh	115	8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-59
 tools/check-remote-literals.test.sh	195	d05b6384444915629624e73dc3d7b0a426beabdc	widened:2026-12-28-build-TOOL-aNamedLanding-1-widen-1
-tools/check-spec-tokens.test.sh	2389	170f869b856236e9df730ec020f21d26b558d02c	widened:2026-12-27-build-TOOL-dIndexedDesign-46-widen-39
+tools/check-spec-tokens.test.sh	2396	aeabac6a33a62718b10a44ccbef755ed3e9af028	widened:2026-12-30-build-DEPL-dShippedRelease-106-widen-76
 tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	86	cd41f2aebad491aa30a64578c1cdfefe877b4a83	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-1
@@ -86,7 +86,7 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	237	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/process-monitor/adopt-process-monitor.test.sh	436	af0b0f0b143b284f3dc8d6b94d26dc3604910cc5	widened:2026-12-27-build-TOOL-aSparedStart-3-widen-4
-tools/push-main.sh	2440	3f2fe690ff0f7b4c81fd808dc0baee26f0ab3810	widened:2026-12-30-build-DEPL-dShippedRelease-78-widen-70
+tools/push-main.sh	2452	aeabac6a33a62718b10a44ccbef755ed3e9af028	widened:2026-12-30-build-DEPL-dShippedRelease-106-widen-73
 tools/push-main.test.sh	2959	8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-65
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
@@ -137,8 +137,8 @@ tools/unattended/run-unattended-gates.sh	383	8ecd268a63ff7677a91f4facd7e341a0517
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	717	709e602f78c2a427bbdfc888cd4f6c5b6f4f9ecd	widened:2026-12-26-build-TOOL-aProppedDoor-8-widen-7
-tools/unattended/unattended.sh	15137	e5676d5730dba7793e135afafaf6e7dc2b7b3d5c	widened:2026-12-28-build-DEPL-dShippedRelease-27-widen-42
-tools/unattended/unattended.test.sh	20715	8bb41b4f8c5ce826f89c5e4b05764a513e2e1df6	widened:2026-12-29-build-DEPL-dShippedRelease-54-widen-67
+tools/unattended/unattended.sh	15148	aeabac6a33a62718b10a44ccbef755ed3e9af028	widened:2026-12-30-build-DEPL-dShippedRelease-106-widen-74
+tools/unattended/unattended.test.sh	20716	aeabac6a33a62718b10a44ccbef755ed3e9af028	widened:2026-12-30-build-DEPL-dShippedRelease-106-widen-75
 tools/workflows/check-protocol-parity.test.sh	733	c96c633e0248fdaef7aca48abae0fbc562066e88	widened:2026-12-26-build-TOOL-dIndexedDesign-15-widen-27
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6
