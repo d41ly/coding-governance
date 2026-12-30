@@ -41,3 +41,9 @@ base: b709f77b2e186feffc3dc4e500c2aa8f4f9fc439
 2026-12-30T11:17:46Z dispatch · item 10fe3123 TOOL-aForeignRunner-3 · reason tools/unattended/lib-unattended.sh tools/unattended/check-brief-recorded.sh tools/unattended/check-pass-order.sh tools/unattended/check-brief-recorded.test.sh tools/unattended/check-pass-order.test.sh tools/unattended/check-unattended.test.sh memory/project/shell-role.txt memory/map/generated/symbols.json
 
 2026-12-30T11:17:49Z brief · item TOOL-aForeignRunner-3 · reason c1f0f91ecd5d memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md
+2026-12-30T13:24:38Z budget · frozen · 3 unit(s) · 10
+2026-12-30T13:24:38Z draw · fix-pass · TOOL-aForeignRunner-1 · 1/10 · 20261230T132438Z-a83295
+
+2026-12-30T13:24:38Z dispatch · item caeab018 TOOL-aForeignRunner-1 · reason tools/memory-tree/record_causes.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/runtime.md tools/runtime/intake.py tools/unattended/lib-unattended.sh tools/unattended/check-brief-recorded.sh tools/unattended/check-brief-recorded.test.sh tools/unattended/check-pass-order.sh tools/unattended/check-pass-order.test.sh tools/unattended/check-unattended.test.sh tools/check-wiring.sh tools/check-wiring.test.sh tools/playbook/code_enrich.py memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-30T13:24:41Z brief · item TOOL-aForeignRunner-1 · reason 1b7082a8df33 memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-fix-round1.md

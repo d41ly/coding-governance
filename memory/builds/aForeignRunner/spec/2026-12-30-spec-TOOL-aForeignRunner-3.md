@@ -18,6 +18,7 @@
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md) | research | — |
+| [2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md](../reviews/2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md) | diff-review | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
 
 <!-- /gen:spec-records -->
 

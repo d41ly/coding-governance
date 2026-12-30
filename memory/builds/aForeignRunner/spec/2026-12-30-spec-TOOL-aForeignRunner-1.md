@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-1 — a cause this clone cannot know is not judged, and is said
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -13,8 +13,10 @@
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |
+| [2026-12-30-prompt-TOOL-aForeignRunner-1-fix-round1.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-fix-round1.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-unit-brief.md) | research | — |
+| [2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md](../reviews/2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md) | diff-review | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |
 
 <!-- /gen:spec-records -->
 
