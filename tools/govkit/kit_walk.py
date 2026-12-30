@@ -866,8 +866,10 @@ def check_backlog_case(w):
     if w.stub == "terminal":
         t = w.top / "backlog-shards"
         rc, out = w.run_attend(t)
-        w.check("an owner's run stops at it, and the hook after it stays open", rc == 1 and w.read_orders(t) == {FX_UPDATE_HOOKS[0]: "open"}, (rc, out))
-        w.check_item(FX_BUILD, FX_BACKLOG)
+        w.check("DEPL-dShippedRelease-78 AC12: an owner's run prints the recipe and ends attended there, no failure and no item, and the hook after it stays open",
+                rc == 1 and w.read_orders(t) == {FX_UPDATE_HOOKS[0]: "open"} and w.read_steps(t) == {FX_BACKLOG: "failed"} and w.read_items() == [] and
+                f"govkit attend — {FX_BACKLOG} · attended · it is yours to run as it says above, and it and what follows stay open: do it, commit, and run "
+                "this again, which takes it as done" in out.splitlines() and "· failed ·" not in out, (rc, w.read_steps(t), out))
         (t / ".memory-tree.conf").write_text(FX_BUILDS[".memory-tree.conf"], encoding="utf-8")
         w.remove_fired()
         rc, out = w.run_attend(t)

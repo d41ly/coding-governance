@@ -25,12 +25,13 @@ receipt's upgrade steps that are not applied, both of which only this clone can 
 
 PAST THE BOUND, `currency.on-behind`: `note` prints its line; `owner-item` raises one owner item, `currency-behind`, keyed by
 the newest tag, so a second run at that tag opens none; `red` raises nothing and leaves the record to `--leg`, which reads
-HEAD's or else its nearest ancestor's, and fails on a count over the bound, on an `unverified` record and on none at all.
+HEAD's or else its nearest ancestor's, and fails on a count over the bound, on an `unverified` record, on none at all and on
+one older than `RECORD_MAX_DAYS`, naming its age: a machine that stopped measuring keeps an old answer for ever.
 
 Exit 0 measured, whatever the verdict, or nothing to measure; 1 a red leg, a record that was not written or an owner item
 that was not raised; 2 a call of another shape, or no repository.
 
-WHAT IT DOES NOT CHECK: how old the record the leg reads is; which kit a release moved, which an advertisement does not say
+WHAT IT DOES NOT CHECK: which kit a release moved, which an advertisement does not say
 and `kits.adopters` does; that a listed tag is on the kits' default branch; and that the receipt is true of the files, which
 `check-receipt.py` beside this file grades.
 """
@@ -116,6 +117,8 @@ POLICY_DEFAULTS = {MAX_BEHIND_KEY: "2", ON_BEHIND_KEY: "owner-item", HOST_KEY: "
 ITEM_KIND, ITEM_SLUG = "currency-behind", "kitsCurrency"
 #: Seconds the raise of an owner item, which reads and writes the remote, may take.
 ITEM_BOUND = 600
+#: Days a record answers for: two of the longest period `kits.watch-cadence` allows, so one measure that was missed reds nothing.
+RECORD_MAX_DAYS = 14
 #: How long a record another process holds open is waited for, in seconds, one try after each.
 HELD_WAITS = (0, 0.05, 0.1, 0.2, 0.4, 0.8)
 
@@ -293,6 +296,16 @@ def read_currency_record(root):
     return (rec, "") if whole else (None, f"the record of {sha[:8]} is none this program wrote")
 
 
+def check_record_age(rec, now=None) -> str:
+    """Why the record `rec` is too old to grade at `now`, or "". A date that does not read is no age, so it is too old as well."""
+    try:
+        at = datetime.datetime.strptime(str(rec.get("at")), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return f"the record of {rec['head'][:8]} says no day it was measured on"
+    days = ((now or datetime.datetime.now(datetime.timezone.utc)) - at).days
+    return f"the record of {rec['head'][:8]} is {days} days old, past {RECORD_MAX_DAYS}" if days > RECORD_MAX_DAYS else ""
+
+
 # ------------------------------------------------------------------------------------------ what is done about it
 def derive_on_behind_route(verdict, root) -> str:
     """S4: `none` within the bound and where the count is not known; over it, the value of `currency.on-behind`."""
@@ -354,6 +367,9 @@ def check_currency_leg(root) -> int:
     if rec["verdict"] == "source":
         print(render_currency_line(rec))
         return 0
+    if old := check_record_age(rec):
+        print(f"{SAY} — RED · dead probe · {old} · measure again: python check_currency.py measure")
+        return 1
     rec["verdict"] = derive_verdict(rec["behind"], bound := read_bound(root))
     over = rec["verdict"] == "over"
     print(f"{SAY} — RED · behind {rec['behind']}, over {MAX_BEHIND_KEY} {bound} · from {rec.get('release') or 'no release'} · "
@@ -586,6 +602,15 @@ def read_trace(w, act):
     return got, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
 
 
+def check_hung_case(w):
+    """DEPL-dShippedRelease-78 AC54: a remote that never answers is read as unverified once the read's own bound is over."""
+    w.write_install()
+    with mock.patch.object(sys.modules[__name__], "run_bounded", lambda _argv, _cwd, bound, **_k: ("TIMEOUT", "", f"cut at {bound}")):
+        rc, said, rec = w.run_measure()
+    w.check("a remote that hangs is unverified, inside its timeout", rc == 0 and rec and rec["verdict"] == "unverified" and
+            "nothing within 20 s" in rec["reason"], (rc, said, rec))
+
+
 def check_source_case(w):
     """AC5: the kits' own repository asks nobody, at the schema that says so and below it, and the armed leg passes it."""
     w.write_receipt(install_from="source", release=None, source_remote=".")
@@ -629,6 +654,14 @@ def check_leg_case(w):
     rc, said = w.run_leg()
     w.check("the bound is the one that stands now", rc == 1 and "RED · behind 1, over currency.max-behind 0" in said, (rc, said))
     path = next(read_common_dir(w.root).joinpath(*RECORD_HOME).glob("*.json"))
+    held, now = json.loads(path.read_text(encoding="utf-8")), datetime.datetime.now(datetime.timezone.utc)
+    for days, want in ((RECORD_MAX_DAYS, "RED · behind 1, over"), (RECORD_MAX_DAYS + 1, f"is {RECORD_MAX_DAYS + 1} days old, past {RECORD_MAX_DAYS} · measure again")):
+        path.write_text(json.dumps({**held, "at": (now - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
+        rc, said = w.run_leg()
+        w.check(f"DEPL-dShippedRelease-78 AC54: a record {days} days old reads {want.split(' · ')[-1]!r}", rc == 1 and want in said, (rc, said))
+    path.write_text(json.dumps({**held, "at": "lately"}), encoding="utf-8")
+    rc, said = w.run_leg()
+    w.check("and one with no date is a dead probe", rc == 1 and "says no day it was measured on" in said, (rc, said))
     path.write_text('{"schema": 1, "verd', encoding="utf-8")
     rc, said = w.run_leg()
     w.check("a record that does not read is a dead probe", rc == 1 and "does not read: JSONDecodeError" in said, (rc, said))
@@ -779,6 +812,7 @@ PLANTS = {
     **{f"on-behind-{v}": (lambda w, v=v: check_route_case(w, v)) for v in ("note", "owner-item", "red")},
     **{case: check_unread_case for case in ("dead-remote", "no-tags", "unknown-release")},
     "receipt": check_receipt_case,
+    "hung-remote": check_hung_case,
     "source-mode": check_source_case, "any-commit": check_any_commit_case, "leg": check_leg_case, "shim-calls": check_shims_case,
     "record": check_record_case, "defaults": check_defaults_case, "call": check_call_case,
     **{f"watch-{v}": (lambda w, v=v: check_watch_case(w, v)) for v in ("daily", "weekly", "every-session")},

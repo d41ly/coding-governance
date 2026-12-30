@@ -1071,8 +1071,11 @@ Under `held` and `bar` it reads the newest record of that kind at the commit or 
 commits behind it, under `ci` the conclusion of the job `bar-<platform>` by `remote_verdict.py`'s witness rule. Under
 `bar` and `ci` it exits 1 where a platform is not `verified`. A release cut runs it on the commit it tags.
 
-What it does not check: that a record was earned, since it is a file of this node; and, under `bar`, the platform this host
-is, whose bar is still running when the leg asks and files no record.
+Under `bar` the platform this host is has no launch, so nothing files a record for it. `derive_own_state` reads what the runner
+leaves as its full bar ends, `gate-verdict/<tree>` of the commit's tree, by the reader every other user of that file has.
+
+What it does not check: that a record was earned, since it is a file of this node; and, in the leg under `bar`, the platform this
+host is, whose bar is still running when the leg asks.
 
 ## The gate profiler — `measure_legs.py`
 

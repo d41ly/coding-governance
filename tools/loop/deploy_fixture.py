@@ -3377,6 +3377,13 @@ def check_core_routes(w):
         rc, said = w.run_verb(w.a, "core", di.FX_BUILD, loose)
         w.check("AC4: a run begun %s exits %d with %d owner item(s)" % (started, want, items), rc == want and
                 (" · running" in said) == (want == 3) and len(read_open_items(w)) == items, (rc, said))
+    write_bar_start(w.a, red)
+    log = w.a / ".git" / (di.CORE_LOG % loose[:8])
+    log.write_text("a bar that was killed\n", encoding="utf-8")
+    os.utime(log, (0, 0))
+    rc, said = w.run_verb(w.a, "core", di.FX_BUILD, loose)
+    w.check("DEPL-dShippedRelease-78 S35: a later landing's start record ends no clock, which the bar's own log keeps", rc == 4 and
+            "its run began over runtime.act-ceiling" in said and len(read_open_items(w)) == 1, (rc, said))
     write_core_plant(w, loose, "GREEN")
     other = w.write_hub_commit("refs/gov/%s/%s" % (di.CORE_NS, loose), read_git(
         w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
@@ -3558,6 +3565,15 @@ def check_core_unplanted(w):
 
 
 # ------------------------------------------------------------------------------- the walk and its items
+def check_items_selftest(w):
+    """DEPL-dShippedRelease-78 S12: the plants of `deploy_items.py` itself, which no other leg runs whole: its own self-test, whose exit
+    is the case's."""
+    argv = [sys.executable, str(pathlib.Path(di.__file__).absolute()), "--selftest"]
+    status, said, _err = run_bounded(argv, None, CASE_BOUND_S - 50, merge=True)
+    print(said, end="")
+    w.check("every plant of `deploy_items.py --selftest` ends as it owes", status == 0, "exit %s · %s" % (status, said[-600:]))
+
+
 def write_green_tree(clone, commit="HEAD"):
     """The full bar's green verdict on the tree of `commit`, as the runner leaves it in the git dir of `clone`."""
     sha, tree = (read_git(clone, "rev-parse", name)[1] for name in (commit, "%s^{tree}" % commit))
@@ -3615,7 +3631,7 @@ def check_engine_walk(w):
     green verdict still stands for the tree about to land, and what the owner's word for it is under each `autonomy`. Between them
     the reads of a landing's review that need no landing made, and a review ended by a person's reason, over a landing of its own that
     stays on the default branch."""
-    rows, ran = di.read_items(di.KIT), []
+    rows, ran, carried = di.read_items(di.KIT), [], []
     swap = {"item.deploy.notify": ["item.deploy.core"], "item.deploy.recommend": ["item.deploy.notify"]}
     planted = [{**row, "needs": swap.get(row["tag"], row["needs"])} for row in rows]
     definition, where = di.read_definition(di.KIT)
@@ -3629,6 +3645,7 @@ def check_engine_walk(w):
     def run_walk(rc_of, before=None, after=di.LAND_ITEM, items=planted, want=want):
         said = io.StringIO()
         with mock.patch.multiple(di, read_items=lambda _kit: items, read_definition=lambda _kit: (held, where),
+                                 write_walk_carries=lambda sha, _root: carried.append((sha, ran[-1][0])),
                                  read_deploy_verbs=lambda _root: {name: verbs[name] for name in want},
                                  run_deploy_item=lambda name, _slug, sha, _root: ran.append((name, sha)) or rc_of.get(name, 0)), \
                 contextlib.redirect_stdout(said):
@@ -3641,8 +3658,10 @@ def check_engine_walk(w):
             "record"], said)
     w.check("AC1: an exit 3 stops it there, named as held", said[-1] == "item.deploy.record · held · exit 3" and
             [name for name, _sha in ran] == ["core", "review", "notify", "record"], (said, ran))
+    w.check("DEPL-dShippedRelease-78 S13: a record that is not written states nothing it carried", carried == [], carried)
     ran.clear()
     rc, said = run_walk({})
+    w.check("DEPL-dShippedRelease-78 S13: and one that is has it set right behind it", carried == [("1" * 40, "record")], carried)
     w.check("AC1: run again from the top it reaches the end, each item given the commit it takes", rc == 0 and
             [name for name, _sha in ran] == ["core", "review", "notify", "record", "recommend", "snapshot", "unlease", "close"] and
             {name for name, sha in ran if sha} == {"core", "review", "notify", "record", "recommend", "unlease", "close"}, (said, ran))
@@ -3699,12 +3718,28 @@ def check_engine_walk(w):
     def read_comparison(ref):
         return dict(ln.split(": ", 1) for ln in read_git(w.hub, "log", "-1", "--format=%b", ref, "--")[1].splitlines() if ": " in ln)
     rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
-    w.check("AC2: with no verdict on the tree it is stale", rc == 1 and read_comparison(ref).get("verdict-tree") == "none", said)
+    w.check("DEPL-dShippedRelease-78 S65: a tree with no verdict has no answer and leaves no record", rc == 2 and "no answer · verdict: " in said and
+            "· NONE ·" in said and said.rstrip().endswith("run the merge bar on it, then ask again") and not w.read_ref(ref), said)
+    for word in ("HELD", "DEAD PROBE"):
+        with mock.patch.object(di, "run_kit_verb", lambda *_a, word=word, **_k: (1, ["verdict: fx · %s · %s · planted" % (word, head[:8])])):
+            rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
+        w.check("DEPL-dShippedRelease-78 S65: nor has one whose verdict reads %s" % word, (rc, w.read_ref(ref)) == (2, "") and
+                "no answer · verdict: fx · %s ·" % word in said, (rc, said))
     write_green_tree(w.a)
     rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
     got = read_comparison(ref)
     w.check("AC2: a green prepared merge on the tip is current, on the record", rc == 0 and tuple(got) == di.COMPARISON_FIELDS
             and (got["result"], got["mode"], got["tip"]) == ("current", "prepared-merge", base), (rc, got))
+    di.write_fixture_commit(w.a, {"memory/builds/%s/build/note.md" % di.FX_BUILD: "a departure\n"}, "records(%s): a report" % di.FX_BUILD)
+    rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
+    w.check("DEPL-dShippedRelease-78 S30: with a records commit above it the merge is found and still current", rc == 0 and
+            "current — %s · current · " % head[:8] in said, (rc, said))
+    di.write_fixture_commit(w.a, {"code.txt": "late\n"}, "TOOL-fixture-1: code")
+    rc, said = w.run_verb(w.a, "current", di.FX_BUILD)
+    w.check("DEPL-dShippedRelease-78 S30: a commit above it that moves code is stale, since no verdict covers it", rc == 1 and
+            "moves code.txt" in said, (rc, said))
+    run_fixture_git(w.a, "reset", "-q", "--hard", head)
+    w.run_verb(w.a, "current", di.FX_BUILD)
     stood = w.read_ref(ref)
     w.run_verb(w.a, "current", di.FX_BUILD)
     w.check("AC2: asked again it writes nothing", w.read_ref(ref) == stood, stood)
@@ -4225,6 +4260,8 @@ def check_engine_close(w):
     w.check("DEPL-dShippedRelease-56 AC1: the walk held on a running bar exits 3, and the landing's record reads pending", rc == 3
             and said.endswith("deploy — item.deploy.core · held · exit 3\n") and got[0] == 0 and
             dict(got[2])["core"] == "pending", (rc, said, got))
+    carried = di.CARRIES.fullmatch(dict(got[2]).get("carries", ""))
+    w.check("DEPL-dShippedRelease-78 AC8: and says what it carried, set by the walk", carried and carried[2] == red, got)
     rc, said = w.run_script(w.a, DRIVER, "--landed", di.FX_BUILD)
     w.check("AC13: under primary --landed leaves the lease live too, and names the walk", rc == 0 and "phase LANDED" in said and
             read_lease_word(w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, red) in said, (rc, said[-500:]))
@@ -4872,6 +4909,7 @@ def check_release_walk(w):
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
+    "items-selftest": ("the plants of the Deploy items' own program", check_items_selftest, {}),
     "engine-two-runs-queue": ("a spec run landed, reviewed and closed, a late close over the lease it handed over, then its build "
                               "run, one build queued behind them", check_two_runs, {}),
     "engine-landed": ("one landing observed, its walk killed, then taken over, closed and walked again by another session",
@@ -4930,7 +4968,7 @@ CASES = {
 CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landing-carries", "landing-class": "landing-carries",
               "publication": "landing-carries", "carries-carry-set": "landing-squash", "squash-reemit": "landing-squash",
               "squash-refuse": "landing-squash", "squash-accept": "landing-squash", "squash-unmarked": "landing-squash",
-              "squash-hosted": "landing-squash", "squash-filler": "landing-squash", "engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
+              "squash-hosted": "landing-squash", "squash-filler": "landing-squash", "engine-current": "engine-walk", "engine-current-stacked": "engine-walk", "engine-current-verdicts": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
               "engine-records-queued": "engine-records", "engine-records-owner-orders": "engine-records",
               "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
               "engine-records-snapshot": "engine-records", "engine-records-foreign": "engine-records",
@@ -4939,7 +4977,7 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "engine-handover-forged": "engine-two-runs-late-close", "engine-handover-no-release": "engine-two-runs-late-close",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
-              "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",
+              "engine-landed-modes": "engine-close", "engine-core-running": "engine-close", "carries-walk": "engine-close", "core-ceiling-later-landing": "core-routes",
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "old-tombstone": "concurrent-draws", "draw-killed": "concurrent-draws", "root-live": "patch-chain",

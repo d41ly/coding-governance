@@ -387,6 +387,8 @@ REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
 REMOTE_REFUSED = re.compile(r"verdict-backends: refused · (.*)")
 NO_BACKEND = "verdict = %s names no declared verdict backend"
+#: The line `verdict_backends.py read` ends on, whichever backend answered: its state.
+VERDICT_READ = re.compile(r"verdict: \S+ · (GREEN|RED|NONE|HELD|DEAD PROBE) · .*")
 #: The driver's calls of the core item: one key of the gate-env file committed at a sha, by the driver's copy of the
 #: lander's parser; one field set on the landing record; and the claims and the landing records fetched into this node's
 #: caches.
@@ -394,6 +396,7 @@ READ_POLICY_KEY_SH = r'''load_driver_conf || exit 2
 printf 'value %s\n' "$(read_policy_key "$(GIT show "$2:.githooks/gate-env.sh" 2>/dev/null)" "$3")"
 '''
 SET_FIELD_SH = '( load_driver_conf && main --deploy field "${@:2}" )'
+SET_CARRIES_SH = '( load_driver_conf && main --deploy carries "$2" )'
 #: The driver's one review trigger, asked for a landing: `$2` the build, `$3` the landed sha and `$4` the breakpoint's cause.
 TRIGGER_REVIEW_SH = '( load_driver_conf && main --trigger "$2" --subject "landing:$3" --cause "$4" )'
 READ_PATCHES_SH = r'''load_driver_conf || exit 2
@@ -426,6 +429,8 @@ except LookupError as e:
 #: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
 #: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
+#: The item whose record the walk fills in with what the landing carried, as soon as the record stands.
+CARRIED_BY = "item.deploy.record"
 #: The exit that says there is nothing left to land. No other exit and no crash reads as it.
 NOTHING_OWED = 5
 #: The comparison record's fields in the order written, a pure literal: the `comparison` row of the record kinds holds the
@@ -1531,13 +1536,15 @@ def run_queued_lander(build, root):
 def derive_landing_class(rc, before, root):
     """`(sha, class)` of a landing whose lander exited `rc`. `before` holds each candidate commit's record stamp from
     before the run, the head's first: only a record written since is this run's. The lander may have made the landing
-    merge itself, or prepared another after a race, so the head it left is read before the one it was given. With no
-    fresh record the exit says, and an exit that says nothing asks the remote."""
+    merge itself, or prepared another after a race, so the head it left is read before the one it was given. A record of a
+    landing that an earlier run made says what this run found as `again`. With no fresh record the exit says, and an exit that
+    says nothing asks the remote."""
     head = resolve_commit(root, "HEAD")
     for sha in dict.fromkeys((head, *before)):
         stamp = read_outcome_stamp(sha, root)
         if stamp is not None and stamp != before.get(sha):
-            return sha, read_landing_outcome(sha, root)["class"]
+            got = read_landing_outcome(sha, root)
+            return sha, got.get("again", got["class"])
     if rc in EXIT_CLASSES:
         return head, EXIT_CLASSES[rc]
     tip, _why = read_advertised_tip(root)
@@ -2533,6 +2540,17 @@ def run_deploy_item(name, slug, sha, root):
                           stdin=subprocess.DEVNULL, env=read_clean_env()).returncode
 
 
+def write_walk_carries(sha, root):
+    """What the landing of `sha` carried set on its record by the driver's `--deploy carries`, its last line printed. It decides
+    nothing: a landing the lander did not prepare has no range to state, and the next walk asks again where the remote was gone
+    (DEPL-dShippedRelease-78 S13)."""
+    try:
+        said = run_queue_driver(root, SET_CARRIES_SH, sha)[1][-1]
+    except (ValueError, LookupError) as e:
+        said = "carries — not set · %s" % e
+    print("%s — %s" % (SAY_WALK, said), flush=True)
+
+
 def run_deploy_items(slug, sha, root, before=None, after=None):
     """The items of `step.deploy` run for `slug` in their needs order, from the one after `after` up to, and not, `before`:
     the walk. The order is `derive_needs_order`'s over the rows of the loop definition, a `needs` entry that is a list read
@@ -2542,7 +2560,8 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
     held item of `WALK_RECORD_ON_HOLD` has the item it names run first, whose own exit is printed and changes nothing: the
     walk stops held either way, and the re-run meets that item again. The landing review is a breakpoint and no item, so it
     has no row: the walk runs its verb ahead of the item `STAGE_REVIEWS` places it before, whatever the policy says, since the
-    verb is what writes `not-placed` where it places none, and stops on its exit as on an item's.
+    verb is what writes `not-placed` where it places none, and stops on its exit as on an item's. Nor has what the landing
+    carried: `write_walk_carries` follows `CARRIED_BY` wherever that ends 0.
     ValueError on needs that hold a cycle or name neither end; LookupError where the driver does not resolve."""
     rows = {row["tag"]: row for row in read_items(KIT) if row["step"] == DEPLOY_STEP}
     order = derive_needs_order(list(rows), {tag: [need for entry in row.get("needs", ()) for need in (
@@ -2564,6 +2583,8 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
             return 0
         print("%s — %s" % (SAY_WALK, tag), flush=True)
         rc = run_deploy_item(name, slug, sha if verbs[name] else None, root)
+        if rc == 0 and tag == CARRIED_BY:
+            write_walk_carries(sha, root)
         if rc == EXITS["awaiting"] and tag in WALK_RECORD_ON_HOLD:
             run_walk_item(WALK_RECORD_ON_HOLD[tag])
         if rc != 0:
@@ -2588,27 +2609,56 @@ def write_comparison(fields, root):
     return said[-1]
 
 
+def read_prepared_merge(root, tip):
+    """`(merge, its first parent, its second)` of the landing merge HEAD holds: the nearest merge on HEAD's first-parent line, as
+    the lander's `check_prepared_merge` finds it, so a records commit above it hides nothing (DEPL-dShippedRelease-78 S30). None
+    where that merge is in the history of `tip` already, or was made on a commit the default branch does not hold."""
+    said = read_git(root, "rev-list", "--parents", "--first-parent", "--min-parents=2", "--max-count=1", "HEAD")[1].split()
+
+    def test_held(commit):
+        return read_git(root, "merge-base", "--is-ancestor", commit, tip)[0] == 0
+    return tuple(said[:3]) if said and test_held(said[1]) and not test_held(said[0]) else None
+
+
+def derive_merge_stale(root, merge, tip):
+    """Why the verdict of `merge`, `read_prepared_merge`'s answer, cannot stand for the tree about to land, or "": there is none, it
+    was not made on `tip`, or a commit above it moves a file outside the memory root, whose tree nobody judged."""
+    if not merge or merge[1] != tip:
+        return "HEAD holds no landing merge onto the tip %s" % tip[:8]
+    moved = read_git(root, "diff", "--name-only", merge[0], "HEAD", "--", ":(top)", ":(top,exclude)" + resolve_memory_root(root))[1]
+    return "a commit above the merge %s moves %s, so its verdict covers another tree" % (merge[0][:8], moved.splitlines()[0]) if moved else ""
+
+
 def run_deploy_current(root):
     """`item.deploy.current`: whether a green verdict still stands for the tree about to land -> 0 `current`, 1 `stale`,
-    whose route is back to Test. Under `verdict.tree` `prepared-merge` the commit compared is HEAD, which must be a merge
-    onto the tip the remote advertises now; under `build-tip` it is that merge's own side, or HEAD where no merge is made,
-    and the tip is not compared. The verdict is the registry's, `verdict_backends.py read`. ValueError where the tip or the
-    verdict does not read, or the record is not written: no answer is neither word."""
+    whose route is back to Test, or 2 where the verdict is neither green nor red, nothing recorded. Under `verdict.tree`
+    `prepared-merge` the commit compared is the landing merge `read_prepared_merge` finds, stale by `derive_merge_stale` with no
+    verdict asked; under `build-tip` it is that merge's own side, or HEAD where no merge is made, and the tip is not compared.
+    The verdict is the registry's, `verdict_backends.py read`, whose line is printed where it says `HELD`, `NONE` or `DEAD PROBE`:
+    a network that failed costs no second Test, and a tree nobody judged is no stale one (DEPL-dShippedRelease-78 S65).
+    ValueError where the tip or the verdict does not read, or the record is not written."""
     mode = read_policy_value("verdict.tree", root)
-    head, *parents = read_git(root, "rev-list", "--parents", "-n", "1", "HEAD")[1].split()
     tip, why = read_advertised_tip(root)
     if not tip:
         raise ValueError("the advertised tip is unread: %s" % why)
-    merged = len(parents) > 1 and read_git(root, "merge-base", "--is-ancestor", parents[0], tip)[0] == 0
-    subject = parents[1] if merged and mode == "build-tip" else head
-    rc, said = run_kit_verb(root, "run-gates", "verdict_backends.py", "read", "--sha", subject)
-    if rc not in (0, 1):
-        raise ValueError("the verdict of %s does not read: %s" % (subject[:8], said[-1]))
-    missed = said[-1] if rc else "" if mode == "build-tip" or parents[:1] == [tip] else (
-        "HEAD is no merge onto the tip %s" % tip[:8])
+    merge = read_prepared_merge(root, tip)
+    subject = merge[2 if mode == "build-tip" else 0] if merge else resolve_commit(root, "HEAD")
+    missed = "" if mode == "build-tip" else derive_merge_stale(root, merge, tip)
+    green = False
+    if not missed:
+        rc, said = run_kit_verb(root, "run-gates", "verdict_backends.py", "read", "--sha", subject)
+        word = VERDICT_READ.fullmatch(said[-1])
+        if not word or rc != (word[1] != "GREEN"):
+            raise ValueError("the verdict of %s does not read: %s" % (subject[:8], said[-1]))
+        if word[1] not in ("GREEN", "RED"):
+            print("current — %s · no answer · %s%s" % (subject[:8], said[-1], " · run the merge bar on it, then ask again" if (
+                word[1] == "NONE") else ""))
+            return EXIT_REFUSED
+        green = word[1] == "GREEN"
+        missed = "" if green else said[-1]
     tree = read_git(root, "rev-parse", "%s^{tree}" % subject)[1]
     result = "stale" if missed else "current"
-    noted = write_comparison({"sha": subject, "tree": tree, "verdict-tree": "none" if rc else tree, "tip": tip, "mode": mode,
+    noted = write_comparison({"sha": subject, "tree": tree, "verdict-tree": tree if green else "none", "tip": tip, "mode": mode,
                               "result": result}, root)
     print("current — %s · %s · %s · tip %s · %s%s" % (subject[:8], result, mode, tip[:8], noted, missed and " · %s" % missed))
     return 1 if missed else 0
@@ -4975,7 +5025,7 @@ def check_admission_no_python(w):
 #: Each class's plant: the outcome and exit `land` owes, the lander's exit, and the class the record holds.
 CLASS_PLANTS = {"class-gated": ("landed-gated", 0, 0, "landed-gated"),
                 "class-ungated": ("landed-ungated", 0, 0, "landed-ungated"),
-                "class-held-already": ("already-held", 0, 0, "nothing-pushed"), "class-refused": ("refused", 4, 1, "refused"),
+                "class-held-already": ("already-held", 0, 0, "landed-gated"), "class-refused": ("refused", 4, 1, "refused"),
                 "class-unreachable": ("unreachable", 3, 3, "unreachable"), "class-queue": ("held", 3, 5, "held"),
                 "class-turn": ("held", 3, 6, "held"), "class-argument": ("argument", 2, 2, None)}
 
@@ -4991,6 +5041,7 @@ def check_landing_class(w):
     w.bar.write_text({"class-refused": "red", "class-ungated": "stub"}.get(w.case, "default"), encoding="utf-8")
     if w.case == "class-held-already":
         w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
+        landed = resolve_outcome_path(sha, w.a).read_text(encoding="utf-8")
     if w.case == "class-queue":
         w.write_queue(FX_TWO)
     if w.case == "class-turn":
@@ -5014,6 +5065,9 @@ def check_landing_class(w):
         return
     got = dict(ln.split(": ", 1) for ln in w.run_verb(w.a, "outcome", sha)[1].splitlines())
     w.check("outcome prints the class", (got["class"], got["from"]) == (cls, "record"), got)
+    if w.case == "class-held-already":
+        w.check("DEPL-dShippedRelease-78 S52: the record of the landing stands whole, with what the second run found beside it", resolve_outcome_path(
+            sha, w.a).read_text(encoding="utf-8") == landed + "again: nothing-pushed\n", got)
     if outcome in ("landed-gated", "landed-ungated", "already-held"):
         first = got["landing_prior_tip"]
         w.check("the prior tip is the tip before the push", first == prior != sha, first[:8])
@@ -5215,6 +5269,10 @@ LANDING_PLANTS = {
 PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
 
 
+#: The plants a self-test runs at once, and the seconds one may take: the dearest took 146 on a loaded node (DEPL-dShippedRelease-78 S12).
+SELFTEST_JOBS, PLANT_BOUND_S = 6, 600
+
+
 def run_landing_plant(top, case, text, check, world):
     """The plant `case`, its `check` run over a world of the keywords `world` at `top` -> 0 where every check of it holds,
     else 1. The fixture is one session on fleet tag `a`, whatever node and session run it, and waits for no ticket."""
@@ -5279,6 +5337,30 @@ def run_fixture(case, value):
         remove_tree(top)
 
 
+def run_plants(argvs):
+    """What each of `argvs`, the words of one plant, ended on: a function that prints one's output and answers its exit, as `main`
+    does over it. Each plant runs once, in a process of its own, `SELFTEST_JOBS` at once (DEPL-dShippedRelease-78 S12): one after
+    another they outlast the leg that runs them. One cut off at `PLANT_BOUND_S` answers no exit a case owes."""
+    import concurrent.futures
+
+    def run_plant(argv):
+        try:
+            p = subprocess.run([sys.executable, str(pathlib.Path(__file__).absolute()), *argv], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", timeout=PLANT_BOUND_S)
+        except subprocess.TimeoutExpired:
+            return -1, "deploy: selftest · %s · cut off past its %d s bound" % (" ".join(argv), PLANT_BOUND_S)
+        return p.returncode, p.stdout
+    todo = [list(argv) for argv in dict.fromkeys(map(tuple, argvs))]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=SELFTEST_JOBS) as pool:
+        ended = {tuple(argv): got for argv, got in zip(todo, pool.map(run_plant, todo))}
+
+    def print_plant(argv):
+        rc, said = ended[tuple(argv)]
+        print(said)
+        return rc
+    return print_plant
+
+
 def run_selftest():
     """Every plant's owed exit and lines through `run_selftest_cases`, a case per line a criterion names."""
     hold, decides = "hold-until-parent-lands", "test-decides"
@@ -5334,7 +5416,7 @@ def run_selftest():
                " is spelled in %s" % write_reason_record.__name__),
               ("table-second-reader", ["--fixture", "--plant", "table-second-reader"], 1,
                "deploy: fixture · table-second-reader · MISSED · ", "read_planted_table compares it")]
-    return run_selftest_cases(main, cases, "deploy: selftest")
+    return run_selftest_cases(run_plants([case[1] for case in cases]), cases, "deploy: selftest")
 
 
 def main(argv):

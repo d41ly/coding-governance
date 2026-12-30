@@ -784,6 +784,7 @@ all-inputs --stub terminal|0|fixture · all-inputs · held|MISSED
 leg-kind-unregistered --stub terminal|0|fixture · leg-kind-unregistered · held|MISSED
 house-default --stub terminal|0|fixture · house-default · held|MISSED
 house-low --stub terminal|0|fixture · house-low · held|MISSED
+value-changed --stub terminal|0|fixture · value-changed · held|MISSED
 conf-vocab --stub terminal|0|fixture · conf-vocab · held|MISSED
 role-file --stub terminal|0|fixture · role-file · held|MISSED
 dies --stub terminal|0|fixture · dies · held|MISSED

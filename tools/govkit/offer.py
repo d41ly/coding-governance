@@ -77,6 +77,20 @@ TRAILER = "Gov-Offer:"
 CLONE_CONFIG = (("core.symlinks", "false"), ("core.longpaths", "true"), ("maintenance.auto", "false"))
 #: Seconds one clone, one update, one other git call may take: together less than the reading's own bound on an offer.
 CLONE_BOUND, UPDATE_BOUND, GIT_BOUND = 600, 1500, 120
+#: Gov's own renderer asked for the report of the clone the update staged: gov's code alone, the adopter's rows read as data at the
+#: adopter's own tool root, and gov's change records beside the adopter's, since no kit ships them and an ended row needs its own.
+#: Its words: the renderer's folder, the clone, the adopter's prefix, gov's checkout.
+REPORT_PROGRAM = """import pathlib, sys
+sys.path.insert(0, sys.argv[1])
+sys.stdout.reconfigure(encoding="utf-8", newline="\\n")
+import instruction_units as units, render_playbook as renderer
+read, units.derive_kit_prefix = units.read_change_records, lambda: sys.argv[3]
+units.read_change_records = lambda top: [*read(top), *read(sys.argv[4])]
+try:
+    print("\\n".join(renderer.render_delta_report(pathlib.Path(sys.argv[2]))))
+except (renderer.Refusal, ValueError, OSError) as exc:
+    sys.exit(" ".join(str(exc).split()))
+"""
 #: What the order of an update says of each kind the mode left unrun: a heading, and why it is there.
 ORDER_KINDS = {
     "regenerate": ("Render again", "These kits render files from your own settings. Until you run each command, those files are the ones of "
@@ -222,6 +236,18 @@ def derive_offer_disposition(report) -> str:
     return "order" if report["exit"] == 1 or report["findings"] or report["steps"]["attended"] else "update"
 
 
+def read_offer_composition(root, clone, scratch) -> tuple:
+    """`(the report's lines, why there is none)` of the update staged in `clone`: what the adopter's own render would print of the
+    rows of its overlay, by `REPORT_PROGRAM` in a process of gov's under the update's environment, since the mode starts no render
+    (DEPL-dShippedRelease-78 S60). A report that does not read stops no offer: the adopter's own run says the same thing."""
+    kit = govkit.resolve_kit_dir("playbook", "render_playbook.py", KIT)
+    argv = [sys.executable, "-I", "-c", REPORT_PROGRAM, str(kit), str(clone), govkit.load_deploy(clone).get("prefix") or KIT.parent.name, str(root)]
+    status, out, err = govkit.run_bounded(argv, str(scratch), GIT_BOUND, env=derive_update_env(scratch))
+    if status != 0:
+        return [], " ".join((err.strip().splitlines() or [f"it ended at {status} and said nothing"])[-1].split())[:300]
+    return [ln for ln in out.splitlines() if ln.strip()], ""
+
+
 def read_order_rows(plain, clone) -> list:
     """The rows this run added to the receipt's `orders`: those of the file as it stands, less those of the clone's commit."""
     def read_rows(text) -> list:
@@ -240,8 +266,9 @@ def render_own_update(release) -> str:
 
 def write_offer_order(report, clone) -> pathlib.Path:
     """S7: `update-offer-<release>.md` in the clone's outbox, from `report` with its `release`, its `disposition`, the receipt's new
-    `orders` and `read_kit_hooks`' answer, `hooks` and `notes`, beside what the update wrote: what the branch holds, then each kind left
-    unrun and what runs it, then each hook an update owes and no run of gov's starts (DEPL-dShippedRelease-20 S3), then those rows."""
+    `orders`, `read_kit_hooks`' answer, `hooks` and `notes`, and `read_offer_composition`'s, `composition` and `unread`, beside what the
+    update wrote: what the branch holds, then what became of the adopter's own rows, then each kind left unrun and what runs it, then
+    each hook an update owes and no run of gov's starts (DEPL-dShippedRelease-20 S3), then those rows."""
     release, made = report["release"], report["disposition"] == "update"
     lines = [f"# Your kits, at {release}", ""]
     if made:
@@ -260,6 +287,12 @@ def write_offer_order(report, clone) -> pathlib.Path:
         lines += ["", "## Changes of yours that are gone", "", "The update took back what you had changed here. Look at each one before you land it:"
                   if made else "Your own run takes back what you had changed here:", "",
                   *(f"- {ln.partition('] ')[2]}" for ln in report["lost"])]
+    moved = [ln for ln in report["composition"] if ln.split()[0] not in ("unchanged", "lost")]
+    if moved:
+        lines += ["", "## Your own rows, after the update", "", "What the rows of your overlay do now, and what of the kits' own is new to you:", "",
+                  *(f"- {' '.join(ln.split())}" for ln in moved)]
+    if report["unread"]:
+        lines += ["", f"What became of the rows of your overlay is not known: {report['unread']}. Your own render says it."]
     left = {kind: report["unrun"].get(kind) for kind in ORDER_KINDS if report["unrun"].get(kind)}
     if left and not made:
         lines += ["", "It also starts what gov left alone, since each is a program of yours: "
@@ -396,9 +429,11 @@ def run_offer(root, key, release) -> dict:
                 last = remove_local_paths((said.strip().splitlines() or ["it said nothing"])[-1], root, clone, scratch)
                 raise Undelivered(f"the update ended at exit {status}: {last[:300]}", "put right what that line names")
             files = read_order_files(plain, root, clone, scratch)
+            composition, unread = read_offer_composition(root, clone, scratch) if disposition == "update" else ([], "")
+            report["lost"] += [ln for ln in govkit.derive_lost_lines(composition) if ln not in report["lost"]]
             hooks, notes = govkit.read_kit_hooks("update", json.loads((clone / RECEIPT).read_text(encoding="utf-8")), govkit.load_deploy(clone))
             report |= {"release": release, "disposition": disposition, "orders": read_order_rows(plain, clone), "files": list(files),
-                       "hooks": hooks, "notes": notes}
+                       "hooks": hooks, "notes": notes, "composition": composition, "unread": unread}
             order = write_offer_order(json.loads(remove_local_paths(json.dumps(report), root, clone, scratch)), clone)
             write_offer_branch(row, clone, release, grant, plain, disposition, {**files, order.relative_to(clone).as_posix(): order.read_bytes()})
             return {"disposition": disposition, "why": "", "before": False, "lost": len(report["lost"])}
@@ -461,10 +496,27 @@ def read_functions(tree) -> dict:
     return out
 
 
+def test_spawn(node) -> bool:
+    """Whether `node` is a call that starts a process which is no literal git plumbing."""
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and \
+        node.func.attr in SPAWNS.get(getattr(node.func.value, "id", ""), ()) and not test_git_plumbing(node)
+
+
 def read_spawn_sites(functions) -> set:
     """The functions of `read_functions`' answer that start a process which is no literal git plumbing."""
-    return {name for name, nodes in functions.items() for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-            and n.func.attr in SPAWNS.get(getattr(n.func.value, "id", ""), ()) and not test_git_plumbing(n)}
+    return {name for name, nodes in functions.items() if any(map(test_spawn, nodes))}
+
+
+def test_guarded(nodes) -> bool:
+    """Whether each spawn among a function's `nodes` stands behind an `if` that asks `test_offer_mode` and then leaves, or in the
+    other arm of one: a question whose answer decides nothing guards nothing (DEPL-dShippedRelease-78 S57). A function with no spawn
+    of its own has to ask in an `if` somewhere."""
+    asks = [n for n in nodes if isinstance(n, ast.If) and any(getattr(m, "id", "") == "test_offer_mode" for m in ast.walk(n.test))]
+
+    def test_behind(spawn, ask) -> bool:
+        leaves = isinstance(ask.body[-1], (ast.Return, ast.Raise, ast.Continue, ast.Break)) and ask.end_lineno < spawn.lineno
+        return leaves or any(spawn is m for other in ask.orelse for m in ast.walk(other))
+    return bool(asks) and all(any(test_behind(n, ask) for ask in asks) for n in nodes if test_spawn(n))
 
 
 def derive_reached(modules, module, name) -> dict:
@@ -516,8 +568,8 @@ def derive_offer_census(engine, steps) -> tuple:
             findings.append(f"{name} reads step, and starts no process")
         if mode == "gov" and sites.get(name) != "gov":
             findings.append(f"{name} reads gov, and its SHELL_EXEC_SITES row says {sites.get(name)}")
-        if mode == "refuse" and not any(getattr(n, "id", "") == "test_offer_mode" for n in modules["govkit"].get(name, ())):
-            findings.append(f"{name} reads refuse, and never asks test_offer_mode")
+        if mode == "refuse" and not test_guarded(modules["govkit"].get(name, ())):
+            findings.append(f"{name} reads refuse, and starts a process that no answer of test_offer_mode stops")
     return lines, findings
 
 
@@ -1079,6 +1131,38 @@ def check_lost_case(w):
     w.check("LIVENESS: the leg is back on the branch", [row["name"] for row in json.loads(w.read_file(bare, w.walk.FX_LEGS))] == [w.walk.FX_LEG], w.read_file(bare, w.walk.FX_LEGS))
 
 
+def check_orphaned_case(w):
+    """DEPL-dShippedRelease-78 AC50: a patch of the adopter's whose gov row the release ends. Gov's own renderer says it over the staged
+    tree, as data, with the change record of the ended row in gov's checkout alone; and the order and the line of the run name it."""
+    fixtures = govkit.resolve_kit_dir("playbook", "render_playbook.py", KIT) / "fixtures"
+    with mock.patch.object(sys, "path", [str(fixtures), str(fixtures.parent), *sys.path]):
+        import row_kind
+        import update_report
+    zeta, tree, gov = row_kind.STATE_GOV[5], w.top / "rows", w.top / "rows-gov"
+    for top in (tree, gov):
+        top.mkdir()
+        w.git(top, "init", "-q", "-b", "main")
+        w.git(top, "config", "core.autocrlf", "false")
+    case = update_report.Case(tree, [])
+    case.write_release(row_kind.STATE_GOV, row_kind.render_patch("fixture.adopter.zeta-tuned", zeta, ceiling="mid"))
+    case.write_staged(row_kind.STATE_GOV[:5])
+    row_kind.write_files(gov, {rel: (tree / rel).read_text(encoding="utf-8") for rel in w.git(tree, "ls-files", "--", ".memory-tree.conf", "memory").splitlines()})
+    row_kind.write_change(gov, zeta["tag"], "remove", zeta, [], "none", "editorial")
+    w.git(gov, "add", "-A")
+    lost = "fixture.adopter.zeta-tuned · patch orphaned, its gov row fixture.zeta ended"
+    lines, why = read_offer_composition(gov, tree, w.top)
+    w.check("gov's renderer says that the patch is lost", (govkit.derive_lost_lines(lines), why) == ([f"  {'lost':<18} [{'repository':<13}] {lost}"], ""), (lines, why))
+    blank, unread = read_offer_composition(tree, tree, w.top)
+    w.check("LIVENESS: without that record the composition does not read, and it says why", blank == [] and "fixture.zeta" in unread, (blank, unread))
+    bare = w.write_adopter("orphaned")
+    with mock.patch.object(sys.modules[__name__], "read_offer_composition", lambda *_a: (lines, "")):
+        rc, said = w.run_offer("orphaned")
+    order = w.read_file(bare, FX_ORDER).splitlines() if FX_BRANCH in w.read_heads(bare) else []
+    w.check("the order names it once, and what stands beside it, and the run counts it", rc == 0 and "1 change(s) of the adopter's gone" in said and
+            order.count(f"- {lost}") == 1 and "## Your own rows, after the update" in order and "- repository [repository ] fixture.adopter.zeta-tuned · kind "
+            f"{row_kind.KIND} · {row_kind.render_patch('x', zeta).partition('edges = ')[2].splitlines()[0].strip(chr(34))}" in order, (rc, said, order))
+
+
 def check_link_case(w):
     """A tree whose outbox is a symbolic link out of it: the link is no link in the clone, so nothing is written where it points."""
     bare, away = w.write_adopter("link"), w.top / "away"
@@ -1227,11 +1311,14 @@ def check_table_case(w):
     w.check("each end of an update has its disposition", got == [want for _r, want in rows], got)
     made = {"release": FX_TAG, "disposition": "update", "findings": [], "lost": [], "files": [f"{OUTBOX}/gate-legs.md", f"{OUTBOX}/x/base"],
             "unrun": {"wiring": [{"subject": "a.json", "argv": ["python", "m.py", "s.json", "--unwire", "--fragment", "a.json"]}], "check": [{"subject": "demo", "argv": []}]},
-            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "argv": ["codex", "/hooks"]}], "hooks": [], "notes": []}
+            "orders": [{"id": "r", "path": f"{OUTBOX}/retrust.md", "argv": ["codex", "/hooks"]}], "hooks": [], "notes": [],
+            "composition": [], "unread": "its kinds do not read"}
     text = write_offer_order(made, w.top).read_text(encoding="utf-8")
     w.check("an order names a hook to take out, a kit with no command, a row the receipt gained and the update's own note", all(ln in text.splitlines() for ln in (
         "- `a.json`: `python m.py s.json --unwire --fragment a.json`", "- `demo`", f"- `{OUTBOX}/retrust.md`: `codex /hooks`", f"- `{OUTBOX}/gate-legs.md`"))
         and "x/base" not in text, text)
+    w.check("DEPL-dShippedRelease-78 S60: and that the report of the adopter's rows did not read", "What became of the rows of your overlay is not known: "
+            "its kinds do not read. Your own render says it." in text.splitlines(), text)
     w.write_adopter("gone").rename(w.top / "away.git")
     w.spawned = []
     for key, tag, want in (("nobody", FX_TAG, f"{SAY} — refused · the register holds no adopter 'nobody' with a remote"),
@@ -1257,12 +1344,17 @@ def check_table_case(w):
 
 
 def check_census_case(plant=""):
-    """AC5: the census of the shipped engine, or of a copy with a spawn added or a reached site called unreachable."""
+    """AC5: the census of the shipped engine, or of a copy with a spawn added, a reached site called unreachable or a guard whose answer
+    decides nothing any more."""
     engine = (KIT / "govkit.py").read_text(encoding="utf-8")
     if plant == "census-new-spawn":
         engine = engine.replace("def cmd_plan(", "def run_planted(target):\n    subprocess.run([target])\n\n\ndef cmd_plan(", 1)
     if plant == "census-reachable":
         engine = engine.replace('"run_kit_check": "refuse"', '"run_kit_check": "unreachable"', 1)
+    if plant == "census-unguarded":
+        ask = "    if test_offer_mode():\n"
+        at = engine.index(ask, engine.index("def print_guard_state("))
+        engine = engine[:at] + ask + "        pass\n    if False:\n" + engine[at + len(ask):]
     return print_census(engine, (KIT / "upgrade_steps.py").read_text(encoding="utf-8"))
 
 
@@ -1275,7 +1367,7 @@ CASES = {
     "step-attended": functools.partial(check_order_case, key="heavy", stopped="heavy/by-hand", fired={"stepup", "stepwitness"}, install="heavy"),
     "steps-attended-policy": functools.partial(check_order_case, key="policy", stopped="demo/move",
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
-    "conflict": check_conflict_case, "lost-leg": check_lost_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
+    "conflict": check_conflict_case, "lost-leg": check_lost_case, "lost-orphaned": check_orphaned_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
     "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
     "hooks-unrun": functools.partial(check_hooks_case, key="hooks", install="plain", word="update", hooks=("seed", "adopt"), lines=()),
     "no-memory-tree": functools.partial(check_hooks_case, key="lacks", install="heavy", word="order", hooks=("adopt",),
@@ -1287,7 +1379,7 @@ CASES = {
 PLANTS = {**CASES, **{f"canary-{k}": functools.partial(check_canary_case, kinds=(k,)) for k in CANARY_KINDS},
           "local-hooks": functools.partial(check_canary_case, kinds=("git-hook",)), "ambient": check_secret_case, "two-envs": check_secret_case,
           **dict.fromkeys(("step-isolated", "rendered-kit", "grant-scoped"), check_pushed_case)}
-CENSUS = ("census", "census-new-spawn", "census-reachable")
+CENSUS = ("census", "census-new-spawn", "census-reachable", "census-unguarded")
 
 
 def run_offer_cases(names, stub="") -> int:

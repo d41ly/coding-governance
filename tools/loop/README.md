@@ -491,6 +491,9 @@ python <prefix>/loop/deploy_items.py --fixture --plant parent-held [--value test
 python <prefix>/loop/deploy_items.py --selftest
 ```
 
+`--selftest` runs each plant once, in a process of its own and a few at a time. It is the case `items-selftest` of `deploy_fixture.py`,
+so gov's leg `deploy items` holds it.
+
 ### The landing queue and the landing
 
 THE QUEUE is one ref per default branch, `refs/gov/landing-queue/<branch>`, whose first-parent chain is its order:
@@ -556,7 +559,8 @@ or was not reached, no gate judged the tree, so no row is written and the build 
 `run_queued_lander` tells the two apart by a file: it hands the lander a path in the environment name `GOV_ADMIT_MARK`, and
 `admit` makes the file where it exits 0. `read_landing_outcome(sha, root)`, the verb `outcome
 <sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
-remote where there is none.
+remote where there is none. A record that says a commit landed is never replaced: a later run adds the class it found as `again`,
+which is what `land` routes that run by.
 
 THE DERIVED PRIOR TIP (DEPL-dShippedRelease-52). With no record, `derive_landing_prior_tip(sha, root)` answers the first
 parent of the nearest merge on the first-parent line of `<sha>` that the lander prepared, and `outcome` prints it as
@@ -727,7 +731,7 @@ holds the verb the field is refused. It does not check that a verb does its item
 
 | the item | its function | what it reads |
 |---|---|---|
-| `current` | `run_deploy_current` | HEAD's place on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
+| `current` | `run_deploy_current` | the landing merge HEAD holds, on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
 | `mandate` | `run_deploy_mandate` | `autonomy`, then the driver's `--authorization`, a placed patch's ratification or its held gates |
 | `notify` | `run_deploy_notify` | the build's sent mail, for the `landed` message each dependent is owed |
 | `released` | `run_deploy_released` | `closes` of the landing record, `build.release-hold`, and what `run_release_step` reads |

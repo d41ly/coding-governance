@@ -2006,7 +2006,8 @@ check_tip_holds() { # tip or empty · sha -> 0 it does
 # Writes the outcome record of this landing, from the EXIT trap, with that exit. The class is read in this
 # order: what the remote held before, what it holds now, then the exit. `landed-gated` needs the allow record of
 # this sha AND a real bar's record; a stub, or no record, is `landed-ungated`. A re-run that pushed nothing keeps
-# the prior tip the sha's first record names, since the tip it read itself is the landed commit.
+# the prior tip the sha's first record names, since the tip it read itself is the landed commit. A record that says a
+# sha landed is never replaced: a later run adds the class it found as `again` (DEPL-dShippedRelease-78 S52).
 write_landing_outcome() { # the exit -> 0 always; one line where it could not be written
   local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none run=none bar=none cls=refused s="" b="" g="" had="" d t
   [ -n "$sha" ] || sha=$(git rev-parse -q --verify "$LAND_ACT^{commit}" 2>/dev/null) || return 0
@@ -2032,8 +2033,13 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
   elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
   elif [ "$rc" = 3 ] || [ -n "$LAND_LOST" ]; then cls=unreachable
   fi
-  if ! { mkdir -p "$d" && derive_temp_path t "$d/$sha" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
-      "$cls" "${prior:--}" "$allow" "$run" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$t" && mv -f "$t" "$d/$sha"; } 2>/dev/null; then
+  s=$(sed -n '/^again: /d; p' "$d/$sha" 2>/dev/null)
+  case "$s" in
+    'class: landed-gated'*|'class: landed-ungated'*) s+=$'\n'"again: $cls" ;;
+    *) printf -v s 'class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: %s\nbar: %s\nremote-before: %s\nremote-after: %s' \
+         "$cls" "${prior:--}" "$allow" "$run" "$bar" "${LAND_PRIOR:-unread}" "$after" ;;
+  esac
+  if ! { mkdir -p "$d" && derive_temp_path t "$d/$sha" && printf '%s\n' "$s" > "$t" && mv -f "$t" "$d/$sha"; } 2>/dev/null; then
     echo "push-main: the outcome of ${sha:0:8}, $cls, could not be recorded at $d/$sha" >&2
   fi
   LAND_CLASS=$cls LAND_SHA=$sha   # what `write_landed_exit` reads next

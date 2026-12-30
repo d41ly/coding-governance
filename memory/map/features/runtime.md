@@ -13,7 +13,7 @@ stage = ["step.build", "step.test"]
 gate-legs = ["runtime selftest", "runtime points registry", "runtime next tails", "runtime bindings fixtures", "runtime session-binding fixtures", "runtime hook-cap fixtures", "runtime workspace fixtures", "runtime graph fixtures", "runtime lifecycle fixtures", "runtime limits fixtures", "runtime owner fixtures", "runtime progress fixtures", "runtime waits fixtures", "commit keys name their act", "commit-keys selftest"]
 kits = ["runtime"]
 git-hooks = ["prepare-commit-msg"]
-harness-hooks = ["SessionStart tools/runtime/session-binding.sh", "PreCompact tools/runtime/session-binding.sh", "SubagentStop tools/runtime/pyrun.sh", "PostToolUse tools/runtime/map-reads.js",
+harness-hooks = ["SessionStart tools/runtime/session-binding.sh", "SessionStart tools/runtime/session-tick.sh", "PreCompact tools/runtime/session-binding.sh", "SubagentStop tools/runtime/pyrun.sh", "PostToolUse tools/runtime/map-reads.js",
   "PostToolUse tools/runtime/mail-notice.js", "PreToolUse tools/runtime/breaker-gate.js", "PreToolUse tools/runtime/gate-guard.js", "Stop tools/runtime/stop-guard.js", "StopFailure tools/runtime/stall-recorder.js"]
 workflow-scripts = []
 skill-engines = []

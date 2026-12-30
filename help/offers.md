@@ -41,8 +41,10 @@ The file lists each command that belongs to an update and that gov did not run, 
 If the update took back a change of yours, such as a check of gov's that you had deleted from your own list, the file has a heading
 `Changes of yours that are gone`, with a line for each one. Read it before you land the branch.
 
-No [report on your rows](overlay-rows.md#reading-the-updates-report) comes with an offer, since your own render prints it. The
-command for that render is under "Render again".
+If you have rows of your own, the heading `Your own rows, after the update` holds the
+[report on them](overlay-rows.md#reading-the-updates-report), less the rows that did not change. Gov works it out from the files of your
+branch and runs none of your programs for it. Where it could not, the file says why, and your own render prints the report: its command
+is under "Render again".
 
 At its end the file gives two commands that [no update runs for you](#what-the-offer-leaves-to-you).
 

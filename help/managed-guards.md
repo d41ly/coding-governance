@@ -77,6 +77,12 @@ at the same release:
   you want to count.
 - **A project has no kits.** The hook entry finds no program there, and Claude Code shows an error on each call. The call goes on.
 - **A project has the program and lacks one guard.** That guard is passed over, with one line on stderr.
+- **A repository you do not trust** holds a file at that same place. The hook entry names no program of its own: it runs
+  `${CLAUDE_PROJECT_DIR}/<prefix>/runtime/dispatch.js`, whatever file the opened repository has there, with your rights and in every
+  repository on the machine, and that program starts the guards the machine's list names, as this repository holds them. So install the
+  guards on a machine only where you would run any repository's programs that you open there. Open an unknown clone under another
+  account, on another machine or in a container. Claude Code 2.1.319 says that it leaves a folder's own hooks out until you trust the
+  folder. That was read in its messages and not seen at work, and none of them says that a hook of the machine waits for that too.
 - **`GOV_SETTINGS_JSON` is set**, because your project's settings sit outside the repository. That file is then taken for the managed
   one: the install refuses it, and the check says `note` for ever. Unset the variable for the install.
 

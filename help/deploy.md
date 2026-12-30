@@ -71,7 +71,8 @@ Three answers are not a record:
 
 ## See what a landing carried
 
-`--deploy carries` writes down which commits a landing brought to the default branch. Run it after `--deploy record`:
+`--deploy carries` writes down which commits a landing brought to the default branch. The walk, `--deploy run`, does it for you right
+after the landing is recorded. By hand, run it after `--deploy record`:
 
 <!-- run: no — writes a ref on the remote, and carries placeholders the shell reads as redirects -->
 ```bash
@@ -263,7 +264,7 @@ prints it for you as its last line, with the commit filled in.
 
 | Step | What it does | It stops the run when |
 |---|---|---|
-| `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the tree has no green bar, or the default branch moved since. Exit 1: prepare and test again |
+| `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the bar is red, the default branch moved since, or a commit after the landing merge changed more than records. Exit 1: prepare and test again. Exit 2: nobody knows. No bar ran on this tree, its verdict is held, or the remote did not answer; the line says which, and nothing is kept |
 | `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
 | `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
 | `land` | puts the build in the landing queue, then runs your lander once. No `run` form includes it | another build or a parent is ahead, or the remote did not answer: exit 3, run it again. The merge bar refused: exit 4, prepare and test again |

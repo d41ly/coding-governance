@@ -23,7 +23,7 @@ for it.
 | Value | Who runs a platform | A platform that is red or unverified |
 |---|---|---|
 | `held`, the default | you, on a machine that is one: see [below](#run-a-linux-machines-half) | is reported, and stops nothing |
-| `bar` | the leg `platform matrix`, at each bar, on each other platform this machine can reach | stops a release, and reds the bar |
+| `bar` | the leg `platform matrix`, at each bar, on each other platform this machine can reach. For this machine's own platform its own full bar counts | stops a release, and reds the bar |
 | `ci` | the job `bar-<platform>` of [the emitted workflow](emitted-ci.md) | stops a release |
 | `off` | nobody | is not looked at: each line says `off` |
 

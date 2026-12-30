@@ -64,7 +64,8 @@ python tools/run-gates/check_currency.py --leg
 Under `red` an `unverified` record also fails. A job that measures an install made from no release needs the full history, not a
 shallow clone. Under `note` and `owner-item` the leg prints `currency — not armed: currency.on-behind is <value>` and passes.
 
-The leg does not say how old the record is.
+A record answers for fourteen days. Under `red` an older one fails with its age, so a machine that stopped measuring does not stay
+green on an old answer: measure again.
 
 ## When it runs by itself
 

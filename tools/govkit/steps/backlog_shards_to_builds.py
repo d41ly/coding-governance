@@ -7,8 +7,8 @@ Its row is the memory-tree descriptor's `[[upgrade]]`. A backlog moves from one 
 by the target's own `migrate_backlog.py`, whose verbs this only names: two of the answers it takes are records a person
 signs, so no run of gov's can make the move, and the row declares `needs-target`.
 
-  UP       starts nothing and exits 1: it prints what to run, in order.
-  DOWN     starts nothing and exits 1: the migration's rows have no before-image, so it names the commit to revert.
+  UP       starts nothing and exits 3: it prints what to run, in order.
+  DOWN     starts nothing and exits 3: the migration's rows have no before-image, so it names the commit to revert.
   WITNESS  exits 0 where the target's `.memory-tree.conf` puts asks in the builds, else 1 with the same lines `up` prints.
            The walk asks it first and puts them on the order it leaves, so a tree that has moved never sees one.
 
@@ -18,8 +18,8 @@ THE MODE is `backlog.read_conf`'s answer, the one reader of that key in gov's ow
 WHAT IT DOES NOT CHECK: that the shards are gone, or that the move left every ask with a home. The migration's own
 conservation table answers both where it runs.
 
-Exit 0 the witness holds · 1 it does not, or there is something for a person to run · 2 a usage error, or gov's copy of the
-kit or the target's conf does not read.
+Exit 0 the witness holds · 1 it does not · 2 a usage error, or gov's copy of the kit or the target's conf does not read · 3 an
+up or a down that is a recipe for a person, `RECIPE_EXIT`, which `govkit attend` reads as no failure (DEPL-dShippedRelease-78 S19).
 """
 
 import pathlib
@@ -89,9 +89,9 @@ def main(argv: list[str]) -> int:
     if verb == "down":
         print(f"{STEP_ID}: the move has no before-image, so nothing here undoes it. Find the commit in which {CONF} took "
               f"BACKLOG_MODE=\"{MOVED}\", and run `git revert <that commit>` in your repository.", file=sys.stderr)
-        return 1
+        return STEPS.RECIPE_EXIT
     print(render_recipe(target, prefix), file=sys.stderr)
-    return 1
+    return STEPS.RECIPE_EXIT if verb == "up" else 1
 
 
 if __name__ == "__main__":

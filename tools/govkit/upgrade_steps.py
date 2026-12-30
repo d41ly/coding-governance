@@ -224,6 +224,9 @@ DOWN_HELD = DOWN_STOP_PREFIXES[4]
 # Why an attended row stops either walk: the forward walk records it as the row's failure, the
 # reverse walk prints it beside the order that names the down (TOOL-dSafePassage-2 S5, -4 S4).
 ATTENDED_STOP = "attended: the step needs the target's code"
+#: The exit of an up or a down that starts nothing and prints what a person runs in its place, so an owner's `attend` stops there
+#: as it would at a step it was never handed, and calls it no failure (DEPL-dShippedRelease-78 S19).
+RECIPE_EXIT = 3
 # The suffix of a forward-walk step line whose verdict the receipt cannot hold, being below schema 4
 # (TOOL-dSafePassage-15 S2): the verdict is output, and a stop is still a finding of `update`.
 NOT_RECORDED_SUFFIX = "(not recorded: receipt below schema 4)"

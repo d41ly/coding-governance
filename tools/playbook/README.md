@@ -276,12 +276,14 @@ fixture plant.
 DEPL-dShippedRelease-10. `kit-schema.toml` declares the kit descriptor's top-level keys, one `[[field]]`
 row each with its `type` and whether every descriptor carries it, read through
 `overlay_rows.read_schema_file`. No row declares `widens` and the kinds register gives `kind.tool-kit` no
-`schema` key, so no overlay row may name a kit. `kit_factory.py` holds the kind's gate, its factory and
+`schema` key, so no overlay row may name a kit. A new top-level key owes its row there in the commit that
+first writes it, or the gate reads it as unknown. `kit_factory.py` holds the kind's gate, its factory and
 two readers:
 
 ```
 python kit_factory.py --conform                    # the gate, leg `kit conformance`
 python kit_factory.py --list                       # every kit, in install order
+python kit_factory.py --floor                      # the interpreter floor gov declares
 python kit_factory.py --fixture [--plant <case>]   # one planted fault in a throwaway tree
 python core.py new tool-kit <name> --layer <tag> --purpose <text>   # the factory, through the kinds register
 ```

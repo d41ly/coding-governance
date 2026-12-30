@@ -3,6 +3,7 @@
 
     python kit_factory.py --conform                    grade every kit descriptor of the tree: the leg
     python kit_factory.py --list                       every kit, one per line, in install order
+    python kit_factory.py --floor                      the interpreter floor this tree declares, by `read_python_floor`
     python kit_factory.py --fixture [--plant <case>]   one planted fault in a throwaway tree, graded
     python kit_factory.py new <name> --layer <tag> --purpose <text>   a kit the gate accepts, and its registry row
 
@@ -548,13 +549,15 @@ def main(argv):
             lines, code = check_kits(read_layout()[0])
         elif argv == ["--list"]:
             lines, code = render_list(read_layout()[0]), 0
+        elif argv == ["--floor"]:
+            lines, code = [read_python_floor(read_layout()[0])], 0
         elif argv == ["--fixture"] or (argv[:2] == ["--fixture", "--plant"] and len(argv) == 3 and argv[2] in PLANTS):
             lines, code = run_fixture(argv[2] if len(argv) == 3 else None)
         elif len(argv) == 6 and argv[0] == "new" and sorted(argv[2:5:2]) == ["--layer", "--purpose"]:
             flags = dict(zip(argv[2::2], argv[3::2]))
             lines, code = write_tool_kit(read_layout()[0], argv[1], flags["--layer"], flags["--purpose"]), 0
         else:
-            lines, code = [f"usage: {pathlib.Path(__file__).name} --conform | --list | --fixture [--plant <case>] | "
+            lines, code = [f"usage: {pathlib.Path(__file__).name} --conform | --list | --floor | --fixture [--plant <case>] | "
                            f"new <name> --layer <tag> --purpose <text>", f"{SAY}: the plants are {', '.join(PLANTS)}"], 2
     except (KitRefused, cl.Unreadable) as exc:
         lines, code = [f"{SAY}: refused · {exc}"], 2

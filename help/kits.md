@@ -112,14 +112,17 @@ Run this when gov first ships into a project, and again when its remote, branch 
 python tools/govkit/govkit.py register --key ab --name "Example" --remote https://example.invalid/owner/repo.git --branch main --grant read
 ```
 
-<!-- usage: verb:govkit.py:register b58d42a6 -->
+<!-- usage: verb:govkit.py:register 74a854a8 -->
 
 - **It asks the remote first.** The row is written only after the branch answers, and the line it prints
   names the commit it read. A remote that does not answer, or holds no such branch, leaves the file as it was.
 - **`--grant` is a scope, never a secret**: `read`, or `branch-push` where the project lets gov push a branch
   to it. A `branch-push` is recorded as declared, since only a push can prove it.
 - **A URL carrying a password or a token is refused** before the remote is asked, and is never printed.
-- **A key already in the register** has its row updated, and a new `--name` is added to that row's names.
+- **A key already in the register** has its row updated, and a new `--name` is added to that row's names. To give it another
+  `--remote`, add `--move-remote` at the end: without it the command is refused, since every offer goes where the row says.
+- **A key is a lower-case word**: letters, digits, `-` and `_`. A key, a name, a branch or a remote that git or the file could not hold
+  is refused, and nothing is written.
 - **Until you register a project it reads as unregistered**, never as up to date. Commit the row afterwards.
 
 ## What your next `update` changes
