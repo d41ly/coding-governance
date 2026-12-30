@@ -596,3 +596,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T00:09:17Z dispatch · item 28cf62cb DEPL-dShippedRelease-22 · reason tools/integrations/tracker_mirror.py tools/integrations/adapters.py tools/integrations/kit.toml tools/integrations/README.md tools/runtime/points.toml tools/loop/loop.toml tools/loop/guard.py tools/playbook/layers.toml tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt tools/govkit/usage.toml tools/gate-legs.json help/tracker-mirror.md help/README.md
 
 2026-12-30T00:09:19Z brief · item DEPL-dShippedRelease-22 · reason 390aee988cec memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-build-brief.md
+
+2026-12-30T00:46:46Z dispatch · item 419cc69b DEPL-dShippedRelease-126 · reason tools/govkit/govkit.py tools/govkit/matrix.py tools/loop/loop.toml tools/loop/guard.py tools/loop/README.md tools/run-gates/selftest-budgets.txt help/tracker-mirror.md
+
+2026-12-30T00:46:48Z brief · item DEPL-dShippedRelease-126 · reason 9ad567b4d454 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-build-brief.md
