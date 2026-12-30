@@ -33,3 +33,7 @@ base: b709f77b2e186feffc3dc4e500c2aa8f4f9fc439
 2026-12-30T10:29:11Z dispatch · item ba243175 TOOL-aForeignRunner-1 · reason tools/memory-tree/record_causes.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/runtime.md memory/project/shell-role.txt memory/map/generated/symbols.json
 
 2026-12-30T10:29:29Z brief · item TOOL-aForeignRunner-1 · reason f8b1568a36e6 memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-unit-brief.md
+
+2026-12-30T10:58:43Z dispatch · item cfaf8d46 TOOL-aForeignRunner-2 · reason tools/check-wiring.sh tools/check-wiring.test.sh tools/gate-lint/fork-count.sh tools/gate-lint/README.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-30T10:58:46Z brief · item TOOL-aForeignRunner-2 · reason 241fe3cd8b79 memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-2-unit-brief.md

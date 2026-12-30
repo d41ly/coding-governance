@@ -1,12 +1,14 @@
 # TOOL-aForeignRunner-1 — a cause this clone cannot know is not judged, and is said
 
-**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-30-build-TOOL-aForeignRunner-1-1-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-causes.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-causes.md) | research | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |
+| [2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md) | widen | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-2-orienter.md) | log | — |

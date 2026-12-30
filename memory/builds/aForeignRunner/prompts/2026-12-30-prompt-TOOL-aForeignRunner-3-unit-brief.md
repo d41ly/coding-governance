@@ -9,5 +9,5 @@ Build what `memory/builds/aForeignRunner/spec/2026-12-30-spec-TOOL-aForeignRunne
 - Raise no ceiling, no timeout and no waiver. The one register that moves is the row of a shell file that grew, through its widen record.
 - Observe the change by the direct checks the acceptance section names, and say which of them the main loop still owes, those marked `permission` above all.
 - Generated files are rendered in the pass commit where the spec lists them.
-- The cold output at `0ac52fdf` is kept at `C:/Temp/claude/s/346158143040/scratchpad/baseline-cold.txt`, 12 lines, for a quick look. The comparison AC1 asks for is the main loop's.
+- The cold output at `0ac52fdf` is kept at `C:/Temp/claude/s/346158143040/scratchpad/baseline-cold.txt` for a quick look. The comparison AC1 asks for is the main loop's.
 - Performance is the point of the unit: on a path every unit takes, no `$(…)`, no pipeline, no here-string into a process.

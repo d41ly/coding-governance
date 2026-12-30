@@ -5,7 +5,7 @@
 
 ## The prompt
 
-Another session wrote this opening, `local_639ade3a-0ff5-4cfe-ab31-fcd861fd0428`. It is quoted whole.
+Another session wrote this opening, `local_639ade3a-0ff5-4cfe-ab31-fcd861fd0428`. It is quoted whole, but for two marks of this run that the record checks ask for: the blob pin on its one line citation, and one bracket.
 
 > Background (from the session that started this one):
 > Found while landing two small record-only approvals from another session. The same three legs failed on the main run before the `aParaphrasedWitness` build and on the run after it, so that build did not introduce the failure; it only added its own README to the first red's list. Local push bars are green while CI stays red, so a real regression on main could currently hide behind these. This replaces an earlier proposal that named only `spawn budget` and `brief-recorded`. The causes have not been investigated beyond reading the CI logs.
@@ -16,8 +16,8 @@ Another session wrote this opening, `local_639ade3a-0ff5-4cfe-ab31-fcd861fd0428`
 > The three reds, identical in runs 52542346147 and 52604170270 (read them with `gh run view <id> --log-failed`):
 >
 > 1. `record causes (causes and orphans over the legacy population)`: a build README's `caused-by: <session id>` is refused with "this node holds no session <id>". A CI runner never holds a developer's sessions, so every build README opened since 2026-12-28 fails there (`aFullMint`, `aNamedLanding`, `aParaphrasedWitness`), and each one's records then read as `orphans`. Find the check's code (grep `tools/` for "holds no session"; the text may be assembled from pieces). Check whether another developer node fails the same way. The check should still refuse an id that is malformed or that the node which could know it says is absent, without treating "this machine cannot know" as a failure, and it must say what it did not check.
-> 2. `spawn budget (forks per hot entrypoint)`: `check-wiring` measured 48 forks against a ceiling of 46. The traced sites are `check-wiring.sh:376`, `:1808` and `:2364`. The local bar passes, so explain the difference first. Prefer removing forks to raising the ceiling.
-> 3. `brief-recorded`: timed out after 900s, and again on its serial retry. Find what makes it slow on the runner before touching any time limit.
+> 2. `spawn budget (forks per hot entrypoint)`: `check-wiring` measured 48 forks against a ceiling of 46. The traced sites are `tools/check-wiring.sh@5cebe99c:376`, `:1808` and `:2364`. The local bar passes, so explain the difference first. Prefer removing forks to raising the ceiling.
+> 3. `brief-recorded`: timed out after 900s [PINNED 2026-12-29], and again on its serial retry. Find what makes it slow on the runner before touching any time limit.
 >
 > Done means: each cause is stated with evidence, each fix has a test that was seen failing first, the local bar is green, the work is landed, and the `remote-ci` push run for the landed commit is green on these three legs. Do not raise a ceiling or a timeout, or exempt a leg, unless the evidence shows the limit itself is wrong. Slow self-test suites need the owner's typed `slow suites:` line.
 >
@@ -31,7 +31,7 @@ disposition: new
 build: aForeignRunner
 playbook: none
 reason: No live build or open ask found owns these reds, and remote-ci run 52630018084 at HEAD 0ac52fdf still fails all three legs. It is new code work under its own draft build: nothing to continue, amend or patch.
-evidence: memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md:14-22; tools/memory-tree/record_causes.py:441-443; tools/check-wiring.sh:2448-2453; tools/unattended/lib-unattended.sh:1994-2053
+evidence: memory/builds/aForeignRunner/prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md:14-22; tools/memory-tree/record_causes.py@4c7686dc:441-443; tools/check-wiring.sh@5cebe99c:2448-2453; tools/unattended/lib-unattended.sh@ba02d36f:1994-2053
 observations: 0
 placer: agent
 scenarios: scenario.feature

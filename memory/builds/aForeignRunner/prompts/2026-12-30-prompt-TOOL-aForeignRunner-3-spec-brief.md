@@ -18,7 +18,7 @@ Evidence: `memory/builds/aForeignRunner/build/2026-12-30-build-TOOL-aForeignRunn
 ## To settle in the spec
 
 - Which of these `check-pass-order.sh` takes. It shares the walk, so it gains from the candidate map; say whether it declares the caches in this unit.
-- The measured target. Cold, on this node, the leg has not finished in 20 minutes. Name a bound that leaves a runner whose forks cost three times ours well inside 900 s, and how it is observed: a fork count over a fixture, not a clock.
+- The measured target. Cold, on this node, the leg has not finished in 20 minutes. Name a bound that leaves a runner whose forks cost three times ours well inside its 900 s (PINNED 2026-12-30), and how it is observed: a fork count over a fixture, not a clock.
 - The arms, in `check-brief-recorded.test.sh` and `check-unattended.test.sh`: each cache's answer against the uncached one, over a merge commit, a commit naming two units, two candidates of which the earlier touches only records, a capped walk that truncates, and a batch that fails.
 
 ## Not in this unit

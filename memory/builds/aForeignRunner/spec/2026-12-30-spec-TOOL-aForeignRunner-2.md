@@ -1,6 +1,6 @@
 # TOOL-aForeignRunner-2 — the wiring check forks alike on every machine
 
-**Status:** OPEN · rev-1 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-1 · base 391f0ab1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
