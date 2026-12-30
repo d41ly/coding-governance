@@ -396,9 +396,9 @@ it re-renders the generated views through the memory-tree generator and stages w
 commit under `in-place` and before it names the commit the operator owes under `primary`. It never reads
 `memory.staged-render`, so it does so with that key off and leans on no hook. A render input with an
 unstaged change stops the render and not the close: one line names the input and the repair, and the exit
-does not move. A missing or failing generator, and a stage git refuses, read the same way. The pre-commit
-hook still grades the commit and decides. Under `in-place`, a re-close that changed no byte of the record
-renders nothing.
+does not move. A missing or failing generator, and a stage git refuses, read the same way, the last with the
+staging of the named paths as its repair. The pre-commit hook still grades the commit and decides. Under
+`in-place`, a re-close that changed no byte of the record renders nothing.
 
 After a clean `--close` or `--abort`, the driver writes that call's END line itself and then renders
 the run record through the runlog kit, re-renders the index and stages both (`TOOL-aMendedFleet-63`);

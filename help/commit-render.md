@@ -82,11 +82,12 @@ pre-commit: taking the render out of memory/LIVE.md; its bytes are kept as git b
 
 An unattended close, `--close`, does not wait for this hook. It renders the build index itself and stages
 what moved, with `memory.staged-render` on or off, so the commit that carries its record carries the views
-too. Under `LANDER_MODE="in-place"` the close makes that commit; under `primary` you make it, from what the
-close staged.
+too. Under `LANDER_MODE="in-place"` the close makes that commit; under `primary` you make it, one commit of
+everything the close staged.
 
 A render input with an unstaged change, a missing generator or one that fails stops the render and not the
-close. One line says why and gives the repair:
+close, and so does git refusing to stage what was rendered, whose repair is to stage the named paths by hand.
+One line says why and gives the repair:
 
 ```text
 unattended: --close — the generated views were not re-rendered and staged: <why>; until they are, the commit of this record meets a stale index — repair: <repair>

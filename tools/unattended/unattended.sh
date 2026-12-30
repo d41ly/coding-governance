@@ -17370,18 +17370,20 @@ check_landing_carry() { # slug -> 0 when this landing publishes nothing foreign
 # render it. What is rendered and staged is `render_index_views`'s to decide. A miss is named and refuses
 # nothing: a hand render repairs it, and the hook still decides.
 write_close_views() { # -> 0 always; one line on how the render went
-  local why="" left
+  local why="" left fix=""
   render_index_views own || :
   if [ -n "$IV_WHY" ]; then why=$IV_WHY
   elif [ "$IV_RC" != 0 ]; then why="the generator exited $IV_RC after ${RB_TOOK}s"
-  elif [ "$IV_STAGED" = 0 ]; then why="git could not stage the $IV_COUNT path(s) the render moved: $IV_PATHS"
+  elif [ "$IV_STAGED" = 0 ]; then
+    # the views on disk are fresh here, so a second render would move nothing and stage nothing
+    why="git could not stage the $IV_COUNT path(s) the render moved: $IV_PATHS"; fix="stage them by hand"
   fi
   left=${IV_LEFT:+; left unstaged, changed outside this render: $IV_LEFT}
   if [ -z "$why" ]; then
     echo "unattended: --close — re-rendered the generated views and staged $IV_COUNT path(s): ${IV_PATHS:-none}$left"
     return 0
   fi
-  echo "unattended: --close — the generated views were not re-rendered and staged: $why; until they are, the commit of this record meets a stale index — repair: $IV_FIX$(derive_index_repair)$left"
+  echo "unattended: --close — the generated views were not re-rendered and staged: $why; until they are, the commit of this record meets a stale index — repair: ${fix:-$IV_FIX$(derive_index_repair)}$left"
   [ "$IV_RC" = 0 ] || [ -z "${RB_OUT:-}" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
   return 0
 }
@@ -17792,7 +17794,7 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # run whose Definition of Done was in fact evaluated. TOOL-dUnstalledConvoy-24.
   # The views go into the same stage first, so the commit the operator owes carries them.
   write_close_views
-  echo "unattended: close OK — every declared DoD item met; phase LANDING. COMMIT the run-state file, then land with: $LANDER"
+  echo "unattended: close OK — every declared DoD item met; phase LANDING. COMMIT everything this close staged, the run-state file and the views with it, in one commit, then land with: $LANDER"
   return 0
 }
 # TOOL-dIndexedDesign-3 S8: both list sites hand the list the revision `review.design` was decided at, from the
