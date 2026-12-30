@@ -685,3 +685,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T16:13:33Z dispatch · item f6fada2a DEPL-dShippedRelease-22 · reason tools/integrations/adapters.py tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/kit.toml tools/integrations/README.md tools/integrations/ci/gov-bar.template.yml tools/integrations/ci/ci_emit.py tools/integrations/engines/compose_systemd.py tools/run-gates/check_currency.py tools/run-gates/run-held-wsl.sh tools/runtime/points.toml tools/runtime/cadence.py tools/gate-legs.json memory/guides/SESSION-KICKOFF.md help/release.md help/emitted-ci.md help/currency.md
 
 2026-12-30T16:13:36Z brief · item DEPL-dShippedRelease-22 · reason 779d0929f79c memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-22-fix-brief.md
+2026-12-30T16:28:56Z draw · fix-pass · DEPL-dShippedRelease-26 · 24/256 · 20261230T162856Z-3d4791
+
+2026-12-30T16:28:56Z dispatch · item 50f76db6 DEPL-dShippedRelease-26 · reason tools/run-gates/platform_matrix.py tools/run-gates/remote_verdict.py tools/run-gates/verdict_backends.py tools/run-gates/run-gates.test.sh tools/run-gates/held_halves.py tools/run-gates/kit.toml tools/run-gates/kit_wiring.py tools/run-gates/adopt-run-gates.test.sh tools/playbook/kit_factory.py tools/govkit/kit.toml tools/memory-tree/kit.toml tools/policy/catalogue.toml tools/runtime/intake.py tools/runtime/ratify.py tools/runtime/selftest.py tools/loop/placement.py memory/gotchas memory/map/features help/platforms.md help/runtime.md help/loop.md help/reference
+
+2026-12-30T16:28:58Z brief · item DEPL-dShippedRelease-26 · reason bca451c636e6 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-26-fix-brief.md
