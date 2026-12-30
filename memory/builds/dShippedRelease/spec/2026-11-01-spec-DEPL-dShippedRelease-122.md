@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands
 
-**Status:** INPROGRESS · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,7 @@
 | [2026-12-30-build-DEPL-dShippedRelease-122-deviation-1257.md](../build/2026-12-30-build-DEPL-dShippedRelease-122-deviation-1257.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-122-deviation-1258.md](../build/2026-12-30-build-DEPL-dShippedRelease-122-deviation-1258.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-122-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-122-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-122-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->

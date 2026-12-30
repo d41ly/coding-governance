@@ -1593,3 +1593,7 @@ gov-spec-writer	-	fe1493eb14e9	a40a6d9d6179a9725	state	4
 gov-spec-writer	-	fe1493eb14e9	a40a6d9d6179a9725	locate	0
 gov-spec-writer	-	fe1493eb14e9	a40a6d9d6179a9725	method	0
 gov-spec-writer	-	fe1493eb14e9	a40a6d9d6179a9725	content	5
+gov-builder	-	-	a1735ee7051ea6db6	state	9
+gov-builder	-	-	a1735ee7051ea6db6	locate	1
+gov-builder	-	-	a1735ee7051ea6db6	method	1
+gov-builder	-	-	a1735ee7051ea6db6	content	34
