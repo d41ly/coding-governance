@@ -600,3 +600,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T00:46:46Z dispatch · item 419cc69b DEPL-dShippedRelease-126 · reason tools/govkit/govkit.py tools/govkit/matrix.py tools/loop/loop.toml tools/loop/guard.py tools/loop/README.md tools/run-gates/selftest-budgets.txt help/tracker-mirror.md
 
 2026-12-30T00:46:48Z brief · item DEPL-dShippedRelease-126 · reason 9ad567b4d454 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-126-build-brief.md
+
+2026-12-30T01:13:17Z dispatch · item 77f337fd DEPL-dShippedRelease-127 · reason tools/govkit/matrix.py tools/integrations/ci/ci_emit.py
+
+2026-12-30T01:13:19Z brief · item DEPL-dShippedRelease-127 · reason 11d9f4572bb2 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md
