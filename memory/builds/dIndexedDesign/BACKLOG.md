@@ -37,6 +37,7 @@
 - TOOL-dIndexedDesign-73 · filed 2026-12-28 · loosening deviation: record 2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700 of unit TOOL-dIndexedDesign-38; revert with `git revert --no-edit 3c71f4f3230aec7756b0ab76070cc5f86e390da8`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dIndexedDesign-38, or the pass is reverted
 - TOOL-dIndexedDesign-74 · filed 2026-12-28 · loosening deviation: record 2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703 of unit TOOL-dIndexedDesign-38; revert with `git revert --no-edit 88ac16c68ff55cf03c55e60dceb36c606692a89c`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dIndexedDesign-38, or the pass is reverted
 - TOOL-dIndexedDesign-75 · filed 2026-12-28 · loosening deviation: record 2026-12-27-build-TOOL-dIndexedDesign-46-deviation-635 of unit TOOL-dIndexedDesign-46; revert with `git revert --no-edit a24caeb505a99e8aea03361f595b64d75ab8f4ed`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dIndexedDesign-46, or the pass is reverted
+- TOOL-dIndexedDesign-76 · filed 2026-12-30 · NO SUITE ARM COVERS A SESSION RESOLVED BY A COMMIT. `tools/memory-tree/record_causes.py#read_session_ids` also reads the `Gov-Session` trailers of the commits HEAD reaches, since a red fix of this build, and only a scratch probe has shown it. The comment above the `act` row of `tools/playbook/namespaces.toml` still says the class's members are this node's bindings · accept a plant of `record_causes.py --fixture` reds a README whose session neither a binding nor a commit names and passes one that a commit alone names, and that comment names both sources
 
 ## Dispositions
 
@@ -102,6 +103,7 @@
 - KEEP · TOOL-dIndexedDesign-65 · awaiting the owner, who arms the three dates
 - KEEP · TOOL-dIndexedDesign-66 · a repair of two kits this build did not change for it, for the next build that edits either
 - KEEP · TOOL-dIndexedDesign-67 · three consolidations across kits, none owed by a unit of this build
+- KEEP · TOOL-dIndexedDesign-76 · a suite arm and a comment, for the next build that edits either kit
 - SEV · TOOL-dIndexedDesign-68 · HIGH · a breaking deviation landed with the build and awaits the owner's approval or revert
 - SEV · TOOL-dIndexedDesign-69 · HIGH · a breaking deviation landed with the build and awaits the owner's approval or revert
 - SEV · TOOL-dIndexedDesign-70 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
@@ -110,3 +112,4 @@
 - SEV · TOOL-dIndexedDesign-73 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
 - SEV · TOOL-dIndexedDesign-74 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
 - SEV · TOOL-dIndexedDesign-75 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
+- SEV · TOOL-dIndexedDesign-76 · LOW · the rule is right today, and nothing would red if it broke

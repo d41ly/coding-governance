@@ -660,6 +660,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
 | [TOOL-dIndexedDesign-66](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | TWO READERS END A SPEC'S ACCEPTANCE SECTION AT A HEADING INSIDE A… |
 | [TOOL-dIndexedDesign-67](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE BEHAVIOURS STAND BESIDE THE SHARED FORM THEY REPEAT.… |
+| [TOOL-dIndexedDesign-76](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-30 | NO SUITE ARM COVERS A SESSION RESOLVED BY A COMMIT.… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
