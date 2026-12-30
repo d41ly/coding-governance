@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-140 — the `mint-` cases move to `tools/govkit/matrix.py`, so no gov-only fact sits in a shipped kit file
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-140-deviation-1278.md](../build/2026-12-30-build-DEPL-dShippedRelease-140-deviation-1278.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279.md](../build/2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280.md](../build/2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-140-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-140-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-140-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-140-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-140-fold.md) | research | — |
 
@@ -25,31 +27,42 @@
 
 ## 1. Goal
 
-Close finding id 23 of `reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md`, HIGH, item H2. Units 127 and 128
-put a `read_descriptors` walk and a `target_context` call in `tools/integrations/ci/ci_emit.py`. That file ships, its
+Close finding id 23 of `reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md`, HIGH, item H2. The specs of units 127
+and 128 put a `read_descriptors` walk and a `target_context` call in `tools/integrations/ci/ci_emit.py`. That file ships, its
 in-file arms run as the kit's `emitted ci self-test` leg, and an adopter has no registry and no em-dash answer, so
-the cases exit 1 and red that adopter's bar on a fact about gov, the failure unit 54's goal records. In-process calls
+the cases would exit 1 and red that adopter's bar on a fact about gov, the failure unit 54's goal records. In-process calls
 also break "a kit imports no sibling", and a second classification walk stands beside `tools/govkit/matrix.py#check_outcome_probes`.
-This unit gives every gov-only `mint` case one home in the deployer's own harness, which never travels, and repairs
-units 127 and 128, order 31, at the next step. Id 49, item M24, is the same defect's guard half, in
+This unit gives every gov-only `mint` case one home in the deployer's own harness, which never travels. Units 122,
+126, 127 and 128, orders 30 and 31, built their cases there from the start, so this unit moves none and holds that
+none ships. Id 49, item M24, is the same defect's guard half, in
 DEPL-dShippedRelease-144.
 
 ## 2. Scope (IN)
 
 - **S1** — The door. `python tools/govkit/matrix.py --case <name>` runs one entry of `MINT_CASES`, a dict in that file,
-  and exits as that case does. With no argument `main` runs every entry after `check_outcome_probes`. An unknown name
-  exits 2 naming it. Observed by AC1.
-- **S2** — The move. `mint-moved-kit` (units 122 and 127), `mint-answer-dash` (unit 126), `mint-regenerate-kits` and
-  `mint-no-outcome-kit` (unit 128) move from `tools/integrations/ci/ci_emit.py` to `MINT_CASES`, each keeping its plant
-  and its printed lines. Unit 138's `mint-no-descriptor` and `mint-memory-tree-stop` are built there, by this unit's
-  edge to that unit. Observed by AC1.
-- **S3** — The liveness term. `check_answers_armed(deploy, descs)` in `tools/govkit/matrix.py` holds unit 127 S2's term,
-  reading `ROOT`'s tracked `.governance/deploy.toml` with no clone: it calls `target_context` over a copy of the
-  `integrations` descriptor holding DEPL-dShippedRelease-126 §8 F2's `[mint-plant]` table, since an answer no
-  descriptor names is not graded, and `mint-moved-kit` calls it first. Observed by AC2.
-- **S4** — Nothing gov-only stays. `tools/integrations/ci/ci_emit.py` holds no `mint-` case, no govkit import, and no
-  spawn of `tools/push-main.sh`. Unit 127 AC3's lander run moves out with them, and its new home is the arm id 24
-  states in DEPL-dShippedRelease-144. Observed by AC3.
+  and exits as that case does. With no argument `main` runs, after `check_outcome_probes`, every entry but those of
+  `MINT_HELD`, which holds `mint-regenerate-kits` alone, the one that takes minutes. That run names it as `NOT RUN` on a
+  line of its own, with the command that runs it, and again on its last line. An unknown name exits 2 naming it.
+  Observed by AC1. NOT OBSERVED by a criterion: what the run with no argument leaves out.
+- **S2** — The home. `mint-moved-kit` (units 122 and 127), `mint-answer-dash` (unit 126), `mint-regenerate-kits` and
+  `mint-no-outcome-kit` (unit 128) stand in `MINT_CASES`, where those units wrote them, so none is moved here and
+  `tools/integrations/ci/ci_emit.py` is not changed. `mint-moved-kit` prints the lines of `mint` for its kit, held or
+  missed. Unit 138's `mint-no-descriptor` and `mint-memory-tree-stop` are left to that unit, whose key on the outcome
+  row the second one needs, and their home is `MINT_CASES` too. Observed by AC1.
+- **S3** — The liveness term. `check_answers_armed(deploy, descs)` in `tools/govkit/matrix.py` holds unit 127 S2's term.
+  It reads the two arguments it is given, plants nothing and makes no copy: it calls `target_context` for the
+  `integrations` descriptor of `descs`, which has to hold DEPL-dShippedRelease-126 §8 F2's `[mint-plant]` table, since
+  an answer no descriptor names is not graded. Over a descriptor with no plant it is false, so a clone that lost its
+  plant is seen. `mint-moved-kit` hands it the clone's answers and descriptors, right after the row that holds the
+  clone's `.governance/deploy.toml` to be the blob gov tracks. A caller with no clone hands it `ROOT`'s answers and a
+  copy of the descriptor that it planted itself. Observed by AC2.
+- **S4** — Nothing gov-only stays. `tools/integrations/ci/ci_emit.py` holds no `mint-` case, no import of govkit by
+  name, and no spawn of `tools/push-main.sh`. Its `load_deployer` stays: it loads the deployer's engine from the tree
+  where there is one, for the cases `apply-*` and `stop-kit-file-absent`. Those read how an install of this kit ends in
+  a project, a fact of the kit, over a source and a project both made in a scratch folder, and no registry, descriptor
+  or answer of gov's own. In a project with no deployer each of the six prints `NOT DRIVEN` and exits 0. Unit 127 AC3's
+  lander run was never a case of that file, and its home is the arm id 24 states in DEPL-dShippedRelease-144.
+  Observed by AC3.
 - **S5** — The adopter. A scratch install of the integrations kit runs its `--fixture` and exits 0 with no `mint-` line,
   and `tools/govkit/matrix.py` travels nowhere, so these cases owe no skip. Observed by AC4.
 
@@ -60,15 +73,16 @@ DEPL-dShippedRelease-144.
   DEPL-dShippedRelease-144.
 - Running every kit's fixture cases in a scratch adopter install, as a gate: the audit's left-shift item, a gate of
   its own.
-- A `[gate_leg.gov]` value on `emitted ci self-test`: nothing gov-only stays in that leg's arms to scope.
+- A `[gate_leg.gov]` value on `emitted ci self-test`: nothing gov-only stays in that leg's arms to scope. The cases that
+  load the deployer hold a fact of the kit, and say `NOT DRIVEN` where a project has none.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-122` — AC1's `mint-moved-kit` and §7's arm, which this unit moves
-- **consumes-from** `DEPL-dShippedRelease-126` — AC3's `mint-answer-dash` and §7's arm, which this unit moves
-- **consumes-from** `DEPL-dShippedRelease-127` — S2's term, AC1, AC2 and §7, which this unit moves
-- **consumes-from** `DEPL-dShippedRelease-128` — S1, S2 and §7's first arm, which this unit moves
-- **hands-off** `DEPL-dShippedRelease-138` — AC18's and AC19's cases, whose home is `MINT_CASES` and never `tools/integrations/ci/ci_emit.py`
+- **consumes-from** `DEPL-dShippedRelease-122` — AC1's `mint-moved-kit` and §7's arm, with `MINT_CASES` and the door `--case`, which this unit finds built in `tools/govkit/matrix.py`
+- **consumes-from** `DEPL-dShippedRelease-126` — AC3's `mint-answer-dash` and §7's arm, which this unit finds built in `MINT_CASES`
+- **consumes-from** `DEPL-dShippedRelease-127` — S2's term, `check_answers_armed`, AC1, AC2 and §7's arm, which this unit finds built in `tools/govkit/matrix.py`
+- **consumes-from** `DEPL-dShippedRelease-128` — S1, S2 and §7's first arm, which this unit finds built in `MINT_CASES`
+- **hands-off** `DEPL-dShippedRelease-138` — AC18's and AC19's cases, which that unit writes, whose home is `MINT_CASES` and never `tools/integrations/ci/ci_emit.py`
 - **hands-off** `DEPL-dShippedRelease-145` — `MINT_CASES` and `--case`, the home of that unit's run
 - **hands-off** `DEPL-dShippedRelease-144` — `MINT_CASES` and `check_answers_armed`, which ids 15, 17, 24 and 49 read
 
@@ -78,16 +92,17 @@ DEPL-dShippedRelease-144.
 
 - The `[[gov_only_pin]]` row of `tools/govkit/registry.toml` for `{prefix}/govkit/*` reads "the deployer itself, which never travels", and an `[[exempt_leg]]` row there exempts `govkit acceptance matrix` on the same ground.
 - The comment of `tools/push-main.sh#run_minter` says govkit stays in gov, so `mint` never runs at an adopter.
-- `tools/govkit/matrix.py#main` takes no argument today and calls `#check_outcome_probes` there first, which already walks `read_descriptors`.
+- `tools/govkit/matrix.py#main` took no argument at `04fefcde5c`, and calls `#check_outcome_probes` there first, which already walks `read_descriptors`. DEPL-dShippedRelease-122 gave it `--case`.
 - `tools/gate-legs.json` gives `govkit acceptance matrix` a ceiling of 7030, where unit 8 §5 prices `emitted ci self-test` at "seconds at most", and no spec supersedes that line.
 - `tools/govkit/upgrade_steps.py#resolve_shell_argv`, which `govkit.py` imports, is one `matrix.py` can call and `ci_emit.py` may not, because a kit imports no sibling.
 - `git grep -l` over the spec folder finds the six case names in units 122, 126, 127, 128 and 138 alone. PINNED at `e4c33972`.
 
 ### Supersedes
 
+- The four built units were built to the rows below on them, and their own specs say so now. Unit 138's row still stands ahead of it.
 - Unit 122 AC1's and AC3's `python ci_emit.py --fixture --case`, and §7's second New arm: the door of S1, with AC3's run at id 24's arm.
 - Unit 126 AC3's command and §7's New arm: the door of S1.
-- Unit 127 S2's "calls `target_context` for `integrations` on the clone": S3 here. AC1 and AC2 read the door of S1, and §7's New arm reads `tools/govkit/matrix.py`.
+- Unit 127 AC1's and AC2's command: the door of S1, and §7's New arm reads `tools/govkit/matrix.py`. Its S2 stands: the term is called on the clone, as S3 here says.
 - Unit 128 S1's home, AC1's and AC2's command, and §7's first New arm's home.
 - Unit 138 AC18's and AC19's command, and §7's `ci_emit.py` arm: the door of S1.
 - Each unit's `tools/integrations/ci/ci_emit.py` line under Files touched, for these cases.
@@ -96,14 +111,18 @@ DEPL-dShippedRelease-144.
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `check_answers_armed` | function, `tools/govkit/matrix.py` | `py.function`, OK by `--suggest` at writing |
-| `MINT_CASES` | constant, `tools/govkit/matrix.py` | none |
-| `--case` | flag of `tools/govkit/matrix.py` | none |
+| `check_answers_armed` | function, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-127 | `py.function`, OK by `--suggest` at writing |
+| `MINT_CASES` | constant, `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 | none |
+| `--case` | flag of `tools/govkit/matrix.py`, built by DEPL-dShippedRelease-122 | none |
+| `MINT_HELD` | constant, `tools/govkit/matrix.py` | none |
+| `check_adopter_fixture` | function, `tools/govkit/matrix.py` | `py.function`, OK by `--suggest` at the fold |
+| `mint-not-shipped` | key of `MINT_CASES` | none |
 
 ### Files touched (estimate)
 
-- `tools/govkit/matrix.py`: S1, S2, S3
-- `tools/integrations/ci/ci_emit.py`: S2, S4
+- `tools/govkit/matrix.py`: S1's `MINT_HELD` with `#main` and `#print_verdict`, the lines `#check_moved_kit` prints for S2, and `#check_adopter_fixture`, the arm of AC4
+
+The emitter, `ci_emit.py`, is not changed.
 
 ### Alternatives rejected
 
@@ -113,11 +132,11 @@ DEPL-dShippedRelease-144.
 
 ## 5. Production-readiness checklist
 
-- security — N/A — fixture code moved between two gov files.
-- perf / scale — the clone cases leave a leg priced at seconds for one whose ceiling is 7030, and S1 runs one case alone.
-- error / empty / loading states — S1 names the unknown case, and each moved case keeps its own failures.
-- observability — each moved case prints the lines its unit states.
-- risks — a builder at orders 30 and 31 writes these cases in `ci_emit.py` as those specs say, and this pass moves them; a case left behind reds AC3.
+- security — N/A — fixture code in one gov file, which travels nowhere.
+- perf / scale — the clone cases run in the leg whose ceiling is 7030 and never in the one priced at seconds. S1 runs one case alone, and a run with no argument leaves out the one that takes minutes.
+- error / empty / loading states — S1 names the unknown case, and each case has its own failures.
+- observability — each case prints the lines its unit states, and a run names each case it left out.
+- risks — a case of `mint` written into `ci_emit.py` later reds AC3 and `mint-not-shipped`. The leg does not see a kit whose own regenerate stops a landing: `--case mint-regenerate-kits` shows it, and the leg still holds the route, its context and the tokens by `mint-moved-kit`, `mint-no-outcome-kit` and `mint-descriptors`.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -128,24 +147,35 @@ DEPL-dShippedRelease-144.
   `ci-not-declared`, and `--case nope` exits 2 printing `nope`.
   Red when: a moved case lost its plant, or a misspelt name reads as an empty run.
   cost: one clone and one `mint`, under 20 seconds, PINNED at `e4c33972`; the clone alone took 44 s across two volumes, PINNED at `04fefcde5c`.
-- **AC2** — When `python -c` calls `check_answers_armed` with `ROOT`'s tracked `.governance/deploy.toml` it returns true
-  naming `answers.stream_ownership`, and with that answer respelled in the loaded dict it returns false.
-  Red when: the term reads a fixture, so a respelled answer leaves it green over an empty population.
+- **AC2** — When `python -c` calls `check_answers_armed` with `ROOT`'s tracked `.governance/deploy.toml` and a copy of the
+  `integrations` descriptor that the caller planted, it returns true naming `answers.stream_ownership`. With that answer
+  respelled in the loaded dict it returns false, and so it does over the descriptor with no plant.
+  Red when: the term reads a fixture, so a respelled answer leaves it green over an empty population, or it plants for
+  itself, so a clone that lost its plant reads true.
 - **AC3** — When `git grep -n -e 'mint-' -e 'push-main.sh' -e 'target_context' -e 'read_descriptors' -e 'import govkit' -- ci_emit.py`
   runs at the close in the `tools/integrations/ci` folder, it prints nothing.
   Red when: a gov-only case stays in a file that ships.
-- **AC4** — When `python tools/govkit/govkit.py apply --target <scratch> --kits integrations` runs and the installed
-  `ci_emit.py --fixture` runs in `<scratch>`, it exits 0 and its output holds no `mint-` line.
+- **AC4** — When `python tools/govkit/govkit.py apply --target <scratch> --kits <ids>` has run, `<ids>` being `integrations`
+  and every kit it requires, since `apply` refuses `integrations` alone, and the installed `ci_emit.py --fixture` runs in
+  `<scratch>`, that fixture run exits 0 and its output holds no `mint-` line.
   Red when: a case bound to gov's tree reds an adopter's bar.
   fixture: a scratch adopter install under `%TEMP%`; the tree holds none today.
+  The pass ran that `apply` by hand and each installed case by its name. The whole `--fixture` in one run, with its exit 0,
+  is OWED, as the unit's acceptance ledger says, and `mint-not-shipped` of §7 is the arm that runs it.
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `offer selftest` · `emitted ci self-test` · `run-gates adopter e2e`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `offer selftest` · `kit walk selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
-New arm: tools/govkit/matrix.py · covers AC1 AC2 · the moved cases and `check_answers_armed`, its failing case `stream_ownership` respelled in the loaded dict · none
+New arm: tools/govkit/matrix.py · covers AC1 AC2 · `mint-moved-kit` and `check_answers_armed`, its failing case `stream_ownership` respelled in the loaded dict · none
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC4 · a scratch adopter install's `--fixture`, its failing case one `mint-` case left in the module · none
+New arm: tools/govkit/matrix.py · covers AC4 · `mint-not-shipped`, the installed `--fixture` over the files an install lands, its failing case one `mint-` case written into the installed emitter · none
+
+`mint-not-shipped` writes into a scratch project the files that the kit and all it requires land, as `resolve_entry`
+answers them. It holds that no program of the deployer is among them, that the installed `--fixture` exits 0 with no
+word of `mint-`, and that a case there says it was not driven. It runs no `apply`: that would run each kit's adopter,
+which no case of the fixture reads. The arm is not in the emitter, which AC3 asks to hold no such word and which would
+need the deployer to install itself.
 
 ## 8. Open questions
 
@@ -163,10 +193,13 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC4 · a scratch adopter ins
 - rev-4 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-30 · §1, §2 S1 to S4, §3's last non-goal and its edges to units 122, 126, 127, 128 and 138, §4 Evidence, Supersedes, Inventory and Files touched, §5's security, perf, error, observability and risks lines, §6 AC2 and AC4, §7's leg line and arms, §10 · the built unit's deviation records folded, each checked against the pass commit `bc92b01674`: 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1276 (a run with no argument leaves out `mint-regenerate-kits` and names it), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1277 (the units before wrote each case in the matrix, so none moves and the emitter is not changed), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1278 (the liveness term plants nothing and reads what its caller hands it), 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1279 (the emitter keeps `load_deployer` for its own install cases) and 2026-12-30-build-DEPL-dShippedRelease-140-deviation-1280 (the arm of AC4 is `mint-not-shipped`, and its `apply` names every required kit); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-140-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
 The seam extended is `tools/govkit/matrix.py#check_outcome_probes` and `#main` there, the deployer's own harness.
+`mint-not-shipped` is one more entry of the `MINT_CASES` that DEPL-dShippedRelease-122 built there, on
+`tools/govkit/fixture_target.py#build_target`.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the outcome grammar and not
 `matrix.py`, the seam the report's citation found, which holds at `04fefcde5c`, as the since-retired `reuse_lookup` probe
 missed it. The recall probe surfaced DEPL-dCarriedReceipt-6 and this round's report,
