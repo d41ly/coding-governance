@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer+tooling
+**Build status:** INPROGRESS · 128 unit(s) · node d · opened 2026-10-21 · streams deployer+tooling
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -239,13 +239,15 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-138.md) | 36 | 2 | CLOSED | rev-13 | 2026-12-30 |
 | [DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green](spec/2026-11-01-spec-DEPL-dShippedRelease-141.md) | 37 | 2 | CLOSED | rev-4 | 2026-12-30 |
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | INPROGRESS | rev-7 | 2026-12-30 |
+| [DEPL-dShippedRelease-178 — an offer reads the adopter's registry as data and loads no module of the adopter's](spec/2026-12-30-spec-DEPL-dShippedRelease-178.md) | 39 | 2 | SPECCED | rev-1 | 2026-12-30 |
+| [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | SPECCED | rev-1 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 1532 bound to this build, across 4 record folder(s).
+Records: 1536 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145.
+Ids no `spec-audit` record has ever named: DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 DEPL-dShippedRelease-178 DEPL-dShippedRelease-179.
 
 Ids whose spec moved past its audited revision: DEPL-dShippedRelease-1@rev-1 DEPL-dShippedRelease-10@rev-1 DEPL-dShippedRelease-100@rev-1 DEPL-dShippedRelease-101@rev-1 DEPL-dShippedRelease-102@rev-1 DEPL-dShippedRelease-103@rev-1 DEPL-dShippedRelease-104@rev-1 DEPL-dShippedRelease-105@rev-1
 DEPL-dShippedRelease-106@rev-1 DEPL-dShippedRelease-11@rev-1 DEPL-dShippedRelease-12@rev-1 DEPL-dShippedRelease-13@rev-1 DEPL-dShippedRelease-14@rev-1 DEPL-dShippedRelease-15@rev-1 DEPL-dShippedRelease-16@rev-1 DEPL-dShippedRelease-17@rev-1 DEPL-dShippedRelease-18@rev-1 DEPL-dShippedRelease-19@rev-1
@@ -266,7 +268,7 @@ DEPL-dShippedRelease-134@rev-1 DEPL-dShippedRelease-135@rev-1 DEPL-dShippedRelea
 
 design.coverage warn
 
-Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 128 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 31
 - carried in parts: 0 (none)
@@ -299,7 +301,8 @@ Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s
   `spec/2026-11-01-spec-DEPL-dShippedRelease-129.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-130.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-131.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-132.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-DEPL-dShippedRelease-133.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-134.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-135.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-136.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-DEPL-dShippedRelease-137.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-138.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-140.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-141.md` (PLAY-dClosedLoop-2),
-  `spec/2026-11-01-spec-DEPL-dShippedRelease-142.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-143.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-144.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-145.md` (PLAY-dClosedLoop-2)
+  `spec/2026-11-01-spec-DEPL-dShippedRelease-142.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-143.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-144.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-DEPL-dShippedRelease-145.md` (PLAY-dClosedLoop-2),
+  `spec/2026-12-30-spec-DEPL-dShippedRelease-178.md` (PLAY-dClosedLoop-2), `spec/2026-12-30-spec-DEPL-dShippedRelease-179.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0413, cl-dClosedLoop-0416, cl-dClosedLoop-0419, cl-dClosedLoop-0420, cl-dClosedLoop-0433
 <!-- /gen:build-coverage -->
 
@@ -345,6 +348,7 @@ Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s
 | 36 | `DEPL-dShippedRelease-138` | no |
 | 37 | `DEPL-dShippedRelease-141` | no |
 | 38 | `DEPL-dShippedRelease-144` | no |
+| 39 | `DEPL-dShippedRelease-178`, `DEPL-dShippedRelease-179` | yes |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -361,7 +365,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 619 more under prompts/ |
+| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 623 more under prompts/ |
 | reviews | `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md` (BLOCKED), `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 659 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
