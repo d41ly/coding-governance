@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-178 — an offer reads the adopter's registry as data and loads no module of the adopter's
 
-**Status:** INPROGRESS · rev-1 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39
+**Status:** CLOSED · rev-1 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,7 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-adopt-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-adopt-brief.md) | journal | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-178-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
