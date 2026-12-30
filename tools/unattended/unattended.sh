@@ -11930,7 +11930,7 @@ print_deploy_next() { # slug · landed sha -> 0, one line where RUN_CLAIMS is on
 # does NOT check: that the id named by `keepalive` was ever the run's job, that no job under another
 # id still fires, or anything about a stop the hook did not record. One line, one id, one substring.
 verb_landed() { # slug
-  local slug="$1" rel cur head lbranch unp oldest akind rbref rbtip
+  local slug="$1" rel cur head lbranch unp oldest akind rbref rbtip landcmd
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to mark landed" || return 1
@@ -12003,8 +12003,9 @@ WTS
       fail 80 "the landing commit is on the LOCAL default branch and not on the tip the remote advertises, and under in-place landing only the remote is a landing: a local arm would be the record of a merge nobody pushed. Push it with the lander, then observe again: ${DP_LANDING:0:8} against $AREF at ${ASHA:0:8}"
       return 1
     fi
-    # Landed as the close says to, through the queue where there is one (DEPL-dShippedRelease-138 S12).
-    fail 80 "the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: $(render_land_command "$slug"), then observe again: $DP_REASON"
+    # Landed as the close says to, through the queue where there is one (DEPL-dShippedRelease-138 S12). The command
+    # is read into a variable first, so the arms meta-gate reads a sentence that ends where a run prints it.
+    landcmd=$(render_land_command "$slug"); fail 80 "the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: $landcmd, then observe again: $DP_REASON"
     return 1
   fi
   # S5 - THE PRIMARY CLEAN CHECK EXEMPTS THE RUN-STATE FILE, and only when it differs from HEAD in

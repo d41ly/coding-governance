@@ -23424,8 +23424,9 @@ same "DSR125 S6 a hand-off's recipe lands through the queue" "$(sed -E 's#bash [
   "in the run worktree: echo --prepare --slug tFix && DRIVER --deploy land tFix && DRIVER --settle tFix"
 # ---- DEPL-dShippedRelease-138 S12: so does the line of a landing the remote does not hold yet. Its other form, with the claims off, is
 # ---- the in-place arm of `--landed` above. Staged: `render_land_command` with its condition cut, which names the lander alone.
-cl_out=$( LANDER=echo; LANDER_MODE=in-place; RUN_CLAIMS=on; resolve_position_engine() { :; }; check_slug() { :; }; check_run_state() { :; }
-  refuse_if_terminal() { :; }; read_recorded_phase() { echo LANDING; }; check_keepalive_reaped() { :; }; observe_anchor() { AREF=refs/heads/none; }
+# ---- The anchor is the fixture's own origin and the terminal guard reads the planted phase, so neither is stubbed.
+cl_out=$( cd "$LF/c1" && set +u && . "$SCRIPT" >/dev/null 2>&1 && load_driver_conf >/dev/null 2>&1; LANDER=echo; LANDER_MODE=in-place; RUN_CLAIMS=on
+  resolve_position_engine() { :; }; check_slug() { :; }; check_run_state() { :; }; read_recorded_phase() { echo LANDING; }; check_keepalive_reaped() { :; }
   read_derived_phase() { DP_PHASE=LANDING; DP_LANDING=$cl_no; DP_REASON=planted; }; verb_landed tFix 2>&1 )
 same "DSR138 S12 a landing the remote does not hold yet is sent through the queue" "$(sed -E 's#bash [^ ]*unattended\.sh#DRIVER#g' <<<"$cl_out")" \
   "UNATTENDED check 80 FAILED — the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: DRIVER --deploy land tFix, then observe again: planted"
