@@ -5,7 +5,7 @@
     python <prefix>/memory-tree/record_causes.py --measure             # the legacy population's causes rows
     python <prefix>/memory-tree/record_causes.py --print-stand-ins     # the made-by-stand-in class's members
     python <prefix>/memory-tree/record_causes.py --print-record-keys   # the record-key class's members
-    python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's
+    python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's and HEAD's commits'
     python <prefix>/memory-tree/record_causes.py --print-act-ids       # the act class's members, this clone's
     python <prefix>/memory-tree/record_causes.py --print-intake-keys   # the intake-key class's members, this node's
     python <prefix>/memory-tree/record_causes.py --print-landing-ids   # the landing class's members, this clone's
@@ -51,9 +51,11 @@ resolves as a family id, a record key, or a member of one of `CAUSE_NATIVES`, th
 `session` classes, their patterns and `--print-*` resolvers the namespace registry's `[[native]]` rows read
 through the playbook kit's `edge_grammar.py --native-classes`; such a native cause is a root of its own.
 `--print-intake-keys` prints the `intake-key` class's members: each `<git-common-dir>/requests/*.intake` key
-this node holds and each `refs/gov/requests/<key>` this clone holds. `--print-landing-ids` prints the `landing`
-class's (DEPL-dShippedRelease-27): a landing whose record this clone has read, `landing-` and the first twelve digits
-of its commit; no cause may name one.
+this node holds and each `refs/gov/requests/<key>` this clone holds. `--print-session-ids` prints the `session`
+class's: each session this node holds a binding of, and each a `Gov-Session` trailer of a commit HEAD reaches
+names, so a session another machine ran resolves in every clone that holds such a commit. `--print-landing-ids` prints
+the `landing` class's (DEPL-dShippedRelease-27): a landing whose record this clone has read, `landing-` and the first
+twelve digits of its commit; no cause may name one.
 
 THE WRITER CENSUS (`check_cause_writers`, TOOL-dTotalRecall-36 S7). Every tracked `*.py`, `*.sh` or `*.js`
 file under the tool root, the alias census's walk (`record_kinds.read_code_paths`), test-named files
@@ -115,6 +117,7 @@ names who really wrote it, a forged act id with a real binding passing; a legacy
 whether a census file that spells `Caused-by` writes the line at run time, since the census grades spelling;
 whether a census marker's lead opens a comment in its line's language, or still sits on an open literal;
 whether a pinned row's glob names the records its instrument really writes; its ask's liveness past HEAD;
+whether a session a `Gov-Session` trailer names ever ran, the trailer being text;
 whether the keep registry is registered at all, under which fields, or stands at either home; a claim this
 clone's cache does not hold, since the orphan check fetches nothing: a clone that fetched no claim has no claim
 root.
@@ -332,10 +335,18 @@ def read_stand_ins(root) -> set:
 
 def read_session_ids(root) -> list:
     """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stem of each
-    `<git-common-dir>/gov/session-bindings/*.md` that SESSION_ID_RE matches, this node's alone."""
+    `<git-common-dir>/gov/session-bindings/*.md`, this node's, and each value of a `Gov-Session` trailer of the
+    commits HEAD reaches, any node's, that SESSION_ID_RE matches whole, so a salted digest is none; no fetch is
+    made. The trailers are not read where no trailer key table registers the key."""
+    import commit_trailers   # noqa: E402  the kit's one trailer reader
     common = run_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
     home = pathlib.Path(common, "gov", "session-bindings") if common else None
-    return sorted(p.stem for p in (home.glob("*.md") if home and home.is_dir() else []) if SESSION_ID_RE.fullmatch(p.stem))
+    ids = {p.stem for p in (home.glob("*.md") if home and home.is_dir() else [])}
+    if "Gov-Session" in commit_trailers.read_key_table()[0]:
+        ids |= {v for c in commit_trailers.read_commits(root, ["HEAD"], ("Gov-Session",), run=lambda repo, argv:
+                                                        run_git(repo, *argv).stdout.encode("utf-8"))
+                for v in c["trailers"]["Gov-Session"]}
+    return sorted(i for i in ids if SESSION_ID_RE.fullmatch(i))
 
 
 def read_act_ids(root) -> list:
@@ -456,7 +467,8 @@ def check_cause_target(root, target, keys=None, ids=None) -> str | None:
         ids = read_defined_ids(root) if ids is None else ids
         return None if target in ids else f"the corpus defines no {target}"
     if cls is not None:
-        return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}"
+        return None if target in read_native_members(root, cls) else f"this node holds no {cls} {target}" + (
+            ", and no commit HEAD reaches names it in a Gov-Session trailer" if cls == "session" else "")
     return f"{target} is neither a family id, a record key nor a {', '.join(CAUSE_NATIVES)} id"
 
 

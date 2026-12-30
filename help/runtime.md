@@ -2537,7 +2537,8 @@ commit — 1a2b3c4d
 - **Two native-id classes name them.** `act` (an id `act-` and twelve hex digits) and `session` (a
   lowercase UUID) are rows of the playbook kit's `namespaces.toml`, so an edge naming either resolves:
   the `act` class's members are the `refs/gov/bindings/<act>` this clone holds, and the `session` class's
-  are this machine's session bindings.
+  are this machine's session bindings and the sessions that the `Gov-Session` trailers of the commits `HEAD`
+  reaches name. So a session another machine ran resolves here once a commit naming it is in your history.
 - **`show act-<12 hex>`** answers the session the act ran in where a binding on this machine names it.
   An act bound on another machine, its binding reading `node b`, answers `not-local: node b`; one whose
   binding is malformed, or that only an act record names, answers `not-local: node unknown`; and an id
