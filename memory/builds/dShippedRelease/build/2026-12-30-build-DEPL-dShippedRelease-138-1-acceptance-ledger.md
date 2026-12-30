@@ -60,7 +60,7 @@ was written, and no mail or notice left the node. The verdict on each item is in
 - AC27 — `--facts` — a line quoted in a sentence and one in a cell stand above the real one, whose count is printed. DEPL-dShippedRelease-117's.
 - AC28 — `python deploy_fixture.py --case record-clean-twice` — a name of `core-routes`: one record stands whatever its date, and a disposal that raises
   takes it away. Where the write of the field alone failed it stays, by DEPL-dShippedRelease-114.
-- AC29 — `engine-late-close-term` — SUPERSEDED by DEPL-dShippedRelease-68, deviation 905: no case sends a signal.
+- AC29 — `python deploy_fixture.py --case engine-late-close-held` — DEPL-dShippedRelease-68's case, by its deviation 905: no signal is sent, and a second close over a killed one's worktree holds. Run by the driver on the merged tree on 2026-12-30: held.
 - AC30 — `subprocess.run([py, gov, "update"])` — listed, and so is the `adopt` argv.
 - AC31 — `--lease released build` — SUPERSEDED by DEPL-dShippedRelease-123, deviation 956, whose rows of the suite hold each exit.
 - AC32 — `render_landing_record` — the binding line stands there alone, and `write_clean_record` ends on it through `render_clean_record`.
