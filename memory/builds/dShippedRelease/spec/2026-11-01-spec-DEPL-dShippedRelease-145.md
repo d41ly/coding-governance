@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it
 
-**Status:** INPROGRESS · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-30-build-DEPL-dShippedRelease-145-deviation-1285.md](../build/2026-12-30-build-DEPL-dShippedRelease-145-deviation-1285.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-145-deviation-1286.md](../build/2026-12-30-build-DEPL-dShippedRelease-145-deviation-1286.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-145-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-145-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-145-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
