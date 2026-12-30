@@ -482,8 +482,9 @@ esac
 declare -A _SUBJ=()
 # THE CANDIDATE MAP (TOOL-dQuietDisk-2 S4), filled from the same stream: id-shaped token -> the
 # commits carrying it, which is what a stored outcome is keyed by. `[A-Z]*-*[0-9]` admits every id
-# the CLOSED-row match below can print. `_po_top` is the stream's first line, the tip it was read at.
-declare -A PO_CANDS=()
+# the CLOSED-row match below can print, and `build_commit` reads it under this name and visits only
+# these commits (TOOL-aForeignRunner-3 S1). `_po_top` is the stream's first line, the tip it was read at.
+declare -A _BC_CANDS=()
 _po_top=""
 while IFS= read -r _cl; do
   _SUBJ[${_cl%% *}]=" ${_cl#* } "
@@ -491,7 +492,7 @@ while IFS= read -r _cl; do
   for _t in ${_cl#* }; do
     case $_t in
       [A-Z]*-*[0-9])
-        case "${PO_CANDS[$_t]-} " in *" ${_cl%% *} "*) ;; *) PO_CANDS[$_t]="${PO_CANDS[$_t]-} ${_cl%% *}" ;; esac ;;
+        case "${_BC_CANDS[$_t]-} " in *" ${_cl%% *} "*) ;; *) _BC_CANDS[$_t]="${_BC_CANDS[$_t]-} ${_cl%% *}" ;; esac ;;
     esac
   done
 done < <(read_attribution_tokens HEAD)
@@ -506,6 +507,8 @@ fi
 # `rev-list`. It is filled by calls made in THIS shell, which is why they read `_BC_OUT` rather than
 # a `$(…)`: a memo written inside a command substitution dies with the subshell.
 declare -A _BC_MEMO=()
+# THE FILE LISTS of the commits it visits, which `read_commit_paths` fills in one read below.
+declare -A _BC_FILES=()
 
 graded=0; skipped_cutoff=0; norun_graded=0; unbuilt=0; preanchor_hits=0; waived_n=0; truncated=0
 violations=""; waived_seen=""; previews=""; inrange_ids=""; not_judged=0
@@ -722,7 +725,7 @@ for readme in $(GIT ls-tree -r --name-only HEAD -- "$MEMORY_ROOT/builds" 2>/dev/
     if [ "$PO_ON" = 1 ] && [ "$_kok" = 1 ]; then
       # The candidates, sorted in place: a key is one spelling of a set, whatever order history lists it.
       _po_cl=()
-      for _c in ${PO_CANDS[$id]-}; do
+      for _c in ${_BC_CANDS[$id]-}; do
         [ "$HR_MODE" != range ] || [ -n "${PO_OUT[$_c]+set}" ] || continue
         _i=${#_po_cl[@]}
         while [ "$_i" -gt 0 ] && [[ ${_po_cl[_i-1]} > $_c ]]; do _po_cl[_i]=${_po_cl[_i-1]}; _i=$((_i-1)); done
@@ -750,6 +753,17 @@ if [ "$PO_ON" = 1 ] && [ -n "$PO_Q" ]; then
     PO_ON=0; PO_HIT=()
   fi
 fi
+
+# ONE READ OF THE FILE LISTS of every candidate commit of the units the lookup did not answer
+# (TOOL-aForeignRunner-3 S6). A commit it leaves out is read alone by `build_commit`.
+nu=0; _po_ask=()
+for ((_b = 0; _b < nb; _b++)); do
+  for id in ${B_IDS[_b]}; do
+    [ -n "${PO_HIT[u$nu]+set}" ] || _po_ask+=(${_BC_CANDS[$id]-})
+    nu=$((nu+1))
+  done
+done
+read_commit_paths "${_po_ask[@]}"
 
 PO_SHA='^[0-9a-f]{40}([0-9a-f]{24})?$'
 nu=0

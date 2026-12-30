@@ -5088,6 +5088,70 @@ _bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && {
 same "build_commit memoises its walk per range only where the caller declares _BC_MEMO" "$_bc_got" \
   "u=$_bc_want,$_bc_want m=$_bc_want,$_bc_want other= walks undeclared=2 declared=2"
 rm -rf "$TMP/bc-revlist.log" "$TMP/bc-bin"
+# ...and the CANDIDATE MAP and the FILE LISTS (TOOL-aForeignRunner-3 S1 to S3, AC2 AC4). Eight walks are read
+# three times: with the subjects and the walk memo alone, with the map and one batch of lists beside
+# them, and with a `git` first on PATH whose batch prints half its answer and exits 1. The walks hold a
+# unit whose earlier candidate touches only records, a commit naming two units, a merge, a window longer
+# than its cap with no candidate in it, one that ends exactly at its cap, a candidate past the cap, a
+# range HEAD does not reach, and a surface prefix whose `+` is a letter to `grep` and an operator to
+# bash. Staged red by taking the visits in the map's order, by reading the cap against the count of
+# candidates, by dropping the not-covered mark, and by keeping what a failed batch printed.
+reset_tree
+_bc_base=$(git rev-parse HEAD)
+printf 'r\n' > memory/builds/tRun/note.md
+git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-1" --no-verify
+mkdir -p work && printf 'a\n' > work/a+b.txt
+git add -A && git commit -q -m "lane" -m $'Pass: ARCH-tRun-1\nPass: ARCH-tRun-2' --no-verify
+_bc_two=$(git rev-parse HEAD)
+printf 'c\n' > work/c.txt
+git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-2" --no-verify
+_bc_late=$(git rev-parse HEAD)
+printf '2\n' > work/m.txt; git add -A
+_bc_off=$(git commit-tree -p "$_bc_base" -m "lane" -m "Pass: ARCH-tRun-2" "$(git write-tree)")
+_bc_side=$(git commit-tree -p "$_bc_base" -m "right" "$(git write-tree)")
+printf '1\n' > work/m.txt
+git add -A && git commit -q -m "left" --no-verify
+printf '3\n' > work/m.txt; git add -A
+_bc_mrg=$(git commit-tree -p HEAD -p "$_bc_side" -m "lane" -m "Pass: ARCH-tRun-3" "$(git write-tree)")
+git reset -q --hard "$_bc_mrg"
+mkdir -p "$TMP/bc-bin"
+printf '#!/usr/bin/env bash\ncase " $* " in *" show "*" --stdin "*) o=$("%s" "$@"); printf "%%s" "${o:0:${#o}/2}"; exit 1 ;; esac\nexec "%s" "$@"\n' \
+  "$(command -v git)" "$(command -v git)" > "$TMP/bc-bin/git"
+chmod +x "$TMP/bc-bin/git"
+run_bc_walks() { # -> the eight walks' answers, one per line
+  local d=memory/builds/tRun
+  build_commit "$_bc_base..HEAD" ARCH-tRun-1 $d "" "" >/dev/null; echo "records first=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 $d "" "" >/dev/null; echo "earliest of two=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-3 $d "" "" >/dev/null; echo "merge=$_BC_OUT"
+  build_commit "$_bc_late" ARCH-tRun-9 $d "" "" 2 "" >/dev/null; echo "past the cap=$_BC_OUT"
+  build_commit "$_bc_base..$_bc_late" ARCH-tRun-9 $d "" "" 3 "" >/dev/null; echo "at the cap=$_BC_OUT"
+  build_commit "$_bc_late" ARCH-tRun-1 $d "" "" 1 "" >/dev/null; echo "candidate past the cap=$_BC_OUT"
+  build_commit "$_bc_base..$_bc_off" ARCH-tRun-2 $d "" "" >/dev/null; echo "outside HEAD=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 $d "" "work/a+b.txt" >/dev/null; echo "prefix no plain path=$_BC_OUT"
+}
+_bc_all=$(cd "$TMP" && . "$HERE/unattended.sh" && {
+  declare -A _SUBJ=() _BC_MEMO=() _bc_cm=(); _bc_w=()
+  while read -r _c _r; do _SUBJ[$_c]=" $_r "; for _t in $_r; do _bc_cm[$_t]+=" $_c"; done; _bc_w+=("$_c"); done < <(read_attribution_tokens HEAD)
+  run_bc_walks; echo ==
+  declare -A _BC_CANDS=() _BC_FILES=(); for _t in "${!_bc_cm[@]}"; do _BC_CANDS[$_t]=${_bc_cm[$_t]}; done
+  read_commit_paths "${_bc_w[@]}"; run_bc_walks; echo "lists ${#_BC_FILES[@]} of ${#_bc_w[@]}"; echo ==
+  _BC_FILES=(); PATH="$TMP/bc-bin:$PATH"
+  read_commit_paths "${_bc_w[@]}"; run_bc_walks; echo "lists ${#_BC_FILES[@]} of ${#_bc_w[@]}"; })
+_bc_want="records first=$_bc_two
+earliest of two=$_bc_two
+merge=$_bc_mrg
+past the cap=TRUNCATED
+at the cap=
+candidate past the cap=TRUNCATED
+outside HEAD=$_bc_off
+prefix no plain path=$_bc_late"
+_bc_got=${_bc_all#*$'\n==\n'}
+same "build_commit answers eight walks with no map and no lists" "${_bc_all%%$'\n==\n'*}" "$_bc_want"
+same "build_commit answers them alike from the map and one batch of lists" "${_bc_got%%$'\nlists '*}" "$_bc_want"
+same "the batch of lists answers for every commit" "$(grep -c '^lists \([0-9]*\) of \1$' <<<"${_bc_got%%$'\n==\n'*}")" 1
+same "build_commit answers them alike where the batch fails, which keeps no list" "${_bc_got#*$'\n==\n'}" "$_bc_want
+lists 0 of $(git rev-list --count HEAD)"
+rm -rf "$TMP/bc-bin"
 
 # ---- THE SKIPS ANNOUNCE. A run with no declaration would otherwise be green over nothing, and the
 # ---- default run must still print nothing.
@@ -7974,7 +8038,10 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- lines, and run alone; no suite ran.
 # ---- RAISED 1220 -> 1225 by exactly the arms, the fix pass of TOOL-aNamedLanding-2: a declaration the clone could not
 # ---- read, 5 in region 1, so FLOOR_SHARD_1 carries the same +5. COUNTED by a direct run of the block; no suite ran.
-FLOOR_ASSERTIONS=1225
+# ---- RAISED 1225 -> 1229 by exactly the arms, TOOL-aForeignRunner-3: eight walks of `build_commit` read with and
+# ---- without its map and its lists, four `same` in region 8, so FLOOR_SHARD_8 carries the same +4. COUNTED off the
+# ---- block's own lines; this pass runs no suite, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=1229
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7986,7 +8053,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=148
 FLOOR_SHARD_7=303
-FLOOR_SHARD_8=305
+FLOOR_SHARD_8=309
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

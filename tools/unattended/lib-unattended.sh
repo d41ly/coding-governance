@@ -1955,6 +1955,63 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
   return "${PIPESTATUS[0]}"
 }
 
+# ------------------------------------------------------- what a commit touched, asked once for all
+# THE FILE LISTS, IN ONE READ (TOOL-aForeignRunner-3 S2). One `git show` fills the caller's `_BC_FILES`
+# with the paths of every commit it is given, and `build_commit` reads a commit's list there before it
+# starts a `git show` of its own. Opt in by `declare -A _BC_FILES=()`, only where HEAD does not move.
+# It must be `show`: `log` prints no diff for a merge, where `show` prints the combined one.
+#
+# A line ending in a raw tab opens a commit, and git quotes a path that holds one. The output is
+# captured whole and split in memory, because `read` takes a pipe one byte at a time.
+#
+# NO ANSWER IS NEVER AN EMPTY LIST: an empty list reads as "touched only records", so its unit would
+# read unbuilt. A failed read keeps nothing, and a commit that printed no line gets no entry. An answer
+# short of commits was cut, so the last list it opened is dropped as well. A commit without an entry is
+# read alone. What this cannot see: an answer cut inside its very last list by a git that exits 0.
+read_commit_paths() { # commit… -> 0 always; `_BC_FILES` holds the newline-joined paths of each commit answered
+  local _cp_c="" _cp_l _cp_out
+  local -A _cp_ask=()
+  compgen -A arrayvar _BC_FILES >/dev/null || return 0
+  for _cp_l in "$@"; do [ -n "${_BC_FILES[$_cp_l]+set}" ] || _cp_ask[$_cp_l]=1; done
+  # An empty request would answer for HEAD.
+  [ "${#_cp_ask[@]}" -gt 0 ] || return 0
+  _cp_out=$(printf '%s\n' "${!_cp_ask[@]}" | GIT show --pretty=format:%H%x09 --name-only --stdin 2>/dev/null) || return 0
+  local - IFS=$'\n'; set -f
+  for _cp_l in $_cp_out; do
+    case "$_cp_l" in
+      *$'\t') _cp_c=${_cp_l%$'\t'}; _BC_FILES[$_cp_c]=""; unset "_cp_ask[$_cp_c]" ;;
+      *) [ -z "$_cp_c" ] || _BC_FILES[$_cp_c]+=$_cp_l$'\n' ;;
+    esac
+  done
+  [ "${#_cp_ask[@]}" = 0 ] || [ -z "$_cp_c" ] || unset "_BC_FILES[$_cp_c]"
+  return 0
+}
+
+# THE SURFACE IS TESTED IN ONE PLACE (TOOL-aForeignRunner-3 S3), whichever read brought the list. Each
+# prefix is a regular expression to `grep`, so a dot in one matches any character. Bash tests the same
+# expression and starts no process, but only where the build folder and every prefix hold nothing but
+# letters, digits, `_`, `.`, `/` and `-`, which mean one thing to both engines: the prefixes are conf
+# values. Any other spelling takes the `grep` pair. Which paths are the surface, and why, is
+# `build_commit`'s header below.
+check_build_paths() { # newline-joined paths · build folder · generated-indexes · shared-records -> 0 when a path lies outside the record surface
+  local _bp_p _bp_ex="" _bp_re _bp_plain=1 _bp_root=${2%/*}
+  _bp_re="$2/|$_bp_root/[^/]*/BACKLOG\\.md\$|$_bp_root/[^/]*/README\\.md\$"
+  for _bp_p in $3; do
+    _bp_p=${_bp_p%%:*}
+    [ -z "$_bp_p" ] || { _bp_ex="$_bp_ex -e ^$_bp_p"; _bp_re+="|$_bp_p"; }
+  done
+  for _bp_p in $4; do _bp_ex="$_bp_ex -e ^$_bp_p"; _bp_re+="|$_bp_p"; done
+  case "$2${_bp_ex//-e ^/}" in *[!A-Za-z0-9_./\ -]*) _bp_plain=0 ;; esac
+  if [ "$_bp_plain" = 0 ]; then
+    grep -v '^$' <<<"$1" | grep -qv -e "^$2/" -e "^$_bp_root/[^/]*/BACKLOG\.md\$" \
+      -e "^$_bp_root/[^/]*/README\.md\$" $_bp_ex
+    return
+  fi
+  local - IFS=$'\n'; set -f
+  for _bp_p in $1; do [[ $_bp_p =~ ^($_bp_re) ]] || return 0; done
+  return 1
+}
+
 # ------------------------------------------------------------- which commit BUILT this unit, once
 # ONE PREDICATE, TWO WINDOWS. This is the whole build-commit definition and every caller passes its
 # own window rather than its own copy. A second copy would be two answers to one question, and the
@@ -1990,21 +2047,13 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
 # `gov_record.py new build-readme --asks` refuses an ask filed in the new build's own `BACKLOG.md`,
 # so a build opened for an ask writes its row into the build that raised it, and the index render
 # rewrites that build's README, both in the new build's spec commit. The two patterns are quoted on
-# the grep line, never appended to `$_bc_ex`, whose unquoted expansion would glob `[^/]*`.
+# the grep line, never appended to `$_bp_ex`, whose unquoted expansion would glob `[^/]*`.
 build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · shared-records · [cap] · [order]
   _bc_range=$1; _bc_id=$2; _bc_dir=$3; _bc_gen=$4; _bc_shared=$5
   _bc_cap=${6:-}
   # `$#` AND NOT `${7:-...}`: the pre-anchor caller passes an EMPTY order deliberately, meaning
   # newest-first, and a `:-` default cannot tell that from an absent argument.
   if [ "$#" -ge 7 ]; then _bc_ord=$7; else _bc_ord=--reverse; fi
-  _bc_ex=""; _bc_root=${_bc_dir%/*}
-  for _bc_i in $_bc_gen; do
-    _bc_p=${_bc_i%%:*}
-    [ -n "$_bc_p" ] && _bc_ex="$_bc_ex -e ^$_bc_p"
-  done
-  for _bc_s in $_bc_shared; do
-    [ -n "$_bc_s" ] && _bc_ex="$_bc_ex -e ^$_bc_s"
-  done
   # THE CAP BOUNDS THE ENUMERATION, not only the loop body. `for _c in $(rev-list ...)` runs the
   # whole traversal in a command substitution BEFORE the first iteration, so a loop-only cap bounds
   # the VERDICT and not the WORK — the `bounded-through-a-pipe-is-unbounded` class. The pre-anchor
@@ -2030,13 +2079,19 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   # an exactly-cap-deep window is indistinguishable from a truncated one, and the caller reported
   # TRUNCATED for a probe that had in fact seen everything. Fetching one extra is the only way to
   # know there was more.
-  # Does the caller carry a subject cache? Asked ONCE, outside the walk.
-  if declare -p _SUBJ >/dev/null 2>&1; then _bc_cache=1; else _bc_cache=0; fi
+  # Which caches does the caller declare? Asked ONCE, outside the walk, and by NAME: `declare -p` prints
+  # the whole array to answer, 13 ms for the 17426 subjects and more for the memo's lists (PINNED 2026-12-30).
+  # `compgen` sees an array only where it was declared with a value, so opt in as `declare -A <name>=()`.
+  _bc_cache=0; _bc_memo=0; _bc_map=0; _bc_files=0
+  if compgen -A arrayvar _SUBJ >/dev/null; then _bc_cache=1; fi
+  if compgen -A arrayvar _BC_MEMO >/dev/null; then _bc_memo=1; fi
+  if [ "$_bc_cache$_bc_memo" = 11 ] && compgen -A arrayvar _BC_CANDS >/dev/null; then _bc_map=1; fi
+  if compgen -A arrayvar _BC_FILES >/dev/null; then _bc_files=1; fi
   # THE ANSWER IS ALSO LEFT IN `_BC_OUT` (TOOL-aSparedSpawn-11 S5), so a caller can call this in its
   # own shell and read the answer without a `$(…)`. It must, to keep a memo: a memo written inside a
   # command substitution dies with the subshell.
   _BC_OUT=""
-  _bc_n=0; _bc_mc=""
+  _bc_mc=""
   [ -n "$_bc_cap" ] && _bc_mc="--max-count=$((_bc_cap+1))"
   # THE WALK IS MEMOISED ONLY WHERE THE CALLER DECLARED `_BC_MEMO`, opt-in exactly as `_SUBJ` is. The
   # two history checkers ask one range once per unit id, and HEAD does not move during a check, so
@@ -2045,15 +2100,30 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   # commit. The key is the WHOLE argument tuple that reaches `rev-list`, order and count included:
   # the two windows walk in opposite directions over the same range string.
   _bc_key="$_bc_ord|$_bc_mc|$_bc_range"
-  if declare -p _BC_MEMO >/dev/null 2>&1; then
-    if [ -n "${_BC_MEMO[$_bc_key]+set}" ]; then
-      _bc_list=${_BC_MEMO[$_bc_key]}
-    else
-      _bc_list=$(GIT rev-list $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
-      _BC_MEMO[$_bc_key]=$_bc_list
-    fi
+  # The index below answers first: even asking whether the memo holds a key copies its list, up to 700 KB.
+  # An empty memo is one its caller reset, and no index outlives it.
+  if [ "$_bc_map" = 1 ] && [ "${#_BC_MEMO[@]}" -gt 0 ] && [ "${_BC_AT_KEY-}" = "$_bc_key" ] && [ "$_BC_AT_OK" = 1 ]; then
+    _bc_list=""
+  elif [ "$_bc_memo" = 1 ] && [ -n "${_BC_MEMO[$_bc_key]+set}" ]; then
+    _bc_list=${_BC_MEMO[$_bc_key]}
   else
     _bc_list=$(GIT rev-list $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
+    # A fresh list drops the index, which may be of the same key under a memo since reset.
+    if [ "$_bc_memo" = 1 ]; then _BC_MEMO[$_bc_key]=$_bc_list; _BC_AT_KEY=""; fi
+  fi
+  # THE CANDIDATE MAP (TOOL-aForeignRunner-3 S1). `_BC_CANDS` maps a unit id to the commits whose
+  # attribution tokens carry it, in any order, and is honoured only beside `_SUBJ` and `_BC_MEMO`,
+  # since all three rest on a HEAD that does not move. The list is indexed once per key, commit to
+  # place, and one index is held: units come grouped by build, so one serves a whole build. A commit
+  # `_SUBJ` lacks marks the key NOT COVERED, a range outside HEAD's history whose commits the map
+  # cannot hold, and the whole walk runs there as it does for a caller with no map.
+  if [ "$_bc_map" = 1 ] && [ "${_BC_AT_KEY-}" != "$_bc_key" ]; then
+    declare -gA _BC_AT=()
+    _BC_AT_KEY=$_bc_key; _BC_AT_N=0; _BC_AT_OK=1
+    for _bc_c in $_bc_list; do
+      _BC_AT[$_bc_c]=$((++_BC_AT_N))
+      [[ ${_SUBJ[$_bc_c]-} ]] || { _BC_AT_OK=0; break; }
+    done
   fi
   # NO CALLER CACHE, ONE READ (TOOL-dDeclaredLoop-56 S42): a caller that declares no `_SUBJ`, the
   # driver's DoD read among them, gets a map local to this call, filled from ONE
@@ -2068,8 +2138,22 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
       case "$_bc_l" in *" "*) _bc_tok[${_bc_l%% *}]=" ${_bc_l#* } " ;; ?*) _bc_tok[$_bc_l]="  " ;; esac
     done
   fi
-  for _bc_c in $_bc_list; do
-    _bc_n=$((_bc_n+1))
+  # THE VISITS, place to commit, which one loop takes in the order of their places: every commit of the
+  # list, or only the unit's candidates that have a place in it. A place is what the cap is read
+  # against, never the count of candidates, and a list longer than the cap keeps its (cap+1)-th place
+  # visited, so candidates that run out short of it still answer TRUNCATED.
+  local -a _bc_vis=()
+  if [ "$_bc_map" = 1 ] && [ "$_BC_AT_OK" = 1 ]; then
+    for _bc_c in ${_BC_CANDS[$_bc_id]-}; do
+      _bc_n=${_BC_AT[$_bc_c]-}
+      [ -z "$_bc_n" ] || _bc_vis[_bc_n]=$_bc_c
+    done
+    [ -z "$_bc_cap" ] || [ "$_BC_AT_N" -le "$_bc_cap" ] || _bc_vis[_bc_cap+1]=-
+  else
+    _bc_vis=(- $_bc_list); unset '_bc_vis[0]'
+  fi
+  for _bc_n in "${!_bc_vis[@]}"; do
+    _bc_c=${_bc_vis[_bc_n]}
     # the (cap+1)-th commit is the SENTINEL: proof that more exists, never graded.
     if [ -n "$_bc_cap" ] && [ "$_bc_n" -gt "$_bc_cap" ]; then _BC_OUT=TRUNCATED; printf 'TRUNCATED'; return 0; fi
     # FROM THE CALLER'S SUBJECT CACHE WHEN THERE IS ONE, and this is not an optimisation you may drop.
@@ -2084,7 +2168,7 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     # BUILT and size-asserted by the caller and consulted by nothing. Caught at the push boundary by
     # a 6.7x leg-level regression, not by anything that reads the code.
     #
-    # THE PROBE IS DECLARED-ONCE, not per commit: `declare -p` is a builtin but this loop runs tens of
+    # THE PROBE IS DECLARED-ONCE, not per commit: it is a builtin but this loop runs tens of
     # thousands of times, and a caller that declares no `_SUBJ` must not error under `set -u`.
     if [ "$_bc_cache" = 1 ]; then _bc_subj=${_SUBJ[$_bc_c]-}; else _bc_subj=${_bc_tok[$_bc_c]-}; fi
     # A cached value is ALREADY tokenised and space-padded on both ends, so an empty read is a MISS
@@ -2096,10 +2180,14 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     # sequence is a prefix of nine others, so an unanchored `TOOL-x-1` matches `TOOL-x-19`'s commit.
     [ -n "$_bc_subj" ] || [ "$_bc_cache" = 0 ] || _bc_subj=" $(read_attribution_tokens -1 "$_bc_c" | cut -d' ' -f2-) "
     case "$_bc_subj" in *" $_bc_id "*) ;; *) continue ;; esac
-    # Did it touch anything outside this build's own record surface?
-    if GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null \
-       | grep -v '^$' | grep -qv -e "^$_bc_dir/" -e "^$_bc_root/[^/]*/BACKLOG\.md\$" \
-           -e "^$_bc_root/[^/]*/README\.md\$" $_bc_ex; then
+    # Did it touch anything outside this build's own record surface? Its list comes from `_BC_FILES`
+    # where a batch answered for this commit, and from one `git show` of it otherwise.
+    if [ "$_bc_files" = 1 ] && [ -n "${_BC_FILES[$_bc_c]+set}" ]; then
+      _bc_paths=${_BC_FILES[$_bc_c]}
+    else
+      _bc_paths=$(GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null)
+    fi
+    if check_build_paths "$_bc_paths" "$_bc_dir" "$_bc_gen" "$_bc_shared"; then
       _BC_OUT=$_bc_c; printf '%s' "$_bc_c"; return 0
     fi
   done

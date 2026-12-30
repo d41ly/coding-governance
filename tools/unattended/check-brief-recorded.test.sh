@@ -1068,5 +1068,96 @@ same  "store torn: items cut short read as a regrade" "$o2" "$o3"
 same  "store torn: the warm output equals the storeless one" "$o" "$o3"
 rm -rf "$T"
 
+# ---- TOOL-aForeignRunner-3 AC3 AC5: A COLD RUN READS ITS MISSES IN BATCHES, and a batch is trusted only for
+# ---- what it answered. The fixture installs no history store, so every run is cold, and it holds one unit
+# ---- of each outcome: a CRLF record carrying two rows, an unbuilt unit, no row, a unit an earlier run
+# ---- built, a row with no hash, a path ending in a slash, a hash that moved, a path the commit lacks, a
+# ---- unit built after its run, one graded at a later commit and one whose claim HEAD takes back. The
+# ---- `git` first on PATH then breaks one batch at a time, and the whole output must stay what it was.
+# ---- Staged red by reading a missing answer as an empty one. The count arm asks `git` calls of two
+# ---- fixture sizes: staged red by one read put back into the grading loop, and by `BINMODE` dropped, where
+# ---- GNU awk on Windows then loses its frame at the CRLF record and every later unit is read alone.
+seed_batch_fixture() { # conforming units beside the outcomes -> prints the fixture root
+  local T i h d=memory/builds/tA ids="1 2 3 4 5 6 7 8"
+  T=$(mktemp -d) || exit 2
+  for ((i = 9; i < 9 + $1; i++)); do ids+=" $i"; done
+  ( cd "$T" || exit 2
+    git init -q . ; git config user.email t@t; git config user.name t; git config commit.gpgsign false; git config core.autocrlf false
+    mkdir -p ${PFX}${KIT_NAME} $d/prompts memory/builds/tB memory/builds/tC src
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    printf 'MEMORY_ROOT=memory\nBRIEF_RECORDED_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md"\n' > .unattended.conf
+    write_commit() { git add -A; git commit -q -m "$1" --no-verify; }   # subject -> one commit of the whole tree
+    write_state() { printf '# %s\n## Run facts\nbase: %s\nphase: %s\nwitness: %s\n## Parked\n' "$1" "$B" "$2" "$B" > "memory/builds/$1/RUN.md"; }   # slug · phase -> its run-state file
+    # unit · hash · path, repeated -> the unit's build commit, its record holding those rows and no other
+    write_unit() {
+      local u=$1; shift; write_state tA BUILDING
+      while [ "$#" -gt 1 ]; do printf '2026-06-02T00:00:00Z brief · item ARCH-tA-%s · reason %s %s\n' "$u" "$1" "$2" >> $d/RUN.md; shift 2; done
+      [ "$u" != 1 ] || sed -i 's/$/\r/' $d/RUN.md
+      printf '%s\n' "$u" > "src/a$u.sh"; write_commit "ARCH-tA-$u: build it"
+    }
+    for s in tA tB tC; do
+      { printf -- '---\nslug: %s\nopened: 2026-06-01\n---\n# %s\n<!-- gen:build-units -->\n' "$s" "$s"
+        case $s in tA) l=$ids ;; tB) l="1 2" ;; tC) l=1 ;; esac
+        for i in $l; do printf '| [ARCH-%s-%s — unit](spec/s.md) | 1 | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$s" "$i"; done
+        printf '<!-- /gen:build-units -->\n'; } > memory/builds/$s/README.md
+    done
+    printf 'the brief\n' > $d/prompts/b1.md; h=$(git hash-object $d/prompts/b1.md); h=${h:0:12}
+    printf '4\n' > src/a4.sh; write_commit "ARCH-tA-4: an earlier run builds it"
+    printf 'x\n' > src/x.sh; write_commit "the base"; B=$(git rev-parse HEAD)
+    write_state tA BUILDING; write_state tB LANDED; write_state tC LANDED; write_commit "run states"
+    write_unit 1 000000000000 $d/prompts/b1.md "$h" $d/prompts/b1.md
+    write_unit 3
+    printf 'again\n' > src/again.sh; write_unit 4
+    write_unit 5 nohash $d/prompts/b1.md
+    write_unit 6 "$h" $d/prompts/
+    write_unit 7 000000000000 $d/prompts/b1.md
+    write_unit 8 "$h" $d/prompts/gone.md
+    for ((i = 9; i < 9 + $1; i++)); do write_unit "$i" "$h" $d/prompts/b1.md; done
+    printf 'b1\n' > src/b1.sh; write_commit "ARCH-tB-1: built by hand after the run"
+    printf 'b2\n' > src/b2.sh; write_commit "ARCH-tB-2: built by hand after the run"
+    printf 'c1\n' > src/c1.sh; write_commit "ARCH-tC-1: built under a claim taken back"
+    git mv memory/builds/tB/RUN.md memory/builds/tB/RUN.LANDED.0123abcd.md
+    write_state tB BUILDING; write_state tC BUILDING; write_commit "the next runs open"
+    printf 'more\n' >> src/b2.sh; write_commit "ARCH-tB-2: worked on during the next run"
+  ) >/dev/null 2>&1
+  printf '%s' "$T"
+}
+FB1=$(seed_batch_fixture 1); FB3=$(seed_batch_fixture 3); FB_GIT=$(command -v git)
+o=$(cd "$FB1" && bash "$LEG" 2>&1); rc=$?
+same  "batched reads: the fixture's violations red, exit code" "$rc" "1"
+has   "batched reads: the unbuilt unit is counted" "$o" "1 unit(s) unbuilt-in-range"
+has   "batched reads: the unit with no row is named" "$o" "ARCH-tA-3 — BUILT at"
+has   "batched reads: the unit an earlier run built is not graded" "$o" "NOT GRADED — ARCH-tA-4 was built before its run"
+has   "batched reads: the row with no hash is named" "$o" "ARCH-tA-5 — its brief row at"
+hasnt "batched reads: a path ending in a slash is read as ls-tree reads it" "$o" "ARCH-tA-6 —"
+has   "batched reads: the moved hash is named" "$o" "carries hash 000000000000 for memory/builds/tA/prompts/b1.md"
+has   "batched reads: the absent path is named" "$o" "names memory/builds/tA/prompts/gone.md, which is not a tracked file"
+hasnt "batched reads: the conforming unit is not named" "$o" "ARCH-tA-9 —"
+has   "batched reads: the unit built after its run is not graded" "$o" "NOT GRADED — ARCH-tB-1 was BUILT at"
+has   "batched reads: the unit worked on in a live run is graded there" "$o" "GRADED AT A LATER COMMIT — ARCH-tB-2"
+has   "batched reads: the claim HEAD takes back is graded" "$o" "GRADED ANYWAY — ARCH-tC-1"
+mkdir -p "$FB1/.git/fb"
+for q in "file lists| show | --stdin " "records| cat-file| --batch=" "paths| cat-file| --batch-check="; do
+  for how in "fails|exit 128" "answers nothing|exit 0" "is cut in half|o=\$(\"$FB_GIT\" \"\$@\"); printf '%s' \"\${o:0:\${#o}/2}\"; exit 0"; do
+    IFS='|' read -r q_n q_a q_b <<<"$q"
+    : > "$FB1/.git/fb/hit"
+    printf '#!/usr/bin/env bash\ncase " $* " in *"%s"*"%s"*) echo reached >> "%s"; %s ;; esac\nexec "%s" "$@"\n' \
+      "$q_a" "$q_b" "$FB1/.git/fb/hit" "${how#*|}" "$FB_GIT" > "$FB1/.git/fb/git"
+    chmod +x "$FB1/.git/fb/git"
+    o2=$(cd "$FB1" && PATH="$FB1/.git/fb:$PATH" bash "$LEG" 2>&1)
+    same "batched reads: the batch of $q_n ${how%%|*} and no line moves" "$(<"$FB1/.git/fb/hit") $o2" "reached $o"
+  done
+done
+for T in "$FB1" "$FB3"; do
+  mkdir -p "$T/.git/fb"
+  printf '#!/usr/bin/env bash\necho g >> "%s"\nexec "%s" "$@"\n' "$T/.git/fb/log" "$FB_GIT" > "$T/.git/fb/git"
+  chmod +x "$T/.git/fb/git"
+  ( cd "$T" && PATH="$T/.git/fb:$PATH" bash "$LEG" ) >/dev/null 2>&1
+done
+q_n=$(grep -c g "$FB1/.git/fb/log"); q_m=$(grep -c g "$FB3/.git/fb/log")
+same  "batched reads: the counting git was reached" "$([ "${q_n:-0}" -gt 0 ] && echo some)" "some"
+same  "batched reads: two more conforming units start no more git" "$q_m" "$q_n"
+rm -rf "$FB1" "$FB3"
+
 echo "--- $n arms, exit $st"
 exit $st
