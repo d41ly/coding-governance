@@ -10,6 +10,8 @@
 | [2026-12-30-build-TOOL-aForeignRunner-1-causes.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-causes.md) | research | TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 |
 | [2026-12-30-build-TOOL-aForeignRunner-1-deviation-4.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-deviation-4.md) | deviation | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-deviation-5.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-deviation-5.md) | deviation | — |
+| [2026-12-30-build-TOOL-aForeignRunner-1-flake-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-flake-1.md) | flake | — |
+| [2026-12-30-build-TOOL-aForeignRunner-1-leg-tail-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-seen-red.md) | journal | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-widen-1.md) | widen | — |
 | [2026-12-30-build-TOOL-aForeignRunner-1-widen-4.md](../build/2026-12-30-build-TOOL-aForeignRunner-1-widen-4.md) | widen | — |

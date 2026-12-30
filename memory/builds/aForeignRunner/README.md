@@ -2,7 +2,7 @@
 slug: aForeignRunner
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-30
-ids: TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 TOOL-aForeignRunner-4
+ids: TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 TOOL-aForeignRunner-4 TOOL-aForeignRunner-5 TOOL-aForeignRunner-6
 authorized-by: prompt
 caused-by: fcc28ec5-48fd-4726-b6cd-4be18ea9acc8
 ---
@@ -48,7 +48,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-30 · streams tooling
-ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 TOOL-aForeignRunner-4
+ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 TOOL-aForeignRunner-4 TOOL-aForeignRunner-5 TOOL-aForeignRunner-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -58,7 +58,7 @@ ids TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 TOOL-aForeignRunner-3 TOOL-aFore
 | [TOOL-aForeignRunner-3 — a cold brief-recorded run costs a batch, not a process per unit](spec/2026-12-30-spec-TOOL-aForeignRunner-3.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 43 bound to this build, across 4 record folder(s).
+Records: 45 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,8 +91,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-30-review-TOOL-aForeignRunner-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-30-build-TOOL-aForeignRunner-3-deviation-6.md`, `2026-12-30-build-TOOL-aForeignRunner-3-deviation-3.md` and 4 more under build/ |
 | widen | `2026-12-30-build-TOOL-aForeignRunner-3-widen-3.md`, `2026-12-30-build-TOOL-aForeignRunner-2-widen-2.md` and 2 more under build/ |
+| leg-tail | `2026-12-30-build-TOOL-aForeignRunner-1-leg-tail-1.md` |
+| flake | `2026-12-30-build-TOOL-aForeignRunner-1-flake-1.md` |
 | research | `2026-12-30-build-TOOL-aForeignRunner-3-reuse-scout-a.md`, `2026-12-30-build-TOOL-aForeignRunner-1-causes.md` |
 | logs | `2026-12-30-build-TOOL-aForeignRunner-3-seen-red.md`, `2026-12-30-build-TOOL-aForeignRunner-3-1-acceptance-ledger.md` and 4 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/aForeignRunner/card` |
 <!-- /gen:build-routes -->
