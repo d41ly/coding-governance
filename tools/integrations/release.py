@@ -482,7 +482,8 @@ def read_release_line(environment, root):
     first, then the commit of each landing record by its sha, of each release record by its ref under the namespace, and of
     each exit record by its sha, all read in one fetch, so a node that never fetched them reads what every other does. The line
     is read after the records, so a commit that lands between the two is on it.
-    `ReleaseReadDead` where the remote or git does not answer, which is never an empty line, where the line does not hold a
+    `ReleaseReadDead` where the remote or git does not answer, which is never an empty line, a walk of the line past
+    `READ_BOUND_S` seconds and one that names no commit among them, where the line does not hold a
     release of `environment`, as `check_releases_placed` says, and first of all where the clone is shallow: a release under the cut
     would read as none, or as one off the line (DEPL-dShippedRelease-144 S29)."""
     rc, shallow = read_git(root, "rev-parse", "--is-shallow-repository")
@@ -495,9 +496,9 @@ def read_release_line(environment, root):
     tip, why = di.read_advertised_tip(root)
     if not tip:
         raise ReleaseReadDead("the default branch does not read: %s" % why)
-    rc, line = read_git(root, "rev-list", "--first-parent", tip)
-    if rc != 0:
-        raise ReleaseReadDead("the line of %s does not read" % tip[:8])
+    rc, line = di.run_remote_git(root, di.READ_BOUND_S, "rev-list", "--first-parent", tip, "--")   # the one bounded git, whatever it asks
+    if rc != 0 or not line.strip():
+        raise ReleaseReadDead("the line of %s does not read: git rev-list %s" % (tip[:8], "exited %d" % rc if rc else "named no commit"))
     held = {"landing": {}, RELEASE_NS: {}, EXIT_NS: {}}
     rc, rows = read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
         "refs/gov/remote/%s/" % space for space in held))

@@ -190,6 +190,8 @@ The answer also stops later pushes, if your project sets `GATE_POST_MERGE`: a re
 
 The question comes as an owner item named `core-verdict`. Nothing runs when you answer it. To answer `rerun`, run
 `bash tools/run-gates/post-merge.sh <sha>` and then the command above. `leave-open` leaves the landing as it is.
+Answer this item, and each other one on this page, with `python owner_items.py answer <id> <option>`, from the runtime kit's folder and
+at your own terminal. That is the only answer that counts: a decision typed into the mailbox another way is refused or read as none.
 <!-- usage: script:tools/run-gates/post-merge.sh f12adbc0 -->
 
 `python tools/loop/deploy_items.py read-core-verdict <sha>` prints the answer alone, on any machine that can read the
@@ -271,7 +273,7 @@ prints it for you as its last line, with the commit filled in.
 | `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
 | `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
 | `land` | puts the build in the landing queue, then runs your lander once. No `run` form includes it | another build or a parent is ahead, or the remote did not answer: exit 3, run it again. The merge bar refused: exit 4, prepare and test again. The queue could not be asked: exit 3, and you get a question to answer. Repair what the lander named, then run it again |
-| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3, or nobody could answer, exit 2. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as that takes. If that step fails, the run ends on its exit |
+| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3, nobody could answer, exit 2, or you got a question to answer, exit 4. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as that takes. If that step fails, the run ends on its exit |
 | `record`, `distill` | the record, and its line on the decision rows | the write failed |
 | `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
 | `review` | asks whether your policy wants this landing reviewed, and [starts that review](#review-a-landing) | a review is wanted and not finished. Exit 3 |
@@ -523,9 +525,9 @@ save the new return, and run `record-clean` on that one.
 The command goes by what the return says. The return names the commits that were reviewed, so the clean return of an earlier landing is
 refused. Nothing in the file proves that the harness wrote it: save what the harness returned, and change nothing in it.
 
-A return that is refused leaves no record. One can stay where the command got as far as `record-clean — <sha> · <record>` and the last
-step did not finish: the write of the `review` field failed, or the run was stopped. Then `review` is still `pending`. Run the same
-command again: it takes the record that is there and writes no second one.
+A return that is refused leaves no record, and neither does a command whose last step failed: it takes the record away again and `review`
+is still `pending`. One can stay where the run was stopped, or where the remote did not say how that step ended. In each case run the
+same command again: it takes a record that is there and writes no second one.
 
 **When nobody can finish the review.** An agent of the review may die each time, or the review may never be run again. Then a person can
 end it, and says why:
@@ -536,8 +538,8 @@ python tools/loop/deploy_items.py dispose-with-reason <sha> --reason "<why the r
 ```
 
 It writes the record for you, `memory/builds/<slug>/reviews/<date>-review-<unit>-landing-<sha>.md`, with the verdict `BLOCKED` and your
-reason as its one finding. Then it files that record as `dispose-landing` does: the reason becomes one patch request, so the landing is
-looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
+reason as its one finding. Where the landing record names a folder outside the build's reviews it writes nothing. Then it files that
+record as `dispose-landing` does: the reason becomes one patch request, so the landing is looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
 <!-- usage: script:tools/loop/deploy_items.py#dispose-with-reason e7ced53c -->
 
 | It prints | Exit | What it means |
@@ -548,11 +550,13 @@ looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
 | `dispose-with-reason — <sha> · no workflows kit` | 2 | the review harness kit, `tools/workflows`, is not installed here. Install the kit, or run the command where it is installed |
 | `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, as in a shallow clone, or another record of this landing is there already. The line says which. Where it names two records or more, keep the one that stands, delete the others and run the command again |
 
-Nothing is written where the exit is 2, except as below: a record stays where the last step alone did not finish, and the same command
-again takes it. The record says only what you typed. Nobody checks it, so use this when no review can be had, and never to pass by one
-that found something.
+Nothing is left behind where the exit is 2, except as `record-clean` may leave a record, above, and the same command again takes it. The
+record says only what you typed. Nobody checks it, so use this when no review can be had, and never to pass by one that found something.
 
 You do not commit the report, or the record. `unlease` commits it and lands it with the other records of the build.
+
+Each of the three also closes the wait on the review, and so does `--deploy review` once the review is finished. If you get
+`landing-review-stalled` for a review that reads `disposed`, run any of them once more.
 
 After `dispose-landing`, `record-clean` or `dispose-with-reason`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review
 and goes on to `close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts

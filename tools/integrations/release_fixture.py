@@ -275,12 +275,10 @@ def read_items(w, kind):
 
 
 def write_answer(w, kind, option):
-    """The one open item of `kind` answered `option`, as the owner's own verb posts it once it has its proof."""
-    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % option})
+    """The one open item of `kind` answered `option`, by the owner's own verb past a planted terminal proof."""
     for item, answer in read_items(w, kind):
         if answer is None:
-            di.run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item,
-                                (w.top / "answer.txt").as_posix())
+            di.run_fixture_answer(w.a, item, option)
 
 
 def write_lease_age(clone, hours=48):
@@ -572,7 +570,8 @@ def check_other_branch(w, line):
     """DEPL-dShippedRelease-144 AC16 over the landings `line`, the last rolled forward and the first verified: the default branch renamed to
     `trunk` on the remote, a `main` left there at the first landing, so a read that names `main` would find the last release off its line.
     The tick and the floor answer from the default branch, whatever its name. Where the ladder that names it refuses, or git does not
-    list the line, the tick is a dead probe that promotes nothing and hands the lease over (AC21)."""
+    list the line, by an exit, past its bound or with no commit on it, the tick is a dead probe that promotes nothing and hands the lease
+    over (AC21, S29)."""
     for argv in (("branch", "trunk", line[-1]), ("symbolic-ref", "HEAD", "refs/heads/trunk"), ("branch", "-f", "main", line[0])):
         run_fixture_git(w.hub, *argv)
     run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
@@ -581,12 +580,17 @@ def check_other_branch(w, line):
     w.check("AC16: with a default branch of another name the tick stops at the newest release on it, and the floor is the verified one", (
         rc, said.splitlines()[-1]) == (0, render_stop(line[-1], "rolled-forward")) and rel.derive_pick_floor("staging", w.a) == line[0] and
         not read_calls(w, "promote"), (rc, said.strip()))
-    real = rel.read_git
+    real, unread = di.run_remote_git, "the line of %s does not read: git rev-list " % line[-1][:8]
+
+    def set_line_read(answer):
+        """The bounded git, but for the walk of the line, which is `answer(root, bound, *args)`."""
+        return mock.patch.object(di, "run_remote_git", lambda root, bound, *args: (answer if args[0] == "rev-list" else real)(root, bound, *args))
     for what, patch, want in (
             ("the ladder refuses", mock.patch.object(di, "resolve_remote", lambda _root: (None, None, None, "planted: two remotes")),
              "the default branch does not read: planted: two remotes"),
-            ("git does not list the line", mock.patch.object(rel, "read_git", lambda root, *args: (1, "") if args[0] == "rev-list" else real(
-                root, *args)), "the line of %s does not read" % line[-1][:8])):
+            ("git does not list the line", set_line_read(lambda *_args: (1, "")), unread + "exited 1"),
+            ("git lists the line for longer than its bound", set_line_read(lambda root, _bound, *args: real(root, 1e-6, *args)), unread + "exited 124"),
+            ("git lists no commit on the line", set_line_read(lambda *_args: (0, "\n")), unread + "named no commit")):
         with patch:
             rc, said = run_release(w, "tick")
         w.check("AC16 and AC21: where %s the tick is a dead probe that promotes nothing" % what, rc == 2 and said.splitlines()[-1] ==
@@ -715,7 +719,7 @@ def check_route_dead_read(w):
     w.check("AC4: and is recorded so", read_outcome(w, first) == "halted", read_outcome(w, first))
     write_answer(w, "release-halted", "resume")
     for unread, what in ((remove_remote(w, di.READ_LANDING_SH, back=True), "the landing of %s, where" % first[:8]), (
-            mock.patch.object(di, "read_mail_table", side_effect=ValueError("cut off")), "whether an owner resumed staging")):
+            mock.patch.object(di, "read_build_items", side_effect=ValueError("cut off")), "whether an owner resumed staging")):
         with unread:
             rc, said = run_release(w, "tick")
         w.check("a resume that cannot be read is no halt and no way on: %s" % what, rc == 2 and "skip" not in said and

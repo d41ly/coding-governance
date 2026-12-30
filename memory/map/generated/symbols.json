@@ -413,6 +413,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "GitUnread",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "Grammar",
       "kind": "class",
       "file": "tools/memory-tree/id_grammar.py"
@@ -811,6 +816,11 @@
       "id": "RecordKindsError",
       "kind": "class",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "RecordUndisposed",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "Refusal",
@@ -8523,6 +8533,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_answer_unproven",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_answered_range",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -10218,6 +10233,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "check_died_walk",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_dir_lock_stale",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -11223,9 +11243,19 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_git_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_git_split_parses",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_git_unanswered",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_glob_path",
@@ -12246,6 +12276,11 @@
       "id": "check_lacks",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
+      "id": "check_land_unrecorded",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_landed_exit",
@@ -14758,6 +14793,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_queue_unreadable",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_quiesce_names",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
@@ -15071,6 +15111,11 @@
       "id": "check_record_lines",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_record_path",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_record_read",
@@ -18591,6 +18636,11 @@
       "id": "check_wait_expired",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "check_wait_left",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_wait_raisable",
@@ -23431,6 +23481,11 @@
       "id": "derive_iso",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "derive_item_answer",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "derive_item_boundary",
@@ -41233,6 +41288,11 @@
       "file": "tools/workflows/review_pin.py"
     },
     {
+      "id": "read_git_answer",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_git_blob",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -44511,6 +44571,11 @@
       "id": "read_offer_tip",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_offered_options",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_old_edges",
@@ -61078,6 +61143,11 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "run_case_answer_unproven",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_argv",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -63126,6 +63196,11 @@
       "id": "run_fixture_acts",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "run_fixture_answer",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_fixture_beats",
@@ -78651,6 +78726,11 @@
       "id": "write_ir_stamp",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "write_item_answer",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "write_item_holder",
