@@ -35,6 +35,7 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-138-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-138-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-138-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-138-fix-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-fix-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-138-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-138-spec-legs-brief.md) | journal | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 |

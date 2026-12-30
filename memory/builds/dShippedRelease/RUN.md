@@ -648,3 +648,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T11:01:31Z dispatch · item dd6e1252 DEPL-dShippedRelease-144 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/govkit/matrix.py tools/govkit/govkit.py tools/govkit/registry.toml tools/gate-legs.json tools/govkit/subject-pins.tsv tools/run-gates/ceiling-evidence.txt memory/map/features/govkit.md tools/push-main.test.sh tools/integrations/release.py tools/integrations/release_fixture.py tools/lib/path_key.py tools/lib/resolve-python.test.sh tools/runlog/model.py tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md help/release.md tools/runtime/cadence.py tools/govkit/kit_walk.py tools/integrations/ci_import.py
 
 2026-12-30T11:01:33Z brief · item DEPL-dShippedRelease-144 · reason c77fd3f7333f memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-build-brief.md
+2026-12-30T13:43:30Z draw · fix-pass · DEPL-dShippedRelease-144 · 19/256 · 20261230T134330Z-d1db8e
+
+2026-12-30T13:43:30Z dispatch · item 2b5b3e68 DEPL-dShippedRelease-144 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/runtime/owner_items.py tools/runtime/owner_fixture.py tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/govkit/kit_release.py tools/integrations/release.py tools/integrations/release_fixture.py help/deploy.md help/landing.md
+
+2026-12-30T13:43:32Z brief · item DEPL-dShippedRelease-144 · reason 41dedda54e20 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-fix-brief.md
