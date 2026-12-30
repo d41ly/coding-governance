@@ -5,12 +5,12 @@ feature = "integrations"
 title = "The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a project's environments behind a lease and the engine's compare-and-swap"
 status = "shipped"
 streams = ["deployer"]
-decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-8", "DEPL-dShippedRelease-15", "DEPL-dShippedRelease-19"]
+decisions = ["DEPL-dShippedRelease-6", "DEPL-dShippedRelease-8", "DEPL-dShippedRelease-15", "DEPL-dShippedRelease-19", "DEPL-dShippedRelease-22"]
 
 stage = ["step.deploy"]
 
 [claims]
-gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures", "emitted ci pins", "emitted ci self-test", "ci import registration", "ci import fixtures"]
+gate-legs = ["integrations adapters", "integrations release", "compose-systemd engine fixtures", "emitted ci pins", "emitted ci self-test", "ci import registration", "ci import fixtures", "tracker mirror selftest"]
 kits = ["integrations"]
 git-hooks = []
 harness-hooks = []
@@ -22,7 +22,7 @@ guides = []
 backlog-shards = []
 lexicon-verbs = []
 [paths]
-globs = ["tools/integrations/**", "help/release.md", "help/emitted-ci.md", "help/ci-import.md"]
+globs = ["tools/integrations/**", "help/release.md", "help/emitted-ci.md", "help/ci-import.md", "help/tracker-mirror.md"]
 ```
 
 ## Reuse affordance
@@ -47,6 +47,9 @@ never by running it; extend via a row of `CI_TEST_PATTERNS`, never a second read
 
 seam: `tools/integrations/ci_import.py#read_job_conclusion` — reuse for what a named job concluded at a commit; extend via
 `RUN_EVENTS`, with the read itself left to the run-gates kit's `read_api`.
+
+seam: `tools/integrations/tracker_mirror.py#derive_ask_mirror` — reuse for every ask of a commit as one list for something outside
+the repository; extend via `ASK_FIELDS`, and send it on from the file it is written to, never from a second read of the asks.
 
 seam: `tools/integrations/ci/ci_emit.py#read_action_pins` — reuse for any reading of a pinned action; extend via a row of
 `tools/integrations/ci/action-pins.toml`, never a sha typed beside it.

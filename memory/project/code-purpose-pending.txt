@@ -2187,6 +2187,7 @@ tools/loop/guard.py::run_guard_plant.read_temps	none	1	a052fc6b1c3de8f630a8aa83d
 tools/loop/guard.py::run_guard_plant.run_grade_in_process.run_counted_merge_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/guard.py::run_guard_plant.run_refused_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/guard.py::run_guard_plant.run_reset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/guard.py::run_guard_plant.run_rule	none	1	7dea14553f15e64b1cf4f04c7a93ef6b2cea6681	seeded
 tools/loop/guard.py::run_guard_plant.run_scenario	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/guard.py::run_guard_plant.run_spy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/guard.py::run_guard_plant.run_spy.run_replace	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

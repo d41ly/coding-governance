@@ -255,6 +255,7 @@
       "testsuite counts (every bar self-test prints one)",
       "testsuite counts self-test",
       "tier2-review self-test",
+      "tracker mirror selftest",
       "transition-audit arms",
       "unattended kit gate",
       "unattended protocol size",

@@ -11,11 +11,11 @@ version_from = { file = "adapters.py", pattern = "^KIT_INTEGRATIONS_VERSION = " 
 # one there is nothing to promote, nothing to promote with, or no fence.
 requires = ["loop", "runtime", "unattended"]
 # The import of a CI job reads the census through memory-tree, the job's run through run-gates and writes its leg through the
-# playbook's door. Each comes with a kit above, so no selection of this one lacks it.
+# playbook's door. The ask mirror reads the asks through memory-tree's index. Each comes with a kit above, so no selection of this one lacks it.
 resolves = ["memory-tree", "playbook-render", "run-gates"]
 records = ["release", "release-exit", "release-passes"]
 policies = [
-  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "platforms.supported", "release.engine.compose-systemd.<environment>.host-kind",
+  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "integrations.tracker", "platforms.supported", "release.engine.compose-systemd.<environment>.host-kind",
   "release.engine.compose-systemd.<environment>.image", "release.engine.compose-systemd.<environment>.project-dir",
   "release.engine.compose-systemd.<environment>.service", "release.engine.compose-systemd.<environment>.state-dir",
   "release.engine.compose-systemd.<environment>.tag", "release.engine.compose-systemd.<environment>.transport",
@@ -114,6 +114,24 @@ purpose = "drives the import of a CI job past what it refuses"
 argv = ["python", "{kit}/ci_import.py", "--fixture"]
 ceiling = 300
 unguarded_why = "what the cases import reaches most of the kits, and a guard over less would skip an edit of it, so they run whole whenever GATE_SELFTESTS asks"
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+
+# THE ASK MIRROR'S CASES, held as the release program's are: scratch repositories with three asks of their own, and no service asked.
+# Its guard is this kit's two files alone: the index's own suite pins the row it reads by field, and the leg `integrations adapters`
+# grades the registry's row.
+[[gate_leg]]
+name = "tracker mirror selftest"
+tag = "leg.integrations.tracker-mirror-selftest"
+tests = ["feature.integrations"]
+purpose = "drives the copy of the asks past each read that fails"
+argv = ["python", "{kit}/tracker_mirror.py", "--fixture"]
+guard = ["{kit}/tracker_mirror.py", "{kit}/adapters.py"]
+ceiling = 120
 subject = "kit"
 enforces = ["practice.gate"]
 stage = ["step.test"]

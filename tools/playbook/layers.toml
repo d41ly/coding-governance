@@ -46,7 +46,7 @@ uses = []
 tag = "layer.memory"
 kind = "core"
 definition = "the trail, what happened in a build, and the library, what generalizes beyond one"
-declares = ["point.memory.record-home", "point.memory.live-column", "point.memory.consult"]
+declares = ["point.memory.record-home", "point.memory.live-column", "point.memory.consult", "point.memory.ask-mirror"]
 uses = []
 
 [[layer]]
@@ -104,7 +104,7 @@ roles = ["gov-deployer"]
 programs = ["release"]
 definition = "adapters to outside services, each registered at the core point it serves under one header: remote CI as a verdict backend, notifications, cloud hosts, and deploy engines that promote a landed tree through environments"
 declares = []
-uses = ["point.flow.verdict-backend", "point.flow.release", "point.flow.ci-imports", "point.runtime.grant", "point.memory.record-home"]
+uses = ["point.flow.verdict-backend", "point.flow.release", "point.flow.ci-imports", "point.runtime.grant", "point.memory.record-home", "point.memory.ask-mirror"]
 
 [[layer]]
 tag = "layer.distribution"

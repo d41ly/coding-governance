@@ -128,6 +128,30 @@ name = "point.memory.consult"
 purpose = "a library the core consults, layer-library [consult]'s where the core reads it (PLAY-dOrderedCharter-17)"
 contract = "declared by the layer register's layer.memory row"
 
+# The ask tracker's one-way mirror (DEPL-dShippedRelease-22): the adapter that `integrations.tracker` names, every ask copied out
+# and nothing read back. `target` is where it writes, a word of `adapters.py`'s TRACKER_TARGETS. `spool` is the one there is, the file
+# `tracker-mirror/asks.json` of git's common directory, which an adapter to a service would read.
+[[point]]
+name = "point.memory.ask-mirror"
+purpose = "the one-way copy of the asks that integrations.tracker selects"
+contract = "a row carries the adapter header with kind tracker and a target; its run argv copies every ask of HEAD there, writes nothing in the tree and reads nothing back, and a read that failed leaves the last copy as it was (DEPL-dShippedRelease-22 S3, S4)"
+
+[[adapter]]
+point = "point.memory.ask-mirror"
+name = "mirror-out"
+kind = "tracker"
+run = ["{python}", "{tool}", "sync"]
+witness-source = "the sha field of the spool, the commit the asks were read at"
+probe = ["{python}", "{tool}", "probe"]
+fallback = "the ask backlog"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+target = "spool"
+kit = "integrations"
+anchor = "tracker_mirror.py"
+tenancy = "local"
+retention = "forever"
+region = "local"
+
 [[point]]
 name = "point.runtime.cadence"
 purpose = "Maintain and the Loop Review on maintain.host; gov's kit release, currency probe and adopter reading on kits.host"
@@ -746,6 +770,23 @@ events = []
 tenancy = "project"
 retention = "forever"
 region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The asks copied out for a tracker (DEPL-dShippedRelease-22 S6), on the host `kits.host` names. The program reads
+# `integrations.tracker` itself, and at `none`, the default, says so and ends. A period is run by one node of those that share the
+# remote, so the copy is fresh in that node's clone alone.
+[[adapter]]
+point = "point.cadence-items"
+name = "tracker-mirror"
+host-key = "kits.host"
+period = "daily"
+kit = "integrations"
+anchor = "tracker_mirror.py"
+run = ["{python}", "{tool}", "sync"]
+events = []
+tenancy = "local"
+retention = "forever"
+region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
 # The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's

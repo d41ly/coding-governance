@@ -3,7 +3,7 @@
 
     python adapters.py --check [<points file>]
     python adapters.py new <point> <name> --kind <k> --run <argv> --witness-source <text> --probe <argv> --fallback <text>
-                       [--grant <table>] [--cas native|built|none] [--kit <home> --anchor <file>]
+                       [--grant <table>] [--cas native|built|none] [--target spool] [--kit <home> --anchor <file>]
                        [--tenancy <t>] [--retention <r>] [--region <r>] [--points <points file>]
 
 THE HEADER is on the adapter's own `[[adapter]]` row of the runtime kit's point registry, `points.toml`:
@@ -18,6 +18,7 @@ THE HEADER is on the adapter's own `[[adapter]]` row of the runtime kit's point 
     run             the argv the adapter is run by, its words after it the kind's own; `{python}`, `{prefix}` and `{tool}` in it
                     and in `probe` are filled as the runtime kit's command adapters fill them, `{tool}` from `kit` and `anchor`
     cas             a `deploy-engine` row's: how it compares and swaps, `native`, `built` around it, or `none`
+    target          a `tracker` row's: where it writes, one of `TRACKER_TARGETS`
 
 `check_adapter_header(row)` answers why a row is refused, or None. `--check` runs it over every row that carries a `kind`, one
 line per refusal, and over a deploy engine's `check_engine_runs` too, the rule that joins its `cas` to the project's
@@ -135,9 +136,11 @@ from loop_witness import read_clean_env, run_tree_kill  # noqa: E402
 
 SAY = "adapter"
 #: The kinds a header may name, each later one joined by the unit that builds its first adapter.
-ADAPTER_KINDS = ("deploy-engine", "verify", "release-runner", "ci-job")
+ADAPTER_KINDS = ("deploy-engine", "verify", "release-runner", "ci-job", "tracker")
 #: How a deploy engine compares and swaps. `none` is the gap it declares: it then runs only where the operator runs it.
 CAS_VALUES = ("native", "built", "none")
+#: Where a tracker writes. `spool` is a file of this clone, and nothing that could send it on is a value.
+TRACKER_TARGETS = ("spool",)
 #: The registry a row is read from where the caller names none.
 POINTS_FILE = RUNTIME / "points.toml"
 #: The seconds one run and one probe may take, and the exits given to a run cut off there and to one that never started.
@@ -166,6 +169,8 @@ def check_adapter_header(row):
             return "%s is no argv of non-empty words" % field
     if any("{tool}" in word for word in row["run"] + row["probe"]) and not (row.get("kit") and row.get("anchor")):
         return "{tool} is named with no kit and anchor"
+    if row["kind"] == "tracker" and row.get("target") not in TRACKER_TARGETS:
+        return "target %r is none of %s" % (row.get("target"), ", ".join(TRACKER_TARGETS))
     # the operator may run any engine, so only a `cas` that is no word of `CAS_VALUES` is refused here
     return check_engine_runs(row, "operator") if row["kind"] == "deploy-engine" else None
 
@@ -303,7 +308,7 @@ def main(argv):
     for flag in ("--kind", "--run", "--witness-source", "--probe", "--fallback"):
         pn.add_argument(flag, default="")
     pn.add_argument("--grant", default='{"service": "local", "scopes": [], "secret": "anonymous"}')
-    for flag in ("--cas", "--kit", "--anchor"):
+    for flag in ("--cas", "--target", "--kit", "--anchor"):
         pn.add_argument(flag)
     for flag, value in (("--tenancy", "local"), ("--retention", "none"), ("--region", "local")):
         pn.add_argument(flag, default=value)
@@ -313,7 +318,7 @@ def main(argv):
         row = {"point": args.point, "name": args.name, "kind": args.kind, "run": parse_flag_value("--run", args.run or "[]"),
                "witness-source": args.witness_source, "probe": parse_flag_value("--probe", args.probe or "[]"),
                "fallback": args.fallback, "grant": parse_flag_value("--grant", args.grant),
-               **{k: v for k, v in (("cas", args.cas), ("kit", args.kit), ("anchor", args.anchor)) if v is not None},
+               **{k: v for k, v in (("cas", args.cas), ("target", args.target), ("kit", args.kit), ("anchor", args.anchor)) if v is not None},
                "tenancy": args.tenancy, "retention": args.retention, "region": args.region}
         print(write_adapter_row(row, args.points))
         return 0

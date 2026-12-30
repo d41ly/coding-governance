@@ -60,6 +60,11 @@
     {
       "id": "Bench",
       "kind": "class",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
+      "id": "Bench",
+      "kind": "class",
       "file": "tools/playbook/adopt_declarations.py"
     },
     {
@@ -206,6 +211,11 @@
       "id": "CurrencyWorld",
       "kind": "class",
       "file": "tools/run-gates/check_currency.py"
+    },
+    {
+      "id": "DeadProbe",
+      "kind": "class",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "DeadProbe",
@@ -9903,6 +9913,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "check_dead",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
       "id": "check_dead_probe",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
@@ -12973,6 +12988,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_mirror",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
       "id": "check_mirror_inputs",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -13193,6 +13213,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_none",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
       "id": "check_noop",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -13231,6 +13256,11 @@
       "id": "check_notes_case",
       "kind": "function",
       "file": "tools/govkit/kit_release.py"
+    },
+    {
+      "id": "check_nowhere",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "check_number",
@@ -16268,6 +16298,11 @@
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
+      "id": "check_shared",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
       "id": "check_shell",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -17445,6 +17480,11 @@
     {
       "id": "check_target",
       "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
+      "id": "check_target",
+      "kind": "function",
       "file": "tools/playbook/gov_code.py"
     },
     {
@@ -18521,6 +18561,11 @@
       "id": "check_worktree_unheld",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "check_write",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "check_write_plant",
@@ -20831,6 +20876,11 @@
       "id": "derive_ask_locators",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "derive_ask_mirror",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "derive_ask_seq",
@@ -26478,6 +26528,11 @@
       "file": "tools/loop/splice.py"
     },
     {
+      "id": "derive_spool_path",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
       "id": "derive_spread_start",
       "kind": "function",
       "file": "tools/runtime/pick.py"
@@ -31091,6 +31146,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "main",
@@ -41210,6 +41270,11 @@
     {
       "id": "read_head_sha",
       "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
+      "id": "read_head_sha",
+      "kind": "function",
       "file": "tools/lib/legacy_ledger.py"
     },
     {
@@ -42201,6 +42266,11 @@
       "id": "read_kit_conf",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "read_kit_copies",
+      "kind": "function",
+      "file": "tools/loop/guard.py"
     },
     {
       "id": "read_kit_descriptor",
@@ -60500,6 +60570,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/lexicon/selftest.py"
     },
     {
@@ -62231,6 +62306,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "run_fixture",
@@ -66075,6 +66155,11 @@
     {
       "id": "run_probe",
       "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
+    },
+    {
+      "id": "run_probe",
+      "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
@@ -67986,6 +68071,11 @@
       "id": "run_switch_probe",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_sync",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "run_systemd_swap",
@@ -79656,6 +79746,11 @@
       "id": "write_repair_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_replace",
+      "kind": "function",
+      "file": "tools/integrations/tracker_mirror.py"
     },
     {
       "id": "write_replace",

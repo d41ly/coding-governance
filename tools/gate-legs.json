@@ -895,6 +895,32 @@
     ]
   },
   {
+    "name": "tracker mirror selftest",
+    "tag": "leg.integrations.tracker-mirror-selftest",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "drives the copy of the asks past each read that fails",
+    "argv": [
+      "python",
+      "{prefix}/integrations/tracker_mirror.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/integrations/tracker_mirror.py",
+      "{prefix}/integrations/adapters.py"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 120,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "integrations release",
     "tag": "leg.integrations.integrations-release",
     "tests": [
