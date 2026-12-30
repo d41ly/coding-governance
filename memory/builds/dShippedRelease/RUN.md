@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: d188621ef1899cdb0689e0ddd6c2773b716f90f9
-phase: BUILDING
+witness: b7d96623d31a91500a90e9b5993243cf9cdc94c1
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/angry-blackburn-eca782
