@@ -69,7 +69,7 @@ was written, and no mail or notice left the node. The verdict on each item is in
 - AC34 — `ENDED` — the checker called in process over a scratch repository: a DEFERRED spec that names the path of a row leaves no such
   finding; flipped to OPEN it is held, with no `[path]` hit. With `ended-path` cut from `read_carried_tokens` the row is stale, exit 1.
 - AC35 — `python release_fixture.py --case pick-stop` — served by DEPL-dShippedRelease-86. The grep for `lacks` prints 0.
-- AC36 — `tools/template-size-highwater.txt` — it holds the row, written by `--bump`.
+- AC36 — `tools/template-size-highwater.txt` — it holds the row, written by `--bump`. The driver took the row out again after this pass: that spec is CLOSED, and the spec-token checker reds a terminal spec's row as stale.
 
 **Repaired first.** `tools/loop/stage_coverage.py`, by its `main` with no argument, over `check_loop` and `derive_part_claims`: exit 1 before the
 claim of `session-tick.sh`, exit 0 after it.
