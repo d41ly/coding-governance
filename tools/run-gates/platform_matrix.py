@@ -72,7 +72,7 @@ PLATFORM_WALK = 64
 RECORD_DIR = "platform-verdict"
 #: The emitted workflow, its job per platform and the step whose conclusion is the bar's: the names the template of
 #: `ci_emit.py` gives them, which a case of that file holds equal.
-CI_WORKFLOW, CI_JOB, CI_STEP = ".github/workflows/gov-bar.yml", "bar-", "the merge bar"
+CI_WORKFLOW, CI_JOB, CI_STEP = remote_verdict.EMITTED_WORKFLOW, "bar-", "the merge bar"
 
 
 # --------------------------------------------------------------------------------------------- the runner rows
@@ -395,16 +395,17 @@ class MatrixWorld:
         path.write_text(f"tree\t{tree}\nsha\t{sha}\nverdict\t{verdict}\nkind\tfull\nrun_id\tfx-2\nreused\t0\nreused_cache\t0\nselection\tnone\n",
                         encoding="utf-8", newline="\n")
 
-    def write_answers(self, name, sha, jobs):
-        """A folder of the saved answers of a push run at `sha`, `jobs` the conclusion of the bar step of each job by its platform."""
+    def write_answers(self, name, sha, jobs, workflow=CI_WORKFLOW, job=CI_JOB, step=CI_STEP):
+        """A folder of the saved answers of a push run of `workflow` at `sha`, `jobs` the conclusion of its `step` in each job
+        by what follows `job` in the job's name, a platform in the emitted workflow."""
         folder = self.root.parent / name
         folder.mkdir()
         base = "/repos/fx/fx"
         for path, body in (
-                (f"{base}/actions/workflows/gov-bar.yml/runs?head_sha={sha}&event=push&per_page=10", {"workflow_runs": [
-                    {"id": 7, "head_sha": sha, "event": "push", "path": CI_WORKFLOW, "status": "completed", "check_suite_id": 9}]}),
+                (f"{base}/actions/workflows/{workflow.rsplit('/', 1)[-1]}/runs?head_sha={sha}&event=push&per_page=10", {"workflow_runs": [
+                    {"id": 7, "head_sha": sha, "event": "push", "path": workflow, "status": "completed", "check_suite_id": 9}]}),
                 (f"{base}/actions/runs/7/jobs?per_page=100", {"jobs": [
-                    {"name": CI_JOB + platform, "steps": [{"name": CI_STEP, "conclusion": said}]} for platform, said in jobs.items()]}),
+                    {"name": job + tail, "steps": [{"name": step, "conclusion": said}]} for tail, said in jobs.items()]}),
                 (f"{base}/check-suites/9", {"app": {"slug": remote_verdict.APP_SLUG}})):
             (folder / remote_verdict.derive_response_name(path)).write_text(json.dumps(body), encoding="utf-8")
         return folder
@@ -417,9 +418,9 @@ class MatrixWorld:
             return None, remote_verdict.DERIVED_REFUSAL
         return (list(value) if every else value), ""
 
-    def run_verb(self, *argv, planted=True, **patches):
-        """`(exit, what it said)` of this program run over the scratch repository, each function `patches` names stood in for, and the
-        policy reader too unless `planted` is False."""
+    def run_verb(self, *argv, planted=True, program=None, **patches):
+        """`(exit, what it said)` of this program, or of the entry `program`, run over the scratch repository, each function `patches`
+        names stood in for, and the policy reader too unless `planted` is False."""
         me, said = sys.modules[__name__], io.StringIO()
         if planted:
             patches["read_policy_value"] = self.read_planted_value
@@ -431,7 +432,7 @@ class MatrixWorld:
             stack.enter_context(contextlib.chdir(self.root))
             stack.enter_context(contextlib.redirect_stdout(said))
             stack.enter_context(contextlib.redirect_stderr(said))
-            rc = main([str(word) for word in argv])
+            rc = (program or main)([str(word) for word in argv])
         return rc, said.getvalue()
 
     def check(self, what, ok, seen=""):
@@ -595,11 +596,8 @@ def check_ci_case(w):
     w.policy[remote_verdict.TRUST_KEY] = remote_verdict.TRUST[0]
     rc, said = w.run_verb("verify", "--sha", sha, "--ci-rows", answers)
     w.check("an unpinned workflow verifies nothing", rc == 1 and said.count("unverified · ci HELD · no pin: ") == 2, (rc, said))
-    sha = w.write_commit({CI_WORKFLOW: "on: push\n"})
-    w.policy[remote_verdict.PIN_KEY] = remote_verdict.derive_pin(w.root, sha, [CI_WORKFLOW])[1]
-    pinned = f"verified · ci GREEN · run 7 of {CI_WORKFLOW}, its pinned files at {sha[:8]} deriving the pin"
-    w.check_lines("DEPL-dShippedRelease-78 AC31: one the owner pinned does, and the pin covers this workflow and no other", w.run_verb(
-        "verify", "--sha", sha, "--ci-rows", w.write_answers("pinned", sha, both)), 0, *(f"platform — {name} · {pinned}" for name in both))
+    check_printed_pin(w, both)
+    sha = run_git(w.root, "rev-parse", "HEAD")[1]
     w.policy[remote_verdict.TRUST_KEY] = "app-only"
     for path in answers.iterdir():
         path.unlink()
@@ -609,6 +607,47 @@ def check_ci_case(w):
     rc, said = w.run_verb("verify", "--sha", sha, "--ci-rows", answers)
     w.check("DEPL-dShippedRelease-179 AC8: two remotes and none chosen says so, with the way to choose", rc == 1 and said.count(
         "unverified · ci DEAD PROBE · cannot choose a remote: ") == 2 and "GOV_REMOTE" in said and "github.com repository" not in said, (rc, said))
+
+
+def check_printed_pin(w, jobs):
+    """The pin is the line the shipped verb `remote_verdict.py pin` prints, set as printed. It grades `jobs` of the emitted workflow
+    alone in a project, then beside the `remote-ci` row's, which the same id grades too; and one moved workflow holds both back."""
+    key = remote_verdict.PIN_KEY
+    row = remote_verdict.check_backend("remote-ci", remote_verdict.read_backends(remote_verdict.TOOL_ROOT))
+
+    def set_printed_pin(files):
+        """A landed commit of `files`, the pin the verb prints there set -> its sha and the files the verb named."""
+        sha = w.write_commit(files)
+        rc, said = w.run_verb("pin", program=remote_verdict.main)
+        *named, last = said.splitlines() or [""]
+        w.policy[key] = last.partition(f'{key} = "')[2].rstrip('"') if rc == 0 else None
+        return sha, [line.split()[0] for line in named]
+
+    def read_both(name, sha):
+        """What `verify` answers over saved answers at `sha`, and the row's own verdict there."""
+        own = w.write_answers(f"{name}-row", sha, {"": "success"}, row["workflow"], row["job"], row["step"])
+        with mock.patch.object(remote_verdict, "read_policy_value", w.read_planted_value):
+            verdict = remote_verdict.read_remote_verdict(row, sha, read_tree_of(w.root, sha), repo=w.root, responses=own)
+        return w.run_verb("verify", "--sha", sha, "--ci-rows", w.write_answers(name, sha, jobs)), verdict
+
+    w.policy[key] = None
+    rc, said = w.run_verb("pin", program=remote_verdict.main)
+    w.check("a commit with no declared workflow has none to pin", rc == 2 and "holds no declared workflow" in said, (rc, said))
+    sha, named = set_printed_pin({CI_WORKFLOW: "on: push\n"})
+    pinned = f"verified · ci GREEN · run 7 of {CI_WORKFLOW}, its pinned files at %s deriving the pin"
+    w.check("the verb names the emitted workflow, where it is the only one", named == [CI_WORKFLOW], named)
+    w.check_lines("DEPL-dShippedRelease-78 AC31: the id it printed grades each platform", read_both("alone", sha)[0], 0,
+                  *(f"platform — {name} · {pinned % sha[:8]}" for name in jobs))
+    sha, named = set_printed_pin({row["workflow"]: "on: push\n"})
+    got, verdict = read_both("beside", sha)
+    w.check("beside the remote-ci workflow it names both", named == sorted([CI_WORKFLOW, row["workflow"]]), named)
+    w.check_lines("and one id grades each platform", got, 0, *(f"platform — {name} · {pinned % sha[:8]}" for name in jobs))
+    w.check("and the remote-ci backend", (verdict.state, verdict.witness) == ("GREEN", "witnessed"), verdict)
+    sha = w.write_commit({row["workflow"]: "on: [push, pull_request]\n"})
+    (rc, said), verdict = read_both("moved", sha)
+    w.check("one of the two moved holds both back", rc == 1 and said.count("unverified · ci HELD · the files ") == 2
+            and verdict.state == "HELD", (rc, said, verdict))
+    w.write_commit({row["workflow"]: "on: push\n"})
 
 
 def check_bar_case(w):

@@ -18,7 +18,8 @@ harness-hooks = ["SessionStart tools/runtime/session-binding.sh", "SessionStart 
 workflow-scripts = []
 skill-engines = []
 rendered-skills = []
-gotcha-classes = ["prefix-allowance-guard-speaks-one-shell.md"]
+gotcha-classes = ["prefix-allowance-guard-speaks-one-shell.md",
+  "tip-equality-where-containment-is-meant.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

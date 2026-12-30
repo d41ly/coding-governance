@@ -21,7 +21,8 @@ skill-engines = ["deploy-governance"]
 rendered-skills = []
 gotcha-classes = ["fixture-lacks-a-gate-the-consumer-has.md", "a-new-local-collides-in-a-long-function.md",
   "guard-above-a-fold-makes-its-fallback-dead.md", "verdict-printed-before-the-step-that-reverts-it.md",
-  "a-suite-types-a-count-the-tree-grows.md"]
+  "a-suite-types-a-count-the-tree-grows.md",
+  "supplied-input-dropped-without-a-word.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

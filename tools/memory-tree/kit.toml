@@ -17,10 +17,13 @@ records = [
 policies = [
   "annotations.grammar", "annotations.lookup", "annotations.resolve-scope", "asks.acceptance",
   "bar.inline-red-fixes", "build.unit-holders", "builds.slug-date", "builds.slug-style",
-  "builds.slug-words", "charter.override", "decisions.major", "gotchas.fields", "leases.offline",
-  "memory.item-budget", "memory.legacy-anchors", "memory.library-views", "memory.map-purpose",
-  "memory.over-budget", "memory.staged-render", "memory.superseded-slices", "retrofit.decisions",
-  "retrofit.practice-pending", "retrofit.reconstruct", "retrofit.widen", "reuse.propose",
+  "builds.slug-words", "charter.override", "decisions.major", "design.coverage",
+  "design.coverage.semantic", "design.forks", "design.handoff", "design.overlap", "design.reentry",
+  "design.streams-when", "gotchas.fields", "install.on-shim-call", "leases.offline", "memory.item-budget",
+  "memory.legacy-anchors", "memory.library-views", "memory.map-purpose", "memory.over-budget",
+  "memory.staged-render", "memory.superseded-slices", "retrofit.decisions", "retrofit.practice-pending",
+  "retrofit.reconstruct", "retrofit.unseeded", "retrofit.widen", "reuse.propose",
+  "tests.history-verdicts",
 ]
 resolves = ["policy", "run-gates"]
 requires = []

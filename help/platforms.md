@@ -30,11 +30,16 @@ for it.
 Know this before you leave the default:
 
 - **`bar`** starts a second whole bar inside yours. On Windows it reaches Linux through WSL, after the setup that
-  `run-held-wsl.sh --setup` does once. It runs your last commit, so over uncommitted changes it refuses and the leg is red. The platform your bar runs on gets no record of its own yet, so `verify` reads it `unverified`,
-  and a release under `bar` is refused.
+  `run-held-wsl.sh --setup` does once. It runs your last commit, so over uncommitted changes it refuses and the leg is red. The
+  platform your bar runs on is read from the verdict its own full bar left in this clone for the commit's tree: a green one reads
+  `verified` and a red one `red`. It reads `unverified` where no full bar left one, or where that verdict does not count, for example
+  because it reused earlier leg results. So run the full bar on a commit before you release it.
 - **`ci`** reads GitHub's public answer for the pushed commit, under the rules of the
   [`remote-ci` verdict](verdict-backends.md). Until you pin the workflow, or set `verdict.remote.trust = "app-only"`, each platform
-  reads `unverified` with `no pin`.
+  reads `unverified` with `no pin`. `python tools/run-gates/remote_verdict.py pin` prints the pin of your last commit. It has a line
+  for each workflow file it covers, `gov-bar.yml` and, where you have one, `remote-ci.yml`, and then one line to set in the policy
+  file. That one value serves this check and the `remote-ci` verdict. Set it again after a change to either file: until then both
+  are held.
 
 ## Ask what is known of a commit
 

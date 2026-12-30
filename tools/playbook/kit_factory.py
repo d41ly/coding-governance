@@ -15,7 +15,9 @@ THE GATE grades every descriptor `check_layers.read_descriptors` returns, by arm
   required      a key every kit carries, absent, or a `purpose` that is blank, over one line or past the cap
   type          a value that is not its field's type
   records       a member no row of memory-tree's record registry names
-  policies      a member no row of the policy catalogue names
+  policies      a member no row of the policy catalogue names, and a catalogue key that a file the kit ships quotes whole
+                and `policies` leaves out; for a kit marked not installable, a file under its home. A key of one word, such
+                as `verdict` or `floor`, is passed over: quoted, it is most often a field's name
   version       `version_from = { none = ... }` on a kit that ships a file
   installable   an `installable = false` kit with no `why_not_installable`, a `[[files]]` row a target would
                 receive, or a `[[gate_leg]]` row (DEPL-dShippedRelease-21 S1)
@@ -33,8 +35,9 @@ THE READERS. `read_kit_rows(root, ids)` answers the descriptors in install order
 declared interpreter floor as text.
 
 WHAT IT DOES NOT CHECK: a nested key, which the deployer's selfcheck grades in gov; `layer`, absent or not, and
-the points, which `check_layers.py` grades; whether a purpose describes its kit; whether a kit lists every record it writes and every policy it reads; and a
-sibling reached by a path literal or a computed home rather than by a literal `resolve_kit_dir` call.
+the points, which `check_layers.py` grades; whether a purpose describes its kit; whether a kit lists every record it writes; a policy key a kit reads that no
+quoted text of its code holds whole, one built of parts say, or that is one word; and a sibling reached by a path literal or
+a computed home rather than by a literal `resolve_kit_dir` call.
 
 Exit 0 green, 1 red, 2 a refusal: no descriptor, one that does not parse, a source that does not read, a
 `requires` cycle, or a name the factory will not take.
@@ -74,6 +77,10 @@ ARMS = ("unknown-key", "required", "type", "records", "policies", "version", "in
 #: arm: (the home of the kit holding its registry, the registry, its table), each member a row's `name`
 REGISTRIES = {"records": ("memory-tree", "record-kinds.toml", "record-kind"),
               "policies": ("policy", "catalogue.toml", "key")}
+#: a quoted text shaped as a policy key of two words or more
+QUOTED_KEY_RE = re.compile(r"""(["'])([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\1""")
+#: a file that plants keys and reads none for its kit: a suite, a fixture module or a file under `fixtures/`
+SUITE_FILE_RE = re.compile(r"(?:^|/)(?:[^/]*\.test\.[a-z]+|selftest[^/]*\.py|test_[^/]*\.py|[^/]*_fixture\.py|fixtures/.*)$")
 #: the deployer's registry, tree-relative: a tree holding it holds every kit, and the factory adds its row there
 REGISTRY = derive_tool_rel("govkit", "registry.toml")
 
@@ -269,6 +276,39 @@ def check_named_rows(root, kit_rel, kits, arm):
             for k in kits for m in rc.derive_set_value(k["desc"].get(arm)) if m not in held], None
 
 
+def check_read_policies(root, kit_rel, kits):
+    """The `policies` arm the other way: -> reds, one per catalogue key that code of a kit quotes and its `policies` leaves out,
+    at the first line that does. A kit marked `installable = false` ships nothing, so each tracked file under its home is its
+    code. Nothing where this tree holds no catalogue, which `check_named_rows` says."""
+    home, name, table = REGISTRIES["policies"]
+    try:
+        path = cl.resolve_kit_dir(home, name, pathlib.Path(root, kit_rel)) / name
+        held = {r.get("name") for r in read_toml_rows(path, table) or []}
+    except LookupError:
+        return []
+    except CoreRefused as exc:
+        raise KitRefused(str(exc)) from None
+    tracked, reds = cl.derive_tracked(pathlib.Path(root)), []
+    for k in kits:
+        whole = k["desc"].get("installable") is False and k["home"]
+        said = set(rc.derive_set_value(k["desc"].get("policies")))
+        for f in [p for p in tracked if p.startswith(k["home"] + "/")] if whole else k["files"]:
+            path = pathlib.Path(root, f)
+            if SUITE_FILE_RE.search(f) or not (f.endswith((".py", ".sh", ".js")) or cl.check_shell_file(path)):
+                continue
+            try:
+                lines = path.read_text(encoding="utf-8").split("\n")
+            except (OSError, UnicodeDecodeError) as exc:
+                raise KitRefused(f"{f} does not read ({type(exc).__name__}: {exc})") from None
+            for n, line in enumerate(lines, 1):
+                for key in (m[2] for m in QUOTED_KEY_RE.finditer(line) if not line.lstrip().startswith(("#", "//"))):
+                    if key in held and key not in said:   # one red per key, at its first line
+                        said.add(key)
+                        reds.append(("policies", k["id"], f"kit {k['id']} ({k['path']}) · {f} line {n} quotes the policy key {key}, "
+                                                          f"which `policies` leaves out · remedy: list it there"))
+    return reds
+
+
 def check_sibling_edges(root, kits):
     """The `requires` and `resolves` arms, both ways over one edge list: -> (reds, notes). An edge to a kit marked
     `installable = false` is passed over: no install holds it, so neither row could name it there."""
@@ -317,6 +357,7 @@ def check_kits(root):
     for arm in REGISTRIES:
         more, note = check_named_rows(root, kit_rel, kits, arm)
         reds, notes = reds + more, notes + ([note] if note else [])
+    reds += check_read_policies(root, kit_rel, kits)
     reds += [("version", k["id"], f"kit {k['id']} ({k['path']}) · version_from declares none and the kit ships "
                                   f"{len(k['files'])} file(s), {k['files'][0]} first · remedy: give it a version constant")
              for k in kits if k["files"] and "none" in rc.derive_set_value(list(k["desc"].get("version_from") or {}))]
@@ -432,6 +473,9 @@ PLANTS = {
     "no-descriptors": "an empty population",
     "unresolved-record": "a record kind no row names",
     "unresolved-policy": "a policy key no row names",
+    "undeclared-policy": "a policy key the kit's code quotes, and `policies` leaves out",
+    "declared-policy": "the same key, listed, beside a quoted key of one word",
+    "undeclared-policy-lib": "that key in the code of a kit marked not installable",
     "no-registries": "both unresolvable members in a tree holding neither registry",
     "none-version": "`none` on a kit shipping one file",
     "none-no-files": "`none` on a kit shipping nothing",
@@ -475,7 +519,8 @@ def build_kit_fixture(top, plant):
     alpha = 'requires = ["beta"]\n' if plant == "requires-cycle" else 'records = ["note"]\npolicies = ["a.b"]\n'
     extra = {"unknown-key": 'gaurd = "x"\n', "wrong-type": 'requires = "alpha"\n', "undeclared-edge": "",
              "resolved-edge": 'resolves = ["alpha"]\n', "stale-resolves": 'resolves = ["alpha"]\n',
-             "unresolved-record": 'records = ["no-such-record"]\n', "unresolved-policy": 'policies = ["no.such.key"]\n',
+             "unresolved-record": 'records = ["no-such-record"]\n', "unresolved-policy": 'policies = ["no.such.key"]\n', "undeclared-policy": 'requires = ["alpha"]\n',
+             "declared-policy": 'requires = ["alpha"]\npolicies = ["a.b"]\n',
              "no-registries": 'records = ["no-such-record"]\npolicies = ["no.such.key"]\n'}.get(plant, 'requires = ["alpha"]\n')
     beta = build_kit_text("beta", extra, *(['{ none = "x" }'] if plant in ("none-version", "none-no-files") else []))
     if plant == "missing-required":
@@ -486,21 +531,26 @@ def build_kit_fixture(top, plant):
         beta = beta.replace('role = "engine"', 'role = "project-owned"')
     part = "V = '1.0'\n"
     probe = "\n\ndef read_late(here):\n    return resolve_kit_dir('alpha', 'part.py', here)\n"
+    policy = "\n\ndef read_late(root):\n    return read_policy_value(root, 'a.b'), {'word': 1}\n"
     files = {
         f"{tool}/alpha/kit.toml": build_kit_text("alpha", alpha),
         f"{tool}/alpha/part.py": part,
         f"{tool}/beta/kit.toml": beta,
-        f"{tool}/beta/part.py": part + (probe if plant in ("undeclared-edge", "resolved-edge") else ""),
+        f"{tool}/beta/part.py": part + (probe if plant in ("undeclared-edge", "resolved-edge") else
+                                        policy if plant in ("undeclared-policy", "declared-policy") else ""),
         f"{kit_rel}/layers.toml": '[[layer]]\ntag = "layer.core"\nkind = "core"\n',
         REGISTRY: ('[[entry]]\nid = "alpha"\ndescriptor = "{prefix}/alpha/kit.toml"\n\n'
                    '# the exemptions\n[[exempt]]\npath = "x"\nwhy = "y"\n'),
         derive_tool_rel(*REGISTRIES["records"][:2]): '[[record-kind]]\nname = "note"\n',
-        derive_tool_rel(*REGISTRIES["policies"][:2]): '[[key]]\nname = "a.b"\n',
+        derive_tool_rel(*REGISTRIES["policies"][:2]): '[[key]]\nname = "a.b"\n\n[[key]]\nname = "word"\n',
         derive_tool_rel("lib", "python-floor.txt"): "3\n" if plant == "malformed-floor" else "3.15\n",
     }
     if plant and plant.startswith("lib-"):
         files[derive_tool_rel("lib", "kit.toml")] = build_lib_text(plant)
         files[f"{tool}/beta/part.py"] = part + probe.replace("'alpha', 'part.py'", "'lib', 'python-floor.txt'")
+    if plant == "undeclared-policy-lib":
+        files[derive_tool_rel("lib", "kit.toml")] = build_lib_text("lib-kept")
+        files[derive_tool_rel("lib", "reader.py")] = policy
     gone = {"no-registries": ("record-kinds.toml", "catalogue.toml"), "no-descriptors": ("kit.toml",)}.get(plant, ())
     for rel, text in files.items():
         if rel.rsplit("/", 1)[-1] in gone:

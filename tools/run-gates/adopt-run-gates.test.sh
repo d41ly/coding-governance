@@ -280,12 +280,13 @@ refuse_wrong_shell() {
 refuse_wrong_shell || exit 2
 PY=$(resolve_python) || exit 2
 
-FLOOR_ASSERTIONS=30
+FLOOR_ASSERTIONS=35
 # RAISED 17 -> 23 by TOOL-dWitnessedBar-56 on 2026-11-20 for TOOL-dWitnessedBar-45, whose pass left the
 # floor where it was: section 8's six, the no-govkit target's one, AC1's two, AC2's two and AC3's one.
 # Counted one per `ok … || nope` pair; this pass runs no suite.
 # RAISED 23 -> 27 by DEPL-dShippedRelease-10: the wiring verdict's four, one per `ok … || nope` pair.
 # RAISED 27 -> 30 by DEPL-dShippedRelease-54: section 10's three, one per target, each unconditional.
+# RAISED 30 -> 35 by the fix pass of DEPL-dShippedRelease-26: the five of `--kits` in section 9, one per `ok … || nope` pair.
 n=0
 bad=0
 ok()   { n=$((n+1)); echo "  ok   — $1"; }
@@ -493,6 +494,38 @@ out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
 [[ $out == *'ok   fxgood'* ]] \
   && ok "AC12 the passing kit keeps its own line beside the red" \
   || nope "AC12 the passing kit printed no line: $out"
+# The commit hook asks for its kits by id, `--kits <id>` (the closing review of dShippedRelease, L2): the kit asked for alone is run,
+# and an id that no descriptor of the tree holds is said to be absent and passes, which is why gov's own ids are read below.
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" --kits fxred 2>&1 ); rc=$?
+[ "$rc" = 1 ] && [[ $out == *'RED  fxred · exit 1'* ]] && [[ $out != *fxgood* ]] && [[ $out == *'1 check(s) run · 1 red'* ]] \
+  && ok "L2 --kits runs the failing kit alone, and exits 1 by its name" \
+  || nope "L2 --kits fxred did not red on that kit alone (rc=$rc): $out"
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" --kits fxgood 2>&1 ); rc=$?
+[ "$rc" = 0 ] && [ "$(grep -c 'kit-wiring: ok ' <<<"$out")" = 1 ] && [[ $out == *'ok   fxgood'* ]] && [[ $out == *'1 check(s) run · 0 red'* ]] \
+  && ok "L2 --kits runs the passing kit alone, beside a red one it was not asked for" \
+  || nope "L2 --kits fxgood did not pass with the one line (rc=$rc): $out"
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" --kits absent 2>&1 ); rc=$?
+[ "$rc" = 0 ] && [[ $out == *'absent · not installed here, nothing run'* ]] && [[ $out == *'0 check(s) run · 0 red'* ]] \
+  && ok "L2 --kits says that a kit the tree does not hold is not installed" \
+  || nope "L2 --kits absent did not say so (rc=$rc): $out"
+# In the tree this suite lies in, each id that a leg's `precommit` argv hands `--kits` is the id of a tracked descriptor, so the
+# hook never passes on a kit that moved. A manifest whose legs name none is no pass.
+run_ids_check() { # <file of leg rows> -> the ids asked for that no descriptor holds, exit 1 where there is one or none is asked for
+  ( cd "$KITDIR" && "$PY" -c 'import json, pathlib, sys, regen
+root = regen.derive_repo_root(pathlib.Path.cwd())
+held = {str(d.get("id")) for _rel, d in regen.read_descriptors(root, sys.argv[2])}
+argvs = [leg.get("precommit") or [] for leg in json.load(open(sys.argv[1], encoding="utf-8"))]
+asked = {kit for a in argvs if "--kits" in a for kit in a[a.index("--kits") + 1].split(",")}
+print("asked", len(asked), "· no descriptor", *sorted(asked - held))
+sys.exit(0 if asked and asked <= held else 1)' "$1" "${PFX%/}" 2>&1 )
+}
+out=$(run_ids_check "$KITDIR/../gate-legs.json"); rc=$?
+[ "$rc" = 0 ] && ok "L2 each kit id a commit-time argv names is a descriptor's" \
+  || nope "L2 a commit-time argv names a kit no descriptor holds, or none names one (rc=$rc): $out"
+printf '[{"name": "x", "precommit": ["python", "kit_wiring.py", "--kits", "unatended"]}]\n' > "$TMP/ids.json"
+out=$(run_ids_check "$TMP/ids.json"); rc=$?
+[ "$rc" = 1 ] && [[ $out == *'no descriptor unatended'* ]] && ok "L2 and a misspelled one is named" \
+  || nope "L2 a misspelled kit id was not named (rc=$rc): $out"
 printf 'echo "ran $1"; [ "$1" = own ]\n' > "$FXR/fxred/ask.sh"
 out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
 [ "$rc" = 0 ] && [[ $out == *'ok   fxred'* ]] \

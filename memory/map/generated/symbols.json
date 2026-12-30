@@ -14583,6 +14583,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "check_printed_pin",
+      "kind": "function",
+      "file": "tools/run-gates/platform_matrix.py"
+    },
+    {
       "id": "check_prior_close",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -15041,6 +15046,11 @@
       "id": "check_read_path",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "check_read_policies",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "check_read_set",
@@ -39623,6 +39633,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "read_closure_paths",
+      "kind": "function",
+      "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
       "id": "read_code_config",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -42384,6 +42399,11 @@
     },
     {
       "id": "read_hv_record",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_hw_record",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
     },
@@ -45196,6 +45216,11 @@
       "id": "read_page_commands",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "read_page_items",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "read_page_lines",
@@ -64683,6 +64708,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "run_hw",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_hygiene_offenders",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -64691,6 +64721,11 @@
       "id": "run_hygiene_three",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "run_ids_check",
+      "kind": "function",
+      "file": "tools/run-gates/adopt-run-gates.test.sh"
     },
     {
       "id": "run_ih",
@@ -73614,6 +73649,11 @@
     },
     {
       "id": "test_cadence",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_cadence_page",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
     },

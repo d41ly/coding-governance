@@ -431,7 +431,9 @@ fail=0
 # 686 -> 691, TOOL-aLapsedWaiver-1: arms 1t-f to 1t-j, one each. None gated. The block, cut from here, ran alone.
 # 691 -> 693, TOOL-aLapsedWaiver-1's closing review, M10: arms 1t-k and 1t-l. None gated. The block ran alone.
 # 693 -> 697, TOOL-aProppedDoor-1: arms 1t-m to 1t-p, one each. None gated. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=697
+# 697 -> 712, the closing review of dShippedRelease, M8: section 16b's fifteen, its measure step counted where it is skipped as well.
+# None gated. The section ran alone.
+FLOOR_ASSERTIONS=712
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5908,6 +5910,112 @@ run_wr >/dev/null
 check_hv_value "AC8 a dir holding both names moves nothing" \
   "$(<"$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
 rm -rf "$WR" 2>/dev/null || true
+
+# ---- 16b. THE MODES OF THE HELD-SUITE RUNNER. The closing review of dShippedRelease, M8 -------------------
+#    `run-held-wsl.sh` over a scratch repository of its own that carries the kit's programs, a manifest of two held legs, a plain one
+#    and the platform matrix's own, and three stubs: a runner that leaves the record it is told to, a `uname` that answers what it is
+#    told, and a `wsl.exe` that runs what follows its `-e` here, over a scratch mirror, on a PATH with no Windows system directory, as
+#    WSL's side has. HW_RUNNER says what each half's runner leaves by the word its run id holds: `<word>=red`, `<word>=none`, else green.
+#    WHAT THIS DOES NOT CHECK: a real distro, a real suite, `--setup`, `--paired`, and the owner's opt-in, which the legs here do not
+#    carry. The step that measures the install ahead of a bar is driven where this kit's `check_currency.py` can record alone or the
+#    script names that program, and said to be skipped where neither does.
+HW=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the held-suite runner's arm"; exit 2; }
+HWR="$HW/r"; HWK="$HWR/$KIT_REL"; mkdir -p "$HWK" "$HWR/.githooks" "$HW/bin"
+cp "$KITDIR"/*.py "$KITDIR/run-held-wsl.sh" "$KITDIR/gate-fingerprint.sh" "$HWK/"
+printf '__pycache__/\n' > "$HWR/.gitignore"
+printf 'GATE_WSL_MIRROR_DEFAULT=%s\nGATE_WSL_PARITY_RUNS=1\n' "$HW/mirror" > "$HWR/.githooks/gate-env.sh"
+printf 'held here\tit reads the registry\n' > "$HWK/windows-only-legs.txt"
+printf '[{"name": "held here", "argv": ["bash", "x.sh"], "subject": "kit"},\n {"name": "held there", "argv": ["bash", "x.sh"], "subject": "kit"},\n {"name": "plain", "argv": ["bash", "x.sh"]},\n {"name": "platform matrix", "argv": ["python", "{prefix}/run-gates/platform_matrix.py", "bar"]}]\n' > "$HWR/${PFX}gate-legs.json"
+printf 'import os, sys\nopen(os.environ["HW_LOG"], "a", encoding="utf-8").write("currency " + " ".join(sys.argv[1:]) + "\\n")\nsys.exit(1)\n' > "$HWK/check_currency.py"
+cat > "$HWK/run-gates.sh" <<'STUB'
+#!/usr/bin/env bash
+# The fixture's runner: what it was handed, in HW_LOG, and the run record and the lines HW_RUNNER asks for.
+names=$("$GOV_PYTHON" -c 'import json, sys
+sys.stdout.reconfigure(newline="")
+print("\n".join(leg["name"] for leg in json.load(open(sys.argv[1], encoding="utf-8"))))' "$GATE_LEGS")
+printf 'runner %s · full=%s · selftests=%s · %s\n' "${GATE_RUN_ID%-20*}" "$GATE_FULL" "$GATE_SELFTESTS" "${names//$'\n'/, }" >> "$HW_LOG"
+case " $HW_RUNNER " in
+  *" ${GATE_RUN_ID:5:3}=none "*) exit 2 ;;
+  *" ${GATE_RUN_ID:5:3}=red "*) verdict=RED word=FAIL ;;
+  *) verdict=GREEN word=ok ;;
+esac
+while IFS= read -r name; do printf 'GATE %-5s %s\n' "$word" "$name"; done <<<"$names"
+at=$(git rev-parse --absolute-git-dir)/gate-run/$GATE_RUN_ID; mkdir -p "$at"
+printf 'head\t%s\n' "$(git rev-parse HEAD)" > "$at/header"
+printf 'verdict\t%s\nfingerprint_end\t%s\ntree_moved\tno\n' "$verdict" "$(bash "${BASH_SOURCE[0]%/*}/gate-fingerprint.sh")" > "$at/verdict"
+[ "$verdict" = GREEN ]
+STUB
+printf '#!/usr/bin/env bash\necho "$HW_UNAME"\n' > "$HW/bin/uname"
+cat > "$HW/bin/wsl.exe" <<'STUB'
+#!/usr/bin/env bash
+# The fixture's WSL: the command after `-e`, here, with no directory on PATH that holds a Windows system program.
+while [ "$#" -gt 0 ] && [ "$1" != -e ]; do shift; done
+shift; unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL; kept=
+IFS=: read -ra dirs <<<"$PATH"
+for d in "${dirs[@]}"; do [ -e "$d/tasklist.exe" ] || kept="${kept:+$kept:}$d"; done
+PATH=$kept exec "$@"
+STUB
+chmod +x "$HW/bin/uname" "$HW/bin/wsl.exe"
+( cd "$HWR" && git init -q --template= -b main . && git add -A && git commit -qm base \
+    && git clone -q --no-checkout --origin win "$HWR" "$HW/mirror" ) >/dev/null 2>&1
+_hwbin=$(cygpath -u "$HW/bin" 2>/dev/null) || _hwbin=$HW/bin
+# run_hw — the script in the scratch repository, its three stubs first on PATH, with no record and no log line of an earlier run.
+run_hw() { # uname · HW_RUNNER · the script's arguments -> HW_RC, HW_OUT, and HW_LOG's lines in HW_SAID
+  local u=$1 r=$2; shift 2
+  rm -rf "$HWR/.git/platform-verdict"; : > "$HW/log"
+  HW_OUT=$( cd "$HWR" && env PATH="$_hwbin:$PATH" GOV_PYTHON="$PYBIN" HW_UNAME="$u" HW_RUNNER="$r" HW_LOG="$HW/log" \
+      GATE_FULL= GATE_SELFTESTS= bash "$KIT_REL/run-held-wsl.sh" "$@" 2>&1 < /dev/null ); HW_RC=$?
+  HW_SAID=$(grep '^runner ' "$HW/log")
+}
+# read_hw_record — what the script filed for the platforms, one word group each.
+read_hw_record() { # -> `<platform> <verdict> <kind>` of each record filed at the fixture's commit, by `·`
+  local f out=; for f in "$HWR/.git/platform-verdict/$HW_SHA"/*; do
+    [ -f "$f" ] && out="${out:+$out · }${f##*/} $(awk -F'\t' '$1 == "verdict" || $1 == "kind" { printf "%s%s", s, $2; s = " " }' "$f")"
+  done; printf '%s' "${out:-none}"
+}
+HW_SHA=$(git -C "$HWR" rev-parse HEAD); HW_WIN=MINGW64_NT-10.0
+# --native: the half of the host that `uname` names, in a clone, its verdict filed and exited by.
+for _hwc in "ok|0 · linux GREEN held" "nat=red|1 · linux RED held" "nat=none|2 · linux NONE held"; do
+  run_hw Linux "${_hwc%%|*}" --native
+  check_hv_value "M8 --native over a runner that is told ${_hwc%%|*}" "$HW_RC · $(read_hw_record)" "${_hwc#*|}"
+done
+check_hv_value "M8 --native runs its half as a held run asks, and no other leg" "$HW_SAID" \
+  "runner held-native · full=1 · selftests=1 · held there"
+run_hw Darwin ok --native
+check_hv_value "M8 --native on a host no row names runs nothing" "$HW_RC · $(read_hw_record) · $HW_SAID" "2 · none · "
+# --half <S> <tree> <out> bar: what `--bar` runs inside WSL. The plain bar, so nothing asks the runner for a held suite.
+git clone -q "$HWR" "$HW/tree" 2>/dev/null
+if command -v tasklist.exe >/dev/null 2>&1; then
+  run_hw "$HW_WIN" ok --half "$HW_SHA" "$HW/tree" "$HW/half0"
+  check_hv_value "M8 --half refuses where a Windows system program is on PATH" "$HW_RC · $HW_SAID" "2 · "
+else
+  echo "canary: SKIP --half beside a Windows system program — this host has none on PATH"; n=$((n+1))
+fi
+HW_OUT=$( cd "$HWR" && : > "$HW/log" && env PATH="$_hwbin:$PATH" GOV_PYTHON="$PYBIN" HW_RUNNER=ok HW_LOG="$HW/log" GATE_FULL=1 GATE_SELFTESTS=1 \
+    wsl.exe -e bash "$HW/tree/$KIT_REL/run-held-wsl.sh" --half "$HW_SHA" "$HW/tree" "$HW/half" bar 2>&1 < /dev/null ); HW_RC=$?
+check_hv_value "M8 --half with bar writes a half of the kind bar" "$HW_RC · $(awk -F'\t' '$1 == "kind" || $1 == "runner_rc" { printf "%s ", $2 }' "$HW/half/meta" 2>/dev/null)" "0 · bar 0 "
+check_hv_value "M8 ...and empties what asks for a full bar and a held suite, over the whole manifest less the matrix's leg" \
+  "$(grep '^runner ' "$HW/log")" "runner held-wsl-tree · full= · selftests= · held here, held there, plain"
+if grep -q 'record-only' "$KITDIR/check_currency.py" || grep -q 'check_currency\.py' "$KITDIR/run-held-wsl.sh"; then
+  check_hv_value "M8 the install is measured ahead of that bar, and a measure that fails ends nothing" \
+    "$(awk '{ printf "%s ", $1 == "currency" ? $1 " " $2 : $1 }' "$HW/log")" "currency measure runner "
+else
+  echo "canary: SKIP the measure step ahead of the plain bar — neither this kit's check_currency.py nor its run-held-wsl.sh knows one"; n=$((n+1))
+fi
+# --bar, from the Windows side: that half over the mirror, its record the kind bar and its exit the record's.
+for _hwc in "ok|0 · linux GREEN bar" "wsl=red|1 · linux RED bar"; do
+  run_hw "$HW_WIN" "${_hwc%%|*}" --bar
+  check_hv_value "M8 --bar over a runner that is told ${_hwc%%|*}" "$HW_RC · $(read_hw_record)" "${_hwc#*|}"
+done
+# No argument: both halves, a record for each platform, and the combiner's own exit whatever either record says.
+for _hwc in "ok|0 · linux GREEN held · windows-gitbash GREEN held" "win=red|1 · linux GREEN held · windows-gitbash RED held" \
+            "wsl=none|2 · linux NONE held · windows-gitbash GREEN held"; do
+  run_hw "$HW_WIN" "${_hwc%%|*}"
+  check_hv_value "M8 a combined run over a runner that is told ${_hwc%%|*}" "$HW_RC · $(read_hw_record)" "${_hwc#*|}"
+done
+check_hv_value "M8 ...each half runs its own held legs" "$(sort <<<"$HW_SAID")" \
+  "$(printf 'runner held-windows · full=1 · selftests=1 · held here\nrunner held-wsl · full=1 · selftests=1 · held there')"
+rm -rf "$HW" 2>/dev/null || true
 
 # ---- 17. THE PROCESS-MONITOR SPAWNS WRITE NO BYTECODE. TOOL-dSteadyBar-12 M5 --------------------------
 #    A scratch repository with no ignore file, carrying a `.process-monitor.conf` and a stub kit whose
