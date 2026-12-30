@@ -697,3 +697,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T18:00:09Z dispatch · item fb72e8b7 DEPL-dShippedRelease-144 · reason tools/runtime/owner_items.py tools/runtime/owner_fixture.py tools/runtime/intake.py tools/runtime/selftest.py tools/runtime/README.md tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/loop_parents.py tools/loop/README.md tools/push-main.sh tools/push-main.test.sh tools/memory-tree/door_fixture.py help/runtime.md help/deploy.md
 
 2026-12-30T18:00:12Z brief · item DEPL-dShippedRelease-144 · reason e23eeb5789b5 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-144-fix-round2.md
+2026-12-30T18:02:28Z draw · fix-pass · DEPL-dShippedRelease-78 · 26/256 · 20261230T180228Z-584af5
+
+2026-12-30T18:02:28Z dispatch · item bb614b6b DEPL-dShippedRelease-78 · reason tools/govkit/codex_targets.py tools/govkit/govkit.py tools/govkit/offer.py tools/govkit/kit_walk.py tools/govkit/upgrade_steps.py tools/govkit/selftest.py tools/govkit/docs_leg.py tools/govkit/usage.toml tools/govkit/registry.toml tools/gate-legs.json tools/run-gates/run-gates.test.sh tools/run-gates/README.md tools/policy/catalogue.toml tools/runtime/points.toml tools/runtime/points.py help/reference .governance/policy.json help/offers.md help/install.md help/update-edits.md help/currency.md memory/gotchas memory/map/features memory/guides/SESSION-KICKOFF.md
+
+2026-12-30T18:02:33Z brief · item DEPL-dShippedRelease-78 · reason a1264c2217de memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-fix-round2.md
