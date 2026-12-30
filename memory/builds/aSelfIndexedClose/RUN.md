@@ -9,12 +9,21 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+units-at-landing: TOOL-aSelfIndexedClose-1 TOOL-aSelfIndexedClose-2
+hold-run: 
+hold-streak: 1 · at f2598c8c
+resume-owed: none · owner
+held-at: 2026-12-30T02:38:50Z
+hold-reason: the work is done and the full bar is green over 6fae5630c7; the owner asked to be asked before any merge or push
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: 0ac52fdf9fb7a71608514b34cce5784739eff488 · park · 0 touching
+refreshed-at: 0ac52fdf9fb7a71608514b34cce5784739eff488 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1247828f9db80c379180e178b5599738630200af
-phase: VERIFYING
+witness: f2598c8caa5ba675ee8e5e074f6cb38127526447
+phase: HELD
 may: none
 mode: slug
 run-branch: refs/heads/branch/aSelfIndexedClose
@@ -59,3 +68,7 @@ base: ae71ccf857b576ed324d69780a9c84062dbc18e0
 2026-12-30T00:56:32Z brief · item TOOL-aSelfIndexedClose-2 · reason d12483ff7fec memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-2-fix-round1.md
 
 2026-12-30T01:17:23Z review · item aSelfIndexedClose · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 0
+
+2026-12-30T02:38:54Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aSelfIndexedClose && bash tools/push-main.sh --land --slug aSelfIndexedClose && bash tools/unattended/unattended.sh --settle aSelfIndexedClose
+
+2026-12-30T02:38:54Z hold · item owner-decision · reason until owner · reaped 20aa55f2 · resume none(owner)
