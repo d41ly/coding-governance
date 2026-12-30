@@ -2,7 +2,8 @@
 
 You are wiring the **full coding-governance chain** into a target project. Follow this top to bottom;
 verify after every step. This file is agent-facing: imperative steps, exact commands, explicit
-derive-vs-ask calls.
+derive-vs-ask calls. Where a section's position disagrees with the rendered order of the kits, the
+rendered order wins.
 
 **The chain is three composing layers:**
 
@@ -29,6 +30,52 @@ install. An empty or absent `prefix` there means `tools`, so `deploy.toml` canno
 Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
 
 ---
+
+## The operator order — install and update
+
+Each kit stands after the kits it requires: `govkit apply` orders a selection by the same rule, and
+`govkit update` walks the receipt's `kits` in the order `apply` wrote them, then any kit the default
+set gained after them; a path spells a kit's folder in gov, and only the review harness moves, from
+`<prefix>/workflows/` to `<prefix>/review-harness/`, where `govkit` installs it.
+
+<!-- gov:runbook-order -->
+| # | Kit | Purpose | Requires | Install | Update | Verify |
+|---|---|---|---|---|---|---|
+| 1 | `branch-reconcile` | which branches and worktrees landed, and which still hold work | — | `bash <prefix>/branch-reconcile/adopt-branch-reconcile.sh --scaffold` | `bash <prefix>/branch-reconcile/adopt-branch-reconcile.sh --scaffold` | `bash <prefix>/branch-reconcile/adopt-branch-reconcile.sh --check` |
+| 2 | `check-install-prefix` | no shipped file spells a kit path as if every project installed under one directory | — | conditional | — | — |
+| 3 | `check-line-length` | a declared maximum line length for agent-instruction prose | — | conditional | — | — |
+| 4 | `check-placeholders` | no placeholder survives in a filled charter | — | conditional | — | — |
+| 5 | `check-testsuite-counts` | every self-test the bar runs prints the assertion count it executed, against a floor | — | — | — | — |
+| 6 | `check-wiring` | detects tools installed but not wired in this repository, and wires the safe ones | — | — | — | — |
+| 7 | `gate-lint` | drop-in source-hygiene scans | — | — | — | — |
+| 8 | `improve` | whether one commit is a proven improvement, and the step that looks for one before a build closes | — | — | — | — |
+| 9 | `kickoff-manifest` | holds a project's kickoff manifest to what the repository shows | — | — | — | — |
+| 10 | `lexicon` | a declared naming vocabulary, gated | — | `bash <prefix>/lexicon/adopt-lexicon.sh --scaffold` | `bash <prefix>/lexicon/adopt-lexicon.sh --render` | `bash <prefix>/lexicon/adopt-lexicon.sh --check` |
+| 11 | `memory-tree` | structured, machine-linted project memory | — | `bash <prefix>/memory-tree/adopt-memory-tree.sh --scaffold` | `bash <prefix>/memory-tree/adopt-memory-tree.sh --render` ; `bash <prefix>/memory-tree/adopt-memory-tree.sh --render` ; `bash <prefix>/memory-tree/adopt-memory-tree.sh --arm-routing` ; `bash <prefix>/memory-tree/adopt-memory-tree.sh --seed-pins` | — |
+| 12 | `playbook` | the charter's placeholder and block declarations, which the renderer reads | — | — | — | — |
+| 13 | `process-monitor` | find, report and kill the processes an agent session forgot | — | `bash <prefix>/process-monitor/adopt-process-monitor.sh` | — | `bash <prefix>/process-monitor/adopt-process-monitor.sh --check` |
+| 14 | `pytest-parallel-guardrails` | bounded, attributable parallel test runs | — | — | — | — |
+| 15 | `run-gates` | the merge-bar runner over a leg manifest, its harnesses, and the adopter that wires it | — | `bash <prefix>/run-gates/adopt-run-gates.sh` | `bash <prefix>/run-gates/run-held-wsl.sh --leg python <prefix>/run-gates/pass_legs.py --apply` | `bash <prefix>/run-gates/adopt-run-gates.sh --check` |
+| 16 | `runlog` | one line grammar for run logs, and one reader for them | — | `bash <prefix>/runlog/adopt-runlog.sh --scaffold` | `bash <prefix>/runlog/adopt-runlog.sh --scaffold` | `bash <prefix>/runlog/adopt-runlog.sh --check` |
+| 17 | `codebase-map` | a self-verifying feature/inventory map for any repo | `memory-tree` | `bash <prefix>/codebase-map/adopt-codebase-map.sh --scaffold` | — | — |
+| 18 | `drift-audit` | a measured report of where a repository's records and code no longer match | `memory-tree` | `bash <prefix>/drift-audit/adopt-drift-audit.sh` | `bash <prefix>/drift-audit/adopt-drift-audit.sh` | `bash <prefix>/drift-audit/adopt-drift-audit.sh --check` |
+| 19 | `loop` | the loop's definition: the gov steps, and where each workflow sits in them | `memory-tree`, `run-gates` | `bash <prefix>/loop/adopt-loop.sh --check` | — | `bash <prefix>/loop/adopt-loop.sh --check` |
+| 20 | `policy` | one file for a repository's policy, and the catalogue that is its schema | `memory-tree` | `bash <prefix>/policy/adopt-policy.sh --scaffold --preset <preset>` | `bash <prefix>/policy/adopt-policy.sh --scaffold` | `bash <prefix>/policy/adopt-policy.sh --check` |
+| 21 | `push-main` | the sanctioned lander for a push to the default branch | `run-gates` | — | — | — |
+| 22 | `playbook-render` | the charter renderer | `playbook`, `memory-tree`, `policy` | `bash <prefix>/playbook/adopt-playbook.sh --target .` | `bash <prefix>/playbook/adopt-playbook.sh --target .` | `bash <prefix>/playbook/adopt-playbook.sh --target . --check` |
+| 23 | `runtime` | the one act launcher, and the spike that measured what it launches | `policy` | `bash <prefix>/runtime/adopt-runtime.sh --scaffold` | — | `bash <prefix>/runtime/adopt-runtime.sh --check` |
+| 24 | `check-microformats` | grades the charter's micro-format definitions against their own grammar | `playbook-render` | — | — | — |
+| 25 | `memory-recall` | ask your decision corpus a question, get the records that answer it | `memory-tree`, `playbook-render` | `bash <prefix>/memory-recall/adopt-memory-recall.sh --scaffold` | `bash <prefix>/memory-recall/adopt-memory-recall.sh --scaffold` | `bash <prefix>/memory-recall/adopt-memory-recall.sh --check` |
+| 26 | `settings-merge` | wires a hook into a repository's agent settings, once however often it runs | `runtime` | `python <prefix>/settings-merge.py` | — | — |
+| 27 | `agent-cap` | the hooks kit: the write gate, the turn-end format guard, and the grammar the guards enforce | `settings-merge`, `kickoff-manifest` | `python <prefix>/settings-merge.py` | — | — |
+| 28 | `check-agent-cap-restatement` | no live prose states the fan-out bound as a bare number | `agent-cap` | — | — | — |
+| 29 | `review-harness` | the review harness and the gates over it | `agent-cap`, `policy` | — | `bash <prefix>/workflows/check-protocol-parity.test.sh --render --tracked-only` | — |
+| 30 | `roles` | the role catalogue: one agent definition per role, the workflow table, and the checker | `kickoff-manifest`, `memory-tree`, `loop`, `agent-cap`, `policy` | `bash <prefix>/roles/adopt-roles.sh --scaffold` | `bash <prefix>/roles/adopt-roles.sh --scaffold` | `bash <prefix>/roles/adopt-roles.sh --check` |
+| 31 | `unattended` | the driver and the contract of a run that nobody is watching | `memory-tree`, `review-harness`, `kickoff-manifest`, `loop`, `playbook-render`, `policy` | `bash <prefix>/unattended/adopt-unattended.sh` | `bash <prefix>/unattended/adopt-unattended.sh` | `bash <prefix>/unattended/adopt-unattended.sh --check` |
+| 32 | `integrations` | adapters to outside services: the header every adapter carries, and the release of a landed commit through environments | `loop`, `runtime`, `unattended` | `python <prefix>/integrations/ci/ci_emit.py render --target .` | `python <prefix>/integrations/ci/ci_emit.py render --target .` | — |
+| — | `govkit` | the deployer that installs, checks and updates the kits in a target | — | not installable: the deployer itself: it runs on the deployer machine and is never installed into a target | — | — |
+| — | `lib` | the canonical copy of every primitive a shipped kit carries inline | — | not installable: gov-internal: copy-installed kits carry its primitives inline, so nothing reaches for this directory in a target | — | — |
+<!-- /gov:runbook-order -->
 
 ## 0 — Preconditions + the decisions to lock first
 

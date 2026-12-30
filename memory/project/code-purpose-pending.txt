@@ -1267,6 +1267,7 @@ tools/govkit/census.test.sh::has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513
 tools/govkit/census.test.sh::mkadopter	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/census.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/census.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/check_runbook_parity.py::RegionError.__init__	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
 tools/govkit/check_runbook_parity.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/docs_leg.py::build_docs_fixture.write_edit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/docs_leg.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1464,6 +1465,7 @@ tools/govkit/selftest.py::check_roles_install.run_wiring	none	1	a052fc6b1c3de8f6
 tools/govkit/selftest.py::check_routed_waivers_step.build_waived	none	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	seeded
 tools/govkit/selftest.py::check_routed_waivers_step.read_files	none	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	seeded
 tools/govkit/selftest.py::check_routed_waivers_step.run_step	none	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	seeded
+tools/govkit/selftest.py::check_runbook_population.derive_said	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
 tools/govkit/selftest.py::check_shipped_verb.check_epoch_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_skill_home.run_plan	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/govkit/selftest.py::check_source_mode.run_gitc	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3370,6 +3372,13 @@ tools/playbook/instruction_units.py::arm_render	none	1	a052fc6b1c3de8f630a8aa83d
 tools/playbook/instruction_units.py::arm_render.read_fixture_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instruction_units.py::arm_renderers	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instruction_units.py::arm_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/instruction_units.py::arm_runbook_hand_edit	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_lock	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_not_installable	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_order	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_refusals	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_stale	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/instruction_units.py::arm_runbook_tokens	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
 tools/playbook/instruction_units.py::arm_schema	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instruction_units.py::arm_slots	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instruction_units.py::arm_statements	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3502,6 +3511,7 @@ tools/playbook/render_playbook.py::check_link_target	none	1	a052fc6b1c3de8f630a8
 tools/playbook/render_playbook.py::check_override_arms.check_sentence	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_override_arms.resolve_no_kit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_reference_arms.run_reference	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/render_playbook.py::check_runbook_order.derive_split	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
 tools/playbook/render_playbook.py::check_same_bytes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::check_scope_arms.run_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::derive_ci_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3519,6 +3529,8 @@ tools/playbook/render_playbook.py::derive_worktree_root	none	1	a052fc6b1c3de8f63
 tools/playbook/render_playbook.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::read_landing.read	none	1	5011f58edb7d4aa8854e7b6d713cddc644f74d74	seeded
 tools/playbook/render_playbook.py::render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/render_playbook.py::render_runbook_order.render_install	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
+tools/playbook/render_playbook.py::render_runbook_order.render_text	none	1	bd2200121556cb08553cc7a0541deb79a76c0ebd	seeded
 tools/playbook/render_playbook.py::render_unit_slots.render_slot	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::resolve_declaration_paths.derive_one	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/render_playbook.py::resolve_kit_paths.derive_spelling	none	1	71d4842bc9a26bcef5f3fa3173decd0722cfc9d5	seeded

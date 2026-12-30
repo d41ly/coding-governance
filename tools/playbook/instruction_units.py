@@ -252,7 +252,9 @@ LEGACY_MARK_RE = re.compile(r"<!-- /?gov:legacy src=(\S+) -->")
 REGISTERED_COMMANDS = ("git rev-parse --abbrev-ref HEAD",)
 #: seconds a registered command may run before its render is refused
 CMD_TIMEOUT_S = 30
-RENDERERS = ("playbook:charter", "playbook:entry-files", "kit-adopter", "hand")
+#: the renderer whose row alone carries `region`: it writes one region of a file people write (DEPL-dShippedRelease-9)
+RUNBOOK_RENDERER = "playbook:runbook"
+RENDERERS = ("playbook:charter", "playbook:entry-files", RUNBOOK_RENDERER, "kit-adopter", "hand")
 
 
 class LockError(ValueError):
@@ -1071,7 +1073,8 @@ def derive_instruction_files(root) -> list:
 
 
 def read_renderers(root) -> list[dict]:
-    """`renderers.toml`'s `[[target]]` rows, their tokens filled; raises UnitRowError on one it cannot read."""
+    """`renderers.toml`'s `[[target]]` rows, `paths` with their tokens filled, `renderer`, and `region`, "" on a row
+    whose renderer writes the whole file; raises UnitRowError on one it cannot read."""
     path = derive_kit_file(root, RENDERERS_TABLE)
     try:
         rows = tomllib.loads(path.read_text(encoding="utf-8")).get("target") or []
@@ -1082,7 +1085,10 @@ def read_renderers(root) -> list[dict]:
         paths, renderer = row.get("paths"), row.get("renderer")
         if not isinstance(paths, list) or not paths or not isinstance(renderer, str):
             raise UnitRowError(f"{path.as_posix()}: target row {i} carries no `paths` list and `renderer`")
-    return [{"paths": [p.format(**tokens) for p in r["paths"]], "renderer": r["renderer"]} for r in rows]
+        if not isinstance(row.get("region", ""), str):
+            raise UnitRowError(f"{path.as_posix()}: target row {i} carries a `region` that is no text")
+    return [{"paths": [p.format(**tokens) for p in r["paths"]], "renderer": r["renderer"], "region": r.get("region", "")}
+            for r in rows]
 
 
 def check_path_match(path, pattern) -> bool:
@@ -1098,13 +1104,20 @@ def check_renderers(root) -> list[str]:
     """S4, both ways: each instruction file claimed by exactly one row, each row's path claiming a file, and
     each renderer one the table knows. An empty population is red, never green. A `writes` path of this kit's
     `kit.toml` `[[regenerate]]` rows that `INSTRUCTION_PATHSPECS` names and no `playbook:` row claims is red,
-    so an instruction file's writer is never declared twice with no join (PLAY-dOrderedCharter-49 S64)."""
+    so an instruction file's writer is never declared twice with no join (PLAY-dOrderedCharter-49 S64). A row carrying
+    `region` claims no whole file and leaves both compares: the runbook scope grades its path, and only its renderer
+    may carry the key, so no other row leaves a compare by it (DEPL-dShippedRelease-9 S2)."""
     say = "render-playbook: red · renderers"
     rows, files = read_renderers(root), derive_instruction_files(root)
     reds = [] if files else [f"{say} · INSTRUCTION_PATHSPECS matches no tracked file"]
     for row in rows:
         if row["renderer"] not in RENDERERS:
             reds.append(f"{say} · {row['renderer']!r} is no renderer · remedy: use one of {', '.join(RENDERERS)}")
+        if bool(row["region"]) != (row["renderer"] == RUNBOOK_RENDERER):
+            reds.append(f"{say} · a row of {row['renderer']} carries the region {row['region']!r} · remedy: `region` belongs "
+                        f"to {RUNBOOK_RENDERER} alone, which owes one")
+    rows = [r for r in rows if r["renderer"] != RUNBOOK_RENDERER]
+    for row in rows:
         for pattern in row["paths"]:
             if not any(check_path_match(f, pattern) for f in files):
                 reds.append(f"{say} · {pattern} claims no instruction file · remedy: drop the path from "
@@ -2253,10 +2266,12 @@ ONE_FACT_ROWS = ('[[unit]]\ntag = "unit.a"\nlevel = 3\ntype = "directive"\ntext 
                  '[[unit]]\ntag = "unit.b"\nlevel = 3\ntype = "directive"\ntext = "MUST land through it."\n')
 TWO_TERMS = ('[[unit]]\ntag = "unit.c"\nlevel = 3\ntype = "definition"\ntext = "level — a place on the ladder"\n\n'
              '[[unit]]\ntag = "unit.d"\nlevel = 3\ntype = "definition"\ntext = "level — a height of a document"\n')
+RUNBOOK_FILE, RUNBOOK_MARKS = "WIRE-INTO-PROJECT.md", ("<!-- gov:runbook-order -->", "<!-- /gov:runbook-order -->")
+RUNBOOK_ROW = f'[[target]]\npaths = ["{RUNBOOK_FILE}"]\nrenderer = "playbook:runbook"\nregion = "gov:runbook-order"\n'
 GATE_TABLE = ('[[target]]\npaths = ["{charter}"]\nrenderer = "playbook:charter"\n\n'
               '[[target]]\npaths = ["CLAUDE.md"]\nrenderer = "playbook:entry-files"\n\n'
               '[[target]]\npaths = [".claude/agents/*.md"]\nrenderer = "kit-adopter"\n\n'
-              '[[target]]\npaths = ["memory/guides/KEPT.md"]\nrenderer = "hand"\n')
+              '[[target]]\npaths = ["memory/guides/KEPT.md"]\nrenderer = "hand"\n\n' + RUNBOOK_ROW)
 GATE_FILES = {".memory-tree.conf": 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n', "AGENTS.md": "# fixture charter\n",
               "CLAUDE.md": "@AGENTS.md\n", ".claude/agents/a.md": "an agent\n", "memory/guides/KEPT.md": "a guide\n"}
 GATE_LEGACY = "AGENTS.md\nCLAUDE.md\n.claude/agents/a.md\nmemory/guides/KEPT.md\n"
@@ -3053,6 +3068,245 @@ def arm_drive_default_route(c):
             f"refused with {got!r}" if got else f"drive lines {drive!r}")
 
 
+# ---------------------------------------------------------------- the runbook's operator order (DEPL-dShippedRelease-9)
+RUNBOOK_TEXT = "# a runbook\n\nProse a hand wrote.\n\n{}\n{}\n\n## 0\n\nMore prose.\n".format(*RUNBOOK_MARKS)
+RUNBOOK_HEAD = "| # | Kit | Purpose | Requires | Install | Update | Verify |\n|---|---|---|---|---|---|---|\n"
+RUNBOOK_REMEDY = ("remedy: change the kit's descriptor, never this region, then run render_playbook.py --render-scope runbook")
+
+
+def write_runbook_kit(c, name, extra="", adopt="", tail=""):
+    """One descriptor of a runbook fixture at the tool root: `extra` its further keys, `adopt` its argv's members, and
+    `tail` the tables after `[check]`."""
+    import kit_factory as kf
+    text = kf.build_kit_text(name, extra).replace("argv = []", f"argv = [{adopt}]")
+    c.write_file(derive_tool_rel(name, "kit.toml"), text + tail)
+
+
+def write_runbook_tree(c, text=RUNBOOK_TEXT):
+    """Three kits, `a` requiring `c`, this kit's own schema, the scope's row and the runbook."""
+    import kit_factory as kf
+    for name in ("a", "b", "c"):
+        write_runbook_kit(c, name, 'requires = ["c"]\n' if name == "a" else "", f'"bash", "{{kit}}/{name}.sh"')
+    c.write_file(derive_kit_rel(kf.SCHEMA), (KIT_DIR / kf.SCHEMA).read_text(encoding="utf-8"))
+    c.write_file(derive_kit_rel(RENDERERS_TABLE), RUNBOOK_ROW)
+    c.write_file(RUNBOOK_FILE, text)
+
+
+def read_runbook_rows(c) -> list:
+    """The region's rows as lists of cells, split where a pipe is not escaped."""
+    from render_playbook import read_region
+    lines = read_region((c.top / RUNBOOK_FILE).read_text(encoding="utf-8"), *RUNBOOK_MARKS)
+    return [[cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]] for line in lines[2:]]
+
+
+def run_runbook(c, verb) -> tuple[int, str, bool]:
+    """The scope's `write` or `check`: its exit, what it printed, and whether the runbook kept its bytes."""
+    before = (c.top / RUNBOOK_FILE).read_bytes()
+    rc, said = run_render(c.top, *(["--render-scope", "runbook"] if verb == "write" else
+                                   ["--check-render", "--scope", "runbook"]))
+    return rc, said, (c.top / RUNBOOK_FILE).read_bytes() == before
+
+
+def check_runbook_refused(c, what, want):
+    """Both verbs exit 1 on the whole line `want` with the runbook's bytes unmoved."""
+    for verb in ("write", "check"):
+        rc, said, kept = run_runbook(c, verb)
+        c.check(f"{what}: the {verb} exits 1 naming it, and writes nothing",
+                rc == 1 and kept and said == f"render-playbook: REFUSED — runbook · {want}\n", f"rc {rc} · kept {kept} · {said}")
+
+
+def arm_runbook_order(c):
+    write_runbook_tree(c)
+    write_runbook_kit(c, "b", 'requires = ["a"]\n', '"bash", "{kit}/b.sh"')
+    rc, said, _kept = run_runbook(c, "write")
+    c.check("the render exits 0 and says it wrote", (rc, said) == (0, f"runbook: {RUNBOOK_FILE} · 3 kit row(s) · wrote the region\n"),
+            f"rc {rc} · {said}")
+    want = RUNBOOK_HEAD + "".join(
+        f"| {n} | `{kit}` | a fixture kit | {needs} | `bash <prefix>/{kit}/{kit}.sh` | — | — |\n"
+        for n, kit, needs in ((1, "c", "—"), (2, "a", "`c`"), (3, "b", "`a`")))
+    text = (c.top / RUNBOOK_FILE).read_text(encoding="utf-8")
+    c.check("each kit stands after the kit it requires, and no byte outside the pair moved",
+            text == RUNBOOK_TEXT.replace("\n".join(RUNBOOK_MARKS), f"{RUNBOOK_MARKS[0]}\n{want}{RUNBOOK_MARKS[1]}"), text)
+    blob = run_git(c.top, "hash-object", "--no-filters", "--", RUNBOOK_FILE)
+    rc, said, kept = run_runbook(c, "write")
+    c.check("a second render says current and moves no byte", rc == 0 and kept and said.endswith(" · current\n")
+            and run_git(c.top, "hash-object", "--no-filters", "--", RUNBOOK_FILE) == blob, said)
+    rc, said, _kept = run_runbook(c, "check")
+    c.check("the check is green over its own render",
+            (rc, said) == (0, f"runbook: {RUNBOOK_FILE} · 3 kit row(s) · the region matches a fresh render\n"), f"rc {rc} · {said}")
+    head, tail = RUNBOOK_TEXT.split("\n".join(RUNBOOK_MARKS))
+    quoted = f"The pair opens with `{RUNBOOK_MARKS[0]}`, and a line may end on {RUNBOOK_MARKS[0]}"
+    for what, eol, before, after in (("CRLF endings", "\r\n", head.replace("\n", "\r\n"), tail.replace("\n", "\r\n")),
+                                     ("no final newline", "\n", head, "\n\n## 0"), ("no byte after the pair", "\n", head, ""),
+                                     ("a CRLF line that ends on the marker, over an LF pair", "\n", f"{quoted}\r\n\n", tail)):
+        path = c.top / RUNBOOK_FILE
+        path.write_bytes(f"{before}{RUNBOOK_MARKS[0]}{eol}{RUNBOOK_MARKS[1]}{after}".encode("utf-8"))
+        rc, said, _kept = run_runbook(c, "write")
+        held = f"{before}{RUNBOOK_MARKS[0]}{eol}{want.replace(chr(10), eol)}{RUNBOOK_MARKS[1]}{after}".encode("utf-8")
+        c.check(f"over {what} the region takes its marker's ending and each byte outside the pair stays",
+                rc == 0 and path.read_bytes() == held, f"{said} · {path.read_bytes()!r}")
+        rc, said, _kept = run_runbook(c, "check")
+        c.check(f"over {what} the check is green", rc == 0, said)
+
+
+def arm_runbook_hand_edit(c):
+    write_runbook_tree(c)
+    run_runbook(c, "write")
+    path = c.top / RUNBOOK_FILE
+    clean = path.read_bytes()
+    at = clean.decode("utf-8").split("\n").index("| 1 | `b` | a fixture kit | — | `bash <prefix>/b/b.sh` | — | — |") + 1
+    said_at = f"runbook: red · {RUNBOOK_FILE} · {RUNBOOK_MARKS[0]} · line "
+    for what, old, new, where in (
+            ("one byte of a row", b"`b` | a fixture kit", b"`b` | b fixture kit",
+             f"{at}, character 13: it reads 'b fixture kit | — | `bash <prefix>/b/b.sh` | — | — |' where a fresh render reads "
+             "'a fixture kit | — | `bash <prefix>/b/b.sh` | — | — |'"),
+            ("a row taken out", b"| 3 | `a` | a fixture kit | `c` | `bash <prefix>/a/a.sh` | \xe2\x80\x94 | \xe2\x80\x94 |\n", b"",
+             f"{at + 2}, character 1: it reads '' where a fresh render reads '| 3 | `a` | a fixture kit | `c` | `bash <prefix>/a/a.sh` | —'"),
+            ("a line put in", RUNBOOK_MARKS[1].encode(), b"by hand\n" + RUNBOOK_MARKS[1].encode(),
+             f"{at + 3}, character 1: it reads 'by hand' where a fresh render reads ''")):
+        path.write_bytes(clean.replace(old, new, 1))
+        rc, said, kept = run_runbook(c, "check")
+        c.check(f"{what} by hand reds naming the line and the remedy, and the check writes nothing over it",
+                rc == 1 and kept and path.read_bytes() != clean and said == f"{said_at}{where} · {RUNBOOK_REMEDY}\n", said)
+    path.write_bytes(clean)
+    rc, said, _kept = run_runbook(c, "check")
+    c.check("the region restored is green", rc == 0, said)
+    path.write_bytes(clean.replace(b"More prose", b"Mere prose"))
+    rc, said, _kept = run_runbook(c, "check")
+    c.check("a byte changed outside the pair is green", rc == 0 and b"Mere prose" in path.read_bytes(), said)
+
+
+def arm_runbook_stale(c):
+    write_runbook_tree(c)
+    run_runbook(c, "write")
+    c.check("the order before the edge", [r[1] for r in read_runbook_rows(c)] == ["`b`", "`c`", "`a`"], str(read_runbook_rows(c)))
+    write_runbook_kit(c, "b", 'requires = ["a"]\n', '"bash", "{kit}/b.sh"')
+    rc, said, kept = run_runbook(c, "check")
+    c.check("a new `requires` edge with no render reds", rc == 1 and kept and said.startswith("runbook: red · "), said)
+    run_runbook(c, "write")
+    rc, said, _kept = run_runbook(c, "check")
+    rows = read_runbook_rows(c)
+    c.check("the render moves the order and the check is green", rc == 0 and [r[:2] for r in rows] == [
+        ["1", "`c`"], ["2", "`a`"], ["3", "`b`"]], f"{said} · {rows}")
+
+
+def arm_runbook_not_installable(c):
+    write_runbook_tree(c)
+    write_runbook_kit(c, "b", 'installable = false\nwhy_not_installable = "gov | keeps  it"\n')
+    run_runbook(c, "write")
+    rows = read_runbook_rows(c)
+    c.check("a kit no target receives sorts last, with no number and its reason", [r[:2] for r in rows] == [
+        ["1", "`c`"], ["2", "`a`"], ["—", "`b`"]] and rows[2][4:] == ["not installable: gov \\| keeps it", "—", "—"], str(rows))
+    write_runbook_kit(c, "b")
+    run_runbook(c, "write")
+    rows = read_runbook_rows(c)
+    c.check("with the key absent it is numbered", rows[0][:2] == ["1", "`b`"] and rows[0][4] == "—", str(rows))
+
+
+def arm_runbook_refusals(c):
+    import kit_factory as kf
+    write_runbook_tree(c)
+    table, schema = derive_kit_rel(RENDERERS_TABLE), derive_kit_rel(kf.SCHEMA)
+    pair, tool = "\n".join(RUNBOOK_MARKS), derive_kit_prefix()
+    many = f"{table} holds {{}} [[target]] row(s) of playbook:runbook, where the scope reads one, naming one path and its region"
+    fields = (KIT_DIR / kf.SCHEMA).read_text(encoding="utf-8")
+    marked = f"a fixture {RUNBOOK_MARKS[1]} kit"
+    kit_b = (c.top / derive_tool_rel("b", "kit.toml")).read_text(encoding="utf-8")
+    kit_c = (c.top / derive_tool_rel("c", "kit.toml")).read_text(encoding="utf-8")
+    for what, rel, text, want in (
+            ("no pair", RUNBOOK_FILE, RUNBOOK_TEXT.replace(pair + "\n", ""),
+             f"{RUNBOOK_FILE} · no {RUNBOOK_MARKS[0]!r} / {RUNBOOK_MARKS[1]!r} marker pair"),
+            ("two pairs", RUNBOOK_FILE, RUNBOOK_TEXT + pair + "\n",
+             f"{RUNBOOK_FILE} · 2 {RUNBOOK_MARKS[0]!r} and 2 {RUNBOOK_MARKS[1]!r} marker line(s), where a pair is exactly one of each"),
+            ("a purpose holding a marker", derive_tool_rel("b", "kit.toml"), kit_b.replace("a fixture kit", marked),
+             f"a descriptor's text holds the marker {RUNBOOK_MARKS[1]}, which would sit inside its own region"),
+            ("a `requires` cycle", derive_tool_rel("c", "kit.toml"), 'requires = ["a"]\n' + kit_c,
+             "`requires` holds a cycle, so no install order exists: a -> c -> a"),
+            ("no row of the scope", table, "", many.format(0).replace(table, RENDERERS_TABLE)),
+            ("two rows of the scope", table, RUNBOOK_ROW + "\n" + RUNBOOK_ROW, many.format(2).replace(table, RENDERERS_TABLE)),
+            ("a column's key the schema does not hold", schema, fields.replace('name = "purpose"', 'name = "reason"'),
+             f"the column Purpose reads the descriptor key `purpose`, which {schema} declares no field for"),
+            ("a schema that names another kind", schema, fields.replace('name = "tool-kit"', 'name = "other"'),
+             f"overlay-rows: red · {schema} · [kind] name · 'other' is not the kind tool-kit"),
+            ("an adopter named by a kit there is not", derive_tool_rel("b", "kit.toml"),
+             kit_b.replace('argv = ["bash", "{kit}/b.sh"]', 'via = "gone"'),
+             "the kit b is adopted via 'gone', which no descriptor holds")):
+        held = (c.top / rel).read_bytes()
+        c.write_file(rel, text)
+        check_runbook_refused(c, what, want)
+        (c.top / rel).write_bytes(held)
+    run_git(c.top, "rm", "-q", "-f", "--cached", *(derive_tool_rel(k, "kit.toml") for k in ("a", "b", "c")))
+    check_runbook_refused(c, "no descriptor", f"no kit descriptor under {tool or '.'}/, so nothing was graded")
+    (c.top / RUNBOOK_FILE).unlink()
+    for flags in (["--render-scope", "runbook"], ["--check-render", "--scope", "runbook"]):
+        rc, said = run_render(c.top, *flags)
+        c.check(f"{flags[0]} over a tree with no runbook says so in one line, exits 0 and reads no descriptor",
+                (rc, said) == (0, f"runbook: no target in this tree — {RUNBOOK_FILE} is gov's own\n"), f"rc {rc} · {said}")
+    gate = Case(c.top / "gate", c.out)
+    gate.top.mkdir()
+    run_git(gate.top, "init", "-q")
+    write_gate_tree(gate)
+    rc, said = run_render(gate.top, "--check-render")
+    c.check("the gate with no scope is green over a table whose runbook row names a file the tree lacks",
+            rc == 0 and "runbook: no target in this tree" in said and " · red" not in said, said)
+    write_runbook_tree(gate)
+    gate.write_file(table, GATE_TABLE)
+    rc, said = run_render(gate.top, "--check-render")
+    c.check("and it reds a region its descriptors would render otherwise, naming the file and the remedy", rc == 1 and any(
+        ln.startswith(f"runbook: red · {RUNBOOK_FILE} · ") and ln.endswith(RUNBOOK_REMEDY) for ln in said.splitlines()), said)
+    gate.write_file(table, GATE_TABLE.replace('renderer = "hand"\n', 'renderer = "hand"\nregion = "gov:other"\n'))
+    rc, said = run_render(gate.top, "--check-render")
+    c.check("a row of another renderer that carries `region` reds",
+            rc == 1 and "render-playbook: red · renderers · a row of hand carries the region 'gov:other' · remedy: `region` belongs to "
+            "playbook:runbook alone, which owes one" in said.splitlines(), said)
+    c.failed += gate.failed
+
+
+def arm_runbook_tokens(c):
+    write_runbook_tree(c)
+    write_runbook_kit(c, "a", 'requires = ["c"]\n', '"bash", "{kit}/a.sh", "--preset", "{preset}"',
+                      '\n[[regenerate]]\nargv = ["bash", "{prefix}/a/a.sh", "--render"]\n'
+                      '\n[[regenerate]]\nargv = ["bash", "{kit}/a.sh", "{memory_root}", "{map_root}"]\n')
+    write_runbook_kit(c, "b", 'selectable = "conditional"\n')
+    path = c.top / derive_tool_rel("c", "kit.toml")
+    clean = path.read_text(encoding="utf-8")
+    path.write_text(clean.replace("a fixture kit", "one | or  two").replace('argv = ["bash", "{kit}/c.sh"]', 'via = "a"').replace(
+        'none = "fixture"', 'argv = ["bash", "{kit}/c.sh", "--check"]'), encoding="utf-8", newline="")
+    rc, said, _kept = run_runbook(c, "write")
+    rows = {r[1]: r for r in read_runbook_rows(c)} if rc == 0 else {}
+    c.check("each token renders in angle brackets, `{kit}` by the kit's folder, a kit's two renders joined",
+            rows.get("`a`", [])[4:] == ["`bash <prefix>/a/a.sh --preset <preset>`",
+                                        "`bash <prefix>/a/a.sh --render` ; `bash <prefix>/a/a.sh <memory_root> <map_root>`", "—"],
+            f"{said} · {rows}")
+    c.check("a pipe in a purpose stays in one cell, an adopter named by `via` is that kit's, and a check renders",
+            rows.get("`c`") == ["2", "`c`", "one \\| or two", "—", "`bash <prefix>/a/a.sh --preset <preset>`", "—",
+                                "`bash <prefix>/c/c.sh --check`"], str(rows))
+    c.check("a kit the default set leaves out is numbered, and reads conditional", rows.get("`b`") == [
+        "1", "`b`", "a fixture kit", "—", "conditional", "—", "—"], str(rows))
+    text = (c.top / RUNBOOK_FILE).read_text(encoding="utf-8")
+    prefix = derive_kit_prefix()
+    c.check("no brace and no literal prefix reaches the runbook", not re.search(r"[{}]", text) and not (
+        prefix and f" {prefix}/" in text), text)
+    path.write_text(clean.replace("{kit}/c.sh", "{kit}/c.sh {nosuch}"), encoding="utf-8", newline="")
+    check_runbook_refused(c, "a token the render does not know", "the kit c declares an argv holding {nosuch}, which the operator "
+                          "order does not render: it renders {prefix}, {memory_root}, {map_root}, {preset}, {kit}")
+
+
+def arm_runbook_lock(c):
+    write_runbook_tree(c)
+    c.write_file("AGENTS.md", "# fixture charter\n")
+    write_lock_row(c.top, "AGENTS.md", "playbook-render@1.0", "")
+    run_git(c.top, "add", "--", LOCK)
+    lock = (c.top / LOCK).read_bytes()
+    rc, said, kept = run_runbook(c, "write")
+    path = c.top / RUNBOOK_FILE
+    path.write_bytes(path.read_bytes().replace(b"More prose", b"Mere prose"))
+    lines, lock_rc = check_lock(c.top)
+    c.check("the region's write leaves the lock's bytes alone, the charter's row its only one",
+            rc == 0 and not kept and (c.top / LOCK).read_bytes() == lock and [r["path"] for r in read_lock(c.top)] == ["AGENTS.md"], said)
+    c.check("lock --check is green over a byte changed outside the pair", lock_rc == 0, " | ".join(lines))
+
+
 PLANTS = {"parse": arm_parse, "tags": arm_tags, "priority": arm_priority, "statements": arm_statements,
           "document": arm_document, "lock": arm_lock, "row": arm_row, "row-removal": arm_row_removal,
           "two-kits": arm_two_kits,
@@ -3071,7 +3325,10 @@ PLANTS = {"parse": arm_parse, "tags": arm_tags, "priority": arm_priority, "state
           "drive-order": arm_drive_order,
           "drive-default-route": arm_drive_default_route, "map-held": arm_map_held,
           "practices-reach": arm_practices_reach, "card-absent": arm_card_absent, "card-level": arm_card_level,
-          "card-tracked": arm_card_tracked}
+          "card-tracked": arm_card_tracked, "runbook-order": arm_runbook_order,
+          "runbook-hand-edit": arm_runbook_hand_edit, "runbook-stale": arm_runbook_stale,
+          "runbook-not-installable": arm_runbook_not_installable, "runbook-refusals": arm_runbook_refusals,
+          "runbook-tokens": arm_runbook_tokens, "runbook-lock": arm_runbook_lock}
 
 
 def run_fixture(plant=None) -> tuple[list, int]:

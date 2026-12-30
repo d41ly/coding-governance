@@ -11388,6 +11388,46 @@ def check_unreceived_entries(tmp: pathlib.Path) -> None:
         git(g, "checkout", "-q", "--", ".")
 
 
+def check_runbook_population(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-9 AC6 — a row of the runbook's rendered order answers for its entry, and only between the pair. A
+    copy of the checker runs in a scratch repository over a registry of two entries, one with a section and one with a row, so
+    each red below is the one break its text holds."""
+    began = time.monotonic()
+    kit = tmp / PFX / KIT_NAMES["govkit"]
+    kit.mkdir(parents=True)
+    git(tmp, "init", "-q")
+    shutil.copy2(HERE / "check_runbook_parity.py", kit)
+    (kit / "registry.toml").write_bytes(b"".join(b'[[entry]]\nid = "%s"\n' % e for e in (b"anchored", b"rendered")))
+    head, foot = "<!-- gov:runbook-order -->\n| # | Kit | Purpose |\n|---|---|---|\n", "<!-- /gov:runbook-order -->\n"
+    row, own = "| — | `rendered` | a kit |\n", "\n<!-- govkit:entry anchored -->\nHow to install it.\n"
+    marks = ("<!-- gov:runbook-order -->", "<!-- /gov:runbook-order -->")
+    remedy = ["render the operator order again, with render_playbook.py --render-scope runbook, which writes one row per kit "
+              "descriptor; a problem it leaves is an anchor or an entry to repair by hand"]
+    lost = "registry entry 'rendered' has no anchored runbook section and no rendered row"
+
+    def derive_said(problems: list[str], rows: int) -> list[str]:
+        return [*problems, f"1 anchored section(s) · {rows} rendered row(s) · 2 registry entr(y|ies) · 0 exempt",
+                f"{len(problems)} problem(s) · pin 0", *(remedy if problems else [])]
+
+    for what, text, want in (
+            ("an entry with a section and an entry with a row", head + row + foot + own, derive_said([], 1)),
+            ("the row deleted", head + foot + own, derive_said([lost], 0)),
+            ("the row moved out of the pair", head + foot + row + own, derive_said([lost], 0)),
+            ("a row naming no entry", head + row + "| 1 | `nobody` | a kit |\n" + foot + own,
+             derive_said(["the rendered operator order holds a row for 'nobody', which is not a registry entry"], 2)),
+            ("a second row of one entry", head + row + row + foot + own,
+             derive_said(["entry 'rendered' has 2 rows in the rendered operator order"], 2)),
+            ("no pair", row + own, [f"the rendered operator order does not read: no {marks[0]!r} / {marks[1]!r} marker pair"])):
+        (tmp / "WIRE-INTO-PROJECT.md").write_text(text, encoding="utf-8", newline="\n")
+        p = subprocess.run([sys.executable, str(kit / "check_runbook_parity.py")], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        reds = len(want) != 2
+        check(f"[dSR-9 AC6] over {what} the runbook check exits {int(reds)}, its every line the one it owes",
+              (p.returncode, p.stdout.splitlines()) == (int(reds), [f"runbook-parity: {ln}" for ln in want]),
+              f"{p.returncode} {p.stdout}{p.stderr}")
+    print(f"runbook population: {time.monotonic() - began:.1f}s")
+
+
 def check_source_mode(tmp: pathlib.Path) -> None:
     """TOOL-dSafePassage-8 AC1 to AC4, AC8 and AC9 — gov first, on gov's own tree. `plan --target`
     gov's checkout exits 0 and writes nothing (AC1); a scratch target carrying gov's own deploy file
@@ -11732,6 +11772,7 @@ def main() -> int:
         check_case_env(tmp / "dce")
         check_receipt_writers()
         check_install_override(tmp / "dio")
+        check_runbook_population(tmp / "drp")
         check_kit_attestations(tmp / "dka")
         check_blob_batch(tmp / "dbb")
         check_steps_recordable()

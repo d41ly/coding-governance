@@ -75,8 +75,10 @@ legacy list (TOOL-dLinkedLibrary-23 S5), so every install's wiring leg grades it
 other harness alias, the pointer or copy pointing at AGENTS.md, taking `--aliases`, `--mode` and `--force`
 and with no `--aliases` the ones `renderers.toml` assigns it. `messages` is each hook kit's `messages.json` and
 each harness script's prompt region, from the message templates under `templates/` and the units their
-sections select (TOOL-dWellOiledMachine-21). `claims`, check only, runs the parity gate
-until the charter's stated values render from sourced fact units. `--check-render` with no scope is the
+sections select (TOOL-dWellOiledMachine-21). `runbook` is the operator order inside gov's install runbook, one table
+row per kit descriptor between the marker pair its `renderers.toml` row names (DEPL-dShippedRelease-9): the bytes around
+the pair stay hand-written, no lock row is written, and a tree without the runbook prints one line. `claims`, check
+only, runs the parity gate until the charter's stated values render from sourced fact units. `--check-render` with no scope is the
 render gate: every scope, then `renderers.toml` (each instruction file has exactly one renderer of record),
 the status arm, and the legacy list under the policy key `instructions.legacy`. A template's
 `<!-- units: <selector> -->` line expands to the selected units' lines, one per unit, composed with the
@@ -539,7 +541,7 @@ CODEX_MAX = 32768
 ARGV_TOKEN_RE = re.compile(r'(?<!\$)\{([a-z_]+)\}')
 ARGV_DERIVED_TOKENS = {'prefix', 'kit_id', 'kit', 'relpath', 'memory_root'}
 # PLAY-dOrderedCharter-20: the scopes of the one renderer, and the entry files' wiring.
-RENDER_SCOPES = ('charter', 'entry-files', 'messages')
+RENDER_SCOPES = ('charter', 'entry-files', 'messages', 'runbook')
 CHECK_SCOPES = (*RENDER_SCOPES, 'claims')
 UNIT_SLOT_RE = re.compile(r'^[ \t]*<!--\s*units:\s*(\S+)\s*-->[ \t]*$', re.M)
 # TOOL-dWellOiledMachine-21 S1, S4: the message templates under this kit's `templates/`, by the key lead
@@ -558,6 +560,12 @@ HARNESS_RENDER = '''function renderHarnessPrompt(key, slots) {
     throw new Error(`harness prompt ${key}: ${e.message}`)
   }
 }'''
+#: DEPL-dShippedRelease-9: the runbook table's columns, each with the descriptor keys its cells read, and an argv's
+#: tokens but `{kit}`, which each descriptor's own `home` fills.
+RUNBOOK_COLUMNS = (('#', ('installable',)), ('Kit', ('id',)), ('Purpose', ('purpose',)), ('Requires', ('requires',)),
+                   ('Install', ('adopt', 'home', 'selectable', 'why_not_installable')),
+                   ('Update', ('regenerate', 'home')), ('Verify', ('check', 'home')))
+RUNBOOK_TOKENS = {t: f'<{t}>' for t in ('prefix', 'memory_root', 'map_root', 'preset')}
 CANON = 'AGENTS.md'
 ALIAS_PATHS = {'claude': 'CLAUDE.md', 'gemini': 'GEMINI.md', 'copilot': '.github/copilot-instructions.md',
                'cursor': '.cursorrules', 'windsurf': '.windsurfrules'}
@@ -4627,6 +4635,155 @@ def run_messages_scope(engine_dir: Path, target: Path, check: bool) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------- the runbook scope
+def read_runbook_target(root: Path) -> tuple[str, str, str]:
+    """DEPL-dShippedRelease-9 S2: `(path, open marker, close marker)` of the one `playbook:runbook` row of the tree's
+    `renderers.toml`, which names one file and its region; Refusal otherwise."""
+    iu = load_units_module()
+    rows = [r for r in iu.read_renderers(root) if r['renderer'] == iu.RUNBOOK_RENDERER]
+    if len(rows) != 1 or len(rows[0]['paths']) != 1 or not rows[0]['region']:
+        raise Refusal(f'runbook · {iu.RENDERERS_TABLE} holds {len(rows)} [[target]] row(s) of {iu.RUNBOOK_RENDERER}, '
+                      f'where the scope reads one, naming one path and its region')
+    return rows[0]['paths'][0], f'<!-- {rows[0]["region"]} -->', f'<!-- /{rows[0]["region"]} -->'
+
+
+def render_runbook_argv(kit: str, desc: dict, argv: list) -> str:
+    """One argv as a cell: its tokens in angle brackets, `{kit}` the descriptor's `home` under the prefix. Refusal
+    naming the kit and the token on a token no install step of the table answers."""
+    home = str(desc.get('home') or '.').strip('/')
+    held = dict(RUNBOOK_TOKENS)
+    if home != '.' and not desc.get('home_root_relative'):
+        held['kit'] = f'<prefix>/{home}'
+    text = ' '.join(str(a) for a in argv)
+    for token, shown in held.items():
+        text = text.replace('{%s}' % token, shown)
+    left = re.search(r'\{[^{}]*\}|[{}]', text)
+    if left:
+        raise Refusal(f'runbook · the kit {kit} declares an argv holding {left.group(0)}, which the operator order does '
+                      f'not render: it renders ' + ', '.join('{%s}' % t for t in (*RUNBOOK_TOKENS, 'kit')))
+    return '`%s`' % text.replace('|', '\\|')
+
+
+def render_runbook_order(rows: list[dict]) -> str:
+    """S3: the operator order, one table row per kit of `rows`, `kit_factory.read_kit_rows`' own, in their order: a
+    kit no target receives last, with no number and its reason. Pure: the descriptors' text alone decides it."""
+    descs = {r['id']: r['desc'] for r in rows}
+
+    def render_text(value) -> str:
+        return ' '.join(str(value or '').split()).replace('|', '\\|')
+
+    def render_install(kit: str) -> str:
+        adopt = descs[kit].get('adopt') or {}
+        source = adopt.get('via', kit)
+        if source not in descs:
+            raise Refusal(f'runbook · the kit {kit} is adopted via {source!r}, which no descriptor holds')
+        argv = (descs[source].get('adopt') or {}).get('argv')
+        return (render_runbook_argv(source, descs[source], argv) if argv
+                else 'conditional' if descs[kit].get('selectable') == 'conditional' else '—')
+
+    out = ['| ' + ' | '.join(name for name, _keys in RUNBOOK_COLUMNS) + ' |', '|---' * len(RUNBOOK_COLUMNS) + '|']
+    placed = 0
+    for kit in sorted(descs, key=lambda k: descs[k].get('installable') is False):   # stable: the order within each
+        desc = descs[kit]
+        head = [f'`{kit}`', render_text(desc.get('purpose')), ', '.join(f'`{r}`' for r in desc.get('requires') or ()) or '—']
+        if desc.get('installable') is False:
+            cells = ['—', *head, f'not installable: {render_text(desc.get("why_not_installable"))}', '—', '—']
+        else:
+            placed += 1
+            check = (desc.get('check') or {}).get('argv')
+            cells = [str(placed), *head, render_install(kit),
+                     ' ; '.join(render_runbook_argv(kit, desc, r['argv']) for r in desc.get('regenerate') or ()
+                                if r.get('argv')) or '—',
+                     render_runbook_argv(kit, desc, check) if check else '—']
+        out.append('| ' + ' | '.join(cells) + ' |')
+    return '\n'.join(out) + '\n'
+
+
+def build_runbook_region(root: Path, marks: tuple[str, str]) -> str:
+    """The region's body over the descriptors of the tree at `root`: each column's keys held to that tree's own
+    `kit-schema.toml` first, so a renamed key refuses and never blanks a cell, then the render, which may hold neither
+    marker of `marks` anywhere: `set_region` reads a line's start alone, and a purpose sits inside a row."""
+    import kit_factory as kf
+    import overlay_rows
+    from overlay import OverlayRefused
+    schema = load_units_module().derive_kit_file(root, kf.SCHEMA).relative_to(root).as_posix()
+    try:
+        fields = overlay_rows.read_schema_file(root, schema, kf.KIND, (*overlay_rows.FIELD_KEYS, 'type', 'required'),
+                                               seat_owed=False)['fields']
+        for name, keys in RUNBOOK_COLUMNS:
+            for key in keys:
+                if key not in fields:
+                    raise Refusal(f'runbook · the column {name} reads the descriptor key `{key}`, which {schema} '
+                                  f'declares no field for')
+        rows = kf.read_kit_rows(root)
+    except (kf.KitRefused, OverlayRefused) as e:
+        raise Refusal(f'runbook · {e}') from None
+    body = render_runbook_order(rows)
+    for mark in marks:
+        if mark in body:
+            raise Refusal(f'runbook · a descriptor\'s text holds the marker {mark}, which would sit inside its own region')
+    return body
+
+
+def read_runbook(root: Path) -> tuple[str, str, tuple[str, str], str] | None:
+    """`(path, text, markers, body)`: the runbook as its bytes read, and the region a render gives it; None, with one
+    line, where the tree holds no such file, which is every adopter's, before any descriptor is read."""
+    rel, *marks = read_runbook_target(root)
+    path = root / rel
+    if not path.is_file():
+        print(f'runbook: no target in this tree — {rel} is gov\'s own')
+        return None
+    text = path.read_bytes().decode('utf-8')   # bytes: a text-mode read would lose each line's own ending
+    try:
+        read_region(text, *marks)
+    except RegionError as e:
+        raise Refusal(f'runbook · {rel} · {e}') from None
+    return rel, text, tuple(marks), build_runbook_region(root, tuple(marks))
+
+
+def write_runbook_order(root: Path) -> int:
+    """S2, S10: the region written, its lines given the ending of the open marker's line, and no byte outside the pair
+    nor lock row moved. The whole render is made before the one write, and an equal one writes nothing."""
+    held = read_runbook(root)
+    if held is None:
+        return 0
+    rel, text, marks, body = held
+    lines = text.split('\n')
+    if lines[scan_pair(lines, *marks)[0]].endswith('\r'):
+        body = body.replace('\n', '\r\n')
+    new = set_region(text, *marks, body)
+    if new != text:
+        (root / rel).write_bytes(new.encode('utf-8'))
+    print(f'runbook: {rel} · {body.count(chr(10)) - 2} kit row(s) · {"wrote the region" if new != text else "current"}')
+    return 0
+
+
+def check_runbook_order(root: Path) -> int:
+    """S4, render parity: the lines between the pair against a fresh render, each one's trailing CR aside, 1 with one
+    line naming the first that differs and where in it. It writes nothing, and reads no byte outside the pair."""
+    held = read_runbook(root)
+    if held is None:
+        return 0
+    rel, text, marks, body = held
+    found = [ln.removesuffix('\r') for ln in read_region(text, *marks)]
+    want = body.split('\n')[:-1]
+    if found == want:
+        print(f'runbook: {rel} · {len(want) - 2} kit row(s) · the region matches a fresh render')
+        return 0
+
+    def derive_split(a, b) -> int:   # where two sequences first differ, the shorter one's length where it opens the other
+        return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+
+    n = derive_split(found, want)
+    a, b = (ln[n] if n < len(ln) else '' for ln in (found, want))
+    at = derive_split(a, b)
+    first = scan_pair(text.split('\n'), *marks)[0] + 2   # the 1-based line under the open marker
+    print(f'runbook: red · {rel} · {marks[0]} · line {first + n}, character {at + 1}: it reads {a[at:at + 60]!r} where a fresh render '
+          f'reads {b[at:at + 60]!r} · remedy: change the kit\'s descriptor, never this region, then run '
+          f'render_playbook.py --render-scope runbook')
+    return 1
+
+
 def run_check_render(engine_dir: Path, gov_root: Path, target: Path, charter_path: Path,
                      scope: str | None, aliases: str | None, card: bool = False) -> int:
     """`--check-render`: one scope's compare, or with no scope the render gate: every scope, each instruction
@@ -4641,10 +4798,13 @@ def run_check_render(engine_dir: Path, gov_root: Path, target: Path, charter_pat
         return run_claims_scope(target)
     if scope == 'messages':
         return run_messages_scope(engine_dir, target, True)
+    if scope == 'runbook':
+        return check_runbook_order(target)
     iu = load_units_module()
     from policy_value import PolicyRefused, read_policy_value
     rc = max(run_charter_scope(engine_dir, gov_root, target, charter_path, True),
-             check_entry_scope(), run_claims_scope(target), run_messages_scope(engine_dir, target, True))
+             check_entry_scope(), run_claims_scope(target), run_messages_scope(engine_dir, target, True),
+             check_runbook_order(target))
     reds = iu.check_renderers(target)
     try:
         iu.read_change_records(target)
@@ -5022,6 +5182,8 @@ def main(argv: list[str]) -> int:
             return run_entry_files(target, derive_entry_aliases(target, a.aliases), a.mode, a.force, a.card)
         if a.render_scope == 'messages':
             return run_messages_scope(engine_dir, target, False)
+        if a.render_scope == 'runbook':
+            return write_runbook_order(target)
     except (Refusal, ValueError, OSError) as e:   # ValueError: the lock module's LevelError, LockError, UnitRowError
         print(f'render-playbook: REFUSED — {e}', file=sys.stderr)
         return 1
