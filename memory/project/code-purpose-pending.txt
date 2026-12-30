@@ -5983,6 +5983,7 @@ tools/unattended/unattended.test.sh::write_cf_commit	none	1	a052fc6b1c3de8f630a8
 tools/unattended/unattended.test.sh::write_cf_deferred_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_chain_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_chain_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_close_views	none	1	f91b44d2637bdb122c8b4c7bf23313b658e7fd02	seeded
 tools/unattended/unattended.test.sh::write_da_commit	none	1	2274bab2a358f3537251aa0d9d4b0d09a870f99c	seeded
 tools/unattended/unattended.test.sh::write_di_landed	none	1	109836db82ad6473210b4ce7def82ee4a13cc2bd	seeded
 tools/unattended/unattended.test.sh::write_di_spec	none	1	109836db82ad6473210b4ce7def82ee4a13cc2bd	seeded
