@@ -1,6 +1,6 @@
 # TOOL-aSelfIndexedClose-1 — an unattended close renders and stages the views its records move before it commits
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-30 · node a · Tier-2 · base 609c8f78 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,8 @@
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md) | research | TOOL-aSelfIndexedClose-2 |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-2-builder.md) | log | — |
+| [2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md) | journal | — |
+| [2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md](../reviews/2026-12-30-review-TOOL-aSelfIndexedClose-1-diff-review-round1.md) | diff-review | TOOL-aSelfIndexedClose-2 |
 
 <!-- /gen:spec-records -->
 

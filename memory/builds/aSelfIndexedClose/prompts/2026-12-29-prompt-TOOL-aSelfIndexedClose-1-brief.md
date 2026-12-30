@@ -10,7 +10,7 @@
 > 1. The close cannot commit its own record. In `tools/unattended/unattended.sh`, `--close` runs the merge bar, and
 > `run_leg_records ... verdict_flow.py flakes` writes and stages `memory/builds/<slug>/build/<date>-build-<unit>-flake-1.md`.
 > `write_close_commit()` then commits without rendering the build index, so the adopter's pre-commit hook fails with
-> `HYGIENE check 9 FAILED - generated build index differs from a fresh render` and the close ends at check 69 (exit 2),
+> `HYGIENE check […] FAILED - generated build index differs from a fresh render` and the close ends at check 69 (exit 2),
 > although every Definition-of-Done item was met. Expected: the close renders and stages its own build's views before it
 > commits; `render_index_views own` already exists and is used by `write_opening_commit()` and `run_attended_hold()`.
 > Confirm first that it still fails on the current `origin/main`.
@@ -24,7 +24,7 @@
 > Done looks like: each fix has a test that was seen failing before the fix and passing after it, the gates that repository
 > requires are green, and the work is committed on its branch. Do not push or merge: report the branch and ask the user.
 
-— another session wrote this, the one that started this one, 2026-12-29
+— another session wrote this, the one that started this one, 2026-12-29. `[…]` stands for the number of the check, which a record here cites by name
 
 ## The brief
 

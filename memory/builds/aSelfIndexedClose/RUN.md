@@ -40,3 +40,13 @@ base: ae71ccf857b576ed324d69780a9c84062dbc18e0
 2026-12-29T23:53:54Z dispatch · item deda256e TOOL-aSelfIndexedClose-2 · reason tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/roles/render_agents.py help/deviation-close.md memory/map/generated/symbols.json
 
 2026-12-29T23:53:57Z brief · item TOOL-aSelfIndexedClose-2 · reason 5c2ae75498d3 memory/builds/aSelfIndexedClose/prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md
+
+2026-12-30T00:22:58Z brief · item TOOL-aSelfIndexedClose-1 · reason b312b6838217 memory/builds/aSelfIndexedClose/prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md
+2026-12-30T00:24:02Z budget · frozen · 2 unit(s) · 8
+2026-12-30T00:24:02Z draw · fix-pass · TOOL-aSelfIndexedClose-1 · 1/8 · 20261230T002402Z-b79cb9
+
+2026-12-30T00:24:03Z dispatch · item b9aeca25 TOOL-aSelfIndexedClose-1 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md help/commit-render.md memory/project/shell-role.txt memory/project/code-purpose-pending.txt memory/map/generated/symbols.json
+
+2026-12-30T00:24:06Z brief · item TOOL-aSelfIndexedClose-1 · reason 827f9249d232 memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md
+
+2026-12-30T00:24:17Z brief · item TOOL-aSelfIndexedClose-1 · reason 79dcd49089db memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md
