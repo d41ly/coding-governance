@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-30T16:55:06+02:00 @ 3b68c1862b6274e33b3411a47c7e3a5b811b2a3e
+last-audit: 2026-12-30T17:19:33+02:00 @ e807a1f1c9ea55d6c9b5711156395cff650d8573
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 4c6e6083d63105eafd2b20ff7ae4887e9c7cd20e
+last-body-change: e807a1f1c9ea55d6c9b5711156395cff650d8573
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -252,6 +252,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A spent budget blocks RECORDING work, not doing it. The read-path ceiling that did that is
   RETIRED (`TOOL-dSpentCeiling-1`). Lesson: measure with the checker before and after, never
   estimate, and record every movement beside the number.
+- A leg's guard widened over a kit makes every live spec that writes there owe the leg's name, and the next `--dispatch` refuses
+  until each has it. Run `python tools/check-spec-tokens.py` over the whole tree with the change. `DEPL-dShippedRelease-78`.
 - A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
   default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
   made in one. `TOOL-dWellOiledMachine-1010`.
