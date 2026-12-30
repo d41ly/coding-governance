@@ -11,6 +11,8 @@ that wants releases. This file is for whoever writes an adapter.
 - `ci_import.py` — a project's own CI job as a leg of its bar: the plan, the import, the leg and the check of what is imported, with
   its cases, `--fixture`. `help/ci-import.md` is the page for a project that wants one. A runner of tests it does not know is one row
   of its `CI_TEST_PATTERNS`. What refuses a job is the memory-tree kit's `adopt_program.py`, and never a list here.
+- `tracker_mirror.py` — every ask copied out to one file for a tracker to read, and nothing read back, with its cases, `--fixture`.
+  `help/tracker-mirror.md` is the page for a project that wants one.
 - `engines/compose_systemd.py` — the deploy engine `compose-systemd`, for signed container images on compose and systemd hosts,
   with its cases, `--fixture`. `engines/compose-systemd-host.sh` is its half that runs on the host.
 
@@ -32,13 +34,14 @@ carries the header. The row of an imported CI job names a project's own workflow
 
 | Field | What it holds |
 |---|---|
-| `kind` | `deploy-engine`, `verify`, `release-runner` or `ci-job` |
+| `kind` | `deploy-engine`, `verify`, `release-runner`, `ci-job` or `tracker` |
 | `grant` | the service and the scopes the adapter needs, with its `secret` a reference to where the secret lives |
 | `witness-source` | where the adapter's outcome is read back from, keyed by the commit or a receipt |
 | `probe` | an argv that exits 0 where the adapter can answer now; a `deploy-engine`'s is handed the environment after it |
 | `fallback` | what gov does without the adapter |
 | `run` | the argv it is run by; the words after it are the kind's own |
 | `cas` | on a `deploy-engine`: how it compares and swaps, `native`, `built` around it, or `none` |
+| `target` | on a `tracker`: where it writes. `spool`, a file of the clone, is the one value |
 
 `python adapters.py new <point> <name> --kind <k> ...` appends a row and refuses one whose header is incomplete.
 `python adapters.py --check` grades every row that carries a `kind`. Name an adapter for the engine it drives, never for the
@@ -87,6 +90,16 @@ which of the two the environment holds, so it asks `read-current` again before i
 
 A **verify** takes `<environment> <sha>` and exits 0 for green, 1 for red, and 3 where a person or a role must judge what it
 printed. Any other exit is a dead probe.
+
+## An adapter that carries the asks to a service
+
+None ships. `tracker_mirror.py sync` writes the asks to the spool, and an adapter that sends them on would read that file and no
+ask of its own. The spool's `sha` says which commit the asks were read at, and every worktree of the clone writes the one file, so
+read the `sha` before you take the asks for current. Such an adapter reaches outside, so it carries a grant of its own. It is a new
+word of `TRACKER_TARGETS` in `adapters.py`, or a row at another point.
+
+A row of the loop kit's `[[selects]]` table names the file of this kit that fills a policy value, in `filled-by`. Give yours one, and
+the value is refused where this kit is not installed.
 
 ## What the program guarantees, and what it does not
 

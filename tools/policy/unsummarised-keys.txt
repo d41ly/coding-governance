@@ -36,7 +36,6 @@ help.atlas
 help.explanation
 instructions.slices
 instructions.task-charter
-integrations.tracker
 kickoff.runs
 leases
 leases.expiry-hours

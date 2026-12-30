@@ -1426,6 +1426,8 @@ owner = "dShippedRelease"
 name = "integrations.tracker"
 allowed = ["none", "mirror-out"]
 default = "none"
+summary = "Whether the asks are copied out of the repository for a tracker to read: not at all; or once a day, every ask of HEAD into one file of the clone that no commit holds. Nothing is read back, and no service is asked."
+usage = 'integrations.tracker = "mirror-out"'
 owner = "dShippedRelease"
 
 [[key]]

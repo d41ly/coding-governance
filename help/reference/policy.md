@@ -631,6 +631,14 @@ The directory on the host that holds the compose file, read only where the proje
 release.engine.compose-systemd.staging.project-dir = "/srv/app"
 ```
 
+## `integrations.tracker`
+<!-- usage: policy:integrations.tracker 4bf007cf -->
+Whether the asks are copied out of the repository for a tracker to read: not at all; or once a day, every ask of HEAD into one file of the clone that no commit holds. Nothing is read back, and no service is asked.
+
+```text
+integrations.tracker = "mirror-out"
+```
+
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
 
@@ -889,7 +897,7 @@ Documented on [help/improve.md](../improve.md).
 ## `improve.gates`
 Documented on [help/improve.md](../improve.md).
 
-## Not yet summarised (163)
+## Not yet summarised (162)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -994,7 +1002,6 @@ Documented on [help/improve.md](../improve.md).
 - `build.push`
 - `build.unit-holders`
 - `build.spend-cap`
-- `integrations.tracker`
 - `maintain.host`
 - `maintain.cadence`
 - `maintain.fixes`

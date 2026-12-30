@@ -684,6 +684,20 @@ verb = "check"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/integrations/tracker_mirror.py#sync"
+shape = "verb"
+entry = "{prefix}/integrations/tracker_mirror.py"
+verb = "sync"
+flags = ["--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/tracker_mirror.py#probe"
+shape = "verb"
+entry = "{prefix}/integrations/tracker_mirror.py"
+verb = "probe"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/run-gates/platform_matrix.py#rows"
 shape = "verb"
 entry = "{prefix}/run-gates/platform_matrix.py"

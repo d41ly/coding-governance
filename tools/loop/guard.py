@@ -86,7 +86,11 @@ THE EXPANSION RULE, `check_expansion_value(key, value, points)`. A `[[selects]]`
 rows of the playbook kit's `layers.toml` declare, lack it, `policy-file.on-missing-expansion` decides:
 `refuse` raises LoopError naming the key, the value and the point, `fallback-reported` prints one
 `loop-guard: fallback` line and returns the catalogue default. A row missing a string `key`, `value`
-or `point` is a LoopError naming it.
+or `point` is a LoopError naming it. A row may carry `filled-by`, `<kit home>/<file>`, the file of the
+kit whose adapter fills the point for that value (DEPL-dShippedRelease-22 S9): where the point is
+declared and this install holds no such file, the same key decides, the line naming the file too. The
+file is only looked for, by `resolve_kit_dir`, and whether it fills the point is not checked. A
+`filled-by` of another shape is a LoopError.
 
 THE EXPANSION VERB, `--expansion` (KICK-dKeptSession-1 S8, TOOL-dDeclaredLoop-2 S8): each non-blank
 `<key>=<toml value>` line on stdin judged by `check_expansion_value(key, value, read_core_points(), top)`,
@@ -207,11 +211,16 @@ def read_core_points():
     return {p for r in rows if isinstance(r, dict) and r.get("kind") == "core" for p in r.get("declares") or ()}
 
 
+#: a `[[selects]]` row's `filled-by`: a kit's home and one file of it
+FILLED_BY = re.compile(r"[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*")
+
+
 def check_expansion_value(key, value, points, root="."):
-    """`value` for `key`, where no `[[selects]]` row ties it to a point `points` lacks; else, as
-    `policy-file.on-missing-expansion` at `root`'s landed revision says, a LoopError naming the key, the
-    value and the point under `refuse`, or the catalogue default, one line printed, under
-    `fallback-reported`. A `[[selects]]` row missing a string `key`, `value` or `point` is a LoopError."""
+    """`value` for `key`, where no `[[selects]]` row ties it to a point `points` lacks or to a `filled-by`
+    file no installed kit holds; else, as `policy-file.on-missing-expansion` at `root`'s landed revision
+    says, a LoopError naming the key, the value, the point and that file under `refuse`, or the catalogue
+    default, one line printed, under `fallback-reported`. A `[[selects]]` row missing a string `key`,
+    `value` or `point`, or whose `filled-by` is no `<kit home>/<file>`, is a LoopError."""
     data, where = read_definition(KIT)
     rows = data.get("selects", [])
     if not isinstance(rows, list):
@@ -220,11 +229,24 @@ def check_expansion_value(key, value, points, root="."):
         missing = [f for f in ("key", "value", "point") if not isinstance(row, dict) or not isinstance(row.get(f), str)]
         if missing:
             raise LoopError(where, "[[selects]] row %d carries no string %s" % (n, ", ".join(missing)))
+        if "filled-by" in row and not (isinstance(row["filled-by"], str) and FILLED_BY.fullmatch(row["filled-by"])):
+            raise LoopError(where, "[[selects]] row %d carries a filled-by that is no <kit home>/<file>" % n)
     hit = next((r for r in rows if r["key"] == key and r["value"] == value), None)
-    if hit is None or hit["point"] in points:
+    if hit is None:
         return value
+    said = "%s = %s selects %s, " % (key, value, hit["point"])
+    if hit["point"] not in points:
+        said += "which no core row of the playbook kit's layers.toml declares"
+    elif "filled-by" not in hit:
+        return value
+    else:
+        home, _slash, anchor = hit["filled-by"].partition("/")
+        try:
+            resolve_kit_dir(home, anchor, KIT)
+            return value
+        except LookupError:
+            said += "which %s fills, and no kit of this install holds that file" % hit["filled-by"]
     policy, _guard = read_policy_modules()
-    said = "%s = %s selects %s, which no core row of the playbook kit's layers.toml declares" % (key, value, hit["point"])
     try:
         on = policy.resolve("policy-file.on-missing-expansion", str(root)).value
     except policy.Refusal as e:
@@ -732,6 +754,8 @@ PLANTS = {
                                   "recorded change, then a merge resolution editing it with neither",
     "proof-signed-refuse": "policy_edit.py set policy-file.proof signed under refuse",
     "proof-signed-fallback": "policy_edit.py set policy-file.proof signed under fallback-reported",
+    "filled-by-kit": "a scratch copy of the kits with no integrations kit: integrations.tracker = mirror-out under "
+                     "refuse, a row with no filled-by, mirror-out under fallback-reported, then with its file there, and two malformed filled-by",
     "set-run-live": "owner-only: policy_edit.py set on a live run's branch, then raise",
     "set-run-open": "agents-within-mandate: policy_edit.py set on a live run's branch, a key then a floor member",
     "floor-readers": "an unlisted actor witness and an unrecorded transition, under the floor on, then off",
@@ -768,6 +792,14 @@ def write_guard_plant(top, policy_text=""):
     return list_rel
 
 
+def read_kit_copies():
+    """`{fx/<home>/<file>: text}` of this kit and the two it reads, for a scratch tree whose copies find each other."""
+    fx = {"loop": KIT, "policy": resolve_kit_dir("policy", "policy.py", KIT),
+          "memory-tree": resolve_kit_dir("memory-tree", "build_records.py", KIT)}
+    return {"fx/%s/%s" % (home, f.name): f.read_text(encoding="utf-8") for home, kit in fx.items()
+            for f in sorted(kit.iterdir()) if f.suffix in (".py", ".toml", ".txt")}
+
+
 def write_live_run(top):
     """A live run's branch: `run/t` checked out, its run-state file and a driver declaring the terminal set."""
     run_fixture_git(top, "checkout", "-q", "-b", FX_BRANCH)
@@ -793,6 +825,12 @@ def write_fixture_record(top, tag, build=FX_BUILD):
     rel = build_records.write_change(str(top), build, FX_UNIT, tag, "edit", "semantic", "none", "none",
                                      "none — fixture")
     run_fixture_git(top, "add", "--", rel)
+
+
+#: The expansion rule of the kits copied at argv[1], over the key and the value after it.
+FX_RULE = ("import sys; sys.path.insert(0, sys.argv[1]); sys.stdout.reconfigure(encoding='utf-8'); import guard\n"
+           "try:\n    print('answers', guard.check_expansion_value(sys.argv[2], sys.argv[3], guard.read_core_points()))\n"
+           "except guard.LoopError as e:\n    print('refused', e)\n    sys.exit(2)\n")
 
 
 def run_guard_plant(case, top):
@@ -946,10 +984,7 @@ def run_guard_plant(case, top):
                      "branch, whatever floor.guard-self reads · " % key)
     elif case == "moved-default":
         # TOOL-dBoundRoles-96: the kits copied where the copies' own resolve_kit_dir finds each other
-        fx = {"loop": KIT, "policy": resolve_kit_dir("policy", "policy.py", KIT),
-              "memory-tree": resolve_kit_dir("memory-tree", "build_records.py", KIT)}
-        files = {"fx/%s/%s" % (home, f.name): f.read_text(encoding="utf-8") for home, kit in fx.items()
-                 for f in sorted(kit.iterdir()) if f.suffix in (".py", ".toml", ".txt")}
+        files = read_kit_copies()
         rel, default = "fx/policy/" + policy.CATALOGUE, '"agents-within-mandate"]\ndefault = "%s"'
         moved = files[rel].replace(default % "owner-only", default % "agents-with-reason")
         if moved == files[rel]:
@@ -968,6 +1003,35 @@ def run_guard_plant(case, top):
             write_staged(top, {mguard.DECISIONS: add_text("- %s · review.max-rounds 3 -> 4: the fixture\n" % FX_UNIT)})
             run_scenario(name, [sys.executable, "fx/%s/guard.py" % "loop", "--staged"], 1,
                          "policy-file.guard = owner-only admits an agent's write only as")
+    elif case == "filled-by-kit":
+        # DEPL-dShippedRelease-22 S9: the shipped row, over copies of the kits that hold no integrations kit
+        row = next(r for r in read_definition(KIT)[0]["selects"] if "filled-by" in r)
+        bare = next(r for r in read_definition(KIT)[0]["selects"] if "filled-by" not in r and r["point"] in read_core_points())
+        layers = resolve_kit_dir("playbook", "layers.toml", KIT) / "layers.toml"
+        write_fixture_files(top, dict(read_kit_copies(), **{
+            "fx/%s/%s" % ("playbook", layers.name): layers.read_text(encoding="utf-8")}))
+        run_fixture_git(top, "add", "-A")
+        run_fixture_git(top, "commit", "-q", "-m", "the kits, integrations left out")
+
+        def run_rule(name, asked, owed, needle):
+            run_scenario(name, [sys.executable, "-B", "-c", FX_RULE, "fx/%s" % "loop", asked["key"], asked["value"]], owed, needle)
+        gone = "%s = %s selects %s, which %s fills, and no kit of this install holds that file" % (
+            row["key"], row["value"], row["point"], row["filled-by"])
+        run_rule("refuse", row, 2, "%s; policy-file.on-missing-expansion is refuse" % gone)
+        run_rule("a row with no filled-by", bare, 0, "answers %s\n" % bare["value"])
+        write_staged(top, {mguard.POLICY: add_text('\n[policy-file]\non-missing-expansion = "fallback-reported"\n')})
+        run_fixture_git(top, "commit", "-q", "-m", "fallback-reported")
+        run_rule("fallback-reported", row, 0, "%s: fallback · %s · read as the catalogue default none, as "
+                 "policy-file.on-missing-expansion = fallback-reported says\nanswers none\n" % (SAY, gone))
+        write_fixture_files(top, {"fx/%s" % row["filled-by"]: ""})
+        run_rule("the file there", row, 0, "answers %s\n" % row["value"])
+        spelled = 'filled-by = "%s"' % row["filled-by"]
+        for name, bad in (("a filled-by that is no string", "filled-by = 7"),
+                          ("one that names no kit", spelled.replace(row["filled-by"].partition("/")[0] + "/", ""))):
+            write_staged(top, {"fx/%s/loop.toml" % "loop": lambda t, bad=bad: t.replace(spelled, bad)})
+            run_rule(name, bare, 2, "[[selects]] row %d carries a filled-by that is no <kit home>/<file>\n" % (
+                read_definition(KIT)[0]["selects"].index(row) + 1))
+            run_reset()
     elif case == "landed-unread":
         run_fixture_git(top, "remote", "add", "origin", pathlib.Path(top).as_posix())
         write_staged(top, {mguard.POLICY: add_text(FX_REVIEW)})
@@ -1534,7 +1598,7 @@ def run_selftest():
     """Every plant through `run_selftest_cases`: each owes its last scenario's exit and the all-held line."""
     owed = {"raise-no-record": 1, "raise-lowered": 1, "floor-off-agent": 1, "floor-off-run": 1,
             "owner-only-live": 1, "run-switched-guard": 1, "other-write-owner-only": 1, "with-reason-no-row": 1, "mandate-none": 1, "pin-owner-only": 1, "signers-owner-only": 1,
-            "moved-default": 1, "landed-unread": 2, "push-no-trailer": 1,
+            "moved-default": 1, "filled-by-kit": 2, "landed-unread": 2, "push-no-trailer": 1,
             "proof-signed-refuse": 2, "proof-signed-fallback": 1, "push-merge-resolution-edit": 1,
             "push-merge-revert-to-unchanged-side": 1, "push-merge-conflict-elsewhere": 1,
             "push-merge-resurrect-deleted-policy": 1, "push-merge-resurrect-deleted-policy-conflict-elsewhere": 1,
