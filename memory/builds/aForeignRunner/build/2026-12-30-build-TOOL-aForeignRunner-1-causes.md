@@ -35,3 +35,5 @@ Measured on node `a` at `0ac52fdf`, on 2026-12-30, beside the `remote-ci` push r
 - Each candidate commit costs one `git show --name-only` and two `grep`s, 78 ms together here. Each unit then starts a `git show` of the run-state file, an `awk`, a `printf | grep`, an `ls-tree | awk | head` and command substitutions besides, at about 75 ms a process.
 - So the processes are the larger part and the walk the smaller. Either alone is near the 900 s ceiling here, and a runner's fork costs more.
 - `check-pass-order.sh` asks the same `build_commit` and passes on the runner only because its ceiling is 5400 s.
+- Measured whole: a cold run in a fresh clone at `0ac52fdf` took 1979 s on this node, more than twice the ceiling, exit 0. An instrumented copy split it: the walk 723 s, grading a unit once its build commit is known 659 s, reading the run-state file and its claim at that commit 427 s, the first pass over the builds 136 s, loading the subject cache 12 s, the store 13 s.
+- It graded 2128 units: 241 unbuilt in range, 7 built after their run finished, 8 that entered the later-commit walk. The later-commit walk took 6 s.
