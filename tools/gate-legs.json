@@ -6973,5 +6973,28 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "deploy items selftest",
+    "tag": "leg.gov.deploy-items-selftest",
+    "tests": [
+      "feature.loop"
+    ],
+    "purpose": "runs each plant of the Deploy items' own program",
+    "argv": [
+      "python",
+      "{prefix}/loop/deploy_items.py",
+      "--selftest"
+    ],
+    "guard": [],
+    "chunk": "product",
+    "subject": "repo",
+    "ceiling": 1000,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

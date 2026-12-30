@@ -186,9 +186,8 @@ Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`.
 
 ## Land
 
-Under `primary`, `bash tools/push-main.sh`. Under `in-place`, the command `--close` printed last: `unattended.sh --deploy land <slug>`,
-which takes the build's turn in the landing queue, or `bash tools/push-main.sh --land --slug <slug>` where no loop kit resolves or
-`RUN_CLAIMS` is off. Never with a hook-bypass flag.
+Under `primary`, `bash tools/push-main.sh`; under `in-place`, after the close's `--prepare`,
+`--deploy land <slug>`, or the lander `--land`. Never with a hook-bypass flag.
 
 ## Mark it landed
 

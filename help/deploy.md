@@ -21,7 +21,7 @@ landing — 1a2b3c4d · recorded · from 9f8e7d6c
 ```
 
 The last word is the default branch's tip before the landing. Running it again is safe: it prints `already recorded` and
-changes nothing. <!-- usage: verb:unattended.sh:--deploy 0c2d22f2 -->
+changes nothing. <!-- usage: verb:unattended.sh:--deploy 7800d45c -->
 
 Another machine may record the landing instead, when it takes over the build. It cannot see whether a bar ran on the
 first machine, so it does not guess. The record reads `landed-ungated`, and `pre-push` says
@@ -93,8 +93,11 @@ and counts the lander's own commits, such as `mint:`. These words may follow it:
 | `outside: <n> commit(s)` | that many commits came to the default branch since the last recorded landing, and no landing names them. The squash button of a host such as GitHub leaves one. The command looks back 200 commits at most, and says nothing before your first recorded landing. A landing that nobody recorded can show up here too |
 | `prior-derived` | this machine did not land the commit, so it read the tip before it from the history. If the landing made no merge, the range can start too early |
 
-A second run changes nothing, and a machine that has to guess never replaces the range of the machine that landed. The exits are
-those of [`--deploy field`](#fill-in-a-field), and 2 also means that no range could be worked out.
+When nothing says which tip the landing was made on, the field reads `- · prior underived` and holds no range. That is so on a machine
+that did not land the commit, where the history holds no merge the lander prepared.
+
+A second run changes nothing, and a machine that has to guess, or cannot tell, never replaces the range of the machine that landed. The exits are
+those of [`--deploy field`](#fill-in-a-field), and 2 also means that the range did not read, for example because the remote did not answer.
 
 ## Squashed commits
 
@@ -172,7 +175,7 @@ does not count as proof, or when no CI reader is set up and `policy-file.on-miss
 | `refused` | the bar could not judge the commit. It is run once more after a fetch | 3 |
 | `refused · twice` | `core` reads `refused`, and you get a question to answer | 4 |
 | `… · record pending` | a `green`, `red` or `refused · twice` line ends so when the landing has no record yet. `--deploy record` copies the answer when it creates one | that line's |
-| `no verdict` | the bar has run longer than the policy key `runtime.act-ceiling` allows, and you get a question to answer | 4 |
+| `no verdict` | the bar has run longer than the policy key `runtime.act-ceiling` allows, or this machine does not know when it started, and you get a question to answer | 4 |
 | `no answer`, `dead probe`, `not started`, `not recorded` | nothing is known or nothing was written. Run it again | 2 |
 
 A `green` also opens the release slot, and prints `release slot — 1 runner(s)` above its own line. The runner is a
@@ -267,8 +270,8 @@ prints it for you as its last line, with the commit filled in.
 | `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the bar is red, the default branch moved since, or a commit after the landing merge changed more than records. Exit 1: prepare and test again. Exit 2: nobody knows. No bar ran on this tree, its verdict is held, or the remote did not answer; the line says which, and nothing is kept |
 | `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
 | `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
-| `land` | puts the build in the landing queue, then runs your lander once. No `run` form includes it | another build or a parent is ahead, or the remote did not answer: exit 3, run it again. The merge bar refused: exit 4, prepare and test again |
-| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as the bar takes |
+| `land` | puts the build in the landing queue, then runs your lander once. No `run` form includes it | another build or a parent is ahead, or the remote did not answer: exit 3, run it again. The merge bar refused: exit 4, prepare and test again. The queue could not be asked: exit 3, and you get a question to answer. Repair what the lander named, then run it again |
+| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3, or nobody could answer, exit 2. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as that takes. If that step fails, the run ends on its exit |
 | `record`, `distill` | the record, and its line on the decision rows | the write failed |
 | `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
 | `review` | asks whether your policy wants this landing reviewed, and [starts that review](#review-a-landing) | a review is wanted and not finished. Exit 3 |
@@ -361,13 +364,23 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 |---|---|---|
 | `review — <sha> · not-placed · review.deploy=<value>` | 0 | nobody asked for a review, so nobody reviewed this landing. The walk goes on |
 | `review — <sha> · pending · <cause>` | 3 | a review was started. The walk stops here |
-| `review — <sha> · pending · fired already` | 3 | a review was started before and its report is not filed yet. No second one starts |
+| `review — <sha> · pending · fired already` | 3 | a review was started before and its report is not filed yet. No second one starts. The line above it names the wait on it and its deadline, or says `the owner holds it` once that deadline has passed |
 | `review — <sha> · disposed · <n> finding(s) · <report>` | 0 | the review is finished. The walk goes on |
 | `UNATTENDED check 26 FAILED` or `check 37 FAILED` | 1 | the review could not be started, and the line says why. `review` keeps its value |
 | `landing — <sha> · absent` | 1 | there is no landing record yet. Run `--deploy record` first |
 | `landing — <sha> · refused · <why>` | 1 | the landing record cannot be trusted, and the line says why. Nothing was started |
 | `landing — <sha> · dead probe · <why>` | 2 | the remote did not answer. Nothing was started. Run it again |
 | `deploy.review — refused · <why>` | 2 | the policy or the range did not read, the landing is another build's, or `review` holds a value that no step writes. Nothing was started |
+
+**When a review never comes back.** A started review has as long as the policy key `flow.wait-ceiling` allows. Past that you get one
+owner item, `landing-review-stalled`, and nothing runs when you answer it. For `re-fire`, start the review once more with the command
+below. It refuses, exit 2, a review that is not `pending`. For `dispose-with-reason`,
+end the review with the command `dispose-with-reason` further down this section.
+
+<!-- run: no — starts a review and writes a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --deploy review <slug> <sha> --refire
+```
 
 **`not-placed` is not a clean review.** `close` then prints `landing review — <sha> · not placed · <value>`, so you can see that
 nobody looked, and it lets the build close.

@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "c3d50bc53a8a006af16926ee1ad7f6611e061f8d",
+  "catalogue_blob": "34b44e201707179938bb9eff18c6ddebea922bca",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -189,6 +189,11 @@
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
       "value": "any-session-recorded"
+    },
+    "currency.max-age-days": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": 14
     },
     "currency.max-behind": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1396,7 +1401,7 @@
   "legacy_blobs": {
     ".agent-cap.conf": null,
     ".governance/instructions.toml": "7db2e0582281b7539c8a6616adee632ef15dd821",
-    "tools/policy/presets.toml": "c00f21a3dd8313febc1d3617393e46d66e066961"
+    "tools/policy/presets.toml": "21864f4b425db2a495fcc00998457508aef3a2b3"
   },
   "policy_blob": "eba0b1b0faf34f67db4f83cfe65e977645a9d116"
 }

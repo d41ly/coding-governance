@@ -465,6 +465,14 @@ What an install over that bound does: print a line, ask its owner once per relea
 currency.on-behind = "red"
 ```
 
+## `currency.max-age-days`
+<!-- usage: policy:currency.max-age-days bb4a635f -->
+For how many days a measure of how far behind an install is still answers, where being too far behind fails the bar: an older one fails with its age, so a machine that stopped measuring does not stay green on an old answer.
+
+```text
+currency.max-age-days = 7
+```
+
 ## `install.from`
 <!-- usage: policy:install.from b4a039d5 -->
 Which commits of the kits an install or an update may take: a release's alone, any other being refused by name, or any commit, the receipt then saying that it came from no release. Until the first release is cut, every install is recorded as any commit.

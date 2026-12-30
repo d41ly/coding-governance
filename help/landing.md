@@ -35,8 +35,9 @@ With `--slug`, `--land` and the attended landing ask the queue before they take 
 comes first, the lander names it, gives back a ticket your `--prepare` took, and exits 5. Nothing was pushed: run
 the same command again when it is your build's turn.
 
-The lander lands only when the queue says yes. If the queue cannot be asked, it stops, pushes nothing and leaves
-your ticket as it was:
+The lander lands only when the queue says yes. If the queue cannot be asked, it stops, pushes nothing, leaves
+your ticket as it was and keeps your build's place in the queue. Its outcome file reads `unreachable` in the first case and
+`admission-error` in the second:
 
 | What went wrong | Exit of `--land` | Exit of the attended landing | Then |
 |---|---|---|---|
@@ -46,8 +47,9 @@ your ticket as it was:
 Without `--slug`, without the loop kit installed, or where `RUN_CLAIMS` is not `on`, there is no queue to ask. The
 lander then says `no landing turn — <why>` and lands without asking.
 
-Once your build has landed, the lander takes it out of the queue, so the next build can go. If it says `queue exit not
-written`, your landing stands, but the build keeps its place in the queue: run the command that line names.
+Once your build has landed, the lander takes it out of the queue, so the next build can go. A landing that the queue let go and a
+check then refused, such as a red bar, leaves the queue too, and joins at the end when you try again. If the lander says `queue exit
+not written`, what it said of the landing stands, but the build keeps its place in the queue: run the command that line names.
 
 ## When another landing takes your ticket
 
@@ -227,7 +229,8 @@ It lands only when both of these are true. It checks them before it takes the ti
 
 1. The build's lease reads `terminal` in `unattended.sh --claims`. Or the build's newest landing left units for another run,
    and the lease is handed over, gone or held by that run.
-2. Every commit it would land is a record of that build, in the build's own folder, and the build has a landing record.
+2. Everything it would land is a record of that build, in the build's own folder, or the index `memory/LIVE.md` which the commit hook
+   renders again, and the build has a landing record. A file that a merge brings in from elsewhere is none.
 
 Otherwise it prints `--records-after-close refused for '<slug>'` with the reason, exits 1 and pushes nothing. The same goes
 when it cannot read one of the two, and when this session holds the lease: land without the flag then. With any other command, or given twice, the flag is an argument error, exit 2. It does

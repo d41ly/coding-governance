@@ -26,7 +26,7 @@ receipt's upgrade steps that are not applied, both of which only this clone can 
 PAST THE BOUND, `currency.on-behind`: `note` prints its line; `owner-item` raises one owner item, `currency-behind`, keyed by
 the newest tag, so a second run at that tag opens none; `red` raises nothing and leaves the record to `--leg`, which reads
 HEAD's or else its nearest ancestor's, and fails on a count over the bound, on an `unverified` record, on none at all and on
-one older than `RECORD_MAX_DAYS`, naming its age: a machine that stopped measuring keeps an old answer for ever.
+one older than `currency.max-age-days`, naming its age: a machine that stopped measuring keeps an old answer for ever.
 
 Exit 0 measured, whatever the verdict, or nothing to measure; 1 a red leg, a record that was not written or an owner item
 that was not raised; 2 a call of another shape, or no repository.
@@ -110,27 +110,33 @@ VERDICTS = ("level", "within", "over", "source", "unverified")
 # The keys, passed by name so the policy check's reader scan sees each read, and the catalogue's default of each, read only
 # where no policy kit resolves or the reader refuses; `--plant defaults` holds them equal to the catalogue.
 MAX_BEHIND_KEY = "currency.max-behind"
+MAX_AGE_KEY = "currency.max-age-days"
 ON_BEHIND_KEY = "currency.on-behind"
 HOST_KEY = "kits.host"
 WATCH_KEY = "kits.watch-cadence"
-POLICY_DEFAULTS = {MAX_BEHIND_KEY: "2", ON_BEHIND_KEY: "owner-item", HOST_KEY: "session-start", WATCH_KEY: "daily"}
+POLICY_DEFAULTS = {MAX_BEHIND_KEY: "2", MAX_AGE_KEY: "14", ON_BEHIND_KEY: "owner-item", HOST_KEY: "session-start", WATCH_KEY: "daily"}
+#: What `resolve_key` has said of a default already, by key and reason.
+SAID_DEFAULTS: set = set()
 ITEM_KIND, ITEM_SLUG = "currency-behind", "kitsCurrency"
 #: Seconds the raise of an owner item, which reads and writes the remote, may take.
 ITEM_BOUND = 600
-#: Days a record answers for: two of the longest period `kits.watch-cadence` allows, so one measure that was missed reds nothing.
-RECORD_MAX_DAYS = 14
 #: How long a record another process holds open is waited for, in seconds, one try after each.
 HELD_WAITS = (0, 0.05, 0.1, 0.2, 0.4, 0.8)
 
 
 # ------------------------------------------------------------------------------------------ what is read
 def resolve_key(key, read):
-    """The value `read_policy_value` answered for `key`, or its catalogue default with one line on stderr saying why."""
+    """The value `read_policy_value` answered for `key`, or its catalogue default with a line on stderr saying why, once a process for
+    each key (DEPL-dShippedRelease-106 S60). A key this file holds no default of raises, naming it."""
     value, refused = read
     if value is not None:
         return value
-    print(f"{SAY} — {key} reads its default, {POLICY_DEFAULTS[key]}: {refused or 'no policy kit resolves beside this kit'}",
-          file=sys.stderr)
+    if key not in POLICY_DEFAULTS:
+        raise KeyError(f"{key} has no default here, so no install without a policy kit may ask for it")
+    if (key, refused) not in SAID_DEFAULTS:
+        SAID_DEFAULTS.add((key, refused))
+        print(f"{SAY} — {key} reads its default, {POLICY_DEFAULTS[key]}: {refused or 'no policy kit resolves beside this kit'}",
+              file=sys.stderr)
     return POLICY_DEFAULTS[key]
 
 
@@ -296,14 +302,16 @@ def read_currency_record(root):
     return (rec, "") if whole else (None, f"the record of {sha[:8]} is none this program wrote")
 
 
-def check_record_age(rec, now=None) -> str:
-    """Why the record `rec` is too old to grade at `now`, or "". A date that does not read is no age, so it is too old as well."""
+def check_record_age(rec, root, now=None) -> str:
+    """Why the record `rec` of the install at `root` is past `currency.max-age-days` at `now`, or "". A date that does not read is no age,
+    so it is too old as well."""
     try:
         at = datetime.datetime.strptime(str(rec.get("at")), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
     except ValueError:
         return f"the record of {rec['head'][:8]} says no day it was measured on"
     days = ((now or datetime.datetime.now(datetime.timezone.utc)) - at).days
-    return f"the record of {rec['head'][:8]} is {days} days old, past {RECORD_MAX_DAYS}" if days > RECORD_MAX_DAYS else ""
+    bound = int(resolve_key(MAX_AGE_KEY, read_policy_value(root, MAX_AGE_KEY)))
+    return f"the record of {rec['head'][:8]} is {days} days old, past {MAX_AGE_KEY} {bound}" if days > bound else ""
 
 
 # ------------------------------------------------------------------------------------------ what is done about it
@@ -367,7 +375,7 @@ def check_currency_leg(root) -> int:
     if rec["verdict"] == "source":
         print(render_currency_line(rec))
         return 0
-    if old := check_record_age(rec):
+    if old := check_record_age(rec, root):
         print(f"{SAY} — RED · dead probe · {old} · measure again: python check_currency.py measure")
         return 1
     rec["verdict"] = derive_verdict(rec["behind"], bound := read_bound(root))
@@ -655,10 +663,15 @@ def check_leg_case(w):
     w.check("the bound is the one that stands now", rc == 1 and "RED · behind 1, over currency.max-behind 0" in said, (rc, said))
     path = next(read_common_dir(w.root).joinpath(*RECORD_HOME).glob("*.json"))
     held, now = json.loads(path.read_text(encoding="utf-8")), datetime.datetime.now(datetime.timezone.utc)
-    for days, want in ((RECORD_MAX_DAYS, "RED · behind 1, over"), (RECORD_MAX_DAYS + 1, f"is {RECORD_MAX_DAYS + 1} days old, past {RECORD_MAX_DAYS} · measure again")):
+    bound = int(POLICY_DEFAULTS[MAX_AGE_KEY])
+    for days, want in ((bound, "RED · behind 1, over"), (bound + 1, f"is {bound + 1} days old, past {MAX_AGE_KEY} {bound} · measure again")):
         path.write_text(json.dumps({**held, "at": (now - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
         rc, said = w.run_leg()
         w.check(f"DEPL-dShippedRelease-78 AC54: a record {days} days old reads {want.split(' · ')[-1]!r}", rc == 1 and want in said, (rc, said))
+    w.write_commit('[currency]\non-behind = "red"\nmax-age-days = 7\n')
+    path.write_text(json.dumps({**held, "at": (now - datetime.timedelta(days=8)).strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
+    rc, said = w.run_leg()
+    w.check("DEPL-dShippedRelease-106 AC32: and the bound on its age is the policy's", rc == 1 and f"is 8 days old, past {MAX_AGE_KEY} 7 · " in said, (rc, said))
     path.write_text(json.dumps({**held, "at": "lately"}), encoding="utf-8")
     rc, said = w.run_leg()
     w.check("and one with no date is a dead probe", rc == 1 and "says no day it was measured on" in said, (rc, said))

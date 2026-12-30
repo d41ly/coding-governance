@@ -140,7 +140,7 @@ def read_landing_prior(sha, root):
     """`(tip, source)`: the tip of the default branch before the landing of the full `sha`, a commit the repository at `root`
     holds, and whether it is `RECORDED` or `DERIVED`, both as the loop kit's `deploy_items.py outcome` prints them. Refused
     where that kit does not resolve or answer, where the commit is no landing or its tip does not derive, with why, and where
-    the tip names no commit here."""
+    the tip names no commit here or is the commit itself (DEPL-dShippedRelease-106 S53)."""
     from replay_scorer import resolve_kit_dir
     anchor = "deploy_items.py"
     try:
@@ -161,9 +161,12 @@ def read_landing_prior(sha, root):
             anchor, p.returncode, ((p.stdout + p.stderr).strip().splitlines() or ["no reason"])[-1]))
     tip = said.get("landing_prior_tip", "-")
     try:
-        return read_git(root, "rev-parse", "--verify", "--end-of-options", tip + "^{commit}"), source
+        base = read_git(root, "rev-parse", "--verify", "--end-of-options", tip + "^{commit}")
     except Refused:
         raise Refused("--landing: the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
+    if base == sha:   # a landing run again over a commit the default branch held already
+        raise Refused("--landing: the outcome record of %s names that commit itself as the tip before it, so there is no range to review" % sha[:8])
+    return base, source
 
 
 def read_landing_pin(sha, root):

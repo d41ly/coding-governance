@@ -3519,7 +3519,7 @@ stage = ["step.test"]
 [[exempt_leg]]
 name = "deploy items"
 tag = "leg.gov.deploy-items"
-why = "it runs `<prefix>/loop/deploy_fixture.py --all`, the core Deploy cases: a landing recorded in one clone and read in another, a second record of one landing, a take-over by a node with no outcome record, a record any push grant could forge, two field writes at once, a field no item may set, RUN_CLAIMS off, a spec run landed past an unbuilt parent, a landed build out of the landing queue, a distill check that joined nothing and must not read green, the full bar on a landed commit started, read by its sha, routed and settled, and the walk over the items around a landing, past a bar that still runs, its mailbox and leases closed and its close held by each term, each over a bare remote and two clones of its own. Its cases run the `unattended` kit's driver, the lander at the tool root and the `run-gates` kit's post-merge script, and read `build.closes` through the `policy` kit, which the loop kit reaches with no edge, so an adopter's copy would reach kits its descriptor does not require; on gov's bar each kit is present, and a case whose kit does not resolve is a miss, never a skip. The program ships with the loop kit's `**` include, but the LEG is gov's, as `loop budget fixtures` is. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. DEPL-dShippedRelease-1. It runs six cases at once, each in a process and a temp directory of its own (DEPL-dShippedRelease-153), one of them the plants of `deploy_items.py` by its own self-test (DEPL-dShippedRelease-78). Its ceiling is twice the 500 s its twenty-five cases took by `--case`, six at once, on node d on 2026-12-27, the slowest of three readings, the others 438 s and 409 s, each beside other work on the node; the twenty-seven cases before them took 1232 s there, three at once (DEPL-dShippedRelease-56)."
+why = "it runs `<prefix>/loop/deploy_fixture.py --all`, the core Deploy cases: a landing recorded in one clone and read in another, a second record of one landing, a take-over by a node with no outcome record, a record any push grant could forge, two field writes at once, a field no item may set, RUN_CLAIMS off, a spec run landed past an unbuilt parent, a landed build out of the landing queue, a distill check that joined nothing and must not read green, the full bar on a landed commit started, read by its sha, routed and settled, and the walk over the items around a landing, past a bar that still runs, its mailbox and leases closed and its close held by each term, each over a bare remote and two clones of its own. Its cases run the `unattended` kit's driver, the lander at the tool root and the `run-gates` kit's post-merge script, and read `build.closes` through the `policy` kit, which the loop kit reaches with no edge, so an adopter's copy would reach kits its descriptor does not require; on gov's bar each kit is present, and a case whose kit does not resolve is a miss, never a skip. The program ships with the loop kit's `**` include, but the LEG is gov's, as `loop budget fixtures` is. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. DEPL-dShippedRelease-1. It runs six cases at once, each in a process and a temp directory of its own (DEPL-dShippedRelease-153). Its ceiling is twice the 500 s its twenty-five cases took by `--case`, six at once, on node d on 2026-12-27, the slowest of three readings, the others 438 s and 409 s, each beside other work on the node; the twenty-seven cases before them took 1232 s there, three at once (DEPL-dShippedRelease-56)."
 tests = ["feature.loop"]
 purpose = "drives the landing record through two clones"
 argv = ["python", "{prefix}/loop/deploy_fixture.py", "--all"]
@@ -3611,5 +3611,19 @@ guard = [
 chunk = "selftests"
 ceiling = 1200
 subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "deploy items selftest"
+tag = "leg.gov.deploy-items-selftest"
+why = "it runs `<prefix>/loop/deploy_items.py --selftest`: every plant of the Deploy items' own program, the landing queue, the one rule of a spec run's landing, the parents' states and the lander's outcomes, each over a scratch repository of its own, and `check-wired` over this tree, which reds an item of `step.deploy` that the driver has no verb for or no adapter row serves, its failing case an adapter row cut from a copy of the registry. Its plants run the `unattended` kit's driver, the lander at the tool root and the `memory-tree` and `runtime` kits' programs, which the loop kit reaches with no edge, so an adopter's copy would reach kits its descriptor does not require. The program ships with the loop kit's `**` include, but the LEG is gov's, as `deploy items` is. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. DEPL-dShippedRelease-106 S15 and S45. It runs six plants at once, each in a process of its own (DEPL-dShippedRelease-78). Its ceiling is that of `deploy items`, of which it was a case until this leg: no whole reading of it exists yet, single plants reading 3 s to 50 s on node d on 2026-12-30."
+tests = ["feature.loop"]
+purpose = "runs each plant of the Deploy items' own program"
+argv = ["python", "{prefix}/loop/deploy_items.py", "--selftest"]
+guard = []
+chunk = "product"
+ceiling = 1000
+subject = "repo"
 enforces = ["practice.gate"]
 stage = ["step.test"]

@@ -86,6 +86,17 @@ def run_turn_ceiling(wait):
         note=f"leave-queue: {wait['build']} leaves the landing queue once it holds another build back")
 
 
+def run_review_ceiling(wait):
+    """The `review-ceiling` outcome (DEPL-dShippedRelease-106 S49): one owner item `landing-review-stalled` of the build, keyed by the
+    landed commit the wait names, on a review that was fired and never disposed -> its exit. Nothing runs when it is answered: the note says
+    which command each option is."""
+    sha = wait["record"]
+    return owner_items.raise_owner_item(
+        "landing-review-stalled", wait["build"], ["re-fire", "dispose-with-reason"], "re-fire", key=sha[:12],
+        note=f"re-fire: run --deploy review {wait['build']} {sha} --refire · dispose-with-reason: run the loop kit's "
+             f"deploy_items.py dispose-with-reason {sha} --reason <text>")
+
+
 def run_request_wake(wait):
     """`owner-request`'s wake (TOOL-dWellOiledMachine-3 S7): `lifecycle.wake_request`, imported here because
     lifecycle.py imports this module."""
@@ -157,6 +168,7 @@ CLOSE_TIMEOUT_S = 21600
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
                  "turn-ceiling": {"holder-only": False, "run": run_turn_ceiling},
+                 "review-ceiling": {"holder-only": False, "run": run_review_ceiling},
                  "hand-over": {"holder-only": True, "run": run_hand_over},
                  "parent-route": {"holder-only": True, "run": run_parent_route},
                  "release-hold": {"holder-only": False, "run": run_release_hold_outcome, "again": True},
@@ -166,6 +178,7 @@ WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
 #: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted;
 #: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9),
 #: whose deadline asks the owner whether its build leaves the queue (DEPL-dShippedRelease-71 S4);
+#: `landing-review` a landed build whose fired review nobody disposed, timed, `on` `-`: the disposal closes it (DEPL-dShippedRelease-106 S49);
 #: `core-settled` a build whose landed commit's bar was red, `on` every core verdict, since its patch lands at a commit
 #: nobody can name yet (DEPL-dShippedRelease-4 S13);
 #: `deploy.released` a landed build whose release has not ended, `on` every release exit, since a later commit's release can
@@ -176,6 +189,7 @@ WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wak
               "limit-hold": {"outcome": "hand-over", "wake": None},
               "parent-landing": {"outcome": "parent-route", "wake": None},
               "landing-turn": {"outcome": "turn-ceiling", "wake": None},
+              "landing-review": {"outcome": "review-ceiling", "wake": None},
               "core-settled": {"outcome": "owner-item", "wake": run_core_settled_wake},
               "deploy.released": {"outcome": "release-hold", "wake": run_release_wake},
               "release-hold": {"outcome": "release-hold", "wake": run_release_wake}}

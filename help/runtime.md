@@ -2022,7 +2022,7 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** Eight kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+**Kinds.** Nine kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
 on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
 offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). `limit-hold`
 is the supervisor's session-limit hold, and its outcome is the holder-only `hand-over` (see The supervisor's waits
@@ -2036,7 +2036,10 @@ offering `keep-waiting`, `leave-queue` and `default`, with `default` recommended
 red, waiting on every ref under `refs/gov/core-verdict/`; its outcome is `owner-item`, and its wake runs
 `--deploy close` again (see [help/deploy.md](deploy.md#when-the-close-waits)). `deploy.released` is a landed build that closes after
 its release, waiting on every ref under `refs/gov/release-exit/`, and `release-hold` is that build once you were asked,
-waiting on your answer. Their outcome is `release-hold`. Each later kind joins with the unit that needs it.
+waiting on your answer. Their outcome is `release-hold`. `landing-review` is a landed build whose review was started and is not
+finished, a timed wait that the end of that review closes; its outcome is `review-ceiling`, which raises an owner item of kind
+`landing-review-stalled` offering `re-fire` and `dispose-with-reason`, with `re-fire` recommended, and it has no wake (see
+[help/deploy.md](deploy.md#review-a-landing)). Each later kind joins with the unit that needs it.
 
 **The release ceiling.** `build.release-ceiling` is the deadline of `deploy.released`, counted from the landing record. Past it
 the outcome `release-hold` raises one owner item of the kind `release-hold`, offering `close-unreleased` and `keep-waiting`,

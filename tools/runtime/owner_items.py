@@ -100,7 +100,9 @@ SAY = "owner item"
 #: supervisor's three (TOOL-dWellOiledMachine-47 S2, S7, S8): a limit hold past `runtime.hold-ceiling`, restarts
 #: past `runtime.restarts` in an hour, and a position answering `invalid-input`; and a cycle of builds waiting on each
 #: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4); and the order of one landing under
-#: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3); and the full
+#: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3); and a landing which that
+#: queue neither admitted nor held back, `landing-admission`, and a landing's review that was fired and never disposed,
+#: `landing-review-stalled`, which waits.py raises (DEPL-dShippedRelease-106 S11, S49); and the full
 #: bar on a landed commit that was refused twice, gave no verdict in its time or could not be published, which the loop
 #: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7); and the four of a commit's promotion into an environment, which
 #: the integrations kit's release program raises (DEPL-dShippedRelease-15): its approval, an engine or a verify that gave no
@@ -114,7 +116,7 @@ SAY = "owner item"
 #: `offer.py` raises in gov for an update it could not put on an adopter's remote (DEPL-dShippedRelease-16).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
-                    "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
+                    "landing-admission", "landing-review-stalled", "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted",
                     "release-hold", "kits-cut", "currency-behind", "adopter-behind", "offer-undeliverable", "step-failed")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")

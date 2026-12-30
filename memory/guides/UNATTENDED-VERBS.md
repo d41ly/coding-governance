@@ -325,6 +325,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--handoff --code owner-decision` — and exits 1. A predicate that never reached the README, the anchor or the base
   derivation refusing, prints that refusal and `not evaluated` with no exits, and exits 2. It
   writes nothing to the tree, the record or the remote, and grades no other Definition-of-Done item.
+- `--spec-run` — `--spec-run <slug>` says whether the build's run is a spec run, by the test the carry-forward
+  term asks: at the pinned `base:` the build holds an open ask of its own and an authored unit nobody specced.
+  One line, `spec-run — <slug> · yes|no|unread · <why>`; exit 0 yes, 1 no, 2 it cannot be read. It writes
+  nothing. The loop kit asks it for a landing past an unbuilt parent (DEPL-dShippedRelease-106), beside the
+  unit rows, which it does not read.
 - `--landed` — an OBSERVATION rather than a claim, guarded on the RECORDED phase. It accepts a record
   only at `LANDING` and re-observes the anchor. Under `primary` it is the one writer of `LANDED` and
   refuses unless HEAD is an ancestor of the tip the remote advertises; where `LANDER_MARKER` is
@@ -823,7 +828,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   where it is left out; under `primary` the file reads `LANDED` by then, so give it, as the `next:` line of
   `--landed` does. An item a `[[stand-in]]` row holds prints `stand-in <owner>`, one this driver has no verb
   for prints `unarmed · no --deploy <item> · <owner>`, and the walk goes on past both. The first exit that is
-  not 0 stops it and is its own, 3 meaning held and not failed. Every item is idempotent, so the same command
+  not 0 stops it and is its own, 3 meaning held and not failed. Where `core` is held or gives no answer, `record`
+  runs before the walk stops, and where that fails its exit is the walk's (DEPL-dShippedRelease-106). Every item is idempotent, so the same command
   resumes, from this node or from one that took the build over. The items around the landing:
   - `--deploy current <slug>`: whether a green verdict still stands for the tree about to land. Under
     `verdict.tree` `prepared-merge` the landing merge HEAD holds, under any commits of records, must sit on the
@@ -837,13 +843,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   - `--deploy land <slug>` (DEPL-dShippedRelease-58): the landing, which neither walk runs, by the loop kit's
     `deploy_items.py land`: the build takes its place in the landing queue, then the lander's `--land` runs once
     from this tree and its outcome is routed. 0 the remote holds the landing; 3 held behind another build or a
-    parent, or the remote unreachable, so run it again; 4 refused, back to Test; 2 nothing was tried.
+    parent, or the remote unreachable, so run it again; 4 refused, back to Test; 2 nothing was tried. Exit 3 is
+    also `admission-error`, a queue that could not be asked: nothing was tested, so the build keeps its place and
+    its owner gets one item, `landing-admission` (DEPL-dShippedRelease-106). Repair what the lander names first.
   - `--deploy recommend <slug> [<sha>]` (DEPL-dShippedRelease-58): `--recommend <slug> --stage deploy`, its record
     committed alone, `Pass: none`, on this branch. One per landing: where the build folder holds a deploy-stage
     record that `<sha>`'s tree lacks, it prints `already recorded` and that record, and writes none. A build with no
     unit in its generated region has none to write. Exit 1 is `--recommend`'s refusal; 2 is an index holding
     staged changes, or a commit refused, the record left staged for the same command.
-  - `--deploy review <slug> [<sha>]` (DEPL-dShippedRelease-14): the `landing review` breakpoint, which the walk runs ahead
+  - `--deploy review <slug> [<sha>] [--refire]` (DEPL-dShippedRelease-14): the `landing review` breakpoint, which the walk runs ahead
     of `item.deploy.notify` and which is no item of it. Where the policy places none it sets the landing record's `review` to
     `not-placed · review.deploy=<value>`, exit 0. Where one is placed, by `review.deploy`, `review.breakpoints` or the owner's
     request, it fires `--trigger <slug> --subject landing:<sha>`, sets `review` to `pending` and prints the arguments
@@ -871,7 +879,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     on the node that landed. The report rides the records landing of
     `--deploy unlease`. The field is read first (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0;
     `pending` is held on again, exit 3, and prints `fired already` with the pin; `unfired`, its first value, goes on as above;
-    any other is exit 2. So after the disposal run `--deploy run` again.
+    any other is exit 2. So after the disposal run `--deploy run` again. A `pending` review has a wait, `landing-review`, to
+    `flow.wait-ceiling` hours after it was fired: past it the owner gets one item, `landing-review-stalled`, whose two answers
+    run nothing (DEPL-dShippedRelease-106). `re-fire` is this verb with `--refire`, which fires a `pending` review once more and
+    refuses any other, exit 2; `dispose-with-reason` is the loop kit's `deploy_items.py dispose-with-reason <sha> --reason <text>`.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy released <slug> [<sha>]` (DEPL-dShippedRelease-5): the release that `build.closes`, as the landing record holds
@@ -940,7 +951,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   commits in, then ` · squash: lossy · <n> commit(s)` for squashes that lost their trailers under
   `commits.squash`, ` · outside: <n> commit(s)` for commits of the default branch no landing names, and
   ` · prior-derived` where the tip before came from the graph and not from the lander's record. A derived range never
-  replaces a recorded one. It ends on `carries: <value>`, its exits are those of `--deploy field`, and no range is
+  replaces a recorded one. Where nothing says what tip
+  the landing was made on the value is `- · prior underived`, exit 0, and it replaces no range (DEPL-dShippedRelease-106).
+  It ends on `carries: <value>`, its exits are those of `--deploy field`, and a range that does not read is
   exit 2. The walk after a landing runs it once `item.deploy.record` ends 0, and goes on whatever it exits.
   Dark behind `RUN_CLAIMS`, as `field` is.
   `--deploy distill <slug> <sha>` runs `item.deploy.distill` (DEPL-dShippedRelease-2), which confirms that

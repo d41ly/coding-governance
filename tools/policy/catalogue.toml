@@ -1245,6 +1245,14 @@ usage = 'currency.on-behind = "red"'
 owner = "dShippedRelease"
 
 [[key]]
+name = "currency.max-age-days"
+allowed = [7, 14, 28]
+default = 14
+summary = "For how many days a measure of how far behind an install is still answers, where being too far behind fails the bar: an older one fails with its age, so a machine that stopped measuring does not stay green on an old answer."
+usage = 'currency.max-age-days = 7'
+owner = "dShippedRelease"
+
+[[key]]
 name = "install.from"
 allowed = ["release-tag", "any-commit"]
 default = "release-tag"
