@@ -24,6 +24,7 @@ optional = [
   { part = "unattended.test.sh", point = "point.runtime.install-target", fallback = "the dispatch arms announce their skip" },
   { part = "unattended.test.sh", point = "point.runtime.reading", fallback = "the run-record and drift-delta arms skip with the slot line, their assertions counted" },
   { part = "unattended.test.sh", point = "point.memory.consult", fallback = "the conf-spelling arm's MAP_ROOT half skips, said, its assertions counted" },
+  { part = "check-brief-recorded.test.sh", point = "point.flow.leg-pack", fallback = "the whole-fork-count and walk arms skip, said, no arm counted" },
 ]
 
 [[files]]
