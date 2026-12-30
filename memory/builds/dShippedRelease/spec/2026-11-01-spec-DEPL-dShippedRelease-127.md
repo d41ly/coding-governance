@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`
 
-**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-127-deviation-1270.md](../build/2026-12-30-build-DEPL-dShippedRelease-127-deviation-1270.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-127-deviation-1271.md](../build/2026-12-30-build-DEPL-dShippedRelease-127-deviation-1271.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-127-deviation-1272.md](../build/2026-12-30-build-DEPL-dShippedRelease-127-deviation-1272.md) | deviation | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-127-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-127-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-127-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -33,16 +35,22 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 
 ## 2. Scope (IN)
 
-- **S1** — The clone. `--case mint-moved-kit` (unit 122 AC1) and the `push-main.sh --prepare` run of unit
-  122 AC3 each run on a `git clone` of this repo, its `.governance/deploy.toml` the tracked one and no
-  fixture written over it. The lander's clone takes a bare scratch remote as its `origin`, since `--prepare`
+- **S1** — The clone. `python tools/govkit/matrix.py --case mint-moved-kit` (unit 122 AC1) and the
+  `push-main.sh --prepare` run of unit 122 AC3 each run on a `git clone` of this repo, its
+  `.governance/deploy.toml` the tracked one and no fixture written over it. The case's clone is the one of
+  `build_mint_clone`, which DEPL-dShippedRelease-122 built, and a row of the case holds that the clone's
+  `.governance/deploy.toml` is the blob gov tracks. The lander's clone takes a bare scratch remote as its `origin`, since `--prepare`
   writes a landing ticket there, and leaves `.process-monitor.conf` out of its work tree, as
   `tools/push-main.test.sh` arm 24 does. Observed by AC1, AC3.
-- **S2** — The liveness term. The case adds DEPL-dShippedRelease-126 §8 F2's `[mint-plant]` table to the
-  `integrations` descriptor in the clone, committed with the move. Ahead of `mint` it calls `target_context`
-  for `integrations` on the clone and fails, exit 1, printing `not armed · deploy.toml refuses nothing` unless it raises `Refusal`
-  naming `answers.stream_ownership`. So a green run passed the state that refuses, and a later respelling of
-  that answer reds the case instead of emptying it. Observed by AC2.
+- **S2** — The liveness term. `check_answers_armed(deploy, descs)` holds it, under the name and arguments of S3
+  of DEPL-dShippedRelease-140, and ahead of `mint` the case hands it the clone's own answers and descriptors. It
+  calls `target_context` for `integrations` and is true only on a `Refusal` naming `answers.stream_ownership`.
+  With no refusal it prints `not armed · deploy.toml refuses nothing`, and on a refusal of something else
+  `not armed` with that refusal's text. Where it is false the case ends there, exit 1, and runs no `mint`. The
+  function plants nothing itself: DEPL-dShippedRelease-126 §8 F2's `[mint-plant]` table is on every kit with a
+  `[[regenerate]]` row, in the clone's commit before the move, so a clone that lost its plant is seen too. So a
+  green run passed the state that refuses, and a later respelling of that answer reds the case instead of
+  emptying it. Observed by AC2.
 - **S3** — The record. Unit 122 §5's risks line reads: a `Refusal` is exit 2 from `main`, `run_minter`
   returns 1, and the lander resets the merge, so any refusal in `mint`'s context is a refused landing and
   not an edge. With DEPL-dShippedRelease-126 no answer reaches that context. NOT OBSERVED: the correction of
@@ -56,10 +64,10 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-122` — AC1, AC3 and §5, which this unit restates
+- **consumes-from** `DEPL-dShippedRelease-122` — AC1, AC3 and §5, which this unit restates, and `mint-moved-kit` on `build_mint_clone`, which it finds built in `tools/govkit/matrix.py`
 - **consumes-from** `DEPL-dShippedRelease-126` — `derive_home_ctx` in `cmd_mint`, the context the clone runs, and §8 F2's plant
-- **hands-off** `DEPL-dShippedRelease-140` — S2's term, AC1, AC2 and §7, which that unit moves (round-5 id 23)
-- **hands-off** `DEPL-dShippedRelease-144` — S1, S2, AC2, AC3 and §10, which the batch restates (round-5 ids 15, 16, 17, 20, 24, 32, 48, 49)
+- **hands-off** `DEPL-dShippedRelease-140` — S2's `check_answers_armed`, AC1, AC2 and §7's arm, which that unit finds built in `tools/govkit/matrix.py`, so this unit leaves it no case to move out of the emitter (round-5 id 23)
+- **hands-off** `DEPL-dShippedRelease-144` — S1, S2, AC2, AC3 and §10, which the batch restates, and its S22 gives AC3's run an arm (round-5 ids 15, 16, 17, 20, 24, 32, 48, 49)
 
 ## 4. Design
 
@@ -68,6 +76,7 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 - `git ls-files .governance/deploy.toml` lists the file, so a scratch clone inherits its `stream_ownership` answer.
 - Report id 21 ran `target_context` over the registry and printed REFUSED on `answers.stream_ownership` for each of the 11 kits with a `[[regenerate]]` row, PINNED at the audit. At `04fefcde5c` it refuses none of the 12, since no descriptor names the answer, and refuses each once one does.
 - `tools/push-main.sh#write_prepared_merge` resets the merge when `#run_minter` there fails.
+- `tools/integrations/ci/ci_emit.py` ships and an adopter has no `mint`, so the case lives in `tools/govkit/matrix.py`, which travels nowhere.
 
 ### Supersedes
 
@@ -76,14 +85,16 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 
 ### Files touched (estimate)
 
-- `tools/integrations/ci/ci_emit.py`: S1, S2
+- `tools/govkit/matrix.py`: S2's `#check_answers_armed`, and the two rows of `#check_moved_kit` that S1 and S2 ask for
+
+The emitter, `ci_emit.py`, is not changed.
 
 ## 5. Production-readiness checklist
 
 - security — N/A — fixture code only.
 - perf / scale — a clone per case, under `%TEMP%`, as unit 122 AC3 states.
 - error / empty / loading states — S2 is the state where the plant holds nothing, and AC2 stages it.
-- observability — S2's line names the missing plant.
+- observability — S2's line says that `deploy.toml` refuses nothing, or quotes the other refusal it met.
 - risks — an owner respelling that answer reds the case by S2; the remedy is a new plant, and the case names it.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — fixture code.
@@ -91,9 +102,9 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python ci_emit.py --fixture --case mint-moved-kit` runs on a clone
-  holding the tracked `.governance/deploy.toml`, `mint --base <rev>` exits 0 printing `ci-not-declared`, and the
-  kit's version moved.
+- **AC1** — When `python tools/govkit/matrix.py --case mint-moved-kit` runs on the clone of `build_mint_clone`,
+  a row holds that the clone's `.governance/deploy.toml` is the blob gov tracks, `mint --base <rev>` exits 0
+  printing `ci-not-declared`, and the kit's version moved.
   Red when: the case writes its own `.governance/deploy.toml`, so an outage on gov's real file stays green.
   cost: a scratch clone under `%TEMP%` and one `mint`.
 - **AC2** — When the case runs with `stream_ownership` respelled in the clone to hold no em dash, it exits 1
@@ -102,13 +113,19 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 - **AC3** — When `bash tools/push-main.sh --prepare --slug tMint` runs on S1's lander clone after the kit edit, it exits 0
   and its branch holds the prepared merge.
   Red when: a refusal in `mint`'s context resets the landing.
+  Observed by a probe and by no arm of this unit, as §7 says.
   cost: a bare remote, a clone and a whole prepare, as arm 24 takes.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `emitted ci self-test` · `run-gates adopter e2e`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `offer selftest` · `kit walk selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
-New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 AC3 · `mint-moved-kit` on a clone, its failing case a minimal `.governance/deploy.toml` written over the tracked one · none
+New arm: tools/govkit/matrix.py · covers AC1 AC2 · the two rows of `mint-moved-kit` ahead of its `mint`, their failing case a minimal `.governance/deploy.toml` written over the clone's · none
+
+No arm covers AC3. A probe observed it on a scratch clone over a bare scratch remote, once as built and once with
+`target_context` restored, and the unit's acceptance ledger holds both runs. S22 of DEPL-dShippedRelease-144 gives
+that run its arm beside arm 24 of the lander's own suite, `tools/push-main.test.sh`, which is slow and is no path
+of this unit.
 
 ## 8. Open questions
 
@@ -122,13 +139,14 @@ none
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-29 · §7 · the leg line gains emitted ci self-test, whose guard Files touched trips since DEPL-dShippedRelease-8's kit folder, as the spec-token checker named it at 06a098f866, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-54-spec-legs-brief; nothing else moved.
 - rev-6 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-30 · §2 S1 and S2, §3's edges to units 122, 140 and 144, §4 Evidence and Files touched, §5's observability line, §6 AC1 and AC3, §7's leg line and arm, §10 · the built unit's deviation records folded, each checked against the pass commit `369ce834a7`: 2026-12-30-build-DEPL-dShippedRelease-127-deviation-1270 (the case lives in the deployer's matrix, on the clone DEPL-dShippedRelease-122 built, and the emitter is not changed), 2026-12-30-build-DEPL-dShippedRelease-127-deviation-1271 (the liveness term is `check_answers_armed`, over the clone's own answers and descriptors, and the case ends where it is false) and 2026-12-30-build-DEPL-dShippedRelease-127-deviation-1272 (no arm covers AC3, which a probe observed); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-127-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is unit 122's `mint-moved-kit` case in `tools/integrations/ci/ci_emit.py`.
-Its lander half takes the setup of `tools/push-main.test.sh` arm 24, a clone over a bare remote. The scout's
+The seam extended is unit 122's `mint-moved-kit` case in `tools/govkit/matrix.py`, on `build_mint_clone` there.
+AC3's probe takes the setup of `tools/push-main.test.sh` arm 24, a clone over a bare remote. The scout's
 record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, names `cmd_mint`
-and no clone fixture, because the case is specced and unbuilt, so outside those two no existing seam fits. The recall probe surfaced this round's
+and no clone fixture, because the case was then specced and unbuilt, so outside those two no existing seam fits. The recall probe surfaced this round's
 report and unit 122's AC3, which agree with this reading.
 
 Recall terms used:
