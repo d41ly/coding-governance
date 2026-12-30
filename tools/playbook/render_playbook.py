@@ -3215,6 +3215,61 @@ def check_reference_arms(check_arm) -> None:
                   f'clean {clean}, edited {drift}')
 
 
+def check_schema_path_arms(check_arm) -> None:
+    """A kinds register's `schema` value is the adopter's own text (DEPL-dShippedRelease-24, the closing review's round 1).
+    One that leaves the tree, absolute, by `..` or through a link, refuses the report by name, whether a file stands there
+    or not, and no value of that file is in the refusal. The schema reader refuses it when it is asked alone. One whose
+    `..` stays inside the tree is read."""
+    import tempfile
+    from unittest import mock
+    iu = load_units_module()
+    import overlay_rows
+    from overlay import OverlayRefused
+    with tempfile.TemporaryDirectory() as td:
+        root, outside = Path(td).resolve() / 'tree', Path(td).resolve() / 'outside.toml'
+        outside.write_text('[kind]\nname = "fx"\nowner-seat = "HELD-OUTSIDE"\n', encoding='utf-8')
+        kinds = iu.derive_kit_file(root, 'kinds.toml')
+        kinds.parent.mkdir(parents=True)
+        (kinds.parent / 'namespaces.toml').write_text('[[namespace]]\nns = "fx"\nowner = "fixture"\n', encoding='utf-8')
+        (root / 'own.toml').write_text('[kind]\nname = "fx"\nowner-seat = 1\n', encoding='utf-8')
+        subprocess.run(['git', 'init', '-q', '--template=', str(root)], check=True, capture_output=True, timeout=60)
+
+        def read_report(value: str) -> tuple:
+            """The report's kinds with `value` as the schema -> (their names, or None with the refusal)."""
+            kinds.write_text(f'[[kind]]\ntag = "kind.fx"\nschema = {json.dumps(value)}\n', encoding='utf-8')
+            try:
+                return [k.kind for k in read_tree_rows(root).kinds], ''
+            except Refusal as e:
+                return None, str(e)
+        values = [outside.as_posix(), '../outside.toml', 'fx/../../outside.toml', '..\\outside.toml', '../absent.toml']
+        try:
+            (root / 'link.toml').symlink_to(outside)
+            values.append('link.toml')
+        except OSError as e:
+            print(f'  arm SKIP a schema path through a link out of the tree: this account makes no link here ({e})')
+        for value in values:
+            got, why = read_report(value)
+            check_arm(got is None and f'kind fx · schema {value!r} leaves the repository' in why and 'HELD-OUTSIDE' not in why,
+                      f'the schema path {value!r} leaves the tree and refuses the report by name, nothing of it read',
+                      f'kinds {got}, refusal {why!r}')
+            try:
+                said = str(overlay_rows.read_kind_schema(root, 'fx'))
+            except OverlayRefused as e:
+                said = str(e)
+            check_arm(f'schema {value!r} leaves the repository' in said and 'HELD-OUTSIDE' not in said,
+                      f'the schema reader alone refuses the path {value!r} by name', said)
+        for value in ('//host.invalid/share/x.toml', '\\\\host.invalid\\share\\x.toml', '../outside.toml'):
+            with mock.patch.object(Path, 'resolve', side_effect=OSError('the path was opened')):
+                try:
+                    said = str(overlay_rows.check_schema_path(root, value, 'fx'))
+                except (OverlayRefused, OSError) as e:
+                    said = str(e)
+            check_arm(f'schema {value!r} leaves the repository' in said,
+                      f'the path {value!r} is refused by its text, so no share it names is reached', said)
+        got, why = read_report('fx/../own.toml')
+        check_arm(got == ['fx'], 'a schema path whose `..` stays inside the tree is read', f'kinds {got}, refusal {why!r}')
+
+
 FIXTURE_JOBS_MAX = 8
 
 
@@ -4223,6 +4278,7 @@ def run_selftest() -> int:
     check_preset_arms(check_arm)
     check_memory_arms(check_arm)
     check_reference_arms(check_arm)
+    check_schema_path_arms(check_arm)
 
     if failed:
         print(f'render_playbook.selftest FAILED — {failed} of {passed + failed} arm(s)')

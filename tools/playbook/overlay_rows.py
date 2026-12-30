@@ -14,7 +14,8 @@ THE SCHEMA. `read_kind_schema` finds a kind's schema through `pins.read_row_kind
 field, a field whose `widens` declares no direction and every `fixed-by` source `check_fixed_sources` reds.
 `read_schema_file` is its file half, which a kind no overlay row may name reads its own schema through,
 with that kind's own field keys: `kit-schema.toml`, whose fields add `type` and `required`
-(DEPL-dShippedRelease-10).
+(DEPL-dShippedRelease-10). The `schema` value is the text of the tree under check, an adopter's in an offer,
+so `check_schema_path` refuses one that leaves that tree before either reader opens it (DEPL-dShippedRelease-24).
 A scalar's `widens` is an order of values or a word of `row_checks.SCALAR_DIRECTIONS`: `rises-only`
 (TOOL-dBoundRoles-82) lets a patch raise the field's number and never lower it, and `changes`
 (TOOL-dBoundRoles-84) reads every value other than gov's as widening.
@@ -71,6 +72,7 @@ import fnmatch
 import json
 import os
 import pathlib
+import posixpath
 import re
 import sys
 import tomllib
@@ -159,10 +161,22 @@ def read_kind_schema(root, kind) -> dict:
     return read_schema_file(root, resolve_prefix_token(row["schema"], iu.derive_kit_prefix()), kind, FIELD_KEYS)
 
 
+def check_schema_path(root, rel, kind):
+    """One OverlayRefused naming `rel` where it leaves the tree at `root`: an absolute path, a `..` that climbs out, or a
+    link out of it. The text alone is graded first, so a network path is never opened, and a `\\` reads as a
+    separator on every host."""
+    flat = posixpath.normpath(rel.replace("\\", "/"))
+    if flat.split("/")[0] == ".." or pathlib.PureWindowsPath(flat).anchor or \
+            not (pathlib.Path(root) / rel).resolve().is_relative_to(pathlib.Path(root).resolve()):
+        check_reds([f"{SAY}: red · kind {kind} · schema {rel!r} leaves the repository, so it is not read · remedy: "
+                    f"name a file of this repository"])
+
+
 def read_schema_file(root, rel, kind, field_keys, seat_owed=True) -> dict:
     """The file half of `read_kind_schema` (DEPL-dShippedRelease-10 S1): the schema of `kind` at `rel` under
     `root`, each `[[field]]` row's keys bound by `field_keys`, refused as that reader refuses. `seat_owed`
     False is a kind no overlay row may name, whose `[kind]` table owes no `owner-seat`."""
+    check_schema_path(root, rel, kind)
     path = pathlib.Path(root) / rel
     try:
         doc = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -410,7 +424,8 @@ def read_kind_source(root, kind) -> tuple:
     loaded as `tag_index.load_extractors` loads an extractor, has it called `(kind, path, text)` once per
     blob for that blob's rows, its TagError refusing; a row read through a reader or a glob carries
     `source` its blob's path, a plain TOML source's row the namespace row's `source` as it is spelled.
-    OverlayRefused where the kind is not registered, or a reader does not load or refuses a blob."""
+    OverlayRefused where the kind is not registered, its schema path leaves `root`, or a reader does not load
+    or refuses a blob."""
     from tag_index import TagError, load_extractors, resolve_prefix_token
     row = next((r for r in pins.read_row_kinds(root) if r.get("tag") == f"kind.{kind}"), None)
     if row is None:
@@ -422,6 +437,7 @@ def read_kind_source(root, kind) -> tuple:
     ns = next((r for r in names.get("namespace") or [] if r.get("ns") == kind), {})
     source, reader = ns.get("source"), ns.get("rows")
     source_rel = resolve_prefix_token(source, prefix) if source else ""
+    check_schema_path(root, schema_rel, kind)
     if not (pathlib.Path(root) / schema_rel).is_file():
         return schema_rel, source_rel, None, f"{schema_rel}, its schema, is absent"
     if not source:

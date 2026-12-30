@@ -7628,6 +7628,11 @@
       "file": "tools/workflows/spec-audit-optin.js"
     },
     {
+      "id": "checkFileHeld",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "checkFollow",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
@@ -11783,6 +11788,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_hook_path",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "check_hook_payloads",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -12881,6 +12891,11 @@
       "id": "check_malformed_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_managed_file",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "check_managed_guards",
@@ -15513,6 +15528,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_renamed_runtime",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "check_render",
       "kind": "function",
       "file": "tools/branch-reconcile/adopt-branch-reconcile.sh"
@@ -16386,6 +16406,16 @@
       "id": "check_schema_keys",
       "kind": "function",
       "file": "tools/playbook/overlay_rows.py"
+    },
+    {
+      "id": "check_schema_path",
+      "kind": "function",
+      "file": "tools/playbook/overlay_rows.py"
+    },
+    {
+      "id": "check_schema_path_arms",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "check_schema_sources",
@@ -50768,6 +50798,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "real",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "rec",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -79486,6 +79521,11 @@
       "id": "write_merge_fold",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_merge_stub",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "write_message",

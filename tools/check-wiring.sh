@@ -1406,7 +1406,7 @@ PYEOF
 # per guard, whose `UNWIRED` ones count here. What that verb says beside its lines, a read it could not make among
 # it, is a `note`. An install with no policy kit has no such key to set, so nothing is asked of it.
 check_guards() {
-  local out rc line
+  local out rc line n=0
   [ -n "${PY_OK:-}" ] && [ -f "$SMERGE" ] || return 0   # the `packs` arm says what is missing
   resolve_kit_file policy policy.py >/dev/null
   [ -n "$_kit_file" ] || return 0
@@ -1421,11 +1421,13 @@ check_guards() {
     line=${line%$'\r'}
     case $line in
       "ok   "*|"note  "*) printf '%s\n' "$line" ;;
-      "UNWIRED  "*)       printf '%s\n' "$line"; unwired=$((unwired+1)) ;;
+      "UNWIRED  "*)       printf '%s\n' "$line"; n=$((n+1)) ;;
       "settings-merge: "*) printf 'note     guards    — %s\n' "${line#settings-merge: }" ;;
     esac
   done <"${out:-/dev/null}"; rm -f "$out"
-  if [ "$rc" -gt 1 ]; then
+  unwired=$((unwired+n))
+  # Exit 1 is the verb's answer beside an UNWIRED line. With none it is a crash, which python exits 1 on as well.
+  if [ "$rc" -gt 1 ] || { [ "$rc" = 1 ] && [ "$n" = 0 ]; }; then
     echo "UNWIRED  guards    — settings-merge.py --check-guards exited $rc, so the managed guards were NOT graded"
     unwired=$((unwired+1))
   fi
