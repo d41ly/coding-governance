@@ -71,3 +71,4 @@ release.engine.compose-systemd.<environment>.service	1	9c31ee2aa3c52aa5c1635b5c1
 release.engine.compose-systemd.<environment>.project-dir	1	9c31ee2aa3c52aa5c1635b5c1ed6c50345496776	widened:2026-12-28-build-DEPL-dShippedRelease-77-widen-39
 improve.close	1	985098de107af5c8fd8e25ef16b1206b1e8c20db	widened:2026-12-27-build-TOOL-aHonedEdge-3-widen-1
 improve.gates	1	985098de107af5c8fd8e25ef16b1206b1e8c20db	widened:2026-12-27-build-TOOL-aHonedEdge-3-widen-1
+currency.max-age-days	1	48c4a14cb5f5159f00ed25eb82b53a70f801f196	widened:2026-12-30-build-DEPL-dShippedRelease-106-widen-72

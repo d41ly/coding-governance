@@ -447,7 +447,8 @@ first; `derive_parent_state` holds the test, first match wins: `absent`, `landed
 `held`. `link` is the replacement's slug on `superseded`. A remote that does not answer reads `held`. The
 withdrawal is `loop_parents.py`'s, `check_parent_ended` over `read_parent_run` and `read_parent_move`, the
 readers `read_withdrawn_parents` is built from, given the tip's copy of the run record, or that record reading
-`phase: ABORTED` under any halt code. A build status of DEFERRED is no end, so a
+`phase: ABORTED` under any halt code. A build status of `WONTDO`, every unit retired, reads `withdrawn` too: nothing of it is ever
+landed (DEPL-dShippedRelease-106). A build status of DEFERRED is no end, so a
 parent carried forward by a spec run reads `held`.
 
 `run_deploy_parents(build, root)` prints a line per parent and the verdict, whose word maps to the item
@@ -459,9 +460,13 @@ row's outcome:
 | `awaiting` | 3 | `held`, or `moved` where the link was rewritten this pass |
 | `route` | 4 | `withdrawn` |
 
-A spec run's landing is exempt: where `test_spec_run_landing` finds at least one unit row in the build's own README
-at HEAD and every row DEFERRED, the verb prints `deploy.parents — land · spec run · 0 unit(s) built` and reads
-neither a parent nor `deps.landing`. The rows are read when the verb is asked, so a spec run sets its units DEFERRED,
+A spec run's landing is exempt, by the one rule `test_spec_run_landing` (DEPL-dShippedRelease-106). The build's own README at HEAD
+holds a DEFERRED row and none that reads anything but DEFERRED, `WONTDO` or `CLOSED`; a `CLOSED` one passes only where
+`test_ceilings_alone` finds that the landing moves nothing outside the memory root but ceilings of gate legs; and the driver's
+`--spec-run <slug>` says that the run is one, by its pinned base. The verb then prints
+`deploy.parents — land · spec run · 0 unit(s) built` and reads
+neither a parent nor `deps.landing`. Where the rows allow it and another part does not, it prints `no spec run · <why>`, an answer
+that did not come among the reasons, so a project whose `.unattended.conf` sets no `ASKS_CMD` has no such landing. The rows are read when the verb is asked, so a spec run sets its units DEFERRED,
 renders the build index and commits first (DEPL-dShippedRelease-82). Asked ahead of that commit the verb holds as for any
 build, and where no row reads CLOSED one more line names the flip it owes. Asked again after it, it exits 0.
 
@@ -481,8 +486,8 @@ declared is said on the parent's line and the hold stands.
 
 What it does not check: work the parent landed under other commits, a squash or a cherry-pick, which
 `test-decides` reads as neither carried nor landed; why the parent's mailbox moved, so any mail wakes the wait,
-and the next run declares it again with a full ceiling; product a build committed before it deferred every unit,
-which lands as a spec run; a wait left open past a landing no notice announced,
+and the next run declares it again with a full ceiling; product a spec run committed under units that are all
+deferred, which lands; a wait left open past a landing no notice announced,
 which the sweep raises and whose route reads `none`; and a terminal move recorded on no commit HEAD reaches.
 
 ```bash
@@ -491,8 +496,8 @@ python <prefix>/loop/deploy_items.py --fixture --plant parent-held [--value test
 python <prefix>/loop/deploy_items.py --selftest
 ```
 
-`--selftest` runs each plant once, in a process of its own and a few at a time. It is the case `items-selftest` of `deploy_fixture.py`,
-so gov's leg `deploy items` holds it.
+`--selftest` runs each plant once, in a process of its own and a few at a time, and `check-wired` over the tree it is in. Gov's leg
+`deploy items selftest` runs it.
 
 ### The landing queue and the landing
 
@@ -506,7 +511,8 @@ reads `no`, and nothing asks again for a tree whose entry stands. A spec run que
 flip is a new tree, whose own entry is the build's newest and is the one judged.
 `write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
 slug and tree before it is passed over, and under the `why` `landed` every entry of that slug, whatever its tree; no entry
-is taken off the chain. The verb `queue-exit --slug <slug> --tree <tree> --why <why>` is its shell door. Both append through `write_queue_row`, which reads
+is taken off the chain. The verb `queue-exit --slug <slug> --tree <tree> --why <why>` is its shell door; without `--tree` each tree
+of the build still standing leaves, but for `landed`. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
 `build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
 the ref and judges no writer, since an entry grants nothing.
@@ -525,26 +531,28 @@ there is no head and its own skip is not `parent`, and 3 otherwise. Under `owner
 `check_owner_order` raises one `landing-order` item for the build through the runtime kit's `owner_items.py` and
 admits it once the answer opens `owner land-next` or `decided land-next`. A refused read exits 2, naming the key or the
 read, and a remote that does not answer exits 4, `RemoteUnanswered`, which the driver's own offline flag decides. The
-lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `refused`.
+lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `admission-error`.
 
 NO ENTRY, AND RECORDS ALONE (DEPL-dShippedRelease-59). A build with no standing entry is queued by its own ask, with the
 HEAD of the tree that asked, and then answered as any other, so a lander typed by hand neither passes the queue nor waits
 on a row nobody wrote. One that left the queue joins again the same way, unless the default branch holds that HEAD, so a
 landed build is not put back. A landing of records alone is admitted whatever the order, `admit — <slug> · records-only ·
 no queue order`, and still takes the ticket. `test_records_landing(slug, root)`, the verb `records-landing --slug <slug>`,
-is true where every non-merge commit HEAD holds past the default branch changes that build's folder alone and carries
+is true where every non-merge commit HEAD holds past the default branch changes that build's records alone and carries
 `Pass: none`, or is the commit of its move or of the card saved after it, and a landing record that reads names the build.
-It does not read what a merge commit itself changed, since the lander folds minted versions and regenerated files into the
-merge it prepares.
+Its records are its folder and `RECORDS_RENDERS`, the `LIVE.md` that the commit hook renders again. It reads the tree too, every
+path HEAD would change on the default branch, so a merge that adds a file by hand is seen (DEPL-dShippedRelease-106). A merge
+the lander prepared passes, unless it had a kit version to mint or another file to regenerate.
 
 THE OWNER'S EXIT. A `landing-turn` wait past its deadline raises a `wait-deadline` item for its build, the runtime
 kit's `turn-ceiling` outcome, whose option `leave-queue` no other wait offers. When another build asks `admit` and
 that build is the head, `write_owner_exit` reads the answer, writes the exit rows with `why` `owner` and the queue is
 read again. One answer is spent once: a tree the build queues afterwards keeps its place.
 
-THE LANDED EXIT. The lander writes the row with `why` `landed` itself, through `queue-exit`, once it has recorded the class
+THE LANDED EXIT, AND THE REFUSED ONE. The lander writes the row with `why` `landed` itself, through `queue-exit`, once it has recorded the class
 `landed-gated`, `landed-ungated` or `nothing-pushed`, so a landing typed by hand leaves the queue as `land` does
-(DEPL-dShippedRelease-93). A spec run needs it: it ships no unit, so its build reads `held` once landed, and its entry would
+(DEPL-dShippedRelease-93). It writes one `refused` row for each tree of the build still standing where the queue had admitted a
+landing typed by hand and a later step refused it (DEPL-dShippedRelease-106); under `land` it leaves that to `land`. A spec run needs the landed one: it ships no unit, so its build reads `held` once landed, and its entry would
 hold the queue again as soon as the build run takes the lease. The row names the tree that landed, which a close that
 commits on the prepared merge makes another than the one queued. A tree the build queues afterwards joins behind the row and
 keeps its place. A row that cannot be written prints `queue exit not written · <why>` and changes no exit, since the landing
@@ -554,8 +562,11 @@ THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the 
 class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by
 hand meets the same queue; on its exit 5 or 6 the outcome is `held` and one `landing-turn` wait is declared,
 `on` the landing ticket; on `refused` the ticket is released and, where the queue had admitted the landing, the build
-leaves the queue, an exit row with `why` `refused` for each tree of it still standing. Where `admit` refused a read, crashed
-or was not reached, no gate judged the tree, so no row is written and the build keeps its place (DEPL-dShippedRelease-103).
+leaves the queue, an exit row with `why` `refused` for each tree of it still standing. Where admission was not reached, no gate
+judged the tree, so no row is written and the build keeps its place (DEPL-dShippedRelease-103). Where `admit` refused a read or
+crashed, or there is no python to ask with, the lander's class is `admission-error`: the ticket is released, the place kept, nothing
+goes back to Test, and `write_admission_item` raises one owner item, `landing-admission`, keyed by the commit
+(DEPL-dShippedRelease-106).
 `run_queued_lander` tells the two apart by a file: it hands the lander a path in the environment name `GOV_ADMIT_MARK`, and
 `admit` makes the file where it exits 0. `read_landing_outcome(sha, root)`, the verb `outcome
 <sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
@@ -568,18 +579,19 @@ parent of the nearest merge on the first-parent line of `<sha>` that the lander 
 made on. Any other merge is passed over, since its first parent can be a commit of the build: a close that is itself a merge,
 or the reconcile of an attended landing. A landing with no prepared merge of its own therefore answers an older tip. Where no
 such merge is found, or `<sha>` is not on the default branch's first-parent line and so ended no landing, the class still
-prints, the tip is `-` and `prior-source` reads `prior-underived · <why>`.
+prints, the tip is `-` and `prior-source` reads `prior-underived · <why>`. `derive_landing_merge` is the one walk to a merge on that
+line. In a shallow clone a commit not found under the tip is no `unlanded`: the read is refused, exit 2 (DEPL-dShippedRelease-106).
 
 | outcome | exit of `land` |
 |---|---|
 | `landed-gated`, `landed-ungated`, `already-held` | 0 |
-| `held`, `unreachable` | 3 |
+| `held`, `unreachable`, `admission-error` | 3 |
 | `refused` | 4 |
 | `argument`, and a refused read | 2 |
 
 What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry, an exit row
 or an owner's answer, which the mailbox's own verbs keep; a build at the head whose admission fails each time, which holds the
-others until it is repaired or its owner answers `leave-queue`; a refused landing typed by hand, which writes none; a landing with no `--slug`, which names no build and so
+others until it is repaired or its owner answers `leave-queue`; a landing with no `--slug`, which names no build and so
 writes none either; a head no `landing-turn` wait was declared for, which
 has no owner item; an entry's node, which is written for a reader; a build that landed once and
 runs again, which reads `landed` and so holds nobody back; and, from another node, whether a bar ran.
@@ -636,7 +648,8 @@ WHAT A LANDING CARRIED (DEPL-dShippedRelease-27). `derive_landing_carries(sha, r
 `--deploy carries <sha>`, gives the field `carries` its value: the range from the tip before the landing to its commit, the count
 of its commits that are no merge, and a clause each for squashes that lost their trailers, for commits outside a landing and for a
 derived range. The tip is `read_landing_prior`'s: the lander's record, but `derive_landing_prior_tip`'s answer where that record
-names a tip that holds the commit already, as a landing run again leaves it. The list is never stored: `read_landing_carries(sha,
+names a tip that holds the commit already, as a landing run again leaves it. Where neither answers, `PriorUnderived`, the value is
+`- · prior underived` and no range is read (DEPL-dShippedRelease-106). The list is never stored: `read_landing_carries(sha,
 root)` reads it off the range, and refuses a field whose range ends elsewhere or holds another count. A clone that derives its
 range leaves a recorded one as it is.
 
@@ -677,7 +690,7 @@ write that failed leaves the newer one in the copy alone.
 | `GREEN` | `core: green` on the landing record | 0 |
 | `RED` | the patch filed through the runtime kit's `intake.py file --origin landing`, then `patch-key` and `core: red` | 0 |
 | `REFUSED` | one re-run after a fetch, then `core: refused` and the owner item `core-verdict` | 3, then 4 |
-| none | the bar started, or found running; past `runtime.act-ceiling` hours the owner item | 3, then 4 |
+| none | the bar started, or found running; past `runtime.act-ceiling` hours, or where nothing here says when it began, the owner item | 3, then 4 |
 | a refused read, a dead probe, a field not written | nothing | 2 |
 
 A green opens the release slot (DEPL-dShippedRelease-15). `run_release_slot(sha, root)` starts each `release-runner` row at
@@ -699,9 +712,12 @@ two nodes or from Maintain, are one request.
 green, an exception that excuses `landing:<sha>`, or a green landing on top of it of the build whose claim carries the
 patch's key; `open` for any other green, for a red nobody filed and for no verdict.
 
-What it does not check: that a bar ran, since any push grant can write the ref; a `ci` run that never answers, which reads
-`running` with no clock of its own; and, where a later landing replaced the start record, when a run began, its log's
-last write standing in.
+The ceiling counts from `read_core_start(sha, root)`: the stamp `<common-dir>/gate-post-merge-<sha8>.started` that the lander leaves
+beside the log as the bar starts, else its start record where that names the commit. The start record is one file that a later landing
+replaces, and the log's own time moves for as long as the bar writes, so it is never read (DEPL-dShippedRelease-106).
+
+What it does not check: that a bar ran, since any push grant can write the ref; and a `ci` run that never answers, which reads
+`running` with no clock of its own.
 
 ### The walk over the items
 
@@ -712,11 +728,11 @@ the items before `item.deploy.land`, else those after it. Each runs through the 
 `[[stand-in]]` row holds prints `stand-in`, one with no verb `unarmed`, and neither stops the walk. The first exit that is
 not 0 does, and is its own.
 
-One hold is passed first. `WALK_RECORD_ON_HOLD` (DEPL-dShippedRelease-56) names `item.deploy.record` beside `item.deploy.core`:
-where the core item exits 3, the walk runs the record item and then stops, still held on the core, exit 3. So a landing is on
-record, `core` reading `pending`, for the length of its bar, and a killed walk leaves it for another node. The record item's
-own exit is printed and changes nothing. The re-run meets the core item again, which sets the verdict on that record, and the
-record item then prints `already recorded`. No other item is passed on a hold, and no other exit of the core item is.
+One stop is passed first. `WALK_RECORD_ON_HOLD` (DEPL-dShippedRelease-56) names `item.deploy.record` beside `item.deploy.core`:
+where the core item exits 3, or 2 for no answer, the walk runs the record item and then stops, exit 3 or 2 as the core item said. So a landing is on
+record, `core` reading `pending`, for the length of its bar, and where nobody may run one, and a killed walk leaves it for another node.
+Where the record item fails, the walk's exit is that one's, since a landing with no record is no wait on a bar (DEPL-dShippedRelease-106). The re-run meets the core item again, which sets the verdict on that record, and the
+record item then prints `already recorded`. No other item is passed on a stop, and no other exit of the core item is.
 
 One step is no item. The `landing review` is a breakpoint (DEPL-dShippedRelease-14), so the walk takes that review's name and
 place from `STAGE_REVIEWS` in `breakpoints.py` and its verb from the constant `REVIEW_VERB` in `deploy_items.py`, and runs
@@ -727,7 +743,8 @@ place from `STAGE_REVIEWS` in `breakpoints.py` and its verb from the constant `R
 `[[stand-in]]` row holds to a verb of the driver, for the walk, and to one row at the runtime kit's
 `point.command-adapters` whose `run` is that verb, for the supervisor. It exits 1 naming each item that lacks one. A row's
 `owed` names the unit that builds a verb the driver lacks: the item then prints `unarmed · owed <unit>`, and once the driver
-holds the verb the field is refused. It does not check that a verb does its item's work.
+holds the verb the field is refused. Its last line counts the items and the adapter rows that serve them. It does not check that a
+verb does its item's work.
 
 | the item | its function | what it reads |
 |---|---|---|
@@ -742,7 +759,11 @@ holds the verb the field is refused. It does not check that a verb does its item
 breakpoint before `item.deploy.notify`. With none it sets the landing record's `review` to `not-placed · review.deploy=<value>`,
 exit 0. With one it reads the pin of the review harness's `review_pin.py --landing <sha>`, fires the driver's `--trigger` with
 that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the field before any of that
-(DEPL-dShippedRelease-60), so a walk run again neither fires a second review nor writes over a disposal:
+(DEPL-dShippedRelease-60), so a walk run again neither fires a second review nor writes over a disposal. A `pending` review has one
+wait, `landing-review`, which `write_review_wait` declares to `flow.wait-ceiling` and the disposal closes. Past it the runtime kit's
+sweep raises the owner item `landing-review-stalled`, and no walk declares it again. Its answers run nothing: `re-fire` is this verb
+with `--refire`, which fires a `pending` review once more and refuses any other, and `dispose-with-reason` is the verb below
+(DEPL-dShippedRelease-106):
 
 | `review` | what the verb does | exit |
 |---|---|---|

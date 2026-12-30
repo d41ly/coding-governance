@@ -1345,6 +1345,60 @@ def check_marker_findings(gcopy: pathlib.Path) -> None:
     check("[dSR-65] ...and the gov copy is clean once restored", p.returncode == 0, p.stdout[-1500:])
 
 
+def check_marker_rows(gcopy: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-106 AC3 — each row of the table that took the marker checks of the script before `version` which
+    `check_marker_findings` has no plant for: a constant no line holds, the kickoff engine's marker beside its constant, a kit with no marker
+    left at all, a wrong one in a file a deployer reads, the runner's own line, and a kit with no template tracked. The breaks of one run are
+    of different kits, so each is told by its own line and one run answers for all of them. The failing case is one break left out, whose
+    line is then owed and missing."""
+    num = r"([0-9]+(?:\.[0-9]+)+)"
+
+    def derive_prior(m: _re.Match) -> str:
+        """The matched text with the last component of its number one lower."""
+        head, _, last = m.group(2).rpartition(".")
+        return f"{m.group(1)}{head}.{int(last) - 1}"
+
+    def run_broken(breaks, untracked, owed) -> None:
+        """`version` over the copy with each of `breaks` made and the paths `untracked` out of the index, then the copy as it was."""
+        kept = {}
+        for at, pat, new in breaks:
+            for f in sorted(gcopy.glob(at)):
+                text, n = _re.subn(pat, new, f.read_bytes().decode("utf-8"))
+                if n:
+                    kept.setdefault(f, f.read_bytes())
+                    f.write_bytes(text.encode("utf-8"))
+        if untracked:
+            subprocess.run(["git", "rm", "-q", "--cached", "--", untracked], cwd=gcopy, check=True, capture_output=True)
+        p = subprocess.run([sys.executable, str(gcopy / PFX / KIT_NAMES["govkit"] / "govkit.py"), "version", "--base", "HEAD"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for f, data in kept.items():
+            f.write_bytes(data)
+        subprocess.run(["git", "reset", "-q"], cwd=gcopy, check=True, capture_output=True)
+        said = [ln.removeprefix("version: FAILED · ") for ln in p.stdout.splitlines() if ln.startswith("version: FAILED · ")]
+        for label, opening, needle in owed:
+            check(f"[dSR-106 AC3] {label} is a finding of its own, exit 1", p.returncode == 1 and any(
+                ln.startswith(opening) and needle in ln for ln in said), (p.returncode, said))
+    unread = "' version_from pattern matches 0 lines in "
+    run_broken((
+        ("skills/*/manifest-check.sh", r"(?m)(^KIT_MANIFEST_VERSION=.*gov:kit kickoff-manifest@)" + num, derive_prior),
+        (f"{PFX}settings-merge.py", r"(?m)^KIT_SETTINGS_MERGE_VERSION = ", "KIT_VERSION = "),
+        (f"{PFX}*/*.js", r"gov:kit agent-cap@", "agent-cap at "), (f"{PFX}*/README.md", r"(gov:kit drift-audit@)" + num, derive_prior),
+        (f"{PFX}*/run-gates.sh", r"(?m)^(KIT_RUN_GATES_VERSION=\S+.*)gov:kit run-gates@", r"\1run-gates at ")), "", (
+        ("the kickoff engine's marker beside its constant", "restated-constant: skills/", "/manifest-check.sh reads "),
+        ("settings-merge.py with no constant line", "entry 'settings-merge" + unread, ""),
+        ("a kit with no marker left in any file", "entry 'agent-cap' declares a version constant and carries NO gov:kit marker", ""),
+        ("a README with a marker of another version", "entry 'drift-audit': ", "/README.md carries `gov:kit drift-audit@"),
+        ("the runner's line with no marker", "restated-constant: ", "/run-gates.sh reads ")))
+    run_broken((
+        (f"{PFX}*/run-gates.sh", r"(?m)^KIT_RUN_GATES_VERSION=", "KIT_VERSION="),
+        (f"{PFX}*/scratch-guard.js", r"(gov:kit agent-cap@)" + num, derive_prior),
+        (f"{PFX}*/HYGIENE.template.md", r"(gov:kit memory-tree@)" + num, derive_prior)), f"{PFX}*/LEXICON.md", (
+        ("run-gates.sh with no constant line", "entry 'run-gates" + unread, ""),
+        ("a hook with a marker of another version", "entry 'agent-cap': ", "/scratch-guard.js carries `gov:kit agent-cap@"),
+        ("a template with a marker of another version", "entry 'memory-tree': ", "/HYGIENE.template.md carries `gov:kit memory-tree@"),
+        ("a shipped pattern no tracked file answers", "template-no-marker: ", "/LEXICON.md matches no tracked file of entry 'lexicon'")))
+
+
 def check_malformed_only_block() -> None:
     """TOOL-dLinkedLibrary-64 AC9 (S12): `find_block` over a text whose only open and close lines carry a
     trailing tab raises `Refusal` naming the rule `malformed`, and `write_block` over it raises too, never
@@ -13059,6 +13113,7 @@ user_skills = "/tmp/gk-fake-skills"
         check_descriptor_key_arms(gcopy, _run_selfcheck)
         check_not_installable_arms(gcopy, _run_selfcheck)
         check_marker_findings(gcopy)
+        check_marker_rows(gcopy)
         check_descriptor_catalog_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
         check_generated_attribute_arms(gcopy, _run_selfcheck)

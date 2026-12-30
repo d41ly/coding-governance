@@ -1,10 +1,16 @@
-# ended legs: each gate leg a unit retired, and each path a unit deleted, that a live spec older than the
+# ended legs: each gate leg a unit retired, and each path a unit deleted, that a live or a DEFERRED spec older than the
 # retirement still names. One row: <leg or path> TAB <ended-on> TAB <successor, or none> TAB <retiring unit>;
 # a path row's successor is a tracked path. Read by the ended-leg and ended-path joins of
 # tools/check-spec-tokens.py, which red a row that is malformed, still in the tree, or unused.
+drift-audit wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
 kit epoch (shipped bytes move, the version moves)	2026-12-26	kit version (one check)	DEPL-dShippedRelease-10
 kit version markers	2026-12-26	kit version (one check)	DEPL-dShippedRelease-10
+lexicon wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
 memory-recall skill wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
+playbook render wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
 roles render wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
+run-gates wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
+runlog skill wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
 unattended skill wiring	2026-12-26	kit wiring (every descriptor's check)	DEPL-dShippedRelease-10
+verdict epoch (kit version dates the engine)	2026-12-26	kit version (one check)	DEPL-dShippedRelease-10
 tools/check-kit-versions.sh	2026-12-26	tools/govkit/govkit.py	DEPL-dShippedRelease-10

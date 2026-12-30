@@ -78,7 +78,8 @@
 # gate-env file committed at the landed tip; `local` starts the run-gates kit's post-merge bar on that
 # tip, detached, and returns at once, logging to `<common-dir>/gate-post-merge-<sha8>.log` and
 # recording the start in `<common-dir>/gate-post-merge.start`; `ci` says remote CI owns it. What
-# this does NOT check: whether that bar ever finished, or what it published.
+# this does NOT check: whether that bar ever finished, or what it published. The start record is one file, so
+# `<common-dir>/gate-post-merge-<sha8>.started` keeps each commit's own time beside its log (DEPL-dShippedRelease-106 S59).
 # `--post-merge <sha>` is the same start asked for by name (DEPL-dShippedRelease-13 S4), by the unattended
 # kit's `--deploy core`: it runs under an undeclared key and under `ci` too, since its caller decided that a
 # local run is owed, and prints `post-merge bar already shows for <sha8>` and starts none where the start
@@ -150,7 +151,7 @@
 # landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket, and ONLY ITS
 # EXIT 0 LANDS (DEPL-dShippedRelease-72): its exit 3 is the exit 5 above, `held`; its exit 4, a remote that did not
 # answer, the observation code, `unreachable`; and every other exit, a refused read or a crash, the exit 1,
-# `refused`, as is no python to ask with. Each names the exit and pushes nothing. Where RUN_CLAIMS is not on, with
+# `admission-error`, as is no python to ask with. Each names the exit and pushes nothing. Where RUN_CLAIMS is not on, with
 # no `--slug`, or with no loop kit beside this lander, there is no queue to ask: one `push-main: no landing turn —
 # <why>` line says so and the landing goes on as it did. The push of a landing that holds the
 # ticket carries the ticket too, renewed, under a lease on the ticket read, in one `--atomic` push: a holder
@@ -160,7 +161,7 @@
 # `<common-dir>/gov/landing-outcome/<sha>` at every exit but an argument refusal: `key: value` lines of `class`,
 # `landing_prior_tip`, `allow`, `run`, `bar`, `remote-before` and `remote-after`, `run` the gate run id the allow
 # record of this sha names (DEPL-dShippedRelease-1), else `none`. The classes are `landed-gated`,
-# `landed-ungated`, `nothing-pushed`, `held`, `unreachable` and `refused`; an exit 2 is the caller's own and has
+# `landed-ungated`, `nothing-pushed`, `held`, `unreachable`, `admission-error` and `refused`; an exit 2 is the caller's own and has
 # no record. A second attempt at one sha replaces the first, and nothing prunes them. What it does NOT record:
 # a lander that was killed.
 #
@@ -171,6 +172,8 @@
 # THE QUEUE EXIT (DEPL-dShippedRelease-93). After that record a landing of the class `landed-gated`, `landed-ungated` or
 # `nothing-pushed` takes its build out of the queue through `deploy_items.py queue-exit --why landed`. The landing
 # stands either way: a row that could not be written prints `queue exit not written · <why>` and moves no exit code.
+# One the queue admitted and a later step `refused` takes its build out too, `--why refused`, so a landing typed by hand
+# holds nobody back (DEPL-dShippedRelease-106 S56); the loop kit's `land` writes that row itself, so it is left to it.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
 PUSH_MAIN_VERSION=1.12   # gov:kit push-main@1.12 — the deployer's read
@@ -418,6 +421,7 @@ LAND_SHA=""      # the commit the last push of this attempt named
 LAND_PRIOR=""    # the default branch's tip read before that push
 LAND_TRIED=""    # the last push's exit, or empty before one, so the hook's allow and bar files are this run's
 LAND_LOST=""     # set where a probe of the remote failed and nothing had refused
+LAND_UNASKED=""  # set where the landing queue neither admitted this landing nor held it back
 LAND_CLASS=""    # the class the outcome record was written for, empty where none was
 case "$MODE" in
   carry|prepared|post-merge) ;;
@@ -426,7 +430,7 @@ case "$MODE" in
   # before write_lander_marker: a landed push with no marker, which `--landed` refuses. Resuming lets
   # the push and its record finish together (closing review round 2, F1).
   *) trap 'rm -f "$marker"' INT TERM
-     trap 'LAND_RC=$?; rm -f "$marker"; [ -z "$LAND_ACT" ] || { write_landing_outcome "$LAND_RC"; write_landed_exit; }; [ -z "$TICKET_DROP" ] || remove_landing_ticket' EXIT ;;
+     trap 'LAND_RC=$?; rm -f "$marker"; [ -z "$LAND_ACT" ] || { write_landing_outcome "$LAND_RC"; write_queue_leave; }; [ -z "$TICKET_DROP" ] || remove_landing_ticket' EXIT ;;
 esac
 
 # KEEP THE CONNECTION ALIVE ACROSS THE GATE. The gate runs INSIDE the push: git connects and
@@ -727,8 +731,11 @@ run_post_merge() {  # [sha, HEAD by default · `undeclared`] -> 0 always; one st
   PROCMON_OWNERS=$outer_owners nohup "${BASH:-bash}" "$top/$dir/post-merge.sh" "$tip" --remote "$remote" ${own[@]+"${own[@]}"} </dev/null >"$log" 2>&1 &
   pid=$!
   winpid=$(cat "/proc/$pid/winpid" 2>/dev/null || true)
+  # The stamp first, under the commit's own name: a later landing writes over the start record, and the log's time moves.
+  got=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  { printf 'sha\t%s\nstarted\t%s\n' "$tip" "$got" >"$gcd/gate-post-merge-${tip:0:8}.started"; } 2>/dev/null
   if printf 'sha\t%s\npid\t%s\nwinpid\t%s\nlog\t%s\nstarted\t%s\nby\tpush-main\n' \
-      "$tip" "$pid" "$winpid" "$log" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$gcd/gate-post-merge.start" 2>/dev/null; then
+      "$tip" "$pid" "$winpid" "$log" "$got" > "$gcd/gate-post-merge.start" 2>/dev/null; then
     echo "push-main: post-merge bar started on ${tip:0:8} — pid $pid, log $log" >&2
   else
     echo "push-main: post-merge bar started on ${tip:0:8} — pid $pid, log $log; the start record could not be written." >&2
@@ -1928,6 +1935,7 @@ print_ticket_breach() { # the tip this landing stood on, or empty for none known
 # failure of `--land` does. The three states with no queue to ask are no turn, said in one line, and the landing
 # goes on. WHAT THIS DOES NOT CHECK: that a queue which did not answer would have held this build back.
 QUEUE_ASKED=""
+QUEUE_ADMITTED=""  # set once the queue admitted this landing
 QUEUE_RC=""        # `resolve_queue_program`'s answer, empty before it is asked
 QUEUE_PY=""        # the python that runs the queue's program, and that program
 QUEUE_PROGRAM=""
@@ -1956,6 +1964,7 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
   resolve_queue_program; rc=$?
   [ "$rc" != 2 ] || return 0
   if [ "$rc" != 0 ]; then
+    LAND_UNASKED=1
     echo "push-main: the landing queue could not be asked about '$SLUG', $QUEUE_WHY, so nothing was pushed (exit 1)." >&2
     return 1
   fi
@@ -1963,7 +1972,7 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
   out=${out//$'\r'/}
   printf '%s\n' "$out" >&2
   case "$rc" in
-    0) return 0 ;;
+    0) QUEUE_ADMITTED=1; return 0 ;;
     3) read_landing_ticket || :   # an unread ticket is read once more by the drop itself
        TICKET_DROP=1
        echo "push-main: the landing queue holds '$SLUG' back, so nothing was pushed (exit 5). Run the same command again once it is this build's turn." >&2
@@ -1971,7 +1980,8 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
     4) LAND_LOST=1
        echo "push-main: $remote did not answer the landing queue's read for '$SLUG', admit exit 4, so nothing was pushed (exit $obs). Run the same command again once it answers." >&2
        return "$obs" ;;
-    *) echo "push-main: the landing queue did not admit '$SLUG', admit exit $rc, so nothing was pushed (exit 1). Only its exit 0 lands: repair what it names above, then run the same command again." >&2
+    *) LAND_UNASKED=1
+       echo "push-main: the landing queue did not admit '$SLUG', admit exit $rc, so nothing was pushed (exit 1). Only its exit 0 lands: repair what it names above, then run the same command again." >&2
        return 1 ;;
   esac
 }
@@ -1979,21 +1989,28 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
 # Takes the landed build out of the landing queue, from the EXIT trap once the outcome is recorded, so a landing typed
 # by hand leaves it as `deploy_items.py land` does (DEPL-dShippedRelease-93 S2). Every earlier entry of the build goes,
 # whatever its tree. A landing found already on the remote writes the row too: the lander that made it may have died
-# before this line. The landing stands whatever happens here, so a failure is one line and never the exit. WHAT THIS
-# DOES NOT DO: write a row for a landing that was refused, or for one that names no build.
-write_landed_exit() { # -> 0 always; the row's line, or why it was not written
-  local tree out rc
-  case "$LAND_CLASS" in landed-gated|landed-ungated|nothing-pushed) ;; *) return 0 ;; esac
+# before this line. A landing the queue admitted and a later step refused takes each of its trees out as well, unless the
+# loop kit's `land` runs this lander, which names GOV_ADMIT_MARK and writes that row itself (DEPL-dShippedRelease-106 S56). What
+# was landed or refused stands whatever happens here, so a failure is one line and never the exit. WHAT THIS DOES NOT DO:
+# write a row for a landing that admission stopped, whose build keeps its place, or for one that names no build.
+write_queue_leave() { # -> 0 always; the row's line, or why it was not written
+  local out rc stands="The landing stands" why=landed
+  local -a tree=()
+  case "$LAND_CLASS" in
+    landed-gated|landed-ungated|nothing-pushed) tree=(--tree "$(git rev-parse -q --verify "$LAND_SHA^{tree}" 2>/dev/null)") ;;
+    refused) [ -n "$QUEUE_ADMITTED" ] && [ -z "${GOV_ADMIT_MARK:-}" ] || return 0
+             why=refused stands="Nothing was pushed" ;;
+    *) return 0 ;;
+  esac
   resolve_queue_program; rc=$?
   [ "$rc" != 2 ] || return 0
-  tree=$(git rev-parse -q --verify "$LAND_SHA^{tree}" 2>/dev/null)
   out=$QUEUE_WHY
   if [ "$rc" = 0 ]; then
-    out=$("$QUEUE_PY" "$QUEUE_PROGRAM" queue-exit --slug "$SLUG" --tree "$tree" --why landed 2>&1 </dev/null); rc=$?
+    out=$("$QUEUE_PY" "$QUEUE_PROGRAM" queue-exit --slug "$SLUG" ${tree[@]+"${tree[@]}"} --why "$why" 2>&1 </dev/null); rc=$?
     out=${out//$'\r'/}; out=${out##*$'\n'}
     [ "$rc" != 0 ] || { echo "push-main: $out" >&2; return 0; }
   fi
-  echo "push-main: queue exit not written · ${out:-queue-exit exit $rc}. The landing stands, and any entry of '$SLUG' keeps its place in the landing queue until deploy_items.py queue-exit --slug $SLUG --tree $tree --why landed is run." >&2
+  echo "push-main: queue exit not written · ${out:-queue-exit exit $rc}. $stands, and any entry of '$SLUG' keeps its place in the landing queue until deploy_items.py queue-exit --slug $SLUG${tree[*]:+ ${tree[*]}} --why $why is run." >&2
   return 0
 }
 
@@ -2032,6 +2049,7 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
     [ "$allow" = none ] || case "$bar" in default|tracked) cls=landed-gated ;; esac
   elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
   elif [ "$rc" = 3 ] || [ -n "$LAND_LOST" ]; then cls=unreachable
+  elif [ -n "$LAND_UNASKED" ]; then cls=admission-error
   fi
   s=$(sed -n '/^again: /d; p' "$d/$sha" 2>/dev/null)
   case "$s" in
@@ -2042,7 +2060,7 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
   if ! { mkdir -p "$d" && derive_temp_path t "$d/$sha" && printf '%s\n' "$s" > "$t" && mv -f "$t" "$d/$sha"; } 2>/dev/null; then
     echo "push-main: the outcome of ${sha:0:8}, $cls, could not be recorded at $d/$sha" >&2
   fi
-  LAND_CLASS=$cls LAND_SHA=$sha   # what `write_landed_exit` reads next
+  LAND_CLASS=$cls LAND_SHA=$sha   # what `write_queue_leave` reads next
   return 0
 }
 

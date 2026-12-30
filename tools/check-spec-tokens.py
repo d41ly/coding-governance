@@ -48,8 +48,11 @@ key, read across their line wraps.
          or `none`, and `<retiring unit>`, tab-separated (DEPL-dShippedRelease-66). A token on a row is held,
          and is no hit, in a spec whose filename date is on or before `<ended-on>`; a later or undated spec
          naming it is a hit. The ended-leg join's line prints on every run, --list names each held token as
-         NEAR, and a file nobody wrote reads as no row. What it does NOT check: that the leg ran on
-         `<ended-on>`, or that `<successor>` covers what the leg covered.
+         NEAR, and a file nobody wrote reads as no row. A row is owed by a DEFERRED spec too, whose own names
+         are not graded: it keeps the row from being stale, so the build that opens that spec again owes no edit
+         for the retirement (DEPL-dShippedRelease-106 S1). What it does NOT check: that the leg ran on
+         `<ended-on>`, that `<successor>` covers what the leg covered, or that a DEFERRED spec naming an ended
+         leg has a row, which a run over it once it is OPEN says.
   paths  every backticked PATH-SHAPED token inside an acceptance-criteria bullet -> `git ls-files`.
          The bullet loop finds the acceptance section by heading text (`AC_HEAD`), never by its
          ordinal, so a light-profile spec is graded where its criteria sit (TOOL-aDeferredBar-2).
@@ -251,8 +254,8 @@ key, read across their line wraps.
 REFUSALS, not passes. An empty spec population refuses: a lint that graded nothing reports the same
 zero as a clean tree. An unreadable manifest refuses. A waiver row naming a path no spec cites, or
 one the tree now tracks, refuses — a stale exception cannot hide a live hit. So does an ended-leg row
-that is malformed, names a leg the manifest still holds or a successor it does not, or holds no live
-spec's token, each printed as `ENDED`, and a path row on the same terms, read against git's tracked
+that is malformed, names a leg the manifest still holds or a successor it does not, or holds no token of
+a live or a DEFERRED spec, each printed as `ENDED`, and a path row on the same terms, read against git's tracked
 files. A cutoff the tree's own
 history dates at or after itself refuses, and so does EVERY cutoff key this file reads whose value
 is not a real ISO date, SPEC_LEGLINE_CUTOFF and SPEC_GUARD_LEGS_CUTOFF included, because all of
@@ -658,6 +661,7 @@ NOT_A_LEG = re.compile(r"^(bash |sh |python3? |node |git )|/|^\.|^[A-Z][A-Z0-9_]
 # a build can still change. Liveness is the status header's token: the first `**Status:**` line
 # outside a fenced block, read by `check_live_header`, so a fenced example line is never read.
 LIVE = re.compile(r"^\*\*Status:\*\*\s*(OPEN|SPECCED|INPROGRESS|BLOCKED)", re.M)
+CARRIED = re.compile(r"^\*\*Status:\*\*\s*DEFERRED", re.M)   # carried to a later run, which opens the spec again
 # Section 7 is a LIST in the house style — backticked leg names joined by the middle dot — but many
 # specs carry prose there too. Measured over the live corpus: treating every backticked token in
 # section 7 as a leg name produced 270 hits, 271 of them from prose in a single spec. So the join
@@ -1691,11 +1695,12 @@ def render_unfenced(text):
 STATUS_HEAD = re.compile(r"^\*\*Status:\*\*.*$", re.M)
 
 
-def check_live_header(text):
+def check_live_header(text, state=LIVE):
     """True when the spec's status header, its first `**Status:**` line outside a fenced block,
-    carries a LIVE token. A fenced example's status line is never read (PLAY-dOrderedCharter-63)."""
+    carries a LIVE token, or one of `state` where that is given. A fenced example's status line is
+    never read (PLAY-dOrderedCharter-63)."""
     head = STATUS_HEAD.search(render_unfenced(text))
-    return bool(head) and bool(LIVE.match(head.group(0)))
+    return bool(head) and bool(state.match(head.group(0)))
 
 
 def scan_supersede(root, specs, cutoff):
@@ -1837,6 +1842,18 @@ def read_ended_legs(root):
         else:
             rows[cells[0]] = tuple(cells[1:])
     return rows, bad
+
+
+def read_carried_tokens(root, carried, unheld, files, bare, ctx):
+    """The names of `unheld`, rows of `ENDED_LEGS` no live spec leans on, that a spec of `carried`, the DEFERRED ones, leans on
+    (DEPL-dShippedRelease-106 S1): each read as `scan_live_spec` reads a live one, its hits left aside. Only a spec whose text holds
+    such a name is read, and none where every row is held already."""
+    found = set()
+    for f in carried if unheld else ():
+        text = (root / f).read_bytes().decode("utf-8", "replace")
+        if any(tok in text for tok in unheld - found):
+            found |= {tok for _f, kind, tok, _why in scan_live_spec(root, f, files, bare, ctx)[1] if kind in ("ended", "ended-path")}
+    return found
 
 
 def read_ended_row(ended, tok, dated):
@@ -2694,17 +2711,18 @@ def main(argv):
         if not named_specs:
             return 2 if named_specs is None else 0
     if named_specs is not None:   # the writer's self-check: LIVE and git ls-files are not consulted
-        specs, frozen, unretired = named_specs, 0, list(named_specs)
+        specs, frozen, unretired, carried = named_specs, 0, list(named_specs), []
     else:
         allspecs = sorted(f for f in files
                           if SPEC_PATH.match(f))
-        specs, frozen, unretired = [], 0, []
+        specs, frozen, unretired, carried = [], 0, [], []
         for f in allspecs:
             text = (root / f).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
             if check_live_header(text):
                 specs.append(f)
             else:
                 frozen += 1
+                carried += [f] if check_live_header(text, CARRIED) else []
             if not WONTDO_STATUS.search(text):
                 unretired.append(f)
     if not specs:
@@ -2941,6 +2959,8 @@ def main(argv):
     held = {"leg": [(f, tok) for f, kind, tok, _why in near if kind == "ended"],
             "path": [(f, tok) for f, kind, tok, _why in near if kind == "ended-path"]}
     ended_rows = dict.fromkeys(held, 0)
+    leaned = {tok for pairs in held.values() for _f, tok in pairs}
+    leaned |= read_carried_tokens(root, carried, set(ended) - leaned, files, bare, ctx)
     stale += [("ENDED", tok, f"{why}; repair the row in {ENDED_LEGS}") for tok, why in ended_bad]
     for tok, (_on, successor, _unit) in sorted(ended.items()):
         kind, still, absent = (("path", files, "tracked by git ls-files") if load_design_lib().check_path_shaped(tok, files)
@@ -2952,8 +2972,8 @@ def main(argv):
         elif successor != "none" and successor not in still:
             stale.append(("ENDED", tok, f"its successor {successor!r} is not {absent}; "
                                         f"name one, or `none`, in {ENDED_LEGS}"))
-        elif named_specs is None and tok not in {t for _f, t in held[kind]}:
-            stale.append(("ENDED", tok, f"no live spec dated on or before its ended-on names this {kind}; "
+        elif named_specs is None and tok not in leaned:
+            stale.append(("ENDED", tok, f"no live spec, and no DEFERRED one, dated on or before its ended-on names this {kind}; "
                                         f"delete its row from {ENDED_LEGS}"))
     stale += sz_stale
 

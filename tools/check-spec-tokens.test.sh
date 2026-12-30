@@ -182,7 +182,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # block alone, not by a run: the pass runs no suite.
 # JOINED 2026-12-28 at dShippedRelease's merge of main, over 304: this build's 17 above and main's 48. Counted by
 # adding, not by a run; OWED: observed at the close.
-FLOOR_ASSERTIONS=369
+# RAISED 369 -> 371 by DEPL-dShippedRelease-106: its two arms over a DEFERRED spec after the ended-leg arms, each
+# top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=371
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -596,6 +598,15 @@ printf 'dead leg\t2026-09-02\tTOOL-tOne-9\n' > "$en_f"
 arm "66 AC3 a row short of a cell REDS and holds nothing" 1 "$d" "is not four tab-separated cells"
 printf 'dead leg\t2026-09-02\tnew leg\tTOOL-tOne-9\ndead leg\t2026-09-09\tnew leg\tTOOL-tOne-9\n' > "$en_f"
 arm "66 AC3 a second row of one leg REDS" 1 "$d" "an earlier row already names this leg"
+git -C "$d" reset -q --hard "$ended"
+# DEPL-dShippedRelease-106 AC1: a DEFERRED spec leans on its leg's row as a live one does, and its own names are no hit. The same
+# commit flipped to OPEN is held by the row it had. The staged break: `carried` left empty in `main`, which reds the first arm.
+sed -i 's|^\*\*Status:\*\* OPEN|**Status:** DEFERRED|' "$d/$en_s"
+sed 's|`dead leg`\.|`real leg`.|; s|^\*\*Status:\*\* DEFERRED|**Status:** OPEN|; s|tOne-1|tOne-2|g' "$d/$en_s" > "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-2.md"
+git -C "$d" add -A >/dev/null
+arm "106 AC1 a DEFERRED spec keeps the row of the leg it names" 0 "$d" "ended-leg join · 0 token(s) · 0 live spec(s) · 1 row(s)" "STALE ENDED"
+sed -i 's|^\*\*Status:\*\* DEFERRED|**Status:** OPEN|' "$d/$en_s"
+arm "106 AC1 and flipped to OPEN it is held by that row, no hit" 0 "$d" "ended-leg join · 1 token(s) · 1 live spec(s) · 1 row(s)" "[leg]"
 git -C "$d" reset -q --hard "$ended"
 
 # ---- DEPL-dShippedRelease-100 AC1-AC3: the ended-path join. `x/dead.sh` was tracked and is taken out of

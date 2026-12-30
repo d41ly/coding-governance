@@ -597,7 +597,8 @@ landing somebody has not pushed yet does not count. Each parent reads as one of 
   before the landing. A build that ended `merged` moves the same way to the build whose `patches:` or
   `amends:` names one of its units. Two replacements, or replacements that form a circle, are refused.
 - **`withdrawn`**: the parent ended without landing. Its run record reads `phase: ABORTED`, or its last
-  recorded move is to withdrawn, incomplete, deferred, retired, refused or answered. A README there reading
+  recorded move is to withdrawn, incomplete, deferred, retired, refused or answered, or every unit of it was retired, its README
+  reading `**Build status:** WONTDO`. A README there reading
   `**Build status:** DEFERRED` is no such end: its units wait for a build run, so that parent reads `held`, or
   `landed` where a build run shipped the rest.
 - **`absent`**: the default branch holds no folder for it.
@@ -616,11 +617,17 @@ The policy key `deps.landing` says what an unlanded parent does to your landing:
 landing = "test-decides"
 ```
 
-A landing of specs alone waits for no parent, since it carries no product. When every unit row in your build's
-own README reads `DEFERRED` at the commit you land, the verb prints
-`deploy.parents — land · spec run · 0 unit(s) built` and exits 0 under both values, without reading a parent.
-One unit in any other status, or a README listing no unit, ends the exemption. The rows are all it reads: commits
-of product under a build that then deferred every unit pass as a spec run.
+A landing of specs alone waits for no parent, since it carries no product. The verb then prints
+`deploy.parents — land · spec run · 0 unit(s) built` and exits 0 under both values, without reading a parent. Three things must hold:
+
+- In your build's own README, at the commit you land, one unit row at least reads `DEFERRED`, and no row reads anything but
+  `DEFERRED`, `WONTDO` or `CLOSED`.
+- A unit that reads `CLOSED` moved nothing outside the memory folder but the `ceiling` of a gate leg.
+- The run is a spec run by where it started: `bash tools/unattended/unattended.sh --spec-run <slug>` <!-- usage: verb:unattended.sh:--spec-run 9981d6a2 -->
+  exits 0. It reads the commit the run pinned as its base, where the build has an open ask of its own and plans a unit that has no
+  spec yet. It exits 1 for any other run, and 2 when it cannot tell, for example because your `.unattended.conf` sets no `ASKS_CMD`.
+
+Where the rows are right and something else is not, the verb prints `no spec run · <why>` and waits for the parents as usual.
 
 So set every unit `DEFERRED`, render the build index and commit before you ask. Asked earlier, with a parent not landed, the
 verb answers `awaiting` and exits 3, with a line that says how many unit rows are not `DEFERRED` yet. Nothing is lost: ask again after
@@ -689,8 +696,8 @@ it, one that is paused, and one whose build lease nobody holds. A build that lan
 superseded is out of the queue. A build that never joined it joins at the end the first time it asks to land.
 
 The records a build leaves after its landing, such as the copies of its mail, take no turn in this order: they
-land ahead of every waiting build and move none of them. That holds only for commits that change nothing outside the
-build's own folder.
+land ahead of every waiting build and move none of them. That holds only for a landing that changes nothing outside the
+build's own folder but the index `memory/LIVE.md`, which the commit hook renders again. A file that a merge brings in from elsewhere counts.
 
 A queue entry carries its own parents' answer. When a build joins, its machine asks what `deploy_items.py parents` asks,
 and writes `parents-admit: yes` in the entry when the answer is `land`, else `parents-admit: no`. On `yes` the queue
@@ -704,10 +711,10 @@ Three things take a build out while it is still running, and each leaves a row i
   out every tree the build had in the queue. A build whose plan lands first and whose work is built later joins again
   at the end. If the row cannot be written, the landing still stands: the lander prints `queue exit not written`, the reason
   and the command that writes the row.
-- **Its landing was refused.** `land` writes the row, `refused`. The builds behind it can land while it is tested
-  again. When you run `land` for it again it joins at the end, with a new tree or with the same one. If the queue itself
-  could not be asked, because it refused a read or its program failed, nothing judged your build: `land` writes no row, says
-  `its place kept`, and the build stays where it was.
+- **Its landing was refused.** `land` writes the row, `refused`, and so does the lander itself with `--slug`. The builds behind it can
+  land while it is tested again. When you run `land` for it again it joins at the end, with a new tree or with the same one. If the
+  queue itself could not be asked, because it refused a read or its program failed, nothing judged your build: no row is written, the
+  build stays where it was, and `land` answers `admission-error`, exit 3.
 - **You said so.** When a build has waited for its landing longer than `leases.expiry-hours`, you get an owner item for
   it with the options `keep-waiting`, `leave-queue` and `default`. If you answer `leave-queue`, the build leaves the
   queue, with the row `owner`, as soon as it is first in line and another build asks to land. One answer counts once:
@@ -731,7 +738,7 @@ Three things take a build out while it is still running, and each leaves a row i
 - **Land a prepared build:** `python tools/loop/deploy_items.py land --build <slug>` <!-- usage: script:tools/loop/deploy_items.py#land dbca6d62 -->
   joins the queue, runs the lander once and prints what became of the landing and where the build goes next.
   Run `push-main.sh --prepare --slug <slug>` first. It exits 0 once the remote holds the landing, 3 when it has
-  to wait, 4 when the build goes back to Test and 2 when the call itself was wrong. A landing that waits also
+  to wait or the queue could not be asked, 4 when the build goes back to Test and 2 when the call itself was wrong. A landing that waits also
   declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item. One that a check
   refused takes the build out of the queue.
 
@@ -747,7 +754,8 @@ Three things take a build out while it is still running, and each leaves a row i
 
 - **Read how a landing ended:** `python tools/loop/deploy_items.py outcome <sha>` <!-- usage: script:tools/loop/deploy_items.py#outcome de39e913 -->
   prints the class of the last landing tried with that commit, and the default branch's tip before it as `landing_prior_tip`.
-  It exits 0 when it prints a class, 1 when that class is `unlanded`, and 2, with no class, when the remote does not answer.
+  It exits 0 when it prints a class, 1 when that class is `unlanded`, and 2, with no class, when the remote does not answer or when
+  your clone is shallow and does not find the commit: run `git fetch --unshallow` and ask again.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders the shell reads as redirects -->
   ```bash
@@ -763,7 +771,8 @@ saying so: a later run over that commit adds one line, `again: <what it found>`.
 | `landed-gated` | the remote holds the commit, and the merge bar certified it | goes on to the post-merge check |
 | `landed-ungated` | the remote holds the commit, and nothing here shows that a real bar ran | the same, recorded as ungated |
 | `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held` |
-| `refused` | a check said no, another push won the race, or the queue could not be asked | gives the landing ticket back and, unless the queue could not be asked, leaves the queue; the build returns to Test |
+| `refused` | a check said no, or another push won the race | gives the landing ticket back and leaves the queue; the build returns to Test |
+| `admission-error` | the queue could not be asked: it refused a read, its program failed, or no python was found | gives the landing ticket back and keeps the build's place. Nothing was tested, so nothing goes back to Test. You get one owner item, `landing-admission`, for that commit: repair what the lander named, then run `land` again. Its answers, `land-again` and `stop-landing`, run nothing |
 | `unreachable` | the remote did not answer | try again |
 | `held` | the queue, or another landing's ticket, comes first | try again |
 | `argument` | the call was wrong, so no commit was tried and no file is written | an ask on the caller |

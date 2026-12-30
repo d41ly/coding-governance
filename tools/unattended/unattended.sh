@@ -16,6 +16,7 @@
 #   unattended.sh --resume <slug> [--keepalive-id <id> [--replaces <id>]]    # the same line, plus the next action; with the id, the resume matrix decides who drives
 #   unattended.sh --close <slug> [--override <item> --reason <text>]
 #   unattended.sh --authorization <slug>                   # grade authorization-reachable alone, as --close would; writes nothing
+#   unattended.sh --spec-run <slug>                        # whether the build's run is a spec run, by its pinned base; 0 yes, 1 no, 2 it cannot be read; writes nothing
 #   unattended.sh --landed <slug>                          # after the push: observe, then mark LANDED
 #   unattended.sh --park <slug> --item <text> --reason <text> [--pick <resolution> | --withheld <class>]   # record a decision MID-RUN: what the run picked, or why it may not
 #   unattended.sh --propose <slug> --item <text> --step <s> --reason <text>  # amend a playbook LATER
@@ -75,7 +76,7 @@
 #   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander's --land run once from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
-#   unattended.sh --deploy review <slug> [<sha>]                   # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
+#   unattended.sh --deploy review <slug> [<sha>] [--refire]        # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; --refire fires one that never came back once more; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
 #   unattended.sh --deploy released <slug> [<sha>]                 # deploy.released: whether the landing has the release build.closes waits for, a wait declared where it has none; 0 none awaited, ended, or its close alone held, or off, 1 no record, 2 not read, no release can come, or another build's landing, 3 the whole build held
 #   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over, the epoch of it on the landing record; 0 closed, handed over or off, 2 refused or not done, 3 held
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the four terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
@@ -182,7 +183,7 @@ while [ -n "$KIT_ROOT" ] && [ ! -e "$KIT_ROOT/.git" ]; do KIT_ROOT=${KIT_ROOT%/*
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --open-build --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
+VERBS_SLUG="--preflight --open-build --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --spec-run --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
 VERBS_INLINE="--plan --check-specs --phase --check-commit --check-pushed --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --deploy --feed --overlaps --path-tokens --version"
@@ -6517,7 +6518,8 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # the walk stops short of and starts after: the loop kit's `land`, which queues the build and runs the lander's `--land`,
 # so a landing takes its place in the queue, which a bare lander does not give it (DEPL-dShippedRelease-58 S1).
 # `--deploy review` is no item: it is the `landing review` breakpoint, which the walk runs ahead of `notify`
-# (DEPL-dShippedRelease-14), and the loop kit's `review` verb whole, which comes back through `--trigger` and `--deploy field`.
+# (DEPL-dShippedRelease-14), and the loop kit's `review` verb whole, which comes back through `--trigger` and `--deploy field`;
+# `--refire` fires once more a review that was fired and whose agents never came back (DEPL-dShippedRelease-106 S49).
 # `--deploy released` is the loop kit's `released` whole (DEPL-dShippedRelease-5): a build that `build.closes` lets close at its
 # landing passes at once, and one that waits for a release declares that wait, whose wake or ceiling the node tick's sweep runs.
 # DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a wait, a message, a card, a transition, a review's word or a
@@ -6525,7 +6527,7 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # answer either way, and `land` lands either way, no queue being kept then.
 DEPLOY_SLUG_VERBS="current mandate parents land snapshot"
 DEPLOY_SHA_VERBS="record distill core recommend review notify released unlease close"
-DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
+DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last and review --refire, --deploy carries <sha>, and --deploy field <sha> <key> <text>"
 run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
   resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
   "$PE_PY" "$PE_PATH" "$@" --root . </dev/null
@@ -6551,6 +6553,7 @@ run_deploy_verb() { # run|field|carries|<item> · its arguments -> the item's ex
   esac
   case "$verb:${1:-}" in
     run:--to-land) to=--to-land; shift ;;
+    review:--refire) out=--refire; shift ;;
     close:--release-outcome) if [ -n "${2:-}" ]; then out=$2; shift 2; fi ;;
   esac
   if [ -z "$verb" ] || [ $# != 0 ]; then echo "landing — not written: the form is $DEPLOY_FORMS"; return 2; fi
@@ -6586,7 +6589,7 @@ run_deploy_verb() { # run|field|carries|<item> · its arguments -> the item's ex
         *) return 2 ;;
       esac
       echo "close — $slug · closed · ${sha:0:8}" ;;
-    review|notify|released) run_deploy_program "$verb" "$slug" "$sha" ;;
+    review|notify|released) run_deploy_program "$verb" "$slug" "$sha" ${out:+"$out"} ;;
     run) run_deploy_program run "$slug" ${sha:+"$sha"} ${to:+"$to"} ;;
     parents|land) run_deploy_program "$verb" --build "$slug" ;;
     *) run_deploy_program "$verb" "$slug" ;;
@@ -10414,6 +10417,17 @@ check_spec_run() { # slug · run-state file -> 0 a spec run, 1 not one, 2 unread
   fi
   SR_WHY="the pinned base $_sr_base holds the open ask $_sr_open and plans units it has not specced:$_sr_miss"
   return 0
+}
+# `check_spec_run` ASKED ALONE (DEPL-dShippedRelease-106 S36), for the loop kit's one rule of a spec run's landing: its answer is the
+# exit and its reason the one line. WHAT THIS DOES NOT CHECK: the unit rows, or what the run would land, which that rule reads itself.
+print_spec_run() { # slug -> 0 a spec run, 1 not one, 2 unreadable; one line
+  local rc
+  check_slug "$1" || { status=2; return 2; }
+  runmd_of "$1" >/dev/null
+  if [ -f "$_runmd" ]; then check_spec_run "$1" "$_runmd"; rc=$?
+  else SR_WHY="there is no run-state file $_runmd"; rc=2; fi
+  case "$rc" in 0) echo "spec-run — $1 · yes · $SR_WHY" ;; 1) echo "spec-run — $1 · no · $SR_WHY" ;; *) rc=2; echo "spec-run — $1 · unread · $SR_WHY" ;; esac
+  status=$rc; return "$rc"
 }
 
 # =========================== TOOL-dTrueNorth-7 S5 — ONCE, AND ITS WITNESS ===========================
@@ -24609,6 +24623,7 @@ case "$VERB" in
   --resume)    verb_resume "$SLUG" "$KID" ;;
   --close)     verb_close "$SLUG" ;;
   --authorization) print_authorization "$SLUG" ;;
+  --spec-run)  print_spec_run "$SLUG" ;;
   --landed)    verb_landed "$SLUG" ;;
   --abort)     verb_abort "$SLUG" "$REASON" "$HALT_CODE" ;;
   --hold)      run_hold "$SLUG" "$HALT_CODE" "$HOLD_UNTIL" "$REASON" "$HOLD_REAPED" "$HOLD_UNREACH" "$HOLD_RUN" ;;

@@ -34,7 +34,7 @@ the budget a build shares with every patch after it, for the kit's `budget.py` (
     python deploy_items.py run <slug> [<sha>] [--to-land] [--root <path>]
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
-    python deploy_items.py review <slug> <sha> [--root <path>]
+    python deploy_items.py review <slug> <sha> [--refire] [--root <path>]
     python deploy_items.py released | released-wake | release-hold | hold-close <slug> <sha> [--root <path>]
     python deploy_items.py measure-keep-waiting <slug> <sha> [--root <path>]
     python deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
@@ -51,7 +51,7 @@ the budget a build shares with every patch after it, for the kit's `budget.py` (
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
 remote that did not answer; `records-landing` 0 for a landing of records alone, 1 for any other; `late-records` 0 where the
 build's lease lets a landing of them go without a fence, 1 where it does not or was not read; `land` 0 for a landing the
-remote holds, 3 for one that waits, 4 for a route back; `outcome`
+remote holds, 3 for one that waits or that admission stopped, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
 `check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
 landing record or left for the record's own write to copy, 3 while the bar runs, 4 with an owner item raised;
@@ -126,6 +126,8 @@ UNIT_ROW = re.compile(r"^\| \[(\S*).*\]\(spec/.*\| ([^|]+?) \|[^|\n]*\|[^|\n]*\|
 #: replacement absorbs. The build status DEFERRED is none of them: it says units wait for a build run.
 PLAN_ENDS = ("deferred", "retired", "refused", "answered")
 MERGED = "merged"
+#: The build status of a build whose every unit was retired, so that nothing of it is ever landed (DEPL-dShippedRelease-106 S35).
+RETIRED = "WONTDO"
 #: The relation keys whose holder replaces its target, and the two that replace a `merged` target alone.
 REPLACING_KEYS = ("supersedes",)
 MERGING_KEYS = ("patches", "amends")
@@ -151,9 +153,20 @@ LEFT_REFUSED, LEFT_OWNER = "refused", "owner"
 #: The reason the lander writes, through `queue-exit`: the build landed. It alone takes out every earlier entry of its
 #: slug, whatever the tree, since the tree that landed need not be one that was queued (DEPL-dShippedRelease-93).
 LEFT_LANDED = "landed"
+#: The class of a landing that admission stopped with no answer, and the owner item that landing raises with its two options, the first
+#: recommended (DEPL-dShippedRelease-106 S11): no gate judged the tree, so nothing goes back to Test and the build keeps its place.
+ADMISSION_ERROR = "admission-error"
+ADMISSION_ITEM, ADMISSION_OPTIONS = "landing-admission", ("land-again", "stop-landing")
+#: What a landing of records alone may move beside its build's folder, each a path from the memory root: the index the commit hook
+#: renders again where a record moves the build's row of it (DEPL-dShippedRelease-106 S55).
+RECORDS_RENDERS = ("LIVE.md",)
+#: What a spec run that closed a unit may move outside the memory root (DEPL-dShippedRelease-106 S31): the rendered manifest of the gate
+#: legs and the readings its ceilings rest on, by name, and in a file that declares a leg the lines that say a ceiling.
+CEILING_FILES, CEILING_HOMES = ("gate-legs.json", "ceiling-evidence.txt"), ("registry.toml", "kit.toml")
+CEILING_LINE = re.compile(r"[+-]ceiling = \d+\s*")
 #: The environment name under which `land` hands the lander, and so the lander's own ask of `admit`, the path of a file
-#: that `admit` makes where it admits. Only that file tells a gate's refusal from an admission that refused, crashed or
-#: answered outside its exits, which the lander records as `refused` alike (DEPL-dShippedRelease-103).
+#: that `admit` makes where it admits. Only that file tells a gate's refusal from a landing that ended before admission was
+#: reached, which the lander records as `refused` alike (DEPL-dShippedRelease-103).
 ADMIT_HANDOVER = "GOV_ADMIT_MARK"
 #: The owner item a wait past its deadline raises, and the option of a `landing-turn` wait's that takes its build out of
 #: the queue; the runtime kit's `waits.py` offers it on that wait alone.
@@ -207,8 +220,8 @@ LANDER, OUTCOME_DIR = "push-main.sh", "gov/landing-outcome"
 #: lander left no record, and the exit of `land` for each outcome.
 CLASS_OUTCOMES = {"nothing-pushed": "already-held"}
 EXIT_CLASSES = {2: "argument", 3: "unreachable", 5: "held", 6: "held"}
-LAND_EXITS = {"landed-gated": 0, "landed-ungated": 0, "already-held": 0, "held": 3, "unreachable": 3, "refused": 4,
-              "argument": 2}
+LAND_EXITS = {"landed-gated": 0, "landed-ungated": 0, "already-held": 0, "held": 3, "unreachable": 3, ADMISSION_ERROR: 3,
+              "refused": 4, "argument": 2}
 
 
 #: The landing record's namespace, one ref per landed sha, and this node's copy of it.
@@ -252,6 +265,8 @@ UNLANDED = "unlanded"
 #: onto. And what `prior-source` says of a prior tip read from the graph, and of one the graph does not answer.
 LANDER_MERGE = r"^merge: .* land onto [^ ]+ at ([0-9a-f]{8})$"
 PRIOR_DERIVED, PRIOR_UNDERIVED = "prior-derived", "prior-underived"
+#: What `carries` says of a landing whose range has no start, since nobody can say what tip it was made on.
+CARRIES_UNDERIVED = "- · prior underived"
 #: The record's `carries` (DEPL-dShippedRelease-27): the range the landing moved, the count of its commits that are no merge, then one
 #: clause each for the squashes in it that lost their trailers, for the commits of the default branch before it that no landing names,
 #: and for a range that starts at a tip the graph answered.
@@ -295,8 +310,9 @@ CORE_PUBLISHED = ("pushed", "cleared", "kept", "none", "failed")
 CORE_PRINTED = ("verdict", "published", "run_id")
 #: The exit of `read-core-verdict` for each state. No verdict yet is an answer; a dead probe is not.
 CORE_EXITS = {RECORDED: 0, ABSENT: 0, REFUSED: 1, DEAD: 2}
-#: The lander's start record and its log of one commit's bar, both in the git common dir.
-CORE_START, CORE_LOG = "gate-post-merge.start", "gate-post-merge-%s.log"
+#: The lander's start record, its log of one commit's bar and the stamp it leaves beside that log as the bar starts, all in the git
+#: common dir. The record is one file a later landing's start replaces, so it dates no commit; the log is written on while the bar runs.
+CORE_START, CORE_LOG, CORE_STAMP = "gate-post-merge.start", "gate-post-merge-%s.log", "gate-post-merge-%s.started"
 #: The owner item of a core verdict, and its two options, the first recommended.
 CORE_ITEM, CORE_OPTIONS = "core-verdict", ("rerun", "leave-open")
 #: What the `core —` line says of a verdict no landing record took: none exists yet, or the write failed.
@@ -397,6 +413,10 @@ printf 'value %s\n' "$(read_policy_key "$(GIT show "$2:.githooks/gate-env.sh" 2>
 '''
 SET_FIELD_SH = '( load_driver_conf && main --deploy field "${@:2}" )'
 SET_CARRIES_SH = '( load_driver_conf && main --deploy carries "$2" )'
+#: The driver's answer to whether a build's run is a spec run, by its exit: 0 yes, 1 no, 2 unread (DEPL-dShippedRelease-106 S36).
+SPEC_RUN_SH = '( load_driver_conf && main --spec-run "$2" ) 2>/dev/null'
+#: The wait on a review that was fired (DEPL-dShippedRelease-106 S49): past its deadline the runtime kit's `waits.py` asks the owner.
+REVIEW_WAIT = "landing-review"
 #: The driver's one review trigger, asked for a landing: `$2` the build, `$3` the landed sha and `$4` the breakpoint's cause.
 TRIGGER_REVIEW_SH = '( load_driver_conf && main --trigger "$2" --subject "landing:$3" --cause "$4" )'
 READ_PATCHES_SH = r'''load_driver_conf || exit 2
@@ -426,8 +446,9 @@ try:
 except LookupError as e:
     sys.exit(str(e))
 """
-#: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
-#: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
+#: The one item the walk writes past before it stops, held or with no answer, and the item run beside its wait
+#: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and a bar that nobody may run here, as under
+#: `policy-file.on-missing-expansion = "refuse"`, gives none for good: the landing is on record for either (DEPL-dShippedRelease-106 S54).
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
 #: The item whose record the walk fills in with what the landing carried, as soon as the record stands.
 CARRIED_BY = "item.deploy.record"
@@ -521,6 +542,11 @@ write_gov_ref "$ref" "$tip" "$chain" "${made[@]:0:${#made[@]}-1}" || { echo "$GO
 
 class RemoteUnanswered(ValueError):
     """A read that failed because the remote did not answer, which refuses nothing: asked again, it may answer."""
+
+
+class PriorUnderived(ValueError):
+    """Nothing says what tip of the default branch a landing was made on: the lander left no record of it here, and the history holds no
+    merge that names one. It is an answer about the landing, where any other `ValueError` is a read that failed."""
 
 
 class RangeUnpinned(ValueError):
@@ -789,19 +815,53 @@ def read_landing_rows(build, root):
     return read_build_rows(read_git(root, "show", "HEAD:%s" % path)[1])
 
 
+def test_ceilings_alone(root):
+    """Whether what `HEAD` adds to the default branch as the remote advertises it moves nothing that ships but the ceilings of gate legs
+    (DEPL-dShippedRelease-106 S31): each path is under the memory root, is one of `CEILING_FILES`, or is one of `CEILING_HOMES` whose every
+    changed line says a ceiling. A rename reads as both its paths. ValueError where the tip or the range does not read.
+    WHAT IT DOES NOT CHECK: that a file of `CEILING_FILES` moved by a ceiling alone. The manifest is rendered from those homes, so another
+    change of it has its own line there, and the bar refuses a manifest that is not their render."""
+    tip, why = read_advertised_tip(root)
+    if not tip:
+        raise ValueError("the advertised tip is unread: %s" % why)
+    memory = resolve_memory_root(root) + "/"
+    for path in read_added_paths(tip, root):
+        name = path.rpartition("/")[2]
+        if path.startswith(memory) or name in CEILING_FILES:
+            continue
+        rc, said = read_git(root, "diff", "--no-renames", "--unified=0", "%s...HEAD" % tip, "--", ":(top,literal)" + path)
+        moved = [ln for ln in said.splitlines() if ln[:1] in "+-" and not re.match(r"(\+\+\+|---) ", ln)]
+        if rc != 0 or name not in CEILING_HOMES or not moved or not all(map(CEILING_LINE.fullmatch, moved)):
+            return False
+    return True
+
+
 def test_spec_run_landing(build, root):
-    """Whether the landing of `build` is a spec run's: its README at `HEAD` holds at least one unit row and every row
-    reads `DEFERRED`. No row at all is no spec run. The rows are the whole read: product a build run committed before
-    it deferred every unit is not seen, and a spec run reads as one only once it has flipped its units, rendered the
-    region and committed it (DEPL-dShippedRelease-82)."""
-    return set(read_landing_rows(build, root)) == {"DEFERRED"}
+    """Whether the landing of `build` is a spec run's, the one rule of it (DEPL-dShippedRelease-106 S31, S32 and S36). Its README at `HEAD`
+    holds at least one unit row that reads `DEFERRED` and none that reads anything but that, `WONTDO` or `CLOSED`; a `CLOSED` row only
+    where `test_ceilings_alone`; and the driver's `--spec-run` says that its run is one. No row at all is no spec run, and a spec run
+    reads as one only once it has flipped its units, rendered the region and committed it (DEPL-dShippedRelease-82). An answer of no
+    that the rows alone do not give is printed with why, a read that failed among them."""
+    rows = set(read_landing_rows(build, root))
+    if "DEFERRED" not in rows or not rows <= {"DEFERRED", RETIRED, "CLOSED"}:
+        return False
+    try:
+        why = "a unit is CLOSED and the landing moves more than ceilings" if "CLOSED" in rows and not test_ceilings_alone(root) else ""
+        if not why:
+            rc, said = run_queue_driver(root, SPEC_RUN_SH, build)
+            why = "" if rc == 0 else said[-1]
+    except (ValueError, LookupError) as e:
+        why = str(e)
+    if why:
+        print("%s — %s · no spec run · %s" % (SAY, build, why))
+    return not why
 
 
 def derive_parent_state(slug, root, tip):
     """`(state, link, detail)` of the parent `slug` at the advertised tip `tip`, the first of `absent`, `landed`,
     `superseded`, `withdrawn` and `held` that holds; `link` is the replacement's slug on `superseded`, else None.
-    Only an end reads `withdrawn`: a recorded move to one, or the phase `ABORTED` whatever its halt code. A build
-    status of DEFERRED is no end, so a parent carried forward falls through to `held`. ValueError on a read that is
+    Only an end reads `withdrawn`: a recorded move to one, a build status of `RETIRED`, or the phase `ABORTED` whatever its halt code. A
+    build status of DEFERRED is no end, so a parent carried forward falls through to `held`. ValueError on a read that is
     refused or two replacements."""
     folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
     rc, out = read_git(root, "ls-tree", "--full-tree", "--name-only", tip, "--", folder)
@@ -823,6 +883,8 @@ def derive_parent_state(slug, root, tip):
         return "superseded", links[0], "by %s" % links[0]
     if moved in PLAN_ENDS:
         return "withdrawn", None, "its last recorded move is to %s" % moved
+    if read_build_status(slug, tip, root)[0] == RETIRED:
+        return "withdrawn", None, "every unit of it is retired, build status %s at %s" % (RETIRED, tip[:8])
     text = read_parent_run(slug, root, tip)
     last = guard.read_run_fact(text, "phase") if text else None
     if last == WITHDRAWN_PHASE or check_parent_ended(slug, text, moved, root):
@@ -949,11 +1011,11 @@ def read_landing_parents(build, root):
     on, nothing declared and no file written. A row is `(chain, admits, why)`, one per parent the README names: the
     parent's `resolve_parent_chain`, whether its end admits the landing, and why it does or does not where `test-decides`
     judged it. A landed end admits and a withdrawn one never does; a held or absent one admits only where `test-decides`
-    proves the head free of it and the head's tree holds a green verdict. A spec run's landing carries no product, so it
-    has no row, and None for the value, unread. ValueError on a refused read; LookupError where a kit is missing."""
-    if test_spec_run_landing(build, root):
-        return None, None, []
+    proves the head free of it and the head's tree holds a green verdict. The landing of a spec run with a parent carries no product, so
+    it has no row, and None for the value, unread. ValueError on a refused read; LookupError where a kit is missing."""
     parents = [e["target"] for e in read_parent_edges(build, root)]
+    if parents and test_spec_run_landing(build, root):   # with no parent there is nothing to be exempt from, and the read costs a process
+        return None, None, []
     tip, why = read_advertised_tip(root) if parents else (None, "")
     landing = read_policy_value("deps.landing", root)
     chains = [resolve_parent_chain(p, build, root, tip) if tip else [(p, "held", "the advertised tip is unread: %s" % why)]
@@ -1010,10 +1072,10 @@ def run_deploy_parents(build, root):
     if ended:
         print_parent_routes(build, ended, root)
     words = [] if verdict == "land" else read_landing_rows(build, root)
-    if words and "CLOSED" not in words:
+    short = sum(word not in ("DEFERRED", RETIRED) for word in words)
+    if short and "CLOSED" not in words:
         print("%s — %d of %d unit row(s) at HEAD not DEFERRED · a spec run lands past its parents once every row is: set the "
-              "units DEFERRED, render the build index, commit, then ask again" % (
-                  SAY, sum(word != "DEFERRED" for word in words), len(words)))
+              "units DEFERRED, render the build index, commit, then ask again" % (SAY, short, len(words)))
     print("%s — %s · %d parent(s) (deps.landing: %s)" % (SAY, verdict, len(rows), landing))
     return EXITS[verdict]
 
@@ -1117,11 +1179,17 @@ def write_queue_exit(slug, tree, why, root):
 
 
 def run_queue_exit(slug, tree, why, root):
-    """The verb `queue-exit`, `write_queue_exit`'s shell door, which the lander calls once a landing is known: what was
-    done, printed -> 0. ValueError on a `tree` that is no full object id, since it is written as one line of a commit."""
-    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", tree):
-        raise ValueError("%r is no full tree id" % tree)
-    print("deploy.queue-exit — %s · %s" % (slug, write_queue_exit(slug, tree, why, root)))
+    """The verb `queue-exit`, the shell door of `write_queue_exit` and, with no `tree`, of `write_build_exits`, which the lander calls once
+    a landing is known: what was done, printed -> 0. With no tree each one of the build's still standing leaves, as `land` has them leave
+    on a refusal (DEPL-dShippedRelease-106 S56). ValueError on a `tree` that is no full object id, since it is written as one line of a
+    commit, and on none for a landed build, whose row names the tree that landed."""
+    if tree is None and why != LEFT_LANDED:
+        said = write_build_exits(slug, why, read_queue_entries(root)[2] or [], root)
+    elif tree and re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", tree):
+        said = write_queue_exit(slug, tree, why, root)
+    else:
+        raise ValueError("%s is no full tree id" % (repr(tree) if tree else "no --tree"))
+    print("deploy.queue-exit — %s · %s" % (slug, said))
     return 0
 
 
@@ -1251,23 +1319,40 @@ def check_owner_order(build, root):
     return admitted
 
 
+def read_added_paths(tip, root):
+    """The paths, from the root of the repository, that differ between `HEAD` and the commit it left the default branch at, `tip` its tip as
+    the remote advertises it: what a landing of `HEAD` would change, whoever made each commit of it and a merge's own edits among it. A
+    rename is both its paths. ValueError where git does not read it, which is no empty list."""
+    rc, said = read_git(root, "diff", "--no-renames", "--name-only", "-z", "%s...HEAD" % tip)
+    if rc != 0:
+        raise ValueError("what HEAD adds to %s does not read, git diff exited %d" % (tip[:8], rc))
+    return [path for path in said.split("\0") if path]
+
+
+def derive_records_rule(slug, root):
+    """The one test of whether a path is the records of `slug`: it is in the build's folder, or it is one of `RECORDS_RENDERS`."""
+    memory = resolve_memory_root(root)
+    folder, renders = "%s/builds/%s/" % (memory, slug), {"%s/%s" % (memory, name) for name in RECORDS_RENDERS}
+    return lambda path: path.startswith(folder) or path in renders
+
+
 def read_records_commits(slug, root, *revs):
     """The non-merge commits `git log <revs>` names, newest first, by one git process: the memory-tree kit's `read_commits`
-    rows with their `Pass:` values, each with `own`, whether every path it changes is in the build folder of `slug`, a rename
-    read as both its paths. ValueError where git does not read them, which is no empty list."""
+    rows with their `Pass:` values, each with `own`, whether every path it changes is the records of `slug` by `derive_records_rule`, a
+    rename read as both its paths. ValueError where git does not read them, which is no empty list."""
     read_memory_tree("commit_trailers.py")
     from commit_trailers import read_commits
-    folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
+    test_own = derive_records_rule(slug, root)
     try:
         commits = read_commits(str(root), ["--no-merges", *revs], ["Pass"], files=True)
     except OSError as e:
         raise ValueError("the commits of %s do not read: %s" % (" ".join(revs), e)) from None
-    return [{**c, "own": all(p.startswith(folder) for p in c["paths"])} for c in commits]
+    return [{**c, "own": all(map(test_own, c["paths"]))} for c in commits]
 
 
 def test_records_commit(sha, slug, root, commit=None):
     """Whether a records landing of `slug` may hold the commit `sha` (DEPL-dShippedRelease-92 S1): no merge, it changes
-    nothing outside the build's own folder, and it carries `Pass: none`, or no `Pass:` at all under the subject of the build's
+    nothing but the build's records, by `derive_records_rule`, and it carries `Pass: none`, or no `Pass:` at all under the subject of the build's
     move or of the card saved after it. `commit` is its row of a range `read_records_commits` has read, so that a range costs
     one read; with none the commit is read here. What it does not check: who wrote that subject, which any commit can carry."""
     if commit is None:
@@ -1294,15 +1379,17 @@ def read_recorded_landings(slug, root):
 
 def test_records_landing(slug, root):
     """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: the range of
-    the commits the default branch lacks holds one at least and `test_records_commit` is true of each, and a landing record
-    that reads names the build (DEPL-dShippedRelease-59 S1, DEPL-dShippedRelease-92 S2). `RemoteUnanswered` where the remote
-    did not answer, which is neither answer. What it does not check: what a merge commit itself changed, since the lander
-    folds the version mint and the regenerated files into the merge it prepares; the bar at the push judges that tree."""
+    the commits the default branch lacks holds one at least and `test_records_commit` is true of each, each path `read_added_paths` finds
+    is the build's records too, and a landing record that reads names the build (DEPL-dShippedRelease-59 S1, DEPL-dShippedRelease-92 S2).
+    The paths are read off the tree beside the commits, since no commit's own list says what a merge changed by hand
+    (DEPL-dShippedRelease-106 S30): a merge the lander prepared passes unless it had a kit's version to mint or another file to render, and
+    such a landing waits for its turn as any other. `RemoteUnanswered` where the remote did not answer, which is neither answer."""
     tip, why = read_advertised_tip(root)
     if not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
     commits = read_records_commits(slug, root, "%s..HEAD" % tip)
-    if not commits or not all(test_records_commit(c["sha"], slug, root, c) for c in commits):
+    if not commits or not all(test_records_commit(c["sha"], slug, root, c) for c in commits) or not all(
+            map(derive_records_rule(slug, root), read_added_paths(tip, root))):
         return False
     return next(read_recorded_landings(slug, root), None) is not None
 
@@ -1452,29 +1539,43 @@ def resolve_full_sha(sha, root):
     return full
 
 
+def derive_landing_merge(sha, root, subject=None):
+    """`(the merge, its parents, its subject)` of the nearest merge at or under `sha` on its first-parent line, the one a landing ends on,
+    None where that line holds none: the one walk to it (DEPL-dShippedRelease-106 S78). With `subject`, a git extended regex, merges of
+    another subject are passed over. ValueError where the line does not read."""
+    rc, said = read_git(root, "rev-list", "--first-parent", "--min-parents=2", "--max-count=1", *(
+        ["--extended-regexp", "--grep=" + subject] if subject else []), "--format=%P%n%s", sha, "--")
+    if rc != 0:
+        raise ValueError("the first-parent line of %s does not read, git rev-list exited %d" % (sha, rc))
+    if not said:
+        return None
+    head, parents, title = (said + "\n").split("\n")[:3]
+    return head.split()[1], parents.split(), title
+
+
+def test_shallow(root):
+    """Whether this clone was cut short, so that a commit it lacks may be in the history all the same."""
+    return read_git(root, "rev-parse", "--is-shallow-repository")[1] == "true"
+
+
 def derive_landing_prior_tip(sha, root):
     """The tip of the default branch before the landing of `sha`, read from the graph where no outcome record is
     (DEPL-dShippedRelease-52): the first parent of the nearest merge at or under `sha` on its first-parent line that the
-    lander prepared, the merge naming that parent as the tip it was made on. ValueError where there is none, which is exit
-    2 at a command line.
+    lander prepared, the merge naming that parent as the tip it was made on. `PriorUnderived` where there is none or it names another, and
+    ValueError where the line does not read, each exit 2 at a command line.
 
     A merge that names no tip is passed over, never answered with its first parent: a close that is itself a merge, and
     the attended landing's own reconcile, have a commit of the build there. So a landing that brought no prepared merge
     answers an older tip, and its range reads wider than it was and never narrower."""
-    rc, said = read_git(root, "rev-list", "--first-parent", "--min-parents=2", "--max-count=1", "--extended-regexp",
-                        "--grep=" + LANDER_MERGE, "--format=%P%n%s", sha, "--")
-    if rc != 0:
-        raise ValueError("the first-parent line of %s does not read, git rev-list exited %d" % (sha, rc))
-    if not said:
-        cut = read_git(root, "rev-parse", "--is-shallow-repository")[1] == "true"
-        raise ValueError("no merge the lander prepared is on the first-parent line of %s%s" % (
-            sha, ", as far as this shallow clone holds it" if cut else ""))
-    head, parents, subject = said.split("\n")
-    named = re.search(LANDER_MERGE, subject)
-    if not named or not parents.startswith(named[1]):
-        raise ValueError("under %s the merge %s does not name its own first parent as the tip it was made on" % (
-            sha, head.split()[1][:8]))
-    return parents.split()[0]
+    found = derive_landing_merge(sha, root, LANDER_MERGE)
+    if found is None:
+        raise PriorUnderived("no merge the lander prepared is on the first-parent line of %s%s" % (
+            sha, ", as far as this shallow clone holds it" if test_shallow(root) else ""))
+    merge, parents, title = found
+    named = re.search(LANDER_MERGE, title)
+    if not named or not parents[0].startswith(named[1]):
+        raise PriorUnderived("under %s the merge %s does not name its own first parent as the tip it was made on" % (sha, merge[:8]))
+    return parents[0]
 
 
 def read_landing_outcome(sha, root):
@@ -1483,7 +1584,8 @@ def read_landing_outcome(sha, root):
     contain is `UNLANDED`, no landing, and one it contains is `landed-ungated`, since no evidence of a bar is here, with a
     `prior-source`: `PRIOR_DERIVED` beside the tip `derive_landing_prior_tip` answers, or `PRIOR_UNDERIVED` and why, the
     tip then `-`, where that refuses or where no landing ended on the commit, the default branch's first-parent line
-    lacking it. ValueError where neither the record nor the remote can be read."""
+    lacking it. ValueError where neither the record nor the remote can be read, and where a shallow clone does not find the commit under
+    the tip, since what was cut off may hold it (DEPL-dShippedRelease-106 S52)."""
     full = resolve_full_sha(sha, root)
     path = resolve_outcome_path(full, root)
     if path.is_file():
@@ -1494,6 +1596,8 @@ def read_landing_outcome(sha, root):
     tip, held = read_held_tip(full, root)
     got = {"sha": full, "from": "remote", "class": "landed-ungated" if held else UNLANDED, "landing_prior_tip": "-"}
     if not held:
+        if test_shallow(root):
+            raise ValueError("this clone is shallow, so it cannot say whether the default branch contains %s: git fetch --unshallow" % full)
         return got
     try:
         if full not in read_git(root, "rev-list", "--first-parent", tip, "--not", full + "^@", "--")[1].split():
@@ -1553,8 +1657,8 @@ def derive_landing_class(rc, before, root):
 
 def write_refused_exit(build, admitted, root):
     """The exit rows of `build`, whose landing was refused -> what was done, one line. Only a landing the queue `admitted`
-    writes one: short of that no gate judged the tree, and the build keeps its place, whether admission refused a read,
-    crashed or was not reached (DEPL-dShippedRelease-103)."""
+    writes one: short of that no gate judged the tree, and the build keeps its place where admission was not reached
+    (DEPL-dShippedRelease-103)."""
     try:
         entries = read_queue_entries(root)[2]
         if entries is None:
@@ -1565,12 +1669,21 @@ def write_refused_exit(build, admitted, root):
         return "queue exit not written · %s" % e
 
 
+def write_admission_item(build, sha, root):
+    """The owner item `ADMISSION_ITEM` of `build`, whose landing of `sha` the queue neither admitted nor held back -> the line it said. The
+    commit is its key, so a landing tried again on it asks nothing twice. Nothing runs when it is answered."""
+    _rc, said = run_runtime_verb(root, "owner_items.py", "raise", ADMISSION_ITEM, build, "--option", *ADMISSION_OPTIONS,
+                                 "--recommend", ADMISSION_OPTIONS[0], "--key", sha[:8])
+    return next((ln for ln in said if ln.startswith("owner item — ")), said[-1])
+
+
 def run_deploy_land(build, root):
     """`item.deploy.land` for `build`: its entry written to the landing queue, then the lander, which asks the queue
     for admission itself, then the outcome's route off the item's own row -> the exit `LAND_EXITS` gives it. A
     landing that waits declares the one `landing-turn` wait of its build on the landing ticket, and a refused one
     gives its ticket back and, where the queue had admitted it, leaves the queue, so a build going back to Test holds the
-    branch from nobody and one that admission itself stopped keeps its place. ValueError
+    branch from nobody. One that admission itself stopped, `ADMISSION_ERROR`, gives its ticket back too and keeps its place, waits, and raises
+    one owner item for its commit, since no gate judged the tree and there is nothing to test again (DEPL-dShippedRelease-106 S11). ValueError
     on a refused read before the lander ran; LookupError where a kit is missing."""
     from loop_items import read_composed_items
     routes = next(r["routes"] for r in read_composed_items(root) if r["tag"] == LAND_ITEM)
@@ -1585,9 +1698,9 @@ def run_deploy_land(build, root):
     rc, admitted = run_queued_lander(build, root)
     sha, cls = derive_landing_class(rc, before, root)
     outcome, tail = CLASS_OUTCOMES.get(cls, cls), ""
-    if outcome == "refused":
+    if outcome in ("refused", ADMISSION_ERROR):
         run_lander(root, "--release", "--slug", build)
-        tail = " · %s" % write_refused_exit(build, admitted, root)
+        tail = " · %s" % (write_refused_exit(build, admitted, root) if outcome == "refused" else write_admission_item(build, sha, root))
     if outcome == "held":
         branch = resolve_remote(root)[1]
         tail = " · %s" % write_deploy_wait("landing-turn", branch.replace("/", "-"), build,
@@ -1866,7 +1979,7 @@ def read_landing_prior(sha, root):
     if got["class"] not in LANDING_CLASSES:
         raise ValueError("%s is no landing, its outcome is %s" % (sha[:8], got["class"]))
     if remote and tip == "-":
-        raise ValueError(got["prior-source"])
+        raise PriorUnderived(got["prior-source"])
     if tip != "-" and read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] != 0:
         return tip, remote
     return derive_landing_prior_tip(sha, root), True
@@ -1941,8 +2054,12 @@ def derive_landing_carries(sha, root):
     """What the landing of the full `sha` carried, one line of the form `CARRIES`: the range from the tip before it, since the default
     branch holds `sha` once it is pushed, the count of its commits that are no merge, the lander's own among them, and a clause each
     for squashes that lost their trailers, for commits that came outside a landing and for a range whose start the graph answered.
+    `CARRIES_UNDERIVED` where nothing says what tip it was made on, no range read (DEPL-dShippedRelease-106 S14).
     The list is `read_landing_carries`' to derive, and is never stored."""
-    prior, derived = read_landing_prior(sha, root)
+    try:
+        prior, derived = read_landing_prior(sha, root)
+    except PriorUnderived:
+        return CARRIES_UNDERIVED
     rng = "%s..%s" % (prior, sha)
     lost = derive_squash_loss(derive_squash_commits(rng, root), read_policy_value("commits.squash", root))
     outside = derive_outside_commits(prior, root)
@@ -1969,16 +2086,16 @@ def read_landing_carries(sha, root):
 
 def print_landing_carries(sha, root, at=None):
     """`derive_landing_carries` of the landing of `sha`, printed for the driver to set on its record -> 0; one line and
-    `CHANGE_EXITS`'s exit where no record reads. A range the lander's own record gave stands over one that the graph would give, so
-    a node that did not land it never writes over the better answer."""
+    `CHANGE_EXITS`'s exit where no record reads. A range the lander's own record gave stands over one that the graph would give, and any
+    range over none, so a node that did not land it never writes over the better answer."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root, at)
     if state != RECORDED:
         print_landing_state(full, state, got)
         return CHANGE_EXITS[state]
     said, held = derive_landing_carries(full, root), CARRIES.fullmatch(got["carries"])
-    print(got["carries"] if held and held[2] == full and said.endswith(PRIOR_DERIVED) and
-          not got["carries"].endswith(PRIOR_DERIVED) else said)
+    print(got["carries"] if held and held[2] == full and (said == CARRIES_UNDERIVED or said.endswith(PRIOR_DERIVED) and
+                                                          not got["carries"].endswith(PRIOR_DERIVED)) else said)
     return 0
 
 
@@ -2152,14 +2269,15 @@ def read_red_request(key, root):
 
 
 def read_core_start(sha, root):
-    """When the post-merge run that shows for `sha` began, in epoch seconds: the start record's stamp where it names this
-    commit, else the last write of its log, the record being one file a later landing's start replaces; None for neither."""
-    start, log = (resolve_common_dir(root) / name for name in (CORE_START, CORE_LOG % sha[:8]))
-    if start.is_file():
-        fields = dict(ln.split("\t", 1) for ln in start.read_text(encoding="utf-8").splitlines() if "\t" in ln)
+    """When the post-merge run that shows for `sha` began, in epoch seconds: what the stamp the lander left as it started says, else the
+    start record where it names this commit; None for neither. Never the log's own time, which moves for as long as the bar writes
+    (DEPL-dShippedRelease-106 S59)."""
+    stamp, start = (resolve_common_dir(root) / name for name in (CORE_STAMP % sha[:8], CORE_START))
+    for path in (stamp, start):
+        fields = dict(ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines() if "\t" in ln) if path.is_file() else {}
         if fields.get("sha") == sha:
             return calendar.timegm(time.strptime(fields.get("started", ""), "%Y-%m-%dT%H:%M:%SZ"))
-    return log.stat().st_mtime if log.is_file() else None
+    return None
 
 
 def write_core_item(slug, sha, cause, root):
@@ -2173,16 +2291,18 @@ def write_core_item(slug, sha, cause, root):
 
 def run_core_bar(slug, sha, root):
     """The bar on `sha` started by the lander unless a run for it shows, then its wait: 3 while it is inside
-    `runtime.act-ceiling`, 4 past it with the owner item raised, 2 where nothing could be started or raised."""
+    `runtime.act-ceiling`, 4 with the owner item raised past it or where nothing here says when that run began, so that no run is waited
+    for with no clock, 2 where nothing could be started or raised."""
     rc = run_lander(root, "--post-merge", sha, "--slug", slug)
     if rc != 0:
         print_core_line(sha, "not started", "lander exit %d" % rc)
         return EXIT_REFUSED
     since, hours = read_core_start(sha, root), read_policy_value("runtime.act-ceiling", root)
-    if since is None or time.time() - since <= float(hours) * 3600:
+    if since is not None and time.time() - since <= float(hours) * 3600:
         print_core_line(sha, "running")
         return EXITS["awaiting"]
-    print_core_line(sha, "no verdict", "its run began over runtime.act-ceiling, %s h, ago" % hours)
+    print_core_line(sha, "no verdict", "nothing on this node says when its run began" if since is None else
+                    "its run began over runtime.act-ceiling, %s h, ago" % hours)
     return EXITS["route"] if write_core_item(slug, sha, "no-verdict", root) else EXIT_REFUSED
 
 
@@ -2283,6 +2403,7 @@ def run_core_refused(slug, sha, got, landing, root):
         common = resolve_common_dir(root)
         log, start = common / (CORE_LOG % sha[:8]), common / CORE_START
         try:
+            (common / (CORE_STAMP % sha[:8])).unlink(missing_ok=True)   # the run that follows starts its own clock
             if log.is_file():
                 os.replace(log, log.with_suffix(".refused.log"))
             if start.is_file() and sha in start.read_text(encoding="utf-8"):
@@ -2496,19 +2617,20 @@ def check_deploy_items_wired(root):
     """Whether every item of `step.deploy` that no `[[stand-in]]` row holds can run: a verb of the unattended driver, for the
     walk, and one adapter row whose `run` is that verb, for the supervisor -> 0, 1 with a line per item that cannot. A row's
     `owed` names the unit that builds a verb the driver lacks: it excuses the verb alone, its item printed `unarmed`, and
-    is refused itself once the driver holds that verb. ValueError on a definition with no such item, which would pass by
-    joining nothing. It does not check that a verb does its item's work."""
+    is refused itself once the driver holds that verb. The last line counts the items and the adapter rows that serve them. ValueError
+    on a definition with no such item, which would pass by joining nothing. It does not check that a verb does its item's work."""
     rows = [row for row in read_items(KIT) if row["step"] == DEPLOY_STEP]
     if not rows:
         raise ValueError("the loop definition holds no item of %s" % DEPLOY_STEP)
     held = {row.get("item") for row in read_stand_ins(*read_definition(KIT))}
-    verbs, adapters, missed = read_deploy_verbs(root), read_command_adapters(), 0
+    verbs, adapters, missed, counted = read_deploy_verbs(root), read_command_adapters(), 0, []
     for row in rows:
         tag, (kind, _colon, command) = row["tag"], row["actor"].partition(":")
         if tag in held:
             continue
         name = tag.rpartition(".")[2]
         serving = [a for a in adapters if kind == "command" and command in (a.get("commands") or [])]
+        counted += serving
         owed = " ".join(a["owed"] for a in serving if a.get("owed"))
         why = []
         if len(serving) != 1:
@@ -2524,7 +2646,8 @@ def check_deploy_items_wired(root):
             print("%s — %s · refused · %s" % (SAY_WIRED, tag, " · ".join(why)))
         elif owed:
             print("%s — %s · unarmed · owed %s" % (SAY_WIRED, tag, owed))
-    print("%s — %d item(s) of %s · %d refused" % (SAY_WIRED, len(rows), DEPLOY_STEP, missed))
+    print("%s — %d item(s) · %d adapter row(s)%s" % (SAY_WIRED, len(rows), len({id(a) for a in counted}),
+                                                     " · %d refused" % missed if missed else ""))
     return 1 if missed else 0
 
 
@@ -2556,9 +2679,10 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
     the walk. The order is `derive_needs_order`'s over the rows of the loop definition, a `needs` entry that is a list read
     as each of its tags. An item a `[[stand-in]]` row holds prints `stand-in` and its owner, one the driver has no verb for
     prints `unarmed` and its owner, and the walk goes on past both, neither read as done. The first exit that is not 0 stops
-    it and is its own, 3 being held and no failure; every item is idempotent, so a re-run resumes -> that exit, or 0. A
-    held item of `WALK_RECORD_ON_HOLD` has the item it names run first, whose own exit is printed and changes nothing: the
-    walk stops held either way, and the re-run meets that item again. The landing review is a breakpoint and no item, so it
+    it and is its own, 3 being held and no failure; every item is idempotent, so a re-run resumes -> that exit, or 0. An
+    item of `WALK_RECORD_ON_HOLD` that is held or gave no answer has the item it names run first, and where that one fails its exit is the
+    walk's: a landing with no record is no wait on a bar. The walk stops either way, and the re-run meets that item again.
+    The landing review is a breakpoint and no item, so it
     has no row: the walk runs its verb ahead of the item `STAGE_REVIEWS` places it before, whatever the policy says, since the
     verb is what writes `not-placed` where it places none, and stops on its exit as on an item's. Nor has what the landing
     carried: `write_walk_carries` follows `CARRIED_BY` wherever that ends 0.
@@ -2585,11 +2709,10 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
         rc = run_deploy_item(name, slug, sha if verbs[name] else None, root)
         if rc == 0 and tag == CARRIED_BY:
             write_walk_carries(sha, root)
-        if rc == EXITS["awaiting"] and tag in WALK_RECORD_ON_HOLD:
-            run_walk_item(WALK_RECORD_ON_HOLD[tag])
+        failed = run_walk_item(WALK_RECORD_ON_HOLD[tag]) if rc in (EXITS["awaiting"], EXIT_REFUSED) and tag in WALK_RECORD_ON_HOLD else 0
         if rc != 0:
             print("%s — %s · %s · exit %d" % (SAY_WALK, tag, "held" if rc == EXITS["awaiting"] else "stopped", rc), flush=True)
-        return rc
+        return failed or rc
     walked = order[order.index(after) + 1 if after else 0:order.index(before) if before else len(order)]
     for tag in [step for item in walked for step in ([review, item] if item == place else [item])]:
         rc = run_walk_item(tag)
@@ -2613,11 +2736,11 @@ def read_prepared_merge(root, tip):
     """`(merge, its first parent, its second)` of the landing merge HEAD holds: the nearest merge on HEAD's first-parent line, as
     the lander's `check_prepared_merge` finds it, so a records commit above it hides nothing (DEPL-dShippedRelease-78 S30). None
     where that merge is in the history of `tip` already, or was made on a commit the default branch does not hold."""
-    said = read_git(root, "rev-list", "--parents", "--first-parent", "--min-parents=2", "--max-count=1", "HEAD")[1].split()
+    found = derive_landing_merge("HEAD", root)
 
     def test_held(commit):
         return read_git(root, "merge-base", "--is-ancestor", commit, tip)[0] == 0
-    return tuple(said[:3]) if said and test_held(said[1]) and not test_held(said[0]) else None
+    return (found[0], *found[1][:2]) if found and test_held(found[1][0]) and not test_held(found[0]) else None
 
 
 def derive_merge_stale(root, merge, tip):
@@ -3067,7 +3190,22 @@ def read_review_cause(slug, sha, root):
                  (b["disposer"], b["relation"], b["position"]) == ("reviewer", relation, position)), None)
 
 
-def run_deploy_review(slug, sha, root):
+def write_review_wait(slug, sha, root, again=False):
+    """The wait `REVIEW_WAIT` on the fired review of the landing of the full `sha`, to `flow.wait-ceiling`, past which the runtime kit's sweep
+    raises the owner's one item -> the line of what stands (DEPL-dShippedRelease-106 S49). It names no ref, since any field of the landing
+    record would move that one: the disposal closes it. One that was raised is the owner's and is not declared over, unless the review was
+    fired `again`, which starts the clock anew."""
+    if again:
+        set_waits_closed(slug, sha, root, REVIEW_WAIT)
+    else:
+        said = run_runtime_verb(root, "waits.py", "show", slug)[1]
+        mine = next((ln for ln in said if ln.startswith("wait — %s · %s · " % (REVIEW_WAIT, sha))), " · closed")
+        if not mine.endswith(" · closed"):
+            return "the owner holds it: %s" % mine if mine.endswith(" · raised") else mine
+    return write_deploy_wait(REVIEW_WAIT, sha, slug, "-", read_policy_value("flow.wait-ceiling", root), root)
+
+
+def run_deploy_review(slug, sha, root, refire=False):
     """The landing review of `sha` placed, or said not to be (DEPL-dShippedRelease-14 S1) -> 0 with the record's `review` set to
     `not-placed` and the policy value that placed none; 3 with a review fired through the driver's `--trigger`, the field
     `pending`, and the arguments of its run printed, for the walk to hold on until `dispose-landing` answers it. A trigger that
@@ -3075,7 +3213,9 @@ def run_deploy_review(slug, sha, root):
     run. ValueError on another build's landing and on a refused read.
     The field is read first (DEPL-dShippedRelease-60), so a walk run again fires nothing: a review disposed or not placed is
     printed as it stands -> 0, and one fired already is held on again -> 3, its arguments printed, or why this node cannot pin
-    them. Only the value the record starts with goes on to fire, and ValueError on any this item does not write.
+    them, and its wait, by `write_review_wait`. Only the value the record starts with goes on to fire, or one fired already where `refire`
+    asks for another, for a review whose agents never came back. ValueError on a `refire` of anything else, and on any value this item
+    does not write.
     WHAT IT DOES NOT CHECK: a trigger that fired where the field was then not written, or two walks at once. Either fires a
     second review of the one landing, and the last write of the field stands."""
     full = resolve_full_sha(sha, root)
@@ -3086,12 +3226,15 @@ def run_deploy_review(slug, sha, root):
     if slug not in got["builds"].split():
         raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], got["builds"], slug))
     held = got["review"]
+    if refire and held != REVIEW_FIRED:
+        raise ValueError("the review of %s reads %r, and only one that reads %s is fired again" % (full[:8], held, REVIEW_FIRED))
     if REVIEW_PASSES.fullmatch(held):
         print("review — %s · %s" % (full[:8], held))
         return EXITS["land"]
     if held not in (LANDING_UNSET["review"], REVIEW_FIRED):
         raise ValueError("the landing record of %s holds the review %r, which no item writes, so no review is fired" % (full[:8], held))
-    cause = "fired already" if held == REVIEW_FIRED else read_review_cause(slug, full, root)
+    waiting = held == REVIEW_FIRED and not refire
+    cause = "fired already" if waiting else read_review_cause(slug, full, root)
     if cause is None:
         from breakpoints import read_policy_values
         value = "not-placed · review.deploy=%s" % read_policy_values(root, full)["review.deploy"]
@@ -3100,7 +3243,7 @@ def run_deploy_review(slug, sha, root):
         print("review — %s · %s" % (full[:8], value))
         return EXITS["land"]
     rc, pin = run_kit_verb(root, "workflows", PIN_SCRIPT, "--landing", full)
-    if held != REVIEW_FIRED:
+    if not waiting:
         if rc != 0:
             raise ValueError("the landing %s is not pinned, so no review of it is fired: %s" % (full[:8], pin[-1]))
         rc, said = run_queue_driver(root, TRIGGER_REVIEW_SH, slug, full, cause)
@@ -3109,6 +3252,7 @@ def run_deploy_review(slug, sha, root):
             return rc
         if write_core_fields(full, {"review": REVIEW_FIRED}, got, root):
             return EXIT_REFUSED
+    print(write_review_wait(slug, full, root, again=refire))
     print("review — %s · %s · %s" % (full[:8], REVIEW_FIRED, cause))
     print(pin[-1])
     return EXITS["awaiting"]
@@ -3426,6 +3570,8 @@ def run_review_disposal(sha, report, root, base_dir=None):
     value = "disposed · %d finding(s) · %s" % (derive_report_count(facts, read_report_verdict(text)), report)
     if write_core_fields(full, {"review": value}, got, root):
         return EXIT_REFUSED
+    if got["review"] == REVIEW_FIRED:   # only a fired review has a wait
+        set_waits_closed(slug, full, root, REVIEW_WAIT)
     print("dispose — %s · %s" % (full[:8], value))
     return 0
 
@@ -4126,6 +4272,8 @@ PLANTS = {
     "parent-landed": "the parent's README reading CLOSED pushed by another clone, so this one's tracking ref is stale",
     "parent-closed": "the parent's README reading CLOSED at the tip, no run record",
     "parent-retired": "the parent's README reading CLOSED, its one unit row WONTDO",
+    "parent-wontdo": "the parent's README and its one unit reading WONTDO, no run record",
+    "status-right-index": "no repository: a unit row whose title holds bars and a status word",
     "parent-rotated": "the parent's rotated RUN.LANDED record at the tip, its README reading OPEN",
     "parent-rotated-then-building": "a spec run's rotated RUN.LANDED record beside a live RUN.md reading "
                                     "phase: BUILDING, every row and the README DEFERRED",
@@ -4158,6 +4306,7 @@ PLANTS = {
     "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values",
     "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each",
     "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by",
+    "wired-row-cut": "check-wired over this tree, the adapter row of one item cut from a copy of the registry",
     "table-one-writer": "no plant: where this module spells the heading of a report's table of findings",
     "table-second-reader": "this module's text with one more function, which compares a line with that heading",
     "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding",
@@ -4173,6 +4322,9 @@ RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
 #: The status of each unit of the landing build, where a plant sets them, and of the parent, whose README reads
 #: DEFERRED in each.
 LANDING_ROWS = {"spec-run-landing": ("DEFERRED", "DEFERRED"), "spec-run-one-closed": ("CLOSED", "DEFERRED")}
+#: What the driver's ask witness runs where a plant's landing build is a spec run: the memory-tree kit's generator, in a script of the
+#: plant since the driver splits the value into words, and the line of the driver's conf that names it.
+FX_ASKS, FX_ASKS_KEY = '#!/usr/bin/env bash\nexec "%s" "%s" --asks "$@"\n', 'ASKS_CMD="bash asks.sh"\n'
 DEFERRED_PARENTS = ("parent-deferred", "parent-rotated-then-building")
 #: The plants whose parent's run record reads `ABORTED`.
 ABORTED_PLANTS = ("parent-withdrawn", "parent-deferred", "parent-incomplete")
@@ -4223,6 +4375,20 @@ def render_fixture_specs(slug, units):
             for n, word in enumerate(units, 1)}
 
 
+def write_spec_run(repo, slug, relation, words, claims="on"):
+    """A spec run of `slug` committed in `repo`, as the driver's `check_spec_run` reads one: a base whose README plans a unit per word of
+    `words` and specs none, beside an open ask of the build's own, then the rows `words` and a run-state file that pins that base."""
+    folder, generator = "memory/builds/%s/" % slug, resolve_kit_dir("memory-tree", "gen_build_index.py", KIT) / "gen_build_index.py"
+    planned = re.sub(r"(?m)^\| \[.*\n", "", render_fixture_readme(slug, relation, "OPEN", ("OPEN",) * len(words)))
+    base = write_fixture_commit(repo, {
+        ".unattended.conf": FX_CONF % claims + FX_ASKS_KEY, "asks.sh": FX_ASKS % tuple(
+            pathlib.Path(path).absolute().as_posix() for path in (sys.executable, generator)),
+        folder + "README.md": planned,
+        folder + "BACKLOG.md": "# %s backlog\n\n- TOOL-%s-9 · filed 2026-01-01 · build every roster unit\n" % (slug, slug)}, "the base of the run")
+    write_fixture_commit(repo, {folder + "README.md": render_fixture_readme(slug, relation, "DEFERRED", words),
+                                folder + "RUN.md": render_fixture_run(slug, "LANDING", base)}, "the rows of the run")
+
+
 def write_fixture_commit(repo, files, subject):
     """`files` written under `repo` and committed as `subject` -> the commit."""
     write_fixture_files(repo, files)
@@ -4264,11 +4430,13 @@ def write_deploy_plant(top, case, value):
         files[builds + FX_PARENT + "/README.md"] = render_fixture_readme(
             FX_PARENT, "supersedes: " + FX_NEXT if case == "supersede-cycle" else "",
             "CLOSED" if case in ("parent-closed", "parent-retired", *HEAD_PLANTS)
-            else "DEFERRED" if case in DEFERRED_PARENTS else "OPEN",
-            ("WONTDO",) if case == "parent-retired" else ())
+            else "DEFERRED" if case in DEFERRED_PARENTS else RETIRED if case == "parent-wontdo" else "OPEN",
+            (RETIRED,) if case in ("parent-retired", "parent-wontdo") else ())
+    if case == "parent-wontdo":
+        files.update(render_fixture_specs(FX_PARENT, (RETIRED,)))
     if case in ("parent-rotated", "parent-rotated-then-building"):
         files[builds + FX_PARENT + "/RUN.LANDED.0123abcd.md"] = render_fixture_run(FX_PARENT, "LANDED")
-    if case not in ("parent-absent", "parent-closed", "parent-rotated"):
+    if case not in ("parent-absent", "parent-closed", "parent-rotated", "parent-wontdo"):
         files[builds + FX_PARENT + "/RUN.md"] = render_fixture_run(FX_PARENT, phase) + (
             "halt-code: budget-exhausted\n" if case == "parent-incomplete" else "")
     if case in RUN_PLANTS:  # the base of the run the parent lands below, its ask open under either kind
@@ -4287,6 +4455,8 @@ def write_deploy_plant(top, case, value):
     if value is not None:
         files[".governance/policy.toml"] = '[deps]\nlanding = "%s"\n' % value
     write_fixture_commit(a, files, "fixture")
+    if case in LANDING_ROWS:
+        write_spec_run(a, build, "parents: " + FX_PARENT, LANDING_ROWS[case])
     if case in ("parent-moved-deferred", "parent-merged"):
         write_fixture_commit(a, {}, "the parent's end\n\nGov-Transition: planning -> %s · build=%s · item=item.plan.exit · "
                              "sha=0123abcd" % ("deferred" if case == "parent-moved-deferred" else MERGED, FX_PARENT))
@@ -4421,7 +4591,7 @@ echo "during $(git --git-dir="$3" for-each-ref --format='%(contents:lines=1)' re
 class LandingWorld:
     """One plant's scratch world: `hub.git`, the clones `a` and `b` of one main holding the builds `fixture` and
     `fixtureTwo`, and the checks the plant makes, printed as they are made. `child` is the build that names `parent`,
-    its unit rows the statuses `rows` under a DEFERRED README where they are given."""
+    a spec run of the unit rows `rows` by `write_spec_run` where they are given."""
 
     def __init__(self, top, case, claims="on", order=None, parent=None, child=FX_BUILD, rows=()):
         self.top, self.case, self.child, self.missed = top, case, child, 0
@@ -4442,6 +4612,8 @@ class LandingWorld:
         for key, value in (("user.name", "fx"), ("user.email", "fx@invalid"), ("core.autocrlf", "false")):
             run_fixture_git(self.a, "config", key, value)
         write_fixture_commit(self.a, files, "fixture")
+        if rows:
+            write_spec_run(self.a, child, "parents: " + parent if parent else "", rows, claims)
         run_fixture_git(self.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
         run_fixture_git(self.a, "remote", "set-head", FIXTURE_REMOTE, "main")
         run_fixture_git(top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "b")
@@ -4639,6 +4811,8 @@ def check_queue_answer(w):
     it is the head; one with a built unit says they do not, so it is passed over. An entry with no such key reads `no`."""
     spec_run = w.case == "queue-spec-run"
     behind = FX_TWO if w.child == FX_BUILD else FX_BUILD
+    if not spec_run:
+        write_fixture_commit(w.a, {"own.txt": "what the closed unit built\n"}, "TOOL-%s-1: built" % w.child)
     w.write_queue(w.child, behind)
     entry = read_git(w.hub, "log", "-1", "--skip=1", "--format=%B", FX_QUEUE)[1]
     keys = dict(ln.split(": ", 1) for ln in entry.splitlines() if ": " in ln)
@@ -4652,6 +4826,57 @@ def check_queue_answer(w):
         w.write_hub_commit(FX_QUEUE, bare)
         rc, said = w.run_verb(w.b, "admit", "--slug", w.child)
         w.check("the same entry with no key is passed over", rc == 3 and "its parent %s reads held" % FX_PARENT in said, rc)
+
+
+def check_spec_rule(w):
+    """DEPL-dShippedRelease-106 AC15: the one rule of a spec run's landing, asked by `parents` past a held parent. A retired unit beside the
+    deferred one passes, and so does a closed one where the landing moves a ceiling alone. That ceiling's row with its command moved too, a
+    build run that deferred every unit, a README with no row and one with no deferred row each hold."""
+    from unittest import mock
+    folder, declared = "memory/builds/%s/" % FX_BUILD, '[[gate_leg]]\nname = "a leg"\nargv = ["%s"]\nceiling = %d\n'
+    readme = lambda *words: {folder + "README.md": render_fixture_readme(FX_BUILD, "parents: " + FX_PARENT, "DEFERRED", words)}   # noqa: E731
+    write_fixture_commit(w.a, {"legs/kit.toml": declared % ("run", 10)}, "a kit")
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    base = read_git(w.a, "log", "-1", "--format=%H", "--grep=the base of the run")[1]
+    specced = write_fixture_commit(w.a, readme("OPEN", "OPEN"), "every unit specced")
+    no_run = "%s — %s · no spec run · " % (SAY, FX_BUILD)
+    with mock.patch.dict(globals(), {"write_parent_wait": lambda *_args: "a wait"}):
+        for label, files, owed, needle in (
+                ("a retired unit beside a deferred one", readme(RETIRED, "DEFERRED"), 0, "%s — land · spec run" % SAY),
+                ("a closed unit and a raised ceiling", {**readme("CLOSED", "DEFERRED"), "legs/kit.toml": declared % ("run", 20),
+                                                        "legs/gate-legs.json": "[]\n"}, 0, "%s — land · spec run" % SAY),
+                ("the command of that leg moved too", {"legs/kit.toml": declared % ("walk", 20)}, 3, no_run + "a unit is CLOSED and "),
+                ("a build run that deferred every unit", {**readme("DEFERRED", "DEFERRED"), folder + "RUN.md": render_fixture_run(
+                    FX_BUILD, "LANDING", specced)}, 3, no_run + "spec-run — %s · no · " % FX_BUILD),
+                ("no unit row", {folder + "RUN.md": render_fixture_run(FX_BUILD, "LANDING", base), folder + "README.md": re.sub(
+                    r"(?m)^\| \[.*\n", "", readme("OPEN")[folder + "README.md"])}, 3, "%s — awaiting · 1 parent(s)" % SAY),
+                ("no deferred row", readme(RETIRED, RETIRED), 3, "%s — awaiting · 1 parent(s)" % SAY)):
+            write_fixture_commit(w.a, files, label)
+            rc, said = w.run_verb(w.a, "parents", "--build", FX_BUILD)
+            w.check("%s exits %d" % (label, owed), rc == owed and needle in said, (rc, said.strip()))
+
+
+def check_row_status(text):
+    """`(held, the words)` of the plant `status-right-index` (DEPL-dShippedRelease-106 AC28): the Status of a row is the third cell from its
+    right end, whatever the bars and the status words in its title."""
+    words = read_build_rows(text)
+    return words == ["DEFERRED"], words
+
+
+def check_outcome_faults(w):
+    """DEPL-dShippedRelease-106 AC29: `outcome` where the default branch is not found to hold the commit. A clone cut above it cannot say,
+    exit 2, and says how to; a value that is no full id is refused; and an id this whole clone has never seen is `UNLANDED`, exit 1, since
+    a killed node may have made a merge that it never pushed."""
+    landed = read_git(w.a, "rev-parse", "HEAD")[1]
+    w.write_landed(FX_TWO)
+    cut = w.top / "cut"
+    run_fixture_git(w.top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "--depth", "1", "file://" + w.hub.as_posix(), "cut")
+    for label, clone, sha, owed, needle in (
+            ("a shallow clone", cut, landed, EXIT_REFUSED, "this clone is shallow, so it cannot say whether the default branch contains " + landed),
+            ("the whole one", w.b, landed, 0, "class: landed-ungated"), ("no full id", w.b, landed[:39] + "g", EXIT_REFUSED, "is no full sha"),
+            ("an id nobody holds", w.b, "0" * 39 + "1", 1, "class: " + UNLANDED)):
+        rc, said = w.run_verb(clone, "outcome", sha)
+        w.check("%s exits %d" % (label, owed), rc == owed and needle in said, (rc, said.strip()))
 
 
 def check_queue_out(w, why, rows):
@@ -4735,8 +4960,9 @@ def check_exit_key(w):
 
 
 def check_admit_crash(w):
-    """DEPL-dShippedRelease-103 AC3: a landing that admission itself stopped, by a crash, a refused read or an exit nobody
-    defined, is refused and writes no exit row, so the build keeps its place at the head."""
+    """DEPL-dShippedRelease-103 AC3 and DEPL-dShippedRelease-106 AC5: a landing that admission itself stopped, by a crash, a refused read or
+    an exit nobody defined, waits under the outcome `ADMISSION_ERROR`, writes no exit row, so the build keeps its place at the head, and asks
+    its owner once for the one commit."""
     w.write_lander_clone(w.a, FX_BUILD)
     w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
     w.write_queue(FX_BUILD, FX_TWO)
@@ -4744,12 +4970,33 @@ def check_admit_crash(w):
     for code in (1, 2, 7):
         w.write_admit_stub(w.a, code)
         rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
-        w.check("over an admit exit %d the landing is refused, its place kept" % code, rc == 4 and
-                " · refused · lander exit 1 · " in said and "its place kept, the landing queue did not admit it" in said,
-                (rc, said.splitlines()[-1]))
+        w.check("over an admit exit %d the landing waits, its ticket given back" % code, (rc, w.read_ref(FX_TICKET)) == (3, "") and
+                " · %s · lander exit 1 · route %s · owner item — " % (ADMISSION_ERROR, LAND_ITEM) in said, (rc, said.splitlines()[-1]))
         w.check("the queue gains no commit", w.read_ref(FX_QUEUE) == tip, w.read_ref(FX_QUEUE)[:8])
+    items = read_build_items(ADMISSION_ITEM, FX_BUILD, w.a)
+    w.check("the three raise one item, for the one commit", len(items) == 1 and " · owner item — already open · " in said, items)
     order = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (FX_BUILD, FX_TWO)]
     w.check("the build is still the head", order == [0, 3], order)
+
+
+def check_refused_direct(w):
+    """DEPL-dShippedRelease-106 AC5: the lander's own `--land --slug`, typed by hand and refused by the bar, takes each tree of its build out
+    of the queue as `land` does, so the second build is admitted; one that admission stopped takes out none and is recorded so."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.write_queue(FX_BUILD, FX_TWO)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    tip = w.read_ref(FX_QUEUE)
+    loop, real = next(item for item in w.render_launchers().items() if item[0].endswith("/" + pathlib.Path(__file__).name))
+    w.write_admit_stub(w.a, 2)
+    got = w.run_recorded_lander(w.a, "--land", "--slug", FX_BUILD)
+    w.check("over an admit exit 2 the outcome is its own and the queue gains no commit", (got[0], got[2], w.read_ref(FX_QUEUE)) == (
+        1, ADMISSION_ERROR, tip), got[::2])
+    write_fixture_files(w.a, {loop: real})
+    w.bar.write_text("red", encoding="utf-8")
+    rc, said, cls = w.run_recorded_lander(w.a, "--land", "--slug", FX_BUILD)
+    w.check("a red bar refuses it, and the lander says its trees left", (rc, cls) == (1, "refused") and
+            "push-main: deploy.queue-exit — %s · tree " % FX_BUILD in said and " left the queue, %s" % LEFT_REFUSED in said, (rc, cls))
+    check_queue_out(w, LEFT_REFUSED, [(FX_BUILD, LEFT_REFUSED), (FX_TWO, "")])
 
 
 def check_head_held(w):
@@ -4914,7 +5161,7 @@ def check_no_turn(w):
 def check_admission_refused(w):
     """DEPL-dShippedRelease-72 AC2: a `landing.order` its row refuses is an exit 2 naming the key, never an answer, and
     the lander, asking the same `admit`, lands nothing on it. Once a valid revision precedes the refused one, so `land`
-    reads its other key, it is refused and writes no exit row, since no gate judged the tree (DEPL-dShippedRelease-71)."""
+    reads its other key, it waits as `ADMISSION_ERROR` and writes no exit row, since no gate judged the tree (DEPL-dShippedRelease-71)."""
     w.write_queue(FX_BUILD)
     rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
     w.check("a refused policy value exits 2 and names its key", rc == EXIT_REFUSED and "landing.order" in said and
@@ -4932,8 +5179,7 @@ def check_admission_refused(w):
     w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
     rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
     left = [e["left"] for e in read_queue_entries(w.a)[2]]
-    w.check("land is refused on it and the build keeps its place", rc == 4 and left == ["", ""] and
-            said.splitlines()[-1].endswith(" · its place kept, the landing queue did not admit it"),
+    w.check("land waits on it and the build keeps its place", rc == 3 and left == ["", ""] and " · %s · " % ADMISSION_ERROR in said.splitlines()[-1],
             (rc, left, said.splitlines()[-1]))
 
 
@@ -4966,8 +5212,8 @@ def check_admission_unanswered(w):
 
 #: What a stub `admit` exits with, against the exits of `--land` and of the attended landing, the class each records and
 #: a needle of the lander's line. 1 is a traceback, 2 a refused read, 7 an exit nobody defined.
-ADMISSION_EXITS = ((1, 1, 1, "refused", "admit exit 1"), (2, 1, 1, "refused", "admit exit 2"),
-                   (7, 1, 1, "refused", "admit exit 7"), (4, 3, 2, "unreachable", "admit exit 4"),
+ADMISSION_EXITS = ((1, 1, 1, ADMISSION_ERROR, "admit exit 1"), (2, 1, 1, ADMISSION_ERROR, "admit exit 2"),
+                   (7, 1, 1, ADMISSION_ERROR, "admit exit 7"), (4, 3, 2, "unreachable", "admit exit 4"),
                    (3, 5, 5, "held", "(exit 5)"))
 
 
@@ -5017,8 +5263,8 @@ def check_admission_no_python(w):
             w.run_push_main(w.a, "--release", "--slug", FX_BUILD)
             run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
         rc, said, got = w.run_recorded_lander(w.a, *argv, "--slug", FX_BUILD, PATH=path)
-        w.check("%s with no python exits 1, refused, nothing pushed" % landing,
-                (rc, got, w.read_ref(FX_MAIN)) == (1, "refused", prior) and
+        w.check("%s with no python exits 1, %s, nothing pushed" % (landing, ADMISSION_ERROR),
+                (rc, got, w.read_ref(FX_MAIN)) == (1, ADMISSION_ERROR, prior) and
                 "the landing queue could not be asked about '%s', no usable python launcher" % FX_BUILD in said, (rc, got))
 
 
@@ -5107,7 +5353,7 @@ def check_late_refusals(w):
         """The landing record of `sha` on the hub, the build's one."""
         w.write_hub_commit("%s/%s" % (LANDING_NS, sha), render_landing_body({
             "sha": sha, "builds": FX_BUILD, "units": "TOOL-%s-1" % FX_BUILD, "outcome": "landed-gated", "pre-push": "plant",
-            "closes": "at-landing", **LANDING_UNSET}))
+            "closes": "at-landing", "record-epoch": EPOCH_NONE, **LANDING_UNSET}))
     write_landing(prior)
     run_fixture_git(w.a, "reset", "-q", "--hard", FIXTURE_REMOTE + "/main")
     write_fixture_commit(w.a, {"memory/builds/%s/note.md" % FX_BUILD: "late\n"}, "records(%s): late\n\nPass: none" % FX_BUILD)
@@ -5238,9 +5484,12 @@ LANDING_PLANTS = {
                        {"parent": FX_PARENT, "rows": LANDING_ROWS["spec-run-landing"]}),
     "queue-one-closed": ("queue-spec-run on fixtureTwo, one of its two rows CLOSED", check_queue_answer,
                          {"parent": FX_PARENT, "child": FX_TWO, "rows": LANDING_ROWS["spec-run-one-closed"]}),
+    "spec-run-rule": ("a spec run landing past a held parent, over each set of rows the one rule tells apart", check_spec_rule,
+                      {"parent": FX_PARENT, "rows": LANDING_ROWS["spec-run-landing"]}),
     "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),
     "head-refused": ("the head's landing refused, its lease live", check_head_refused, {}),
     "head-refused-same-tree": ("the head's landing refused, then run again on the same tree", check_same_tree, {}),
+    "refused-direct": ("the head's landing by the lander alone, stopped by admission, then refused by the bar", check_refused_direct, {}),
     "exit-key": ("an exit row for one tree of a build with two others queued", check_exit_key, {}),
     "admit-crash": ("`admit` stubbed to fail beside the lander, under `land`", check_admit_crash, {}),
     "head-held": ("the head's lease held, then live again", check_head_held, {}),
@@ -5265,6 +5514,7 @@ LANDING_PLANTS = {
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
     "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
+    "outcome-shallow": ("a landed commit read in a clone cut above it, and two ids that are none", check_outcome_faults, {}),
     **{case: ("a landing of the class %s" % (row[3] or row[0]), check_landing_class, {}) for case, row in CLASS_PLANTS.items()}}
 PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
 
@@ -5301,11 +5551,16 @@ def run_landing_fixture(case):
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
-    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, a row of
+    of `LANDING_PLANTS` its own check, `wired-row-cut` runs `check_deploy_items_wired` over this tree, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, a row of
     `VERDICT_SETS` `check_verdict_set`, and one of `TABLE_PLANTS` `check_table_sites`."""
     from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
+    if case == "status-right-index":
+        text = render_fixture_readme(FX_BUILD, "", "OPEN", ("DEFERRED",)).replace(" — a unit](", " — a step of `- run: |`, | CLOSED | or not](")
+        held, words = check_row_status(text)
+        print("deploy: fixture · %s · %s · %s" % (case, "held" if held else "MISSED", " ".join(words) or "no row"))
+        return 0 if held else 1
     if case == ONE_RULE:
         missed = [row[0] for row in RULE_ROWS if not check_parents_rule(*row)]
         print("deploy: fixture · %s · %s" % (case, "MISSED · " + " ".join(missed) if missed else "held"))
@@ -5314,6 +5569,14 @@ def run_fixture(case, value):
         held, why = check_verdict_set(case)
         print("deploy: fixture · %s · %s" % (case, why))
         return 0 if held else 1
+    if case == "wired-row-cut":
+        rows = (resolve_kit_dir("runtime", "points.py", KIT) / POINTS_FILE).read_text(encoding="utf-8").split("[[adapter]]")
+        kept = [row for row in rows if '"%s"' % LAND_ITEM.removeprefix("item.") not in row]
+        with tempfile.TemporaryDirectory(prefix="dp-") as top:
+            copy = pathlib.Path(top, POINTS_FILE)
+            copy.write_text("[[adapter]]".join(kept), encoding="utf-8")
+            with mock.patch.dict(globals(), {"read_command_adapters": lambda: read_point_adapters(ADAPTER_POINT, copy)}):
+                return check_deploy_items_wired(KIT) if len(kept) == len(rows) - 1 else 0
     if case in TABLE_PLANTS:
         source, more = pathlib.Path(__file__).read_text(encoding="utf-8"), TABLE_PLANTS[case]
         held, why = check_table_sites(source + (more % read_table_sites(source)[0] if more else ""))
@@ -5329,6 +5592,10 @@ def run_fixture(case, value):
                 return check_parents_at_head(build, repo)
         if build != FX_LONE:
             print("deploy: fixture · state %s · link %s" % tuple(x or "none" for x in read_parent_state(FX_PARENT, repo)))
+        if case == "parent-wontdo":   # the reader DEPL-dShippedRelease-106 F4 weighed and left: it calls such a build landed
+            read_policy_kit()
+            import check_policy
+            print("deploy: fixture · derive_landed_builds · %s" % (" ".join(check_policy.derive_landed_builds(str(repo), [FX_PARENT])) or "none"))
         rc = main(["parents", "--build", build, "--root", str(repo)])
         readme = (repo / "memory/builds" / build / "README.md").read_text(encoding="utf-8")
         print("deploy: fixture · %s" % next((ln for ln in readme.splitlines() if ln.startswith("parents:")), "parents: none"))
@@ -5383,6 +5650,8 @@ def run_selftest():
             ("parent-deferred", None, 4, state + "withdrawn", ""),
             ("parent-deferred", None, 4, "%s — %s · withdrawn" % (SAY, FX_PARENT), "phase ABORTED"),
             ("parent-incomplete", None, 4, state + "withdrawn", ""),
+            ("parent-wontdo", None, 4, state + "withdrawn", ""), ("parent-wontdo", None, 4, "deploy: fixture · derive_landed_builds · " + FX_PARENT, ""),
+            ("status-right-index", None, 0, "deploy: fixture · status-right-index · held · DEFERRED", ""),
             ("parent-moved-deferred", None, 4, state + "withdrawn", ""),
             ("parent-moved-deferred", None, 4, "%s — deps.on-parent-withdrawn · route replan" % SAY, FX_PARENT),
             ("spec-run-landing", None, 0, "%s — land · spec run · 0 unit(s) built" % SAY, ""),
@@ -5412,6 +5681,10 @@ def run_selftest():
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "")
               for plant in (ONE_RULE, *LANDING_PLANTS)]
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · " % plant, "") for plant in VERDICT_SETS]
+    count = len([row for row in read_items(KIT) if row["step"] == DEPLOY_STEP])
+    cases += [("check-wired over this tree", ["check-wired", "--root", str(KIT)], 0, "%s — %d item(s) · " % (SAY_WIRED, count), " adapter row(s)"),
+              ("wired-row-cut", ["--fixture", "--plant", "wired-row-cut"], 1, "%s — %s · refused · no adapter row for command:%s" % (
+                  SAY_WIRED, LAND_ITEM, LAND_ITEM.removeprefix("item.")), "")]
     cases += [("table-one-writer", ["--fixture", "--plant", "table-one-writer"], 0, "deploy: fixture · table-one-writer · held · ",
                " is spelled in %s" % write_reason_record.__name__),
               ("table-second-reader", ["--fixture", "--plant", "table-second-reader"], 1,
@@ -5448,7 +5721,8 @@ def main(argv):
     po.add_argument("--root", default=".")
     pq = sub.add_parser("queue-exit", help="write the row that takes a build out of the landing queue, for the lander")
     pq.add_argument("--slug", required=True)
-    pq.add_argument("--tree", required=True, help="the full id of the tree that left")
+    pq.add_argument("--tree", help="the full id of the tree that left; without it each tree of the build still in the queue leaves, but for "
+                    "a landed one")
     pq.add_argument("--why", required=True, choices=(LEFT_LANDED, LEFT_REFUSED, LEFT_OWNER))
     pq.add_argument("--root", default=".")
     pd = sub.add_parser("read-landing", help="print the landing record of a commit")
@@ -5505,6 +5779,8 @@ def main(argv):
         pi = sub.add_parser(name, help=text)
         pi.add_argument("build")
         pi.add_argument("sha")
+        if name == "review":
+            pi.add_argument("--refire", action="store_true", help="fire a review that was fired already once more, for one that never came back")
         if name == "landing-records":
             pi.add_argument("--closing", action="store_true", help="record the transition of a close already judged, alone")
             pi.add_argument("--release-outcome", help="under --closing, the release's outcome, a field of that record")
@@ -5614,7 +5890,7 @@ def main(argv):
         if args.verb == "notify":
             return run_deploy_notify(args.build, args.sha, root)
         if args.verb == "review":
-            return run_deploy_review(args.build, args.sha, root)
+            return run_deploy_review(args.build, args.sha, root, args.refire)
         if args.verb == "released":
             return run_deploy_released(args.build, args.sha, root)
         if args.verb in ("released-wake", "release-hold"):

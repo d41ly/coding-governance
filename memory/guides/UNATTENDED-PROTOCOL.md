@@ -430,10 +430,10 @@ tree, and a run meeting that refusal with nobody to interpret it either stalls o
 which discards the entire bar the mandate leaned on.
 
 **`LANDER_MODE` says which SHAPE the landing has.** `primary` grades the BRANCH and lands through
-the node's own default branch. `in-place` is ORDERED and the full-green stamp forces it: `--prepare`
+the node's default branch. `in-place` is ORDERED and the full-green stamp forces it: `--prepare`
 onto the advertised tip, `--close` grading THAT merge under `GATE_FULL=1` and committing on it, or
-under the boundary's decision where a post-merge bar is declared, `--land`, `--landed`; a reconcile
-never routes through the local default branch.
+under the boundary's decision where a post-merge bar is declared, `--deploy land`, `--landed`; no
+reconcile routes through the local default branch.
 `LANDED` is also DERIVED (D12-i2) from a pushed `LANDING` commit.
 `UNATTENDED-STOPS.md` carries the rest.
 **A node `LANDING_NODES` does not declare lands nothing**: its `--close` refuses an override, writes

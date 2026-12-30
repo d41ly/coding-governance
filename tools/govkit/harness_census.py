@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""harness_census.py — each of gov's own harnesses that spawns the deployer's `apply` says which commit it may install from
+"""harness_census.py — each of gov's own harnesses that has the deployer install or adopt says which commit it may install from
 (DEPL-dShippedRelease-102, its plants and its pin DEPL-dShippedRelease-119).
 
     python <prefix>/govkit/harness_census.py               # the `install-from census` leg: the plants, then one line per harness
     python <prefix>/govkit/harness_census.py --selftest    # the plants alone, one line each
 
-`install.from` is `release-tag` by default, so once a release exists `apply` refuses a gov checkout that is past it. A harness
+`install.from` is `release-tag` by default, so once a release exists `apply`, `adopt` and `update` refuse a gov checkout that is past it,
+and those are the verbs read for (DEPL-dShippedRelease-106 S8). A harness
 installs whatever commit is checked out, so it sets `GOVKIT_INSTALL_FROM=any-commit` for the runs it spawns. This leg finds the
 harnesses by what they call and reds one that does not set it, so a harness added later is seen before the first release.
 
 WHAT IS READ: every tracked `*.py` and `*.sh` under the tool root, but the deployer itself.
-  - A `.py` file is a harness where a call takes the verb as a positional string, as `run_in_gov("apply", ...)` does, unless
+  - A `.py` file is a harness where a call takes a verb as a positional string, as `run_in_gov("apply", ...)` does, unless
     `CENSUS_NOT_A_SPAWN` excuses the name called; or where a call `CENSUS_SPAWN_CALLS` names takes it inside an argv written in
     place, a list, a tuple or a sum of them, whose first word is not `git`.
-  - A `.sh` file is a harness where a line that is no comment runs the verb on a path to the deployer, or on a variable
-    named `GK` or `GOVKIT`.
+  - A `.sh` file is a harness where a line that is no comment runs `apply` on a path to the deployer, or on a variable
+    named `GK` or `GOVKIT`. It is read for that verb alone: the lander runs `update` on gov's own tree, and is no harness.
   - `CENSUS_PAGE_RUNNERS` names the harness whose verb lies in a page, which no reading of its calls finds.
 
 THE READING IS GRADED FIRST, by the leg itself. `CENSUS_PLANTS` holds one planted `.py` file for each spelling, and each has to read as
@@ -43,8 +44,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 #: The deployer, whose own calls are no harness, and what a harness sets for the runs it spawns.
 DEPLOYER, SETTING, VALUE = "govkit.py", "GOVKIT_INSTALL_FROM", "any-commit"
-#: The verbs that install from this checkout.
-CENSUS_VERBS = ("apply",)
+#: The verbs that ask which commit of this checkout they may install from.
+CENSUS_VERBS = ("apply", "adopt", "update")
 #: The calls that start a process, whose first argument is the argv.
 CENSUS_SPAWN_CALLS = ("run", "Popen", "check_output", "check_call", "call")
 #: A name whose call takes the word and spawns no deployer, and why.
@@ -52,6 +53,9 @@ CENSUS_NOT_A_SPAWN = {
     "get": "it reads a key of a mapping",
     "run_git": "it runs git, whose own `apply` takes a patch",
     "run_fixture_git": "it runs git in a fixture repository, whose own `apply` takes a patch",
+    "check_case": "it is given what a case read, a disposition of the placement of a request among it",
+    "write_disposition": "it writes the disposition record of a placement, whose word `adopt` is",
+    "run_tool": "it runs a program of its own kit, whose verb `adopt` is",
 }
 #: A file beside this one that spawns the deployer with a verb it reads from a page, and why it is listed by name.
 CENSUS_PAGE_RUNNERS = {
@@ -60,6 +64,8 @@ CENSUS_PAGE_RUNNERS = {
 #: One planted file for each spelling: its text, how it has to read, and the rule that decides it. None sets the variable.
 CENSUS_PLANTS = (
     ('run_in_gov("apply", "--target", t)', "undeclared", "a helper handed the verb"),
+    ('subprocess.run([py, gov, "update"])', "undeclared", "an argv in a call that starts a process"),
+    ('subprocess.run([py, gov, "adopt", "--target", t])', "undeclared", "an argv in a call that starts a process"),
     ('subprocess.run([sys.executable, gov, "apply"])', "undeclared", "an argv in a call that starts a process"),
     ('Popen((sys.executable, gov, "apply"))', "undeclared", "an argv in a call that starts a process"),
     ('subprocess.run(["git", "apply", patch])', "not listed", "an argv whose first word is `git`"),
@@ -68,12 +74,15 @@ CENSUS_PLANTS = (
     ('conf.get("apply")', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
     ('run_git(repo, "apply", patch)', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
     ('run_fixture_git(repo, "apply", patch)', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+    ('check_case("adopt", got, 1)', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+    ('write_disposition(root, build, "adopt")', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
+    ('run_tool(root, core, "adopt", "census")', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
 )
 #: The harnesses whose calls the reading is known to find, each a pattern from the tool root; `*/` is the folder of another kit.
 CENSUS_PINNED = (*(f"{HERE.name}/{name}" for name in ("matrix.py", "selftest.py", "upgrade_steps.py", "upgrade_walk.py",
                                                       "fixtures/retired_edits.py", "fixtures/stale_edges.py")),
                  "*/check_policy.py")
-SH_SPAWN = re.compile(r"""(?:govkit\.py|\$\{?(?:GOVKIT|GK)\}?)["' ]+(?:%s)\b""" % "|".join(CENSUS_VERBS))
+SH_SPAWN = re.compile(r"""(?:govkit\.py|\$\{?(?:GOVKIT|GK)\}?)["' ]+apply\b""")
 SH_SETTING = re.compile(rf"""\b{SETTING}=["']?{VALUE}\b""")
 
 
@@ -178,7 +187,7 @@ def check_harness_declarations(root) -> tuple[dict, list]:
     stand for a reading that found nothing."""
     harnesses, findings = derive_deployer_spawns(root)
     rows = {rel: check_declared(source) for rel, source in harnesses.items()}
-    findings += [f"{rel} spawns the deployer's {' or '.join(CENSUS_VERBS)} and never sets {SETTING} to {VALUE}, so it is refused as soon as "
+    findings += [f"{rel} spawns the deployer's {', '.join(CENSUS_VERBS[:-1])} or {CENSUS_VERBS[-1]} and never sets {SETTING} to {VALUE}, so it is refused as soon as "
                  f"a release is behind HEAD: set it in the environment of the runs it spawns" for rel, declared in rows.items() if not declared]
     beside = [(root / rel).relative_to(HERE.parent).as_posix() for rel in rows]
     findings += [f"CENSUS_PINNED holds {pin}, which the census does not list: repair the reading if that file still spawns the deployer, "

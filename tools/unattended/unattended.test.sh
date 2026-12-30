@@ -2721,6 +2721,7 @@ restart-prompt | : | --restart-prompt tRun
 resume | : | --resume tRun
 close | : | --close tRun
 authorization | : | --authorization tRun
+spec-run | : | --spec-run tRun
 landed | : | --landed tRun
 abort | : | --abort tRun --reason r --code external-prerequisite
 hold | : | --hold tRun --code host-degraded --until owner --reason r --reaped k1
@@ -29814,7 +29815,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5393 -> 5402 by the fix pass of TOOL-aNamedLanding-2: the library's one line that takes its runner, 1 region-three
 # assertion, and a park over a declaration this clone could not read, 8 region-eight. COUNTED by a direct run of each
 # block alone; no suite ran.
-FLOOR_ASSERTIONS=5402
+# RAISED 5402 -> 5405 by DEPL-dShippedRelease-106: the 3 region-two assertions of its one parity row, --spec-run. Counted by
+# reading; no suite ran.
+FLOOR_ASSERTIONS=5405
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -30037,7 +30040,8 @@ FLOOR_SHARD_1=797
 
 # RAISED 362 -> 363 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 363 -> 375 by TOOL-aProppedDoor-2: the same 12 region-two assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=375
+# RAISED 375 -> 378 by DEPL-dShippedRelease-106: the same 3 region-two assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=378
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.

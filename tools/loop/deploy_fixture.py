@@ -1362,8 +1362,8 @@ def check_review_owed(w, sha):
     rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha)
     fired = (first + said).count('"trigger": ')
     w.check("DEPL-dShippedRelease-60 AC2: asked again with no disposal it exits 3 on the same arguments, and one review was fired",
-            (rc, fired, said.splitlines()) == (3, 1, ["review — %s · pending · fired already" % sha[:8], first.splitlines()[-1]]),
-            (rc, fired, said))
+            (rc, fired, said.splitlines()[1:]) == (3, 1, ["review — %s · pending · fired already" % sha[:8], first.splitlines()[-1]]) and
+            said.startswith("wait — %s · %s · " % (di.REVIEW_WAIT, sha)), (rc, fired, said))
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: and it holds the close, named", rc == 3 and "close — %s · held · check_landing_review · pending\n" %
             di.FX_BUILD in said, (rc, said))
@@ -1421,7 +1421,7 @@ def check_review_values(w):
     sha, values = "1" * 40, breakpoints.read_policy_values(w.a)
     record = {**dict.fromkeys(di.LANDING_FIELDS, "x"), "builds": di.FX_BUILD, "review": "unfired"}
 
-    def run_review(value, tier, members=(), held="unfired", pin=(0, ["the pin"]), trigger=(0, ["fired"]), wrote=""):
+    def run_review(value, tier, members=(), held="unfired", pin=(0, ["the pin"]), trigger=(0, ["fired"]), wrote="", flags=()):
         fired, set_to = [], []
         with mock.patch.multiple(breakpoints, read_policy_values=lambda *_args: {**values, "review.deploy": value},
                                  read_build_headers=lambda *_args: [("TOOL-fixture-1", "CLOSED", tier)],
@@ -1431,8 +1431,9 @@ def check_review_values(w):
                 mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, {**record, "review": held}),
                                     run_kit_verb=lambda *_args: pin,
                                     run_queue_driver=lambda _root, script, *args: fired.append(args) or trigger,
+                                    write_review_wait=lambda *_args, again=False: "a new wait" if again else "a wait",
                                     write_core_fields=lambda _sha, fields, *_args: set_to.append(fields["review"]) or wrote):
-            rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha)
+            rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha, *flags)
         return rc, fired, set_to, said
     for value in breakpoints.REVIEW_VALUES:
         for tier in ("2", "1"):
@@ -1448,14 +1449,20 @@ def check_review_values(w):
     rc, fired, set_to, said = run_review("off", "1", ["item.deploy.record"])
     w.check("DEPL-dShippedRelease-14 S1: one placed before another item is no review of the landing", (rc, fired) == (0, []), (rc, fired, said))
     head, call = "review — %s · " % sha[:8], (di.FX_BUILD, sha, "owed")
-    for held, want, line in (("disposed · 2 finding(s) · r.md", 0, "disposed · 2 finding(s) · r.md\n"),
-                             (FX_REVIEWED, 0, FX_REVIEWED + "\n"), ("pending", 3, "pending · fired already\nthe pin\n")):
+    for held, want, line in (("disposed · 2 finding(s) · r.md", 0, head + "disposed · 2 finding(s) · r.md\n"),
+                             (FX_REVIEWED, 0, head + FX_REVIEWED + "\n"), ("pending", 3, "a wait\n" + head + "pending · fired already\nthe pin\n")):
         got = run_review("owed", "2", held=held)
         w.check("DEPL-dShippedRelease-60 S1: under owed a field that holds %s fires nothing and is not written" % held.split(" ")[0],
-                got == (want, [], [], head + line), got)
+                got == (want, [], [], line), got)
+    got = run_review("owed", "2", held="pending", flags=["--refire"])
+    w.check("DEPL-dShippedRelease-106 S49: --refire fires a pending one once more, on a clock of its own", got == (3, [call], [
+        "pending"], "fired\na new wait\n" + head + "pending · owed\nthe pin\n"), got)
+    got = [run_review("owed", "2", held=held, flags=["--refire"]) for held in ("unfired", FX_REVIEWED, "disposed · 2 finding(s) · r.md")]
+    w.check("DEPL-dShippedRelease-106 S49: and refuses any other, firing nothing", all(one[:3] == (2, [], []) and
+            "only one that reads pending is fired again" in one[3] for one in got), got)
     got = run_review("owed", "2", held="pending", pin=(2, ["REFUSED, planted"]))
     w.check("DEPL-dShippedRelease-60 S1: one fired already is held on where this node cannot pin it, and says why",
-            got == (3, [], [], head + "pending · fired already\nREFUSED, planted\n"), got)
+            got == (3, [], [], "a wait\n" + head + "pending · fired already\nREFUSED, planted\n"), got)
     for held in ("lgtm", "disposed", "not-placed", ""):
         got = run_review("owed", "2", held=held)
         w.check("DEPL-dShippedRelease-60 S1: a value no item writes, %r, is refused and fires nothing" % held, got[:3] == (2, [], []) and
@@ -1708,6 +1715,32 @@ FX_REASONS = {"a | b": "a | b", "| 2 | x | y | refuted | z |": "| 2 | x | y | re
               " \n the review died\n": "the review died"}
 
 
+def check_review_stalled(w, sha):
+    """DEPL-dShippedRelease-106 AC26: the review of the landing of `sha`, fired and never disposed, waits to `flow.wait-ceiling`. Past it the
+    sweep asks the owner once, with the command of each answer, and a walk run after that asks nothing and starts no other clock."""
+    write_item_holder(w)
+    head = "wait — %s · %s · " % (di.REVIEW_WAIT, sha)
+
+    def read_stalled():
+        """The items `landing-review-stalled` of this landing, each with its answer."""
+        return di.read_build_items("landing-review-stalled", di.FX_BUILD, w.a, sha[:12])
+    with mock.patch.object(di, "read_policy_value", lambda _key, _root: "0.0003"):
+        line = di.write_review_wait(di.FX_BUILD, sha, w.a)
+    w.check("DEPL-dShippedRelease-106 AC26: a fired review has a wait with a deadline, and no item yet", line.startswith(
+        head + di.FX_BUILD + " · deadline ") and read_stalled() == [], (line, read_stalled()))
+    time.sleep(3)
+    swept = [di.run_runtime_verb(w.a, "waits.py", "sweep")[1] for _n in range(2)]
+    items = read_stalled()
+    body = "\n".join(r["commit"] + read_git(w.a, "log", "-1", "--format=%B", r["commit"])[1] for r in di.read_mail_table(
+        "project", w.a) if r["id"] in [one for one, _option in items])
+    w.check("DEPL-dShippedRelease-106 AC26: past it one item is raised over two sweeps, and it names both ways out", len(items) == 1 and
+            "options: re-fire+dispose-with-reason\nrecommended: re-fire\n" in body and "--deploy review %s %s --refire" % (di.FX_BUILD, sha) in body and
+            "dispose-with-reason %s --reason <text>" % sha in body, (items, body, swept))
+    again = di.write_review_wait(di.FX_BUILD, sha, w.a)
+    w.check("DEPL-dShippedRelease-106 AC26: and a second walk leaves it with the owner", again.startswith("the owner holds it: " + head) and
+            len(read_stalled()) == 1, again)
+
+
 def check_reason_record(w):
     """DEPL-dShippedRelease-130 over a landing of its own, its bar green and its review `pending`, which nobody could finish. A blank
     reason, and each landing nobody can write a record of, writes nothing (S3). A person's reason is written down as the one confirmed
@@ -1748,7 +1781,12 @@ def check_reason_record(w):
             got = run_reason("the review died")
         w.check("DEPL-dShippedRelease-130 S3: a landing %s gets no record" % what, got[0] == 2 and why in got[1] and
                 read_state() == stood, got)
+    check_review_stalled(w, sha)
+    stood = read_state()
     rc, said = run_reason("a | b")
+    waits = [ln for ln in di.run_runtime_verb(w.a, "waits.py", "show", di.FX_BUILD)[1] if ln.startswith("wait — %s · " % di.REVIEW_WAIT)]
+    w.check("DEPL-dShippedRelease-106 AC26: disposed with a reason, the review closes its wait and lets the close by", waits and all(
+        ln.endswith(" · closed") for ln in waits) and di.check_landing_review(di.FX_BUILD, sha, w.a, "HEAD")[1] == "forged · path", waits)
     [report] = [folder + p.name for p in (w.a / folder).glob("*-landing-*")]   # its date is the day of the write
     field, kept = "disposed · 1 finding(s) · " + report, (w.a / report).read_text(encoding="utf-8")
     printed = read_record(w, w.b, sha)[1]
@@ -2529,7 +2567,7 @@ def check_review_first_walk(w, sha):
     held = dict(read_record(w, w.b, owed)[2]).get("review")
     w.check("DEPL-dShippedRelease-80 AC2: that first walk leaves the review pending, and the second holds and fires none",
             (again[0], held, log) == (3, "pending", []) and "review — %s · pending · owed\n" % owed[:8] in first and
-            again[1].splitlines() == ["review — %s · pending · fired already" % owed[:8], first.splitlines()[-2]],
+            again[1].splitlines()[1:] == ["review — %s · pending · fired already" % owed[:8], first.splitlines()[-2]],
             (first[-1500:], again, held, log))
     check_review_returned(w, owed)
     check_review_elsewhere(w, owed)
@@ -2668,6 +2706,7 @@ def check_review_pin(w, sha, bare):
     check_unpinned("DEPL-dShippedRelease-14 S3: a commit that wrote no run record", shipped, bare, "on a run record writes 0 of them")
     for what, text, why in (("a record that names no tip", kept.replace(prior, "-"), "names the tip before it as -, which is no commit here"),
                             ("a record whose tip this clone lacks", kept.replace(prior, "4" * 40), "as %s, which is no commit here" % ("4" * 40)),
+                            ("a record whose tip is that commit itself", kept.replace(prior, sha), "itself as the tip before it, so there is no range to review"),
                             ("a record with no such key", "class: landed-gated\n", "outcome exited 2: ")):
         record.write_text(text, encoding="utf-8", newline="\n")
         check_unpinned("DEPL-dShippedRelease-51: %s" % what, shipped, sha, why)
@@ -3311,8 +3350,11 @@ def check_core_undeclared(w):
     w.check("no record reads none", read_verdict_rows(w, w.a, sha) == (0, {"verdict": "none"}), "")
     rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, sha)
     start = (common / di.CORE_START).read_text(encoding="utf-8")
+    stamp = (common / (di.CORE_STAMP % sha[:8])).read_text(encoding="utf-8")
     w.check("a run starts and the start record names the commit", rc == 3 and "core — %s · running" % sha[:8] in said and
             "sha\t%s\n" % sha in start, (rc, said, start))
+    w.check("DEPL-dShippedRelease-106 S59: the lander leaves the bar's own stamp beside its log, the time the start record says", stamp.startswith(
+        "sha\t%s\nstarted\t" % sha) and stamp.splitlines()[1] in start.splitlines(), (stamp, start))
     ran = check_waited(lambda: read_bar_count(w) == 1)
     rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, sha)
     w.check("a second run prints already shows and starts none", ran and rc == 3 and "already shows for %s" % sha[:8] in said
@@ -3378,12 +3420,15 @@ def check_core_routes(w):
         w.check("AC4: a run begun %s exits %d with %d owner item(s)" % (started, want, items), rc == want and
                 (" · running" in said) == (want == 3) and len(read_open_items(w)) == items, (rc, said))
     write_bar_start(w.a, red)
-    log = w.a / ".git" / (di.CORE_LOG % loose[:8])
-    log.write_text("a bar that was killed\n", encoding="utf-8")
-    os.utime(log, (0, 0))
-    rc, said = w.run_verb(w.a, "core", di.FX_BUILD, loose)
-    w.check("DEPL-dShippedRelease-78 S35: a later landing's start record ends no clock, which the bar's own log keeps", rc == 4 and
-            "its run began over runtime.act-ceiling" in said and len(read_open_items(w)) == 1, (rc, said))
+    log, stamp = (w.a / ".git" / (name % loose[:8]) for name in (di.CORE_LOG, di.CORE_STAMP))
+    log.write_text("a bar that still writes\n", encoding="utf-8")
+    for started, want, words in ((None, 4, "nothing on this node says when its run began"), (now, 3, " · running"),
+                                 ("2026-01-01T00:00:00Z", 4, "its run began over runtime.act-ceiling")):
+        if started:
+            stamp.write_text("sha\t%s\nstarted\t%s\n" % (loose, started), encoding="utf-8")
+        rc, said = w.run_verb(w.a, "core", di.FX_BUILD, loose)
+        w.check("DEPL-dShippedRelease-106 AC31: a later landing's start record and a log written on just now end no clock, a stamp of %s "
+                "exits %d" % (started, want), rc == want and words in said and len(read_open_items(w)) == 1, (rc, said))
     write_core_plant(w, loose, "GREEN")
     other = w.write_hub_commit("refs/gov/%s/%s" % (di.CORE_NS, loose), read_git(
         w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
@@ -3413,7 +3458,8 @@ def check_core_ci(w):
         (stub / "plant").write_text(answer, encoding="utf-8")
         rc, said = w.run_verb(w.a, "core", di.FX_BUILD, commit)
         started = check_waited(marker.is_file, 20) if rc == 3 and " · running · " not in said else marker.is_file()
-        for path in (marker, *(w.a / ".git").glob("gate-post-merge*.log"), w.a / ".git" / di.CORE_START):
+        for path in (marker, *(w.a / ".git").glob("gate-post-merge*.log"), *(w.a / ".git").glob("gate-post-merge*.started"),
+                     w.a / ".git" / di.CORE_START):
             path.unlink(missing_ok=True)
         return rc, started, said
     with mock.patch.object(di, "resolve_kit_dir", lambda home, anchor, here: stub if anchor == "verdict_backends.py" else
@@ -3565,15 +3611,6 @@ def check_core_unplanted(w):
 
 
 # ------------------------------------------------------------------------------- the walk and its items
-def check_items_selftest(w):
-    """DEPL-dShippedRelease-78 S12: the plants of `deploy_items.py` itself, which no other leg runs whole: its own self-test, whose exit
-    is the case's."""
-    argv = [sys.executable, str(pathlib.Path(di.__file__).absolute()), "--selftest"]
-    status, said, _err = run_bounded(argv, None, CASE_BOUND_S - 50, merge=True)
-    print(said, end="")
-    w.check("every plant of `deploy_items.py --selftest` ends as it owes", status == 0, "exit %s · %s" % (status, said[-600:]))
-
-
 def write_green_tree(clone, commit="HEAD"):
     """The full bar's green verdict on the tree of `commit`, as the runner leaves it in the git dir of `clone`."""
     sha, tree = (read_git(clone, "rev-parse", name)[1] for name in (commit, "%s^{tree}" % commit))
@@ -3610,10 +3647,12 @@ def check_items_wired(w, rows, verbs, planted):
     less = [a for a in adapters if "deploy.distill" not in a["commands"]]
     owed = ["%s — item.%s · unarmed · owed %s\n" % (di.SAY_WIRED, c, a["owed"]) for a in adapters if a.get("owed") for c in a["commands"]]
     refused = "%s — item.deploy.%%s · refused · %%s\n" % di.SAY_WIRED
-    run_wired((0, *owed, " · 0 refused\n"), "every item is wired, and one whose verb is owed is said")
+    counted = "%s — %d item(s) · %%d adapter row(s)\n" % (di.SAY_WIRED, len([r for r in rows if r["step"] == di.DEPLOY_STEP]))
+    serving = len([a for a in adapters if any(c.startswith("deploy.") for c in a["commands"])])
+    run_wired((0, *owed, counted % serving), "every item is wired, and one whose verb is owed is said")
     run_wired((1, refused % ("distill", "no adapter row for command:deploy.distill"), " · 1 refused\n"),
               "an adapter row taken out is named", less)
-    run_wired((0, " · 0 refused\n"), "and is not missed where a stand-in holds the item", less, definition=planted)
+    run_wired((0, counted % (serving - 1)), "and is not missed where a stand-in holds the item", less, definition=planted)
     run_wired((1, refused % ("distill", "2 adapter rows for command:deploy.distill")), "so is an item two rows serve",
               adapters + [a for a in adapters if a not in less])
     run_wired((1, refused % ("land", "the adapter lander does not run --deploy land {slug}")), "so is a row that runs the lander alone",
@@ -3668,15 +3707,16 @@ def check_engine_walk(w):
     w.check("AC1: a stand-in and an item whose verb is planted away are said and passed", "item.deploy.distill · stand-in dPlanted" in said and
             [ln for ln in said if "unarmed" in ln] == [
                 "item.deploy.released · unarmed · no --deploy released · dShippedRelease"], said)
-    for code, last, reached in (({"core": 3}, "core · held · exit 3", ["core", "record"]),
-                                ({"core": 3, "record": 2}, "core · held · exit 3", ["core", "record"]),
-                                ({"core": 2}, "core · stopped · exit 2", ["core"]),
-                                ({"notify": 3}, "notify · held · exit 3", ["core", "review", "notify"])):
+    for code, last, reached, ended in (({"core": 3}, "core · held · exit 3", ["core", "record"], 3),
+                                       ({"core": 3, "record": 1}, "core · held · exit 3", ["core", "record"], 1),
+                                       ({"core": 2}, "core · stopped · exit 2", ["core", "record"], 2),
+                                       ({"core": 4}, "core · stopped · exit 4", ["core"], 4),
+                                       ({"notify": 3}, "notify · held · exit 3", ["core", "review", "notify"], 3)):
         ran.clear()
         rc, said = run_walk(code)
-        w.check("DEPL-dShippedRelease-56 S1: with %s the walk reaches %s and stops on %s" % (code, " ".join(reached), last), rc ==
-                code.get("core", code.get("notify")) and [name for name, _sha in ran] == reached and
-                said[-1] == "item.deploy." + last and ("item.deploy.record · stopped · exit 2" in said) == ("record" in code),
+        w.check("DEPL-dShippedRelease-56 S1 and DEPL-dShippedRelease-106 AC30: with %s the walk reaches %s, stops on %s and exits %d" % (
+                code, " ".join(reached), last, ended), rc == ended and [name for name, _sha in ran] == reached and
+                said[-1] == "item.deploy." + last and ("item.deploy.record · stopped · exit 1" in said) == ("record" in code),
                 (rc, said, ran))
     ran.clear()
     rc, said = run_walk({}, before=di.LAND_ITEM, after=None)
@@ -3995,6 +4035,22 @@ def check_records_range(w, held, tip):
         run_fixture_git(w.a, "reset", "-q", "--hard", held)
     w.check("DEPL-dShippedRelease-92 AC2: one more snapshot of the build is records, and a commit of any other shape makes the "
             "test false, alone and in its range", [row[1:] for row in got] == [(True, True)] + [(False, False)] * 5, got)
+    index, got = "memory/%s" % di.RECORDS_RENDERS[0], []
+    sha = di.write_fixture_commit(w.a, {**own, index: "the build's row, moved\n"}, "records(%s): x\n\nPass: none" % name)
+    got.append((di.test_records_commit(sha, name, w.a), di.test_records_landing(name, w.a)))
+    run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    run_fixture_git(w.a, "mv", ".memory-tree.conf", folder + "moved.md")
+    sha = di.write_fixture_commit(w.a, {}, "records(%s): x\n\nPass: none" % name)
+    got.append((di.test_records_commit(sha, name, w.a), di.test_records_landing(name, w.a)))
+    run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    for more in ({}, product):   # a merge by hand of one more records commit, clean, then with a file put into it
+        run_fixture_git(w.a, "merge", "-q", "--no-ff", "--no-commit", run_fixture_git(
+            w.a, "commit-tree", tip + "^{tree}", "-p", tip, "-m", "records(%s): beside it\n\nPass: none" % name))
+        merge = di.write_fixture_commit(w.a, more, "merged by hand")
+        got.append((len(read_git(w.a, "rev-parse", merge + "^@")[1].split()), di.test_records_landing(name, w.a)))
+        run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    w.check("DEPL-dShippedRelease-106 AC14: the index the commit hook renders again is records, a file moved in from outside is none, and a "
+            "merge that adds one is seen in the tree, its commits being records alone", got == [(True, True), (False, False), (2, True), (2, False)], got)
 
 
 def check_records_order(w, sha, carded):
@@ -4392,6 +4448,20 @@ def check_landing_carries(w):
         sha, w.a) == (prior, True), prior[:8])
     check_landing_class(w, sha, printer)
     check_publication_once(w, sha)
+    loose = write_core_landing(w)
+    write_landing_plant(w, sha, carries="%s · 3 commit(s)" % rng)
+    for commit in (loose, sha):
+        read_record(w, w.a, commit)
+    for path in (w.a / ".git" / di.OUTCOME_DIR).glob("*"):
+        path.unlink()
+    with mock.patch.object(di, "derive_landing_merge", lambda *_args: None):   # the line of a repository that only ever fast-forwards
+        got = w.run_verb(w.a, "outcome", loose)
+        said = w.run_verb(w.a, "landing-carries", loose, "--at", w.read_ref("%s/%s" % (di.LANDING_NS, loose)))
+        kept = w.run_verb(w.a, "landing-carries", sha, "--at", w.read_ref(ref))
+    w.check("DEPL-dShippedRelease-106 AC6: on a line with no merge a landing keeps its class, and carries says that no range derives",
+            got[0] == 0 and "class: landed-ungated\nlanding_prior_tip: -\nprior-source: prior-underived · " in got[1] and
+            said == (0, di.CARRIES_UNDERIVED + "\n"), (got, said))
+    w.check("DEPL-dShippedRelease-106 S14: and no such answer is written over a range", kept == (0, "%s · 3 commit(s)\n" % rng), kept)
 
 
 def check_landing_class(w, sha, printer):
@@ -4909,7 +4979,6 @@ def check_release_walk(w):
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
-    "items-selftest": ("the plants of the Deploy items' own program", check_items_selftest, {}),
     "engine-two-runs-queue": ("a spec run landed, reviewed and closed, a late close over the lease it handed over, then its build "
                               "run, one build queued behind them", check_two_runs, {}),
     "engine-landed": ("one landing observed, its walk killed, then taken over, closed and walked again by another session",
@@ -4940,12 +5009,12 @@ CASES = {
                     "green one's not fired", check_core_routes, {}),
     "core-ci": ("GATE_POST_MERGE=ci over a stub backend", check_core_ci, {}),
     "engine-spec-run-land": ("a spec run landed past a held parent, ahead of its flip and after it", check_spec_run_land,
-                             {"parent": di.FX_PARENT}),
+                             {"parent": di.FX_PARENT, "rows": ("DEFERRED", "OPEN")}),
     "core-walk-unplanted": ("the core item run before its landing has a record, then the record", check_core_unplanted, {}),
     "core-settled-filed": ("a filed red under later landings and an exception", check_core_settled_filed, {}),
     "engine-queue-exit-fails": ("a landing whose exit row cannot be written", check_exit_fails, {}),
     "engine-spec-run-reentry": ("a spec run queued ahead of its flip and again after it", check_spec_run_reentry,
-                                {"parent": di.FX_PARENT}),
+                                {"parent": di.FX_PARENT, "rows": ("DEFERRED", "OPEN")}),
     "release-hold": ("one landing that waits for its release: its clock, its ceiling under a node that dies, and its item left late",
                      check_release_hold, {}),
     "release-answers": ("one landing whose release ended unverified, its owner's answers, and the ends of two others",
@@ -4978,6 +5047,9 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close", "carries-walk": "engine-close", "core-ceiling-later-landing": "core-routes",
+              "core-ceiling-no-log": "core-routes", "core-ceiling-growing-log": "core-routes", "linear-history": "landing-carries",
+              "review-stalled": "engine-walk", "engine-core-refuse": "engine-walk", "engine-core-running-record-fails": "engine-walk",
+              "engine-records-tree": "engine-records",
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "old-tombstone": "concurrent-draws", "draw-killed": "concurrent-draws", "root-live": "patch-chain",
