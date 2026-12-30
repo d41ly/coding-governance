@@ -36,6 +36,7 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   rows, and `hosts.py ready` under a PATH of stubs: the tick probe's command listing the tick, listing
   nothing, and absent (TOOL-dWellOiledMachine-13 AC1-AC3), and `session-start` under GOV_TICK_HOST; `session-tick.sh`
   over a stub tick that sleeps and fails, and with no payload, no JSON, no id and no python (DEPL-dShippedRelease-3 AC11);
+  `kits_cut.py session` beside a stub deployer and a stub policy: which cadence cuts at a session's start, and which does not;
   `cadence.py period` at three instants (AC4),
   and `every-session` at two instants and with `GOV_SESSION_ID` unset and empty (TOOL-dWellOiledMachine-1000 AC1); and
   `cadence.py run` from two clones of one bare remote: a run then a witness, a first read answering the
@@ -73,7 +74,7 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   five of them under the planted break each reds on (TOOL-dWellOiledMachine-53 AC1-AC7).
 - `beat.py fixture`: the node beat's three cases over a scratch node home, each under the planted break it reds on
   (TOOL-dWellOiledMachine-52 AC1-AC3).
-- `intake.py fixture`: the intake record's cases over scratch repositories, eight of them under the planted
+- `intake.py fixture`: the intake record's cases over scratch repositories, nine of them under the planted
   break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5,
   TOOL-dWellOiledMachine-76 AC1 AC2).
 - `ratify.py fixture`: the ratification witness's five cases over scratch repositories, four of them under the planted
@@ -106,10 +107,13 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   ones included, resolved statically, the copy without `run-lease.js` naming each module requiring it
   (TOOL-dWellOiledMachine-90 AC9).
 
+- `spike.py --fixture --case env`, and the two routes a module's `--fixture` runs by: `--modules`, or an arm that names it.
+
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
 Exit 0 every arm held, 1 one did not.
 """
+import ast
 import contextlib
 import json
 import os
@@ -905,6 +909,53 @@ def test_session_tick():
               and rows[1]["matcher"] == "startup|resume" and "session-tick.sh" in rows[1]["command"], (p.stdout + p.stderr, rows))
 
 
+#: The deployer and the policy kit beside `kits_cut.py`: one logs what it was asked and exits as told, one answers the values planted.
+FX_CUT_STUB = """import json, os, sys
+open(os.environ["FX_LOG"], "a", encoding="utf-8").write(json.dumps(sys.argv[1:]) + "\\n")
+sys.exit(int(os.environ["FX_CUT"]))
+"""
+FX_POLICY_STUB = """import json, os, sys
+value = json.loads(os.environ["FX_KEYS"]).get(sys.argv[2]) if sys.argv[1] == "get" else None
+print(value or "policy: refused")
+sys.exit(0 if value else 2)
+"""
+
+
+def test_cut_session():
+    """The closing review of dShippedRelease, M11: `kits_cut.py session` where a deployer is installed, over each value it decides by.
+    It cuts where a day's row would cap the cadence, says that there is nothing to do under any other, refuses a key that is unread, and
+    hands the deployer's exit on; `tick` asks no key. Red against the condition inverted, and against it gone."""
+    with build_scratch_dir() as tmp:
+        root = pathlib.Path(tmp)
+        kit, log = root / "gov" / HERE.name, root / "log"
+        shutil.copytree(HERE, kit, ignore=shutil.ignore_patterns("__pycache__", "fixtures", "selftest.py", "*.test.sh"))
+        for home, name, text in (("govkit", "govkit.py", FX_CUT_STUB), ("policy", "policy.py", FX_POLICY_STUB)):
+            (kit.parent / home).mkdir()
+            (kit.parent / home / name).write_text(text, encoding="utf-8", newline="\n")
+
+        def run_cut(verb, value, watch, code=0):
+            log.unlink(missing_ok=True)
+            p = subprocess.run([sys.executable, str(kit / "kits_cut.py"), verb], cwd=tmp, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=120, env={
+                                   **SCRATCH_ENV, "FX_LOG": str(log), "FX_CUT": str(code),
+                                   "FX_KEYS": json.dumps({"kits.cadence": value, "kits.watch-cadence": watch})})
+            calls = log.read_text(encoding="utf-8").splitlines() if log.is_file() else []
+            return p.returncode, calls, (p.stdout + p.stderr).replace("\r", "").strip()
+        cut = ['["cut", "--tick"]']
+        for value, watch in (("every-landing", "weekly"), ("every-landing", "every-session"), ("owner-cut", "every-session")):
+            got = run_cut("session", value, watch)
+            check(f"M11 kits.cadence {value} with kits.watch-cadence {watch} cuts once at a session's start", got == (0, cut, ""), got)
+        for value, watch in (("daily", "every-session"), ("weekly", "every-session"), ("owner-cut", "weekly"), ("owner-cut", "daily")):
+            got = run_cut("session", value, watch)
+            check(f"M11 kits.cadence {value} with kits.watch-cadence {watch} calls nothing, and says so", got == (
+                0, [], f"kits.cut — nothing for a session's start · kits.cadence {value} · kits.watch-cadence {watch}"), got)
+        for value, watch, key in (("", "every-session", "kits.cadence"), ("every-landing", "", "kits.watch-cadence")):
+            got = run_cut("session", value, watch)
+            check(f"M11 {key} unread exits 2 and calls nothing", got == (2, [], f"kits.cut — refused · {key} is unread"), got)
+        got = [run_cut("session", "every-landing", "weekly", 7), run_cut("tick", "", "", 7), run_cut("tick", "daily", "weekly")]
+        check("M11 the deployer's exit is handed on, and a tick asks no key", got == [(7, cut, ""), (7, cut, ""), (0, cut, "")], got)
+
+
 def set_session_node(clone, sid, tag, env):
     """Bind session `sid` in `clone` to the fleet tag `tag`, the writer the record door asks of a governed write."""
     subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", sid, "node", tag], cwd=clone, env=env,
@@ -1540,7 +1591,9 @@ def test_intake():
     mailbox and cadence origins filed, a forged proof refused, an act's proposal placed nowhere but a breakpoint or an
     ask, the interim root drained, the intake-key class; red against a receipt with no origin, a forged proof
     accepted and the native row missing. TOOL-dWellOiledMachine-76 AC1 AC2: other words under an owner's proven
-    ref refused, the verbatim request ratifying; red against a ratification that checks only the named ref."""
+    ref refused, the verbatim request ratifying; red against a ratification that checks only the named ref. The closing review of
+    dShippedRelease, H2: words of anybody's own filed under a landing and under every other origin, none ratifying; red against
+    an intake that files any text under a landing."""
     def run_intake(*args):
         p = subprocess.run([sys.executable, str(HERE / "intake.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
@@ -1551,7 +1604,8 @@ def test_intake():
     for plant, case in (("rewrite-repeat", "owner"), ("skip-redaction", "secret"), ("skip-cap", "oversize"),
                         ("skip-binding", "act"), ("no-origin", "origins"), ("accept-forged", "proof"),
                         ("drop-native-row", "intake-keys"),    # those three TOOL-dWellOiledMachine-27 AC1 AC2 AC5
-                        ("check-named-ref-only", "borrowed-proof")):   # TOOL-dWellOiledMachine-76 AC1 AC2
+                        ("check-named-ref-only", "borrowed-proof"),   # TOOL-dWellOiledMachine-76 AC1 AC2
+                        ("any-landing-text", "landing-text")):   # the closing review of dShippedRelease, H2
         rc, out = run_intake("--case", case, "--plant", plant)
         check(f"4 intake.py fixture --case {case} reds under --plant {plant}, exit 1",
               rc == 1 and f"intake: FAIL · {case} · " in out, (rc, out[-800:]))
@@ -2436,18 +2490,62 @@ def test_fixture_list():
 
 
 # TOOL-dWellOiledMachine-79 S13: a module defines the flag where it compares its argv to a bare `--fixture`; a call
-# naming another module's `--fixture` beside more words is no definition, and a fixture that needs a plant word
-# (cadence.py, next.py) runs its plants under the arms above, not bare here.
+# naming another module's `--fixture` beside more words is no definition, and a fixture that needs one more word
+# (next.py's plant, spike.py's case) runs under an arm above, not bare here: `test_fixture_routes` asks that of each.
 FIXTURE_FLAG_RE = re.compile(r'\["--fixture"\]|== "--fixture"')
 MODULE_BOUND = 1200   # seconds one module's fixture may take
 
 
-def read_fixture_modules(here=HERE) -> list:
-    """S13: every tracked `*.py` directly in `here` whose source defines a `--fixture` flag, this file excepted."""
+def read_module_texts(here=HERE) -> dict:
+    """`{name: text}` of every tracked `*.py` directly in `here`, this file excepted, in the order of their names."""
     p = subprocess.run(["git", "ls-files", "-z", "--", "*.py"], cwd=str(here), capture_output=True, timeout=60)
     names = sorted(n for n in p.stdout.decode("utf-8", "replace").split("\0") if n and "/" not in n)
-    return [n for n in names if n != pathlib.Path(__file__).name
-            and FIXTURE_FLAG_RE.search((pathlib.Path(here) / n).read_text(encoding="utf-8", errors="replace"))]
+    return {n: (pathlib.Path(here) / n).read_text(encoding="utf-8", errors="replace") for n in names if n != pathlib.Path(__file__).name}
+
+
+def read_fixture_modules(here=HERE) -> list:
+    """S13: every tracked `*.py` directly in `here` whose source defines a `--fixture` flag, this file excepted."""
+    return [n for n, text in read_module_texts(here).items() if FIXTURE_FLAG_RE.search(text)]
+
+
+def read_arm_words(source) -> dict:
+    """`{arm: the strings it holds}` of each arm of this suite's `source`, its docstring left out and those of each function of the file it
+    calls by name put in, since an arm may run a module through one."""
+    defs = {node.name: node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
+    words = {name: {part.value for part in ast.walk(node) if isinstance(part, ast.Constant) and isinstance(part.value, str)
+                    } - {ast.get_docstring(node, clean=False)} for name, node in defs.items()}
+    return {name: words[name].union(*(words[part.func.id] for part in ast.walk(node) if isinstance(part, ast.Call) and isinstance(
+        part.func, ast.Name) and part.func.id in words)) for name, node in defs.items() if name.startswith("test_")}
+
+
+def scan_unrun_fixtures(texts, arms) -> list:
+    """The modules of `texts` that hold a `--fixture` flag nobody runs: `--modules` does not, since they define no bare one, and no arm of
+    `arms` holds both that flag and the module's name."""
+    return [name for name, text in texts.items() if '"--fixture"' in text and not FIXTURE_FLAG_RE.search(text)
+            and not any({name, "--fixture"} <= words for words in arms.values())]
+
+
+def test_fixture_routes():
+    """The closing review of dShippedRelease, M10: a module's fixture runs on some leg, or it guards nothing. Red against `cadence.py` as
+    it stood, whose plants needed a word `--modules` does not give and that no arm gave. It does not check that an arm runs each plant."""
+    arms = read_arm_words(pathlib.Path(__file__).read_text(encoding="utf-8"))
+    del arms[test_fixture_routes.__name__]   # it names the modules it plants, and runs none
+    texts = read_module_texts()
+    check("M10 every module's --fixture is run by --modules or by an arm that names it", scan_unrun_fixtures(texts, arms) == [],
+          scan_unrun_fixtures(texts, arms))
+    named = [name for name, text in texts.items() if '"--fixture"' in text and not FIXTURE_FLAG_RE.search(text)]
+    check("M10 and some module is held by its arm alone", named != [], named)
+    planted = {"cadence.py": 'if argv[:2] == ["--fixture", "--plant"]:', "next.py": texts["next.py"], "launch.py": texts["launch.py"]}
+    check("M10 one whose plants no leg runs is named", scan_unrun_fixtures(planted, arms) == ["cadence.py"], scan_unrun_fixtures(planted, arms))
+    check("M10 and one is where its arm is gone", scan_unrun_fixtures(planted, {}) == ["cadence.py", "next.py"], scan_unrun_fixtures(planted, {}))
+
+
+def test_spike_env():
+    """TOOL-dWellOiledMachine-79 S24: the live arm's child is handed none of the session's own keys, asked offline by `spike.py`'s stub."""
+    p = subprocess.run([sys.executable, str(HERE / "spike.py"), "--fixture", "--case", "env"], cwd=HERE, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    check("79 S24 spike.py --fixture --case env leaks no session key, exit 0", p.returncode == 0 and "spike — env case · ok" in p.stdout,
+          (p.returncode, (p.stdout + p.stderr)[-600:]))
 
 
 def run_fixture_modules(listing=False, here=HERE) -> int:
@@ -2556,11 +2654,11 @@ def main():
         SCRATCH_ENV.pop("CLAUDECODE", None)   # copied at import, and each module's fixture runs under it
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
-                test_points, test_purposes, test_grants, test_harness, test_hosts, test_session_tick, test_cadence, test_facts,
+                test_points, test_purposes, test_grants, test_harness, test_hosts, test_session_tick, test_cut_session, test_cadence, test_facts,
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node, test_declaration_refused,
                 test_build_push, test_lease_store,
-                test_queue_fence, test_breaker, test_spend, test_map_reads, test_hooks_load):
+                test_queue_fence, test_breaker, test_spend, test_map_reads, test_hooks_load, test_fixture_routes, test_spike_env):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     # S13: under `--modules` (the leg's argv) every module's own fixture runs after the arms.

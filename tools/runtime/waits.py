@@ -31,8 +31,9 @@ among them, which releases that node's leases of the build (TOOL-dWellOiledMachi
 build `--claims` lists with no lease or one `released`, `landed` or `withdrawn`, runs that wake once under the
 cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's. A wait declared
 again wakes again: its nth wake runs under `run/wake/<wait id>-<n>`, `<n>` the `woken` commits on its chain, since a
-landed lease admits no second run (DEPL-dShippedRelease-4 S18). A wake that answers False did not get done, a remote that
-stopped answering among its causes: its lease is released with no `--as`, so the next sweep runs it again.
+landed lease admits no second run (DEPL-dShippedRelease-4 S18). A wake answers True where it got done, and anything else is
+not done, a remote that stopped answering and a close another landing held among its causes: its lease is released with no
+`--as`, so the next sweep runs it again, for as long as its wait still reads `woken`.
 An outcome WAIT_OUTCOMES marks `again` is owed for as long as its wait reads `raised`: a later sweep that finds one runs it
 again and prints `wait — again`, so a node that died between the raise and the end of the outcome leaves nothing undone. That
 outcome ends its own wait, by closing it or declaring it anew (DEPL-dShippedRelease-5).
@@ -98,20 +99,22 @@ def run_review_ceiling(wait):
 
 
 def run_request_wake(wait):
-    """`owner-request`'s wake (TOOL-dWellOiledMachine-3 S7): `lifecycle.wake_request`, imported here because
-    lifecycle.py imports this module."""
+    """`owner-request`'s wake (TOOL-dWellOiledMachine-3 S7): `lifecycle.wake_request`, whether the request is over, imported here
+    because lifecycle.py imports this module."""
     import lifecycle  # noqa: PLC0415
     return lifecycle.wake_request(wait)
 
 
 def run_core_settled_wake(wait):
     """`core-settled`'s wake (DEPL-dShippedRelease-4 S13): the driver's `--deploy close` of the build at the landed commit
-    the wait names, printed -> its exit. The close judges the verdict and, still held, declares this wait again."""
+    the wait names, printed -> whether it closed the build. The close judges the verdict and, still held by the red, declares this
+    wait again, which then reads `open` and wakes on the next verdict. Any other close that did not end 0, a dead read or a landing
+    somebody else held, declares nothing and is run again by the next sweep."""
     rc, out, err = owner_items.run_kit_verb("unattended", "unattended.sh", ["--deploy", "close", wait["build"],
                                                                             wait["record"]], os.getcwd(), timeout=CLOSE_TIMEOUT_S)
     for ln in (out + err).splitlines() or [f"no output, exit {rc}"]:
         print(f"core-settled — {wait['build']} · {ln}")
-    return rc
+    return rc == 0
 
 
 def run_release_program(wait, verb):
@@ -130,9 +133,9 @@ def run_release_program(wait, verb):
 
 def run_release_wake(wait):
     """`deploy.released`'s and `release-hold`'s wake (DEPL-dShippedRelease-5 S5): the loop kit's `released-wake`, which reads
-    where the release stands and closes the build, asks the owner or declares the wait again -> False where it did not get
-    done, exit 3 being a close another term holds."""
-    return run_release_program(wait, "released-wake") in (0, 3)
+    where the release stands and closes the build, asks the owner or declares the wait again, a close another term holds among
+    those -> whether it did."""
+    return run_release_program(wait, "released-wake") == 0
 
 
 def run_release_hold_outcome(wait):
@@ -173,7 +176,8 @@ WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "parent-route": {"holder-only": True, "run": run_parent_route},
                  "release-hold": {"holder-only": False, "run": run_release_hold_outcome, "again": True},
                  "default": {"holder-only": False, "run": None}}
-#: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
+#: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None. A wake answers True
+#: where it got done and never its program's exit: `run_wait_wakes` runs any other answer again.
 #: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
 #: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted;
 #: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9),
@@ -507,7 +511,7 @@ def run_wait_wakes(repo, waits, dry_run):
             print(f"{SAY} — wake skipped · {name} · {said}")
             continue
         with contextlib.chdir(repo):
-            done = WAIT_KINDS[w["kind"]]["wake"](w) is not False
+            done = WAIT_KINDS[w["kind"]]["wake"](w) is True
         print(line + ("" if done else " · not done, so the next sweep runs it again"))
         rc, said = write_wake_lease(repo, name, "release", done)
         if rc != 0:

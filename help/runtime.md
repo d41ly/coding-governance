@@ -417,9 +417,10 @@ node tick holds no session, so host such a row where a session runs it. The tick
 lease is taken. `--now <UTC instant>` keys the periods at that instant instead of now.
 
 **The `landed` event.** A row whose `events` names `landed` is also woken by a landing. After the host reads ready, the tick
-asks the remote for the default branch's tip and whether a [landing record](deploy.md) is kept for it. If one is, the program runs
-once for that commit, under the lease `run/<name>/<first 12 digits of the commit>`, even where the row's own period was already
-witnessed. Only the tip is asked about. A remote that does not answer prints `cadence — <name> · landed · <why>` and wakes nothing.
+asks the remote for the newest landing on the default branch: the newest commit that has a [landing record](deploy.md), whatever was
+landed on top of it since. The program runs once for that commit, under the lease `run/<name>/<first 12 digits of the commit>`, even
+where the row's own period was already witnessed. Two landings between two ticks wake it once, for the later one. A remote that
+does not answer prints `cadence — <name> · landed · <why>` and wakes nothing.
 An event `record.<kind>` wakes nothing yet: it says which records the program writes or waits for.
 
 **The period's budget.** Each period has its own rework budget. The total is the base of
@@ -1789,9 +1790,12 @@ registered at `point.cadence-items` files yet.
 `--deploy core` ([The landing record](deploy.md)) files `python intake.py file --origin landing --build
 <slug> --sha <landed sha>`, with the text `default-branch-red <landed sha>`. [A finding of a landing's
 review](deploy.md#review-a-landing) is filed the same way, by `dispose-landing`. One build and commit file one text once: a
-second filing exits 2. The patch needs no new approval from you, because it repairs a build that you approved. So its
-receipt ratifies only while both of these hold: the build's README is on the default branch, and the landing
-record of that commit names the build. A receipt for a commit that no record names does not ratify.
+second filing exits 2. The patch needs no new approval from you, because it repairs a build that you approved. So nothing else can be
+filed under a landing: a text that is not one of these two, whole and about that same commit, exits 2.
+
+Its receipt ratifies only while all of these hold: the text is one of the two, the build's README is on the default branch, and the landing
+record of that commit names the build. For a finding, the landing's review must also have ended, and its report must confirm that
+finding. A receipt for a commit that no record names does not ratify.
 
 **What ratifies.** `python intake.py ratifies <key>` prints `intake — <key> · ratifies · <origin>` (exit 0)
 when any receipt ratifies, else `intake — <key> · does not ratify · <origins>` (exit 1), each receipt's
@@ -1969,6 +1973,10 @@ first. A text holding a token shape is pushed nowhere and prints `scan — refus
 raised, oldest first, as `<id>`, its key, when it was raised and the option it was answered, separated by tabs. An item still
 open reads `-`. A mailbox that does not read exits 2 and prints no row.
 
+Your answer carries a proof that it was typed at a terminal: `python owner_items.py answer <id> <option>` writes it. The one other
+answer is the tick's own, once the deadline has passed. A message anybody else sends to the item is no answer. It reads `-` as an open item does, and nothing acts on it. The command says on standard error what
+the message lacks, for example `its first line is neither the owner's word with its proof nor the silence rule's`.
+
 **Notices to dependents.** `python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]` is
 the lifecycle's `life.notify` step. It posts one `withdrawn` or `superseded` mail to each build whose README names
 `<slug>` among its `parents:`, and prints `notify — <slug> · <verb> · <n> dependent(s)`. A second run posts
@@ -2009,9 +2017,9 @@ It reads every wait from the remote, then:
   declared again can wake again: its second wake runs under `run/wake/<wait id>-2`, and so on.
 - An `open` wait past its deadline is written `raised` once, and only the sweep that wins the write runs its
   outcome. It prints `wait — raised · <kind> · <record id> · <build> · <outcome>`.
-- A wake that did not get done, for example because the remote stopped answering, ends its line on `not done, so the next
-  sweep runs it again`. The outcome `release-hold` is run again too, for as long as its wait still reads `raised`, and the
-  sweep prints `wait — again · …` for it. So a node that dies in the middle leaves nothing undone.
+- A wake that did not get done ends its line on `not done, so the next sweep runs it again`. That is any wake whose command did
+  not succeed: the remote stopped answering, another landing held the ticket, or a step was refused. The outcome
+  `release-hold` is run again too, for as long as its wait still reads `raised`, and the sweep prints `wait — again · …` for it. So a node that dies in the middle leaves nothing undone.
 
 The deadline is counted on each node's own clock from when that node first saw the declaration, so a wait no
 node has seen is never raised. A wait already `woken`, `raised` or `closed` is never raised again. `resume-tick.sh
@@ -2370,7 +2378,8 @@ the pause is refused: `life — refused · flow.wait-ceiling · <reason>`.
 writes the request, prints `life — requested · <slug> · <verb> · <id>`, and applies nothing itself. It declares
 an `owner-request` wait instead, and the next node tick's sweep applies the request under that wait's cadence
 lease, so two nodes never close one build at once. A close still waiting on a unit holder waits again on the
-build's mail, and the holder's ack wakes it.
+build's mail, and the holder's ack wakes it. If a step fails, the next sweep tries the request again. Two kinds are given up, on a line
+that says why: a request the remote no longer holds, and a `pause` or `resume` that you followed with a newer request.
 
 **Attendance.** `attend` and `unattend` write one override on `refs/gov/attendance`: the value (`--value`, else
 `announce`, and `unattended` for `unattend`) and its scope, read from `attendance.scope` when you write it:

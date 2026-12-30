@@ -3481,16 +3481,22 @@ fi
 #      `--land --slug`: over an `admit` that exits 2 the class is `admission-error` and the queue gains no commit; over a red bar
 #      each tree of the build leaves and the build behind it is admitted. Staged: `refused` taken out of `write_queue_leave`, which
 #      reds the second half; LAND_UNASKED not set on an exit of `admit` nobody knows, which reds the first.
+# 126 and 127 — THE CLOSING REVIEW OF dShippedRelease, M2 and M7: A LANDING THAT PUSHED NOTHING TAKES NO BUILD OUT OF THE QUEUE THAT IT
+#      DOES NOT HOLD. 126: an attended landing from a main equal to the remote's, two builds queued, `--slug` of the second: exit 5, the
+#      class `held`, the queue as it was; held by the ticket, exit 6, the same; and admitted, its build keeps its place. 127: `--land` run
+#      again on a landed commit still the tip takes out the entry that commit holds, and the next run's stands. The same over a landing of
+#      records alone is the loop kit's `deploy_fixture.py --case queue-records-landing`. Staged: the test of the prior tip and the tried
+#      push out of `write_landing_outcome`, which reds 126; `nothing-pushed` writing the row `landed`, which reds both.
 #      WHAT THIS DOES NOT CHECK: a remote over a network, or two machines whose clocks differ.
 _dq_k=$(cd "$HERE" && for d in */; do [ -f "$d/deploy_items.py" ] && { printf '%s' "${d%/}"; break; }; done)
 if [ -z "$_dq_k" ] || [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ] || [ ! -d "$HERE/policy" ]; then
-  skipped=1; echo "  skip — 92-104 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms, 125 among them, did not run"
+  skipped=1; echo "  skip — 92-104 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms, 125 to 127 among them, did not run"
 else
   for a92 in "92 AC5 two-nodes-one-turn" "93 AC6 turn-released-on-failure" "94 AC7 stale-holder" "95 AC8 no-turn-claims-off" \
              "96 AC8 no-turn-no-kit" "97 S6 class-queue" "98 AC1 AC3 admission-exits" "99 S1 admission-no-python" \
              "100 class-attended" "101 AC1 engine-land-direct" "102 AC3 engine-queue-exit-fails" "103 class-attended-lost" \
-             "104 AC2 AC3 records-after-close" "125 AC5 refused-direct"; do
-    u92=DEPL12; [ "${a92%% *}" -lt 98 ] || u92=DEPL72; [ "${a92%% *}" -lt 101 ] || u92=DEPL93; [ "${a92%% *}" -lt 104 ] || u92=DEPL68; [ "${a92%% *}" -lt 125 ] || u92=DEPL106
+             "104 AC2 AC3 records-after-close" "125 AC5 refused-direct" "126 M2 attended-held" "127 M7 landed-again"; do
+    u92=DEPL12; [ "${a92%% *}" -lt 98 ] || u92=DEPL72; [ "${a92%% *}" -lt 101 ] || u92=DEPL93; [ "${a92%% *}" -lt 104 ] || u92=DEPL68; [ "${a92%% *}" -lt 125 ] || u92=DEPL106; [ "${a92%% *}" -lt 126 ] || u92=DEPL125
     p92=(deploy_items.py --fixture --plant); case "$a92" in *" engine-"*) p92=(deploy_fixture.py --case) ;; esac
     out92=$("$_py_arms" "$HERE/$_dq_k/${p92[0]}" "${p92[@]:1}" "${a92##* }" 2>&1); rc92=$?
     [ "$rc92" = 0 ] && [[ $out92 == *"deploy: fixture · ${a92##* } · held"* ]] \

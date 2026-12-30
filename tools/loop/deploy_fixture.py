@@ -743,13 +743,15 @@ def check_queue_held(w):
             held == 3 and read_git(w.a, "rev-parse", "HEAD^{tree}")[1] not in trees, (held, trees))
 
 
-def check_landed_exit(w, sha, rc):
+def check_landed_exit(w, sha, rc, again=False):
     """The landing of `sha`, whose lander exited `rc`, stands on the remote, the queue ends on its one exit row, and the
-    build behind is admitted."""
+    build behind is admitted. The row names the tree that landed; `again` says that this lander found the commit there, and its row is
+    then of the entry that the commit holds."""
     w.check("the landing stands", rc == 0 and w.read_ref(di.FX_MAIN) == sha, (rc, w.read_ref(di.FX_MAIN)[:8]))
     last = read_queue_chain(w)[-1]
-    w.check("the queue holds an exit row, landed, naming the tree that landed", [last.get(k) for k in di.EXIT_KEYS] ==
-            ["yes", di.FX_BUILD, read_git(w.a, "rev-parse", sha + "^{tree}")[1], di.LEFT_LANDED], last)
+    tree = di.read_queue_entries(w.b)[2][0]["tree"] if again else read_git(w.a, "rev-parse", sha + "^{tree}")[1]
+    w.check("the queue holds an exit row, naming the tree that %s" % ("queued" if again else "landed"), [last.get(k) for k in di.EXIT_KEYS] ==
+            ["yes", di.FX_BUILD, tree, di.LEFT_CONTAINED if again else di.LEFT_LANDED], last)
     got = w.run_verb(w.b, "admit", "--slug", di.FX_TWO)[0]
     lease = di.read_build_leases(w.b).get(di.FX_BUILD)
     w.check("the build behind is admitted, the landed one's lease still live", (got, lease) == (0, di.LEASE_LIVE), (got, lease))
@@ -769,7 +771,7 @@ def check_exit_fails(w):
     got = (w.read_ref(di.FX_MAIN), di.read_landing_outcome(sha, w.a)["class"], len(read_queue_chain(w)))
     w.check("the landing stands, its record gated, and the queue holds no exit", got == (sha, di.LANDING_CLASSES[0], 2), got)
     program.write_text(real, encoding="utf-8", newline="\n")
-    check_landed_exit(w, sha, w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0])
+    check_landed_exit(w, sha, w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0], again=True)
 
 
 def write_unit_lease(w, uid, status="live", sid=di.FX_SID):
@@ -2004,6 +2006,7 @@ def build_hidden_kit(home=None, script=di.FACTS_SCRIPT):
 def check_review_disposed(w, sha, earlier):
     """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, then two
     confirmed findings filed once each however often it is asked. The
+    request of a confirmed finding ratifies once the review reads disposed, and one of a refuted finding never does (H2). The
     verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by. A report whose
     opening does not state this landing's one range files nothing and what it states is printed, whatever its spelling, and neither it
     nor the one that does is written into (DEPL-dShippedRelease-90 AC2, DEPL-dShippedRelease-110). One of them is a real report of
@@ -2087,6 +2090,7 @@ def check_review_disposed(w, sha, earlier):
     w.check("DEPL-dShippedRelease-116 AC3: with no workflows kit the disposal files nothing and says so", (rc, said) == (
         2, "dispose — %s · no workflows kit\n" % sha[:8]) and read_filed() == before and
         dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
+    early = w.run_verb(w.a, "confirmed-finding", sha, "1")
     first = w.run_verb(w.a, "dispose-landing", sha, report)
     filed = {key: text for key, text in read_filed().items() if key not in before}
     held = dict(read_record(w, w.a, sha)[2])["review"]
@@ -2094,6 +2098,20 @@ def check_review_disposed(w, sha, earlier):
             "red's, and the count is of those", first[0] == 0 and
             sorted(filed.values()) == ["landing-review %s %d" % (sha, n) for n in (1, 3)] and held ==
             "disposed · 2 finding(s) · " + report, (first, filed, held))
+    refuted = di.write_patch_filing(di.FX_BUILD, sha, di.FINDING_TEXT % (sha, 2), w.a)
+    ratified = {n: di.run_runtime_verb(w.a, "intake.py", "ratifies", key) for n, key in ((2, refuted), *(
+        (int(text[-1]), key) for key, text in filed.items()))}
+    w.check("H2: a finding of a review nobody disposed is confirmed by none, and once it is the requests of the two confirmed ones ratify and "
+            "one of the refuted finding does not", early[0] == 2 and "is not disposed by a report: it reads unfired" in early[1] and
+            {n: rc for n, (rc, _said) in ratified.items()} == {1: 0, 2: 1, 3: 0}, (early, ratified))
+    got = []
+    for changed in (render_review_report(base, head, "CLEAN WITH FIXES", [(1, "confirmed"), (2, "confirmed"), (3, "confirmed")]), None):
+        write_fixture_files(w.a, {report: changed}) if changed else (w.a / report).unlink()
+        got.append(w.run_verb(w.a, "confirmed-finding", sha, "2"))
+    (w.a / report).write_bytes(text.encode("utf-8"))
+    w.check("H2: a report that confirms another count than the field states vouches for no finding, nor does one that is nowhere", [
+        rc for rc, _said in got] == [2, 2] and "is not the one the landing of %s was disposed by" % sha[:8] in got[0][1] and
+        "is neither on the default branch nor here" in got[1][1], got)
     receipts = {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*.intake")}
     again = w.run_verb(w.a, "dispose-landing", sha, report)
     w.check("DEPL-dShippedRelease-14 AC5: and asked again none", again[0] == 0 and "filed" not in again[1] and
@@ -3739,9 +3757,13 @@ def check_core_routes(w):
     w.check("AC11: a second filing for one build and sha is refused", got[0] == 2 and "already filed as %s" % key in got[1][-1],
             got)
     loose = write_core_landing(w, record=False, files=written)
-    for what, slug, sha, why in (("a landing nobody recorded", di.FX_BUILD, loose, "no landing record names"),
-                                 ("a build that did not land it", di.FX_TWO, red, "is the build %s's" % di.FX_BUILD)):
-        got = run_file(slug, sha, "a patch for %s" % what)
+    got = run_file(di.FX_BUILD, red, "open a new build and let it land")
+    w.check("H2: words of anybody's own are filed under no landing", got[0] == 2 and "the text a landing files is" in got[1][-1] and filed == sorted(
+        path.name for path in (w.a / ".git/requests").glob("*.intake")), got)
+    for what, slug, sha, text, why in (
+            ("a landing nobody recorded", di.FX_BUILD, loose, di.RED_TEXT % loose, "no landing record names"),
+            ("a build that did not land it", di.FX_TWO, red, di.FINDING_TEXT % (red, 9), "is the build %s's" % di.FX_BUILD)):
+        got = run_file(slug, sha, text)
         other, script = got[1][-1].split()[2], di.resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
         p = subprocess.run([sys.executable, str(script), "ratifies", other], cwd=str(w.a), stdin=subprocess.DEVNULL,
                            capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
@@ -4460,6 +4482,10 @@ def check_records_order(w, sha, carded):
             "admit — %s · records-only · no queue order" % di.FX_BUILD in said and
             read_git(w.hub, "merge-base", "--is-ancestor", held, "main")[0] == 0 and
             entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, ""), (di.FX_BUILD, "")], (rc, said[-6:], entries))
+    rc, said, cls = w.run_recorded_lander(w.a, "--land", "--slug", di.FX_BUILD)
+    again = [(e["slug"], e["left"]) for e in di.read_queue_entries(w.b)[2]]
+    w.check("M7: landed once more by hand, still the tip, it takes the entry of the build's next run out of no queue", (rc, cls, again) == (
+            0, "nothing-pushed", entries) and read_git(w.a, "rev-parse", "HEAD")[1] == w.read_ref(di.FX_MAIN), (rc, cls, again, said[-300:]))
     paths = read_git(w.hub, "diff", "--name-only", sha, "main", "--", "memory")[1].splitlines()
     w.check("DEPL-dShippedRelease-92 AC1: the snapshot and the recommendation reach main in that landing, a build queued ahead",
             [sum(kind in p for p in paths) for kind in ("-card-", "-recommendation-")] == [1, 1], paths)
@@ -5350,6 +5376,33 @@ def check_release_walk(w):
 
 
 # ------------------------------------------------------------------------------- the closing review's round 1
+def check_wake_held(w):
+    """H1: a landed build whose red was filed, its lease over, and the patch's verdict green. The sweep's wake runs its close while another
+    landing holds the ticket, so the close is held and the wake is not done. The ticket given back, the next sweep runs that close again and
+    the build is closed; the one after it has nothing to run."""
+    write_engine_world(w, "in-place")
+    sha = write_closed_run(w)
+    run_fixture_git(w.a, "push", "-q", "--no-verify", FIXTURE_REMOTE, "HEAD:main")
+    write_core_plant(w, sha, "RED", "pushed")
+    write_landing_plant(w, sha, units="TOOL-%s-1" % di.FX_BUILD, core="red", review=FX_REVIEWED, **{"patch-key": di.derive_red_key(sha)})
+    w.write_lease(di.FX_BUILD, "landed")
+    di.write_patch_filing(di.FX_BUILD, sha, di.RED_TEXT % sha, w.a)
+    rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
+    w.check("H1: a filed red holds the close, on a wait for the next verdict", rc == 3 and "held · check_core_settled · filed" in said and
+            read_core_wait(w).get("state") == "open", (rc, said[-600:]))
+    write_core_plant(w, sha, "GREEN")
+    w.write_ticket("build:" + di.FX_TWO)
+    line, swept = "wait — wake · core-settled · %s · %s" % (sha, di.FX_BUILD), []
+    for turn in range(3):
+        said = di.run_runtime_verb(w.a, "waits.py", "sweep")[1]
+        print("\n".join(said))
+        swept.append(([ln for ln in said if ln.startswith(line)], bool(di.read_close_commit(di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.hub))))
+        if turn == 0:
+            run_fixture_git(w.hub, "update-ref", "-d", di.FX_TICKET)
+    w.check("H1: a close that another landing held is not done, the next sweep lands it, and the one after runs none", swept == [
+        ([line + " · not done, so the next sweep runs it again"], False), ([line], True), ([], True)], swept)
+
+
 def check_answer_unproven(w):
     """H3: what anybody's reply to the owner's item is worth. The driver's plain `--mail answer` takes no decision on one. A reply put
     straight on a mailbox ref, as any push grant can, orders nothing where it lacks one fact of an answer: the proof, the first line,
@@ -5549,6 +5602,7 @@ CASES = {
     "core-died-walk": ("a landing whose bar died and left its log alone, walked twice", check_died_walk, {}),
     "queue-unreadable": ("a landing queue with a commit that is no row of it, then with a head nobody can judge", check_queue_unreadable, {}),
     "land-unrecorded": ("a lander that leaves no record, over a landing covered since, none, and a remote that is gone", check_land_unrecorded, {}),
+    "core-wake-held": ("a landed build whose verdict turned green while another landing held the ticket, swept three times", check_wake_held, {}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),

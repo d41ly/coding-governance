@@ -96,7 +96,7 @@ tag is out, and what it finds goes into the next one.
 
 A day or a week in which nothing landed cuts nothing. The tick runs where `kits.host` says. The default, `session-start`, runs it in
 the background when a session opens: see [the session's own tick](runtime.md#the-tick-of-a-sessions-start). A landing also wakes it
-once, so `every-landing` does not wait for the next day.
+once, so `every-landing` does not wait for the next day. That holds after the build has landed the records of its landing on top, too.
 
 ## Decline a release
 

@@ -56,8 +56,10 @@ found.
 Without `--slug`, without the loop kit installed, or where `RUN_CLAIMS` is not `on`, there is no queue to ask. The
 lander then says `no landing turn — <why>` and lands without asking.
 
-Once your build has landed, the lander takes it out of the queue, so the next build can go. A landing that the queue let go and a
-check then refused, such as a red bar, leaves the queue too, and joins at the end when you try again. If the lander says `queue exit
+Once your build has landed, the lander takes it out of the queue, so the next build can go. If you run the lander again on a commit that
+landed already, it pushes nothing and takes out only what that commit holds: work of the same build that you queued since keeps its
+place. A landing that was held back, exit 5 or 6, is recorded as `held` and leaves the queue as it was. A landing that the queue
+let go and a check then refused, such as a red bar, leaves the queue too, and joins at the end when you try again. If the lander says `queue exit
 not written`, what it said of the landing stands, but the build keeps its place in the queue: run the command that line names.
 
 ## When another landing takes your ticket

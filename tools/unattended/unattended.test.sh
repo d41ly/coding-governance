@@ -29955,7 +29955,22 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # stage git refuses, 2 after it. COUNTED by a direct run of the block and of those arms alone; no suite ran.
 # RAISED 5443 -> 5446 by DEPL-dShippedRelease-106: the 3 region-two assertions of its one parity row, --spec-run. Counted by
 # reading; no suite ran.
-FLOOR_ASSERTIONS=5446
+# COUNTED for the thirteen units below by the fix pass of DEPL-dShippedRelease-125, off the closing review of dShippedRelease: a direct
+# run of each unit's changed blocks alone, every verb a stub, since a floor counts what runs and not what holds; no suite ran.
+# RAISED 5446 -> 5460 by DEPL-dShippedRelease-1: 3 region-one and 11 region-two assertions, the parity row and the hostile-value row of `--deploy`, and the line it is dark by.
+# RAISED 5460 -> 5479 by DEPL-dShippedRelease-4: 14 region-two and 5 region-eight assertions, the dark walk and its refused forms, what `--landed` leaves, and the closer's own refusals.
+# RAISED 5479 -> 5482 by DEPL-dShippedRelease-5: 3 region-three assertions, a park on a finished run.
+# RAISED 5482 -> 5490 by DEPL-dShippedRelease-14: 8 region-four assertions, the review trigger of a finished run.
+# RAISED 5490 -> 5499 by DEPL-dShippedRelease-27: 3 region-two and 6 region-eight assertions, `--deploy carries`.
+# RAISED 5499 -> 5510 by DEPL-dShippedRelease-30: 11 region-eight assertions, a draw on a root that is not over and a create that was lost, 18 less the 7 that its own draw retired.
+# RAISED 5510 -> 5512 by DEPL-dShippedRelease-58: 2 region-eight assertions, a recommendation refused ahead of its scoring.
+# RAISED 5512 -> 5541 by DEPL-dShippedRelease-69: 29 region-eight assertions, the hand-over's refusals, a draw's hold, and the draw rows of the lease grammar.
+# RAISED 5541 -> 5548 by DEPL-dShippedRelease-95: 7 region-eight assertions, the epoch of a hand-over.
+# RAISED 5548 -> 5560 by DEPL-dShippedRelease-123: 12 region-eight assertions, `--lease released` and the two fields the door does not set.
+# RAISED 5560 -> 5561 by DEPL-dShippedRelease-125: 1 region-eight assertion, a hand-off's recipe.
+# RAISED 5561 -> 5562 by DEPL-dShippedRelease-138: 1 region-eight assertion, the line of a landing the remote does not hold.
+# RAISED 5562 -> 5563 by DEPL-dShippedRelease-159: 1 region-eight assertion, what a close names to land by.
+FLOOR_ASSERTIONS=5563
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -30121,7 +30136,10 @@ PROLOGUE_ARMS=20
 # RAISED 772 -> 786 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
 # RAISED 786 -> 791 by TOOL-dIndexedDesign-6: the same 5 region-one assertions, see FLOOR_ASSERTIONS.
 # RAISED 791 -> 797 by the fix pass of TOOL-aNamedLanding-1: the same 6 region-one declared-anchor assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=797
+# RAISED 797 -> 800 by the fix pass of DEPL-dShippedRelease-125: DEPL-dShippedRelease-106's 3 parity assertions run in this region, and
+# FLOOR_SHARD_2 had them.
+# RAISED 800 -> 803 by DEPL-dShippedRelease-1: the same 3 region-one assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=803
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -30179,7 +30197,11 @@ FLOOR_SHARD_1=797
 # RAISED 362 -> 363 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 363 -> 375 by TOOL-aProppedDoor-2: the same 12 region-two assertions, see FLOOR_ASSERTIONS.
 # RAISED 375 -> 378 by DEPL-dShippedRelease-106: the same 3 region-two assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=378
+# LOWERED 378 -> 375 by the fix pass of DEPL-dShippedRelease-125: DEPL-dShippedRelease-106's 3 are region one's, see FLOOR_SHARD_1.
+# RAISED 375 -> 386 by DEPL-dShippedRelease-1: the same 11 region-two assertions, see FLOOR_ASSERTIONS.
+# RAISED 386 -> 400 by DEPL-dShippedRelease-4: the same 14 region-two assertions, see FLOOR_ASSERTIONS.
+# RAISED 400 -> 403 by DEPL-dShippedRelease-27: the same 3 region-two assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=403
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
@@ -30222,7 +30244,8 @@ FLOOR_SHARD_2=378
 # RAISED 788 -> 797 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 797 -> 804 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the same 7, see FLOOR_ASSERTIONS.
 # RAISED 804 -> 805 by the fix pass of TOOL-aNamedLanding-2: the same 1 region-three assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=805
+# RAISED 805 -> 808 by DEPL-dShippedRelease-5: the same 3 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=808
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -30268,7 +30291,8 @@ FLOOR_SHARD_3=805
 # RAISED 674 -> 686 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 686 -> 707 by TOOL-aHonedEdge-12: the same 21 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 707 -> 710 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-four landed-tip assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=710
+# RAISED 710 -> 718 by DEPL-dShippedRelease-14: the same 8 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=718
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 # RAISED 343 -> 349 by TOOL-aProppedDoor-3's fix pass: the same 6 region-five assertions, see FLOOR_ASSERTIONS.
@@ -30374,7 +30398,17 @@ FLOOR_SHARD_7=305
 # RAISED 1721 -> 1729 by the fix pass of TOOL-aNamedLanding-2: the same 8 region-eight unread-declaration assertions, see FLOOR_ASSERTIONS.
 # RAISED 1729 -> 1757 by TOOL-aSelfIndexedClose-1: the same 28 region-eight view-render assertions, see FLOOR_ASSERTIONS.
 # RAISED 1757 -> 1770 by the fix pass of TOOL-aSelfIndexedClose-1: the same 13 region-eight assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1770
+# RAISED 1770 -> 1775 by DEPL-dShippedRelease-4: the same 5 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1775 -> 1781 by DEPL-dShippedRelease-27: the same 6 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1781 -> 1792 by DEPL-dShippedRelease-30: the same 11 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1792 -> 1794 by DEPL-dShippedRelease-58: the same 2 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1794 -> 1823 by DEPL-dShippedRelease-69: the same 29 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1823 -> 1830 by DEPL-dShippedRelease-95: the same 7 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1830 -> 1842 by DEPL-dShippedRelease-123: the same 12 region-eight assertions, see FLOOR_ASSERTIONS.
+# RAISED 1842 -> 1843 by DEPL-dShippedRelease-125: the same 1 region-eight assertion, see FLOOR_ASSERTIONS.
+# RAISED 1843 -> 1844 by DEPL-dShippedRelease-138: the same 1 region-eight assertion, see FLOOR_ASSERTIONS.
+# RAISED 1844 -> 1845 by DEPL-dShippedRelease-159: the same 1 region-eight assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1845
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

@@ -48,10 +48,12 @@ later wake runs past; `park-for-owner` writes nothing and prints the park at eve
 period's key, or the owner's terminal release, ends it.
 
 THE LANDED WAKE (DEPL-dShippedRelease-3 S13). A ready row whose `events` names `landed` first asks the remote, in one bounded
-`ls-remote`, for the default branch's tip and its landing records. Where the tip has one, the row runs under the period
-`<tip sha12>`, by the same lease read, budget and `run_cadence_period` as its own period, so one landing wakes it once
-across every node, its own period witnessed or not. A tip with no landing record wakes nothing and prints nothing; a read
-that did not answer prints `cadence — <name> · landed · <why>` and wakes nothing. The row's own period follows either way.
+`ls-remote`, for the default branch's tip and its landing records, and takes the newest landing on that branch: the first
+commit of the tip's first-parent line that has a record, LANDED_WALK commits back at the most, since a build lands its records on top
+of the landing they are of. The tip is fetched only where this clone lacks it and it has no record itself. The row runs under the
+period `<landed sha12>`, by the same lease read, budget and `run_cadence_period` as its own period, so one landing wakes it once
+across every node, its own period witnessed or not, whatever landed on it since. A line with no landing record wakes nothing and prints
+nothing; a read that did not answer prints `cadence — <name> · landed · <why>` and wakes nothing. The row's own period follows either way.
 
     python cadence.py --check                          every row through check_cadence_row: `cadence — <n>
                                                        item(s) registered` exit 0; one `· refused ·` line per
@@ -62,13 +64,16 @@ that did not answer prints `cadence — <name> · landed · <why>` and wakes not
     python cadence.py --fixture --plant <case>         a bare remote and a clone under the host temp dir, the
                                                        `fx-loop` row planted through GOV_CADENCE_POINTS; prints
                                                        `held` or `MISSED`
+    python cadence.py --fixture                        every plant, FIXTURE_JOBS at a time, each in a process of its
+                                                       own; exit 1 where one missed
 
 WHAT IT DOES NOT CHECK: the node's clock against the remote's, so two nodes skewed across a period boundary
 may key one wake to two periods, each still run once (TOOL-dWellOiledMachine-15 narrows it); how long `argv`
 runs, which its caller bounds; a templated catalogue row, so a `host-key` or a `period-key` names an exact
 key; whether every value a `period-key` admits is a period kind, since the tick refuses the value it reads; that an
 event `record.<kind>` names a kind the memory-tree kit registers; a landing under another that landed before any tick ran,
-since the tip alone is asked about; and a program that failed for contention its exit code does not name, which spends one draw.
+since the newest alone is asked about, or one more than LANDED_WALK commits under the tip; and a program that failed for
+contention its exit code does not name, which spends one draw.
 """
 from __future__ import annotations
 
@@ -99,7 +104,8 @@ CADENCE_EVENTS = ("landed",)
 RECORD_EVENT_RE = re.compile(r"record(?:\.[a-z][a-z0-9-]*)+")
 #: The landing records' namespace, one ref per landed sha (DEPL-dShippedRelease-1 S1).
 LANDING_REFS = "refs/gov/landing/"
-READ_BOUND = 60  # seconds the one read of the remote's tip and landing records may take
+READ_BOUND = 60  # seconds the one read of the remote's tip and landing records may take, and the one fetch of that tip
+LANDED_WALK = 200  # commits of the default branch's first-parent line the newest landing is looked for on, from the tip
 VERB_BOUND = 300  # seconds one unattended verb may take, a remote read and push included
 LEASE_CACHE_RE = re.compile(r'^LEASE_CACHE="([^"]+)"', re.M)
 POINT = "point.cadence-items"
@@ -337,24 +343,39 @@ def read_key_value(key) -> str:
     return value if rc == 0 else ""
 
 
-def read_landed_tip() -> str | None:
-    """The default branch's tip as the remote advertises it now where a landing record is kept for it, else None. ValueError
-    naming why where the remote does not say: that is no answer, and never a wake."""
+def read_newest_landing() -> str | None:
+    """The newest landing the default branch holds, as the remote advertises that branch now: the first commit of its first-parent
+    line, LANDED_WALK at the most, that a landing record is kept for, else None. ValueError naming why where the remote does not say,
+    or git does not walk what it said: that is no answer, and never a wake."""
     remote, branch, _observed, refusal = facts.resolve_remote(".")
     if refusal or not remote:
         raise ValueError(refusal or "this clone has no remote")
     env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_TERMINAL_PROMPT": "0"}
-    try:
-        p = subprocess.run(["git", "ls-remote", "--", remote, f"refs/heads/{branch}" if branch else "HEAD", LANDING_REFS + "*"],
-                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=READ_BOUND, env=env)
-    except subprocess.TimeoutExpired:
-        raise ValueError(f"the remote did not answer within {READ_BOUND} s") from None
-    held = {ref: sha for sha, _tab, ref in (ln.partition("\t") for ln in p.stdout.replace("\r", "").splitlines())}
-    tip = held.get(f"refs/heads/{branch}" if branch else "HEAD")
-    if p.returncode != 0 or not tip:
-        raise ValueError(f"the default branch's tip is unread, git ls-remote exited {p.returncode}")
-    return tip if LANDING_REFS + tip in held else None
+    head = f"refs/heads/{branch}" if branch else "HEAD"
+
+    def run_read(*argv):
+        try:
+            p = subprocess.run(["git", *argv], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=READ_BOUND, env=env)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"the remote did not answer git {argv[0]} within {READ_BOUND} s") from None
+        return p.returncode, p.stdout.replace("\r", "")
+    rc, out = run_read("ls-remote", "--", remote, head, LANDING_REFS + "*")
+    held = {ref: sha for sha, _tab, ref in (ln.partition("\t") for ln in out.splitlines())}
+    tip = held.pop(head, None)
+    if rc != 0 or not tip:
+        raise ValueError(f"the default branch's tip is unread, git ls-remote exited {rc}")
+    landed = {ref.removeprefix(LANDING_REFS) for ref in held}
+    if not landed or tip in landed:
+        return tip if landed else None
+    if run_read("cat-file", "-e", tip + "^{commit}")[0] != 0:
+        rc = run_read("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--no-auto-maintenance", remote, head)[0]
+        if rc != 0:
+            raise ValueError(f"the default branch's tip {tip[:8]} is not here, git fetch exited {rc}")
+    rc, out = run_read("rev-list", "--first-parent", f"--max-count={LANDED_WALK}", tip, "--")
+    if rc != 0:
+        raise ValueError(f"the default branch's line under {tip[:8]} is unread, git rev-list exited {rc}")
+    return next((sha for sha in out.split() if sha in landed), None)
 
 
 def run_cadence_row(row, catalogue, now, dry_run) -> None:
@@ -383,12 +404,12 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
         return
     if "landed" in row.get("events", ()):
         try:
-            tip = read_landed_tip()
+            landed = read_newest_landing()
         except (ValueError, OSError) as exc:
             print(f"cadence — {name} · landed · {exc}{dry}")
         else:
-            if tip:
-                run_row_period(name, tip[:12], argv, dry_run)
+            if landed:
+                run_row_period(name, landed[:12], argv, dry_run)
     kind = row["period"] if "period" in row else read_key_value(row["period-key"])
     if not kind:
         print(f"cadence — {name} · {row['period-key']} refused{dry}")
@@ -405,7 +426,7 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
 
 
 def run_row_period(name, period, argv, dry_run) -> None:
-    """The row `name` under the one key `period`, its own period's or a landed tip's: the lease read, then the budget, then the
+    """The row `name` under the one key `period`, its own period's or a landing's: the lease read, then the budget, then the
     run or the budget's ending, one line printed. A landing that wakes a program which keeps failing is so ended by the same
     budget as a day is."""
     say, dry = f"cadence — {name} {period}", " (dry-run)" if dry_run else ""
@@ -497,7 +518,10 @@ PLANTS = {"check": "malformed rows, the fx-loop row alone, two period rows, and 
           "unreachable": "three ticks with the remote at a missing path, then one with it restored",
           "dry-run": "resume-tick.sh --dry-run over the plant",
           "period-key": "four rows on a period-key, four ticks over two dates and two sessions, the last with none",
-          "landed-wake": "a row on `landed`, three ticks before a landing record, two after it, one with the remote gone"}
+          "landed-wake": "a row on `landed`, three ticks before a landing record, two after it, two after a landing with a commit of "
+                         "records on top, one with the remote gone"}
+#: How many plants a bare `--fixture` runs at once, and the seconds one may take, a tick of it bounded by its own 900.
+FIXTURE_JOBS, PLANT_BOUND = 10, 1000
 
 
 def render_cadence_row(name, run, host_key="run.host", period="daily", period_key=None, events=()) -> str:
@@ -680,9 +704,24 @@ def run_cadence_plant(case) -> int:
             check_case(measure_runs() == 2 and f"cadence — {FX_NAME} {tip[:12]} · ran · exit 0 · landed" in late[0]
                        and f"cadence — {FX_NAME} {tip[:12]} · witnessed by" in late[1],
                        f"AC14 one landed tip did not wake the row once: {measure_runs()} run(s)")
+            for message in ("landed too", "records of it"):   # the second alone has no record, and both reach the remote before a tick
+                run_git("commit", "-q", "--allow-empty", "--no-verify", "-m", message, cwd=clone)
+            under = run_git("rev-parse", "HEAD^", cwd=clone).stdout.strip()
+            # pushed from a clone of its own, so the tip is no object the ticking clone holds until it asks
+            run_git("clone", "-q", str(clone), "d")
+            run_git("push", "-q", str(origin), "HEAD:refs/heads/main", f"HEAD^:{LANDING_REFS}{under}", cwd=top / "d")
+            run_git("reset", "-q", "--hard", tip, cwd=clone)
+            run_git("reflog", "expire", "--expire=now", "--all", cwd=clone)
+            run_git("gc", "-q", "--prune=now", cwd=clone)
+            lacks = run_git("cat-file", "-e", under, cwd=clone).returncode != 0
+            late = [run_tick() for _ in range(2)]
+            check_case(lacks and measure_runs() == 3 and f"cadence — {FX_NAME} {under[:12]} · ran · exit 0 · landed" in late[0]
+                       and f"cadence — {FX_NAME} {under[:12]} · witnessed by" in late[1],
+                       f"M9 a landing with a commit of records on top did not wake the row once: {measure_runs()} run(s), its tip "
+                       f"{'absent' if lacks else 'here'} before the tick")
             run_git("remote", "set-url", FX_REMOTE, str(top / "missing.git"), cwd=clone)
             out = run_tick()
-            check_case(measure_runs() == 2 and f"cadence — {FX_NAME} · landed · the default branch's tip is unread" in out,
+            check_case(measure_runs() == 3 and f"cadence — {FX_NAME} · landed · the default branch's tip is unread" in out,
                        "AC14 a remote that did not answer woke the row, or gave no cause")
         elif case == "period-key":
             reg.write_text(FX_POINT + "".join(
@@ -712,10 +751,32 @@ def run_cadence_plant(case) -> int:
     return 1 if misses else 0
 
 
+def run_every_plant() -> int:
+    """A bare `--fixture`, the form the runtime self-test runs of each module: every plant of PLANTS through its own `--plant`, its lines
+    printed whole and in that order, then the count -> 1 where one did not end on its `held` line, else 0."""
+    import concurrent.futures   # here, not at the top: a tick has no use for it
+    def run_plant(case):
+        try:
+            p = subprocess.run([sys.executable, str(HERE / "cadence.py"), "--fixture", "--plant", case], stdin=subprocess.DEVNULL,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=PLANT_BOUND)
+        except subprocess.TimeoutExpired:
+            return False, f"cadence: fixture · {case} · MISSED no exit within {PLANT_BOUND} s"
+        out = (p.stdout + p.stderr).replace("\r", "").rstrip()
+        return p.returncode == 0 and out.endswith(f"cadence: fixture · {case} · held"), out
+    with concurrent.futures.ThreadPoolExecutor(FIXTURE_JOBS) as pool:
+        got = list(pool.map(run_plant, PLANTS))
+    print("\n".join(out for _held, out in got))
+    missed = [case for case, (held, _out) in zip(PLANTS, got) if not held]
+    print(f"cadence: fixture · {len(PLANTS)} plant(s) · {len(missed)} missed" + (f": {' '.join(missed)}" if missed else ""))
+    return 1 if missed or not PLANTS else 0
+
+
 def main(argv) -> int:
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if argv == ["--check"]:
         return cmd_check()
+    if argv == ["--fixture"]:
+        return run_every_plant()
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in PLANTS:
         return run_cadence_plant(argv[2])
     if argv[:1] == ["tick"]:
@@ -744,7 +805,7 @@ def main(argv) -> int:
         return run_cadence_period(argv[1], argv[3], argv[5:])
     print("usage: python cadence.py period weekly|daily|every-session [--at <UTC instant>]"
           " | run <cadence> --period <key> -- <argv>... | --check | tick [--now <UTC instant>] [--dry-run]"
-          f" | --fixture --plant <{'|'.join(PLANTS)}>", file=sys.stderr)
+          f" | --fixture [--plant <{'|'.join(PLANTS)}>]", file=sys.stderr)
     return 2
 
 

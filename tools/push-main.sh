@@ -1991,18 +1991,20 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
 
 # Takes the landed build out of the landing queue, from the EXIT trap once the outcome is recorded, so a landing typed
 # by hand leaves it as `deploy_items.py land` does (DEPL-dShippedRelease-93 S2). Every earlier entry of the build goes,
-# whatever its tree. A landing found already on the remote writes the row too: the lander that made it may have died
-# before this line. A landing the queue admitted and a later step refused takes each of its trees out as well, unless the
+# whatever its tree. A landing found already on the remote takes out the entries whose own commit it holds, a row for each tree of
+# them, since the lander that made it may have died before this line. An entry whose commit it does not hold is another run's of the
+# build and stands. A landing the queue admitted and a later step refused takes each of its trees out as well, unless the
 # loop kit's `land` runs this lander, which names GOV_ADMIT_MARK and writes that row itself (DEPL-dShippedRelease-106 S56). What
 # was landed or refused stands whatever happens here, so a failure is one line and never the exit. WHAT THIS DOES NOT DO:
 # write a row for a landing that admission stopped, whose build keeps its place, for one that names no build, or for one of a
 # build's records alone, landed or refused: it took no place, and an entry of the build is its next run's (DEPL-dShippedRelease-125 S34).
 write_queue_leave() { # -> 0 always; the row's line, or why it was not written
   local out rc stands="The landing stands" why=landed
-  local -a tree=()
+  local -a what=()
   [ -z "$QUEUE_RECORDS$RECORDS_AFTER_CLOSE" ] || return 0
   case "$LAND_CLASS" in
-    landed-gated|landed-ungated|nothing-pushed) tree=(--tree "$(git rev-parse -q --verify "$LAND_SHA^{tree}" 2>/dev/null)") ;;
+    landed-gated|landed-ungated) what=(--tree "$(git rev-parse -q --verify "$LAND_SHA^{tree}" 2>/dev/null)") ;;
+    nothing-pushed) why=contained what=(--sha "$LAND_SHA") ;;
     refused) [ -n "$QUEUE_ADMITTED" ] && [ -z "${GOV_ADMIT_MARK:-}" ] || return 0
              why=refused stands="Nothing was pushed" ;;
     *) return 0 ;;
@@ -2011,11 +2013,11 @@ write_queue_leave() { # -> 0 always; the row's line, or why it was not written
   [ "$rc" != 2 ] || return 0
   out=$QUEUE_WHY
   if [ "$rc" = 0 ]; then
-    out=$("$QUEUE_PY" "$QUEUE_PROGRAM" queue-exit --slug "$SLUG" ${tree[@]+"${tree[@]}"} --why "$why" 2>&1 </dev/null); rc=$?
+    out=$("$QUEUE_PY" "$QUEUE_PROGRAM" queue-exit --slug "$SLUG" ${what[@]+"${what[@]}"} --why "$why" 2>&1 </dev/null); rc=$?
     out=${out//$'\r'/}; out=${out##*$'\n'}
     [ "$rc" != 0 ] || { echo "push-main: $out" >&2; return 0; }
   fi
-  echo "push-main: queue exit not written · ${out:-queue-exit exit $rc}. $stands, and any entry of '$SLUG' keeps its place in the landing queue until deploy_items.py queue-exit --slug $SLUG${tree[*]:+ ${tree[*]}} --why $why is run." >&2
+  echo "push-main: queue exit not written · ${out:-queue-exit exit $rc}. $stands, and any entry of '$SLUG' keeps its place in the landing queue until deploy_items.py queue-exit --slug $SLUG${what[*]:+ ${what[*]}} --why $why is run." >&2
   return 0
 }
 
@@ -2026,7 +2028,9 @@ check_tip_holds() { # tip or empty · sha -> 0 it does
 }
 
 # Writes the outcome record of this landing, from the EXIT trap, with that exit. The class is read in this
-# order: what the remote held before, what it holds now, then the exit. `landed-gated` needs the allow record of
+# order: what the remote held before, what it holds now, then the exit. What it holds now says that THIS landing landed only where the tip
+# read before it lacked the commit, or a push was tried: with neither, the commit is whatever this branch stood on, and another build
+# may have landed it, so a landing that the queue or the ticket held back is `held`. `landed-gated` needs the allow record of
 # this sha AND a real bar's record; a stub, or no record, is `landed-ungated`. A re-run that pushed nothing keeps
 # the prior tip the sha's first record names, since the tip it read itself is the landed commit. A record that says a
 # sha landed is never replaced: a later run adds the class it found as `again` (DEPL-dShippedRelease-78 S52).
@@ -2049,7 +2053,7 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
     cls=nothing-pushed
     [ ! -f "$d/$sha" ] || had=$(sed -n 's/^landing_prior_tip: //p' "$d/$sha")
     [ -z "$had" ] || [ "$had" = "$sha" ] || prior=$had
-  elif [ "$LAND_TRIED" = 0 ] || { [ "$after" != unread ] && check_tip_holds "$after" "$sha"; }; then
+  elif [ "$LAND_TRIED" = 0 ] || { [ -n "$LAND_TRIED$prior" ] && [ "$after" != unread ] && check_tip_holds "$after" "$sha"; }; then
     cls=landed-ungated
     [ "$allow" = none ] || case "$bar" in default|tracked) cls=landed-gated ;; esac
   elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
