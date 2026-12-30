@@ -118,14 +118,14 @@ ids PLAY-dConvergedCharter-45
 | [PLAY-dConvergedCharter-7 — protocols and templates as tag-sliced views, the guides retired, their rationale in units' `help` and the `help/why/` tree under `help.explanation`](spec/2026-11-03-spec-PLAY-dConvergedCharter-7.md) | 17 | 2 | DEFERRED | rev-8 | 2026-11-05 |
 | [PLAY-dConvergedCharter-9 — Skills as level-4 thin entries from their commands' drive rows, renamed `gov-<name>` by upgrade step, the old names forwarded, the prefix and stale-path arms](spec/2026-11-03-spec-PLAY-dConvergedCharter-9.md) | 18 | 2 | DEFERRED | rev-7 | 2026-11-05 |
 | [PLAY-dConvergedCharter-39 — the five renamed `gov-` Skills claimed in the codebase-map dossiers, the drift-audit kit given the dossier it lacks, and the baseline shrunk to match](spec/2026-11-04-spec-PLAY-dConvergedCharter-39.md) | 19 | 2 | DEFERRED | rev-3 | 2026-11-04 |
-| [PLAY-dConvergedCharter-8 — the remaining renderers absorbed, each retired with its last document, and the arm that refuses one retired early](spec/2026-11-03-spec-PLAY-dConvergedCharter-8.md) | 19 | 2 | DEFERRED | rev-2 | 2026-11-03 |
+| [PLAY-dConvergedCharter-8 — the remaining renderers absorbed, each retired with its last document, and the arm that refuses one retired early](spec/2026-11-03-spec-PLAY-dConvergedCharter-8.md) | 19 | 2 | DEFERRED | rev-3 | 2026-11-03 |
 | [PLAY-dConvergedCharter-15 — the hand-written `help/` pages, the kit READMEs, root `README.md` and the runbook migrated: a generated reference half, a how-to half under the docs leg, render parity on both](spec/2026-11-03-spec-PLAY-dConvergedCharter-15.md) | 20 | 2 | DEFERRED | rev-2 | 2026-11-03 |
 | [PLAY-dConvergedCharter-4 — superseded parts retired through ratified proposals: one supersession proposer, its route and the ratification check](spec/2026-11-03-spec-PLAY-dConvergedCharter-4.md) | 21 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 | [PLAY-dConvergedCharter-14 — every part at its fate: the fates table as rows with path globs, and its join run as convergence's exit check](spec/2026-11-03-spec-PLAY-dConvergedCharter-14.md) | 22 | 2 | DEFERRED | rev-2 | 2026-11-04 |
 | [PLAY-dConvergedCharter-18 — the owner's cycle walked by key from a planted build's intake, red on a hop resolved by search or prose](spec/2026-11-03-spec-PLAY-dConvergedCharter-18.md) | 23 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 <!-- /gen:build-units -->
 
-Records: 59 bound to this build, across 4 record folder(s).
+Records: 62 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -196,7 +196,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief.md`, `2026-12-04-prompt-PLAY-dConvergedCharter-2-2-spec-writer.md` and 29 more under prompts/ |
+| briefs | `2026-12-30-prompt-PLAY-dConvergedCharter-8-reader-brief.md`, `2026-12-30-prompt-PLAY-dConvergedCharter-8-2-spec-writer.md` and 32 more under prompts/ |
 | reviews | `2026-11-05-review-PLAY-dConvergedCharter-11-chain-spec-audit-round2.md` (CLEAN WITH FIXES), `2026-11-04-review-PLAY-dConvergedCharter-22-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-11-05-build-PLAY-dConvergedCharter-21-deviation-211.md`, `2026-11-05-build-PLAY-dConvergedCharter-11-deviation-112.md` and 11 more under build/ |
 | research | `2026-12-04-build-PLAY-dConvergedCharter-1-askfold.md`, `2026-11-03-build-PLAY-dConvergedCharter-6-reuse-scout-b.md` and 4 more under build/ |

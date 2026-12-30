@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-8 — the remaining renderers absorbed, each retired with its last document, and the arm that refuses one retired early
 
-**Status:** DEFERRED · rev-2 · 2026-11-03 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 19 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-3 · 2026-11-03 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 19 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0482@c53ca182 whole
 
@@ -14,6 +14,9 @@
 | [2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md](../build/2026-11-04-build-PLAY-dConvergedCharter-1-agent-ledger.md) | log | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-38 PLAY-dConvergedCharter-39 PLAY-dConvergedCharter-40 PLAY-dConvergedCharter-41 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-21 |
 | [2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md](../prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md) | research | PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-18 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-23 |
+| [2026-12-30-prompt-PLAY-dConvergedCharter-8-1-prompt-writer.md](../prompts/2026-12-30-prompt-PLAY-dConvergedCharter-8-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-PLAY-dConvergedCharter-8-2-spec-writer.md](../prompts/2026-12-30-prompt-PLAY-dConvergedCharter-8-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-PLAY-dConvergedCharter-8-reader-brief.md](../prompts/2026-12-30-prompt-PLAY-dConvergedCharter-8-reader-brief.md) | journal | — |
 | [2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md](../reviews/2026-11-04-review-PLAY-dConvergedCharter-1-spec-audit-round1.md) | spec-audit | PLAY-dConvergedCharter-22 PLAY-dConvergedCharter-11 PLAY-dConvergedCharter-17 PLAY-dConvergedCharter-12 PLAY-dConvergedCharter-16 PLAY-dConvergedCharter-5 PLAY-dConvergedCharter-20 PLAY-dConvergedCharter-21 PLAY-dConvergedCharter-23 PLAY-dConvergedCharter-6 PLAY-dConvergedCharter-3 PLAY-dConvergedCharter-19 PLAY-dConvergedCharter-2 PLAY-dConvergedCharter-13 PLAY-dConvergedCharter-1 PLAY-dConvergedCharter-10 PLAY-dConvergedCharter-7 PLAY-dConvergedCharter-9 PLAY-dConvergedCharter-15 PLAY-dConvergedCharter-4 PLAY-dConvergedCharter-14 PLAY-dConvergedCharter-18 |
 
 <!-- /gen:spec-records -->
@@ -47,7 +50,6 @@ renders is still on the legacy list. One renderer of record then holds every ins
   **Readers:** by name: `tools/gate-legs.json:437` (rendered from the kit's row), `tools/govkit/subject-pins.tsv:63`,
   `tools/run-gates/ceiling-evidence.txt:74`, `tools/memory-tree/README.md`, `.gitattributes`,
   `.governance/install.json`, `skills/session-kickoff/manifest-check.sh`, `tools/check-playbook-parity.sh`,
-  `tools/memory-tree/check-verdict-epoch.sh`, `tools/memory-tree/check-verdict-epoch.test.sh`,
   `tools/memory-tree/hygiene-parity.test.sh`, `tools/runtime/gate-guard.test.sh` and
   `tools/govkit/selftest.py` · by value: `tools/run-gates/ceiling-evidence.txt:74`, whose measured
   seconds the runner's ceiling reads, and `tools/govkit/subject-pins.tsv:63`, whose subject the
@@ -149,7 +151,7 @@ and `renderer-retired-last` on PLAY-dOrderedCharter-20 S10's fixture verb.
 - `tools/lexicon/kit.toml`, `tools/drift-audit/kit.toml`, `tools/branch-reconcile/kit.toml`,
   `tools/runtime/kit.toml`
 - `tools/check-kit-placeholders.py`
-- `.gitattributes`, `tools/check-playbook-parity.sh`, `tools/memory-tree/check-verdict-epoch.sh`,
+- `.gitattributes`, `tools/check-playbook-parity.sh`,
   `tools/memory-tree/hygiene-parity.test.sh` (readers of S3)
 
 ### Alternatives rejected
@@ -249,6 +251,9 @@ New arm: tools/workflows/check-protocol-parity.test.sh · covers AC4 · `PAIRS` 
 - rev-2 · 2026-12-03 · §7 · `spawn-guard self-test` added to the leg line, its guard tripped by §4's
   protocol-parity suite, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-3 · 2026-12-30 · §2 S3, §4 · the verdict-epoch check and its test taken out of S3's readers, and the
+  check out of Files touched: `798b75cb79` removed both files, and no file took over their reading of the
+  parity test's name. By the brief 2026-12-30-prompt-PLAY-dConvergedCharter-8-reader-brief; nothing else moved.
 
 ## 10. Reuse audit
 
