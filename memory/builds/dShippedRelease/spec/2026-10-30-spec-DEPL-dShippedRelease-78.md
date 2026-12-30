@@ -42,6 +42,7 @@
 | [2026-12-30-build-DEPL-dShippedRelease-78-triage.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-triage.md) | research | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-widen-70.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-widen-70.md) | widen | — |
 | [2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md) | widen | — |
+| [2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md](../build/2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md) | widen | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md) | journal | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md) | research | — |

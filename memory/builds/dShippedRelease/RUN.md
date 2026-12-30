@@ -662,3 +662,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T14:02:23Z rescope · item add DEPL-dShippedRelease-178 · reason closing diff review round 1, area B, item B1: an offer runs Python the adopter's tree holds, a BLOCKER, promoted to a unit of its own (memory/builds/dShippedRelease/reviews/2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md)
 
 2026-12-30T14:02:25Z rescope · item add DEPL-dShippedRelease-179 · reason closing diff review round 1, area C, item B1: the imported-CI leg passes on an older commit's green, a BLOCKER, promoted to a unit of its own with H1, H2 and H3 of the same functions (memory/builds/dShippedRelease/reviews/2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md)
+2026-12-30T15:09:53Z draw · fix-pass · DEPL-dShippedRelease-125 · 21/256 · 20261230T150953Z-e666ad
+
+2026-12-30T15:09:53Z dispatch · item aa98c703 DEPL-dShippedRelease-125 · reason tools/runtime/waits.py tools/runtime/waits_fixture.py tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py tools/runtime/intake.py tools/runtime/cadence.py tools/runtime/kits_cut.py tools/runtime/selftest.py tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/push-main.sh tools/push-main.test.sh tools/unattended/unattended.test.sh tools/loop/README.md tools/runtime/README.md help/runtime.md help/deploy.md help/releases.md help/landing.md
+
+2026-12-30T15:09:55Z brief · item DEPL-dShippedRelease-125 · reason d81975240678 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-fix-brief.md

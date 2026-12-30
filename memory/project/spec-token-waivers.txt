@@ -18,6 +18,6 @@ tools/unattended/gate-guard.js	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widene
 tools/unattended/gate-guard.fragment.json	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
 govkit selftest <- tools/memory-tree/.memory-tree.conf.example	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
 govkit selftest <- tools/workflows/unattended-build.template.js	1	87042588c419fcb94af06e30a6d0f6e4e360c651	widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63
-spawn-guard self-test <- tools/workflows/unattended-build.template.js	1	87042588c419fcb94af06e30a6d0f6e4e360c651	widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63
 answered-calls self-test <- tools/roles/roles_lib.py	1	248624b77751918c6864c7e6636dd88cdc2859c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67
 kit walk selftest <- tools/unattended/	1	4da670db400d6745e09a704c625d50466ab857bb	widened:2026-12-30-build-DEPL-dShippedRelease-29-widen-77
+spawn-guard self-test <- tools/roles/roles_lib.py	1	aa98c7032f5f34416c28221a1bccc47c6a4bf2ff	widened:2026-12-30-build-DEPL-dShippedRelease-78-widen-83
