@@ -16,4 +16,6 @@ AC4 and a second reading of AC1 and AC2. No suite and no merge bar ran.
 - AC4 — `python tools/memory-tree/record_causes.py --check` — in a fresh clone at the pass commit, exit 0: five READMEs named, `5 cause(s) not
   judged · this clone holds no session binding of node a`, `0 causeless · 0 orphan(s)`. That clone at `0ac52fdf` read `3 causeless · 175 orphan(s)`. In this
   clone, exit 0, `0 cause(s) not judged`.
+  Read again at `a1e3b5ac`, past the merge of main that also reads the `Gov-Session` trailers: `record_causes.py --check` exits 0 in a fresh clone
+  with `0 cause(s) not judged` and `0 causeless · 0 orphan(s)`, since a commit names each session.
 - AC5 — `grep -c 'not judged'` over the three files — 3, 3 and 11, and 0 for each at the base.

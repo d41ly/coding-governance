@@ -16,6 +16,7 @@
 | [2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-1-brief.md) | research | TOOL-aForeignRunner-1 TOOL-aForeignRunner-2 |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold-2.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-fold.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-spec-brief.md) | research | — |
 | [2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md](../prompts/2026-12-30-prompt-TOOL-aForeignRunner-3-unit-brief.md) | research | — |

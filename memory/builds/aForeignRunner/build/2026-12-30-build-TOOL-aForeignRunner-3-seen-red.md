@@ -15,8 +15,17 @@ helpers and no suite around it. Each break was one edit, read, and taken back; t
 - `BINMODE` dropped: the same count fails, and the three cases of the paths batch, which is then asked for fewer paths.
 - A missing answer read as an empty record: the three cases of the records batch fail.
 
+After the fix pass of the closing review's first round, `a1e3b5ac`, the blocks read green at 27 and 9 assertions, and each break fails one arm alone:
+
+- The claim and the row set at the `r` line: the arm whose `awk` is cut inside its last row.
+- An `awk` per unit put back: the whole fork count.
+- The CR branch dropped: the CRLF README.
+- The candidate map declared under another name, in each leg in turn: that leg's reading of the walk.
+
 **Evidences:** TOOL-aForeignRunner-3
 
 - seen-red — `brief-recorded` — red `c5a99c19` — green `c5a99c19` — by the suite's block, one at a time: a read put back into the loop, `BINMODE` dropped, a missing answer read as empty
 - seen-red — `pass-order history` — red `c5a99c19` — green `c5a99c19` — by the suite's block: the call of `read_commit_paths` taken out
 - seen-red — `unattended kit gate` — red `c5a99c19` — green `c5a99c19` — by the suite's block, one at a time: the map's order, the cap on the count, the not-covered mark, a failed batch kept
+- seen-red — `brief-recorded` — red `a1e3b5ac` — green `a1e3b5ac` — by the suite's block, one at a time: the row taken before its terminator, an `awk` per unit, the CR branch dropped, the map renamed
+- seen-red — `pass-order history` — red `a1e3b5ac` — green `a1e3b5ac` — by the suite's block: the map renamed
