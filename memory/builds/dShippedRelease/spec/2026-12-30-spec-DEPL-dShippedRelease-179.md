@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential
 
-**Status:** CLOSED · rev-2 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-3 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,8 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-3-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-4-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-179-5-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-5-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-179-6-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-6-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-adopt-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-adopt-brief.md) | journal | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-179-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-179-fold.md) | research | — |
@@ -45,8 +47,8 @@ the host finished saying about one commit and one job, and keeps the credential 
   where that table says `walk on`. The conclusions that allow it are a closed tuple, `RUN_PASSED`, so a conclusion this
   reader does not know stops the walk. Observed by AC2.
 - **S3** — H2, whose row it is. `derive_row_forms(text, job)` returns the names that GitHub can show for the rows of one job of
-  a workflow's text, and a row is the job's only where one of its forms takes it. The form with ` (` behind the name is there
-  only where the job's block declares a matrix. Observed by AC3 and AC4.
+  a workflow's text, and a row is the job's only where one of its forms takes it and the job's own name is text. The form with
+  ` (` behind the name is there only where the job's block declares a matrix. Observed by AC3 and AC4.
 - **S4** — H2, the ambiguous sibling. `derive_shared_job(text, job)` returns the id of the first other job of the workflow with
   a form that could show a name the imported job's forms take, or None. The leg answers `DEAD PROBE` naming that job.
   `derive_skip` tests it last, so `plan` prints `skipped · the job <id> may show the same name` and `import` refuses. `check`
@@ -57,7 +59,8 @@ the host finished saying about one commit and one job, and keeps the credential 
   through it, so there is one paging loop. Observed by AC5 and AC6.
 - **S6** — H1, at the source. `read_anchor` never repeats the URL. It says that the address is not a github.com repository, or
   that it holds user information and how to take it out. `read_remote_repo(root)`, new beside it, resolves the remote, raises
-  the ladder's own refusal as it stands, and serves `build_host` and `read_remote_verdict`, which each spelled those steps.
+  the ladder's own refusal, or a fixed line in place of one that holds a credential, and serves `build_host` and
+  `read_remote_verdict`, which each spelled those steps.
   Observed by AC7 and AC8.
 - **S7** — H1, at the printers. `print_said`, the stderr line of `run_probe`, and `print_platform` of
   `tools/run-gates/platform_matrix.py` pass their text through the runtime kit's `render_redacted`. Observed by AC9.
@@ -92,11 +95,11 @@ raised `DeadProbe`. It takes the runs at `sha` newest first, as today. For each 
 | The run | Answer |
 |---|---|
 | its `status` is not `completed` | `NONE`, and no jobs are asked for |
-| the workflow's text at `sha` does not read from this clone | `DEAD PROBE` naming the file and the sha |
+| the workflow's text at `sha` does not read from this clone, or holds no `jobs:` key | `DEAD PROBE` naming the file and the sha |
 | another job of that text may show the job's name (S4) | `DEAD PROBE` naming that job |
 | the job has rows, and one of them was not skipped | as today: `RED`, `NONE` or `GREEN` from those rows |
 | `conclusion` is outside `RUN_PASSED`, and the job has no row | `RED`, `run <id> ended <conclusion> and never ran <job>` |
-| `conclusion` is outside `RUN_PASSED`, every row was skipped, and the job's block has a `needs:` key | `RED`, the same line |
+| `conclusion` is outside `RUN_PASSED`, every row was skipped, and the job's block has a `needs:` key or a line no key is read from | `RED`, the same line |
 | every row was skipped | the next run at `sha`, then `walk on` |
 | the text at `sha` holds no such job | the next run at `sha`, then `walk on` |
 | the text at `sha` holds the job, and the run lists no row of it | `DEAD PROBE`, `run <id> lists no <job>, and the file at <sha> holds it` |
@@ -105,12 +108,16 @@ raised `DeadProbe`. It takes the runs at `sha` newest first, as today. For each 
 and so do `action_required`, `stale`, an empty conclusion and any word GitHub adds later.
 
 The last line is a contradiction and no skip. GitHub lists a skipped job as a row, so a completed list without the job means
-that this reader does not know the name. That includes an older commit where the job's `name:` was an expression.
+that this reader does not know the name. That includes an older commit where the job's own name holds an expression: no row is
+taken for such a job, so a run of it that ended well is a `DEAD PROBE`.
 
 ### Whose row it is
 
-A form is a text in which each `${{ }}` stands for any text. `derive_row_forms` gives a job these forms, where `<name>` is what
-`read_job_name` returns:
+A form is a text in which each `${{ }}` stands for any text, and `check_row_name` says whether it takes a shown name. A row is
+the job's where one of its forms takes the row's name and `<name>` is text. Where `<name>` holds an expression no row is the
+job's, since such a form also takes rows of other names, and the job's forms then serve only the comparison with its siblings. The
+matrix form and the workflow form still take the rows behind a name that is text. `derive_row_forms` gives a job these forms,
+where `<name>` is what `read_job_name` returns:
 
 | The job's block | Its forms |
 |---|---|
@@ -126,13 +133,23 @@ is the table's last line and no green.
 `!`, or holds an escape is a name this reader cannot read, and it returns `${{ }}` for it. Today it falls back to the job's id,
 which is a guess. `derive_skip` refuses such a job already, by its test for an expression.
 
+`read_unread_lines` finds the lines at a mapping's own indent that `read_keys` reads no key from, such as a quoted key, an alias
+or a mapping on one line. An item of a list and a closing bracket are none of them. Inside a job such a line may be the key that
+is asked for, so it is never read as an absent one:
+
+- A job with such a line and no `name:` key that is read has the name `${{ }}`, and not its id.
+- A job with such a line counts as one that has a `needs:` key, in the table of "One run, read in order".
+
+`read_jobs_block` reads a `jobs:` key with a comment behind it too. `read_run_text` reads the workflow at the sha for the leg,
+and raises the `DeadProbe` of a text with no `jobs:` key and the one that names a sibling.
+
 `derive_shared_job` compares the imported job's forms with the forms of every other job of the same `jobs:` block, and returns
 the first job that has one in common:
 
 - Against the plain `<name>`, a sibling's form collides where it matches the whole of it.
 - Against `<name> (`, a sibling's form with no wildcard collides where it starts with that text. One with a wildcard collides
   where the text ahead of the wildcard and `<name> (` are equal as far as the shorter of the two goes.
-- A line at the job ids' own indent that is no key `read_keys` reads, as a quoted id is, stands for a job with the form `${{ }}`.
+- A line at the job ids' own indent that `read_unread_lines` finds, as a quoted id is, stands for a job with the form `${{ }}`.
 
 So a sibling called `${{ matrix.suite }}` collides with every job of its workflow. `test (docs only)` collides with `test` only
 where `test` has a matrix: without one, S3 never reads that row as the job's (§8 F4).
@@ -149,15 +166,18 @@ cases in `ci_import.py` take the page into their names.
 
 ### The credential
 
-`tools/run-gates/receipt_fields.py#test_remote_userinfo` is in the same kit and imports nothing but `re`. `read_anchor` uses it
-to choose between two fixed messages. Both keep the words `is not a github.com repository`, which a case reads today. The second
+`tools/run-gates/receipt_fields.py#test_remote_userinfo` is in the same kit and imports nothing but `re`. `check_userinfo(text)`,
+new in `remote_verdict.py`, asks it about the whole text and about each word of it. `read_anchor` uses `check_userinfo` to choose
+between two fixed messages. Both keep the words `is not a github.com repository`, which a case reads today. The second
 adds that the address holds a user name, a token or a password ahead of its host, and `git remote set-url <remote> <address
 without it>`.
 
 `read_remote_repo(root)` runs `resolve_remote`, then `git remote get-url`, then `read_anchor`. Each stop is a `DeadProbe` of its
 own: the ladder's refusal, no remote at all, or a remote with no address. The ladder can quote an address itself, because
-`GOV_REMOTE` or `branch.<name>.remote` may hold one. So a refusal for which `test_remote_userinfo` answers True is replaced by a
-fixed line, which asks for a remote's name in place of an address. Every other refusal is raised as it stands. Today
+`GOV_REMOTE` or `branch.<name>.remote` may hold one. So a refusal for which `check_userinfo` answers True is replaced by a
+fixed line, which asks for a remote's name in place of an address. It has to ask word by word: the pattern for an address of the
+form `user:<secret>@host:path` is anchored at the start of its text, and the ladder puts words ahead of the address, so the whole
+refusal alone would answer False. Every other refusal is raised as it stands. Today
 `read_remote_verdict` loses the refusal, since it hands `read_anchor` an empty string.
 
 `print_platform` gets `render_redacted` through `resolve_kit_dir("runtime", ...)`, as `read_platform_runners` gets its rows.
@@ -192,13 +212,14 @@ chosen, `leg` blames the anchor URL and puts the ladder's reason behind it.
 
 | Minted | Kind | Home |
 |---|---|---|
-| `read_listing`, `read_remote_repo` | functions | `tools/run-gates/remote_verdict.py` |
+| `read_listing`, `read_remote_repo`, `check_userinfo` | functions | `tools/run-gates/remote_verdict.py` |
 | `LIST_PAGES` | constant | `tools/run-gates/remote_verdict.py` |
-| `derive_row_forms`, `derive_shared_job` | functions | `tools/integrations/ci_import.py` |
-| `RUN_PASSED` | constant | `tools/integrations/ci_import.py` |
+| `derive_row_forms`, `derive_shared_job`, `read_unread_lines`, `read_jobs_block`, `read_run_text`, `check_row_name` | functions | `tools/integrations/ci_import.py` |
+| `RUN_PASSED`, `UNREAD_NAME`, `EXPRESSION` | constants | `tools/integrations/ci_import.py` |
 | `load_redactor` | function | `tools/run-gates/platform_matrix.py` |
 
-`lexicon.py --suggest <name> --as py.function` printed OK for each function at `3b68c1862b`.
+`lexicon.py --suggest <name> --as py.function` printed OK at `3b68c1862b` for each function of rev-1. It printed OK at `598c1a667a`
+for those that the build added: `check_userinfo`, `read_unread_lines`, `read_jobs_block`, `read_run_text` and `check_row_name`.
 
 ### Files touched (estimate)
 
@@ -206,7 +227,11 @@ chosen, `leg` blames the anchor URL and puts the ladder's reason behind it.
 - `tools/run-gates/remote_verdict.py`
 - `tools/run-gates/platform_matrix.py`
 - `help/ci-import.md`
-- the files that are generated of these
+- `tools/runtime/dispatch.js`: the inner function of `#checkFileHeld` is renamed `resolveReal`, and nothing else of the file moves
+- `memory/map/generated/symbols.json`, rendered again, and the other files that are generated of these
+
+The rename clears a red of the leg `lexicon naming predicates` that the fix pass of DEPL-dShippedRelease-24 left, since no open
+unit holds that file.
 
 ### Bug classes
 
@@ -318,6 +343,7 @@ credential in an address of a shape `test_remote_userinfo` states that it does n
 
 - rev-1 · 2026-12-30 · initial draft, promoted from item B1 of the closing review's round 1 over area C, with its items H1, H2 and H3.
 - rev-2 · 2026-12-30 · section 7 names the leg `govkit acceptance matrix`: the merge `41b32cc438`, the fix pass of DEPL-dShippedRelease-78, widened that leg's guard to `tools/integrations/`, where this unit writes `ci_import.py`.
+- rev-3 · 2026-12-30 · §2 S3 and S6, §4 One run, read in order, Whose row it is, The credential, Inventory and Files touched · the built unit's deviation records folded, each checked against the pass commit `59cf70fbf2`: 2026-12-30-build-DEPL-dShippedRelease-179-deviation-1504 (a refusal of the remote ladder is asked for a credential word by word too, by `check_userinfo`), 2026-12-30-build-DEPL-dShippedRelease-179-deviation-1505 (inside a job a line no key is read from leaves the name unknown and counts as `needs:`, a `jobs:` key with a comment is read, and a text with none is a dead probe), 2026-12-30-build-DEPL-dShippedRelease-179-deviation-1506 (a job whose own name holds an expression has no row in the leg) and 2026-12-30-build-DEPL-dShippedRelease-179-deviation-1507 (a rename in `tools/runtime/dispatch.js` repairs a red of DEPL-dShippedRelease-24, and the symbol map is rendered again); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-179-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 

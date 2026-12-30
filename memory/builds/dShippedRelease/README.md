@@ -234,16 +234,16 @@ ids DEPL-dShippedRelease-175 DEPL-dShippedRelease-176 DEPL-dShippedRelease-177 D
 | [DEPL-dShippedRelease-145 — `mint-regenerate-kits` runs every kit through `cmd_mint`, so the break its arm names reaches it](spec/2026-11-01-spec-DEPL-dShippedRelease-145.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-30 |
 | [DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing](spec/2026-10-30-spec-DEPL-dShippedRelease-78.md) | 32 | 2 | CLOSED | rev-18 | 2026-12-30 |
 | [DEPL-dShippedRelease-106 — The round-2 spec audit's 79 minors, batched: the rules units 49 to 78 left unstated, their failure states, and the records that named the wrong seam](spec/2026-10-30-spec-DEPL-dShippedRelease-106.md) | 33 | 2 | CLOSED | rev-14 | 2026-12-30 |
-| [DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-125.md) | 34 | 2 | CLOSED | rev-13 | 2026-12-30 |
+| [DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-125.md) | 34 | 2 | CLOSED | rev-14 | 2026-12-30 |
 | [DEPL-dShippedRelease-131 — a refused pin has one way out, and `dispose-landing` admits it](spec/2026-11-01-spec-DEPL-dShippedRelease-131.md) | 35 | 2 | CLOSED | rev-5 | 2026-12-30 |
 | [DEPL-dShippedRelease-138 — the round-4 spec audit's 41 MEDIUM and 10 LOW findings, one batch](spec/2026-11-01-spec-DEPL-dShippedRelease-138.md) | 36 | 2 | CLOSED | rev-13 | 2026-12-30 |
 | [DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green](spec/2026-11-01-spec-DEPL-dShippedRelease-141.md) | 37 | 2 | CLOSED | rev-4 | 2026-12-30 |
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | CLOSED | rev-8 | 2026-12-30 |
-| [DEPL-dShippedRelease-178 — an offer reads the adopter's registry as data and loads no module of the adopter's](spec/2026-12-30-spec-DEPL-dShippedRelease-178.md) | 39 | 2 | CLOSED | rev-1 | 2026-12-30 |
-| [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-30 |
+| [DEPL-dShippedRelease-178 — an offer reads the adopter's registry as data and loads no module of the adopter's](spec/2026-12-30-spec-DEPL-dShippedRelease-178.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-30 |
+| [DEPL-dShippedRelease-179 — the imported-CI leg, its probe and its plan say only what the host finished saying about that commit and that job, and print no credential](spec/2026-12-30-spec-DEPL-dShippedRelease-179.md) | 39 | 2 | CLOSED | rev-3 | 2026-12-30 |
 <!-- /gen:build-units -->
 
-Records: 1590 bound to this build, across 4 record folder(s).
+Records: 1597 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -348,7 +348,7 @@ Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 128 spec(s
 | 36 | `DEPL-dShippedRelease-138` | no |
 | 37 | `DEPL-dShippedRelease-141` | no |
 | 38 | `DEPL-dShippedRelease-144` | no |
-| 39 | `DEPL-dShippedRelease-178`, `DEPL-dShippedRelease-179` | yes |
+| 39 | `DEPL-dShippedRelease-178`, `DEPL-dShippedRelease-179` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -365,11 +365,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 644 more under prompts/ |
+| briefs | `2026-12-30-prompt-DEPL-dShippedRelease-9-fold.md`, `2026-12-30-prompt-DEPL-dShippedRelease-9-build-brief.md` and 650 more under prompts/ |
 | reviews | `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-c-round1.md` (BLOCKED), `2026-12-30-review-DEPL-dShippedRelease-1-closing-diff-review-area-b-round1.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1282.md`, `2026-12-30-build-DEPL-dShippedRelease-9-deviation-1281.md` and 682 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md`, `2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md` and 85 more under build/ |
+| widen | `2026-12-30-build-DEPL-dShippedRelease-78-widen-83.md`, `2026-12-30-build-DEPL-dShippedRelease-78-widen-71.md` and 86 more under build/ |
 | research | `2026-12-30-build-DEPL-dShippedRelease-78-triage.md`, `2026-12-30-build-DEPL-dShippedRelease-144-triage.md` and 25 more under build/ |
 | logs | `2026-12-30-build-DEPL-dShippedRelease-9-1-acceptance-ledger.md`, `2026-12-30-build-DEPL-dShippedRelease-78-fix-round1.md` and 135 more under build/ |
 | open asks | `BACKLOG.md`, 20 open |

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-178 — an offer reads the adopter's registry as data and loads no module of the adopter's
 
-**Status:** CLOSED · rev-1 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39
+**Status:** CLOSED · rev-2 · 2026-12-30 · node d · Tier-2 · base 3b68c1862b · streams deployer · order 39
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-178-deviation-1486.md](../build/2026-12-30-build-DEPL-dShippedRelease-178-deviation-1486.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-178-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-3-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-178-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-adopt-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-adopt-brief.md) | journal | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-178-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-178-fold.md) | research | — |
@@ -64,15 +66,15 @@ names it.
 - Findings H1 to L3 of the same review, which fix passes take.
 - `tag_index.load_extractors`, `overlay_rows.read_kind_source` or any other file of the playbook kit. In an adopter's
   own session its own reader is its own code, and loading it there is right.
-- The files outside the tree that a `schema` path of the adopter's `kinds.toml` can name. They are read as TOML and
-  never run, so they are not this class. §4 states the gap.
+- The bound on a `schema` path of the adopter's `kinds.toml`. Such a file is read as TOML and never run, so it is not
+  this class, and the fix pass of DEPL-dShippedRelease-24 already refuses one outside the tree: §4 Evidence.
 - A new disposition, exit or closing line of `offer.py run`.
 
 ### Edges
 
 - **consumes-from** external — two built units of this build, whose specs this one may not edit to take the edge back: DEPL-dShippedRelease-16's offer and the census S5 extends, and DEPL-dShippedRelease-78 S60's `REPORT_PROGRAM` and `read_offer_composition`
 - **consumes-from** external — the fix pass over DEPL-dShippedRelease-78, which changes `derive_offer_disposition` and the offer's report in this same file and lands first
-- **hands-off** external — the bound on a `schema` path of the adopter's register, for the owner of the row reader
+- **consumes-from** external — the bound on a `schema` path of the adopter's register, `check_schema_path` of the row reader, which the fix pass of DEPL-dShippedRelease-24 landed first
 - **overlaps** `tools/govkit/registry.toml` — this unit writes the `guard` of the one row `offer selftest`, and touches no other row
 - **overlaps** `tools/gate-legs.json` — the render of that row, made again from the registry on any merge
 - **overlaps** `memory/guides/SESSION-KICKOFF.md` — the `last-audit` stamp alone, which each lander sets anew
@@ -95,9 +97,10 @@ Read at `782b6f34f5`. The two canaries of the first two bullets were seen there,
   kind's schema, `principles.toml`, the leg manifest, the overlay, the policy file, the memory tree's conf, the change records and the
   blobs a `source` names. The programs it starts, `policy.py` and `check_roles.py`, are found by `resolve_kit_dir`
   from gov's own kit folder. `load_extractors` is the one place that loads a module from a folder the tree decides.
-- One path is not bounded: `overlay_rows.py#read_schema_file` joins the register's `schema` value to the root, so
-  an absolute one, or one with `..`, names a file of gov's machine. It is parsed as TOML, and a refusal can quote a
-  value of it.
+- The register's `schema` value is bounded, and nothing was built for it here. The fix pass of DEPL-dShippedRelease-24
+  landed after the commit above and before this unit's pass: `tools/playbook/overlay_rows.py#check_schema_path` refuses
+  by name a value that leaves the tree, before a file is opened. The report of an offer then ends unread, by the
+  sentence it already had.
 
 ### The program
 
@@ -176,8 +179,10 @@ rather than a name, a folder of the adopter's put on `sys.path` ahead of gov's, 
 
 | New name | Where | Cell |
 |---|---|---|
-| `REPORT_SITES`, `LOADERS` | `tools/govkit/offer.py` | constants, ungraded by the function cells |
+| `REPORT_SITES`, `LOADERS`, `REPORT_BREAKS` | `tools/govkit/offer.py` | constants, ungraded by the function cells |
 | `derive_report_census`, `check_reader_case` | `tools/govkit/offer.py` | the lexicon's verb cells for Python functions |
+| `read_imported`, `derive_named`, `test_loader`, `read_module`, `read_report_modules` | `tools/govkit/offer.py`, under the census | the same cells |
+| `load_row_fixture`, `build_reader_tree`, `build_reader_gov` | `tools/govkit/offer.py`, under the cases | the same cells |
 | `load_own`, `read_nothing` | inside `REPORT_PROGRAM` | text, read by no cell |
 | `readers`, `reader-beside`, `reader-path`, `reader-shadow`, `reader-own` | `CASES` and `PLANTS` | plant names |
 | `census-report-unpinned`, `census-report-import`, `census-report-site` | `CENSUS` | plant names |
@@ -193,17 +198,22 @@ does. Each tree holds the fixture's kind, one overlay row of it, and the kind `r
 - `reader-shadow` gives `read_offer_composition` a scratch copy of gov's kits, whose registry names a reader in a
   module of its own, and an adopter with a module of the same name.
 - `reader-own` names `tag_index:read_roles_rows` over one role file.
-- Each of the first three also runs with the line that sets the pin taken out of the program, and there the canary
-  has to appear. A canary nobody has seen fire proves nothing.
+- Each of the first three also composes the report with the line that sets the pin taken out of the program, and there
+  the canary has to appear. A canary nobody has seen fire proves nothing. For `reader-beside` and `reader-path` that
+  second run is `read_offer_composition` over the same tree and not a second whole offer: the offer is made once, with
+  the pin in place.
 
 ### Files touched (estimate)
 
 - `tools/govkit/offer.py` — S1 to S5.
+- `tools/govkit/selftest.py` — S5, an arm for each finding of the program's census, since its plants run in no leg of
+  their own. One git read of it goes through `run_gov_git`, which repairs the red of the leg `encoding posture`.
 - `tools/govkit/registry.toml` — S6, the `guard` of the `[[exempt_leg]]` row `offer selftest`. The folder
   `{prefix}/memory-tree/` takes the place of the one file of it named there.
 - `tools/gate-legs.json` — the render of that row, by the leg factory's `--write`.
 - `memory/guides/SESSION-KICKOFF.md` — its `last-audit` re-stamp, since the leg manifest is a path it watches.
 - `help/offers.md` — S7.
+- `memory/map/generated/symbols.json` — the symbol index, rendered again.
 
 ### Bug classes
 
@@ -220,7 +230,7 @@ does. Each tree holds the fixture's kind, one overlay row of it, and the kind `r
 
 ## 5. Production-readiness checklist
 
-- security — the unit is a deny-by-default admission. The adopter's tree is untrusted input to a process with the owner's rights, and after it no module name, path or file of that tree decides what is loaded. What stays open is a `schema` path that is read and not run, §3.
+- security — the unit is a deny-by-default admission. The adopter's tree is untrusted input to a process with the owner's rights, and after it no module name, path or file of that tree decides what is loaded. A `schema` path that leaves that tree is refused before a file is opened, by the bound §4 Evidence names.
 - perf / scale — the report gains one read of gov's own registry. The four halves cost about 20 seconds with their world on node d (PINNED on 2026-12-30, a scratch probe of two whole offers), inside the leg's ceiling, and three more folders select the leg on more bars.
 - error / empty / loading states — a registry with no `rows` key reads as today. A kind whose `source` holds nothing asks no reader, so it has no `unread` line. A registry of gov's that does not read makes the whole report unread, by name.
 - observability — the order names each kind that was not read and its reader; the census prints one line for each site, with the way to it.
@@ -268,6 +278,8 @@ New arm: tools/govkit/offer.py · covers AC1 AC2 AC3 AC4 · the case `readers`, 
 
 New arm: tools/govkit/offer.py · covers AC5 AC6 · the census of the program, its failing cases the three plants `census-report-unpinned`, `census-report-import` and `census-report-site` · none
 
+New arm: tools/govkit/selftest.py · covers AC5 AC6 · an arm for each finding of the program's census, its failing cases the breaks of `REPORT_BREAKS` and rows of `REPORT_SITES` that say what is not so · none
+
 ## 8. Open questions
 
 - **F1** — What does an offer do for an adopter whose registry names a reader gov's does not hold? (a) It goes on as
@@ -281,6 +293,7 @@ New arm: tools/govkit/offer.py · covers AC5 AC6 · the census of the program, i
 ## 9. Revision log
 
 - rev-1 · 2026-12-30 · initial draft, promoted from item B1 (BLOCKER) of the closing diff review's round 1 over area B.
+- rev-2 · 2026-12-30 · §3 and its Edges, §4 Evidence, Inventory, The cases and Files touched, §5's security line, §7 · the built unit's deviation records folded, each checked against the pass commit `5959856a21`: 2026-12-30-build-DEPL-dShippedRelease-178-deviation-1484 (the `schema` path is bounded by the fix pass of DEPL-dShippedRelease-24, so §3 and §5 leave nothing open and the edge is one this unit consumes), 2026-12-30-build-DEPL-dShippedRelease-178-deviation-1485 (`tools/govkit/selftest.py`, the symbol index and nine more names of `offer.py`; §7 gains the arm line) and 2026-12-30-build-DEPL-dShippedRelease-178-deviation-1486 (the run with the pin out composes the report alone).
 
 ## 10. Reuse audit
 

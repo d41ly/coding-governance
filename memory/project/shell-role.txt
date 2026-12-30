@@ -86,7 +86,7 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	237	fcd2a84b64bf81151f5ab925090cfa1fa3f7fe3f	widened:2026-12-29-build-TOOL-aNamedLanding-1-widen-6
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/process-monitor/adopt-process-monitor.test.sh	436	af0b0f0b143b284f3dc8d6b94d26dc3604910cc5	widened:2026-12-27-build-TOOL-aSparedStart-3-widen-4
-tools/push-main.sh	2455	87cb5820c0ba983f1fcfd2c5aa8a4ba4871b797e	widened:2026-12-30-build-DEPL-dShippedRelease-125-widen-78
+tools/push-main.sh	2456	598c1a667a9f7032a5db52583375311febfe5adf	widened:2026-12-30-build-DEPL-dShippedRelease-125-widen-87
 tools/push-main.test.sh	2987	7d47d05e2ad9c63782e55a46464a6ff7d59b8c34	widened:2026-12-30-build-DEPL-dShippedRelease-144-widen-82
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
