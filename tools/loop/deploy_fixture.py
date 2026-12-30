@@ -152,18 +152,23 @@ FX_UNITS = "TOOL-fixture-1 TOOL-fixture-2"
 FX_RUN = "memory/builds/%s/RUN.md" % di.FX_BUILD
 #: The session of the build run that takes a spec run's lease over, another than the world's own.
 FX_SID_NEXT = "00000000-0000-4000-8000-000000000093"
-#: One `--deploy field` call whose first push waits for another clone's whole call, so the two overlap by construction
-#: and the first must lose its compare-and-swap once: `$2` the marker, `$3` the other clone, `$4` the driver, `$5` the
-#: sha, `$6` and `$7` the other's key and value, `$8` and `$9` this one's.
+#: One `--deploy field` call each push of which waits for another clone's whole call, while that one has a value left to write, so the
+#: two overlap by construction and this one loses its compare-and-swap once for each value: `$2` the log of its pushes, `$3` the
+#: other clone, `$4` the driver, `$5` the sha, `$6` and `$7` this one's key and value, `$8` the other's key and `$9` on its values.
 FX_BEATEN = r'''load_driver_conf || exit 2
 eval "$(declare -f write_gov_ref | sed '1s/^write_gov_ref/write_gov_ref_held/')"
-MARK=$2 OTHER=$3 DRIVE=$4 SHA=$5 KEY=$6 VALUE=$7
+MARK=$2 OTHER=$3 DRIVE=$4 SHA=$5 MINE=$6 WANT=$7 KEY=$8; shift 8; VALUES=("$@")
 write_gov_ref() {
-  if [ ! -f "$MARK" ]; then : > "$MARK"; ( cd "$OTHER" && bash "$DRIVE" --deploy field "$SHA" "$KEY" "$VALUE" ); else echo again >> "$MARK"; fi
+  local n
+  echo push >> "$MARK"; n=$(grep -c . "$MARK")
+  [ "$n" -gt "${#VALUES[@]}" ] || ( cd "$OTHER" && bash "$DRIVE" --deploy field "$SHA" "$KEY" "${VALUES[n-1]}" )
   write_gov_ref_held "$@"
 }
-( main --deploy field "$SHA" "$8" "$9" )
+( main --deploy field "$SHA" "$MINE" "$WANT" )
 '''
+#: The setter of the core item, `$2` to `$4` its sha, key and value, beaten to each of its three pushes: the log, the other clone and
+#: the driver go in it.
+FX_OUTRUN = 'set -- "$1" "%s" "%s" "%s" "$2" "$3" "$4" distill first second third\n' + FX_BEATEN
 #: The loop kit's program as the driver runs it, with one thing about it changed.
 FX_PROGRAM = '''import sys
 sys.dont_write_bytecode = True
@@ -526,10 +531,10 @@ def check_landing_field_race(w):
     w.check("no record reads absent", rc == 1 and said.strip() == "landing — %s · absent" % sha[:8], (rc, said.strip()))
     write_landing_plant(w, sha)
     mark = w.top / "beaten"
-    rc, said = di.run_queue_driver(w.a, FX_BEATEN, mark.as_posix(), w.b.as_posix(), DRIVER.as_posix(), sha, "core",
-                                   "green", "distill", "confirmed · 2 row(s)")
+    rc, said = di.run_queue_driver(w.a, FX_BEATEN, mark.as_posix(), w.b.as_posix(), DRIVER.as_posix(), sha, "distill",
+                                   "confirmed · 2 row(s)", "core", "green")
     lost = mark.read_text(encoding="utf-8").split() if mark.is_file() else None
-    w.check("the beaten write lost once and was applied again", rc == 0 and lost == ["again"], (rc, lost, said))
+    w.check("the beaten write lost once and was applied again", rc == 0 and lost == ["push"] * 2, (rc, lost, said))
     argv = [resolve_bash(DRIVER), DRIVER.as_posix(), "--deploy", "field", sha]
     pair = [subprocess.Popen([*argv, key, value], cwd=str(clone), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, env=read_clean_env())
@@ -1221,10 +1226,11 @@ def check_review_range(w, sha, pin):
     check_review_derived(w, sha, pin, parent)
 
 
-def run_landing_pin(w, sha, home=None):
-    """The process `review_pin.py --landing <sha>` run in the clone `a`, the module at `home` or the shipped one."""
+def run_landing_pin(w, sha, home=None, clone=None):
+    """The process `review_pin.py --landing <sha>` run in `clone`, the clone `a` where none is given, the module at `home` or the shipped
+    one."""
     home = home or di.resolve_kit_dir("workflows", "review_pin.py", KIT)
-    return subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", sha], cwd=str(w.a), stdin=subprocess.DEVNULL,
+    return subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", sha], cwd=str(clone or w.a), stdin=subprocess.DEVNULL,
                           capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
 
 
@@ -2022,37 +2028,150 @@ def check_review_unfired(w, sha):
             "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
 
 
-def check_review_unpinned(w, sha):
-    """DEPL-dShippedRelease-125 AC21 over the green landing of `sha`, whose own tree owes it a review, on a node with no outcome record of
-    it: no prepared merge is under it, so the pin refuses. Two walks fire nothing, leave the field and raise one owner item, which
-    names the class. The owner's reason disposes the landing by a report that states no range, and the close's term takes that report
-    while the pin refuses with that class, and no longer once it answers. Every plant is taken back, the field `unfired` again."""
-    record, unit = di.resolve_outcome_path(sha, w.a), "TOOL-%s-1" % di.FX_BUILD
-    kept = record.read_bytes()
-    record.unlink()
-    ref = "%s/%s" % (di.LANDING_NS, sha)
-    stood = w.read_ref(ref)
-    write_landing_plant(w, sha, units=unit, core="green")
-    got = [w.run_verb(w.a, "review", di.FX_BUILD, sha) for _walk in range(2)]
+def render_unranged_reports(honest, refused, span):
+    """`{what: (a report, what the close reads of it, what its disposal says)}` over a landing whose pin refuses with the class
+    `refused`: `honest`, the one `dispose-with-reason` writes there, then each that is not it, one thing changed, the last stating `span`.
+    What the close reads is '' for a pass. `pin` is either's word for the pin's own refusal, and `none` the disposal's for a report that
+    states no range; '' where the disposal is not asked, which reads what the close does, by the one function."""
+    row, head = next(ln for ln in honest.splitlines() if ln.startswith("| 1 |")), "## Verdict: BLOCKED"
+    return {
+        "blocked, at the class the pin refuses with": (honest, "", ""),
+        "CLEAN WITH FIXES": (render_report_fault(honest, head, "## Verdict: CLEAN WITH FIXES"), "forged · landing", "none"),
+        "blocked, at another class": (render_report_fault(honest, di.PIN_REF + refused, di.PIN_REF + "no-tip"), "forged · landing", "none"),
+        "blocked, at the landing and no class": (render_report_fault(honest, di.PIN_REF + refused, "landing:%s" % span[1][:8]),
+                                                 "forged · landing", ""),
+        "blocked on a second finding": (render_report_fault(honest, row, row + "\n" + row.replace("| 1 |", "| 2 |")),
+                                        "forged · landing", ""),
+        "blocked, at that class, stating a range": (render_report_fault(honest, head, "**Reviewed range:** `%s...%s`.\n%s" % (
+            *span, head)), "pin", "pin")}
+
+
+def check_unranged_reports(w, sha, prior):
+    """DEPL-dShippedRelease-131 AC2 and AC3 over the landing of `sha`, owed a review and nobody's yet, which the clone `a` can pin no range
+    of: each report of `render_unranged_reports` asked of the disposal and of the close's term, which read one test. The one that is
+    admitted is the disposal's to write, so here the term alone is asked of it. Then that same report where the pin answers, the lander's
+    record naming `prior` planted, and where its read is dead, in a clone cut short: neither lets it by. The field and the requests stay
+    as they were throughout."""
+    ref, wrote = "%s/%s" % (di.LANDING_NS, sha), []
+
+    def read_state():
+        return w.read_ref(ref), sorted(p.name for p in (w.a / ".git/requests").glob("*")), dict(read_record(w, w.b, sha)[2])["review"]
+
+    def run_disposal(text, clone=w.a):
+        """`(the exit, the line, the report's path)` of the disposal of a report of `text` in `clone`, which is taken away after."""
+        path = "memory/builds/%s/reviews/2026-01-01-review-TOOL-%s-1-unranged.md" % (di.FX_BUILD, di.FX_BUILD)
+        write_fixture_files(clone, {path: text})
+        rc, said = w.run_verb(clone, "dispose-landing", sha, path)
+        (clone / path).unlink()
+        return rc, said, path
+
+    def read_term(text, clone=w.a):
+        count = text.count("| confirmed |")
+        with mock.patch.object(di, "read_landing_report", lambda *_args: (count, "r.md", text)):
+            try:
+                return di.check_review_field(di.FX_BUILD, sha, "disposed · %d finding(s) · r.md" % count, clone)
+            except ValueError as e:
+                return "refused · %s" % e
+    stood = read_state()
+    with mock.patch.object(di, "write_landing_report", lambda _say, _sha, _got, text, _root: wrote.append(text) or 0):
+        rc, said = w.run_verb(w.a, "dispose-with-reason", sha, "--reason", "no merge is here to review")
+    why = "linear-history · this node holds no outcome record of %s, and the tip before it is not derived: prior-underived · no merge the " \
+          "lander prepared is on the first-parent line of %s" % (sha[:8], sha)
+    w.check("DEPL-dShippedRelease-131 S2: the report of a landing with no range here states none, and its finding is placed at the class",
+            (rc, said) == (0, "dispose-with-reason — %s · no range · %s\n" % (sha[:8], why)) and len(wrote) == 1 and
+            "| 1 | owner | pin:linear-history | confirmed | " in wrote[0] and "Reviewed range" not in wrote[0] and sha[:7] + "`" not in wrote[0],
+            (rc, said, wrote))
+    if not wrote:
+        return
+    unnamed = (2, "dispose — %s · report states none\n" % sha[:8])
+    for what, (text, term, disposal) in render_unranged_reports(wrote[0], "linear-history", (prior, sha)).items():
+        got = read_term(text)
+        w.check("DEPL-dShippedRelease-131 S3 and S5: on a refused pin the close reads a report that is %s as %s" % (
+            what, {"": "passed", "pin": "the pin's own refusal"}.get(term, term)), got == ("pin refused · " + why if term == "pin" else term), got)
+        if disposal:
+            rc, said, path = run_disposal(text)
+            w.check("DEPL-dShippedRelease-131 AC3: and its disposal is refused by the whole line, the field as it was", (rc, said) == (
+                unnamed if disposal == "none" else (2, "landing — refused · the report %s disposes nothing: %s\n" % (path, why))) and
+                read_state() == stood, (rc, said))
+    outcome = di.resolve_outcome_path(sha, w.a)
+    write_fixture_files(outcome.parent, {sha: "class: landed-gated\nlanding_prior_tip: %s\nallow: %s\nrun: plant\nbar: default\n" % (prior, sha)})
+    pinned, got, term = run_landing_pin(w, sha).returncode, run_disposal(wrote[0]), read_term(wrote[0])
+    outcome.unlink()
+    w.check("DEPL-dShippedRelease-131 AC2: where the pin answers that report disposes nothing, printing none, and the close calls it forged", (
+        pinned, got[:2], term) == (0, unnamed, "forged · landing") and read_state() == stood, (pinned, got, term))
+    check_shallow_pin(w, sha, prior, wrote[0], why, run_disposal, read_term)
+    w.check("DEPL-dShippedRelease-131 S4: and nothing of it moved the record or filed a request", read_state() == stood and stood[2] ==
+            "unfired", read_state())
+
+
+def check_shallow_pin(w, sha, prior, honest, why, run_disposal, read_term):
+    """That landing on a clone cut short at it, whose history holds as little to pin by as one with no merge does and says nothing of
+    the landing: the pin refuses with no class, in each of the three ways that a history is what it read, so the disposal, the owner's
+    and the harness's, and the close are each a dead read of `honest`, the report that `why`, the whole clone's refusal, admits."""
+    cut = w.top / "cut"
+    run_fixture_git(w.top, "clone", "-q", "--depth", "1", w.hub.as_uri(), cut.as_posix())
+    outcome = di.resolve_outcome_path(sha, cut)
+    above = run_fixture_git(cut, "commit-tree", sha + "^{tree}", "-p", sha, "-m", "no run record")
+    said_of = "review_pin: REFUSED, --landing: this clone is shallow, so what it lacks may say otherwise: git fetch --unshallow · "
+    first = why.partition(" · ")[2] + ", as far as this shallow clone holds it"
+    got, want = {}, {
+        "no prepared merge": (sha, None, first),
+        "a recorded tip it lacks": (sha, prior, "the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], prior)),
+        "a range with no run record": (above, sha, "the newest commit of %s..%s on a run record writes 0 of them, so whose review this is "
+                                       "stays unsaid" % (sha[:8], above[:8]))}
+    for what, (landed, tip, _said) in want.items():
+        if tip:
+            write_fixture_files(outcome.parent, {landed: "class: landed-gated\nlanding_prior_tip: %s\nrun: plant\n" % tip})
+        p = run_landing_pin(w, landed, clone=cut)
+        got[what] = p.returncode, p.stdout, p.stderr.strip()
+        if tip:
+            (outcome.parent / landed).unlink()
+    w.check("DEPL-dShippedRelease-131: a clone cut short refuses the pin with no class, whatever its history lacks", got == {
+        what: (2, "", said_of + said) for what, (_landed, _tip, said) in want.items()}, got)
+    dead = "dead probe · %s --landing read no pin, exit 2 · %s" % (di.PIN_SCRIPT, (said_of + first)[:200])
+    rc, said, path = run_disposal(honest, cut)
+    w.check("DEPL-dShippedRelease-131: so its disposal there is a dead read by the whole line, and the close's term is one too", (rc, said) == (
+        2, "landing — refused · the report %s disposes nothing: %s\n" % (path, dead)) and read_term(honest, cut) ==
+        "refused · " + dead, (rc, said, dead))
+    got = w.run_verb(cut, "dispose-with-reason", sha, "--reason", "no merge is here to review")
+    w.check("DEPL-dShippedRelease-131: and the owner's reason writes no report there", got == (
+        2, "deploy.dispose-with-reason — refused · %s\n" % dead) and read_git(cut, "status", "--porcelain")[1] == "", got)
+
+
+def check_linear_landing(w):
+    """DEPL-dShippedRelease-131 AC1 and DEPL-dShippedRelease-125 AC21 over one landing whose own tree owes it a review, pushed with no
+    prepared merge under it from a node that holds no outcome record of it, so the pin refuses. The walk fires nothing, leaves the field and
+    raises one owner item, which names the class, however often it is asked. Between that and the answer `check_unranged_reports`. The
+    owner's reason then disposes the landing by a report that states no range, and the walk run again lands that report and closes the
+    build on it. Once the pin answers the close's term takes it no longer."""
+    prior = write_engine_world(w, "in-place", policy=FX_OWED)
+    sha = write_closed_run(w)
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    write_core_plant(w, sha, "GREEN")
+    got = [run_deploy(w, w.a, "run", di.FX_BUILD, sha), w.run_verb(w.a, "review", di.FX_BUILD, sha)]
     items, folder = di.read_build_items(di.REVIEW_ITEM, di.FX_BUILD, w.a, "%s-linear-history" % sha[:12]), "memory/builds/%s/reviews" % di.FX_BUILD
     w.check("DEPL-dShippedRelease-125 AC21: over a refused pin no walk fires a review, the field stays, and one item names the class", all(
         rc == 3 and "review — %s · unfired · pin refused · linear-history · this node holds no outcome record of " % sha[:8] in said and
-        '"trigger": ' not in said for rc, said in got) and dict(read_record(w, w.b, sha)[2])["review"] == "unfired" and
+        FX_FIRED not in said for rc, said in got) and dict(read_record(w, w.b, sha)[2])["review"] == "unfired" and
         len(items) == 1, (got, items))
+    check_unranged_reports(w, sha, prior)
     rc, said = w.run_verb(w.a, "dispose-with-reason", sha, "--reason", "no merge is here to review")
     field = dict(read_record(w, w.b, sha)[2])["review"]
-    [path] = (w.a / folder).glob("*-landing-%s.md" % sha[:8])
-    text = path.read_text(encoding="utf-8")
-    with mock.patch.object(di, "read_landing_report", lambda *_args: (1, path.name, text)):
-        held = [di.check_review_field(di.FX_BUILD, sha, field, w.a)]
-        record.write_bytes(kept)
-        held.append(di.check_review_field(di.FX_BUILD, sha, field, w.a))
-    w.check("DEPL-dShippedRelease-125 AC21: the owner's reason disposes it, its report placed at that class, and the term takes the report "
-            "only while the pin refuses so", rc == 0 and field == "disposed · 1 finding(s) · %s/%s" % (folder, path.name) and
-            "| 1 | owner | pin:linear-history | confirmed | " in text and "Reviewed range" not in text and
-            held == ["", "forged · landing"], (rc, said, field, held, text))
-    path.unlink()
-    run_fixture_git(w.hub, "update-ref", ref, stood)
+    report = field.rpartition(" · ")[2]
+    w.check("DEPL-dShippedRelease-131 AC1: the owner's reason disposes it by one finding", rc == 0 and report.startswith(folder) and
+            field == "disposed · 1 finding(s) · " + report and said.endswith("dispose — %s · %s\n" % (sha[:8], field)), (rc, said, field))
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    made = di.read_close_commit(di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.a)
+    line = read_git(w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made or "HEAD")[1]
+    w.check("DEPL-dShippedRelease-131 AC1: and the walk run again lands the report and the build's transition, and closes on it", rc == 0 and
+            "close — %s · closed · %s\n" % (di.FX_BUILD, sha[:8]) in said and "held" not in said and "forged" not in said and made and
+            line.startswith("deploying -> landed · build=%s · item=%s" % (di.FX_BUILD, di.CLOSE_ITEM)) and
+            "| pin:linear-history |" in read_git(w.hub, "show", "main:" + report)[1], (rc, said[-1500:], made, line))
+    held = [di.check_review_field(di.FX_BUILD, sha, field, w.a)]
+    write_fixture_files(di.resolve_outcome_path(sha, w.a).parent, {sha: "class: landed-gated\nlanding_prior_tip: %s\nrun: plant\n" % prior})
+    held.append(di.check_review_field(di.FX_BUILD, sha, field, w.a))
+    w.check("DEPL-dShippedRelease-125 AC21: the close's term takes that report only while the pin refuses so", held == ["", "forged · landing"], held)
 
 
 def check_clean_record(w, sha, other):
@@ -3486,7 +3605,6 @@ def check_core_routes(w):
         w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
-    check_review_unpinned(w, green)
     check_review_unfired(w, green)
     check_clean_record(w, green, red)
     check_review_report(w, green, red, *disposed)
@@ -3661,6 +3779,29 @@ def check_core_unplanted(w):
     with mock.patch.object(di, "run_queue_driver", lambda *_args: (1, ["Traceback: planted"])):
         got = di.write_core_fields(green, {"core": "green"}, {}, w.a)
     w.check("S3: a setter that crashed is no absent record", got == di.NOT_RECORDED, got)
+    check_field_outrun(w, green)
+
+
+def check_field_outrun(w, sha):
+    """DEPL-dShippedRelease-106 AC27 over the landing of `sha`, green and on record: another clone writes a field of that record ahead of
+    each push of the core item's own write. The setter gives up at the third, exit 3, and the item ends on a write not made, exit 2 and
+    neither a wait nor a pending record, so the walk stops there. What the other wrote last stands."""
+    write_core_plant(w, sha, "GREEN")
+    write_landing_plant(w, sha)
+    mark, ended, real = w.top / "outrun", [], di.run_queue_driver
+    setter = FX_OUTRUN % (mark.as_posix(), w.b.as_posix(), DRIVER.as_posix())
+
+    def run_logged(root, script, *args):
+        got = real(root, script, *args)
+        ended.extend([got[0]] if script == setter else [])
+        return got
+    with mock.patch.multiple(di, SET_FIELD_SH=setter, run_queue_driver=run_logged):
+        rc, said = w.run_verb(w.a, "core", di.FX_BUILD, sha)
+    lost, held = said.splitlines()[-2:], dict(read_record(w, w.b, sha)[2])
+    w.check("DEPL-dShippedRelease-106 AC27: a write that lost its compare-and-swap three times exits 3, and the core item 2 with nothing recorded",
+            (ended, rc, mark.read_text(encoding="utf-8").split(), lost[1:]) == ([3], 2, ["push"] * 3, [
+                "core — %s · green · not recorded" % sha[:8]]) and lost[0].startswith("landing — %s · not written · lost 3 times: " % sha[:8]) and
+            (held["core"], held["distill"]) == ("pending", "third"), (ended, rc, said, held))
 
 
 # ------------------------------------------------------------------------------- the walk and its items
@@ -5061,6 +5202,8 @@ CASES = {
                                    check_late_beside, {}),
     "release-walk": ("one landing held whole for its release, taken over, tombstoned, and closed by the sweep once it verified",
                      check_release_walk, {}),
+    "review-owed-linear-history": ("one landing whose review nothing can pin, each report that may not dispose it, and its owner's reason, on "
+                                   "which it closes", check_linear_landing, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "landing-squash": ("a squash refused by both landings, landed by one, and one with its trailers lost", check_landing_squash, {}),
     "concurrent-draws": ("patches of one closed build drawing at once from two clones, and one of them killed", check_draw_race, {}),
@@ -5135,7 +5278,7 @@ CASE_NAMES = {"carries-merges": "landing-carries", "carries-second-node": "landi
               "review-reason-record": "engine-walk",
               "review-trigger-landed": "core-routes",
               "review-cell-pipe": "core-routes", "review-pin-refused": "core-routes", "review-dead-remote": "core-routes",
-              "review-owed-linear-history": "core-routes", "queue-records-landing": "engine-records",
+              "review-none-pin-answers": "review-owed-linear-history", "field-cas-lost": "core-walk-unplanted", "queue-records-landing": "engine-records",
               "engine-epoch-malformed": "engine-two-runs-late-close", "engine-kill-before-witness": "engine-two-runs-late-close",
               "review-harness-return": "landing-written", "review-initial": "landing-written",
               "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",

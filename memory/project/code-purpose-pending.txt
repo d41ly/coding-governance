@@ -2137,6 +2137,7 @@ tools/loop/deploy_fixture.py::check_engine_close.run_sweep	none	1	e3f4a9f81b22f5
 tools/loop/deploy_fixture.py::check_engine_walk.read_comparison	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/loop/deploy_fixture.py::check_engine_walk.run_walk	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/loop/deploy_fixture.py::check_facts_door.render_said	none	1	7ddab213217c4e8daaad5d68ba882002d1b39882	seeded
+tools/loop/deploy_fixture.py::check_field_outrun.run_logged	none	1	b748b589e0c94d421a164eb76a277162556a27aa	seeded
 tools/loop/deploy_fixture.py::check_items_wired.build_rows	none	1	730d90a81d9e0391c6287ec98a44ed3dcf36bd0c	seeded
 tools/loop/deploy_fixture.py::check_items_wired.run_wired	none	1	730d90a81d9e0391c6287ec98a44ed3dcf36bd0c	seeded
 tools/loop/deploy_fixture.py::check_range_reads.read_facts	none	1	7ddab213217c4e8daaad5d68ba882002d1b39882	seeded
@@ -2155,6 +2156,8 @@ tools/loop/deploy_fixture.py::check_review_pin.check_unpinned	none	1	7e63f57d762
 tools/loop/deploy_fixture.py::check_review_unjudged.render_words	none	1	198ca4b436262f2e6a9c8031426a1ae7b204e03f	seeded
 tools/loop/deploy_fixture.py::check_review_values.run_review	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
+tools/loop/deploy_fixture.py::check_unranged_reports.read_state	none	1	b748b589e0c94d421a164eb76a277162556a27aa	seeded
+tools/loop/deploy_fixture.py::check_unranged_reports.read_term	none	1	b748b589e0c94d421a164eb76a277162556a27aa	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded
 tools/loop/deploy_fixture.py::run_hold_sweep.run_loop_verb	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
 tools/loop/deploy_fixture.py::run_node_death	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded

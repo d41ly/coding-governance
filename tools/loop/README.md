@@ -887,7 +887,8 @@ and the field reads `disposed · 1 finding(s) · <record>`:
 
 It writes nothing in the rows that exit 2. `test_pin_excused(facts, verdict, sha, root)` is the one way a report without a range names a
 landing (DEPL-dShippedRelease-125): it reads `BLOCKED` on one confirmed finding whose `ref` is `pin:<class>`, and the pin refuses with that
-class now. On a node where the pin answers the same report is `forged · landing`, so run this verb first on the node that landed the commit.
+class now. A report without a range that is any other, by its verdict, its `ref` or its rows, files nothing, `report states none`, exit 2,
+and is `forged · landing` at the close (DEPL-dShippedRelease-131). On a node where the pin answers the same report is that too, so run this verb first on the node that landed the commit.
 `render_cell` folds the reason as the review harness folds a cell, each run of line ends to a space and each bar escaped, so no reason
 makes a second row, a heading or a verdict of its own.
 
@@ -1034,7 +1035,8 @@ answer. The tip before the landing is the one the review was pinned from: `read_
 asks the harness's own `review_pin.py --landing` for
 its `base` and where that is from. A refusal of the pin raises `PinRefused`, its class first, a landing whose range writes no one run
 record among them, and the close holds on `pin refused · <class>` (DEPL-dShippedRelease-125). A pin that does not
-start, answer in time, name a class or print a base is a dead probe, which `close` and `dispose-landing` refuse, exit 2. The pin takes the tip from
+start, answer in time, name a class or print a base is a dead probe, which `close` and `dispose-landing` refuse, exit 2: a clone cut
+short is one, where the pin names none (DEPL-dShippedRelease-131). The pin takes the tip from
 `outcome`, so two nodes can answer two of them for one landing, the one derived from the graph never the later:
 
 | the report starts at | the node whose lander recorded the tip | a node that derives it |

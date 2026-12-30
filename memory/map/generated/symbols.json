@@ -10858,6 +10858,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_field_outrun",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_fields_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
@@ -12641,6 +12646,11 @@
       "id": "check_line_green",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "check_linear_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_link_case",
@@ -15778,11 +15788,6 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
-      "id": "check_review_unpinned",
-      "kind": "function",
-      "file": "tools/loop/deploy_fixture.py"
-    },
-    {
       "id": "check_review_values",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -16446,6 +16451,11 @@
       "id": "check_shallow",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_shallow_pin",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_shape",
@@ -18304,6 +18314,11 @@
     },
     {
       "id": "check_unqueued_ask",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_unranged_reports",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
     },
@@ -23011,6 +23026,11 @@
       "id": "derive_held_units",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "derive_history_refusal",
+      "kind": "function",
+      "file": "tools/workflows/review_pin.py"
     },
     {
       "id": "derive_history_state",
@@ -55641,6 +55661,11 @@
       "id": "render_units",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "render_unranged_reports",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "render_unresolved",

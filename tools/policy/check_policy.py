@@ -3507,7 +3507,7 @@ def seed_mirror_direct_reader(repo, kit, rows):
     return "/".join(CONSUMER_FILE), "reads policy.json"
 
 
-def seed_adapter_default(repo, kit, rows, key=None):
+def seed_adapter_default(repo, _kit, rows, key=None):
     """A tracked module outside the kit whose table holds `key`, or the first catalogue key with a default, at a value no catalogue row
     gives, its key spelled by a constant as a kit spells one; -> the finding's key and what it says."""
     known = next(r["name"] for r in rows if "default" in r)

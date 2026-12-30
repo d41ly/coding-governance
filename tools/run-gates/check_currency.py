@@ -583,13 +583,14 @@ def check_unread_case(w):
 def check_receipt_case(w):
     """A receipt nothing can be counted from is `unverified`, and a secret in its address is in no line and no record."""
     w.write_install()
+    secret = "holds a user name, a token or a password ahead of a host"   # the one sentence both spellings are refused by
     for label, fields, reason in (
             ("one that names no source", {"schema": 4, "install_from": ..., "release": ..., "source_remote": ...}, "names no address"),
             ("one with no address", {"source_remote": None}, "names no address"),
             ("one that names a path", {"source_remote": str(w.hub)}, "no https, ssh or scp address"),
             ("one that opens on a dash", {"source_remote": "--upload-pack=x"}, "no https, ssh or scp address"),
-            ("one with a password", {"source_remote": f"https://user:{FX_SECRET}@kits.invalid/gov.git"}, "holds a password"),
-            ("one with a token", {"source_remote": f"https://{FX_SECRET}@kits.invalid/gov.git"}, "holds a user name or a token"),
+            ("one with a password", {"source_remote": f"https://user:{FX_SECRET}@kits.invalid/gov.git"}, secret),
+            ("one with a token", {"source_remote": f"https://{FX_SECRET}@kits.invalid/gov.git"}, secret),
             ("one cut short", None, "the receipt does not read: JSONDecodeError")):
         w.write_receipt(**(fields or {}))
         if fields is None:
