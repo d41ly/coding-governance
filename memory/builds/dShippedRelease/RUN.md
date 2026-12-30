@@ -667,3 +667,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-30T15:09:53Z dispatch · item aa98c703 DEPL-dShippedRelease-125 · reason tools/runtime/waits.py tools/runtime/waits_fixture.py tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py tools/runtime/intake.py tools/runtime/cadence.py tools/runtime/kits_cut.py tools/runtime/selftest.py tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/push-main.sh tools/push-main.test.sh tools/unattended/unattended.test.sh tools/loop/README.md tools/runtime/README.md help/runtime.md help/deploy.md help/releases.md help/landing.md
 
 2026-12-30T15:09:55Z brief · item DEPL-dShippedRelease-125 · reason d81975240678 memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-125-fix-brief.md
+2026-12-30T15:14:11Z draw · fix-pass · DEPL-dShippedRelease-24 · 22/256 · 20261230T151411Z-a28303
+
+2026-12-30T15:14:11Z dispatch · item 69cfaaa4 DEPL-dShippedRelease-24 · reason tools/settings-merge.py tools/check-wiring.sh tools/check-wiring.test.sh tools/runtime/dispatch.js tools/runtime/dispatch.test.sh tools/playbook/overlay_rows.py tools/playbook/render_playbook.py tools/govkit/selftest.py help/managed-guards.md help/overlay-rows.md
+
+2026-12-30T15:14:13Z brief · item DEPL-dShippedRelease-24 · reason 2cdd382cc22d memory/builds/dShippedRelease/prompts/2026-12-30-prompt-DEPL-dShippedRelease-24-fix-brief.md
