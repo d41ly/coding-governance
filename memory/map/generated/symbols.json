@@ -5968,9 +5968,19 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "build_reader_gov",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "build_reader_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "build_reader_tree",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "build_readers",
@@ -14976,6 +14986,11 @@
       "id": "check_read_verb",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "check_reader_case",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "check_reader_coverage",
@@ -24443,6 +24458,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_named",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "derive_named_paths",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
@@ -25956,6 +25976,11 @@
       "id": "derive_repo_root",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
+    },
+    {
+      "id": "derive_report_census",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "derive_report_count",
@@ -30871,6 +30896,11 @@
       "id": "load_roles_lib",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "load_row_fixture",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "load_rows",
@@ -42293,6 +42323,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_imported",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
+    },
+    {
       "id": "read_indent",
       "kind": "function",
       "file": "tools/integrations/ci_import.py"
@@ -44356,6 +44391,11 @@
       "id": "read_modes",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "read_module",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "read_module_export_members",
@@ -47011,6 +47051,11 @@
       "id": "read_report_facts",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_report_modules",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "read_report_range",
@@ -74326,6 +74371,11 @@
       "id": "test_live_windows_parent_is_not_an_orphan",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_loader",
+      "kind": "function",
+      "file": "tools/govkit/offer.py"
     },
     {
       "id": "test_local_grammar_matches_the_extractor",

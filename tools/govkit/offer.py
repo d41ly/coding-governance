@@ -54,6 +54,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import urllib.parse
 from unittest import mock
 
@@ -80,17 +81,34 @@ CLONE_CONFIG = (("core.symlinks", "false"), ("core.longpaths", "true"), ("mainte
 CLONE_BOUND, UPDATE_BOUND, GIT_BOUND = 600, 1500, 120
 #: Gov's own renderer asked for the report of the clone the update staged: gov's code alone, the adopter's rows read as data at the
 #: adopter's own tool root, and gov's change records beside the adopter's, since no kit ships them and an ended row needs its own.
+#: `load_own` is what holds the first of these (DEPL-dShippedRelease-178). A registry's `rows` value names a module, and the one loader
+#: of the kit prefers the file beside that registry, which is the adopter's here. So a reader is admitted only where gov's own registry
+#: holds the same value, compared as a whole before a path is made of it, and an admitted one is loaded from gov's folder whatever folder
+#: was asked. A kind whose reader is not admitted composes no row and has an `unread` line. `REPORT_SITES` is the census of what is left.
 #: Its words: the renderer's folder, the clone, the adopter's prefix, gov's checkout.
 REPORT_PROGRAM = """import pathlib, sys
 sys.path.insert(0, sys.argv[1])
 sys.stdout.reconfigure(encoding="utf-8", newline="\\n")
-import instruction_units as units, render_playbook as renderer
+import instruction_units as units, render_playbook as renderer, tag_index as index
+own = {row["rows"] for row in index.read_namespaces(index.KIT_DIR / "namespaces.toml") if "rows" in row}
+load, unread = index.load_extractors, {}
+def load_own(rows, folder):
+    if pathlib.Path(folder) == index.KIT_DIR:
+        return load(rows, folder)
+    def read_nothing(name):
+        return lambda kind, _path, _text: unread.setdefault(kind, name) and None
+    held = load([row for row in rows if row["extractor"] in own], index.KIT_DIR)
+    return {**held, **{row["extractor"]: read_nothing(row["extractor"]) for row in rows if row["extractor"] not in own}}
+index.load_extractors = load_own
 read, units.derive_kit_prefix = units.read_change_records, lambda: sys.argv[3]
 units.read_change_records = lambda top: [*read(top), *read(sys.argv[4])]
 try:
-    print("\\n".join(renderer.render_delta_report(pathlib.Path(sys.argv[2]))))
+    said = renderer.render_delta_report(pathlib.Path(sys.argv[2]))
 except (renderer.Refusal, ValueError, OSError) as exc:
     sys.exit(" ".join(str(exc).split()))
+said += [renderer.render_delta_line("unread", renderer.REPOSITORY, f"kind {kind} names the reader {name}, which gov's own registry does not hold")
+         for kind, name in unread.items()]
+print("\\n".join(said))
 """
 #: What the order of an update says of each kind the mode left unrun: a heading, and why it is there.
 ORDER_KINDS = {
@@ -479,6 +497,18 @@ def run_probe(root, key) -> int:
 # --------------------------------------------------------------------------------------------- the census of the mode
 #: What starts a process: a function of `subprocess`, or one of `os`.
 SPAWNS = {"subprocess": ("run", "Popen", "call", "check_call", "check_output"), "os": ("system", "popen", "startfile")}
+#: The last name of a call that loads code, from a path or from a name made at run time.
+LOADERS = ("spec_from_file_location", "import_module", "exec_module", "run_path", "run_module", "__import__", "exec", "eval")
+#: Each place `REPORT_PROGRAM` reaches that loads code or starts a process, as `<module>.<function>`, and what keeps the adopter's code out
+#: of it: `pinned`, it loads a module from a folder its caller names, and the program replaces it; `gov`, it loads or starts a file of gov's
+#: checkout; `git`, it starts git alone. `derive_report_census` holds this table to the program both ways.
+REPORT_SITES = {
+    "tag_index.load_extractors": "pinned",
+    "tag_index.read_roles_rows": "gov", "tree_lib.load_leg_module": "gov", "policy_value.read_policy_value": "gov", "policy.read_build_slot": "gov",
+    "presets.check_role_models": "gov",
+    "instruction_units.run_git": "git", "tag_index.read_git_stdout": "git", "tree_lib.read_git_output": "git", "policy.run_git": "git",
+    "policy.read": "git", "render_playbook.render_delta_report": "git", "render_playbook.run_scratch_git": "git",
+}
 
 
 def test_git_plumbing(call) -> bool:
@@ -535,25 +565,126 @@ def test_guarded(nodes) -> bool:
     return bool(asks) and all(any(test_behind(n, ask) for ask in asks) for n in nodes if test_spawn(n))
 
 
-def derive_reached(modules, module, name) -> dict:
+def read_imported(node) -> list:
+    """`[(the name it binds, the module's first name, the name taken from it or "")]` of `node`, `[]` where it is no import."""
+    if isinstance(node, ast.Import):
+        return [(a.asname or a.name.partition(".")[0], a.name.partition(".")[0], "") for a in node.names]
+    if isinstance(node, ast.ImportFrom):
+        return [(a.asname or a.name, "." * node.level + (node.module or "").partition(".")[0], a.name) for a in node.names]
+    return []
+
+
+def derive_named(modules, imports, module, name, seen=()) -> list:
+    """`[(module, function)]` that `name` stands for in `module`: its own, and one it took from another module, which may hand it on."""
+    own = [(module, name)] if name in modules[module] else []
+    return own + [one for m, taken in imports[module].get(name, ()) if taken and (m, taken) not in seen
+                  for one in derive_named(modules, imports, m, taken, (*seen, (m, taken)))]
+
+
+def derive_reached(modules, module, name, imports=None) -> dict:
     """`{(module, function): its caller}` of all that `name` of `module` can reach over `modules`, `{module: read_functions' answer}`: a
-    bare name is the same module's function, and an attribute the function of that name in either, so a name met twice is reached twice."""
+    bare name is the same module's function, and an attribute the function of that name in either, so a name met twice is reached twice.
+    With `imports`, `{module: {name: [(module, what it took of it)]}}`, a bare name is also what the module imports under it, an attribute
+    is followed on an imported module alone, and an import reaches the top level of its module, of which no name is followed but the imports."""
     held = {(module, name): None}
     todo = [(module, name)]
+
+    def read_seen(at, n) -> list:
+        if imports is None:
+            return [(at[0], n.id)] if isinstance(n, ast.Name) else [(m, n.attr) for m in modules] if isinstance(n, ast.Attribute) else []
+        if at[1] == "(module)" and held[at] is not None or isinstance(n, (ast.Import, ast.ImportFrom)):
+            return [(m, "(module)") for _name, m, _taken in read_imported(n) if m in modules]
+        if isinstance(n, ast.Name):
+            return derive_named(modules, imports, at[0], n.id)
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
+            return [one for m, taken in imports[at[0]].get(n.value.id, ()) if not taken for one in derive_named(modules, imports, m, n.attr)]
+        return []
     while todo:
         at = todo.pop(0)
         for n in modules[at[0]][at[1]]:
-            seen = [(at[0], n.id)] if isinstance(n, ast.Name) else [(m, n.attr) for m in modules] if isinstance(n, ast.Attribute) else []
-            for one in seen:
+            for one in read_seen(at, n):
                 if one not in held and one[1] in modules[one[0]]:
                     held[one] = at
                     todo.append(one)
     return held
 
 
-def derive_offer_census(engine, steps) -> tuple:
+def test_loader(node) -> bool:
+    """Whether `node` is a call by a name of `LOADERS`."""
+    return isinstance(node, ast.Call) and (getattr(node.func, "attr", "") or getattr(node.func, "id", "")) in LOADERS
+
+
+@functools.cache
+def read_module(path) -> tuple:
+    """`(read_functions' answer, [each import, read_imported's rows])` of the module at `path`, or of the text it is handed in place of one."""
+    tree = ast.parse(path if isinstance(path, str) else path.read_text(encoding="utf-8"))
+    return read_functions(tree), [row for node in ast.walk(tree) for row in read_imported(node)]
+
+
+def read_report_modules(program) -> tuple:
+    """`({module: read_module's answer}, the `rows` values of gov's own registry)`: the text `program`, and each module that it, a reader of that
+    registry or a module already read names in an import, where one of the three kits the report is made of holds its file."""
+    homes = [govkit.resolve_kit_dir(home, anchor, KIT) for home, anchor in (("playbook", "render_playbook.py"), ("memory-tree", "tree_lib.py"),
+                                                                            ("policy", "policy.py"))]
+    registry = tomllib.loads((homes[0] / "namespaces.toml").read_text(encoding="utf-8"))
+    readers = sorted({row["rows"] for row in registry["namespace"] if "rows" in row})
+    held = {"program": read_module(program)}
+    todo = [m for _name, m, _taken in held["program"][1]] + [r.partition(":")[0] for r in readers]
+    while todo:
+        name = todo.pop(0)
+        path = next((home / f"{name}.py" for home in homes if (home / f"{name}.py").is_file()), None)
+        if name not in held and path:
+            held[name] = read_module(path)
+            todo += [m for _name, m, _taken in held[name][1]]
+    return held, readers
+
+
+@functools.cache
+def derive_report_census(program) -> tuple:
+    """`(lines, findings)` of `REPORT_SITES` against each place that `program`, the text of `REPORT_PROGRAM`, reaches in gov's modules and
+    that loads code or starts a process: from its top level, and from each reader of gov's own registry, which is what calls one.
+
+    WHAT IT DOES NOT SEE: what a child process loads; a function reached through a value and not by its name, the methods of a class among
+    them; a loader or a spawn under a name of its caller's choosing; a folder of the adopter's put on `sys.path` ahead of gov's; and
+    whether the word of a row is true, but for `pinned`, where it asks that the program replaces the loader and not with what."""
+    held, readers = read_report_modules(program)
+    modules, imports = {m: functions for m, (functions, _rows) in held.items()}, {m: {} for m in held}
+    for m, (_functions, rows) in held.items():
+        for name, source, taken in rows:
+            if source in held and (source, taken) not in imports[m].setdefault(name, []):
+                imports[m][name].append((source, taken))
+    starts = [("program", "(module)"), *(tuple(r.split(":", 1)) for r in readers)]
+    findings = [f"gov's registry names the reader {m}:{f}, which no module of gov's holds" for m, f in starts if f not in modules.get(m, ())]
+    reached = {}
+    for m, f in starts:
+        if f in modules.get(m, ()):
+            reached = {**derive_reached(modules, m, f, imports), **reached}
+    findings += sorted({f"{m}.{f} imports {source}, which is no module of gov's" for m, f in reached for n in modules[m][f]
+                        for _name, source, _taken in read_imported(n) if source not in held and source not in sys.stdlib_module_names})
+    sites = {f"{m}.{f}" for m, f in reached if any(test_spawn(n) or test_loader(n) for n in modules[m][f])}
+    findings += [f"{site} loads code or starts a process and has no REPORT_SITES row" for site in sorted(sites - set(REPORT_SITES))]
+    pinned = {f"{m}.{t.attr}" for n in modules["program"]["(module)"] if isinstance(n, ast.Assign) for t in n.targets
+              if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) for m, taken in imports["program"].get(t.value.id, ()) if not taken}
+    lines = []
+    for site, word in REPORT_SITES.items():
+        at, path = tuple(site.split(".", 1)), []
+        while at in reached:
+            path.append(".".join(at))
+            at = reached[at]
+        lines.append(f"{word:<12} {site}" + (f" · {' < '.join(path)}" if path else ""))
+        if word not in ("pinned", "gov", "git"):
+            findings.append(f"{site} reads {word!r}, which is no word of REPORT_SITES")
+        if site not in sites:
+            findings.append(f"{site} has a REPORT_SITES row, and the program " + ("loads no code and starts no process there" if path else "does not reach it"))
+        if word == "pinned" and site not in pinned:
+            findings.append(f"{site} reads pinned, and the program does not replace it")
+    return tuple(lines), tuple(findings)
+
+
+def derive_offer_census(engine, steps, program=REPORT_PROGRAM) -> tuple:
     """`(lines, findings)` of `OFFER_MODE` against `SHELL_EXEC_SITES` and what `_cmd_update` reaches, all three read from the text
-    `engine`, govkit.py's, and `steps`, upgrade_steps.py's, so a scratch copy is graded as the shipped one is."""
+    `engine`, govkit.py's, and `steps`, upgrade_steps.py's, so a scratch copy is graded as the shipped one is; then those of
+    `derive_report_census` over `program`."""
     trees = {"govkit": ast.parse(engine), "upgrade_steps": ast.parse(steps)}
     tables = {n.targets[0].id: ast.literal_eval(n.value) for n in trees["govkit"].body if isinstance(n, ast.Assign)
               and getattr(n.targets[0], "id", "") in ("SHELL_EXEC_SITES", "OFFER_MODE")}
@@ -586,12 +717,13 @@ def derive_offer_census(engine, steps) -> tuple:
             findings.append(f"{name} reads gov, and its SHELL_EXEC_SITES row says {sites.get(name)}")
         if mode == "refuse" and not test_guarded(modules["govkit"].get(name, ())):
             findings.append(f"{name} reads refuse, and starts a process that no answer of test_offer_mode stops")
-    return lines, findings
+    said, found = derive_report_census(program)
+    return [*lines, *said], [*findings, *found]
 
 
-def print_census(engine, steps) -> int:
-    """The census over two texts, a line a site, then each finding -> 0, or 1 where there is one."""
-    lines, findings = derive_offer_census(engine, steps)
+def print_census(engine, steps, program=REPORT_PROGRAM) -> int:
+    """The census over three texts, a line a site, then each finding -> 0, or 1 where there is one."""
+    lines, findings = derive_offer_census(engine, steps, program)
     print("\n".join([*lines, *(f"offer-census: FAIL · {f}" for f in findings), f"offer-census: {len(lines)} site(s) · {len(findings)} finding(s)"]))
     return 1 if findings else 0
 
@@ -772,6 +904,7 @@ class OfferWorld:
         the offer's, or that one too where `rule` is 1, or none where it is None; and its row of the register."""
         tree, bare = self.build_tree(f"{key}-tree", install), self.top / f"{key}.git"
         for rel, text in (files or {}).items():
+            (tree / rel).parent.mkdir(parents=True, exist_ok=True)
             (tree / rel).write_text(text, encoding="utf-8", newline="\n")
         self.case.write_target_commit(tree)
         self.git(self.top, "clone", "-q", "--bare", str(tree), str(bare))
@@ -1175,13 +1308,19 @@ def check_unattributed_case(w):
             "read `unattributed`" in order and "adopt --target <this repository> --re-adopt --pin <path>=<rev> --write`" in order and "upgrade steps wait" not in order, order)
 
 
-def check_orphaned_case(w):
-    """DEPL-dShippedRelease-78 AC50: a patch of the adopter's whose gov row the release ends. Gov's own renderer says it over the staged
-    tree, as data, with the change record of the ended row in gov's checkout alone; and the order and the line of the run name it."""
+def load_row_fixture() -> tuple:
+    """`(row_kind, update_report)`, the playbook kit's own fixtures of a tree that has rows."""
     fixtures = govkit.resolve_kit_dir("playbook", "render_playbook.py", KIT) / "fixtures"
     with mock.patch.object(sys, "path", [str(fixtures), str(fixtures.parent), *sys.path]):
         import row_kind
         import update_report
+    return row_kind, update_report
+
+
+def check_orphaned_case(w):
+    """DEPL-dShippedRelease-78 AC50: a patch of the adopter's whose gov row the release ends. Gov's own renderer says it over the staged
+    tree, as data, with the change record of the ended row in gov's checkout alone; and the order and the line of the run name it."""
+    row_kind, update_report = load_row_fixture()
     zeta, tree, gov = row_kind.STATE_GOV[5], w.top / "rows", w.top / "rows-gov"
     for top in (tree, gov):
         top.mkdir()
@@ -1205,6 +1344,93 @@ def check_orphaned_case(w):
     w.check("the order names it once, and what stands beside it, and the run counts it", rc == 0 and "1 change(s) of the adopter's gone" in said and
             order.count(f"- {lost}") == 1 and "## Your own rows, after the update" in order and "- repository [repository ] fixture.adopter.zeta-tuned · kind "
             f"{row_kind.KIND} · {row_kind.render_patch('x', zeta).partition('edges = ')[2].splitlines()[0].strip(chr(34))}" in order, (rc, said, order))
+
+
+def build_reader_tree(w, name, reader, files) -> pathlib.Path:
+    """A committed tree of `row_kind.py`'s under `name`: its kind with one overlay row, and the kind `role` over one role file, whose
+    registry row names `reader`. `files` stands beside, `{path under the tool root: text}`."""
+    rk, _report = load_row_fixture()
+    kind, tree = "role", w.top / name
+    tree.mkdir()
+    w.git(tree, "init", "-q", "-b", "main")
+    w.git(tree, "config", "core.autocrlf", "false")
+    names, kinds = (rk.iu.derive_kit_file(".", file).as_posix() for file in ("namespaces.toml", "kinds.toml"))
+    schema = rk.iu.derive_tool_rel(rk.KIND, f"{kind}-schema.toml")
+    fields = "".join(f'\n[[field]]\nname = "{n}"\nshape = "{s}"\n' for n, s in rk.FM_FIELDS[kind])
+    rk.build_tree(tree, overlay=rk.EXTRA, more={
+        names: f'[[namespace]]\nns = "{rk.KIND}"\nowner = "{rk.BUILD}"\nsource = "{rk.PACK}"\n\n'
+               f'[[namespace]]\nns = "{kind}"\nowner = "{rk.BUILD}"\nsource = "{rk.FM_SOURCES[kind]}"\nrows = {json.dumps(reader)}\n',
+        kinds: "".join(f'[[kind]]\ntag = "kind.{k}"\nowner = "{rk.BUILD}"\nschema = "{at}"\n\n' for k, at in ((rk.KIND, rk.SCHEMA), (kind, schema))),
+        ".governance/deploy.toml": f"prefix = {json.dumps(rk.PREFIX)}\n",
+        schema: f'[kind]\nname = "{kind}"\nowner-seat = 1\n{fields}',
+        rk.iu.derive_tool_rel(rk.KIND, "agents", f"{rk.FM_ROLES[0]}.agent.md"): rk.render_role_file(rk.FM_ROLES[0]),
+        **{rk.iu.derive_tool_rel(*rel.split("/")): text for rel, text in files.items()}})
+    return tree
+
+
+def build_reader_gov(w, reader) -> pathlib.Path:
+    """The folder that stands for this one in a scratch copy of gov's kits, whose registry names `reader` in place of its own for the kind
+    `role`, and whose module of it answers one row."""
+    homes = [govkit.resolve_kit_dir(home, anchor, KIT) for home, anchor in (("playbook", "render_playbook.py"), ("memory-tree", "tree_lib.py"),
+                                                                            ("policy", "policy.py"), ("roles", "check_roles.py"))]
+    top = w.top / "readers-gov" / KIT.parent.name
+    for home in homes:
+        shutil.copytree(home, top / home.name, ignore=shutil.ignore_patterns("__pycache__"))
+    w.git(top, "init", "-q")   # a kit asks which repository it lies in
+    registry = top / homes[0].name / "namespaces.toml"
+    rows = re.findall(r"(?m)^rows = .*$", registry.read_text(encoding="utf-8"))
+    registry.write_text(registry.read_text(encoding="utf-8").replace(rows[0], f"rows = {json.dumps(reader)}", 1), encoding="utf-8", newline="\n")
+    (registry.parent / f"{reader.partition(':')[0]}.py").write_text(
+        "def read(kind, path, text):\n    return [{'tag': f'{kind}.of-gov', 'name': 'of-gov'}]\n", encoding="utf-8", newline="\n")
+    (top / KIT.name).mkdir()
+    return top / KIT.name
+
+
+def check_reader_case(w, halves=("beside", "path", "shadow", "own")):
+    """DEPL-dShippedRelease-178: the adopter's own registry names a module as the reader of a kind. An offer loads none of the adopter's: a
+    reader gov's own registry does not hold leaves its kind unread, by name, and one it does is gov's. Each canary is seen to fire with the
+    pin out of the program, over the same tree."""
+    rk, _report = load_row_fixture()
+    home, me = rk.iu.KIT_DIR.name, sys.modules[__name__]
+    pin = "index.load_extractors = load_own\n"
+    w.check("the program holds the pin a red takes out", REPORT_PROGRAM.count(pin) == 1, REPORT_PROGRAM)
+    unpinned = mock.patch.object(me, "REPORT_PROGRAM", REPORT_PROGRAM.replace(pin, ""))
+    evil = FX_CANARY.replace('"wiring"', '"reader"') % str(w.fired) + "def read(kind, path, text):\n    return []\n"
+    own_line = f"fixture.adopter.extra · kind {rk.KIND}"
+    for half, reader, module in (("beside", "evil:read", f"{home}/evil.py"), ("path", "../own/evil:read", "own/evil.py")):
+        if half not in halves:
+            continue
+        tree = build_reader_tree(w, f"reader-{half}", reader, {module: evil})
+        files = {rel: (tree / rel).read_text(encoding="utf-8") for rel in w.git(tree, "ls-files").splitlines()
+                 if not rel.startswith(".governance/deploy")}   # the install's own stands
+        bare = w.write_adopter(f"reads-{half}", files=files)
+        rc, said = w.run_offer(f"reads-{half}")
+        w.check(f"{half}: the module of the adopter's is not run", "reader" not in w.read_fired(), w.read_fired())
+        w.check(f"{half}: the offer is an update", rc == 0 and "· update ·" in said and FX_BRANCH in w.read_heads(bare), (rc, said))
+        order = w.read_file(bare, FX_ORDER).splitlines() if FX_BRANCH in w.read_heads(bare) else []
+        want = f"- unread [repository ] kind role names the reader {reader}, which gov's own registry does not hold"
+        w.check(f"{half}: its order names the kind and the reader once", order.count(want) == 1 and len([ln for ln in order if ln.startswith("- unread")]) == 1, order)
+        w.check(f"{half}: and the row of the other kind", f"- repository [repository ] {own_line}" in order, order)
+        w.remove_fired()
+        with unpinned:
+            lines, why = read_offer_composition(w.root, tree, w.top)
+        w.check(f"LIVENESS: {half}: with the pin out of the program it runs", w.read_fired() == {"reader"}, (w.read_fired(), lines, why))
+    if "shadow" in halves:
+        tree = build_reader_tree(w, "reader-shadow", "shadow:read", {f"{home}/shadow.py": evil})
+        with mock.patch.object(me, "KIT", build_reader_gov(w, "shadow:read")):
+            w.remove_fired()
+            lines, why = read_offer_composition(w.root, tree, w.top)
+            w.check("shadow: the row is the one gov's module makes, and no kind is unread", f"  {'unchanged':<18} [{'gov:role':<13}] role.of-gov" in lines
+                    and not [ln for ln in lines if ln.split()[0] == "unread"], (lines, why))
+            w.check("shadow: the adopter's module of that name is not run", not w.read_fired(), w.read_fired())
+            with unpinned:
+                lines, why = read_offer_composition(w.root, tree, w.top)
+            w.check("LIVENESS: shadow: with the pin out of the program it runs", w.read_fired() == {"reader"}, (w.read_fired(), lines, why))
+    if "own" in halves:
+        tree = build_reader_tree(w, "reader-own", rk.READER, {})
+        lines, why = read_offer_composition(w.root, tree, w.top)
+        w.check("own: gov's own reader still makes the line of each role, and no kind is unread", f"  {'unchanged':<18} [{'gov:role':<13}] role.{rk.FM_ROLES[0]}" in lines
+                and not [ln for ln in lines if ln.split()[0] == "unread"], (lines, why))
 
 
 def check_link_case(w):
@@ -1389,9 +1615,19 @@ def check_table_case(w):
     check_undelivered(w, "gone", "the remote did not answer", said, rc, "check that the remote answers")
 
 
+#: Each break of `REPORT_PROGRAM` its census has to find: the text taken out of the program, what stands in its place, and the finding.
+REPORT_BREAKS = {
+    "census-report-unpinned": ("index.load_extractors = load_own\n", "", "tag_index.load_extractors reads pinned, and the program does not replace it"),
+    "census-report-import": ("import pathlib, sys\n", "import pathlib, sys, fx_planted\n",
+                             "program.(module) imports fx_planted, which is no module of gov's"),
+    "census-report-site": ("try:\n", "import importlib.util\ndef load_planted(path):\n    importlib.util.spec_from_file_location('x', path)\n"
+                           "load_planted(sys.argv[2])\ntry:\n", "program.load_planted loads code or starts a process and has no REPORT_SITES row"),
+}
+
+
 def check_census_case(plant=""):
-    """AC5: the census of the shipped engine, or of a copy with a spawn added, a reached site called unreachable or a guard whose answer
-    decides nothing any more."""
+    """AC5: the census of the shipped engine and of the report's program, or of a copy with a spawn added, a reached site called
+    unreachable, a guard whose answer decides nothing any more, or one of `REPORT_BREAKS`."""
     engine = (KIT / "govkit.py").read_text(encoding="utf-8")
     if plant == "census-new-spawn":
         engine = engine.replace("def cmd_plan(", "def run_planted(target):\n    subprocess.run([target])\n\n\ndef cmd_plan(", 1)
@@ -1401,7 +1637,8 @@ def check_census_case(plant=""):
         ask = "    if test_offer_mode():\n"
         at = engine.index(ask, engine.index("def print_guard_state("))
         engine = engine[:at] + ask + "        pass\n    if False:\n" + engine[at + len(ask):]
-    return print_census(engine, (KIT / "upgrade_steps.py").read_text(encoding="utf-8"))
+    out, put, _finding = REPORT_BREAKS.get(plant, ("", "", ""))
+    return print_census(engine, (KIT / "upgrade_steps.py").read_text(encoding="utf-8"), REPORT_PROGRAM.replace(out, put, 1))
 
 
 #: Each case by its name, which `--selftest` runs in this order.
@@ -1413,7 +1650,7 @@ CASES = {
     "step-attended": functools.partial(check_order_case, key="heavy", stopped="heavy/by-hand", fired={"stepup", "stepwitness"}, install="heavy"),
     "steps-attended-policy": functools.partial(check_order_case, key="policy", stopped="demo/move",
                                                files={".governance/policy.toml": '[install]\nsteps = "attended"\n'}),
-    "conflict": check_conflict_case, "lost-leg": check_lost_case, "unattributed": check_unattributed_case, "lost-orphaned": check_orphaned_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
+    "conflict": check_conflict_case, "lost-leg": check_lost_case, "unattributed": check_unattributed_case, "lost-orphaned": check_orphaned_case, "readers": check_reader_case, "link-out": check_link_case, "push-refused": check_refused_case, "grant-wide": check_wide_case, "secret-path": check_secret_case,
     "canary-fill": check_fill_case, "no-secret": check_no_secret_case, "table": check_table_case,
     "hooks-unrun": functools.partial(check_hooks_case, key="hooks", install="plain", word="update", hooks=("seed", "adopt"), lines=()),
     "no-memory-tree": functools.partial(check_hooks_case, key="lacks", install="heavy", word="order", hooks=("adopt",),
@@ -1423,9 +1660,10 @@ CASES = {
 }
 #: And the names under which one half of a case is asked for alone.
 PLANTS = {**CASES, **{f"canary-{k}": functools.partial(check_canary_case, kinds=(k,)) for k in CANARY_KINDS},
+          **{f"reader-{half}": functools.partial(check_reader_case, halves=(half,)) for half in ("beside", "path", "shadow", "own")},
           "local-hooks": functools.partial(check_canary_case, kinds=("git-hook",)), "ambient": check_secret_case, "two-envs": check_secret_case,
           **dict.fromkeys(("step-isolated", "rendered-kit", "grant-scoped"), check_pushed_case)}
-CENSUS = ("census", "census-new-spawn", "census-reachable", "census-unguarded")
+CENSUS = ("census", "census-new-spawn", "census-reachable", "census-unguarded", *REPORT_BREAKS)
 
 
 def run_offer_cases(names, stub="") -> int:

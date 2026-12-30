@@ -46,6 +46,12 @@ If you have rows of your own, the heading `Your own rows, after the update` hold
 branch and runs none of your programs for it. Where it could not, the file says why, and your own render prints the report: its command
 is under "Render again".
 
+A line there that begins with `unread` names a kind of rows that gov did not read, and the reader your `namespaces.toml` names for that
+kind in its `rows` key. A reader is a program, and gov runs only the ones its own `namespaces.toml` names too. So gov does not run a
+reader of your own, and what became of the rows of that kind is not in the file. The update is whole, and nothing is wrong with your
+reader. Run the command under "Render again": your own render runs your reader, composes that kind and prints its lines. If you never
+wrote a reader, your `namespaces.toml` is older or newer than gov's, and the line goes away once the two agree.
+
 At its end the file gives two commands that [no update runs for you](#what-the-offer-leaves-to-you).
 
 **Orders alone.** Gov could not finish the update: an edit of yours conflicts with it, an upgrade step has to be run by you, or your
