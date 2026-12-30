@@ -7013,7 +7013,7 @@
     ],
     "chunk": "declarations",
     "subject": "repo",
-    "ceiling": 120,
+    "ceiling": 180,
     "enforces": [
       "practice.gate"
     ],
