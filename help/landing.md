@@ -44,6 +44,15 @@ your ticket as it was and keeps your build's place in the queue. Its outcome fil
 | the remote did not answer the queue's read | 3 | 2 | run the same command again |
 | the queue refused a read, such as an invalid `landing.order`, or its program failed | 1 | 1 | repair what the lines above name |
 
+One bad entry does not stop the queue. A commit on it that is no entry is passed over, on a line `landing queue — <sha> · passed over`.
+A build whose own `README.md` or replacements cannot be read is passed over too, with why, and keeps its place: only that build is refused
+until somebody repairs it.
+
+If the lander ends without an outcome file, `deploy_items.py land` asks the remote what became of the landing. It reads `landed-ungated`
+when the default branch contains your commit, however many landings came after it, `refused` when it does not, and `unreachable`, exit 3,
+when the remote does not answer. After `unreachable` run the same command again: your build kept its place, and a commit that did land is
+found.
+
 Without `--slug`, without the loop kit installed, or where `RUN_CLAIMS` is not `on`, there is no queue to ask. The
 lander then says `no landing turn — <why>` and lands without asking.
 

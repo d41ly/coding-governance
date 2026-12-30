@@ -1510,7 +1510,7 @@ def check_review_values(w):
                                  read_attendance_override=lambda _build, _root, value, _known: (value, []),
                                  read_tag_policy=lambda *_args: list(members)), \
                 mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, {**record, "review": held}),
-                                    run_kit_verb=lambda *_args: pin,
+                                    run_kit_verb=lambda *_args: pin, set_waits_closed=lambda *_args: None,
                                     run_queue_driver=lambda _root, script, *args: fired.append(args) or trigger,
                                     write_review_wait=lambda *_args, again=False: "a new wait" if again else "a wait",
                                     write_core_fields=lambda _sha, fields, *_args: set_to.append(fields["review"]) or wrote):
@@ -2420,11 +2420,11 @@ def check_clean_record(w, sha, other):
     with mock.patch.object(di, "write_core_fields", lambda *_args: di.NOT_RECORDED):
         rc, said = run_record(render_clean_return(span))
     left = read_records()
-    w.check("DEPL-dShippedRelease-114: where the disposal answers 2 since the field's write failed, the record stays beside a field "
-            "that is pending", (rc, list(left.values())) == (2, [record]) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (
-                rc, said, left))
+    w.check("where the disposal answers 2 since the field's write failed, the record is taken away again and the field is pending", (
+        rc, left) == (2, {}) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (rc, said, left))
     rc, said = run_record(render_clean_return(span))
-    w.check("DEPL-dShippedRelease-114: and a second run disposes that one, and writes no other", (rc, read_records()) == (0, left) and dict(
+    left = read_records()
+    w.check("DEPL-dShippedRelease-114: and a second run writes it once more and disposes it", (rc, list(left.values())) == (0, [record]) and dict(
         read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + next(iter(left), ""), (rc, said, read_records()))
     for name in left:
         (w.a / folder / name).unlink()
@@ -4071,7 +4071,8 @@ def check_engine_walk(w):
     for code, last, reached, ended in (({"core": 3}, "core · held · exit 3", ["core", "record"], 3),
                                        ({"core": 3, "record": 1}, "core · held · exit 3", ["core", "record"], 1),
                                        ({"core": 2}, "core · stopped · exit 2", ["core", "record"], 2),
-                                       ({"core": 4}, "core · stopped · exit 4", ["core"], 4),
+                                       ({"core": 4}, "core · stopped · exit 4", ["core", "record"], 4),
+                                       ({"core": 4, "record": 1}, "core · stopped · exit 4", ["core", "record"], 1),
                                        ({"notify": 3}, "notify · held · exit 3", ["core", "review", "notify"], 3)):
         ran.clear()
         rc, said = run_walk(code)
@@ -5078,10 +5079,8 @@ def run_hold_sweep(w, walked, ends=0, **planted):
 
 
 def write_owner_answer(w, item, option):
-    """The owner's `option` on `item`, as the runtime kit's `answer` posts it: under the project's name."""
-    body = w.top / "answer.txt"
-    body.write_text("owner %s\n" % option, encoding="utf-8", newline="\n")
-    return w.run_script(w.a, DRIVER, "--mail", "answer", "project", item, body.as_posix())
+    """The owner's `option` on `item`, posted by the runtime kit's own `answer` past a planted terminal proof."""
+    return di.run_fixture_answer(w.a, item, option)
 
 
 class NodeDied(BaseException):
@@ -5350,6 +5349,154 @@ def check_release_walk(w):
                 "closed", ""), (rc, at, said[-12:]))
 
 
+# ------------------------------------------------------------------------------- the closing review's round 1
+def check_answer_unproven(w):
+    """H3: what anybody's reply to the owner's item is worth. The driver's plain `--mail answer` takes no decision on one. A reply put
+    straight on a mailbox ref, as any push grant can, orders nothing where it lacks one fact of an answer: the proof, the first line,
+    an option the item offers, the sender, or, for the silence rule's, the item's default and its deadline. The same reply with each of
+    them is the owner's word, so every other one was read as a reply and refused for what it lacks."""
+    di.run_runtime_verb(w.a, "session_binding.py", "set", di.FX_SID, "node", "a")
+    w.write_queue(di.FX_BUILD)
+    asked = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD)
+    row = next(r for r in di.read_mail_table("project", w.a) if di.ORDER_ITEM in r["subject"].split())
+    item, order = row["id"], di.ORDER_OPTIONS[0]
+    utc = re.search(r"^deadline: (\S+)$", read_git(w.a, "log", "-1", "--format=%B", row["commit"])[1], re.M)[1]
+
+    def read_order():
+        return di.read_build_items(di.ORDER_ITEM, di.FX_BUILD, w.a)
+    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % order})
+    rc, said = w.run_script(w.a, DRIVER, "--mail", "answer", "project", item, (w.top / "answer.txt").as_posix())
+    w.check("H3: a session's plain --mail answer takes no decision on an owner item, and says whose it is", (asked[0], rc) == (3, 2) and
+            "mail — not written · %s is an owner item, and its owner decides it at a terminal" % item in said and read_order() == [
+                (item, None)], (asked, rc, said))
+
+    def write_reply(n, line, sender="project"):
+        """One answer to the item on the mailbox ref of `sender` on the hub, past every verb."""
+        keys = {"id": "%012x" % n, "build": sender, "from-tag": "a", "from-session": "planted", "to": "build:" + di.FX_BUILD, "kind": "answer",
+                "item": "none", "pass": "none", "subject": row["subject"], "answers": item, "seq": "1", "after": "none", "content-key": "none",
+                "deadline": "24", "default": "ack"}
+        ref = "refs/gov/mail/%s/a/planted" % sender
+        w.write_hub_commit(ref, "gov-mail %s/%s\n\n%s\n\n%s\n" % (sender, keys["id"], "\n".join("%s: %s" % pair for pair in keys.items()), line))
+        return ref
+    proven, silence = "owner %s · proof tty-cli" % order, "decided %%s · witness deadline %s · run.on-owner-silence apply-recommendation" % utc
+    for n, (what, line, sender) in enumerate((
+            ("with no proof", "owner " + order, "project"), ("with another word for a proof", "owner %s · proof mine" % order, "project"),
+            ("on a later line", "I read it.\n" + proven, "project"), ("of an option the item does not offer", proven.replace(order, "land-now"), "project"),
+            ("another build sent", proven, di.FX_TWO), ("of the silence rule ahead of the deadline", silence % di.ORDER_OPTIONS[1], "project"),
+            ("of the silence rule that is not the default", silence % order, "project")), 1):
+        ref = write_reply(n, line, sender)
+        got = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD) if n == 1 else (3, "not asked")
+        state = next(r for r in di.read_mail_table("project", w.a) if r["id"] == item)["state"]
+        w.check("H3: a decision %s orders no landing" % what, (state, read_order(), got[0]) == ("answered", [(item, None)], 3), (state, read_order(), got))
+        run_fixture_git(w.hub, "update-ref", "-d", ref)
+    write_reply(9, proven)
+    got = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD)
+    w.check("H3: and one with each of them is the owner's order", (got[0], read_order()) == (0, [(item, order)]), (got, read_order()))
+
+
+def check_queue_unreadable(w):
+    """M5: one commit of the landing queue that is no row of it, then one build that another's README claims and does not parse. The
+    first is named and passed over, and the build behind waits for the head as before. The second is passed over with its place kept, so
+    the build behind is admitted, and is refused to the one build whose fault it is. A git that did not answer is neither: it stays a
+    refusal for all."""
+    w.write_queue(di.FX_BUILD, di.FX_TWO)
+    tree = w.run_hub_input("", "mktree")
+    bad = w.run_hub_input("garbage\n", "-c", "user.name=fx", "-c", "user.email=fx@invalid", "commit-tree", tree, "-p", w.read_ref(di.FX_QUEUE))
+    run_fixture_git(w.hub, "update-ref", di.FX_QUEUE, bad)
+    got = [w.run_verb(w.a, "admit", "--slug", slug) for slug in (di.FX_BUILD, di.FX_TWO)]
+    w.check("M5: a commit of the queue that is no row of it is named, and the queue answers by the others", [rc for rc, _said in got] == [0, 3] and
+            "landing queue — %s · passed over · it is no entry and no exit row\n" % bad[:8] in got[0][1], got)
+    broken = {"memory/builds/tNext/README.md": "---\nslug: tNext\nsupersedes: %s\nno closing line\n" % di.FX_BUILD}
+    write_main_commit(w, broken, "a README that does not parse")
+    rc, said = w.run_verb(w.a, "admit", "--slug", di.FX_TWO)
+    w.check("M5: a fault of the head holds no other build back, and is said", rc == 0 and
+            "admit — %s · passed over, its place kept · it does not read: the README of tNext at " % di.FX_BUILD in said, (rc, said))
+    rc, said = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD)
+    w.check("M5: and is a refusal to the build it is about", rc == 2 and "deploy.admit — refused · the README of tNext at " in said, (rc, said))
+    real = di.read_git
+    with mock.patch.object(di, "read_git", lambda root, *args, **more: (128, "") if args[0] == "ls-tree" and args[-1].endswith(
+            "/builds/%s/" % di.FX_BUILD) else real(root, *args, **more)):
+        rc, said = w.run_verb(w.a, "admit", "--slug", di.FX_TWO)
+    w.check("M5: a git that did not answer of the head passes over nobody", rc == 2 and "git ls-tree exited 128" in said and "passed over, " not in said, (rc, said))
+
+
+def check_land_unrecorded(w):
+    """M3, and the ask DEPL-dShippedRelease-149: a lander that left no record of its landing and an exit that says nothing. The class is what
+    the default branch holds: a landing that another push has covered since, one that never reached it, and one that nobody could ask
+    about, which waits with why, gives no ticket back and leaves no queue."""
+    w.write_lease(di.FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % di.FX_BUILD)
+
+    def run_land(code, act):
+        """`(exit, output, whether the ticket was given back, whether the build left the queue)` of `land` over a lander that does `act` and exits `code`."""
+        calls = []
+        di.write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % di.FX_BUILD: act.__name__ + "\n"}, "TOOL-%s-1: work" % di.FX_BUILD)
+
+        def run_planted(_root, *argv, **put):
+            calls.append(argv[0])
+            if argv[0] == "--land":
+                pathlib.Path(put[di.ADMIT_HANDOVER]).touch()
+                act()
+            return code
+        with mock.patch.object(di, "run_lander", run_planted):
+            rc, said = w.run_verb(w.a, "land", "--build", di.FX_BUILD)
+        return rc, said, "--release" in calls, " left the queue, " in said
+
+    def set_buried():
+        run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+        w.write_landed(di.FX_TWO)
+
+    def set_gone():
+        run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+
+    def set_nothing():
+        """The lander pushed nothing."""
+    for act, code, owed, outcome, left in ((set_buried, 0, 0, "landed-ungated", False), (set_nothing, 1, 4, "refused", True),
+                                           (set_gone, 0, 3, "unreachable", False)):
+        got = run_land(code, act)
+        w.check("M3: with no record, a landing that ended on %s is %s" % (act.__name__, outcome), (got[0], got[2:]) == (owed, (left, left)) and
+                " · %s · lander exit %d · route " % (outcome, code) in got[1].splitlines()[-1] and (
+                    "the remote did not answer" in got[1]) == (act is set_gone), got)
+
+
+def check_died_walk(w):
+    """M6: the walk of a landing whose bar left its log and no word of when it began, so that no lander starts one again. Each walk stops at
+    the core with exit 4, and the first of them has put the landing on record, its bar pending."""
+    write_item_holder(w)
+    sha = write_landed_commit(w)
+    write_fixture_files(w.a / ".git", {di.CORE_LOG % sha[:8]: "a bar that died\n"})
+    before = w.read_ref("%s/%s" % (di.LANDING_NS, sha))
+    got = [run_deploy(w, w.a, "run", di.FX_BUILD, sha) for _walk in range(2)]
+    held = dict(read_record(w, w.b, sha)[2])
+    w.check("M6: a walk that a dead bar stops at exit 4 leaves the landing on record", before == "" and [rc for rc, _said in got] == [4, 4] and all(
+        "deploy — item.deploy.core · stopped · exit 4" == said.strip().splitlines()[-1] for _rc, said in got) and (
+            held.get("sha"), held.get("core")) == (sha, "pending"), (before, got, held))
+    w.check("M6: and its owner is asked once", len(read_open_items(w)) == 1, read_open_items(w))
+
+
+def check_wait_left(w):
+    """M8: a disposal cut short once it had set the field leaves the wait on its review open. Each way in that finds the review disposed
+    closes that wait: the disposal run again, a verb that would write a report of its own, and the walk's review."""
+    write_item_holder(w)
+    sha = write_core_landing(w, files=di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]))
+    write_landing_plant(w, sha, units="TOOL-%s-1" % di.FX_BUILD, core="green", review="pending")
+    report = write_review_report(w, render_review_report(read_landing_range(w, sha)[0], sha, "CLEAN WITH FIXES", [(1, "confirmed")]))
+
+    def read_wait():
+        return next((ln.rpartition(" · ")[2] for ln in di.run_runtime_verb(w.a, "waits.py", "show", di.FX_BUILD)[1] if ln.startswith(
+            "wait — %s · %s · " % (di.REVIEW_WAIT, sha))), "none")
+    print(di.write_review_wait(di.FX_BUILD, sha, w.a))
+    with mock.patch.object(di, "set_waits_closed", lambda *_args: None):
+        got = w.run_verb(w.a, "dispose-landing", sha, report)
+    w.check("M8: planted: the review reads disposed and its wait still stands", got[0] == 0 and read_wait() != "closed" and dict(
+        read_record(w, w.a, sha)[2])["review"].startswith("disposed · 1 finding(s)"), (got, read_wait()))
+    for argv in (("dispose-landing", sha, report), ("dispose-with-reason", sha, "--reason", "it is over"), ("review", di.FX_BUILD, sha)):
+        stood = di.write_review_wait(di.FX_BUILD, sha, w.a)
+        got = w.run_verb(w.a, *argv)
+        w.check("M8: %s over a disposed review closes the wait that stood open" % argv[0], stood.startswith("wait — ") and got[0] == 0 and
+                read_wait() == "closed", (stood, got, read_wait()))
+
+
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
@@ -5396,6 +5543,12 @@ CASES = {
     "release-answers": ("one landing whose release ended unverified, its owner's answers, and the ends of two others",
                         check_release_answers, {}),
     "keep-waiting-third": ("one landing whose owner answers keep-waiting three times over a ceiling that has passed", check_waiting_limit, {}),
+    "answer-unproven": ("landing.order = owner-orders, and replies to its item that each lack one fact of an answer", check_answer_unproven,
+                        {"order": di.OWNER_ORDER}),
+    "review-wait-left": ("a landing review disposed by a run that died ahead of closing its wait", check_wait_left, {}),
+    "core-died-walk": ("a landing whose bar died and left its log alone, walked twice", check_died_walk, {}),
+    "queue-unreadable": ("a landing queue with a commit that is no row of it, then with a head nobody can judge", check_queue_unreadable, {}),
+    "land-unrecorded": ("a lander that leaves no record, over a landing covered since, none, and a remote that is gone", check_land_unrecorded, {}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
     "landing-carries": ("three commits and a merge landed, read by two clones and published", check_landing_carries, {}),

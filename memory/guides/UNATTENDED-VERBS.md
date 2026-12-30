@@ -1138,7 +1138,10 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   <slug>`; a question reading `answered` prints `answer — <id> · answered` (exit 1), while one reading
   `acked` or `expired` still takes one answer and then reads `answered` (TOOL-dWellOiledMachine-48); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
   <path>@<sha> names no file this clone holds at that commit`, and an unreadable body file `mail —
-  not written · the body file cannot be read: <file>`. Then it posts as an ack does, of kind `answer`
+  not written · the body file cannot be read: <file>`. A question whose subject opens `owner item` takes
+  no body with a line that opens `owner ` or `decided `, exit 2: its owner answers it at a terminal by the
+  runtime kit's `owner_items.py answer <id> <option>`, which posts the answer with its proof, and no
+  reader takes one without it. Then it posts as an ack does, of kind `answer`
   to the asker's build with the question's subject, its body the file and one `cites <path>@<sha>`
   line per cite in flag order, so the post's lines and exits are the answer's. Each refusal exits 2
   writing nothing. `--cite` with no value prints `mail — not written · --cite takes a value`, the

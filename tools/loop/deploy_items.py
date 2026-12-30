@@ -143,6 +143,8 @@ READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
 QUEUE_NS, QUEUE_CACHE = "refs/gov/landing-queue", "refs/gov/remote/landing-queue"
 #: The keys of one entry, in the order written; the driver names the last, this node's own tag.
 QUEUE_KEYS = ("slug", "tree", "sha", "fleet-tag")
+#: The commits of the queue's chain that this process has said it passes over, so an ask that reads the chain again says it once.
+QUEUE_PASSED = set()
 #: The entry's key for its own parents' answer, `ADMITS` where the node that queued it read `test_parents_admit` true
 #: (DEPL-dShippedRelease-81). No required key: an entry without it reads `no`, as any other value does.
 ADMIT_KEY, ADMITS = "parents-admit", "yes"
@@ -458,9 +460,10 @@ try:
 except LookupError as e:
     sys.exit(str(e))
 """
-#: The one item the walk writes past before it stops, held or with no answer, and the item run beside its wait
+#: The one item the walk writes past before it stops, whatever stopped it, and the item run beside its wait
 #: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and a bar that nobody may run here, as under
-#: `policy-file.on-missing-expansion = "refuse"`, gives none for good: the landing is on record for either (DEPL-dShippedRelease-106 S54).
+#: `policy-file.on-missing-expansion = "refuse"`, gives none for good, as does one that died and that no lander starts again: the landing is
+#: on record for each (DEPL-dShippedRelease-106 S54).
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
 #: The item whose record the walk fills in with what the landing carried, as soon as the record stands.
 CARRIED_BY = "item.deploy.record"
@@ -556,6 +559,18 @@ class RemoteUnanswered(ValueError):
     """A read that failed because the remote did not answer, which refuses nothing: asked again, it may answer."""
 
 
+class GitUnread(ValueError):
+    """A git read that failed: it says nothing of what it was asked for, so nobody takes it for an empty answer."""
+
+
+class RecordUndisposed(Exception):
+    """A record of a landing's review was written and its disposal did not complete: `code` is the disposal's exit."""
+
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
 class PriorUnderived(ValueError):
     """Nothing says what tip of the default branch a landing was made on: the lander left no record of it here, and the history holds no
     merge that names one. It is an answer about the landing, where any other `ValueError` is a read that failed."""
@@ -625,6 +640,15 @@ def read_record_message(root, at, tries):
     return None, "git log exited %d, %s" % (p.returncode, said[-1])
 
 
+def read_git_answer(root, *args):
+    """The stdout of the git read `args`, for a caller to whom an empty one is an answer: no entry, no file moved, a clean tree.
+    `GitUnread` naming the command and its exit where git did not answer. `check_git_reads` holds this module to it."""
+    rc, said = read_git(root, *args)
+    if rc != 0:
+        raise GitUnread("git %s did not answer, exit %d, so what it reads is unknown" % (args[0], rc))
+    return said
+
+
 def run_remote_git(root, bound, *args):
     """A git command that asks the remote, stopped after `bound` seconds and never prompting: `(exit, stdout)`."""
     try:
@@ -677,13 +701,13 @@ def read_replacing_builds(slug, root, tip, keys):
     rc, out = read_git(root, "grep", "-E", "-e", "^(%s)[ \t]*:" % "|".join(keys), tip, "--",
                        ":(top,glob)%s/builds/*/README.md" % memory_root)
     if rc > 1:
-        raise ValueError("the relations of the READMEs at %s do not read, git grep exited %d" % (tip[:8], rc))
+        raise GitUnread("the relations of the READMEs at %s do not read, git grep exited %d" % (tip[:8], rc))
     # each line is `<tip>:<path>:<the line>`; only a README naming the slug on one is parsed
     paths = dict.fromkeys(ln.split(":")[1] for ln in out.splitlines() if slug in ln.split(":", 2)[2])
     found = []
     for path in paths:
         build = path.split("/")[-2]
-        edges = read_readme_edges(read_git(root, "show", "%s:%s" % (tip, path))[1], build, root, tip[:8])
+        edges = read_readme_edges(read_git_answer(root, "show", "%s:%s" % (tip, path)), build, root, tip[:8])
         if any(e["key"] in keys and e["owner"] == slug for e in edges):
             found.append(build)
     return sorted(found)
@@ -890,7 +914,7 @@ def derive_parent_state(slug, root, tip):
     folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
     rc, out = read_git(root, "ls-tree", "--full-tree", "--name-only", tip, "--", folder)
     if rc != 0:
-        raise ValueError("the tree of the tip %s does not read, git ls-tree exited %d" % (tip[:8], rc))
+        raise GitUnread("the tree of the tip %s does not read, git ls-tree exited %d" % (tip[:8], rc))
     names = {ln.rpartition("/")[2] for ln in out.splitlines()}
     if "README.md" not in names:
         return "absent", None, "the tip %s holds no %sREADME.md" % (tip[:8], folder)
@@ -1127,8 +1151,10 @@ def read_queue_entries(root):
     """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
     first, each a dict of `QUEUE_KEYS`, `ADMIT_KEY` and `left`, the `why` of the first exit row after it that names its
     slug and either its tree or the reason `LEFT_LANDED`, else empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no
-    leases. The chain position is the only order; no clock is read. `RemoteUnanswered` where the remote did not answer;
-    ValueError on no default branch, a read refused here, or a commit that is neither an entry nor an exit row."""
+    leases. The chain position is the only order; no clock is read. A commit that is neither an entry nor an exit row grants nobody a
+    place and is passed over, one line naming it: nothing takes a commit off that chain, so a refusal here would stop every build of every
+    node for good. `RemoteUnanswered` where the remote did not answer; ValueError on no default branch or a read refused here, a log
+    that failed among them, which is no empty queue."""
     branch = resolve_remote(root)[1]
     if not branch:
         raise ValueError("the landing queue has no name: this clone's remote names no default branch, so set it with "
@@ -1143,11 +1169,14 @@ def read_queue_entries(root):
     if not tip:
         return ref, "", []
     entries = []
-    for record in read_git(root, "log", "--first-parent", "--reverse", "--format=%H%n%B%x00", tip)[1].split("\0"):
+    for record in read_git_answer(root, "log", "--first-parent", "--reverse", "--format=%H%n%B%x00", tip).split("\0"):
         lines = record.replace("\r", "").strip().splitlines()
         entry = dict(ln.split(": ", 1) for ln in lines[2:] if ": " in ln)
         if lines and not all(entry.get(k) for k in (EXIT_KEYS if "exit" in entry else QUEUE_KEYS)):
-            raise ValueError("the landing queue holds %s, which is no entry of it" % lines[0][:8])
+            if lines[0] not in QUEUE_PASSED:
+                print("landing queue — %s · passed over · it is no entry and no exit row" % lines[0][:8])
+                QUEUE_PASSED.add(lines[0])
+            continue
         if "exit" in entry:
             for e in entries:
                 if e["slug"] == entry["slug"] and (entry["why"] == LEFT_LANDED or e["tree"] == entry["tree"]):
@@ -1273,12 +1302,14 @@ def derive_queue_skip(entry, leases, root, tip):
     return None
 
 
-def derive_landing_queue(root):
+def derive_landing_queue(root, asking=None):
     """`(the value of landing.order, the entries)`: `read_queue_entries`' rows in chain order, each with a `skip`,
     `derive_queue_skip`'s answer: an entry that left by an exit row on its own, every other over its build's newest
     entry still standing. So the head is the first with none; None for the entries where this repository takes no
-    leases. ValueError where the value, the queue or the leases do not read, and `RemoteUnanswered` where the remote is
-    why or the advertised tip is unread, since that would pass over nothing."""
+    leases. An entry that nobody can judge, its build's README broken or two builds replacing it, is `idle` with why and keeps its place,
+    but for one of the build `asking`, whose own fault it is to repair: a fault of one build holds no other back. ValueError on that one,
+    where the value, the queue or the leases do not read and where git did not answer, which says nothing of an entry; and
+    `RemoteUnanswered` where the remote is why or the advertised tip is unread, since that would pass over nothing."""
     value = read_policy_value("landing.order", root)
     _ref, _tip, entries = read_queue_entries(root)
     if not entries:
@@ -1288,8 +1319,18 @@ def derive_landing_queue(root):
     tip, why = read_advertised_tip(root) if any(leases.get(b) == LEASE_LIVE for b in newest) else (None, "")
     if why and not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
-    skips = {slug: derive_queue_skip(e, leases, root, tip) for slug, e in newest.items()}
-    return value, [{**e, "skip": derive_queue_skip(e, leases, root, tip) if e["left"] else skips[e["slug"]]} for e in entries]
+
+    def derive_skip(entry):
+        try:
+            return derive_queue_skip(entry, leases, root, tip)
+        except (RemoteUnanswered, GitUnread):
+            raise
+        except ValueError as e:
+            if entry["slug"] == asking:
+                raise
+            return "idle", "it does not read: %s" % e
+    skips = {slug: derive_skip(e) for slug, e in newest.items()}
+    return value, [{**e, "skip": derive_skip(e) if e["left"] else skips[e["slug"]]} for e in entries]
 
 
 def read_mail_table(who, root, *flags):
@@ -1302,20 +1343,15 @@ def read_mail_table(who, root, *flags):
 
 
 def read_build_items(kind, build, root, key=None, *flags):
-    """`(id, option)` of each owner item of `kind` that `build` raised, under the key `key` alone where one is given, the
-    option None while none is disposed. `flags` are `--mail read`'s, `--local` for a caller that has just fetched it. The disposition is the first word pair of the answer, `owner <option>` from the owner
-    or `decided <option>` from the silence rule."""
-    items = [r for r in read_mail_table("project", root, *flags) if r["kind"] == "question" and r["from-build"] == build
-             and r["subject"].split()[:4] == ["owner", "item", kind, build]
-             and (key is None or r["subject"].split()[4:] == key.split())]
-    replies = {r["id"]: r["commit"] for r in (read_mail_table(build, root, "--local") if any(
-        r["state"] == "answered" for r in items) else ())}
-    found = []
-    for item in items:
-        at = replies.get(item["reply"]) if item["state"] == "answered" else None
-        said = re.search(r"^(?:owner|decided) (\S+)", read_git(root, "log", "-1", "--format=%B", at)[1] if at else "", re.M)
-        found.append((item["id"], said and said[1]))
-    return found
+    """`(id, option)` of each owner item of `kind` that `build` raised, oldest first, under the key `key` alone where one is given, the
+    option None while none is disposed, by the runtime kit's `owner_items.py read`: the one reader of an answer, which takes the owner's
+    word with its proof, or the silence rule's, and no other reply. `flags` are that verb's, `--local` for a caller that has just fetched
+    the mail. ValueError where the mailbox or that kit does not answer."""
+    rc, said = run_runtime_verb(root, "owner_items.py", "read", kind, build, *flags)
+    if rc != 0:
+        raise ValueError("the owner items of %s do not read: %s" % (build, said[-1]))
+    rows = [ln.split("\t") for ln in said if ln.count("\t") == 3]
+    return [(item, None if option == "-" else option) for item, named, _utc, option in rows if key is None or named.split() == key.split()]
 
 
 def write_owner_exit(head, entries, root):
@@ -1505,14 +1541,14 @@ def check_landing_admitted(build, root):
     since it would wait for nobody. A build whose parent holds it waits, the reason said. Another build at the
     head whose owner answered `leave-queue` is taken out by `write_owner_exit`, and the queue read again."""
     try:
-        value, entries = derive_landing_queue(root)
+        value, entries = derive_landing_queue(root, build)
         if entries is not None and test_records_landing(build, root):
             print("admit — %s · records-only · no queue order" % build)
             return EXITS["land"]
         if entries is not None and test_queue_entry_owed(build, entries, root):
             head, tree = (read_git(root, "rev-parse", "--verify", name)[1] for name in ("HEAD", "HEAD^{tree}"))
             print("admit — %s · %s" % (build, write_queue_entry(build, tree, head, root)))
-            value, entries = derive_landing_queue(root)
+            value, entries = derive_landing_queue(root, build)
     except RemoteUnanswered as e:
         print("admit — %s · unreachable · %s" % (build, e))
         return EXIT_UNANSWERED
@@ -1678,7 +1714,8 @@ def derive_landing_class(rc, before, root):
     before the run, the head's first: only a record written since is this run's. The lander may have made the landing
     merge itself, or prepared another after a race, so the head it left is read before the one it was given. A record of a
     landing that an earlier run made says what this run found as `again`. With no fresh record the exit says, and an exit that
-    says nothing asks the remote."""
+    says nothing asks the remote: a landing is one that the default branch contains, whatever landed on it since, and a remote that did
+    not answer is `unreachable` with why, since nobody saw a refusal."""
     head = resolve_commit(root, "HEAD")
     for sha in dict.fromkeys((head, *before)):
         stamp = read_outcome_stamp(sha, root)
@@ -1687,8 +1724,11 @@ def derive_landing_class(rc, before, root):
             return sha, got.get("again", got["class"])
     if rc in EXIT_CLASSES:
         return head, EXIT_CLASSES[rc]
-    tip, _why = read_advertised_tip(root)
-    return head, "landed-ungated" if tip == head else "refused"
+    try:
+        return head, "refused" if check_landing_held(head, root) else "landed-ungated"
+    except RemoteUnanswered as e:
+        print("%s — %s · lander exit %d and no record of it · %s" % (SAY_LAND, head[:8], rc, e))
+        return head, "unreachable"
 
 
 def write_refused_exit(build, admitted, root):
@@ -1781,12 +1821,17 @@ def parse_landing_body(text):
 
 def check_landing_body(text, sha):
     """The fields of the record `text` read at the ref of `sha`. ValueError where it does not parse, names another
-    sha, or its outcome is no landing: any push grant can write the ref, so what it says is a claim."""
+    sha, its outcome is no landing, or its `builds` or `units` hold a word that is no build folder's name or no unit id, since a path is
+    made of each: any push grant can write the ref, so what it says is a claim."""
+    from breakpoints import check_slug
     fields = parse_landing_body(text)
     if fields["sha"] != sha:
         raise ValueError("its sha field names %s" % fields["sha"][:40])
     if fields["outcome"] not in LANDING_CLASSES:
         raise ValueError("its outcome %s is none of %s" % (fields["outcome"], ", ".join(LANDING_CLASSES)))
+    for build in fields["builds"].split():
+        check_slug(build)
+    read_landing_units(sha, fields)
     return fields
 
 
@@ -1837,8 +1882,8 @@ def read_build_landings(builds, root):
     """`[(sha, the record's commit)]` of each landing record in this node's cache whose `builds` names one of `builds`. The
     caller fetched the cache, and what a record says is a claim until `read_landing` reads it."""
     found = []
-    for record in read_git(root, "for-each-ref", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
-                           LANDING_CACHE)[1].split("\0"):
+    for record in read_git_answer(root, "for-each-ref", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
+                                  LANDING_CACHE).split("\0"):
         head, _sep, text = record.strip().partition("\n")
         named = re.search(r"^builds: (.*)$", text, re.M)
         if named and set(builds) & set(named[1].split()):
@@ -2074,7 +2119,7 @@ def derive_outside_commits(prior, root):
     rc, said = run_queue_driver(root, READ_LANDINGS_SH)
     if rc != 0:
         raise ValueError("the landing records do not read: %s" % said[-1])
-    named = set(read_git(root, "for-each-ref", "--format=%(refname:lstrip=4)", LANDING_CACHE)[1].split())
+    named = set(read_git_answer(root, "for-each-ref", "--format=%(refname:lstrip=4)", LANDING_CACHE).split())
     rc, line = read_git(root, "rev-list", "--first-parent", "--parents", "--max-count=%d" % OUTSIDE_BOUND, prior, "--")
     if rc != 0:
         raise ValueError("the first-parent line of %s does not read, git rev-list exited %d" % (prior[:8], rc))
@@ -2716,8 +2761,8 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
     as each of its tags. An item a `[[stand-in]]` row holds prints `stand-in` and its owner, one the driver has no verb for
     prints `unarmed` and its owner, and the walk goes on past both, neither read as done. The first exit that is not 0 stops
     it and is its own, 3 being held and no failure; every item is idempotent, so a re-run resumes -> that exit, or 0. An
-    item of `WALK_RECORD_ON_HOLD` that is held or gave no answer has the item it names run first, and where that one fails its exit is the
-    walk's: a landing with no record is no wait on a bar. The walk stops either way, and the re-run meets that item again.
+    item of `WALK_RECORD_ON_HOLD` that is held, gave no answer or left its route to the owner has the item it names run first, and where
+    that one fails its exit is the walk's: a landing with no record is no wait on a bar. The walk stops either way, and the re-run meets that item again.
     The landing review is a breakpoint and no item, so it
     has no row: the walk runs its verb ahead of the item `STAGE_REVIEWS` places it before, whatever the policy says, since the
     verb is what writes `not-placed` where it places none, and stops on its exit as on an item's. Nor has what the landing
@@ -2745,7 +2790,8 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
         rc = run_deploy_item(name, slug, sha if verbs[name] else None, root)
         if rc == 0 and tag == CARRIED_BY:
             write_walk_carries(sha, root)
-        failed = run_walk_item(WALK_RECORD_ON_HOLD[tag]) if rc in (EXITS["awaiting"], EXIT_REFUSED) and tag in WALK_RECORD_ON_HOLD else 0
+        stopped = rc in (EXITS["awaiting"], EXITS["route"], EXIT_REFUSED)
+        failed = run_walk_item(WALK_RECORD_ON_HOLD[tag]) if stopped and tag in WALK_RECORD_ON_HOLD else 0
         if rc != 0:
             print("%s — %s · %s · exit %d" % (SAY_WALK, tag, "held" if rc == EXITS["awaiting"] else "stopped", rc), flush=True)
         return failed or rc
@@ -2781,10 +2827,11 @@ def read_prepared_merge(root, tip):
 
 def derive_merge_stale(root, merge, tip):
     """Why the verdict of `merge`, `read_prepared_merge`'s answer, cannot stand for the tree about to land, or "": there is none, it
-    was not made on `tip`, or a commit above it moves a file outside the memory root, whose tree nobody judged."""
+    was not made on `tip`, or a commit above it moves a file outside the memory root, whose tree nobody judged. `GitUnread` where git
+    does not say what moved."""
     if not merge or merge[1] != tip:
         return "HEAD holds no landing merge onto the tip %s" % tip[:8]
-    moved = read_git(root, "diff", "--name-only", merge[0], "HEAD", "--", ":(top)", ":(top,exclude)" + resolve_memory_root(root))[1]
+    moved = read_git_answer(root, "diff", "--name-only", merge[0], "HEAD", "--", ":(top)", ":(top,exclude)" + resolve_memory_root(root))
     return "a commit above the merge %s moves %s, so its verdict covers another tree" % (merge[0][:8], moved.splitlines()[0]) if moved else ""
 
 
@@ -3023,8 +3070,8 @@ def read_release_exit_for(sha, root, fetched=False):
         rc, said = run_queue_driver(root, READ_EXITS_SH)
         if rc != 0:
             raise ValueError("the ends of the releases do not read: %s" % said[-1])
-    for record in read_git(root, "for-each-ref", "--sort=-committerdate", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
-                           "refs/gov/remote/%s" % EXIT_NS)[1].split("\0"):
+    for record in read_git_answer(root, "for-each-ref", "--sort=-committerdate", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
+                                  "refs/gov/remote/%s" % EXIT_NS).split("\0"):
         head, _sep, text = record.strip().partition("\n")
         if not head or read_git(root, "merge-base", "--is-ancestor", sha, head.split()[0])[0] != 0:
             continue
@@ -3277,7 +3324,10 @@ def run_deploy_review(slug, sha, root, refire=False):
     if refire and held != REVIEW_FIRED and check_review_field(slug, full, held, root) != PIN_ANSWERS:
         raise ValueError("the review of %s reads %r, and only one that reads %s is fired again, or one disposed with no range that has "
                          "one now" % (full[:8], held, REVIEW_FIRED))
-    if REVIEW_PASSES.fullmatch(held) and not refire:
+    passed = REVIEW_PASSES.fullmatch(held)
+    if passed and not refire:
+        if passed["report"]:   # a disposal cut short after its field left the wait open, and nothing else closes it
+            set_waits_closed(slug, full, root, REVIEW_WAIT)
         print("review — %s · %s" % (full[:8], held))
         return EXITS["land"]
     if held not in (LANDING_UNSET["review"], REVIEW_FIRED) and not refire:
@@ -3719,8 +3769,7 @@ def run_review_disposal(sha, report, root, base_dir=None):
         value = "disposed · %d finding(s) · %s" % (derive_report_count(facts, read_report_verdict(text)), report)
         if write_core_fields(full, {"review": value}, got, root):
             return EXIT_REFUSED
-        if got["review"] == REVIEW_FIRED:   # only a fired review has a wait
-            set_waits_closed(slug, full, root, REVIEW_WAIT)
+        set_waits_closed(slug, full, root, REVIEW_WAIT)   # whatever the field read before: an earlier run may have been cut short here
         print("dispose — %s · %s" % (full[:8], value))
         return 0
     if not lacked:
@@ -3786,13 +3835,15 @@ def render_clean_record(units, base, sha, harness_return):
 
 def read_undisposed_landing(say, sha, root):
     """`(fields, None)` of the landing record of the full `sha` where its review is not disposed yet, else `(None, the exit)`, the one
-    line of it printed: what stands, under the verb `say`, exit 0, or the state of a record that did not read."""
+    line of it printed: what stands, under the verb `say`, exit 0, or the state of a record that did not read. The wait on a review that is
+    disposed is closed here too, since the disposal which owed that may have been cut short after it set the field."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         print_landing_state(sha, state, got)
         return None, LANDING_EXITS[state]
     passed = REVIEW_PASSES.fullmatch(got["review"])
     if passed and passed["report"]:
+        set_waits_closed(got["builds"].split()[0], sha, root, REVIEW_WAIT)
         print("%s — %s · %s" % (say, sha[:8], got["review"]))
         return None, 0
     return got, None
@@ -3821,8 +3872,10 @@ def write_landing_report(say, sha, got, text, root):
     of the build that landed it, its path printed under the verb `say`, and then disposed as any report is -> `run_review_disposal`'s
     exit. It is written once, through a temporary file and a rename: a record of this landing that a run cut short left there and
     that says the same is the one disposed, whatever its date. ValueError, nothing written, where one there says something else, where
-    more than one is there, each named, since which of them stands is a person's to say (DEPL-dShippedRelease-144 S10 and S27), and
-    where the disposal raises, which takes a record written here away again and no other."""
+    more than one is there, each named, since which of them stands is a person's to say (DEPL-dShippedRelease-144 S10 and S27), where
+    the landing record steers the path out of its build's reviews folder, and where the disposal raises, which takes a record written
+    here away again and no other. So does a disposal that answers no 0, but where the landing's `review` names that record by then, or
+    nobody can read whether it does: a field whose write was answered too late would be left pointing at no file."""
     from policy_edit import write_guarded
     folder = derive_reviews_folder(got["builds"].split()[0], root)
     stood = read_landing_records(sha, root)
@@ -3833,10 +3886,23 @@ def write_landing_report(say, sha, got, text, root):
         raise ValueError("%s is a record of this landing already and says something else, so it is not written over" % stood[0][0])
     report = stood[0][0] if stood else "%s%s-review-%s-landing-%s.md" % (
         folder, time.strftime("%Y-%m-%d", time.gmtime()), read_landing_units(sha, got)[0], sha[:8])
+    if not test_report_path(report, got["builds"].split()[0], root):
+        raise ValueError("the landing record names a path outside the reviews of a build, so nothing is written: %s" % report)
     print("%s — %s · %s" % (say, sha[:8], report))
     if stood:
         return run_review_disposal(sha, report, root)
-    return write_guarded(root / report, text, lambda: run_review_disposal(sha, report, root))
+
+    def write_disposed():
+        code = run_review_disposal(sha, report, root)
+        if code != 0:
+            state, now = read_landing(sha, root)
+            if state != DEAD and not (state == RECORDED and now["review"].endswith(" · " + report)):
+                raise RecordUndisposed(code)
+        return code
+    try:
+        return write_guarded(root / report, text, write_disposed)
+    except RecordUndisposed as e:
+        return e.code
 
 
 def write_clean_record(sha, harness_return, root):
@@ -3975,6 +4041,37 @@ def check_table_sites(source):
     heading, sites = read_table_sites(source)
     return sites == [write_reason_record.__name__], ("%s is spelled in %s" % (heading, ", ".join(sites)) if heading else
                                                      "%s spells no heading" % write_reason_record.__name__)
+
+
+#: The git reads whose empty answer says something, and each function that drops the exit of one with why a failed one does no harm
+#: there: the ones that were looked at. The last five are plants' own, over a repository the plant made.
+GIT_READS = ("diff", "log", "status", "for-each-ref")
+GIT_READS_REVIEWED = {
+    "read_unposted": "a notice that did not read is built again, and the driver builds none that the mailbox holds",
+    "read_patch_green": "a claim that did not read settles no red, and the close is asked again",
+    "write_core_wait": "no line at all is refused there",
+    "read_close_commit": "the driver asks once more, ahead of the transition it writes",
+    **dict.fromkeys(("read_holder", "check_queue_answer", "check_spec_rule", "check_queue_out", "check_owner_leave"), "a plant's own")}
+
+
+def check_git_reads(source):
+    """`(held, why)`: whether the module `source` drops the exit of a git read of `GIT_READS`, `read_git(...)[1]`, in the functions of
+    `GIT_READS_REVIEWED` alone and in each of them, so a new one goes through `read_git_answer` or is looked at, and a name that drops
+    none any more is taken off (DEPL-dShippedRelease-144).
+    WHAT IT DOES NOT CHECK: any other module, an exit that is given a name and never tested, and a verb that is no literal."""
+    def read_tails(node):
+        if not (isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant) and node.slice.value == 1 and isinstance(
+                node.value, ast.Call) and getattr(node.value.func, "id", "") == read_git.__name__):
+            return None
+        verb = getattr(node.value.args[1], "value", "")
+        return [" · " + verb] if verb in GIT_READS else None
+    sites = scan_sites(ast.parse(source), read_tails)
+    found = {site.partition(" · ")[0] for site in sites}
+    new, gone = [site for site in sites if site.partition(" · ")[0] not in GIT_READS_REVIEWED], sorted(set(GIT_READS_REVIEWED) - found)
+    if new or gone:
+        return False, " · ".join([*(["a failed read is taken for an empty answer in " + ", ".join(new)] if new else []),
+                                  *(["none is dropped any more in " + ", ".join(gone)] if gone else [])])
+    return True, "%d read(s) drop their exit, each in a function that was looked at" % len(sites)
 
 
 def run_reason_disposal(sha, reason, root):
@@ -4245,7 +4342,8 @@ def read_foreign_commit(slug, tip, root):
 def check_records_tree(slug, sha, root):
     """None where a commit of the records of `slug` can be made in `root` and landed, else why not: the branch checked out
     is a run branch holding the landed `sha`, the tree is clean save the `LANDING_RECORDS` about to be committed, and what the
-    branch holds beyond the default branch is `slug`'s build folder alone, so no other work rides a records landing."""
+    branch holds beyond the default branch is `slug`'s build folder alone, so no other work rides a records landing. `GitUnread` where
+    git does not say what the tree holds, which is no clean tree."""
     branch = read_git(root, "symbolic-ref", "--short", "HEAD")[1]
     if not branch or branch == resolve_remote(root)[1]:
         return "%s: check out a run branch that holds %s" % (
@@ -4253,8 +4351,8 @@ def check_records_tree(slug, sha, root):
     if read_git(root, "merge-base", "--is-ancestor", sha, "HEAD")[0] != 0:
         return "the branch %s does not hold %s" % (branch, sha[:8])
     folder = "%s/builds/%s" % (resolve_memory_root(root), slug)
-    dirt = read_git(root, "status", "--porcelain", "--untracked-files=all", "--", ":(top)", *(
-        ":(top,exclude,glob)%s/%s" % (folder, part) for part in LANDING_RECORDS))[1]
+    dirt = read_git_answer(root, "status", "--porcelain", "--untracked-files=all", "--", ":(top)", *(
+        ":(top,exclude,glob)%s/%s" % (folder, part) for part in LANDING_RECORDS))
     if dirt:
         return "the tree is not clean: %s" % " ".join(dirt.splitlines()[0].split())
     tip, why = read_advertised_tip(root)
@@ -4343,7 +4441,7 @@ def run_landing_records(slug, sha, root, closing=False, release=None):
     if why:
         raise ValueError(why)
     globs = [":(top,glob)%s/builds/%s/%s" % (resolve_memory_root(root), slug, part) for part in LANDING_RECORDS]
-    owed = [part for part in globs if read_git(root, "status", "--porcelain", "--untracked-files=all", "--", part)[1]]
+    owed = [part for part in globs if read_git_answer(root, "status", "--porcelain", "--untracked-files=all", "--", part)]
     if owed:
         read_git(root, "add", "--", *owed)   # git adds nothing at all where one pattern names no file
         rc, _out = read_git(root, "commit", "-q", "-m", "records(%s): landing records for %s" % (slug, full[:8]),
@@ -4529,7 +4627,9 @@ PLANTS = {
     "opening-one-writer": "no plant: where this module spells the opening of a review's record",
     "opening-second-reader": "this module's text with one more check_review_field, which goes by the label of a report's range",
     "row-verdicts-one-set": "no plant: REPORT_ROW_VERDICTS beside the words this tree's review harness writes for a finding",
-    "clean-words-one-set": "no plant: CLEAN_WORDS beside the words this tree's review harness returns where it writes no report"}
+    "clean-words-one-set": "no plant: CLEAN_WORDS beside the words this tree's review harness returns where it writes no report",
+    "git-reads-answered": "no plant: where this module drops the exit of a git read whose empty answer says something",
+    "git-read-dropped": "this module's text with one more function, which reads a log that way"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
 RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
@@ -4566,7 +4666,9 @@ SITE_PLANTS = {
     "table-one-writer": (check_table_sites, ""),
     "table-second-reader": (check_table_sites, "\n\ndef read_planted_table(line):\n    return line.strip() == %r\n"),
     "opening-one-writer": (check_opening_sites, ""),
-    "opening-second-reader": (check_opening_sites, "\n\ndef check_review_field(text):\n    return LANDING_RANGE_LABEL in text\n")}
+    "opening-second-reader": (check_opening_sites, "\n\ndef check_review_field(text):\n    return LANDING_RANGE_LABEL in text\n"),
+    "git-reads-answered": (check_git_reads, ""),
+    "git-read-dropped": (check_git_reads, "\n\ndef read_planted_log(root):\n    return read_git(root, 'log', '-1')[1]\n")}
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -4815,6 +4917,25 @@ kill -INT "$p"; sleep 0.5
 echo "during $(git --git-dir="$3" for-each-ref --format='%(contents:lines=1)' refs/gov/landing-ticket/)"
 : > "$4/go"; wait "$p"; echo "exit $?"
 """
+
+
+#: The owner's answer as he gives it at his terminal: the runtime kit's own `answer`, in a process whose terminal proof is planted.
+FX_ANSWER_PY = """import sys
+sys.path.insert(0, sys.argv[1])
+import owner_items
+owner_items.profile.check_terminal_proof = lambda: "tty-cli"
+sys.exit(owner_items.main(["answer", *sys.argv[2:]]))
+"""
+
+
+def run_fixture_answer(root, item, option):
+    """`(exit, output)` of the owner's answer `option` to the owner item `item`, given in `root` by `FX_ANSWER_PY`."""
+    p = subprocess.run([sys.executable, "-B", "-c", FX_ANSWER_PY, str(resolve_kit_dir("runtime", "owner_items.py", KIT)), item, option],
+                       cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                       env=read_clean_env(), timeout=WAIT_BOUND_S)
+    said = p.stdout + p.stderr
+    print(said, end="", flush=True)
+    return p.returncode, said
 
 
 class LandingWorld:
@@ -5296,10 +5417,8 @@ def check_owner_leave(w):
             "\noptions: keep-waiting+%s+default\nrecommended: default\n" % LEAVE_OPTION in body, [r["id"] for r in items])
     rc = w.run_verb(w.b, "admit", "--slug", FX_TWO)[0]
     w.check("with no answer the live head holds the build behind", rc == 3 and w.read_queue() == [FX_BUILD, FX_TWO], rc)
-    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % LEAVE_OPTION})
     for item in items[:1]:
-        run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item["id"],
-                         (w.top / "answer.txt").as_posix())
+        run_fixture_answer(w.a, item["id"], LEAVE_OPTION)
     rc, said = w.run_verb(w.b, "admit", "--slug", FX_TWO)
     w.check("answered, the build behind is admitted by its next ask", rc == 0 and "admit — %s · the owner answered %s · tree " % (
         FX_BUILD, LEAVE_OPTION) in said, rc)
@@ -5321,10 +5440,8 @@ def check_owner_orders(w):
     w.check("with no order each run exits 3", [rc for rc, _said in asked] == [3, 3], [said.strip() for _rc, said in asked])
     w.check("two runs raise one item", len(items) == 1, [r["id"] for r in items])
     option = ORDER_OPTIONS[w.case == "owner-orders-hold"]
-    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % option})
     for item in items[:1]:
-        run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item["id"],
-                         (w.top / "answer.txt").as_posix())
+        run_fixture_answer(w.a, item["id"], option)
     rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
     w.check("answered %s it exits %d" % (option, 3 * (option == "hold")), rc == (3 if option == "hold" else 0), said.strip())
 
@@ -5429,8 +5546,11 @@ def check_no_turn(w):
 def check_admission_refused(w):
     """DEPL-dShippedRelease-72 AC2: a `landing.order` its row refuses is an exit 2 naming the key, never an answer, and
     the lander, asking the same `admit`, lands nothing on it. Once a valid revision precedes the refused one, so `land`
-    reads its other key, it waits as `ADMISSION_ERROR` and writes no exit row, since no gate judged the tree (DEPL-dShippedRelease-71)."""
-    w.write_queue(FX_BUILD)
+    reads its other key, it waits as `ADMISSION_ERROR` and writes no exit row, since no gate judged the tree (DEPL-dShippedRelease-71).
+    The build is queued as by a node that read its parents ahead of that revision, whose key none reads under it."""
+    from unittest import mock
+    with mock.patch.dict(globals(), {"test_parents_admit": lambda *_args: True}):
+        w.write_queue(FX_BUILD)
     rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
     w.check("a refused policy value exits 2 and names its key", rc == EXIT_REFUSED and "landing.order" in said and
             "admitted" not in said and "not yet" not in said, (rc, said.strip()))
@@ -5742,6 +5862,101 @@ def check_outcome_remote(w):
                     "did not answer" in said, (rc, said.strip()))
 
 
+def check_git_unanswered(w):
+    """The closing review's M4: each of the five reads whose empty answer says something, that one call failed as git fails one: an exit
+    128 and no output. The verb ends 2, names the read, and writes nothing, where the same call answered goes on."""
+    from unittest import mock
+    real, wrote, folder = read_git, [], "memory/builds/%s/reviews/" % FX_BUILD
+    w.write_queue(FX_BUILD)
+
+    def run_unanswered(test, *argv, **patches):
+        """`(exit, output)` of the verb `argv` in the clone `a`, whole, and then with the git reads that `test` is true of failed."""
+        got = []
+        for fails in (lambda args: False, test):
+            with mock.patch.dict(globals(), {**patches, "read_git": lambda root, *args, **more: (128, "") if fails(args) else real(
+                    root, *args, **more)}):
+                got.append(w.run_verb(w.a, *argv))
+        return got
+
+    def check_named(label, verb, held, got):
+        w.check("%s ends 2 on a git %s that failed, and says so" % (label, verb), got[1][0] == EXIT_REFUSED and
+                "refused · git %s did not answer, exit 128" % verb in got[1][1] and held, got)
+    main = read_git(w.a, "rev-parse", "HEAD")[1]
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % FX_BUILD)
+    write_fixture_commit(w.a, {"own.txt": "the build's work\n"}, "TOOL-%s-1: work" % FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "--detach", main)
+    run_fixture_git(w.a, "merge", "-q", "--no-ff", "-m", "prepared", "branch/%s-run" % FX_BUILD)
+    write_fixture_commit(w.a, {"above.txt": "nobody judged it\n"}, "TOOL-%s-1: above the merge" % FX_BUILD)
+    got = run_unanswered(lambda args: args[0] == "diff", "current", FX_BUILD, run_kit_verb=lambda *_args: (
+        0, ["verdict: planted · GREEN · fx"]), write_comparison=lambda fields, _root: wrote.append(fields["result"]) or "noted")
+    check_named("current, a product commit above its merge", "diff", got[0][0] == 1 and wrote == ["stale"], (*got, wrote))
+
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % FX_BUILD, main)
+    record = {folder + "2026-01-01-review-TOOL-%s-1-landing.md" % FX_BUILD: "a record\n"}
+    write_fixture_files(w.a, {**record, "stray.txt": "x\n"})
+    got = run_unanswered(lambda args: args[0] == "status" and ":(top)" in args, "landing-records", FX_BUILD, main)
+    check_named("landing-records over a stray file", "status", "the tree is not clean: ?? stray.txt" in got[0][1] and main == read_git(
+        w.a, "rev-parse", "HEAD")[1], got)
+    (w.a / "stray.txt").unlink()
+    with mock.patch.dict(globals(), {"read_git": lambda root, *args, **more: (128, "") if args[0] == "status" and args[-1].startswith(
+            ":(top,glob)") else real(root, *args, **more)}):
+        failed = w.run_verb(w.a, "landing-records", FX_BUILD, main)
+    held = main == read_git(w.a, "rev-parse", "HEAD")[1] and run_fixture_git(w.a, "status", "--porcelain") != ""
+    whole = w.run_verb(w.a, "landing-records", FX_BUILD, main)
+    check_named("landing-records over a review record it owes", "status", held and whole[0] == 0 and main != read_git(
+        w.a, "rev-parse", "HEAD")[1], (whole, failed))
+
+    w.write_hub_commit("%s/%s" % (LANDING_NS, main), render_landing_body({
+        "sha": main, "builds": FX_BUILD, "units": "TOOL-%s-1" % FX_BUILD, "outcome": "landed-gated", "pre-push": "plant",
+        "closes": "at-landing", "record-epoch": EPOCH_NONE, **LANDING_UNSET}))
+    at = run_queue_driver(w.a, READ_LANDING_SH, main)[1][-1].removeprefix("tip ")
+    got = run_unanswered(lambda args: args[0] == "for-each-ref", "landing-carries", main, "--at", at,
+                         read_landing_prior=lambda sha, _root: (sha, True))
+    check_named("landing-carries", "for-each-ref", got[0][0] == 0 and " · 0 commit(s)" in got[0][1] and ".." not in got[1][1], got)
+    tip = w.read_ref(FX_QUEUE)
+    with mock.patch.dict(globals(), {"read_git": lambda root, *args, **more: (128, "") if args[:2] == ("log", "--first-parent") else real(
+            root, *args, **more)}):
+        failed = w.run_verb(w.a, "queue-exit", "--slug", FX_BUILD, "--why", LEFT_REFUSED)
+    held = w.read_ref(FX_QUEUE) == tip
+    whole = w.run_verb(w.a, "queue-exit", "--slug", FX_BUILD, "--why", LEFT_REFUSED)
+    check_named("queue-exit over a standing entry", "log", held and whole[0] == 0 and " left the queue, refused" in whole[1], (whole, failed))
+
+
+def check_record_path(w):
+    """The closing review's M1: a landing record whose `builds` or `units` climbs out of the repository is refused at its read, so no verb
+    writes by it. One that got past that read writes nothing either, by the path itself. And a record that `write_landing_report` has just
+    written is taken away where its disposal does not end 0, but for one the landing's `review` names by then."""
+    from unittest import mock
+    sha, unit, outside = read_git(w.a, "rev-parse", "HEAD")[1], "TOOL-%s-1" % FX_BUILD, w.top / "outside"
+    ref, reviews = "%s/%s" % (LANDING_NS, sha), w.a / "memory/builds" / FX_BUILD / "reviews"
+    fields = {"sha": sha, "builds": FX_BUILD, "units": unit, "outcome": "landed-gated", "pre-push": "plant", "closes": "at-landing",
+              "record-epoch": EPOCH_NONE, **LANDING_UNSET}
+    pinned = {"read_pin_range": lambda *_args: ("1" * 40, PIN_RECORDED)}
+
+    def run_reason(**patches):
+        with mock.patch.dict(globals(), {**pinned, **patches}):
+            return w.run_verb(w.a, "dispose-with-reason", sha, "--reason", "the review died")
+    climbs = {"builds": "../../../outside", "units": "../../../../../outside/x-1"}
+    for key, word in climbs.items():
+        w.write_hub_commit(ref, render_landing_body({**fields, key: word}))
+        got = run_reason()
+        w.check("a landing record whose %s climbs out of the repository is refused, and no file is written" % key, got[0] == 1 and
+                "landing — %s · refused · " % sha[:8] in got[1] and word in got[1] and not outside.exists() and not reviews.exists(), got)
+    got = run_reason(read_landing=lambda *_args: (RECORDED, {**fields, "builds": climbs["builds"]}))
+    w.check("and one that was let by is refused by its path, ahead of the write", got[0] == EXIT_REFUSED and
+            "names a path outside the reviews of a build, so nothing is written" in got[1] and not outside.exists(), got)
+    w.write_hub_commit(ref, render_landing_body(fields))
+    got = run_reason(run_review_disposal=lambda *_args: EXIT_REFUSED)
+    w.check("a record whose disposal is refused is taken away again", got[0] == EXIT_REFUSED and not list(reviews.glob("*")), got)
+
+    def run_late_disposal(_sha, report, _root):
+        """The field's write lands and its answer is lost."""
+        w.write_hub_commit(ref, render_landing_body({**fields, "review": "disposed · 1 finding(s) · " + report}))
+        return EXIT_REFUSED
+    got = run_reason(run_review_disposal=run_late_disposal)
+    w.check("but not one that the landing's review names by then", got[0] == EXIT_REFUSED and len(list(reviews.glob("*"))) == 1, got)
+
+
 #: Each plant of the queue and of the landing: its text, its check, and the world it takes.
 LANDING_PLANTS = {
     "two-enqueue": ("two clones appending at once, the one that reads first writing last", check_two_enqueue, {}),
@@ -5784,6 +5999,8 @@ LANDING_PLANTS = {
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
     "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
+    "git-unanswered": ("one git read failed at a time, where an empty answer says something", check_git_unanswered, {}),
+    "record-path": ("a landing record that names a folder outside the repository", check_record_path, {}),
     "outcome-shallow": ("a landed commit read in a clone cut above it, and two ids that are none", check_outcome_faults, {}),
     **{case: ("a landing of the class %s" % (row[3] or row[0]), check_landing_class, {}) for case, row in CLASS_PLANTS.items()}}
 PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
@@ -5962,7 +6179,11 @@ def run_selftest():
               ("opening-one-writer", ["--fixture", "--plant", "opening-one-writer"], 0, "deploy: fixture · opening-one-writer · held · ",
                " is spelled in %s" % render_landing_record.__name__),
               ("opening-second-reader", ["--fixture", "--plant", "opening-second-reader"], 1,
-               "deploy: fixture · opening-second-reader · MISSED · ", check_review_field.__name__)]
+               "deploy: fixture · opening-second-reader · MISSED · ", check_review_field.__name__),
+              ("git-reads-answered", ["--fixture", "--plant", "git-reads-answered"], 0, "deploy: fixture · git-reads-answered · held · ",
+               " read(s) drop their exit"),
+              ("git-read-dropped", ["--fixture", "--plant", "git-read-dropped"], 1, "deploy: fixture · git-read-dropped · MISSED · ",
+               "read_planted_log · log")]
     return run_selftest_cases(run_plants([case[1] for case in cases]), cases, "deploy: selftest")
 
 

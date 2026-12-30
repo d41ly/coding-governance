@@ -701,13 +701,13 @@ class ReleaseWorld:
         self.check("the session is bound", rc == 0, out + err)
 
     def write_answer(self, option):
-        """The owner's answer `option` to the one open `kits-cut` item, posted as the runtime kit posts it past its terminal proof."""
+        """The owner's answer `option` to the one open `kits-cut` item, by the runtime kit's own verb past a planted terminal proof."""
         rc, out, _err = run_kit_verb(self.root, "runtime", "owner_items.py", "read", ITEM_KIND, ITEM_SLUG)
         item = next((ln.split("\t")[0] for ln in out.splitlines() if ln.endswith("\t-")), "")
-        path = self.top / "answer.txt"
-        path.write_text(f"owner {option}\n", encoding="utf-8", newline="\n")
-        driver = pathlib.Path(govkit.resolve_kit_dir("unattended", "unattended.sh", KIT)) / "unattended.sh"
-        p = subprocess.run([govkit.resolve_bash(), driver.as_posix(), "--mail", "answer", "project", item, path.as_posix()], cwd=self.root,
+        proven = ("import sys; sys.path.insert(0, sys.argv[1]); import owner_items; owner_items.profile.check_terminal_proof = "
+                  "lambda: 'tty-cli'; sys.exit(owner_items.main(['answer', *sys.argv[2:]]))")
+        home = govkit.resolve_kit_dir("runtime", "owner_items.py", KIT)
+        p = subprocess.run([sys.executable, "-B", "-c", proven, str(home), item, option], cwd=self.root,
                            capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
         self.check(f"the answer {option} is posted", p.returncode == 0, p.stdout[-300:] + p.stderr[-300:])
 

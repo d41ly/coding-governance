@@ -38,7 +38,7 @@ The builds are `fxOwn`, `fxOld`, `fyNew`, `dAdep` and `dBdep`, not the spec's `f
 refuses a two-letter slug.
 
 WHAT IT DOES NOT CHECK: a real notification adapter, none of which ships; the owner's terminal, which a fixture has
-none of, so AC8's proof is observed absent only; and a second node's clock.
+none of, so AC8's proof is observed absent, and where an answer is given it is planted, by `run_proven`; and a second node's clock.
 """
 from __future__ import annotations
 
@@ -276,8 +276,17 @@ class World:
         self.print_verb(f"owner_items.py {argv[0]}", rc, text)
         return rc, text
 
-    def run_driver(self, *argv):
-        rc, out = owner_items.run_driver(self.clone, *argv)
+    def run_proven(self, item, option):
+        """`run_items("answer", ...)` past a planted terminal proof, as the owner's own terminal gives one."""
+        held = owner_items.profile.check_terminal_proof
+        owner_items.profile.check_terminal_proof = lambda: "tty-cli"
+        try:
+            return self.run_items("answer", item or "none", option)
+        finally:
+            owner_items.profile.check_terminal_proof = held
+
+    def run_driver(self, *argv, **put):
+        rc, out = owner_items.run_driver(self.clone, *argv, **put)
         self.print_verb(f"unattended.sh {' '.join(argv[:2])}", rc, out)
         return rc, out
 
@@ -625,11 +634,9 @@ def run_case_project_recipient():
         rc_open, out_open = w.run_driver("--mail", "read", "project", "--open")
         ack = w.run_driver("--mail", "ack", "project", item or "none")
         acked = w.read_state(item)
-        body = w.top / "answer.txt"
-        body.write_bytes(b"owner fix\n")
-        ans = w.run_driver("--mail", "answer", "project", item or "none", str(body))
+        ans = w.run_proven(item, "fix")
         answered = w.read_state(item)
-        again = w.run_driver("--mail", "answer", "project", item or "none", str(body))
+        again = w.run_proven(item, "fix")
         return [("AC12 --mail read project --open prints the item's row",
                  rc == 0 and rc_open == 0 and item and item in out_open, (rc, rc_open, out_open)),
                 ("AC12 acked, then an answer exits 0 and reads answered",
@@ -645,12 +652,52 @@ def run_case_project_expired():
         w.read_rows()
         time.sleep(PAST_S)
         expired = w.read_state(item)
-        body = w.top / "answer.txt"
-        body.write_bytes(b"owner skip\n")
-        ans = w.run_driver("--mail", "answer", "project", item or "none", str(body))
+        ans = w.run_proven(item, "skip")
         return [("AC12 an expired item takes an answer and reads answered",
                  rc == 0 and expired == "expired" and ans[0] == 0 and w.read_state(item) == "answered",
                  (rc, expired, ans))]
+
+
+def run_case_answer_unproven():
+    """DEPL-dShippedRelease-144, the closing review's H3: what a reply to an item is worth. The driver's plain `--mail answer` takes no
+    decision on one, and a reply with no proof that got past it reads open, with why. The owner's own answer and the silence rule's
+    read as they were given. Then one fact out of each answer at a time, over the reader's one test."""
+    with build_world("answer-unproven", render_policy(**{"run.owner-deadline": LONG_HOURS})) as w:
+        rc, _out, bare = w.run_raise(key="bare")
+        _rc, _out, own = w.run_raise(key="own")
+        _rc, out, silent = w.run_raise(key="silent")
+        body = w.top / "answer.txt"
+        body.write_bytes(b"I think so.\ndecided fix\n")
+        door = w.run_driver("--mail", "answer", "project", bare or "none", str(body))
+        stood = w.read_state(bare)
+        body.write_bytes(b"owner fix\n")
+        past = w.run_driver("--mail", "answer", "project", bare or "none", str(body), **{owner_items.ANSWER_MARK: bare or "none"})
+        w.run_proven(own, "skip")
+        time.sleep(derive_wait_seconds(out))
+        w.run_items("decide")
+        read = w.run_items("read", "fork", FX)
+        rows = {ln.split("\t")[0]: ln.split("\t")[3] for ln in read[1].splitlines() if ln.count("\t") == 3}
+        row = w.read_rows()[silent]
+        question = w.run_git(w.clone, "log", "-1", "--format=%B", row[9])
+        utc, now = row[14], int(time.time())
+
+        def derive_said(line, sender="project", posted=now, kind="fork"):
+            cells = [*row[:6], row[6].replace(" fork ", f" {kind} "), *row[7:]]
+            return owner_items.derive_item_answer(cells, question, sender, posted, f"gov-mail x/y\n\nid: y\n\n{line}\n")[0]
+        proven, silence = "owner skip · proof tty-cli", f"decided fix · witness deadline {utc} · run.on-owner-silence apply-recommendation"
+        whole = [derive_said(proven), derive_said(silence)]
+        short = {"no proof": derive_said("owner skip"), "another word for a proof": derive_said("owner skip · proof mine"),
+                 "a later line": derive_said("I think so.\n" + proven), "an option nobody offered": derive_said(proven.replace("skip", "merge")),
+                 "another sender": derive_said(proven, sender=FX), "no default": derive_said(silence.replace("fix", "skip")),
+                 "ahead of the deadline": derive_said(silence, posted=now - 86400), "another deadline": derive_said(silence.replace(utc, "2026-01-01T00:00:00Z")),
+                 "the owner's alone": derive_said(silence, kind="ratification")}
+        return [("H3 a plain --mail answer that decides an owner item is refused, exit 2, the item open", rc == 0 and door[0] == 2
+                 and f"{bare} is an owner item, and its owner decides it at a terminal" in door[1] and stood == "open", (rc, door, stood)),
+                ("H3 a reply with no proof that got past it reads as no answer, and why", past[0] == 0 and rows.get(bare) == "-"
+                 and f"owner item — {bare} · its reply is no answer: its first line is neither" in read[1], (past, read)),
+                ("H3 the owner's own answer and the silence rule's read as they were given", (read[0], rows.get(own), rows.get(silent)) == (
+                    0, "skip", "fix"), read),
+                ("H3 one fact out of an answer and it is none", whole == ["skip", "fix"] and not any(short.values()), (whole, short))]
 
 
 def run_case_owner_deadline():
@@ -904,6 +951,7 @@ CASES = {"stopped-tick": run_case_stopped_tick, "stopped-cleared": run_case_stop
                                                                           "park-build", "stop-run")},
          "question-no-policy": run_case_question_no_policy, "guarded-approval": run_case_guarded_approval,
          "core-only": run_case_core_only, "owner-only": run_case_owner_only, "answer-no-tty": run_case_answer_no_tty,
+         "answer-unproven": run_case_answer_unproven,
          "push-token": run_case_push_token, "notify-dependents": run_case_notify_dependents,
          "project-recipient": run_case_project_recipient, "project-expired": run_case_project_expired,
          "owner-deadline": run_case_owner_deadline}

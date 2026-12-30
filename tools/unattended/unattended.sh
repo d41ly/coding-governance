@@ -4264,9 +4264,13 @@ write_mail_ack() { # slug · [id ...] -> 0 posted or no id left, writing nothing
 # `question` is the question, and one reading `answered` prints `answer — <id> · answered`, exit 1, while
 # one reading `acked` or `expired` still takes this answer (TOOL-dWellOiledMachine-48 S13); each cite
 # held by `git cat-file -e <sha>:<path>`; a scratch body, the body file and one `cites <path>@<sha>` line per cite in flag order; then the post `write_mail_ack` makes, of kind
-# `answer`, so its lines and exits are the answer's. Every other refusal is one `mail — not written ·
+# `answer`, so its lines and exits are the answer's. A question whose subject opens `owner item` takes no
+# body with a line that opens `owner ` or `decided `, the two words its readers act on, but from the
+# runtime kit's `owner_items.py`, which names the id in GOV_OWNER_ANSWER once it has the terminal's proof or
+# the silence rule's (DEPL-dShippedRelease-144). Every other refusal is one `mail — not written ·
 # <why>` line, exit 2, writing nothing. WHAT THIS DOES NOT CHECK: that the answering session owns the
-# asked interface or item, `next`'s once dWellOiledMachine lands it; what a cited file says.
+# asked interface or item, `next`'s once dWellOiledMachine lands it; what a cited file says; and who set
+# GOV_OWNER_ANSWER, so that kit's reader asks each answer for its proof again.
 write_mail_answer() { # slug · id · body file · [cite]... -> 0 posted, 1 no longer open, duplicate or lost, 2 not written
   local slug="${1:-}" id="${2:-}" bf="${3:-}" rows fb="" sub="" st="" f rc line c p s
   local -a row=() lines=() cites=()
@@ -4295,6 +4299,9 @@ write_mail_answer() { # slug · id · body file · [cite]... -> 0 posted, 1 no l
   done
   f=$(mktemp) || { echo "mail — not written · no scratch file for the answer's body"; return 2; }
   if ! cat -- "$bf" >"$f" 2>/dev/null; then rm -f "$f"; echo "mail — not written · the body file cannot be read: $bf"; return 2; fi
+  if [[ $sub == "owner item "* ]] && [ "${GOV_OWNER_ANSWER:-}" != "$id" ] && grep -qE '^(owner|decided)[[:space:]]' "$f"; then
+    rm -f "$f"; echo "mail — not written · $id is an owner item, and its owner decides it at a terminal: python owner_items.py answer $id <option>, in the runtime kit's folder"; return 2
+  fi
   for c in ${cites[@]+"${cites[@]}"}; do printf 'cites %s\n' "$c" >>"$f"; done
   write_mail_post "$slug" "build:$fb" answer "$sub" none none "$id" "$f"; rc=$?
   rm -f "$f"

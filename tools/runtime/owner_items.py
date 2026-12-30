@@ -7,7 +7,7 @@ the silence rule past it, and the push to an owner with no session open.
     python owner_items.py ask <kind> <build> --option <name>... --recommend <name> [the raise's flags but --attended]
     python owner_items.py decide [--build <slug>]
     python owner_items.py answer <id> <option>
-    python owner_items.py read <kind> <build>
+    python owner_items.py read <kind> <build> [--local]
     python owner_items.py channel
     python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]
     python owner_items.py stopped <build> <transcript> [--dry-run]
@@ -61,15 +61,20 @@ until its owner registers the tick, `gov-resume-tick`, and pushes nothing until 
 
 `read` prints each item of `<kind>` that `<build>` raised, one TAB line `<id> <key> <utc> <option>`, oldest first: the
 key it was raised under, the UTC time it was posted, and the option it was answered or decided, `-` while it is open. It
-is how a program of another kit reads an answer (DEPL-dShippedRelease-3); a mailbox that does not read is exit 2.
+is how a program of another kit reads an answer (DEPL-dShippedRelease-3); a mailbox that does not read is exit 2. A reply
+that is no answer by `derive_item_answer` reads `-` too, with why on standard error: it orders nothing, and one of them does
+not hide the items beside it. `--local` reads the mail this node has fetched already.
 
-`answer` posts `owner <option>` as the owner's answer only with the terminal proof `profile.check_terminal_proof`
-gives; without it it prints the proposal, exit 2. `notify-dependents` posts one `withdrawn` or `superseded` mail
+`answer` posts `owner <option> · proof <proof>` as the owner's answer only with the terminal proof
+`profile.check_terminal_proof` gives; without it it prints the proposal, exit 2. The proof travels with the answer, since
+the reader is another program on another day, and the driver's plain `--mail answer` takes no decision on an owner item: the
+post carries this kit's mark, `ANSWER_MARK`. `notify-dependents` posts one `withdrawn` or `superseded` mail
 to each build `loop_transition.py dependents` lists, the duplicate check making a re-run post nothing.
 
 Exit 0 done; 1 a driver verb's own exit 1 passed on; 2 a refusal, printed on one line.
 
-WHAT IT DOES NOT CHECK: that the owner read a pushed item; a raiser's clock offset from the deciding node's, which
+WHAT IT DOES NOT CHECK: who wrote a reply that holds a proof, which a session that means to can type past this door, in
+the open; that the owner read a pushed item; a raiser's clock offset from the deciding node's, which
 moves an item's expiry by that offset; a reminder lost between a push and the park's ack, which a later tick
 sends again; and, of a stopped session, one that began and ended between two ticks, one inside a sub-agent, and one
 with over STOP_TAIL_BYTES of other records behind its newest error, which reads `not read`.
@@ -77,6 +82,7 @@ with over STOP_TAIL_BYTES of other records behind its newest error, which reads 
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import os
 import pathlib
@@ -140,6 +146,13 @@ DRIVER_TIMEOUT_S = 300
 #: The bound on one policy read, one scan or one channel run.
 READ_TIMEOUT_S = 60
 STAMP_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+#: The two answers an item takes, each the whole first line of a reply's body: the owner's with its proof, and the silence rule's.
+OWNER_ANSWER, SILENCE_ANSWER = "owner {} · proof {}", "decided {} · witness deadline {} · run.on-owner-silence {}"
+OWNER_ANSWER_RE = re.compile(r"owner (\S+) · proof tty-cli")
+SILENCE_ANSWER_RE = re.compile(r"decided (\S+) · witness deadline (\S+) · run\.on-owner-silence \S+")
+#: The environment name under which this kit posts one, its value the item's id: the driver's `--mail answer` refuses a
+#: decision on an owner item without it (DEPL-dShippedRelease-144).
+ANSWER_MARK = "GOV_OWNER_ANSWER"
 #: Whether this run already printed the no-push-channel line (S9: once per run).
 _REPORTED = []
 
@@ -148,16 +161,16 @@ class Refused(Exception):
     """A refusal, printed as one `owner item — refused · <why>` line, exit 2."""
 
 
-def run_kit_verb(home, anchor, argv, repo, stdin_text=None, timeout=READ_TIMEOUT_S):
+def run_kit_verb(home, anchor, argv, repo, stdin_text=None, timeout=READ_TIMEOUT_S, **put):
     """(exit, stdout, stderr) of `<kit>/<anchor> <argv>` run in `repo`, the kit found by `resolve_kit_dir`, a `.sh`
-    under the bash that sees it and a `.py` under this interpreter; every `GIT_` variable removed. A timeout is exit
-    124; a kit or bash that does not resolve raises Refused."""
+    under the bash that sees it and a `.py` under this interpreter; every `GIT_` variable removed and `put` set. A timeout
+    is exit 124; a kit or bash that does not resolve raises Refused."""
     try:
         tool = launch.resolve_kit_dir(home, anchor, HERE) / anchor
         head = [hosts.resolve_bash(tool.as_posix())] if anchor.endswith(".sh") else [sys.executable]
     except LookupError as exc:
         raise Refused(str(exc)) from None
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **put}
     try:
         p = subprocess.run([*head, tool.as_posix(), *argv], cwd=str(repo), input=stdin_text, capture_output=True,
                            encoding="utf-8", errors="replace", env=env, timeout=timeout,
@@ -167,9 +180,9 @@ def run_kit_verb(home, anchor, argv, repo, stdin_text=None, timeout=READ_TIMEOUT
     return p.returncode, p.stdout.replace("\r", ""), p.stderr.replace("\r", "")
 
 
-def run_driver(repo, *argv):
-    """(exit, output) of the unattended driver's `argv` in `repo`, stdout then stderr."""
-    rc, out, err = run_kit_verb("unattended", "unattended.sh", list(argv), repo, timeout=DRIVER_TIMEOUT_S)
+def run_driver(repo, *argv, **put):
+    """(exit, output) of the unattended driver's `argv` in `repo`, `put` set in its environment, stdout then stderr."""
+    rc, out, err = run_kit_verb("unattended", "unattended.sh", list(argv), repo, timeout=DRIVER_TIMEOUT_S, **put)
     return rc, out + err
 
 
@@ -470,13 +483,57 @@ def run_stopped(build, transcript, dry_run):
                             note=f"stopped: {facts}")
 
 
-def read_item_rows(repo, state=None):
-    """The owner items `--mail read project` prints, one list of TAB cells each; Refused where it does not read."""
-    rc, out = run_driver(repo, "--mail", "read", "project")
+def read_item_rows(repo, state=None, *flags):
+    """The owner items `--mail read project` prints, one list of TAB cells each, `flags` more words of that verb; Refused where it
+    does not read."""
+    rc, out = run_driver(repo, "--mail", "read", "project", *flags)
     if rc != 0:
         raise Refused(f"--mail read project exited {rc} · {read_last_line(out)}")
     rows = [ln.split("\t") for ln in out.splitlines() if ln.count("\t") >= 15]
     return [r for r in rows if r[1] == "question" and r[6].startswith(f"{SAY} ") and (state is None or r[3] == state)]
+
+
+def write_item_answer(item, line, repo):
+    """`line`, an `OWNER_ANSWER` or a `SILENCE_ANSWER`, posted as the answer of `item` under this kit's mark, the driver's last
+    line printed -> its exit."""
+    path = write_body_file(line + "\n")
+    try:
+        rc, out = run_driver(repo, "--mail", "answer", "project", item, path, **{ANSWER_MARK: item})
+    finally:
+        os.unlink(path)
+    print(read_last_line(out))
+    return rc
+
+
+def read_offered_options(question):
+    """The options the message `question`, an item as it was raised, offers."""
+    return next((ln[len("options: "):].split("+") for ln in question.splitlines() if ln.startswith("options: ")), [])
+
+
+def derive_item_answer(row, question, sender, posted, reply):
+    """`(the option, "")` where the message `reply` answers the item of the mailbox row `row`, raised as the message `question`, else
+    `(None, why)`: the one test of an answer, asked by every program that acts on one, through `read`. It is sent as `project`, it says
+    its answer whole on the first line of its body, and the item offers the option. The owner's word carries the terminal's proof. The
+    silence rule's is the item's own default, on a kind silence may decide, `posted`, the epoch second git gives it, and read past the
+    item's deadline."""
+    parts = reply.split("\n\n", 2)
+    line = (parts[2].splitlines() or [""])[0] if len(parts) == 3 else ""
+    owner, silence = OWNER_ANSWER_RE.fullmatch(line), SILENCE_ANSWER_RE.fullmatch(line)
+    if sender != "project":
+        return None, f"{sender or 'nobody'} sent it, not project"
+    if not (owner or silence):
+        return None, "its first line is neither the owner's word with its proof nor the silence rule's"
+    option = (owner or silence)[1]
+    if option not in read_offered_options(question):
+        return None, f"the item offers no {option}"
+    if silence:
+        utc, default = row[14], row[15]
+        due = calendar.timegm(time.strptime(utc, "%Y-%m-%dT%H:%M:%SZ")) if STAMP_RE.fullmatch(utc) else None
+        if row[6].split()[2] in OWNER_ONLY_KINDS or option != default:
+            return None, "silence decides no other option than the item's default, and no item that is the owner's alone"
+        if due is None or silence[2] != utc or min(posted, time.time()) < due:
+            return None, f"silence decides past the item's deadline, {utc}, and not before"
+    return option, ""
 
 
 def decide_owner_items(repo, build=None):
@@ -492,13 +549,7 @@ def decide_owner_items(repo, build=None):
         if build and owner_build != build:
             continue
         if silence == "apply-recommendation" and kind not in OWNER_ONLY_KINDS:
-            path = write_body_file(f"decided {default} · witness deadline {utc} · run.on-owner-silence {silence}\n")
-            try:
-                rc, out = run_driver(repo, "--mail", "answer", "project", item, path)
-            finally:
-                os.unlink(path)
-            print(read_last_line(out))
-            if rc == 0:
+            if write_item_answer(item, SILENCE_ANSWER.format(default, utc, silence), repo) == 0:
                 decided += 1
                 print(f"{SAY} — decided · {item} · {default}")
             continue
@@ -521,19 +572,19 @@ def decide_owner_items(repo, build=None):
     return 0
 
 
-def print_item_rows(kind, build, repo):
-    """`read`: one line per item of `kind` that `build` raised, oldest first -> 0. The option is the first word pair of the
-    reply's body, `owner <option>` from the owner or `decided <option>` from the silence rule; an answered item whose reply does
+def print_item_rows(kind, build, repo, *flags):
+    """`read`: one line per item of `kind` that `build` raised, oldest first -> 0, `flags` as `read_item_rows` takes them. The option
+    is `derive_item_answer`'s; where that takes none, the item prints as open and why on standard error. An item or a reply that git does
     not read raises Refused, since it would print as open."""
     if kind not in OWNER_ITEM_KINDS:
         raise Refused(f"the kind {kind!r} is none of {', '.join(OWNER_ITEM_KINDS)}")
-    items = [r for r in read_item_rows(repo) if r[5] == build and r[6].split()[2:4] == [kind, build]]
+    items = [r for r in read_item_rows(repo, None, *flags) if r[5] == build and r[6].split()[2:4] == [kind, build]]
     replies, found = {}, []
     if any(r[3] == "answered" for r in items):
         rc, out = run_driver(repo, "--mail", "read", build, "--local")
         if rc != 0:
             raise Refused(f"--mail read {build} exited {rc} · {read_last_line(out)}")
-        replies = {r[0]: r[9] for r in (ln.split("\t") for ln in out.splitlines()) if len(r) > 9}
+        replies = {r[0]: (r[5], r[9]) for r in (ln.split("\t") for ln in out.splitlines()) if len(r) > 9}
 
     def read_commit(at):
         p = subprocess.run(["git", "log", "-1", "--format=%ct%n%B", at or "-", "--"], cwd=str(repo), capture_output=True,
@@ -541,14 +592,18 @@ def print_item_rows(kind, build, repo):
                            env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
         return p.stdout.partition("\n") if p.returncode == 0 else ("", "", "")
     for row in items:
-        option, stamp = "-", read_commit(row[9])[0]
-        if row[3] == "answered":
-            said = re.search(r"^(?:owner|decided) (\S+)", read_commit(replies.get(row[10]))[2], re.M)
-            if not said:
-                raise Refused(f"the answer of {row[0]} does not read")
-            option = said[1]
+        option, (stamp, _nl, question) = "-", read_commit(row[9])
         if not stamp:
             raise Refused(f"the item {row[0]} does not read")
+        if row[3] == "answered":
+            sender, at = replies.get(row[10], ("", ""))
+            posted, _nl, reply = read_commit(at)
+            if not posted:
+                raise Refused(f"the answer of {row[0]} does not read")
+            said, why = derive_item_answer(row, question, sender, int(posted), reply)
+            option = said or "-"
+            if why:
+                print(f"{SAY} — {row[0]} · its reply is no answer: {why}", file=sys.stderr)
         found.append((int(stamp), row[0], " ".join(row[6].split()[4:]) or "-", option))
     for stamp, item, key, option in sorted(found):
         print("\t".join((item, key, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(stamp)), option)))
@@ -563,20 +618,15 @@ def run_answer(item, option, repo):
     p = subprocess.run(["git", "log", "-1", "--format=%B", row[9]], cwd=str(repo), capture_output=True,
                        encoding="utf-8", errors="replace", timeout=READ_TIMEOUT_S, stdin=subprocess.DEVNULL,
                        env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
-    offered = next((ln[len("options: "):].split("+") for ln in p.stdout.splitlines() if ln.startswith("options: ")), [])
+    offered = read_offered_options(p.stdout)
     if option not in offered:
         raise Refused(f"{item} offers {', '.join(offered) or 'no option'}, not {option}")
-    if profile.check_terminal_proof() is None:
+    proof = profile.check_terminal_proof()
+    if proof is None:
         print(f"{SAY} — proposal · {item} · {option}: the owner answers at a terminal, so run "
               f"`python owner_items.py answer {item} {option}` there")
         return 2
-    path = write_body_file(f"owner {option}\n")
-    try:
-        rc, out = run_driver(repo, "--mail", "answer", "project", item, path)
-    finally:
-        os.unlink(path)
-    print(read_last_line(out))
-    return rc
+    return write_item_answer(item, OWNER_ANSWER.format(option, proof), repo)
 
 
 def run_ask(args, repo):
@@ -650,6 +700,7 @@ def build_parser():
     p = sub.add_parser("read")
     p.add_argument("kind")
     p.add_argument("build")
+    p.add_argument("--local", action="store_true")
     sub.add_parser("channel")
     p = sub.add_parser("notify-dependents")
     p.add_argument("slug")
@@ -683,7 +734,7 @@ def main(argv) -> int:
         if args.verb == "answer":
             return run_answer(args.item, args.option, repo)
         if args.verb == "read":
-            return print_item_rows(args.kind, args.build, repo)
+            return print_item_rows(args.kind, args.build, repo, *(["--local"] if args.local else []))
         if args.verb == "channel":
             return print_channel(repo)
         if args.verb == "stopped":
