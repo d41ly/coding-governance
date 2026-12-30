@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green
 
-**Status:** INPROGRESS · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-141-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
