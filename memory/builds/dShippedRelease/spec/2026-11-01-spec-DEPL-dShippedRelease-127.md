@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`
 
-**Status:** INPROGRESS · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-30-build-DEPL-dShippedRelease-127-deviation-1271.md](../build/2026-12-30-build-DEPL-dShippedRelease-127-deviation-1271.md) | deviation | — |
 | [2026-12-30-build-DEPL-dShippedRelease-127-deviation-1272.md](../build/2026-12-30-build-DEPL-dShippedRelease-127-deviation-1272.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-build-brief.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-127-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-127-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->
