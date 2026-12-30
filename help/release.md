@@ -116,7 +116,11 @@ The line depends on when the remote went away:
 - `rollback · dead probe · <why>`: it went down before a rollback. The release then does not know which
   commit was verified last, so it rolls nothing back and halts the environment. The failed commit stays
   there. Look at the environment, then answer the `release-halted` item. If the remote does not take that
-  item either, the tick prints `refused`, and the next one raises it.
+  item either, the tick prints `refused`, and the next one raises it. This is for `rollback-and-ask` alone:
+  the other two values of `deploy.on-verify-fail` look for no earlier commit.
+- `refused · the lease of <environment> is not taken: ... does not declare exactly one remote`: the remote
+  is not down. This clone has none, or more than one. A release needs exactly one, under any name. Add
+  it, or remove the others, and the next tick goes on.
 
 ### When a released commit is not on the default branch
 

@@ -18759,7 +18759,7 @@ hit "$out" "the landing commit is on the LOCAL default branch and not on the tip
 same "the refused local-arm --landed wrote nothing" "$(run_dl_git status --porcelain)" ""
 write_dl_landing ""
 out=$(run_dl --landed tRun)
-hit "$out" "the landing commit is not on the tip the remote advertises, so the push has not carried this record; run the lander's --land, then observe again"
+hit "$out" "the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: bash bin/lander.sh --land --slug tRun, then observe again: "
 init_dl_fixture
 run_dl --preflight tRun --keepalive-id k1 >/dev/null
 sed -i 's/^phase: .*/phase: LANDING/' "$dl_dir/$DL_R"; run_dl_git add -A >/dev/null
@@ -23210,7 +23210,7 @@ same "DSR4 --deploy unlease of no commit exits 2" "$cl_rc · $cl_out" "2 · unle
 # ---- itself is `deploy_fixture.py --case engine-two-runs`.
 cl_no=0123456789012345678901234567890123456789; cl_why="unlease — not done · whether 01234567 carries a unit forward did not read: "
 cl_out=$(cd "$LF/c1" && write_writer_binding s1 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix "$cl_no" 2>&1); cl_rc=$?
-same "DSR69 S2 --deploy unlease over a landing this clone cannot read exits 2" "$cl_rc" "2"; hit "$cl_out" "${cl_why}deploy.carry-forward — refused · the tree of 01234567 does not read here"
+same "DSR69 S2 --deploy unlease over a landing this clone cannot read exits 2" "$cl_rc" "2"; hit "$cl_out" "${cl_why}deploy.carry-forward — refused · dead probe · the tree of 01234567 does not read here"
 cl_out=$( run_loop_verb() { _bd_rc=1; _bd_out="Traceback: planted"; _bd_why=$_bd_out; }; read_carry_forward tFix "$cl_no" ); cl_rc=$?
 same "DSR69 S2 a crash of the reader, whose exit is a false answer's, is no answer" "$cl_rc · $cl_out" "2 · ${cl_why}Traceback: planted"
 cl_out=$( run_loop_verb() { _bd_why="no loop kit"; return 1; }; read_carry_forward tFix "$cl_no" ); cl_rc=$?
@@ -23302,6 +23302,13 @@ echo --land --slug tFix"
 cl_out=$( LANDER=echo; LANDER_MODE=in-place; RUN_CLAIMS=on; resolve_position_engine() { :; }; render_handoff_recipe tFix none )
 same "DSR125 S6 a hand-off's recipe lands through the queue" "$(sed -E 's#bash [^ ]*unattended\.sh#DRIVER#g' <<<"$cl_out")" \
   "in the run worktree: echo --prepare --slug tFix && DRIVER --deploy land tFix && DRIVER --settle tFix"
+# ---- DEPL-dShippedRelease-138 S12: so does the line of a landing the remote does not hold yet. Its other form, with the claims off, is
+# ---- the in-place arm of `--landed` above. Staged: `render_land_command` with its condition cut, which names the lander alone.
+cl_out=$( LANDER=echo; LANDER_MODE=in-place; RUN_CLAIMS=on; resolve_position_engine() { :; }; check_slug() { :; }; check_run_state() { :; }
+  refuse_if_terminal() { :; }; read_recorded_phase() { echo LANDING; }; check_keepalive_reaped() { :; }; observe_anchor() { AREF=refs/heads/none; }
+  read_derived_phase() { DP_PHASE=LANDING; DP_LANDING=$cl_no; DP_REASON=planted; }; verb_landed tFix 2>&1 )
+same "DSR138 S12 a landing the remote does not hold yet is sent through the queue" "$(sed -E 's#bash [^ ]*unattended\.sh#DRIVER#g' <<<"$cl_out")" \
+  "UNATTENDED check 80 FAILED — the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: DRIVER --deploy land tFix, then observe again: planted"
 # ---- DEPL-dShippedRelease-58: the recommendation of a landing is refused before the scoring where the commit is not
 # ---- here, and where the index holds anything else, which its own commit would carry.
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix nosuch 2>&1); cl_rc=$?

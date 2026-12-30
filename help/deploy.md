@@ -344,6 +344,7 @@ that has the build now.
 | `… which the landing record of <sha> does not say: run --deploy record …` | there is no landing record. Run `--deploy record <slug> <sha>`, then `unlease` again |
 | `… which the landing record of <sha> does not say: ask again` | the remote did not take the write, or the record is refused, and the line above says which. Run it again |
 | `… waits in this node's queue …` | the remote was away. Run `--lease flush`, then `unlease` again |
+| `… whether <sha> carries a unit forward did not read: … dead probe …` | the build's README is not readable in that commit: the commit is not in this clone, or the units table there has no row. Fetch the commit, or check the `<sha>`. Until then the lease stays as it is, because ending it cannot be undone |
 | `… it was released by hand …` | somebody released the lease without `unlease`. Take it with `--lease acquire build <slug>`, then run `unlease` again |
 
 ### Review a landing
@@ -358,7 +359,8 @@ no landing is reviewed. One of these asks for a review:
 The policy and the build's folder are read as they were in the landed commit. What you change later counts for the next
 landing.
 
-The step `review` of the walk decides, just before `notify`. You can also run it alone, with `--deploy review <slug> <sha>`.
+The step `review` of the walk decides, always just before `deploy.notify`. You can also run it alone, with `--deploy review <slug> <sha>`.
+The `position` of a breakpoint does not move that step. A breakpoint whose `position` is another item places no review of the landing.
 
 | It prints | Exit | What it means |
 |---|---|---|
@@ -500,6 +502,8 @@ table of the refuted findings where there were any. Then it files that record as
 | `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not say that it finished, or it names a part that did not. Run the review again |
 | `record-clean — <sha> · not a clean return · confirmed` | 2 | the review found something and wrote no report, or the return does not say how much it found. Run the review again, so that the findings are written down |
 | `record-clean — <sha> · not a clean return · unverified`, or `· uncertain` | 2 | nobody judged some of the findings. Run the review again |
+| `record-clean — <sha> · not a clean return · blockers` | 2 | the return counts blockers, so the review wrote a report. File that report with `dispose-landing` |
+| `record-clean — <sha> · no workflows kit` | 2 | the review harness kit, `tools/workflows`, is not installed here, so nothing can tell the range of the landing. Install the kit, or run the command where it is installed |
 | `record-clean — <sha> · not a clean return · shape` | 2 | the return is not of a review of code, for example it is of the audit of a spec. Save the return of the review of this landing |
 | `record-clean — <sha> · not a clean return · note`, `· round` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return. If you did, the review did not end in a way this command knows: run it again |
 | `record-clean — <sha> · not a clean return · key` | 2 | the return is of a review of other commits, for example of an earlier landing, or it does not say which commits. Give the command the return of the review of this landing. If you did, run that review again with the arguments that `review` prints |
@@ -535,6 +539,7 @@ looked at later, and `review` reads `disposed · 1 finding(s) · <record>`.
 | `dispose-with-reason — <sha> · <record>`, then `dispose — <sha> · disposed · 1 finding(s) · <record>` | 0 | your reason is on record, and the build can close |
 | `dispose-with-reason — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
 | `dispose-with-reason — <sha> · no range · <class> · <why>`, then the two lines above | 0 | this machine finds no range of commits for the landing. Your reason is on record without one, and only a machine that finds none for the same `<class>` accepts it. If another machine landed the commit, run it there first |
+| `dispose-with-reason — <sha> · no workflows kit` | 2 | the review harness kit, `tools/workflows`, is not installed here. Install the kit, or run the command where it is installed |
 | `deploy.dispose-with-reason — refused · <why>` | 2 | the reason is empty or `-`, the range could not be read, as in a shallow clone, or another record of this landing is there already. The line says which |
 
 Nothing is written where the exit is 2, except as below: a record stays where the last step alone did not finish, and the same command

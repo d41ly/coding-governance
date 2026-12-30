@@ -4395,7 +4395,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
         "lf_pin": (("{prefix}/govkit/govkit.py", "pattern why"),),
         "optional": (("{prefix}/playbook/check_layers.py", "part point"),
                      (DOC_ONLY, "fallback")),
-        "outcome": (("{prefix}/govkit/govkit.py", "code means ok probe then"),),
+        "outcome": (("{prefix}/govkit/govkit.py", "applies code means ok probe then"),),
         "outcome.probe": (("{prefix}/govkit/govkit.py", tuple(OUTCOME_PROBE_KEYS)),),
         "placeholder": (("{prefix}/playbook/render_playbook.py", "class default key kit legacy probe"),
                         (DOC_ONLY, "why")),
@@ -16370,7 +16370,9 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     mid-merge, else `HEAD`.
 
     WHAT AN EXIT OF THOSE ARGVS MEANS is the entry's own `[[outcome]]` rows, read as `update` reads them
-    (DEPL-dShippedRelease-122): a stop that a row accepts prints `<means> · regenerate stopped` and the mint
+    (DEPL-dShippedRelease-122), but for a stop, an exit other than 0: a row that accepts one says so of a
+    regenerate too, by `applies = "regenerate"` (DEPL-dShippedRelease-138 S31), since a row written for an adopter's stop would
+    let a version move over a document nobody rendered. Such a stop prints `<means> · regenerate stopped` and the mint
     goes on. The probes are resolved in `derive_home_ctx`, the context the argv was, and never in a target's, so
     no answer of `deploy.toml` is read here; and it is built ahead of the argvs, so one that cannot be built
     fails a run whose every argv exits 0.
@@ -16387,7 +16389,7 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     tree when this exits non-zero. DOES NOT SEE a regenerate output of a kit raised in one round that
     stamps the version of a kit raised in a later one: no argv is run again, and the lander's own
     regeneration follows the mint. Exit 1 on an unresolvable base or head, a `broken` entry, a failed
-    write or a regenerate exit `outcome_accepted` refuses, in any round; 2 on an unreadable registry; else 0.
+    write or a regenerate exit that is refused, in any round; 2 on an unreadable registry; else 0.
     """
     r = Report()
     descs = read_descriptors(root, load_registry(root), r)
@@ -16453,7 +16455,8 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
                 except OSError as e:
                     rc, tail = 127, [str(e)]
                 outcome = classify_outcome(root, desc, ctx, rc)
-                if not outcome_accepted(rc, outcome, declares_outcome_for(desc, rc)):
+                if not outcome_accepted(rc, outcome, declares_outcome_for(desc, rc)) or (
+                        rc != 0 and outcome.get("applies") != "regenerate"):
                     print(f"mint: {eid} · FAILED · regenerate exited {rc}: {' '.join(argv)}")
                     print(f"  no declared outcome of '{eid}' accepts that exit here")
                     for ln in tail:

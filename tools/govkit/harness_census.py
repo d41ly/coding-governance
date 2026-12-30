@@ -13,7 +13,8 @@ harnesses by what they call and reds one that does not set it, so a harness adde
 WHAT IS READ: every tracked `*.py` and `*.sh` under the tool root, but the deployer itself.
   - A `.py` file is a harness where a call takes a verb as a positional string, as `run_in_gov("apply", ...)` does, unless
     `CENSUS_NOT_A_SPAWN` excuses the name called; or where a call `CENSUS_SPAWN_CALLS` names takes it inside an argv written in
-    place, a list, a tuple or a sum of them, whose first word is not `git`.
+    place, by its place or as `args=`: a list, a tuple or a sum with one in it, whose first word is not `git`, the word itself or a
+    name spelled so, spliced or not (DEPL-dShippedRelease-138 S38). Any other tool's argv is read as a spawn of the deployer.
   - A `.sh` file is a harness where a line that is no comment runs one of those verbs on a path to the deployer, or on a variable
     named `GK` or `GOVKIT`, unless `CENSUS_NOT_A_HARNESS` excuses the file (DEPL-dShippedRelease-125 S2).
   - `CENSUS_PAGE_RUNNERS` names the harness whose verb lies in a page, which no reading of its calls finds.
@@ -46,7 +47,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 DEPLOYER, SETTING, VALUE = "govkit.py", "GOVKIT_INSTALL_FROM", "any-commit"
 #: The verbs that ask which commit of this checkout they may install from.
 CENSUS_VERBS = ("apply", "adopt", "update")
-#: The calls that start a process, whose first argument is the argv.
+#: The calls that start a process, whose first argument is the argv. A copy of `SUBPROCESS_FNS` of the gate-lint kit's
+#: `encoding_posture.py`, since a kit imports no sibling. `_extract_git_argv` of this kit's selftest reads argvs too, but for the flags of
+#: a call of git, and not for a verb (DEPL-dShippedRelease-138 S49).
 CENSUS_SPAWN_CALLS = ("run", "Popen", "check_output", "check_call", "call")
 #: A name whose call takes the word and spawns no deployer, and why.
 CENSUS_NOT_A_SPAWN = {
@@ -73,7 +76,13 @@ CENSUS_PLANTS = (
     ('subprocess.run([py, gov, "adopt", "--target", t])', "undeclared", "an argv in a call that starts a process"),
     ('subprocess.run([sys.executable, gov, "apply"])', "undeclared", "an argv in a call that starts a process"),
     ('Popen((sys.executable, gov, "apply"))', "undeclared", "an argv in a call that starts a process"),
+    ('run(base + ["apply"])', "undeclared", "a sum with an argv written in place in it"),
+    ('run(args=[py, gov, "apply"])', "undeclared", "an argv in a call that starts a process"),
+    ('run([*base, "apply"])', "undeclared", "an argv that opens on a splice of another name"),
+    ('run(["kubectl", "apply"])', "undeclared", "any other tool's argv"),
     ('subprocess.run(["git", "apply", patch])', "not listed", "an argv whose first word is `git`"),
+    ('run([*git, "apply"])', "not listed", "an argv whose first word is a name spelled `git`"),
+    ('run(git + ["apply"])', "not listed", "an argv whose first word is a name spelled `git`"),
     ('rows.append(["apply", 1])', "not listed", "a list in a call that starts no process"),
     ('write_fixture(["apply"])', "not listed", "a list in a call that starts no process"),
     ('conf.get("apply")', "not listed", "a name CENSUS_NOT_A_SPAWN excuses"),
@@ -105,10 +114,10 @@ def read_callee(call) -> str:
 
 
 def read_argv(node) -> list:
-    """The words of an argv written in place, a list, a tuple or a sum of them; [] for any other node."""
+    """The words of an argv written in place, a list, a tuple or a sum of them; any other node is one word, itself."""
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
         return read_argv(node.left) + read_argv(node.right)
-    return list(node.elts) if isinstance(node, (ast.List, ast.Tuple)) else []
+    return list(node.elts) if isinstance(node, (ast.List, ast.Tuple)) else [node]
 
 
 def check_deployer_spawn(call) -> bool:
@@ -119,8 +128,13 @@ def check_deployer_spawn(call) -> bool:
     name = read_callee(call)
     if name not in CENSUS_NOT_A_SPAWN and set(CENSUS_VERBS) & set(read_words(call.args)):
         return True
-    argv = read_words(read_argv(call.args[0])) if name in CENSUS_SPAWN_CALLS and call.args else []
-    return bool(set(CENSUS_VERBS) & set(argv)) and argv[0] != "git"
+    if name not in CENSUS_SPAWN_CALLS:
+        return False
+    argv = [word for given in (*call.args[:1], *(kw.value for kw in call.keywords if kw.arg == "args")) for word in read_argv(given)]
+    if not set(CENSUS_VERBS) & set(read_words(argv)):
+        return False
+    first = argv[0].value if isinstance(argv[0], (ast.Starred, ast.Constant)) else argv[0]   # a splice's name, or a literal's word
+    return getattr(first, "id", first) != "git"
 
 
 def check_declared(source) -> bool:

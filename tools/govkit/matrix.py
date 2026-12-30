@@ -425,6 +425,11 @@ def check_outcome_probes(tmp: pathlib.Path) -> None:
                              [("a project that asked for no workflow", emitter, True),
                               ("a run whose emitter is gone", [], False),
                               ("a run over a workflow a render left behind", emitter + workflow, False)])
+        # AND ITS CODE-4 STOP (DEPL-dShippedRelease-138 S15): a workflow of the project's own under that name. Its row names the emitter
+        # alone, since the row above forbids the workflow's path, so what tells this stop from a lost emitter is that one file.
+        check_outcome_states(descs, g, "integrations", 4,
+                             [("a project that keeps a workflow of its own", emitter + workflow, True),
+                              ("the same run whose emitter is gone", workflow, False)])
 
 
 #: The fixture kit, in two vintages. The FIRST is what the target installs from; the SECOND is the
@@ -891,6 +896,16 @@ def check_moved_kit(tmp: pathlib.Path) -> None:
           was != now and f"mint: {eid} · {was} -> {now}" in lines, f"{was} -> {now}{NL}{p.stdout}{p.stderr}")
 
 
+def read_mint_refusal(call) -> tuple:
+    """What `call` returned and what it printed, or 2 and the text of the Refusal it raised, as `main` ends on one."""
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            return call(), out.getvalue()
+    except govkit.Refusal as e:
+        return 2, out.getvalue() + str(e)
+
+
 def check_answer_dash(tmp: pathlib.Path) -> None:
     """`mint-answer-dash` (DEPL-dShippedRelease-126 AC3): no answer of the root's `deploy.toml` reaches the mint.
 
@@ -909,7 +924,7 @@ def check_answer_dash(tmp: pathlib.Path) -> None:
             + "[[files]]" + NL + 'include = ["dash.sh", "stop.py"]' + NL + 'role = "engine"' + NL + NL
             + "[[regenerate]]" + NL + f'argv = [{json.dumps(sys.executable)}, "{{kit}}/stop.py"]' + NL + NL
             + "[[outcome]]" + NL + "code = 3" + NL + 'probe = { must_exist = "{kit}/stop.py" }' + NL
-            + 'means = "asked-nothing"' + NL + "ok = true" + NL + MINT_PLANT,
+            + 'means = "asked-nothing"' + NL + "ok = true" + NL + 'applies = "regenerate"' + NL + MINT_PLANT,
         f"{home}/dash.sh": "KIT_DASH_VERSION=1.0" + NL,
         f"{home}/stop.py": "raise SystemExit(3)" + NL})
     base = git(fx, "rev-parse", "HEAD").stdout.strip()
@@ -917,23 +932,71 @@ def check_answer_dash(tmp: pathlib.Path) -> None:
         fh.write("# moved by a case" + NL)
     git(fx, "commit", "-qam", "move the kit")
 
-    def read_refusal(call) -> tuple:
-        """What `call` returned and what it printed, or 2 and the text of the Refusal it raised."""
-        out = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(out):
-                return call(), out.getvalue()
-        except govkit.Refusal as e:
-            return 2, out.getvalue() + str(e)
-
     desc = govkit.read_shipped_descriptors(fx)[eid][0]
-    rc, said = read_refusal(lambda: govkit.target_context(fx, govkit.load_deploy(fx), eid, desc))
+    rc, said = read_mint_refusal(lambda: govkit.target_context(fx, govkit.load_deploy(fx), eid, desc))
     check("mint-answer-dash: the answer is one that a target's context refuses, for this kit",
           rc == 2 and "answers.stream_ownership" in said, f"exit {rc} · {said[:360]}")
-    rc, said = read_refusal(lambda: govkit.cmd_mint(fx, base, None))
+    rc, said = read_mint_refusal(lambda: govkit.cmd_mint(fx, base, None))
     check("mint-answer-dash: `mint` reads no answer, goes on past the kit's stop and exits 0",
           rc == 0 and said.splitlines() == [f"mint: {eid} · 1.0 -> 1.1", f"mint: {eid} · asked-nothing · regenerate stopped"],
           f"exit {rc} · {said[:360]}")
+
+
+def check_no_descriptor(tmp: pathlib.Path) -> None:
+    """`mint-no-descriptor` (DEPL-dShippedRelease-138 AC18): a root with no `.governance/deploy.toml` mints a kit that renders.
+
+    A scratch gov of one kit with a `[[regenerate]]` row and no `[[outcome]]` row, so 0 alone is accepted. A `mint` that read the
+    descriptor of a target would end on the file that is not there. The first row holds that it is not.
+    """
+    eid = "bare"
+    home = f"{PFX}{eid}"
+    fx = build_target(tmp, None, "mint-no-descriptor", {
+        f"{PFX}{KIT_NAMES['govkit']}/registry.toml":
+            "[[entry]]" + NL + f'id = "{eid}"' + NL + f'descriptor = "{{prefix}}/{eid}/kit.toml"' + NL,
+        f"{home}/kit.toml":
+            f'id = "{eid}"' + NL + f'home = "{eid}"' + NL
+            + 'version_from = { file = "bare.sh", pattern = "^KIT_BARE_VERSION=" }' + NL + NL
+            + "[[files]]" + NL + 'include = ["bare.sh", "render.py"]' + NL + 'role = "engine"' + NL + NL
+            + "[[regenerate]]" + NL + f'argv = [{json.dumps(sys.executable)}, "{{kit}}/render.py"]' + NL,
+        f"{home}/bare.sh": "KIT_BARE_VERSION=1.0" + NL,
+        f"{home}/render.py": "import pathlib; pathlib.Path('rendered.txt').touch()" + NL})
+    base = git(fx, "rev-parse", "HEAD").stdout.strip()
+    with open(fx / home / "render.py", "a", encoding="utf-8", newline=NL) as fh:
+        fh.write("# moved by a case" + NL)
+    git(fx, "commit", "-qam", "move the kit")
+    check("mint-no-descriptor: the root holds no `deploy.toml`", not (fx / ".governance/deploy.toml").exists())
+    rc, said = read_mint_refusal(lambda: govkit.cmd_mint(fx, base, None))
+    check("mint-no-descriptor: `mint` raises the kit, runs its regenerate and exits 0",
+          rc == 0 and said.splitlines() == [f"mint: {eid} · 1.0 -> 1.1"] and (fx / "rendered.txt").is_file(),
+          f"exit {rc} · {said[:360]}")
+
+
+def check_unrendered_stops(tmp: pathlib.Path) -> None:
+    """`mint-memory-tree-stop` (DEPL-dShippedRelease-138 AC19): a kit whose render stops lands no version.
+
+    The two kits whose accepted stop holds in gov's own tree each have their render stopped at that stop's code, over the clone, and
+    `mint` has to end on the kit's `FAILED` line. The rows ahead of it hold that `update` would accept that stop there, by the same
+    probe, or the case would say nothing of the key, and that one row of the registry carries it, which `mint-moved-kit` lets by.
+    """
+    descs = govkit.read_shipped_descriptors(build_mint_clone(tmp)[0])
+    keyed = [(eid, row.get("means")) for eid, (desc, _p) in sorted(descs.items()) for row in desc.get("outcome", []) if row.get("applies")]
+    check("mint-memory-tree-stop: one row of the registry says that its stop is a regenerate's", keyed == [(MINT_KIT, "ci-not-declared")],
+          str(keyed))
+    for eid, code, means in (("memory-tree", 3, "not-rendered-here"), ("roles", 3, "no-governing-doc")):
+        clone, rev = build_mint_clone(tmp)
+        desc = descs[eid][0]
+        row = govkit.classify_outcome(clone, desc, govkit.derive_home_ctx(clone, eid, desc), code)
+        check(f"mint-memory-tree-stop: exit {code} of '{eid}' is a stop that `update` accepts in gov's own root",
+              bool(row) and row.get("means") == means and govkit.outcome_accepted(code, row, True), str(row))
+        script = govkit.derive_regenerate_argvs(clone, eid, desc)[0][1]
+        with open(clone / script, "r+", encoding="utf-8", newline="") as fh:
+            head, _nl, rest = fh.read().partition(NL)
+            fh.seek(0)
+            fh.write(head + NL + f"exit {code}  # planted by a case" + NL + rest)
+        p = run_mint_move(clone, rev, [script])
+        check(f"mint-memory-tree-stop: `mint` over it exits 1 on the FAILED line of '{eid}', and calls it no stop",
+              p.returncode == 1 and f"mint: {eid} · FAILED · regenerate exited {code}: " in p.stdout and
+              f"{means} · regenerate stopped" not in p.stdout, read_mint_stop(p))
 
 
 def check_mint_descriptors(_tmp: pathlib.Path) -> None:
@@ -1040,7 +1103,8 @@ def check_adopter_fixture(tmp: pathlib.Path) -> None:
 #: The cases of `mint`, gov's alone, since this file travels nowhere: each over a clone of this repository, a scratch gov,
 #: or the descriptors as they stand. The last holds that none of them reached an adopter.
 MINT_CASES = {"mint-descriptors": check_mint_descriptors, "mint-moved-kit": check_moved_kit,
-              "mint-answer-dash": check_answer_dash, "mint-regenerate-kits": check_mint_population,
+              "mint-answer-dash": check_answer_dash, "mint-no-descriptor": check_no_descriptor,
+              "mint-memory-tree-stop": check_unrendered_stops, "mint-regenerate-kits": check_mint_population,
               "mint-no-outcome-kit": check_no_outcome_kit, "mint-not-shipped": check_adopter_fixture}
 
 

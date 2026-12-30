@@ -73,7 +73,7 @@
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
 #   unattended.sh --deploy run <slug> [<sha>] [--to-land]          # Deploy's items walked in their needs order, each through its own verb: with --to-land those before the landing, else those after it; the first non-zero exit stops the walk and is its own, 3 held; 0 walked, or off, 2 refused
 #   unattended.sh --deploy current|mandate|parents|snapshot <slug>   # one item on the build alone: the graded tree against the tip about to land, the owner's gate, each parent landed, the card's terminal snapshot; 0 goes on, 1 stale or not authorized, 2 not read or not written, 3 a parent awaited, 4 a parent withdrawn
-#   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander's --land run once from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
+#   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander run once, --land, from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
 #   unattended.sh --deploy review <slug> [<sha>] [--refire]        # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; --refire fires one that never came back once more; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
@@ -12003,7 +12003,8 @@ WTS
       fail 80 "the landing commit is on the LOCAL default branch and not on the tip the remote advertises, and under in-place landing only the remote is a landing: a local arm would be the record of a merge nobody pushed. Push it with the lander, then observe again: ${DP_LANDING:0:8} against $AREF at ${ASHA:0:8}"
       return 1
     fi
-    fail 80 "the landing commit is not on the tip the remote advertises, so the push has not carried this record; run the lander's --land, then observe again: $DP_REASON"
+    # Landed as the close says to, through the queue where there is one (DEPL-dShippedRelease-138 S12).
+    fail 80 "the landing commit is not on the tip the remote advertises, so the push has not carried this record; land it with: $(render_land_command "$slug"), then observe again: $DP_REASON"
     return 1
   fi
   # S5 - THE PRIMARY CLEAN CHECK EXEMPTS THE RUN-STATE FILE, and only when it differs from HEAD in

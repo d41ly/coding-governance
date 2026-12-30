@@ -52,6 +52,9 @@ code = 3
 probe = { must_exist = "{kit}/ci/ci_emit.py", must_not_exist = ".github/workflows/gov-bar.yml" }
 means = "ci-not-declared"
 ok = true
+# The one stop the lander's `mint` lets by too (DEPL-dShippedRelease-138 S31): no workflow was asked for, so the version moves over no
+# render that is missing. A row without this key is an adopter's stop, and it fails a landing that moves its kit.
+applies = "regenerate"
 
 [[outcome]]
 code = 4

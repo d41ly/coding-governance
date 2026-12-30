@@ -9303,6 +9303,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_carry_unread",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_cas_rule",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
@@ -12108,6 +12113,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_keepalive_reaped",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_kept_home",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -13273,6 +13283,16 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_no_descriptor",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "check_no_lease",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_no_outcome_kit",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
@@ -13501,6 +13521,11 @@
       "id": "check_open_fence",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_opening_sites",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_opening_writes",
@@ -16118,6 +16143,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_run_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_run_states",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -16681,6 +16711,11 @@
       "id": "check_slug",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_slug",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "check_slug_claimed",
@@ -18356,6 +18391,11 @@
       "id": "check_unreleased_case",
       "kind": "function",
       "file": "tools/govkit/adopter_reading.py"
+    },
+    {
+      "id": "check_unrendered_stops",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
     },
     {
       "id": "check_unrun_case",
@@ -33923,6 +33963,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "observe_anchor",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "observe_remote",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -39948,6 +39993,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_derived_phase",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_descriptor_at",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -44048,6 +44098,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_mint_refusal",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "read_mint_stop",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
@@ -44326,6 +44381,11 @@
       "id": "read_node_tag",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_node_texts",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_node_writer",
@@ -46246,6 +46306,11 @@
       "id": "read_recorded_phase",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_recorded_phase",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_records",
@@ -49088,6 +49153,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_text_sites",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_texts",
       "kind": "function",
       "file": "tools/improve/prove.py"
@@ -50596,6 +50666,11 @@
       "id": "refuse_if_terminal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "refuse_if_terminal",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "refuse_waive_unless_preflight",
@@ -70846,6 +70921,11 @@
       "id": "scan_sibling_path",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "scan_sites",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "scan_sites",
