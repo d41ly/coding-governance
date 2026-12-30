@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing
 
-**Status:** CLOSED · rev-15 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-16 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -39,6 +39,8 @@
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md) | journal | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md) | research | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-78-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-1-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-78-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-2-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-78-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-78-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-78-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 |
@@ -93,7 +95,9 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S12** — id 13, M7, landing on units 7, 11, 12, 16, 17, 19, 22 and 26. What is left is the
   plants of units 11 and 12, which no leg runs: the leg `deploy items` also runs `deploy_items.py --selftest`. S34 holds
   that leg's argv at `deploy_fixture.py`, `--all`, so a case of that fixture, `items-selftest`, starts the program and
-  fails on its non-zero exit, inside `CASE_BOUND_S` and the leg's ceiling. The rest is served: the legs `offer selftest`,
+  fails on its non-zero exit, inside `CASE_BOUND_S` and the leg's ceiling. The program's own `--selftest` runs each distinct
+  plant once, in a process of its own, a few at a time, by `run_plants`, since one after another they outlast the bound; the
+  time of the whole run, and so the leg's, is owed at the close. The rest is served: the legs `offer selftest`,
   `kit walk selftest` and `tracker mirror selftest` stand, by units 16, 17 and 22, and units 7, 19 and 26 run their
   fixtures on legs of their own, `currency (releases behind gov)`, `ci import fixtures` and `platform matrix`.
   Observed by AC7.
@@ -106,13 +110,14 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   cannot pin a bad record. Observed by AC9.
 - **S16** — id 16, M10, landing on units 7 and 16. Unit 7's AC13 is read at this unit's pass, after
   unit 16 lands `item.kits.offer`, and its ledger line says so. Observed by AC10.
-- **S17** — id 17, M11, landing on units 17, 20 and 28. The two install rows of `KIT_HOOKS` are
-  named `adopt-census` and `adopt-declarations`; file and receipt id key on that name. Observed by
-  AC11.
+- **S17** — id 17, M11, landing on units 17, 20 and 28. The two `adopt` rows of `KIT_HOOKS` are told apart by their ids,
+  `adopt.census` and `adopt.declarations` under `hook/`, by unit 17's deviation 1167; the order file and the receipt's row key
+  on that id. Observed by AC11.
 - **S18** — id 18, M12, landing on unit 17. `attend` takes the attended step off the receipt's `steps`, as unit 17 S5
   states, never off `orders`, and reads its witness first: a holding witness sets it `applied`. Observed by AC12.
-- **S19** — id 98, M12. A step whose `up` is a recipe prints it and stops the walk as `attended`,
-  its `steps` row as it stood, never `step-failed`, and rollback's `down` reads the same way. Observed by AC12.
+- **S19** — id 98, M12. A step whose command is a recipe says so by its exit: its `up` and its `down` print what a person
+  runs and exit 3, `tools/govkit/upgrade_steps.py#RECIPE_EXIT`. `attend` stops the walk there as `attended`, with no owner
+  item and the step's `steps` row as it stood, never `step-failed`. Observed by AC12.
 - **S20** — id 20, M13, landing on units 10, 15 and 21. `core.py new tool-kit` states `--purpose` as
   required, and each spelled command carries it. Observed by AC13.
 - **S21** — id 21, M14, landing on unit 12. The `landing-turn` wait is one row, `on` the landing
@@ -123,8 +128,9 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S23** — id 24, M16, landing on unit 6. `tools/integrations/release.py` joins its write set. The
   key as a call's first argument is served by unit 6 S5.
   Observed by AC16.
-- **S24** — id 96, M16, landing on units 6 and 15. `check_environment_name` refuses a dotted name,
-  naming the rule. Observed by AC16.
+- **S24** — id 96, M16, landing on units 6 and 15. A dotted name is taken and not refused: each of its keys is read with the
+  name quoted, by `tools/integrations/release.py#read_environment_value` and by the compose engine's `render_environment`,
+  as those units built it. Observed by AC16.
 - **S25** — id 26, M17, landing on unit 27. The `commits.squash` read lives once, the literal in
   `tools/push-main.sh`, passed to `check_squash_landing` as a value, and a lander with no loop kit
   prints the `no loop kit` line. Observed by AC17.
@@ -139,8 +145,9 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   `tools/unattended/unattended.sh` names no ended leg at `04fefcde5c`. Observed by AC18.
 - **S29** — id 33, M19, landing on units 10 and 21. Govkit keeps its file row, and the rule's exemption of
   `installable = false` is stated by unit 21 S2; the planted arm is left. Observed by AC19.
-- **S30** — id 34, M20, landing on unit 4. `deploy.current` finds T as `check_prepared_merge` does,
-  compares T^1 with the advertised tip and reads the verdict for T's tree. Observed by AC20.
+- **S30** — id 34, M20, landing on unit 4. `deploy.current` finds T as `check_prepared_merge` does. Under `prepared-merge` it
+  is stale, before any verdict is asked, where T^1 is not the advertised tip or a commit above T moves a file outside the
+  memory root, by `tools/loop/deploy_items.py#derive_merge_stale`; else the verdict is read for T's tree. Observed by AC20.
 - **S31** — id 35, M21, landing on unit 12. The second-node prior tip is `derive_landing_prior_tip`
   (DEPL-dShippedRelease-52), and unit 12's AC10 reads it on a stacked close. Observed by AC21.
 - **S32** — id 36, M22, landing on units 7 and 16. The helper spelling is `!` then both paths
@@ -152,10 +159,9 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S35** — id 41, M25, landing on unit 13. The `running` ceiling counts from the mtime of the
   per-SHA log `tools/push-main.sh#run_post_merge` writes, so a later landing cannot end the clock. Observed by
   AC25.
-- **S36** — id 42, M26, landing on unit 13. `run_deploy_core` reads `GATE_POST_MERGE` through a
-  shell-side verb of the lander, `push-main.sh --read-policy-key <key>`, the file's text on stdin as the function takes
-  it and no `--slug`, since it writes nothing, so no fifth copy exists.
-  Observed by AC26.
+- **S36** — id 42, M26, landing on unit 13. `run_deploy_core` reads `GATE_POST_MERGE` at the landed commit through the
+  driver's own copy of `read_policy_key`, `tools/loop/deploy_items.py#READ_POLICY_KEY_SH`, as unit 13 left it. The four
+  shell copies are one text, so no fifth is made and the lander gains no verb. Observed by AC26.
 - **S37** — id 47, M27, landing on unit 10. `kit_wiring.py` runs each row through
   `regen.run_command(argv, root, bound)` under `GATE_REGEN_BOUND`, and defines `read_check_rows`.
   Observed by AC27.
@@ -163,18 +169,20 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   and resolves a `bash` launch through it. Observed by AC28.
 - **S39** — id 49, M29, landing on units 12 and 13. Every shell spawn of `deploy_items.py` resolves
   bash through the block the loop kit carries, the module holding the marker. Observed by AC29.
-- **S40** — id 51, M30, landing on units 19 and 26. `read_job_conclusion` delegates to
-  `read_remote_verdict`, step and pin checks off for an imported job, keeping only the walk over
-  `JOB_WALK`. Observed by AC30.
+- **S40** — id 51, M30, landing on units 19 and 26. `read_job_conclusion` stands as unit 19 built it, by its deviation 1246,
+  and delegates nothing: it reads a matrix whole, the next run where one skipped the job, and the scheduled runs of the
+  commit's own file, each of which `read_remote_verdict` would lose. A run with no `head_sha` is none. Observed by AC30.
 - **S41** — id 52, M31, landing on unit 26. `tools/run-gates/remote_verdict.py#read_remote_verdict` takes
   workflow, job and step from its `backend` row, landed; left is the caller's pin scope. Observed by AC31.
-- **S42** — id 53, M32, landing on units 7, 8, 15, 22 and 26. One adapter per kit:
-  `read_policy_value`, landed in `tools/run-gates/verdict_backends.py` and minted once in integrations, with one stated
-  absent-kit rule. Observed by AC32.
+- **S42** — id 53, M32, landing on units 7, 8, 15, 22 and 26. The integrations kit defines no policy reader: it calls the
+  loop kit's `read_policy_value`, by deviations 1229 and 1263, and refuses where that kit is absent. The run-gates kit has
+  two, each with its own question: `read_policy_value` of `tools/run-gates/verdict_backends.py` for the landed value, and
+  `tools/run-gates/verdict_flow.py#read_policy_at` for a commit that is not landed. Observed by AC32.
 - **S43** — id 54, M33, landing on units 10 and 26. `kit_factory.py --floor` prints the floor, and
   `ci_emit.py` reaches it through `resolve_kit_dir`. Observed by AC33.
-- **S44** — id 55, M34, landing on units 15 and 22. Each shipped cadence row runs a dispatcher in
-  `tools/runtime/` printing `not installed` and exiting 0 where its kit is absent. Observed by AC34.
+- **S44** — id 55, M34, landing on units 15 and 22. `tools/runtime/cadence.py#run_cadence_row` itself resolves the kit of a
+  row, one a project adds among them, before it takes a lease, and prints `not installed` where that kit is absent, by unit
+  15's deviation 924. No dispatcher stands for a row. Observed by AC34.
 - **S45** — id 59, M35, landing on units 9, 10, 15 and 21. `PROBLEM_PIN` reads the registry's count
   at the pass or each unanchored entry holds a `runbook_exempt` row, and unit 9 reads from that
   value to 0. Observed by AC35.
@@ -185,27 +193,32 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S48** — id 67, M38, landing on units 10 and 21. The dispatch of those units read the enumerated
   `kit.toml` paths, and this unit's ledger names them; each tripped narrow-guard leg ran at the
   close. Observed by AC38.
-- **S49** — id 68, M39, landing on unit 3. Unit 3 S7 makes the SessionStart entry a hook pack behind the dispatcher;
-  left is gov's own rendered row for `tools/runtime/session-tick.sh` in `.claude/hook-packs.json`. Observed by AC39.
+- **S49** — id 68, M39, landing on unit 3. Unit 3 S7 makes the SessionStart entry a hook pack behind the dispatcher. Gov's
+  own row for `tools/runtime/session-tick.sh`, `session-tick`, stands in `.claude/hook-packs.json`, written by
+  `settings-merge.py` in this unit's pass: from its merge on, a session that starts in a checkout of this tree runs the
+  cadence tick. Observed by AC39.
 - **S50** — id 69, M40, landing on units 3, 7 and 31. `record_kinds.py --write` renders
   `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` from it, for their kinds.
   Observed by AC40.
 - **S51** — id 79, M41, landing on units 4 and 12. Closed by DEPL-dShippedRelease-59 S2; this item
   re-reads it for a direct `--land --slug`. Observed by AC41.
 - **S52** — id 80, M42, landing on units 1 and 12. A write never replaces `landed-gated` or
-  `landed-ungated` for one SHA, and `nothing-pushed` keeps the prior tip it finds. Observed by AC42.
+  `landed-ungated` for one SHA, and `nothing-pushed` keeps the prior tip it finds. The class a later run found is added to
+  that record as one line, `again`, and `land` routes that run by it. Observed by AC42.
 - **S53** — id 83, M43, landing on unit 14. Closed by DEPL-dShippedRelease-60 S1; this item re-reads
   the `pending` arm on a re-walk. Observed by AC43.
-- **S54** — id 87, M44, landing on unit 16. A symlink under a path the mode writes refuses as
-  `undeliverable`, the clone walked first. Observed by AC44.
+- **S54** — id 87, M44, landing on unit 16. A symbolic link of the adopter's tree is checked out as a file that holds its
+  text, by `tools/govkit/offer.py#CLONE_CONFIG` and unit 16's deviation 1147, so no write leaves the clone: the update ends
+  short and reads `undeliverable`. Observed by AC44.
 - **S55** — id 88, M45, landing on unit 16. A probe's refusal counts only from a remote that still
   answers; auth or transport failure and a probe ref left on the remote are `undeliverable`, the ref
   named on the order. Observed by AC45.
 - **S56** — id 89, M46, landing on unit 16. The disposition gains exit 2, a signal and a timeout,
-  each `undeliverable`; an existing `gov/update-<release>` compares trees and reports
+  each `undeliverable`; an existing `gov/update-<release>` is known by its trailer, by unit 16's deviation 1144, and reports
   `already offered`; the `order` row resets what `update --write` staged. Observed by AC46.
-- **S57** — id 90, M47, landing on unit 16. The census grades the call site: each `refuse` key's
-  calls from `_cmd_update` sit under a guard reading the mode. Observed by AC47.
+- **S57** — id 90, M47, landing on unit 16. The census grades each spawn of a `refuse` function, in the function that starts
+  it: it stands behind an `if` that asks the mode and leaves, or in the other arm of one, by
+  `tools/govkit/offer.py#test_guarded`. A question whose answer decides nothing guards nothing. Observed by AC47.
 - **S58** — id 93, M48, landing on unit 25. An empty local tag list consults the remote when one
   resolves and `GOVKIT_NO_REMOTE_PROBE` is unset; tags there refuse naming the fetch, and a dead
   remote prints that the list was unverified. Observed by AC48.
@@ -213,23 +226,30 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   TOOL-dPlacedRequest-34 S22's read-only `unattended.sh --lease status run release <E>`, its sixth TAB
   field: the same field of the same verb DEPL-dShippedRelease-138 S48's `read_lease_epoch` reads for
   `build <slug>` alone, and S48 is not widened. `lease — none · <tail>` reads as not the holder. Still
-  the holder re-picks under a new id or raises an item, and any engine exit outside the table is
+  the holder ends the pass and releases the lease, by `tools/integrations/release.py#run_stale_drop`, and the next tick of any
+  session picks over what stands there; no item is raised. Any engine exit outside the table is
   unreachable. Observed by AC49.
-- **S60** — id 97, M50, landing on units 16 and 29. The offer computes the composition report in
-  gov's process over the target's tree as data, and the order carries it. Observed by AC50.
-- **S61** — id 99, M51, landing on unit 26. The row whose `uname` names this host is the running
-  bar, whose exit writes that platform's record, and `launch` applies to other rows. Observed by
-  AC51.
-- **S62** — id 100, M52, landing on unit 31. `register` grades key, branch and remote, escapes the
-  TOML row, and refuses a re-register changing `remote` with no flag. Observed by AC52.
-- **S63** — id 102, M53, landing on unit 3. `kits.cut` refuses on a `refused` record, fetches the
+- **S60** — id 97, M50, landing on units 16 and 29. A child process of gov's own renderer computes the composition report,
+  under the update's isolation and at the adopter's own tool root, by `tools/govkit/offer.py#read_offer_composition`. It
+  reads the target's tree as data, with gov's change records beside the adopter's, since no kit ships them. The order
+  carries the report; one that does not read is one line of the order and stops no offer. Observed by AC50.
+- **S61** — id 99, M51, landing on unit 26. The row whose `uname` names this host is the running bar, and `launch` applies
+  to other rows. Under `bar`, `verify` reads this host's platform off `gate-verdict/<tree>`, which the runner writes as its
+  full bar ends, and off a filed record where there is none, by `tools/run-gates/platform_matrix.py#derive_own_state`. The
+  leg writes nothing and exits 0 for that platform. Observed by AC51.
+- **S62** — id 100, M52, landing on unit 31. `register` grades key, name, branch and remote and escapes the TOML row. A
+  refused key, name or branch is named; a refused remote is named by its flag, since it may hold what must not be printed.
+  Another remote for a registered key is taken under `--move-remote` alone. Observed by AC52.
+- **S63** — id 102, M53, landing on unit 3. `kits.cut` leaves a `refused` record out of the notes and says so in a line, as
+  unit 3 built it, since any push grant can write one and a refusal would let it stop every release. It fetches the
   tip first, leaves no local tag after a failed push, and takes the witness from the remote.
   Observed by AC53.
 - **S64** — id 103, M54, landing on units 7 and 16. A currency record older than a stated bound reds
   naming its age, and the fetch and the clone carry a timeout reading `unverified` or
   `undeliverable`. Observed by AC54.
-- **S65** — id 105, M55, landing on unit 4. `deploy.current` adds exit 2, a dead probe with no
-  `comparison` record, and names `HELD` and `NONE`. Observed by AC55.
+- **S65** — id 105, M55, landing on unit 4. `deploy.current` adds exit 2, with no
+  `comparison` record, for a verdict that reads `HELD`, `NONE` or `DEAD PROBE`: the line names the word, and for `NONE` it
+  says to run the bar. Observed by AC55.
 - **S66** — id 106, M56, landing on units 1 and 12. The race fixtures hold the first process on a
   sentinel inside a stub push, and assert overlap from the writes. Observed by AC56.
 - **S67** — id 107, M57, landing on unit 19. All rows for a job at a SHA must read `success` for
@@ -241,7 +261,7 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   total. Observed by AC59.
 - **S70** — id 23, L2, landing on unit 15. One line,
   `release — <E> · stale · compare-and-swap refused`, is the one AC5 reads, and S10's rollback
-  prints the same. Observed by AC60.
+  prints the same, both by S59's `run_stale_drop`. Observed by AC60.
 - **S71** — id 25, L3, landing on unit 26. `tools/run-gates/remote_verdict.py` is in this unit's
   write set for S41. Observed by AC31.
 - **S72** — id 32, L4, landing on unit 10. Served by unit 10 S11: both skips of
@@ -255,8 +275,10 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   AC18.
 - **S76** — id 64, L8, landing on unit 31. The `UNDECLARED_WRITE_BUDGET` row of
   `tools/unattended/PROTOCOL.template.md` is rewritten byte-neutral or shorter: one byte is free, PINNED at `04fefcde5c`. Observed by AC62.
-- **S77** — id 109, L9, landing on unit 28. A ruling records a value hash beside unit 28 F6's word, a changed hash proposes
-  the key again, `DIRECTIVES_EXTRA_TABLE` is an input, and the count reads seven. Observed by AC63.
+- **S77** — id 109, L9, landing on unit 28. The hash of a ruled value stands on the ruling's Subject: the key, `@` and the
+  hash of what the source says there, by `tools/playbook/adopt_declarations.py#derive_subject`, so a changed value proposes
+  the key again. A term of the run conf has no hash, since the key is the term, and a Subject with none holds for every
+  value. `DIRECTIVES_EXTRA_TABLE` is an input, and no count of inputs is stated. Observed by AC63.
 
 ## 3. Non-goals (OUT)
 
@@ -290,7 +312,7 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **consumes-from** `DEPL-dShippedRelease-25` — the empty tag list (review ids 93)
 - **consumes-from** `DEPL-dShippedRelease-26` — the reader's parameter set, its shell and `bar` (review ids 13, 25, 48, 51, 52, 53, 54, 62, 63, 66, 99)
 - **consumes-from** `DEPL-dShippedRelease-27` — `carries`' caller and the squash read (review ids 12, 14, 26, 66)
-- **consumes-from** `DEPL-dShippedRelease-28` — the input count and the ruling's key (review ids 17, 109)
+- **consumes-from** `DEPL-dShippedRelease-28` — the inputs and the ruling's key (review ids 17, 109)
 - **consumes-from** `DEPL-dShippedRelease-29` — the offered report (review ids 97)
 - **consumes-from** `DEPL-dShippedRelease-31` — AC6, `register`, the kinds and the protocol line (review ids 10, 38, 64, 69, 100, 101)
 - **consumes-from** `DEPL-dShippedRelease-52` — `derive_landing_prior_tip`, read for review id 35 (review ids 35)
@@ -340,6 +362,11 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - `tools/unattended/PROTOCOL.template.md`, rendered to `memory/guides/UNATTENDED-PROTOCOL.md`
 - `memory/map/features/row-grammar.md`, `memory/map/baseline.toml`
 - `WIRE-INTO-PROJECT.md`, `help/roles.md`, `help/loop.md`, `help/managed-guards.md`
+- `help/adopt.md`, `help/currency.md`, `help/deploy.md`, `help/install.md`, `help/kits.md`, `help/offers.md`, `help/platforms.md`, `help/release.md`, `help/upgrade-steps.md`
+- `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
+- `tools/loop/README.md`, `tools/integrations/README.md`, `tools/playbook/README.md`, `tools/run-gates/README.md`
+- `tools/playbook/adopt-playbook.sh`, `tools/govkit/upgrade_steps.py`, `tools/govkit/steps/backlog_shards_to_builds.py`, `tools/govkit/steps/receipt_schema_5.py`
+- `memory/map/features/runtime.md`, which claims the hook of S49, and the generated map, `memory/map/generated/`
 
 ## 5. Production-readiness checklist
 
@@ -352,7 +379,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   first; each item is re-read against source at the pass.
 - testing — the criteria of §6 and the arms of §7.
 - migration — none, §4.
-- user docs — S28, S68 and S74 name each page.
+- user docs — S28, S68 and S74 name theirs, and §4's Files touched lists each other page.
 
 ## 6. Acceptance criteria
 
@@ -384,15 +411,15 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC9** — When `--deploy record` runs on a planted `held` outcome and on an `unlanded` one, each
   exits 1 naming the class and no ref exists.
   Red when: a non-landing is recorded and pinned by idempotence.
-- **AC10** — When `python loop_lib.py --check` runs at this unit's pass it exits 0 with `offered`
-  resolved.
+- **AC10** — When `tools/loop/loop.toml` is read at this unit's pass, the `offered` route of
+  `item.kits.adopters` names `item.kits.offer`, whose row stands, and `python loop_lib.py --check` exits 0.
   Red when: a route names no item at the close.
-- **AC11** — When `python kit_walk.py --fixture --plant install-hooks` runs, both `adopt-census` and
-  `adopt-declarations` orders exist and two receipt ids.
+- **AC11** — When `python kit_walk.py --fixture --plant hooks-install` runs, the ids `adopt.census` and
+  `adopt.declarations` under `hook/` each have an order of their own and an open row of the receipt.
   Red when: one order overwrites the other.
-- **AC12** — When `python kit_walk.py --fixture --plant attend-recipe-step` runs over the shards
-  case, `attend` prints the recipe and ends `attended`; after a hand migration a re-run sets
-  `applied`.
+- **AC12** — When `python kit_walk.py --fixture --plant backlog-step --stub terminal` runs over the shards
+  case, `attend` prints the recipe and ends `attended` at exit 1, with no owner item and the step's row as it
+  stood; after a hand migration a re-run sets `applied`.
   Red when: `attend` reports a failure every run on a shards tree.
 - **AC13** — When `python core.py new tool-kit fixture-kit --layer layer.memory --purpose "x"` runs in a
   scratch copy it exits 0; with no `--purpose` it exits 2 naming it.
@@ -403,9 +430,9 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC15** — When `python deploy_fixture.py --case close-unreleased` answers the hold and walks, the
   row T3 transition holds the outcome as `release-outcome`, on a second node's `--deploy run` too.
   Red when: the transition carries nothing.
-- **AC16** — When `python release_fixture.py --case environments` plants `["prod.eu"]`, it exits 2
-  naming the dot rule; `check_policy.py` counts each engine value read.
-  Red when: a dotted name passes and every read refuses as no key.
+- **AC16** — When `python release_fixture.py --case environments` plants `["prod.eu"]` with its keys quoted, the tick
+  reads them and refuses only by what they say; `check_policy.py` counts each engine value read.
+  Red when: a read of a dotted name's key ends as no catalogue key.
 - **AC17** — When `bash tools/push-main.sh --land` runs with `commits.squash` set and no loop kit,
   it prints `no loop kit` and lands.
   Red when: the lander calls a missing module.
@@ -417,8 +444,8 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   `KIT_GOVKIT_VERSION` read, and a planted constant in a landable-less entry of another kit exits 1.
   Red when: the exemption reads wider than `installable = false`.
 - **AC20** — When `python deploy_fixture.py --case engine-current-stacked` runs with one records
-  commit above the merge, `--deploy current` exits 0.
-  Red when: a current merge routes to Test.
+  commit above the merge, `--deploy current` exits 0; with one above it that moves code, it exits 1 naming the file.
+  Red when: a current merge routes to Test, or a tree nobody judged reads current.
 - **AC21** — When `outcome <sha>` runs on `deploy_fixture.py --case review-range-second-node`, it
   prints T^1.
   Red when: a take-over node names a one-commit range.
@@ -434,10 +461,10 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC25** — When `python deploy_fixture.py --case core-ceiling-later-landing` plants a later
   landing's start record, a killed bar still raises one `core-verdict` item.
   Red when: the first SHA loses its clock.
-- **AC26** — When `bash tools/push-main.sh --read-policy-key GATE_POST_MERGE` reads on stdin each row of
-  a comment, quote, CR and repeated-assignment table, it answers as `read_policy_key` does, and
-  `run_deploy_core` calls it.
-  Red when: a legal spelling takes the wrong arm.
+- **AC26** — When `git grep -n READ_POLICY_KEY_SH -- '*deploy_items.py'` runs, `run_deploy_core` asks the driver's copy
+  of `read_policy_key` at the landed commit, and that function's text has one hash in `tools/push-main.sh`,
+  `.githooks/pre-push`, `tools/run-gates/post-merge.sh` and `tools/unattended/unattended.sh`.
+  Red when: a copy differs, so a legal spelling takes the wrong arm.
 - **AC27** — When `python kit_wiring.py` runs with a stub `bash` first on PATH, it prints the same
   kit lines, each row's bound named.
   Red when: a row reaches the WSL launcher.
@@ -447,22 +474,22 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC29** — When `git grep -c '"bash"' -- '*deploy_items.py'` runs at the close it prints nothing,
   and `inline_blocks.py --check` holds the block there.
   Red when: a bare argv reaches the WSL launcher.
-- **AC30** — When `python ci_import.py --fixture --case imported-job` reads a job through
-  `read_job_conclusion`, its liveness rules are `read_remote_verdict`'s, seen on a planted row with
-  no `head_sha`.
-  Red when: an imported leg reads green where the reader refuses.
+- **AC30** — When `python ci_import.py --fixture --case leg` reads a job through `read_job_conclusion`, a matrix is green
+  where each of its jobs is and a skipped job is passed over; `grep -n head_sha tools/integrations/ci_import.py` prints
+  the test by which `read_job_runs` leaves out a run whose row lacks it.
+  Red when: an imported leg reads green over a run of another commit.
 - **AC31** — When `python platform_matrix.py verify --ci-rows <saved>` reads a `bar-linux` job
   through the real reader on a planted `gov-bar.yml` run in that directory of saved answers, it answers GREEN.
   Red when: the job reads `DEAD PROBE`, and `verify` exits 1 on every release.
-- **AC32** — When `git grep -n 'def read_policy' -- tools/run-gates tools/integrations` runs, each
-  kit prints one definition, and `python release_fixture.py --case policy-absent` prints its stated
-  line.
+- **AC32** — When `git grep -n '^def read_policy' -- tools/run-gates tools/integrations` runs, it prints
+  `read_policy_value` of `verdict_backends.py` and `read_policy_at` of `verdict_flow.py`, and no line of the integrations
+  kit, whose `ci_emit.py#read_supported_platforms` refuses with `does not read` where the loop kit is absent.
   Red when: one kit answers a missing policy kit two ways.
 - **AC33** — When `python kit_factory.py --floor` runs it prints the bytes of `python-floor.txt`,
   and `ci_emit.py render` writes that value.
   Red when: a second floor reader ships.
-- **AC34** — When `python cadence.py --fixture --case no-integrations` runs the two rows on a tree
-  with no integrations kit, each prints `not installed` and exits 0.
+- **AC34** — When `python cadence.py tick` meets the integrations kit's rows, `release` and `tracker-mirror`, in a
+  scratch copy of the tree with no such kit, it prints `not installed` for each and takes no lease for it.
   Red when: a tick takes a lease and runs a missing file daily.
 - **AC35** — When `python tools/govkit/check_runbook_parity.py` runs at the close it exits 0 with a
   value derived at the pass.
@@ -477,56 +504,59 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   ledger lists each path.
   Red when: a glob reaches `--dispatch --writes`.
 - **AC39** — When `python -c` reads `.claude/hook-packs.json`, its `SessionStart` packs name
-  `session-tick.sh`.
+  `session-tick.sh`, in the row `session-tick`.
   Red when: gov's cadence reads `not ready` and no tag is cut.
 - **AC40** — When `python record_kinds.py --check` runs at the close it exits 0, and the
   `gen:record-kinds` region of `memory/HYGIENE.md` holds each new kind.
   Red when: a kind's row sits outside the rendered region.
-- **AC41** — When `python deploy_items.py admit --slug fixtureTwo` runs for a direct `--land --slug` with no
-  entry, it enqueues.
+- **AC41** — When `python deploy_fixture.py --case engine-records-unqueued` runs `admit --slug` for a build with no
+  entry, the queue gains one and the ask waits its turn.
   Red when: an unqueued landing passes the queue.
-- **AC42** — When a planted lander lands and `--land` re-runs in
-  `deploy_fixture.py --case outcome-sticky`, `outcome <sha>` still prints `landed-gated` and the
-  first prior tip.
+- **AC42** — When a planted lander lands and `land` runs again in
+  `python deploy_items.py --fixture --plant class-held-already`, the record stands whole with `again: nothing-pushed`
+  below it, and `outcome <sha>` still prints `landed-gated` and the first prior tip.
   Red when: a retry destroys the gated evidence.
-- **AC43** — When `python deploy_fixture.py --case review-rewalk-pending` runs `--deploy review`
-  twice, the stub logs one `--trigger`.
+- **AC43** — When `python deploy_fixture.py --case review-rewalk` runs the walk again over a landing whose review was
+  fired, one `--trigger` is fired in all.
   Red when: a re-walk re-fires the review.
-- **AC44** — When `python offer.py --fixture --plant symlink-outbox` runs, nothing lands outside the
-  scratch and the disposition reads `undeliverable`.
+- **AC44** — When `python offer.py --fixture --plant link-out` runs, nothing is written past the clone
+  and the disposition reads `undeliverable`.
   Red when: the order's write leaves the clone.
-- **AC45** — When `python offer.py --fixture --plant probe-dead-remote` and
-  `--plant probe-failed-delete` run, each reads `undeliverable`, the second naming the ref.
+- **AC45** — When `python offer.py --fixture --plant grant-wide` plants a remote that never answered the probe
+  and a probe ref that will not go, neither reads as a scoped grant, and the second is raised naming the ref.
   Red when: a dead remote reads as a scoped grant.
-- **AC46** — When `python offer.py --fixture --plant offer-retry` re-runs after a killed run, it
-  prints `already offered`, and `--plant update-exit-2` reads `undeliverable`.
+- **AC46** — When `python offer.py --fixture --plant pushed` offers a release a second time, it
+  prints `already offered` and the remote stands as it was, and `--plant table` reads an update's exit 2 as `undeliverable`.
   Red when: a retry reads non-fast-forward, or an exit has no row.
-- **AC47** — When `python offer.py --fixture --plant census` runs on a build following §4 of unit
-  16, it exits 0; a call site with no guard exits 1 naming it.
+- **AC47** — When `python offer.py --fixture --plant census` runs on the shipped engine, it exits 0;
+  `--plant census-unguarded`, a guard whose answer decides nothing, exits 1 naming the function.
   Red when: a dead read passes the arm, or a correct build reds.
 - **AC48** — When `python receipt_schema_5.py --fixture --case tagless-clone` plants tags on the
   remote and none in the clone, `apply` at an untagged commit exits 2 naming the fetch.
   Red when: a CI checkout defeats `install.from`.
-- **AC49** — When `python release_fixture.py --case out-of-band-move` plants an operator's move, the
-  next tick does not print `skip · held elsewhere` for a day; a planted exit 255 reads unreachable.
-  Red when: E's lease sits held with no item.
+- **AC49** — When `python release_fixture.py --case out-of-band-move` plants an operator's move under a promotion and
+  under a rollback, each pass ends with its lease handed back and another session picks at once, with no
+  `skip · held elsewhere`; a planted exit 255 reads unreachable.
+  Red when: E's lease sits held by a pass that ended.
 - **AC50** — When `python offer.py --fixture --plant lost-orphaned` offers over a planted lost
-  change, the order names it.
+  change, the change record of the ended row in gov's checkout alone, the order names it once.
   Red when: a lost change is reported nowhere.
-- **AC51** — When `python platform_matrix.py bar` runs on a stub `uname` and the default set under
-  `platforms.verify = bar`, it exits 0 with this host's record written.
+- **AC51** — When `python platform_matrix.py bar --case records` runs `verify` on a stub `uname` under
+  `platforms.verify = bar`, this host's platform reads off the verdict its own bar left for the tree, green at exit 0 and
+  red at exit 1; `--case bar` holds that the leg exits 0 for that platform.
   Red when: the value can never pass on its default set.
 - **AC52** — When `python tools/govkit/govkit.py register` runs with `--key a..b`, a `-x` branch, a
-  `-x` remote, a newline name, and a changed remote, each exits 2 naming the value.
+  `-x` remote and a newline name, each exits 2, naming the value, or the flag for the remote; a changed remote exits 2
+  naming `--move-remote`, and with that flag it is taken.
   Red when: a value breaks a ref, an argv or the row.
-- **AC53** — When `python kits_cut.py --fixture --case span-refused` and
-  `--case tag-refused-no-residue` run, the first refuses and the second leaves no local tag.
-  Red when: a corrupt landing leaves the notes, or an unpushed tag reads as a witness.
-- **AC54** — When `python check_currency.py --fixture --case stale-record` and `--case hung-remote`
-  run, the first reds naming the age and the second reads `unverified` inside its timeout.
+- **AC53** — When `python kit_release.py --fixture --case span-dead` and
+  `--case tag-refused` run, the first leaves a refused record out with a line and the second leaves no local tag.
+  Red when: one forged record stops every release, or an unpushed tag reads as a witness.
+- **AC54** — When `python check_currency.py --fixture --plant leg` and `--plant hung-remote`
+  run, the first reds a record past its days naming the age and the second reads `unverified` inside its timeout.
   Red when: an old `within` stays green, or a hung remote holds the tick.
 - **AC55** — When `python deploy_fixture.py --case engine-current-verdicts` plants `DEAD PROBE`,
-  `HELD` and `NONE`, each exits 2 and writes no `comparison` record.
+  `HELD` and `NONE`, each exits 2 and writes no `comparison` record, and the line for `NONE` says to run the bar.
   Red when: a network fault costs a re-test.
 - **AC56** — When `python deploy_items.py --fixture --plant two-nodes-one-turn` runs, the first
   process sits on the sentinel inside the stub push before the second starts, and the overlap reads
@@ -542,17 +572,17 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC59** — When `python kit_factory.py --conform` runs at the close it prints the entry count, and
   units 9's and 21's ledger lines cite that printed count.
   Red when: a typed total stands beside the derived one.
-- **AC60** — When `python release_fixture.py --case stale-rollback` runs, it prints
+- **AC60** — When `python release_fixture.py --case out-of-band-move` and `--case stale-rollback` run, they print
   `stale · compare-and-swap refused` for promote and rollback alike.
   Red when: two spellings of one line.
-- **AC61** — When `python kit_walk.py --fixture --plant recipe-prints` runs the printed recipe, it
-  exits 0.
+- **AC61** — When `grep -n -e --record-as tools/govkit/steps/backlog_shards_to_builds.py` runs, it prints the recipe's
+  first command, and `python kit_walk.py --fixture --plant backlog-step` holds that the order carries both commands.
   Red when: the owner's first command fails.
 - **AC62** — When `bash tools/check-template-size.sh memory/guides/UNATTENDED-PROTOCOL.md` runs
   after the render it exits 0.
   Red when: the guide crosses its limit by one byte.
-- **AC63** — When `python adopt_declarations.py --fixture --case value-changed` changes a ruled
-  value it proposes the key once, and `--case same-value` proposes none.
+- **AC63** — When `python adopt_declarations.py --fixture --plant value-changed --stub terminal` changes a ruled
+  value it proposes the key once, and none while the value stands and another line of the file moves.
   Red when: a changed house default stays silent for ever.
 
 ## 7. Gates
@@ -561,11 +591,11 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 
 New arm: tools/loop/deploy_fixture.py · covers AC7 AC8 AC9 AC15 AC20 AC21 AC25 AC41 AC42 AC43 AC55 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
-New arm: tools/push-main.test.sh · covers AC17 AC26 AC56 · a stubbed loop kit and the truth table of S36, its failing case a differing reader · none
+New arm: tools/push-main.test.sh · covers AC17 AC56 · a stubbed loop kit, its failing case a call of a loop kit that is absent · none
 
-New arm: tools/govkit/offer.py · covers AC44 AC45 AC46 AC47 AC50 · one plant per criterion, its failing case `symlink-outbox` writing outside the scratch · none
+New arm: tools/govkit/offer.py · covers AC44 AC45 AC46 AC47 AC50 · one plant per criterion, its failing case `link-out` writing outside the clone · none
 
-New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the planted cases, their failing case a dotted name passing · none
+New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the planted cases, their failing case a dotted name's key read unquoted · none
 
 ## 8. Open questions
 
@@ -595,6 +625,7 @@ New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the p
 - rev-13 · 2026-12-29 · §7 · the leg line gains run-gates adopter e2e, whose guard Files touched trips since DEPL-dShippedRelease-54 widened it, as the spec-token checker named it at 172e7bb6d8, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-57-spec-legs-brief; nothing else moved.
 - rev-14 · 2026-12-30 · §7 · the leg line gains tracker mirror selftest, whose guard Files touched trips since DEPL-dShippedRelease-22's mirror, as the spec-token checker named it at 92e9128e9d, by the brief 2026-12-30-prompt-DEPL-dShippedRelease-126-spec-legs-brief; nothing else moved.
 - rev-15 · 2026-12-30 · §2 S12, §4 Why one unit and not two, §6 AC7, §7's first arm line · the legs `offer selftest`, `kit walk selftest` and `tracker mirror selftest` stand, since 7614cecde6, 298cfa0fa8 and e3585c4f3e, and so do the fixtures of units 7, 19 and 26 on their own legs, so what is left of S12 is the plants of `tools/loop/deploy_items.py`, which no leg of `tools/gate-legs.json` runs at e5c9f664b3; AC7 asked that leg's argv for a word AC24 leaves no room for, and now reads a case; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-128-spec-legs-brief. No status, label or number moved.
+- rev-16 · 2026-12-30 · §2 S12, S17, S19, S24, S30, S36, S40, S42, S44, S49, S52, S54, S56, S57, S59 to S63, S65, S70 and S77, §3's edge to unit 28, §4 Files touched, §5's user docs line, §6 AC10 to AC12, AC16, AC20, AC26, AC30, AC32, AC34, AC39, AC41 to AC47, AC49 to AC55, AC60, AC61 and AC63, §7's arm lines for the lander, the offer and the release fixture · the built unit's deviation records folded, each checked against the pass commit `f395ed15b6`: 2026-11-03-build-DEPL-dShippedRelease-78-deviation-781 (S59's lease-epoch surface, which rev-4 wrote and which stands), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1287 (the driver's copy answers `GATE_POST_MERGE`, and the lander gains no verb), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1288 (a dotted name is read under a quoted key), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1289 (the reader of an imported job stays its own), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1290 (the integrations kit calls the loop kit's reader, and run-gates keeps two), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1291 (this host's record under `bar` is the verdict its runner writes), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1292 (a merge under a commit that moves more than records is stale, and an unread verdict exits 2), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1293 (the program's own self-test runs its plants side by side; AC7 stands as it read), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1294 (a landing's record gains the line `again`), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1295 (the census grades each spawn in its own function), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1296 (the hook ids, the link and the trailer are as units 16 and 17 chose), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1297 (a refused record is left out of the notes with a line), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1298 (the cadence itself says that a kit is absent), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1299 (a recipe says so by its exit), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1300 (a child process of gov's renderer makes the offered report), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1301 (a pass whose swap was refused hands its lease back), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1302 (the hash stands on the ruling's Subject), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1303 (gov's own table holds the session tick), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1304 (a remote is named by its flag, and moves under one), 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1305 (each criterion it names is spelled on the case that holds it, by the acceptance ledger) and 2026-12-30-build-DEPL-dShippedRelease-78-deviation-1306 (the files beyond the list); by the brief 2026-12-30-prompt-DEPL-dShippedRelease-78-fold. No status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 
