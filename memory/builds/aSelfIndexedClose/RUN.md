@@ -50,3 +50,8 @@ base: ae71ccf857b576ed324d69780a9c84062dbc18e0
 2026-12-30T00:24:06Z brief · item TOOL-aSelfIndexedClose-1 · reason 827f9249d232 memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md
 
 2026-12-30T00:24:17Z brief · item TOOL-aSelfIndexedClose-1 · reason 79dcd49089db memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-1-fix-round1.md
+2026-12-30T00:56:29Z draw · fix-pass · TOOL-aSelfIndexedClose-2 · 2/8 · 20261230T005629Z-cbaf53
+
+2026-12-30T00:56:29Z dispatch · item 79307fb9 TOOL-aSelfIndexedClose-2 · reason tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/roles/render_agents.py help/deviation-close.md memory/project/code-purpose-pending.txt memory/map/generated/symbols.json
+
+2026-12-30T00:56:32Z brief · item TOOL-aSelfIndexedClose-2 · reason d12483ff7fec memory/builds/aSelfIndexedClose/prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-2-fix-round1.md
