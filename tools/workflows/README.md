@@ -900,8 +900,11 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   each send the order on to write a fold record under `prompts/`: a `## The prompt` section quoting the
   lines the fold command printed, and `## The brief`, its `### Goal` opening `FOLD:` and every other
   sub-head copied from the build's brief, since the render refuses a record lacking one the spec writer
-  requires. The spec writer is rendered on it and spawned in the background, beside the next dispatch; the spec and
-  the record then ride the next records commit, so no listed record is dropped. That commit's render of
+  requires. The spec writer is rendered on it and spawned in the background, beside the next dispatch. Every
+  later render of the build passes `--input prompt=<the build's own brief>`, never that record, since a
+  render without the option refuses once two records hold both headings, and only a later fold's or
+  revision's own render passes the record it names. The spec and the record then ride the next
+  records commit, so no listed record is dropped. That commit's render of
   the build index, its README and its `Pass: none` trailer block are spelled once, in `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's

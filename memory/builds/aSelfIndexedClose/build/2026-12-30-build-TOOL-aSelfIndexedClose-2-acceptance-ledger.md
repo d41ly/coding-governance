@@ -23,3 +23,15 @@ looks for the base's words, "Its Goal opens", which the new text spells with the
 `st=0`, so the pass caused it. The bar holds that suite back, so no gate would name it. The build's fix pass owes the repair.
 
 The whole of `unattended-build.test.sh` and of `render_agents.py --selftest` is owed. The first waits for the owner's typed opt-in.
+
+## Round 1's repairs
+
+The builder of the fix pass made these observations on 2026-12-30, over its working tree at the parent `e4b8f9c1be`. No suite, bar or self-test ran.
+
+- M1 and M2, `check_brief_texts_arm` called directly — 40 checks and no failure. Each text was then broken three ways, one at a time: the
+  option left bare, the rule taken out, and its value turned to `<that record>`. Each of the six runs ended with 2 failures. The first names
+  the broken text as stating no rule for a later render. The second says that the two texts state two rules.
+- The red row and `QF5_ROUTE`, the fold block of the harness suite run alone, from `CHILD_FF3` to the last `QF5` row — over the new harness
+  `executed 15 assertions, st=0`, the row `FF3 AC6 ...orders a record whose Goal opens FOLD:` among them. Over the harness at `f91b44d263` it
+  ends `st=1`, and `QF5 AC7 the route survives whole, to the order's end` is the row that fails.
+- The build's file `2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-3.md` says where the two texts and the arm's cut leave the wording of the spec's section 4.

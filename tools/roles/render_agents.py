@@ -2092,7 +2092,10 @@ def check_brief_texts_arm(state):
     requires, and a brief built from the backticked headings a text names alone renders for the role over a git
     fixture. The keys are read from the role file, and none at all fails, as does a cut whose opening or closing
     phrase is gone. Each required heading is then taken out of its cut, and the arm must name that key and the
-    render refuse it. With no workflows kit beside this one, a note prints and the Skill's text is graded alone.
+    render refuse it. Each text also states the rule for the renders after the record's own, in the same words: they
+    pass the build's own brief, never the record. The rule taken out, its option left bare and its value turned to
+    the record must each read as no rule. With no workflows kit beside this one, a note prints and the Skill's text is
+    graded alone.
     WHAT IT DOES NOT CHECK: whether a session writes the record as told, whether the copied sub-heads hold
     anything, and a third text that would state the same rule."""
     import handoff
@@ -2110,7 +2113,8 @@ def check_brief_texts_arm(state):
     harness = "unattended-unit.js"
     try:
         source = lib.load_text(lib.resolve_kit_dir("workflows", harness, KIT_DIR) / harness)
-        texts[harness] = (re.sub(r"' \+[ \t]*\n[ \t]*'", "", source), "It holds `**Serves:**", "Render the spec writer")
+        texts[harness] = (re.sub(r"' \+[ \t]*\n[ \t]*'", "", source).replace("\\'", "'"),
+                          "It holds `**Serves:**", "When it returns, the spec")
     except LookupError as e:
         print("render_agents selftest: note — arm 31 grades the Skill's text alone: %s" % e)
 
@@ -2123,6 +2127,15 @@ def check_brief_texts_arm(state):
         named = {h.lower() for h in scan_heads(cut)}
         return [key for key, head in wanted.items() if head not in named]
 
+    own = "<the build's own brief>"
+
+    def read_rule(cut):
+        """The rule `cut` states for every later render, "" for none, or where any `--input prompt=` there is bare."""
+        m = re.search(r"very later render of the build passes `--input prompt=%s`, never that record,[^.;]* the record "
+                      r"it names" % re.escape(own), cut)
+        return m.group(0) if m and not re.search(r"--input prompt=(?!<)", cut) else ""
+
+    rules = {}   # text -> the rule its cut states
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         root = pathlib.Path(tmp)
         subprocess.run(["git", "init", "-q", str(root)], capture_output=True, stdin=subprocess.DEVNULL,
@@ -2169,6 +2182,13 @@ def check_brief_texts_arm(state):
                               and any(ln.startswith(key + " — ") for ln in said.split("\n")),
                               "%s: with `%s` taken out, the arm named %r and the render said %r" % (
                                   name, wanted[key], scan_missing(less), said))
+                rules[name] = rule = read_rule(cut)
+                check_arm(state, 31, rule, "%s states no rule that every later render passes `--input prompt=%s`, "
+                                           "never that record, or leaves an `--input prompt=` bare" % (name, own))
+                for what, less in (("the rule taken out", cut.replace(rule, "")), ("a bare option", cut.replace(own, "")),
+                                   ("the record as its value", cut.replace(own, "<that record>"))):
+                    check_arm(state, 31, not read_rule(less), "%s: with %s, the arm still read a rule" % (name, what))
+            check_arm(state, 31, len(set(rules.values())) < 2, "the texts state two rules for a later render: %r" % rules)
         finally:
             handoff.KIT_DIR, handoff.WORK_ORDER, lib.read_policy_setting = saved
 

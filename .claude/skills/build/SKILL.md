@@ -193,10 +193,11 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
    section quoting the builder's `why`, and `## The brief`: its `### Goal` is that `why` verbatim, and
    every other sub-head of the build's brief is copied from it, `### Items`, `### Acceptance`,
    `### Gates` and `### Non-goals` among them, since the render refuses a record without them; spawn
-   `gov-spec-writer` on it with `--input spec=<path> --input prompt=<that record>`, and pass `--input
-   prompt=` on every later render of the build, since one without it refuses once two records hold
-   both headings; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
-   returned nothing: dispatch the unit again ONCE with identical args, and on a second
+   `gov-spec-writer` on it with `--input spec=<path> --input prompt=<that record>`; every
+   later render of the build passes `--input prompt=<the build's own brief>`, never that record, since
+   a render without the option refuses once two records hold both headings, and only a later fold's or
+   revision's own render passes the record it names; then dispatch the unit again. On
+   `exit: 'deferred-platform'` the builder returned nothing: dispatch the unit again ONCE with identical args, and on a second
    `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
    WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do
    not dispatch this one again; `gov-spec-writer` writes the tail where the write guard admits only a

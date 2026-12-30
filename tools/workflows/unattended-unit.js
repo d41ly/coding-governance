@@ -893,7 +893,10 @@ const fold = foldOwed
     'sub-head of the build\'s brief is copied from it, `### Items`, `### Acceptance`, `### Gates` and ' +
     '`### Non-goals` among them, since the render refuses a record without them. ' +
     'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
-    ' --input prompt=<that record>`, and spawn it in the background, beside the next dispatch. When it ' +
+    ' --input prompt=<that record>`, and spawn it in the background, beside the next dispatch. ' +
+    'Every later render of the build passes `--input prompt=<the build\'s own brief>`, never that record, since ' +
+    'a render without the option refuses once two records hold both headings, and only a later fold\'s or ' +
+    'revision\'s own render passes the record it names. When it ' +
     'returns, the spec and the fold record ride the next records commit. ' + foldCommit
   : ''
 log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'

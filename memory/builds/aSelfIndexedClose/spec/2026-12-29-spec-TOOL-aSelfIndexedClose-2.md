@@ -10,6 +10,7 @@
 | [2026-12-30-build-TOOL-aSelfIndexedClose-1-role-metrics.tsv](../build/2026-12-30-build-TOOL-aSelfIndexedClose-1-role-metrics.tsv) | log | TOOL-aSelfIndexedClose-1 |
 | [2026-12-30-build-TOOL-aSelfIndexedClose-2-acceptance-ledger.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-2-acceptance-ledger.md) | log | — |
 | [2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-1.md) | deviation | — |
+| [2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-3.md](../build/2026-12-30-build-TOOL-aSelfIndexedClose-2-deviation-3.md) | deviation | — |
 | [2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md](../prompts/2026-12-29-prompt-TOOL-aSelfIndexedClose-1-brief.md) | research | TOOL-aSelfIndexedClose-1 |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-2-1-prompt-writer.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-2-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-TOOL-aSelfIndexedClose-2-2-builder.md](../prompts/2026-12-30-prompt-TOOL-aSelfIndexedClose-2-2-builder.md) | log | — |
