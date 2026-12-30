@@ -8458,6 +8458,11 @@
       "file": "tools/improve/selftest.py"
     },
     {
+      "id": "check_answers_armed",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "check_answers_parity",
       "kind": "function",
       "file": "tools/govkit/selftest.py"

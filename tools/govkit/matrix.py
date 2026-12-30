@@ -721,6 +721,8 @@ MINT_ENV = dict(ROLE_ENV, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.dev
 #: A table no verb reads, on each kit `mint` re-renders. Its one string is an answer of gov's own `deploy.toml` that a
 #: target's context refuses, so a `mint` that read an exit in that context would end there and not go on.
 MINT_PLANT = NL + "[mint-plant]" + NL + 'answer = "{stream_ownership}"' + NL
+#: The kit that `mint-moved-kit` moves, and whose context `check_answers_armed` reads.
+MINT_KIT = "integrations"
 
 
 def run_in_clone(clone: pathlib.Path, *argv: str) -> subprocess.CompletedProcess:
@@ -769,15 +771,44 @@ def build_mint_clone(tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
     return clone, run_step(clone, "rev-parse", "HEAD").strip()
 
 
+def check_answers_armed(deploy: dict, descs: dict) -> bool:
+    """Whether a target's context over `deploy` refuses `MINT_KIT` for its `stream_ownership`, said on one line.
+
+    False where nothing is refused, and where the refusal is of anything else: a `mint` that read a target's context
+    would then go through, or end for another reason, and a green case would say nothing of the answers. The kit's
+    descriptor in `descs` has to name the answer, as `MINT_PLANT` makes it, since no other answer is graded. ONE
+    ANSWER IS READ: with this one respelled the line is `not armed`, whatever else that file holds.
+    """
+    said = "deploy.toml refuses nothing"
+    try:
+        govkit.target_context(ROOT, deploy, MINT_KIT, descs[MINT_KIT][0])
+    except govkit.Refusal as e:
+        if "'answers.stream_ownership'" in str(e):
+            print("armed · deploy.toml refuses answers.stream_ownership")
+            return True
+        said = str(e)
+    print(f"not armed · {said}")
+    return False
+
+
 def check_moved_kit(tmp: pathlib.Path) -> None:
     """`mint-moved-kit` (DEPL-dShippedRelease-122 AC1): a move of the integrations kit lands.
 
     Gov asks for no emitted workflow, so the kit's one regenerate exits as the declared stop `ci-not-declared`. The
     file moved is the script that argv runs, and the child is `mint` as the lander starts it, in gov's own tree.
+    Two rows come first (DEPL-dShippedRelease-127): the clone holds gov's own `deploy.toml` and no fixture's, and that
+    file is one a target's context refuses. Without the second the case ends there, since `mint` would prove nothing.
     """
-    eid = "integrations"
+    eid, answers = MINT_KIT, ".governance/deploy.toml"
     clone, rev = build_mint_clone(tmp)
-    desc = govkit.read_shipped_descriptors(clone)[eid][0]
+    descs = govkit.read_shipped_descriptors(clone)
+    desc = descs[eid][0]
+    held, ours = (git(at, "rev-parse", f"{ref}:{answers}").stdout for at, ref in ((clone, rev), (ROOT, "HEAD")))
+    check("mint-moved-kit: the clone holds gov's own tracked `deploy.toml`", held == ours, f"{held}{ours}")
+    armed = check_answers_armed(govkit.load_deploy(clone), descs)
+    check("mint-moved-kit: ...and a target's context refuses an answer of it, for this kit", armed)
+    if not armed:
+        return
     was = govkit.derive_version_value(desc, govkit.entry_version(clone, desc))
     argv = govkit.derive_regenerate_argvs(clone, eid, desc)[0]
     with open(clone / argv[1], "a", encoding="utf-8", newline=NL) as fh:
