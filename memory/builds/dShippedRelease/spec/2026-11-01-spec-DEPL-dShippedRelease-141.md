@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-141 — the `deploy items` leg carries `guard = []`, so an edit to the engine it drives never reuses its green
 
-**Status:** CLOSED · rev-3 · 2026-12-29 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-30 · node d · Tier-2 · base 04fefcde · streams deployer · order 37 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-30-build-DEPL-dShippedRelease-141-deviation-1354.md](../build/2026-12-30-build-DEPL-dShippedRelease-141-deviation-1354.md) | deviation | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-1-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-1-prompt-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-2-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-2-spec-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-141-3-prompt-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-3-prompt-writer.md) | log | — |
+| [2026-12-30-prompt-DEPL-dShippedRelease-141-4-spec-writer.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-4-spec-writer.md) | log | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-build-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-build-brief.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-fold.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-fold.md) | research | — |
 | [2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief.md](../prompts/2026-12-30-prompt-DEPL-dShippedRelease-141-spec-legs-brief.md) | journal | — |
@@ -25,18 +27,20 @@
 ## 1. Goal
 
 Close finding id 29 of `reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md`, HIGH, item H3. Unit 1 S11's row
-carries no guard, so `deploy items` runs on every bar. Unit 138 S27 scopes it to a list of paths, while the leg's cases
+carries no guard, so `deploy items` runs on every bar. Unit 138 S27 scoped it, until that spec's rev-13, to a list of paths, while the leg's cases
 exercise `--deploy close`, `--deploy record`, `--lease released` and the lander, whose code sits in
-`tools/unattended/unattended.sh` and `tools/push-main.sh`. `changed()` diffs the guard alone, so neither file selects
-the leg, a scoped bar carries an old green forward, and the only leg observing those terms certifies a tree it never
-ran on. This is the class §8 F4 cited. This unit takes F4's other option, and repairs unit 138, order 36, at the next
-step. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippedRelease-144.
+`tools/unattended/unattended.sh` and `tools/push-main.sh`. `changed()` diffs the guard alone, so under that list
+neither file selects the leg, a scoped bar carries an old green forward, and the only leg observing those terms
+certifies a tree it never ran on. This is the class §8 F4 cited. This unit takes F4's other option, no guard. The pass
+of unit 138, order 36, wrote no list, since this unit would take it off, so this pass proves the row as it stands. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippedRelease-144.
 
 ## 2. Scope (IN)
 
-- **S1** — The row. The `deploy items` `[[exempt_leg]]` row of `tools/govkit/registry.toml` (unit 1 §8 F5) loses the
-  `guard` unit 138 S27 gave it, unit 1 S11's reach, and `leg_factory.py --write` renders it into
-  `tools/gate-legs.json`. An absent key and `guard = []` read alike to the runner and to the join. Observed by AC1.
+- **S1** — The row. The `deploy items` `[[exempt_leg]]` row of `tools/govkit/registry.toml` (unit 1 §8 F5) holds no
+  `guard` key, unit 1 S11's reach, and neither does its render in `tools/gate-legs.json`. Neither file is changed:
+  `leg_factory.py --write` moves nothing, and AC1 to AC3 are proved over the row as it stands. An absent key and
+  `guard = []` read alike to the runner and to the join. S27's paths, in S3 and AC3, are the list unit 138 S27 held at
+  its rev-12. Observed by AC1.
 - **S2** — The join stays silent. The row sits in neither half of `derive_guarded_legs`, so no live spec owes the leg,
   no §7 names it, and `memory/project/spec-token-waivers.txt` gains no row. Observed by AC2.
 - **S3** — A negative the probe can read. A scratch manifest holding S27's paths reads
@@ -70,14 +74,19 @@ step. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippe
 
 ### Supersedes
 
-- Unit 138 S27's first sentence: S1 here.
-- Unit 138 AC15: AC1 to AC3 here. Order 36 grades the paths as written, and this pass replaces them.
+Each names unit 138 at its rev-12. Its rev-13 states the row as S1 does and leaves it to this unit, and its pass wrote no guard.
+
+- Unit 138 S27's list of paths: S1 here.
+- Unit 138 AC15: AC1 to AC3 here.
 - Unit 138 §8 F4's pick (a): option (b), which the report's skeptic preferred.
 
 ### Files touched (estimate)
 
-- `tools/govkit/registry.toml`: S1
-- `tools/gate-legs.json`: S1, rendered
+S1 to S3 write no file: the registry and the rendered manifest stand as they were. The pass repairs two reds that
+DEPL-dShippedRelease-138 made in the unattended kit, one in the arms check and one in the lexicon:
+
+- `tools/unattended/unattended.sh`: `verb_landed` reads the landing command into a variable ahead of the third refusal of check 80, so the signature the arms check cuts holds no command. The printed line is unchanged.
+- `tools/unattended/unattended.test.sh`: the row DEPL-dShippedRelease-138 added for that refusal runs the product's own anchor and terminal guard over the fixture's origin, in place of two stubs the lexicon read as new names.
 
 ### Alternatives rejected
 
@@ -86,11 +95,11 @@ step. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippe
 ## 5. Production-readiness checklist
 
 - security — N/A — a row's guard, and no new surface.
-- perf / scale — the fixture suite runs on every bar, unit 1 S11's stated cost; S27 was the optimisation this unit gives back.
+- perf / scale — the fixture suite runs on every bar, unit 1 S11's stated cost; a guard of S27's paths was the optimisation, and none was written.
 - error / empty / loading states — N/A — no state is added, and the row reads the same on any tree.
-- observability — the leg prints its case lines on every bar, and a scoped bar no longer reports it reused.
+- observability — the leg prints its case lines on every bar, and no scoped bar reports it reused.
 - risks — a slow suite costs each bar; a stale green over `--deploy close` is the alternative, and the leg's own ceiling bounds the cost.
-- testing — the criteria of §6 and the probe of S3.
+- testing — the criteria of §6, the probe of S3, and for the two repairs the suite rows that assert check 80's third refusal.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
 
@@ -109,7 +118,7 @@ step. Ids 1, 2, 18 and 30, items M1 and M2, settle the same rule in DEPL-dShippe
 
 ## 7. Gates
 
-`govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest`
+`govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `offer selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `harness arms (fail branches armed or pinned)` · `lexicon naming predicates`
 
 ## 8. Open questions
 
@@ -120,10 +129,11 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 29 (HIGH, item H3) of the round-5 spec audit.
 - rev-2 · 2026-12-26 · §1, §2 S1 and S3, §4, §6 AC1 and AC3, §7, §10 · re-grounded on HEAD `04fefcde5c`: the `deploy items` row is an `[[exempt_leg]]` row of the registry (unit 1 F5), where an unguarded row holds no `guard` key, unit 138's list has grown past four paths, the trip rule is cited where it lives, line citations become symbols, the leg line gains the legs `tools/govkit/registry.toml` trips, and the retired reuse lookup gives way to the registry's own shape, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-3 · 2026-12-29 · §7 · the leg line gains offer selftest, whose guard Files touched trips since DEPL-dShippedRelease-16's offer, as the spec-token checker named it at 0ad3e9c53d, by the brief 2026-12-29-prompt-DEPL-dShippedRelease-119-spec-legs-brief; nothing else moved.
+- rev-4 · 2026-12-30 · §1, §2 S1, §4 Supersedes and Files touched, §5's perf, observability and testing lines, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `4ad49896ff`: 2026-12-30-build-DEPL-dShippedRelease-141-deviation-1353 (the row never held a guard, so neither the registry nor the manifest is changed and the criteria are proved over the row as it stands) and 2026-12-30-build-DEPL-dShippedRelease-141-deviation-1354 (two reds of the unattended kit are repaired in `tools/unattended/unattended.sh` and `tools/unattended/unattended.test.sh`); the leg line gains the legs those two paths trip, as the spec-token checker named them, and the two legs whose reds they repair; by the brief 2026-12-30-prompt-DEPL-dShippedRelease-141-fold. No status and no criterion's text, label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is unit 1 S11's `[[exempt_leg]]` row in `tools/govkit/registry.toml`, in the shape of the loop kit's landed fixture legs there, none of which holds a `guard`.
+The seam is unit 1 S11's `[[exempt_leg]]` row in `tools/govkit/registry.toml`, used as it stands, in the shape of the loop kit's landed fixture legs there, none of which holds a `guard`.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no rule that derives a leg's guard from what its suite spawns, and none has landed at `04fefcde5c`, so no existing seam fits beyond that row. The recall probe
 surfaced TOOL-aHeardState-6, the class's checklist item, and this round's report, which agree with this reading.
 
