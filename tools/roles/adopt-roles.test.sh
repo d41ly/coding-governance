@@ -268,7 +268,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
 # +22 for arm 79 and +2 for arm 41's leased and idle cases (TOOL-aLeanOrder-1), its closing reviews included.
-FLOOR_ASSERTIONS=477
+# +3 for arm 80 (TOOL-aStraightErrand-1), then +3 for its checker, unarmed and rendered cases.
+FLOOR_ASSERTIONS=483
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -6960,6 +6961,63 @@ role|the role source hands the steps, the return and the four gates over to a co
 CASES
 [[ $_a79 != *0* ]] || printf '    %s\n' "${A79//$'\n'/$'\n'    }"
 fi
+
+# ---- arm 80 (TOOL-aStraightErrand-1 AC8): R19 over the fixture kit, by the checker's own `check_closing_command`. As
+# ---- built, no defect; the builder's body without the command's path, one defect naming that role file; and the program
+# ---- unlinked, one again. The checker itself, run over the untold kit, exits 1 on one R19 line, and with no role writing
+# ---- product prints its unarmed note and counts 0. AC7: the rendered builder names the program by a path that exists from
+# ---- the fixture's root, and holds no token. Red with the rule's wiring cut, its note cut, and the KIT_DIR_TOKEN
+# ---- replacement cut. Each break is put back. WHAT IT DOES NOT CHECK: that the text around the path orders the run.
+build_fixture; _rc80=$?
+A80=$("$PY" -B -c 'import pathlib, subprocess, sys
+kit, fx = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+sys.path.insert(0, str(kit))
+import check_roles, roles_lib as lib
+role, program = kit / "agents" / "gov-builder.agent.md", kit / check_roles.CLOSING_COMMAND
+def grade():
+    roles = {s: {"path": r["path"], "keys": r["keys"], "body": r["body"]} for s, r in lib.load_roles(kit).items()}
+    return [p.name for p, _what in check_roles.check_closing_command(kit, roles)[0]]
+def check():
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return p.returncode, [ln for ln in p.stdout.splitlines() if ": R19 — " in ln], p.stdout
+print("built %d" % (grade() == []))
+text = (fx / ".claude" / "agents" / "gov-builder.md").read_text(encoding="utf-8")
+print("rendered %d" % ("python %s/%s " % (sys.argv[3], program.name) in text and "{{" not in text
+                       and (fx / sys.argv[3] / program.name).is_file()))
+for case, path in (("untold", role), ("unshipped", program)):
+    held = path.read_bytes()
+    try:
+        if path == role:
+            path.write_bytes(held.replace(check_roles.CLOSING_COMMAND.encode(), b"elsewhere.py"))
+        else:
+            path.unlink()
+        print("%s %d" % (case, grade() == [role.name]))
+        if path == role:
+            rc, lines, _out = check()
+            print("checker %d" % (rc == 1 and len(lines) == 1 and role.name in lines[0]))
+    finally:
+        path.write_bytes(held)
+held = {p: p.read_bytes() for p in role.parent.glob("*.agent.md")}
+try:
+    for p, was in held.items():
+        p.write_bytes(was.replace(b"\nwrites: product\n", b"\nwrites: spec\n"))
+    _rc, lines, out = check()
+    print("unarmed %d" % (not lines and "roles: note: R19 unarmed" in out and "; R19 0 product role(s);" in out))
+finally:
+    for p, was in held.items():
+        p.write_bytes(was)
+' "$FX/$KREL" "$FX" "$KREL" 2>&1); A80=${A80//$'\r'/}
+check_arm "arm 80 AC8 the kit as built: no R19 defect" "$([ "$_rc80" = 0 ] && [[ $A80 == *'built 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 80 AC8 the builder's body without close_pass.py: one R19 defect naming its role file" \
+   "$([[ $A80 == *'untold 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 80 the kit without close_pass.py: one R19 defect naming the role that runs it" \
+   "$([[ $A80 == *'unshipped 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 80 the checker over the untold kit exits 1 on one R19 line" "$([[ $A80 == *'checker 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 80 no role writing product: the unarmed note, and a count of 0" "$([[ $A80 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 80 AC7 the rendered builder names a close_pass.py that exists, and no token" \
+   "$([[ $A80 == *'rendered 1'* ]] && echo 1 || echo 0)"
+[ "$A80" = $'built 1\nrendered 1\nuntold 1\nchecker 1\nunshipped 1\nunarmed 1' ] || printf '    %s\n' "${A80//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

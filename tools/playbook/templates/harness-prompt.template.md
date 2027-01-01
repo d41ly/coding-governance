@@ -1752,9 +1752,7 @@
 
 ## harness.unattended-unit.craft-recorded
 <!-- units: message.harness.unattended-unit.craft-recorded -->
-<!-- slot: slug -->
 <!-- slot: unit-id -->
-<!-- slot: role -->
 
 ## harness.unattended-unit.craft-untyped
 <!-- units: message.harness.unattended-unit.craft-untyped -->
