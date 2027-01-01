@@ -2774,7 +2774,7 @@ def check_brief_row_arm(state):
              "gov-builder": ("workflow: w1\nreads: input:spec\nwrites: product\nreturn: outcome:committed\n", ""),
              "gov-researcher": ("workflow: w1\nreads: input:spec\nwrites: none\nreturn: outcome:found\n", "")}
     unit, other = "PLAY-fxFix-1", "PLAY-fxFix-2"
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         subprocess.run(["git", "init", "-q", str(root)], capture_output=True, env=env, stdin=subprocess.DEVNULL)
         kit, tool_root = build_fixture(root, roles)

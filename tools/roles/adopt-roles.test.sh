@@ -7031,13 +7031,11 @@ check_arm "arm 80 AC7 the rendered builder names a close_pass.py that exists, an
 build_fixture; _rc81=$?
 A81U=$FX/unattended; [[ $FXK == */* ]] && A81U=$FX/${FXK%/*}/unattended
 mkdir -p "$A81U" "$FX/$MR/builds/tFix/prompts"; printf 'a brief\n' > "$FX/$MR/builds/tFix/prompts/brief.md"
-cat > "$A81U/brief_row.py" <<'PY'
-import os, sys
-code = int(os.environ["FX_ROW"])
-said = {0: "brief-row: usable · %s · 0123456789ab b.md", 1: "brief-row: unusable · %s · no-row · none", 2: "brief-row: did not run · %s"}
-print(said[code] % " ".join(sys.argv[3:]), file=sys.stderr if code == 2 else sys.stdout)
-sys.exit(code)
-PY
+printf '%s\n' 'import os, sys' \
+  'code = int(os.environ["FX_ROW"])' \
+  'said = {0: "brief-row: usable · %s · 0123456789ab b.md", 1: "brief-row: unusable · %s · no-row · none", 2: "brief-row: did not run · %s"}' \
+  'print(said[code] % " ".join(sys.argv[3:]), file=sys.stderr if code == 2 else sys.stdout)' \
+  'sys.exit(code)' > "$A81U/brief_row.py"
 # The facts verb run over the stub's exit <n>: <n> [facts argument]... -> $rc, $TMP_ROOT/a81.out and a81.err.
 # Its name is arm 81's first number, kept because the merge check reads a renamed helper as a lost one.
 run_facts80() {
