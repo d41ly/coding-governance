@@ -4485,6 +4485,11 @@
     {
       "id": "build_fixture_repo",
       "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
+      "id": "build_fixture_repo",
+      "kind": "function",
       "file": "tools/unattended/replay.py"
     },
     {
@@ -13948,6 +13953,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "check_row",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "check_row_changed",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -18563,6 +18573,11 @@
       "file": "tools/chain-packet.py"
     },
     {
+      "id": "derive_blob",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "derive_blob_name",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -21583,6 +21598,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "derive_owed",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "derive_owed_gates",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
@@ -22981,6 +23001,11 @@
       "id": "derive_run_kind",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_run_path",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "derive_run_starts",
@@ -26933,6 +26958,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "load_fact_reader",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "load_factory",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
@@ -29055,6 +29085,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -30791,6 +30826,11 @@
       "id": "parse_conf_text",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "parse_conf_value",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "parse_contract",
@@ -33876,6 +33916,11 @@
       "id": "read_annotation_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_answer",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "read_answered_calls",
@@ -42498,6 +42543,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "read_rows",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "read_rows_at",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -43141,6 +43191,11 @@
       "id": "read_shell_function",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_shell_paths",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "read_shell_sites",
@@ -44133,6 +44188,11 @@
       "file": "tools/lib/template-cache.sh"
     },
     {
+      "id": "read_terminal_phases",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "read_terminal_set",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
@@ -44171,6 +44231,11 @@
       "id": "read_text",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "read_text",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "read_text",
@@ -49821,6 +49886,11 @@
       "id": "render_row",
       "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
+      "id": "render_row",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "render_row_after",
@@ -57225,6 +57295,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
     },
     {
@@ -57951,6 +58026,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "run_git",
@@ -65363,6 +65443,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "set_git_env",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "set_git_held",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -70100,6 +70185,11 @@
     {
       "id": "write_commit",
       "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
+      "id": "write_commit",
+      "kind": "function",
       "file": "tools/unattended/check-brief-recorded.test.sh"
     },
     {
@@ -73641,6 +73731,11 @@
       "id": "write_state",
       "kind": "function",
       "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "write_state",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "write_state",

@@ -7,7 +7,8 @@ one edit; the same fix found at the push can need a history rewrite or an owner 
 
 Two more rules are asked by the `commit-msg` hook, and again at a merge and at the push:
 [a product commit names a specced unit](#a-product-commit-names-a-specced-unit), and
-[a build's work is committed under a live run](#work-with-no-run).
+[a build's work is committed under a live run](#work-with-no-run). A third is asked by that hook and again by the
+merge bar: [a unit's commit holds its brief row](#a-units-commit-holds-its-brief-row).
 
 ## How a refusal reads
 
@@ -330,6 +331,44 @@ unattended: NOTE - whether the run of aFoo has landed was not asked, and it was 
 **What it does not check.** Whether the live run covers the work, or whose session holds it. What the default branch holds
 is read as last fetched. A session that blanks the key, writes a `RUN.md` by hand or skips both hooks passes: this
 is a guard against accident.
+
+## A unit's commit holds its brief row
+
+A run hands each builder a written brief, and notes it in the run record, `RUN.md`, as a brief row: the file's path and
+the first twelve digits of its hash. The merge bar reads that row in the commit that built the unit, and nobody can add
+it there later. So the `commit-msg` hook asks for it while the commit can still be changed.
+
+**When it runs.** On a commit whose `Pass:` trailer names a unit of the run on this branch. The build must have opened on
+or after `BRIEF_RECORDED_CUTOFF` in `.unattended.conf`, and its run must not have ended. Otherwise nothing is asked.
+
+**What it refuses.** The unit's last brief row in the `RUN.md` that the commit holds must name a file the commit holds,
+at the hash it has there:
+
+```text
+UNATTENDED check 49 FAILED — --check-commit: this commit may not be the pass of the unit its Pass: trailer names: TOOL-aFoo-1, which has no usable brief row in this commit, … brief-row: unusable · TOOL-aFoo-1 · no-row · memory/builds/aFoo/RUN.md holds no brief row for it in the index
+```
+
+**How to answer it.** The word after the unit says what was found, and the refusal prints the commands:
+
+| The word | What was found | The repair |
+|---|---|---|
+| `left-out` | the brief row is in your `RUN.md` and not in this commit | stage `RUN.md` by name, and commit again without naming paths |
+| `no-row` | no brief row for the unit | run `--brief`, stage `RUN.md`, and commit again |
+| `bad-hash` | the row's hash is not twelve hex digits | the same |
+| `no-file` | the commit holds no file at the row's path | the same, with the brief itself staged first |
+| `moved` | the brief changed after its row was written | the same |
+
+`git commit -- <path>` commits only the paths it names. A staged `RUN.md` stays behind then, which is how most rows are
+left out.
+
+**When it cannot run.** The commit goes through, and one line says that the brief row was not checked:
+
+```text
+unattended: --check-commit could not check TOOL-aFoo-1's brief row, so nothing says it is recorded: brief-row: did not run · …
+```
+
+**What it does not check.** A commit made with `--no-verify`, or in a clone with no `commit-msg` hook; the bar still grades
+both. A commit in a parallel pass's own worktree, whose branch no run names. Whether the brief is any good.
 
 ## A date-cutoffs row's value
 

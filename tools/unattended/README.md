@@ -49,6 +49,15 @@ repo's `.githooks/commit-msg` is the reference; it is not shipped because a hook
 and would overwrite yours. Its limits: a `--no-verify` commit
 skips it, `Pass: none` is taken at its word, and check 23 grades both at the close.
 
+**The same hook refuses a pass commit without its unit's brief row** (`TOOL-aPunctualBrief-1`), since the
+`brief-recorded` leg reads the row at that commit and nothing can add it later. `brief_row.py at <slug>
+<unit>` is the one Python reader of a brief row: it answers over the index git hands the hook, or over
+`--tree <commit>`, and exits 0 for a row that is usable or not owed, 1 for one that is neither, 2 where it
+could not tell. The refusal prints one of two repairs. A row left out of the commit: stage the run record by
+name, and commit without naming paths. Any other: run `--brief`, stage the run record, and commit again. At
+exit 2 the commit goes through with a line saying the brief row was not checked. A commit in a pass worktree
+is not asked, because no run record names its branch.
+
 **One predicate says whether an undeclared path is held** (`TOOL-aCountedHours-38`): `check_path_held` in
 `lib-unattended.sh`. A path is held by `SHARED_RECORDS`, by another open pass that declared it, or as the
 generator of an index another open pass declared, letter case ignored where `core.ignorecase` is true.

@@ -6,8 +6,13 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2027-01-01-build-TOOL-aPunctualBrief-1-1-acceptance-ledger.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-1-acceptance-ledger.md) | log | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-deviation-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-deviation-1.md) | deviation | — |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-deviation-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-deviation-2.md) | deviation | — |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-deviation-3.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-deviation-3.md) | deviation | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md) | log | — |

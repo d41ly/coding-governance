@@ -666,6 +666,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
   AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
+  **THE UNIT'S BRIEF ROW IS ASKED OF THE COMMIT ITSELF** (`TOOL-aPunctualBrief-1`). On the terms of
+  `check-brief-recorded.sh`, each unit the trailer names owes a `brief` row in the run record this commit
+  holds, its last one joining a file the commit holds. `brief_row.py` answers, and its word picks the repair:
+  `left-out` is a row the commit leaves unstaged, so stage the run record by name and commit without naming
+  paths; `no-row`, `bad-hash`, `no-file` or `moved` needs `--brief <slug> --unit <unit> --path <the brief>`,
+  then the run record staged. A reader that cannot answer is said in one line, and the commit goes through.
   **WORK WITH NO RUN IS ASKED FIRST, run or no run on this branch** (`TOOL-aProppedDoor-5`). A commit belongs
   to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
   one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,

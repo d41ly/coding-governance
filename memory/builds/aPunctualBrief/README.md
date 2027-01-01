@@ -55,7 +55,7 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 | [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | SPECCED | rev-1 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,6 +86,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md` and 7 more under prompts/ |
+| deviation | `2027-01-01-build-TOOL-aPunctualBrief-1-deviation-3.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-deviation-2.md` and 1 more under build/ |
+| widen | `2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md` |
 | research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md` |
+| logs | `2027-01-01-build-TOOL-aPunctualBrief-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aPunctualBrief/card` |
 <!-- /gen:build-routes -->
