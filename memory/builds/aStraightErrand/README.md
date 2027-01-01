@@ -59,7 +59,7 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 | [TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit](spec/2026-12-26-spec-TOOL-aStraightErrand-8.md) | 4 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 73 bound to this build, across 4 record folder(s).
+Records: 74 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,7 +95,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md` (BLOCKED) |
 | deviation | `2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md`, `2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md` and 14 more under build/ |
 | red-fix | `2026-12-26-build-TOOL-aStraightErrand-1-red-fix-5.md`, `2026-12-26-build-TOOL-aStraightErrand-1-red-fix-4.md` and 3 more under build/ |
-| widen | `2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md`, `2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md` and 2 more under build/ |
+| widen | `2027-01-01-build-TOOL-aStraightErrand-8-widen-5.md`, `2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md` and 3 more under build/ |
 | leg-tail | `2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md`, `2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-8.md` and 5 more under build/ |
 | flake | `2026-12-26-build-TOOL-aStraightErrand-1-flake-1.md` |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md` and 4 more under build/ |

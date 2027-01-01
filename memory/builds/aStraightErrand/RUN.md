@@ -24,19 +24,19 @@ gates-run: unattended-179827766044850327750-995582 026fa8d6
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: bc4996c9352f3e07f7be9ca1930b92ceb9da87ea
-phase: HELD
+witness: 3925cfe26565c5bcba3ab9f8145e7f25a70fb1e6
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/exciting-shtern-a1edfc
 anchor-kind: local
 cli-version: 2.1.357
-lease-utc: 2026-12-26T00:52:39Z
+lease-utc: 2027-01-01T11:14:43Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 36620
 session: 2a134b22-d1ee-4416-9363-a5e72441d64f
-keepalive: c1290984
+keepalive: d30fc1b0
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 04fefcde5c7c891fe1cff6781731507e20a77a59
 anchor-ref: refs/heads/main
@@ -85,3 +85,5 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T11:12:42Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aStraightErrand && bash tools/push-main.sh --land --slug aStraightErrand && bash tools/unattended/unattended.sh --settle aStraightErrand
 
 2026-12-26T11:12:42Z hold · item owner-decision · reason until owner · reaped c1290984 · resume none(owner)
+
+2027-01-01T11:14:58Z resume · item aStraightErrand · reason held · keepalive d30fc1b0 · manual
