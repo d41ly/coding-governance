@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it
 
-**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
+**Status:** INPROGRESS · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,8 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv](../build/2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv) | log | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md) | log | — |
@@ -27,11 +29,13 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-8-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-8-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-9-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-9-spec-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-fix-round2.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fix-round2.md) | research | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md) | research | — |
 | [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md) | diff-review | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 
 <!-- /gen:spec-records -->
 
@@ -138,13 +142,15 @@ made, and under a plain commit the ordinary index. Both were seen on node a on 2
 In the loop over the trailer's units, `check_commit_message` builds one reason, `_cw`, and refuses at one site:
 
 1. The unit has no declaration: today's words, from `which has no open dispatched pass` on, unchanged.
-2. Otherwise it runs `"$py" "$KIT_DIR/brief_row.py" at "$slug" "$u"`. Exit 0 leaves `_cw` empty.
-3. Exit 1 with a line that opens `brief-row: unusable` sets `_cw` to that line and the repair. For `left-out`: stage the run
-   record by name, and commit without naming paths. For any other word: `--brief <slug> --unit <unit> --path <the brief>`, then stage
-   the run record, then commit again.
+2. Otherwise it runs `"$py" "$KIT_DIR/brief_row.py" at "$slug" "$u"` and decides on the exit and the reader's stdout alone. Its
+   stderr goes to a file of its own: merged, one line the interpreter prints at start-up would hide a refusal. Exit 0 leaves `_cw` empty.
+3. Exit 1 with a stdout that opens `brief-row: unusable` sets `_cw` to that line and the repair. For `left-out`: stage the run
+   record by name, and commit again without naming paths. For any other word: `--brief <slug> --unit <unit> --path <the brief>`, then
+   stage the run record and the brief, then commit again without naming paths.
 4. Any other answer prints `unattended: --check-commit could not check <unit>'s brief row, so nothing says it is recorded:` and the
-   reader's last line, and leaves `_cw` empty. An exit 1 with any other text is such an answer: python exits 1 on a traceback too, as
-   on a broken install whose `history_store.py` is missing, and S5 lets a commit through where the module cannot answer.
+   last line of the reader's stderr, and leaves `_cw` empty. That is the one use of the stderr. An exit 1 with any other stdout is
+   such an answer: python exits 1 on a traceback too, as on a broken install whose `history_store.py` is missing, and S5 lets a commit
+   through where the module cannot answer.
 
 The site is
 `fail 49 "--check-commit: this commit may not be the pass of the unit its Pass: trailer names: $u, $_cw"`. Its longest literal
@@ -251,8 +257,8 @@ mv tools/unattended/brief_row.py "$2/"; run_case absent "$2"
   with the word `no-row`. `at aForeignRunner TOOL-aForeignRunner-3 --tree c5a99c19f7` exits 0 with `usable`, and
   `at dWitnessedBar TOOL-dWitnessedBar-2 --tree c19b841698` exits 0 with `not-owed`, naming the phase `LANDED`.
   Red when: a real commit's row is read from another tree than the one named, or the phase is not read.
-- **AC3** — When `bash <scratch>/cc.sh . <scratch>` runs, it prints `never · exit 1` with `no-row` and the `--brief` command,
-  `left-out · exit 1` with the words that stage the run record, and `staged · exit 0`.
+- **AC3** — When `bash <scratch>/cc.sh <tree> <scratch>` runs, `<tree>` the absolute path of the tree under test, it prints
+  `never · exit 1` with `no-row` and the `--brief` command, `left-out · exit 1` with the words that stage the run record, and `staged · exit 0`.
   Red when: the check is asked after the walk's early `continue`, or both refusals print one repair.
   figure: each of these three printed exit 0 on 2027-01-01, before the unit, PINNED.
 - **AC4** — When `git grep -c 'fail 49 "' -- tools/unattended/unattended.sh` runs, it prints the count that
@@ -286,6 +292,9 @@ none
 - rev-2 · 2027-01-01 · §4 · fold: `--brief` compares with the unit's last row alone, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-1;
   only a line the reader wrote refuses a commit, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-2; the files-touched list gains the
   records and the regenerated views of the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-3.
+- rev-3 · 2027-01-01 · §4 The commit check · §6 AC3 · fold: the commit probe takes the tree as an absolute path, per
+  2027-01-01-build-TOOL-aPunctualBrief-3-deviation-7; the repair for any word but `left-out` stages the brief too, and the check
+  decides on the reader's stdout alone, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-2 — no builder's work order before the row is committed
 
-**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
+**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
 
 <!-- gen:spec-records -->
 
@@ -25,6 +25,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md) | research | — |
 | [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
+| [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 
 <!-- /gen:spec-records -->
 
@@ -73,8 +74,9 @@ row is the main loop's records commit between two passes, and the work order now
 missing. S5 refuses nothing where the module cannot answer, and unit 1's commit check draws the same line.
 
 The refusal text is: `<unit> has no usable brief row in the run record at HEAD, so no work order is cut for it. Run
-unattended.sh --brief <slug> --unit <unit> --path <the brief>, then commit RUN.md and the brief in a records commit ending
-'Pass: none'`. `main` prints it as every refusal is printed, exit 1.
+bash <the kit's folder>/unattended.sh --brief <slug> --unit <unit> --path <the brief>, then commit RUN.md and the brief in a
+records commit ending 'Pass: none'`. The folder is the one the module was found in, relative to the repository where it is inside
+it and whole where it is not, so the command runs as printed from the repository's top. `main` prints it as every refusal is printed, exit 1.
 
 | Exit of the module | Here |
 |---|---|
@@ -179,6 +181,8 @@ none
   alone, per 2027-01-01-build-TOOL-aPunctualBrief-2-deviation-1; the door probe takes the tree as an absolute path, per
   2027-01-01-build-TOOL-aPunctualBrief-2-deviation-2; the files-touched list gains the adopter suite, its row, the records and the
   regenerated views of the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-2-deviation-3.
+- rev-3 · 2027-01-01 · §4 · fold: the refusal prints a command that runs, `bash` and the kit's folder before `unattended.sh`, per
+  2027-01-01-build-TOOL-aPunctualBrief-3-deviation-9.
 
 ## 9. Reuse audit
 

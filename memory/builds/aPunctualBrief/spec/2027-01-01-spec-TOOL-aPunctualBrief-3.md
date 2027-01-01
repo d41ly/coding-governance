@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers
 
-**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
+**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
 
 <!-- gen:spec-records -->
 
@@ -36,6 +36,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md) | research | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md) | research | — |
 | [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
+| [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 
 <!-- /gen:spec-records -->
 
@@ -105,10 +106,15 @@ An older row that joins does not rescue a newer one that does not, so a brief ed
 
 **The misread rule** runs only where the late rule did not settle the unit, and only where the build commit has one parent, carries
 no `Pass:` value, and wrote at least one path, every one under the memory root. The memory root is the build folder less
-its last two segments. Then, of the commits of `<base>..HEAD` after the build commit in `git log --reverse` order, it takes the earliest
-with one parent, a `Pass:` value holding the unit and a path outside the build's folder. The unit is settled where
-`check_row` answers None there, or the late rule settles it there. Where that commit fails both, the unit stands; no later commit
-is asked. A merge is never a pick to give up, since a log prints no file for it.
+its last two segments. Then it walks the commits of `<base>..HEAD` after the build commit in `git log --reverse` order, those with one
+parent alone, and the first of two kinds ends the walk:
+
+- **The pass commit**: a `Pass:` value holding the unit, and a path outside the build's folder. The unit is settled where `check_row`
+  answers None there, or the late rule settles it there. Where that commit fails both, the unit stands; no later commit is asked.
+- **An untrailered build**: the unit in its subject and not in its `Pass:` value, and a path outside the memory root. The unit stands,
+  since a row stamped after that build would otherwise settle it at a later trailered fix.
+
+A walk that meets neither leaves the unit standing. A merge is never a pick to give up, since a log prints no file for it.
 
 Both rules read commits through `read_commits` of `commit_trailers.py`, `files=True`: one call for all the build commits, and one for
 each build that holds a misread candidate.
@@ -198,6 +204,19 @@ grow. `Anchored at the build commit, NOT its first parent.` leaves the row, and
 - `memory/map/generated/symbols.json`, the code map, regenerated
 - `memory/LIVE.md`, `memory/builds/aPunctualBrief/README.md` and this spec's records region, the build index, regenerated
 
+The closing review's fix pass, one commit under this unit for the whole build, also writes some of the paths above, and these:
+
+- `tools/unattended/unattended.sh`, the commit check, and `tools/unattended/unattended.test.sh`, its suite
+- `tools/unattended/VERBS.template.md` and `memory/guides/UNATTENDED-VERBS.md`, its copy
+- `tools/workflows/unattended-build.template.js`, `tools/workflows/unattended-build.js`, rendered from it, and
+  `tools/workflows/unattended-build.test.sh`, its suite
+- `tools/roles/close_pass.py` and `tools/roles/handoff.py`
+- `tools/roles/render_agents.py`, which holds the kit's self-test, and `tools/roles/adopt-roles.test.sh`, its suite
+- `tools/roles/README.md` and `help/roles.md`
+- `tools/improve/improve.py` and `tools/improve/selftest.py`
+- `memory/builds/aPunctualBrief/build/`, unit 1's acceptance ledger, and the pass's own ledger, three widen records and five
+  deviation records, new
+
 ### Bug classes
 
 - `two-answers-to-one-question` — the late rule and `check_row` both join a row; they share one join
@@ -255,7 +274,7 @@ grow. `Anchored at the build commit, NOT its first parent.` leaves the row, and
 
 ## 7. Gates
 
-`brief-recorded` · `pass-order history` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended protocol size` · `lexicon naming predicates` · `memory hygiene` · `docs` · `ratchet (never gains)` · `recall floor` · `recall floor arms`
+`brief-recorded` · `pass-order history` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended protocol size` · `lexicon naming predicates` · `memory hygiene` · `docs` · `ratchet (never gains)` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `verifier fan-out self-test` · `unattended-build self-test` · `review-join self-test` · `answered-calls self-test` · `improve selftest`
 
 New arm: tools/unattended/brief_row.py --fixture · covers AC1 · the committer-time compare dropped, which turns the row stamped after the commit to `late` · none
 New arm: tools/unattended/check-brief-recorded.test.sh · covers AC3 AC4 · `settle`'s answer read as `stands` for every unit, then as `late` for every unit · none
@@ -279,6 +298,9 @@ none
   2027-01-01-build-TOOL-aPunctualBrief-3-deviation-4; two more fixtures copy the module and its store reader, and the batch fixture takes
   a stub, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-5; the files-touched list gains the records and the regenerated views of
   the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-6.
+- rev-3 · 2027-01-01 · §4 The verb · §4 Files touched (estimate) · §7 · fold: the misread rule gives a unit up at an untrailered build, per
+  2027-01-01-build-TOOL-aPunctualBrief-3-deviation-10; the files-touched list gains what the closing review's fix pass wrote,
+  and the leg line the legs those paths trip, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-11.
 
 ## 10. Reuse audit
 
