@@ -336,7 +336,8 @@ is a guard against accident.
 
 A run hands each builder a written brief, and notes it in the run record, `RUN.md`, as a brief row: the file's path and
 the first twelve digits of its hash. The merge bar reads that row in the commit that built the unit, and nobody can add
-it there later. So the `commit-msg` hook asks for it while the commit can still be changed.
+it there later. So the `commit-msg` hook asks for it while the commit can still be changed. What the merge bar does with
+a row that came late is [below](#a-brief-row-that-came-late).
 
 **When it runs.** On a commit whose `Pass:` trailer names a unit of the run on this branch. The build must have opened on
 or after `BRIEF_RECORDED_CUTOFF` in `.unattended.conf`, and its run must not have ended. Otherwise nothing is asked.
@@ -369,6 +370,30 @@ unattended: --check-commit could not check TOOL-aFoo-1's brief row, so nothing s
 
 **What it does not check.** A commit made with `--no-verify`, or in a clone with no `commit-msg` hook; the bar still grades
 both. A commit in a parallel pass's own worktree, whose branch no run names. Whether the brief is any good.
+
+### A brief row that came late
+
+The `brief-recorded` check of the merge bar reads every closed unit's brief row again. Before it refuses a unit, it asks
+what the history already answers:
+
+| What happened | What the check does |
+|---|---|
+| The row was **late**: written by the time of the build commit, and committed after it | accepts the unit, if the brief in the build commit matches the row |
+| The commit taken for the build commit was a records commit | reads the unit at its own `Pass:` commit instead |
+| The row is **missing**, or was written after the build commit, or the brief had changed | refuses the unit |
+
+Nothing is owed for an accepted unit. Its name is on a line of the check's output:
+
+```text
+brief-recorded: SETTLED BY A LATE ROW — written by the build commit and committed after it: TOOL-aFoo-1
+```
+
+A late row is no repair for a missing one: a row that `--brief` writes today carries today's time, so it settles nothing that
+was built before.
+
+**A stale row in the exception list.** `memory/project/brief-recorded-waiver.txt` names the units whose missing row was
+excused. Where a listed unit is accepted, its row is stale and the check refuses it by name. Delete that row from the list
+and commit; nothing else is owed. The first run after the kit update can name several at once.
 
 ## A date-cutoffs row's value
 

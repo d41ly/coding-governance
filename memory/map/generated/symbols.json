@@ -10953,6 +10953,11 @@
       "file": "tools/playbook/code_enrich.py"
     },
     {
+      "id": "check_join",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "check_journal",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -11136,6 +11141,11 @@
       "id": "check_late_answer",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_late_row",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "check_launch_preflight",
@@ -13318,6 +13328,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_records_pick",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "check_red",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -14346,6 +14361,11 @@
       "id": "check_settled_survivors",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
+    },
+    {
+      "id": "check_settlements",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "check_shallow",
@@ -31428,6 +31448,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "parse_stamp",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "parse_status",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -31591,6 +31616,11 @@
       "id": "parse_viewport",
       "kind": "function",
       "file": "tools/runtime/visual_capture.py"
+    },
+    {
+      "id": "parse_violations",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "parse_wait_record",
@@ -42668,6 +42698,11 @@
       "file": "tools/runtime/facts.py"
     },
     {
+      "id": "read_run_records",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "read_run_reports",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -43121,6 +43156,11 @@
       "id": "read_settled",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "read_settlements",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "read_sf4_picks",
@@ -54323,6 +54363,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "resolve_violations",
+      "kind": "function",
+      "file": "tools/unattended/check-brief-recorded.sh"
+    },
+    {
       "id": "resolve_workflow_efforts",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -64101,6 +64146,11 @@
       "id": "scan_param_sites",
       "kind": "function",
       "file": "tools/lib/region.py"
+    },
+    {
+      "id": "scan_pass_commit",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
     },
     {
       "id": "scan_path_literal_file",

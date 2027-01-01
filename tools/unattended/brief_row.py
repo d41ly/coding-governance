@@ -2,6 +2,7 @@
 """brief_row.py — the one Python reader of a `brief` row, and whether a row is owed (TOOL-aPunctualBrief-1).
 
     python brief_row.py at <slug> <unit> [--tree <commit>]    # the index where --tree is absent
+    python brief_row.py settle                                # the leg's violations on stdin
     python brief_row.py --fixture
 
 `at` runs in the repository its working directory sits in and prints one line:
@@ -15,15 +16,26 @@
 record ends in another row for the unit than the index's does. The LAST row of the unit decides, as it does
 for `check-brief-recorded.sh`. A row is owed on that leg's terms, which `derive_owed` asks in its order.
 
+`settle` answers that leg's violations from history (TOOL-aPunctualBrief-3). Each line in is `<unit> TAB <build
+folder> TAB <base> TAB <build commit>`, both commits full shas, and each has one line out, in the same order:
+
+    late TAB <unit> TAB <build commit>                       a row written by then and committed later joins there
+    misread TAB <unit> TAB <build commit> TAB <pass commit>  a records commit was picked, and the pass commit is good
+    stands TAB <unit> TAB <build commit>                     nothing in history settles it
+
+It exits 0 with every line answered, or 2 with the `did not run` line on stderr and nothing on stdout.
+
 The index is the one git hands a hook in `GIT_INDEX_FILE`, so a commit made with pathspecs is judged by the
 tree it makes. Replace refs and grafts are off. `.unattended.conf` is read as text and never executed.
 
-WHAT IT DOES NOT CHECK: whether the brief is any good, whether the row's stamp is true, and an object git
-fails to read after the repository, the tree and the index have answered, which reads as absent.
+WHAT IT DOES NOT CHECK: whether the brief is any good, whether the row's stamp is true, for which `settle` takes
+the run's word, and an object git fails to read after the repository, the tree and the index have answered,
+which reads as absent.
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import importlib.util
 import os
@@ -44,6 +56,9 @@ CONF = ".unattended.conf"
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 #: A slug or unit that stays inside the build folder it is joined to.
 NAME = re.compile(r"(?!\.{1,2}$)[^\s/\\]+")
+SHA = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+#: A build's run record, or one `--preflight` retired.
+RUN_RECORD = re.compile(r"(.+)/RUN(?:\.[A-Z]+\.[0-9a-f]{8})?\.md")
 
 
 def read_text(objects, tree, path):
@@ -65,11 +80,16 @@ def read_rows(text, unit) -> list:
 
 def check_row(objects, tree, run, unit):
     """None where the unit's last row in the run record `run` joins a file of `tree`, else `(word, detail)`."""
-    place = f"at {tree[:8]}" if tree else "in the index"
     rows = read_rows(read_text(objects, tree, run) or "", unit)
     if not rows:
-        return "no-row", f"{run} holds no brief row for it {place}"
-    _, digest, path = rows[-1]
+        return "no-row", f"{run} holds no brief row for it " + (f"at {tree[:8]}" if tree else "in the index")
+    return check_join(objects, tree, rows[-1])
+
+
+def check_join(objects, tree, row):
+    """None where `row`, the last of a unit, names a file of `tree` at its hash, else `(word, detail)`."""
+    place = f"at {tree[:8]}" if tree else "in the index"
+    _, digest, path = row
     if not re.fullmatch(r"[0-9a-f]{12}", digest):
         return "bad-hash", f"its last row carries '{digest}', which is not twelve lowercase hex digits"
     info = objects.read_info(f"{tree}:{path}") if path else None
@@ -206,6 +226,108 @@ def read_answer(slug, unit, commit=None):
     return 1, f"unusable · {unit} · {bad[0]} · {bad[1]}"
 
 
+# ---- settle: what history answers for a violation of the brief-recorded leg ------------------------------
+
+def parse_stamp(stamp):
+    """The moment an ISO stamp names, or None where it is no time or names no zone."""
+    try:
+        when = datetime.datetime.fromisoformat(stamp)
+    except ValueError:
+        return None
+    return when if when.tzinfo else None
+
+
+def read_run_records(top, objects, head, folders) -> dict:
+    """The texts of each build folder's run records at `head`, the retired ones by name and `RUN.md` last."""
+    found = {folder: [] for folder in folders}
+    parents = sorted({folder.rpartition("/")[0] for folder in folders})
+    for path in sorted(run_git(top, "ls-tree", "-r", "-z", "--name-only", head, "--", *parents).split("\0")):
+        record = RUN_RECORD.fullmatch(path)
+        if record and record[1] in found:
+            text = read_text(objects, head, path)
+            if text is None:
+                raise ValueError(f"git listed {path} at {head[:8]} and did not read it")
+            found[record[1]].append(text)
+    return found
+
+
+def check_late_row(objects, commit, rows) -> bool:
+    """Whether the newest of `rows`, `(moment, row)` pairs oldest first, written by `commit`'s committer time
+    joins at it. An older row that joins does not rescue a newer one that does not."""
+    made = parse_stamp(commit["date"])
+    due = [row for moment, row in rows if moment <= made]
+    return bool(due) and check_join(objects, commit["sha"], due[-1]) is None
+
+
+def check_records_pick(commit, folder) -> bool:
+    """Whether `commit`, a build commit, is a records commit: one parent, no `Pass:` value, and at least one
+    path, each under the memory root. A merge lists no path. A root that is the repository's own holds every
+    path, so nothing tells a records commit there and the answer is False."""
+    root = "/".join(folder.split("/")[:-2])
+    return bool(len(commit["parents"]) == 1 and not any(commit["trailers"]["Pass"]) and root and commit["paths"]
+                and all(path.startswith(root + "/") for path in commit["paths"]))
+
+
+def scan_pass_commit(commits, pick, unit, folder):
+    """The earliest of `commits` after `pick` with one parent, the unit in its `Pass:` value and a path outside
+    the build's folder, or None."""
+    from commit_trailers import derive_tokens
+    shas = [c["sha"] for c in commits]
+    after = commits[shas.index(pick) + 1:] if pick in shas else []
+    return next((c for c in after if len(c["parents"]) == 1 and unit in derive_tokens(" ".join(c["trailers"]["Pass"]))
+                 and any(not path.startswith(folder + "/") for path in c["paths"])), None)
+
+
+def parse_violations(text) -> list:
+    """`[unit, folder, base, build commit]` of each line. ValueError on no line, or one that is not that."""
+    if not text:
+        raise ValueError("stdin is empty, and settle answers the violations it is handed")
+    asked = [line.split("\t") for line in text.removesuffix("\n").split("\n")]
+    for at, cells in enumerate(asked, 1):
+        if len(cells) != 4 or not all(cells) or not all(SHA.fullmatch(sha) for sha in cells[2:]):
+            raise ValueError(f"line {at} is not a unit, a build folder, a base and a build commit, tab-separated, "
+                             f"both commits full shas: {ascii(chr(9).join(cells)[:200])}")
+    return asked
+
+
+def read_settlements(text) -> str:
+    """The output of `settle` for the input `text`, whole. ValueError or OSError where a line has no answer."""
+    # Imported here, since `at` runs in a hook and reads no log.
+    from commit_trailers import read_commits
+    from commit_trailers import run_git as run_log
+    asked = parse_violations(text)
+    set_git_env(index=False)
+    top = pathlib.Path(run_git(".", "rev-parse", "--show-toplevel"))
+    head = run_git(top, "rev-parse", "--verify", "HEAD^{commit}")
+    # The names go in on stdin, past any limit on an argument list; the bases ride along to be read at all.
+    names = "".join(f"{sha}\n" for sha in dict.fromkeys(sha for cells in asked for sha in cells[2:]))
+    named = {c["sha"]: c for c in read_commits(top, ["--no-walk=unsorted", "--stdin"], ("Pass",), files=True,
+                                               run=lambda repo, argv: run_log(repo, argv, names.encode("ascii")))}
+    unread = [sha for cells in asked for sha in cells[2:] if sha not in named]
+    if unread:
+        raise ValueError(f"no commit reads at {unread[0]}")
+    objects, logs, answers = history_store.BatchReader(top), {}, []
+    try:
+        records = read_run_records(top, objects, head, {cells[1] for cells in asked})
+        for unit, folder, base, sha in asked:
+            found = [(parse_stamp(row[0]), row) for record in records[folder] for row in read_rows(record, unit)]
+            rows = sorted((pair for pair in found if pair[0]), key=lambda pair: pair[0])
+            answer = ["stands", unit, sha]
+            if check_late_row(objects, named[sha], rows):
+                answer[0] = "late"
+            elif check_records_pick(named[sha], folder):
+                if (folder, base) not in logs:
+                    logs[folder, base] = read_commits(top, ["--reverse", f"{base}..{head}"], ("Pass",), files=True)
+                good = scan_pass_commit(logs[folder, base], sha, unit, folder)
+                if good and (check_row(objects, good["sha"], f"{folder}/RUN.md", unit) is None
+                             or check_late_row(objects, good, rows)):
+                    answer = ["misread", unit, sha, good["sha"]]
+            answers.append("\t".join(answer) + "\n")
+    finally:
+        objects.remove()
+    return "".join(answers)
+
+
 # ---- --fixture: a scratch repository, each answer staged beside the state it is told from --------------
 
 FX_UNIT = "TOOL-tFx-1"
@@ -221,9 +343,9 @@ def derive_blob(text) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()[:12]
 
 
-def render_row(text="one\n", unit=FX_UNIT, path=FX_BRIEF, digest=None) -> str:
+def render_row(text="one\n", unit=FX_UNIT, path=FX_BRIEF, digest=None, stamp="2026-02-03T00:00:00Z") -> str:
     """One brief row as the driver's `park` writes it, recording `text` as the brief's bytes."""
-    return f"\n2026-02-03T00:00:00Z brief · item {unit} · reason {digest or derive_blob(text)} {path}\n"
+    return f"\n{stamp} brief · item {unit} · reason {digest or derive_blob(text)} {path}\n"
 
 
 #: The state every case departs from by one edit: owed, and usable.
@@ -252,16 +374,16 @@ def write_state(repo, **edits) -> None:
     run_git(repo, "add", "-A")
 
 
-def write_commit(repo, **edits) -> str:
-    """A commit holding `write_state`'s files, past every hook; its sha."""
+def write_commit(repo, message="state", **edits) -> str:
+    """A commit of `message` holding `write_state`'s files, past every hook; its sha."""
     write_state(repo, **edits)
-    run_git(repo, "commit", "-q", "--allow-empty", "--no-verify", "-m", "state")
+    run_git(repo, "commit", "-q", "--allow-empty", "--no-verify", "-m", message)
     return run_git(repo, "rev-parse", "HEAD")
 
 
 def build_fixture_repo(top) -> pathlib.Path:
     """A repository at `top/r` whose one hook, `commit-msg`, runs this module's `at` over the handed index."""
-    repo, hooks = top / "r", top / "hooks"
+    repo, hooks = top / "r", top / "fxhooks"
     hooks.mkdir()
     hook = hooks / "commit-msg"
     hook.write_bytes(f'#!/bin/sh\nexec "{pathlib.Path(sys.executable).as_posix()}" '
@@ -285,6 +407,96 @@ def read_shell_paths(repo, commits) -> list:
     done = subprocess.run([bash, "-c", script, "_", lib, FX_UNIT, FX_RUN, *commits], cwd=repo, capture_output=True,
                           stdin=subprocess.DEVNULL)
     return [ln[1:].strip() for ln in done.stdout.decode("utf-8", "replace").split("\n") if ln.startswith("=")]
+
+
+def check_settlements(repo, other, print_case) -> None:
+    """The `settle` cases over `repo`, each in its own commits, with `other` a commit outside them all."""
+    os.environ["GIT_COMMITTER_DATE"] = "2026-02-04T00:00:00Z"  # after the stamp of a default row
+    passed = f"the build\n\nPass: {FX_UNIT}\n"
+    opened = {"run": FX_HEAD, "product": "0\n", "brief": None}
+    records = opened | {"readme": "opened: 2026-02-02\nmore\n"}
+    built = {"run": FX_HEAD, "product": "b\n"}
+    noted = {"product": "b\n"}
+
+    def check_settle(case, code, want, handed, cwd=repo, **env) -> None:
+        """One `settle` call over `handed`: its exit, and its whole output or, at exit 2, its one stderr line."""
+        done = subprocess.run([sys.executable, str(KIT / "brief_row.py"), "settle"], cwd=cwd, env=os.environ | env,
+                              input=handed.encode("utf-8"), capture_output=True)
+        said, erred = done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
+        good = not said and erred.startswith(f"{SAY}: did not run · {want}") if code else said == want
+        print_case("settle, " + case, "" if good and done.returncode == code
+                   else f"exit {done.returncode}, wanted {code} and {ascii(want)}: {said}{erred}".strip())
+
+    def check_history(case, word, *steps, merged=False, retired=None, good=-1) -> str:
+        """`settle` over a base and one commit for each `(message, edits)` of `steps`: the first is the build
+        commit, a merge where `merged`, and the one at `good`, for `misread`, the pass commit. `retired` is the
+        text of a retired run record the last commit adds. The line handed in."""
+        archive = repo / FX_ROOT / "RUN.LANDED.0123abcd.md"
+        base, made = write_commit(repo, **opened), []
+        for message, edits in steps:
+            if retired and len(made) == len(steps) - 1:
+                archive.write_bytes(retired.encode("utf-8"))
+            if merged and not made:
+                write_state(repo, **edits)
+                tree = run_git(repo, "write-tree")
+                made.append(run_git(repo, "commit-tree", tree, "-p", base, "-p", other, "-m", message))
+                run_git(repo, "update-ref", "HEAD", made[0])
+            else:
+                made.append(write_commit(repo, message, **edits))
+        archive.unlink(missing_ok=True)
+        answer = (word, FX_UNIT, made[0], *((made[good],) if word == "misread" else ()))
+        handed = "\t".join((FX_UNIT, FX_ROOT, base, made[0])) + "\n"
+        check_settle(case, 0, "\t".join(answer) + "\n", handed)
+        return handed
+
+    # the late rule
+    line = check_history("a late row in RUN.md", "late", (passed, built), ("records", noted))
+    unit, folder, base, made = line.removesuffix("\n").split("\t")
+    check_settle("two violations, answered in the order they came", 0,
+                 f"stands\t{unit}0\t{made}\nlate\t{unit}\t{made}\n", line.replace(unit, unit + "0") + line)
+    for case, handed, want in (
+            ("an empty stdin", "", "stdin is empty"),
+            ("a blank line after one that is good", line + "\n", "line 2 is not"),
+            ("three fields", "\t".join((unit, folder, base)) + "\n", "line 1 is not"),
+            ("a short sha", "\t".join((unit, folder, base, made[:12])) + "\n", "line 1 is not"),
+            ("a build commit that does not read", "\t".join((unit, folder, base, "1" * 40)) + "\n", "`git log"),
+            ("a base that is no commit", line.replace(base, run_git(repo, "rev-parse", "HEAD^{tree}")), "no commit"),
+            ("one line that reads and one that does not", line + line.replace(made, "1" * 40), "`git log")):
+        check_settle(case, 2, want, handed)
+    check_settle("no repository", 2, "git rev-parse", line, cwd=repo.parent,
+                 GIT_CEILING_DIRECTORIES=str(repo.parent.parent))
+    check_history("a late row in a retired record", "late", (passed, built), ("records", built),
+                  retired=FX_HEAD + render_row())
+    check_history("no row anywhere", "stands", (passed, built), ("records", built))
+    for case, word, rows in (
+            ("a row stamped after the commit", "stands", render_row(stamp="2026-02-04T00:00:01Z")),
+            ("a row stamped at the commit's own second", "late", render_row(stamp="2026-02-04T00:00:00Z")),
+            ("a row whose stamp is no time", "stands", render_row(stamp="soon")),
+            ("a row whose stamp names no zone", "stands", render_row(stamp="2026-02-03T00:00:00")),
+            ("a late row whose file moved", "stands", render_row("zero\n")),
+            ("a newer row that moved over an older one that joins", "stands",
+             render_row() + render_row("zero\n", stamp="2026-02-03T00:00:01Z")),
+            ("the newest by its stamp, not by its place", "late",
+             render_row() + render_row("zero\n", stamp="2026-02-02T00:00:00Z")),
+            ("the later in the file of two with one stamp", "late", render_row("zero\n") + render_row())):
+        check_history(case, word, (passed, built), ("records", noted | {"run": FX_HEAD + rows}))
+
+    # the misread rule: no brief is in the build commit's tree, so the late rule never settles one there
+    aside = (f"another\n\nPass: {FX_UNIT}0\n", built | {"brief": None})
+    inside = (f"records\n\nPass: {FX_UNIT}\n", aside[1] | {"run": FX_HEAD + "\n"})
+    check_history("a records pick with a trailered pass commit", "misread", ("the spec", records), aside, inside,
+                  (passed, {"product": "c\n"}))
+    check_history("a product path in the pick", "stands", ("the spec", records | {"product": "b\n"}),
+                  (passed, {"product": "c\n"}))
+    check_history("a pick that carries a Pass: value", "stands", ("the spec\n\nPass: none\n", records), (passed, noted))
+    check_history("a pick that wrote no path", "stands", ("the spec", opened), (passed, noted))
+    check_history("a merge as the pick", "stands", ("the spec", records), (passed, noted), merged=True)
+    check_history("a pass commit with no row", "stands", ("the spec", records), (passed, built))
+    check_history("a first pass commit that fails, and a later one that is good", "stands", ("the spec", records),
+                  (passed, built | {"brief": None}), (passed, {"product": "c\n"}))
+    check_history("a pass commit whose own row came late", "misread", ("the spec", records), (passed, built),
+                  ("records", noted), good=1)
+    del os.environ["GIT_COMMITTER_DATE"]
 
 
 def run_fixture() -> int:
@@ -430,6 +642,7 @@ def run_fixture() -> int:
                 shutil.copyfile(KIT / name, kit / name)
             (kit / "unattended.sh").write_bytes(line.encode("utf-8"))
             check_answer(case, 2, none + said, "tFx", FX_UNIT, "--tree", states[0], module=kit / "brief_row.py")
+        check_settlements(repo, states[0], print_case)
         if run_git(repo, "rev-parse", "HEAD") == head:
             print_case("the exit 2 cases committed their states", "HEAD did not move, so no conf case ran")
     print(f"{SAY}: fixture · {counts['cases']} case(s) · {counts['failed']} failed")
@@ -437,12 +650,14 @@ def run_fixture() -> int:
 
 
 def main(argv=None) -> int:
-    """The command line: the `at` verb or the fixture; its exit."""
+    """The command line: the `at` verb, the `settle` verb or the fixture; its exit."""
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     parser = argparse.ArgumentParser(prog="brief_row.py", description="whether a tree holds a unit's brief row")
     parser.add_argument("--fixture", action="store_true", help="stage every answer in a scratch repository")
-    verb = parser.add_subparsers(dest="verb").add_parser("at", help="ask the index, or the commit --tree names")
+    verbs = parser.add_subparsers(dest="verb")
+    verbs.add_parser("settle", help="answer the brief-recorded leg's violations, one to a line of stdin")
+    verb = verbs.add_parser("at", help="ask the index, or the commit --tree names")
     verb.add_argument("slug")
     verb.add_argument("unit")
     verb.add_argument("--tree")
@@ -450,13 +665,17 @@ def main(argv=None) -> int:
     if args.fixture:
         return run_fixture()
     if args.verb is None:
-        parser.error("at <slug> <unit>, or --fixture")
+        parser.error("at <slug> <unit>, settle, or --fixture")
     try:
-        code, line = read_answer(args.slug, args.unit, args.tree)
+        if args.verb == "settle":
+            code, said = 0, read_settlements(sys.stdin.buffer.read().decode("utf-8"))
+        else:
+            code, line = read_answer(args.slug, args.unit, args.tree)
+            said = f"{SAY}: {line}\n"
     except Exception as exc:  # noqa: BLE001 - a crash would exit 1, which a caller reads as a refusal
         print(f"{SAY}: did not run · {exc}", file=sys.stderr)
         return 2
-    print(f"{SAY}: {line}")
+    sys.stdout.write(said)
     return code
 
 

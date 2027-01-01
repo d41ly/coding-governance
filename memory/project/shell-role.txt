@@ -121,8 +121,8 @@ tools/unattended/adopt-unattended.sh	730	85a1c45076fd9093f1b9a08a2d720c8146aa1ac
 tools/unattended/adopt-unattended.test.sh	469	f4840bca37d39819a63ec41e4bdf9e15e9a7a33d	widened:2026-12-23-build-TOOL-dFurnishedOrders-38-widen-55
 tools/unattended/check-arms-groups.sh	137	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-arms-groups.test.sh	108	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/unattended/check-brief-recorded.sh	673	b00106db8c22394917b662a8824da18660aad35a	widened:2026-12-30-build-TOOL-aForeignRunner-1-widen-4
-tools/unattended/check-brief-recorded.test.sh	868	b00106db8c22394917b662a8824da18660aad35a	widened:2026-12-30-build-TOOL-aForeignRunner-1-widen-4
+tools/unattended/check-brief-recorded.sh	705	d1f3b59e438a9e59b91cc9ca225fb5ab4004b2b7	widened:2027-01-01-build-TOOL-aPunctualBrief-3-widen-3
+tools/unattended/check-brief-recorded.test.sh	930	d1f3b59e438a9e59b91cc9ca225fb5ab4004b2b7	widened:2027-01-01-build-TOOL-aPunctualBrief-3-widen-3
 tools/unattended/check-pass-order.sh	648	d219c84e10400c49b39ce1b3b06f6c632c884d73	widened:2026-12-30-build-TOOL-aForeignRunner-3-widen-3
 tools/unattended/check-pass-order.test.sh	918	b00106db8c22394917b662a8824da18660aad35a	widened:2026-12-30-build-TOOL-aForeignRunner-1-widen-4
 tools/unattended/check-playbook.sh	438	8ecd268a63ff7677a91f4facd7e341a0517af4b1	widened:2026-12-26-build-TOOL-dIndexedDesign-11-widen-22
