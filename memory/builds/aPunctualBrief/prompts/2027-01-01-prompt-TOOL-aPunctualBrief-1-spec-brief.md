@@ -99,7 +99,7 @@ The library's `build_commit` and the `pass-order` leg do not change. The summary
 on one line, and a settled unit that the exception list still names is STALE, so the leg reds until its row goes. The stale message
 says that the row may be deleted. A `settle` call that fails is exit 2, never a pass.
 
-Then the list shrinks: 90 rows leave `memory/project/brief-recorded-waiver.txt`, 84 late and 6 misread, and 41 stay. The list is
+Then the list shrinks (PINNED 2027-01-01): 90 rows leave `memory/project/brief-recorded-waiver.txt`, 84 late and 6 misread, and 41 stay. The list is
 shrink-only, so a deleted row needs no door; check what `tools/memory-tree/ratchet.py never-gains` and the ledger's own grammar ask.
 
 An adopter's list holds such rows too, and its leg would red after the update. Give it what it needs: the message above, and an

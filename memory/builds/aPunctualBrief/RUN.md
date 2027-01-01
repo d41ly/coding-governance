@@ -37,3 +37,7 @@ base: e49ce6a11dff1be1805beb045ffa29cc16aa7359
 2027-01-01T13:12:48Z dispatch · item 83a4d207 TOOL-aPunctualBrief-2 · reason tools/roles/handoff.py tools/roles/render_agents.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md memory/project/shell-role.txt
 
 2027-01-01T13:12:51Z brief · item TOOL-aPunctualBrief-2 · reason efcb6ec77fb3 memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md
+
+2027-01-01T13:35:25Z dispatch · item 35cc9615 TOOL-aPunctualBrief-3 · reason tools/unattended/brief_row.py tools/unattended/check-brief-recorded.sh tools/unattended/check-brief-recorded.test.sh memory/project/brief-recorded-waiver.txt tools/unattended/PROTOCOL.template.md memory/guides/UNATTENDED-PROTOCOL.md tools/unattended/README.md tools/unattended/.unattended.conf.example help/commit-checks.md memory/project/shell-role.txt
+
+2027-01-01T13:35:28Z brief · item TOOL-aPunctualBrief-3 · reason 4b9e654fa589 memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md

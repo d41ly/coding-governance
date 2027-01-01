@@ -1,3 +1,5 @@
+# **Serves:** research TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
+# **Caused-by:** TOOL-aPunctualBrief-1
 """Replay of the brief-row candidates over every CLOSED unit the brief-recorded leg grades.
 usage, at the repository root: replay.py <leg output> <surface list> <out.json>
 

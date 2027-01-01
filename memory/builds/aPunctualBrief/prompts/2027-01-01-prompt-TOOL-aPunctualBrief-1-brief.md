@@ -75,7 +75,7 @@ disposition: new
 build: aPunctualBrief
 playbook: none
 reason: No live build owns this: TOOL-dLinkedLibrary-127 and TOOL-aRepatriatedFork-48 name parts of the class as open asks of builds no longer live. The request orders a build of its own that ships code: a feature, no patch.
-evidence: memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md:14-14; TOOL-dLinkedLibrary-127; TOOL-aRepatriatedFork-48; tools/unattended/unattended.sh:20610-20663; tools/loop/scenarios.toml:11-17
+evidence: memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md:14-14; TOOL-dLinkedLibrary-127; TOOL-aRepatriatedFork-48; tools/unattended/unattended.sh@8254fbca:20610-20663; tools/loop/scenarios.toml@b1d4f7a4:11-17
 observations: 0
 placer: agent
 scenarios: scenario.feature

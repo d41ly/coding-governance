@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-2 — no builder's work order before the row is committed
 
-**Status:** INPROGRESS · rev-1 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
+**Status:** CLOSED · rev-1 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2027-01-01-build-TOOL-aPunctualBrief-1-agent-ledger.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-agent-ledger.md) | log | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-replay.py](../build/2027-01-01-build-TOOL-aPunctualBrief-1-replay.py) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv](../build/2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv) | log | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-2-1-acceptance-ledger.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-1-acceptance-ledger.md) | log | — |
@@ -17,6 +18,8 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

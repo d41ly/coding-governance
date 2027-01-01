@@ -66,7 +66,7 @@ Each was replayed over the 131 and over the units that pass. 1549 passing units 
 | C. the leg takes a row stamped before the build commit, committed later, whose file joins at the build commit | 84 | 0 | taken |
 | D. the leg reads the `Pass: <unit>` commit where its pick wrote nothing outside the memory tree | 6 | 0 | taken |
 | E. the leg takes any later row that joins | 84 and 4 more | 0 | lost: it passes a row typed after the fact, so a run that forgot could write one at the close |
-| F. the leg takes a committed rendered work order in place of the row | 2 of the 33 never-written | 0 | lost: 2 units, and it needs a second proof grammar |
+| F. the leg takes a committed rendered work order in place of the row | 2 of the 33 never-written | 0 | lost: 2 units (PINNED 2027-01-01), and it needs a second proof grammar |
 | G. `--brief` commits its own row | the late ones | 0 | lost: a hooked commit per unit beside the records commit that already exists, and the never-called case stays open |
 
 C and D together settle 90 of the 131. The 41 that remain are the never-written, the after, the edited and aRepatriatedFork 46.
@@ -75,5 +75,5 @@ C and D together settle 90 of the 131. The 41 that remain are the never-written,
 
 The zero in row A covers one commit per unit: the first that carries `Pass: <unit>` and writes a product path. Asked of every
 trailered commit under a live record, the same rule admits 2103 and refuses 175. Of those, 136 belong to the exceptions and 39 to
-units that pass today: 34 records-only closes, which the method now makes with no trailer, and 5 later passes whose brief had
+units that pass today: 34 records-only closes (PINNED 2027-01-01), which the method now makes with no trailer, and 5 later passes whose brief had
 changed since its row. Each would have been repaired in seconds. Candidate A stands, and the spec of unit 1 carries the figures.
