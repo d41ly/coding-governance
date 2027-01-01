@@ -15,6 +15,8 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-2-deviation-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-deviation-1.md) | deviation | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-2-deviation-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-deviation-2.md) | deviation | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-2-deviation-3.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-deviation-3.md) | deviation | — |
+| [2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-1.md) | red-fix | — |
+| [2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-2.md) | red-fix | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-2-seen-red.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-seen-red.md) | journal | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |

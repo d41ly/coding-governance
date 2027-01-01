@@ -3,6 +3,7 @@ slug: aPunctualBrief
 opened: 2027-01-01
 ids: TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 TOOL-aPunctualBrief-4
 authorized-by: prompt
+caused-by: 161721c5-1c18-4d0e-a249-10f90a3c6d52
 ---
 
 # aPunctualBrief — the brief a unit was built from is on record before the unit is built
@@ -55,7 +56,7 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 TOOL-aPunc
 | [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | CLOSED | rev-4 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 72 bound to this build, across 4 record folder(s).
+Records: 78 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,7 +89,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md` and 34 more under prompts/ |
 | reviews | `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md` (CLEAN WITH FIXES), `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-9.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.md` and 14 more under build/ |
+| red-fix | `2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-2.md`, `2027-01-01-build-TOOL-aPunctualBrief-2-red-fix-1.md` |
 | widen | `2027-01-01-build-TOOL-aPunctualBrief-3-widen-6.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-widen-5.md` and 5 more under build/ |
+| leg-tail | `2027-01-01-build-TOOL-aPunctualBrief-1-leg-tail-3.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-leg-tail-2.md` and 1 more under build/ |
+| flake | `2027-01-01-build-TOOL-aPunctualBrief-1-flake-1.md` |
 | research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-replay.py` and 1 more under build/ |
 | logs | `2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md` and 6 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
