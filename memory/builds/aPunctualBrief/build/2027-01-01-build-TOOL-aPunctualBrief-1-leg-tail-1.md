@@ -13,5 +13,5 @@
 sh-hygiene: quoting — 174 tracked shell source(s) scanned, 210 site(s) in 91 key(s)
 sh-hygiene: 1 quoting finding(s).
   tools/roles/adopt-roles.test.sh: 1 `heredoc-source` site(s) and no registry row declares them — write the source file with the edit tools, or keep it a tracked file the script copies: a heredoc mangles backslashes and carries the writer's line endings
-    tools/roles/adopt-roles.test.sh:7034  cat > "$A81U/brief_row.py" <<'PY'
+    tools/roles/adopt-roles.test.sh@c598ac80:7034  cat > "$A81U/brief_row.py" <<'PY'
 ```
