@@ -11426,6 +11426,7 @@ printf 'ARCH-tRun-2 builds its lane\n\nPass: ARCH-tRun-2\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit refuses a trailer naming an undispatched unit, exit code" "$rc" "1"
 hit  "$out" ", so nothing declared what this commit may write; declare it first: bash"
+hit  "$out" "--check-commit: this commit may not be the pass of the unit its Pass: trailer names: ARCH-tRun-2, which has no open dispatched pass in tRun"
 # ...and a message file that is not there is refused before anything is read
 out=$(run --check-commit "$CCM.absent"); rc=$?
 same "--check-commit refuses a missing message file, exit code" "$rc" "1"
@@ -11639,6 +11640,71 @@ fi
 git reset -q --hard
 rm -f "$CCM"
 
+# ---- TOOL-aPunctualBrief-1: THE UNIT'S BRIEF ROW, asked of the tree being committed. One fully declared commit, so
+# ---- the path walk `continue`s: refused with no row, refused with the row left unstaged, admitted with it staged, and
+# ---- admitted with one line where the reader cannot answer, over a cutoff that is no date. RED-first: with the module
+# ---- call taken out of `check_commit_message`, each refusal reads exit 0 and the last line is not printed.
+CCM=$(mktemp)
+build_check_commit_fixture
+printf '\nBRIEF_RECORDED_CUTOFF="2026-07-01"\n' >> .unattended.conf
+BRIEFP=memory/builds/tRun/prompts/2026-08-21-prompt-ARCH-tRun-1-1-build-brief.md
+mkdir -p memory/builds/tRun/prompts && printf '# brief\n' > "$BRIEFP"
+fixture
+printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
+printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit refuses a pass commit whose unit has no brief row, exit code" "$rc" "1"
+hit  "$out" "--check-commit: this commit may not be the pass of the unit its Pass: trailer names: ARCH-tRun-1, which has no usable brief row in this commit"
+hit  "$out" "--brief tRun --unit ARCH-tRun-1 --path <the brief>, then git add memory/builds/tRun/RUN.md <the brief>, then commit again without naming paths: brief-row: unusable · ARCH-tRun-1 · no-row · "
+miss "$out" "stage the run record by name"
+# ...and with a line of the interpreter's own on stderr ahead of the reader's answer, which is read from stdout alone.
+# RED-first: with the two streams merged into one capture, this commit is admitted
+out=$(PYTHONWARNINGS=bogus run --check-commit "$CCM"); rc=$?
+same "--check-commit refuses a missing brief row under a start-up line on stderr, exit code" "$rc" "1"
+hit  "$out" "brief-row: unusable · ARCH-tRun-1 · no-row · "
+run --brief tRun --unit ARCH-tRun-1 --path "$BRIEFP" >/dev/null; git reset -q -- memory/builds/tRun/RUN.md
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit refuses a pass commit that leaves its brief row out, exit code" "$rc" "1"
+hit  "$out" "git add memory/builds/tRun/RUN.md, and commit again without naming paths: brief-row: unusable · ARCH-tRun-1 · left-out · "
+miss "$out" "--path <the brief>"
+git add memory/builds/tRun/RUN.md
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit admits a pass commit holding its brief row, exit code" "$rc" "0"
+miss "$out" "brief row"
+# a brief edited, recorded and put back: its first row is not its last, so the printed repair must write one
+printf '# brief 2\n' > "$BRIEFP"; run --brief tRun --unit ARCH-tRun-1 --path "$BRIEFP" >/dev/null
+printf '# brief\n' > "$BRIEFP"; git add -A >/dev/null
+hit  "$(run --check-commit "$CCM")" "brief-row: unusable · ARCH-tRun-1 · moved · "
+run --brief tRun --unit ARCH-tRun-1 --path "$BRIEFP" >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "--brief records again a brief put back to an earlier row's bytes, so the commit is admitted, exit code" "$rc" "0"
+# a tracked brief edited, recorded and never staged: the printed commands, run as they are printed, stage it. RED-first:
+# with the brief left out of the printed `git add`, the last call refuses with the same line
+printf '# brief 3\n' > "$BRIEFP"; run --brief tRun --unit ARCH-tRun-1 --path "$BRIEFP" >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit refuses a brief that is recorded and not staged, exit code" "$rc" "1"
+hit  "$out" "brief-row: unusable · ARCH-tRun-1 · moved · "
+_br_say=${out#*"/unattended.sh --brief "}; _br_say=${_br_say%%", then commit again"*}; _br_say=${_br_say//"<the brief>"/$BRIEFP}
+run --brief ${_br_say%%", then git add "*} >/dev/null; git add ${_br_say#*", then git add "}
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit admits the commit once the commands it printed have run, exit code" "$rc" "0"
+git reset -q --hard
+printf '\nBRIEF_RECORDED_CUTOFF=soon\n' >> .unattended.conf; fixture
+printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "--check-commit lets a commit through where the brief row was not checked, exit code" "$rc" "0"
+hit  "$out" "unattended: --check-commit could not check ARCH-tRun-1's brief row, so nothing says it is recorded: brief-row: did not run · "
+# ...and where the reader crashed, which exits 1 as its refusal does: a kit copy with no `history_store.py` beside it.
+# RED-first: with the refusing pattern widened to any exit 1, this commit is refused
+_br_kc=$(mktemp -d); mkdir "$_br_kc/u"; cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$HERE"/*.py "$_br_kc/u/"
+rm "$_br_kc/u/history_store.py"
+seed_fixture_kits "$_br_kc/u" memory-tree || exit 2
+out=$(bash "$_br_kc/u/unattended.sh" --check-commit "$CCM" 2>&1); rc=$?
+same "--check-commit lets a commit through where the brief reader crashed, exit code" "$rc" "0"
+hit  "$out" "unattended: --check-commit could not check ARCH-tRun-1's brief row, so nothing says it is recorded: ModuleNotFoundError: "
+rm -rf "$_br_kc"
+git reset -q --hard
+rm -f "$CCM"
 # ---- TOOL-dWitnessedBar-108 S10: THE CHARTER'S TRAILER, LAST. --check-commit asks it of every message a
 # ---- bound run's commit carries, `Pass: none` included, reading the value from the fixture's own
 # ---- AGENTS.md, which the last arm moves to show it is read and never typed. Against the parent the
@@ -28850,6 +28916,12 @@ for _rp_case in "the dirty tree" "a detached HEAD" "a target outside the range" 
                 "a signed commit" "an existing backup ref" "one rewrite whose new head's tree equals the old"; do
   hit "$out" "replay: fixture · $_rp_case · ok"
 done
+# ---- TOOL-aPunctualBrief-1 - THE BRIEF ROW'S READER. `brief_row.py --fixture` stages every answer in its own scratch
+# ---- repository, the two commits of a `commit-msg` hook among them. RED-first: with `GIT_INDEX_FILE` dropped from the
+# ---- index read, its pathspec cases read FAIL.
+out=$("$_rkd_py" "$HERE/brief_row.py" --fixture 2>&1); rc=$?
+same "TOOL-aPunctualBrief-1 the brief reader's --fixture holds every staged case, exit code" "$rc" "0"
+hit  "$out" "case(s) · 0 failed"
 fi   # ---- end REGION 8 ------------------------------------------------------------------------
 
 # ---- THE HARNESS TAIL (TOOL-aSparedSpawn-6 S8, S9) - every shard, in every mode ---------------------
@@ -29716,7 +29788,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5430 -> 5443 by the fix pass of TOOL-aSelfIndexedClose-1: what the close's render leaves unstaged, a generator that
 # fails and the last line's words, 11 region-eight assertions in the view-render block, counted by its skip branch, and a
 # stage git refuses, 2 after it. COUNTED by a direct run of the block and of those arms alone; no suite ran.
-FLOOR_ASSERTIONS=5443
+# RAISED 5443 -> 5459 by TOOL-aPunctualBrief-1: the commit check's brief row, 14 region-four assertions, and its reader's
+# --fixture, 2 region-eight. COUNTED by a direct run of the region-four block alone; no suite ran.
+# RAISED 5459 -> 5466 by that build's fix pass: a start-up line on stderr, 2 region-four assertions, the printed repair
+# run as printed, 3, and a crashed brief reader, 2. COUNTED by a direct run of the region-four block alone; no suite ran.
+FLOOR_ASSERTIONS=5466
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -30028,7 +30104,9 @@ FLOOR_SHARD_3=805
 # RAISED 674 -> 686 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 686 -> 707 by TOOL-aHonedEdge-12: the same 21 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
 # RAISED 707 -> 710 by the fix pass of TOOL-aNamedLanding-1: the same 3 region-four landed-tip assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=710
+# RAISED 710 -> 724 by TOOL-aPunctualBrief-1: the commit check's brief row, see FLOOR_ASSERTIONS.
+# RAISED 724 -> 731 by that build's fix pass: the same 7 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=731
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 # RAISED 343 -> 349 by TOOL-aProppedDoor-3's fix pass: the same 6 region-five assertions, see FLOOR_ASSERTIONS.
@@ -30134,7 +30212,8 @@ FLOOR_SHARD_7=305
 # RAISED 1721 -> 1729 by the fix pass of TOOL-aNamedLanding-2: the same 8 region-eight unread-declaration assertions, see FLOOR_ASSERTIONS.
 # RAISED 1729 -> 1757 by TOOL-aSelfIndexedClose-1: the same 28 region-eight view-render assertions, see FLOOR_ASSERTIONS.
 # RAISED 1757 -> 1770 by the fix pass of TOOL-aSelfIndexedClose-1: the same 13 region-eight assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1770
+# RAISED 1770 -> 1772 by TOOL-aPunctualBrief-1: the brief reader's --fixture, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1772
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

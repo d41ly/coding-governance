@@ -457,8 +457,9 @@ const builder = roleKeys === 'builder' ? roles.builder : ''
 
 // TOOL-dBoundRoles-13 S6 - `facts` HANDS THE BRIEF AND THE SPEC AS CONTENT: the JSON list the roles kit's
 // `handoff.py facts` prints for `--input prompt=<briefPath> --input spec=<specPath>`, cut by the main loop
-// immediately before this call, after its `--dispatch`, so the call is the unit's act launch. This file
-// cannot read a file, so it compares the paths the keys name and trusts the cut, as it trusts `briefPath`.
+// immediately before this call, so the call is the unit's act launch: in unattended mode after the unit's
+// `--dispatch`, its `--brief` and the records commit holding that row. This file cannot read a file, so it
+// compares the paths the keys name and trusts the cut, as it trusts `briefPath`.
 // REQUIRED WHERE `roles.builder` TRAVELS and nowhere else: the roles kit that prints it is the one that
 // names a builder role. `briefPath` stays, since the `--brief` order hashes the brief at it.
 const facts = cfg.facts === undefined ? null : cfg.facts

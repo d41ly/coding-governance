@@ -2330,12 +2330,14 @@ def check_close_pass_arm(state):
     second work tree starts from an empty state and leaves the first run's records on disk, and a record of the first
     unit or outside the build folder that the state file is edited to name is noted and left alone. A commit that a hook
     refuses answers with the hook's own reason, with a list and with none, and the same line commits once the hook is
-    mended; a fault whose caller was gone is printed once more, marked REPLAYED; a call that joined a faulting run
+    mended; a commit that stands relays each RELAYED line of its hooks; a fault whose caller was gone is printed once more,
+    marked REPLAYED; a call that joined a faulting run
     prints its fault and starts nothing; a commit HEAD has left is made again; git variables naming another repository
     move nothing there; and a file that a corrected pass file drops is not committed. Three staged breaks each fail
     their own case: the trailers reversed, a dead mark read as fresh, and a live one read as dead. The literals the
     program reads in gov's own pre-commit hook are looked for in its lines that are no comment, where this repository's
-    hook is gov's. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and the map, which
+    hook is gov's, and each RELAYED prefix in the program that prints it: gov's commit-msg hook, and the unattended
+    kit's driver where that kit resolves. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and the map, which
     `check_close_kits_arm` runs, and gov's hooks as they run."""
     import close_pass
     try:
@@ -2479,6 +2481,15 @@ def check_close_pass_arm(state):
                       "the same line once %s was mended exited %d with %r" % (name, rc, lines))
             passing.unlink(missing_ok=True)
 
+        # a commit that stands relays what its commit-msg hook said of a check that did not run, and no other line of it
+        told = ("unattended: --check-commit could not check a row", "commit-msg: a check did NOT run")
+        hook = write_hook("commit-msg", "".join("echo '%s'\n" % ln for ln in (*told, "x-check: passed")))
+        write_pass("told by commit-msg")
+        rc, lines = run_close()
+        hook.unlink()
+        check_arm(state, 31, rc == 0 and all("note: " + ln in lines for ln in told) and not any("x-check" in ln for ln in lines),
+                  "a commit whose hook said a check did not run exited %d with %r" % (rc, lines))
+
         write_pass("the caller is gone")
         hook = write_hook("pre-commit", "echo 'x-check: refused, once'\nexit 1\n")
         gone = run_close(JOIN_S=0)
@@ -2527,14 +2538,25 @@ def check_close_pass_arm(state):
         run_git("checkout", "-q", "--", "a.sh")
 
         top, why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], str(KIT_DIR), lib.CODE_BOUND_S, program="git")
-        own_hook = pathlib.Path(top.strip()) / ".githooks" / "pre-commit"
-        text = own_hook.read_text(encoding="utf-8") if not why and own_hook.is_file() else ""
-        if "# coding-governance pre-commit" in text:
+        hooks = None if why else pathlib.Path(top.strip()) / ".githooks"
+        try:
+            driver = lib.resolve_kit_dir("unattended", "unattended.sh", KIT_DIR) / "unattended.sh"
+        except LookupError:
+            driver = None
+        checked, hooked = close_pass.RELAYED   # the driver's prefix and the commit-msg hook's: a third needs its own row below
+        for name, path, mark_line, wants, reader in (
+                ("gov's pre-commit hook", hooks and hooks / "pre-commit", "# coding-governance pre-commit",
+                 (close_pass.HOOK_PREFIX + close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY), "derive_refusal"),
+                ("gov's commit-msg hook", hooks and hooks / "commit-msg", "# commit-msg — the transition-merge audit",
+                 ('echo "' + hooked,), "RELAYED"),
+                ("the unattended kit's driver", driver, "", ('echo "' + checked + "could not check ",), "RELAYED")):
+            text = path.read_text(encoding="utf-8") if path and path.is_file() else ""
+            if not text or mark_line not in text:
+                print("render_agents selftest: SKIP arm 31's literals in %s, which is not installed here" % name)
+                continue
             printing = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))   # a comment prints nothing
-            missed = [w for w in (close_pass.HOOK_PREFIX + close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY) if w not in printing]
-            check_arm(state, 31, not missed, "gov's pre-commit hook no longer prints %r, which derive_refusal reads" % missed)
-        else:
-            print("render_agents selftest: SKIP arm 31's literals — no gov pre-commit hook stands above this kit")
+            missed = [w for w in wants if w not in printing]
+            check_arm(state, 31, not missed, "%s no longer prints %r, which %s reads" % (name, missed, reader))
 
         write_hook("pre-commit", "sleep 6\n")
         for change, bound, same in (("four", {}, True), ("five", {"FRESH_S": 0}, False)):
@@ -2717,6 +2739,118 @@ def check_close_kits_arm(state):
         faults = [ln for ln in lines if ln.startswith("- ")]
         check_arm(state, 31, rc == 1 and len(faults) == 1 and faults[0].startswith("- widen a.sh: ") and "is refuse" in faults[0],
                   "a shrunk file and a grown one under refuse exited %d with %r" % (rc, lines))
+
+
+#: Arm 32's stand-in for the unattended kit's reader: it logs how it was asked, then answers what `say.json` holds for
+#: the unit, `[exit, the one line]`, a line of exit 0 or 1 on stdout and any other on stderr; `crash` raises instead.
+BRIEF_ROW_STUB = """import json, pathlib, sys
+sys.stdout.reconfigure(encoding="utf-8")
+here = pathlib.Path(__file__).parent
+with open(here / "asked.txt", "a", encoding="utf-8") as log:
+    log.write(" ".join(sys.argv[1:]) + "\\n")
+code, line = json.loads((here / "say.json").read_text(encoding="utf-8")).get(sys.argv[3], [0, "brief-row: usable"])
+if line == "crash":
+    raise ImportError("a broken install")
+print(line, file=sys.stderr if code == 2 else sys.stdout)
+sys.exit(code)
+"""
+
+
+def check_brief_row_arm(state):
+    """Arm 32 (TOOL-aPunctualBrief-2 AC1, AC2): a render for a role writing `product` waits for its unit's brief row at
+    HEAD, run in process over a git fixture whose unattended kit is `BRIEF_ROW_STUB`. `refused`: with the row unusable
+    a direct render, a `--for` render, a batch whose second unit alone is refused, and `frame` over an order cut while the
+    row stood each exit 1 naming the unit, both commands and the reader's line, no file written. `usable`: the
+    render exits 0 with no word of it, the reader asked once, of HEAD. `unanswered`: exit 2, a traceback's exit 1 and no
+    unattended kit each render with one note. `not-asked`: a role writing nothing, and a render with no unit. With the
+    call taken out of `render_handoff`, `refused` and `unanswered` red. WHAT IT DOES NOT CHECK: the real reader, whose own fixture
+    is the unattended kit's, the `facts` verb, which the adopter's suite holds, nor whether a batch may be cut, its
+    bound taken out here."""
+    import handoff
+    from unittest import mock
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    roles = {handoff.PROMPT_WRITER: ("workflow: w4\nreads: input:question, input:work-order\nwrites: none\n"
+                                     "return: outcome:framed, job:text, nostop:text\n", ""),
+             "gov-builder": ("workflow: w1\nreads: input:spec\nwrites: product\nreturn: outcome:committed\n", ""),
+             "gov-researcher": ("workflow: w1\nreads: input:spec\nwrites: none\nreturn: outcome:found\n", "")}
+    unit, other = "PLAY-fxFix-1", "PLAY-fxFix-2"
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        root = pathlib.Path(tmp)
+        subprocess.run(["git", "init", "-q", str(root)], capture_output=True, env=env, stdin=subprocess.DEVNULL)
+        kit, tool_root = build_fixture(root, roles)
+        (root / "spec.md").write_text("The fixture spec.\n", encoding="utf-8")
+        prompts = root / "mem" / "builds" / "fxFix" / "prompts"
+        prompts.mkdir(parents=True)
+        (prompts.parent / "README.md").write_text("---\nids: %s, %s\n---\n" % (unit, other), encoding="utf-8")
+        (prompts.parent / "spec").mkdir()
+        for uid in (unit, other):
+            (prompts.parent / "spec" / (uid + ".md")).write_text("# %s — the fixture\n" % uid, encoding="utf-8")
+        stub = tool_root / handoff.MAIL_HOME / handoff.BRIEF_ROW_SCRIPT
+        stub.parent.mkdir()
+        stub.write_text(BRIEF_ROW_STUB, encoding="utf-8")
+        stub.with_name("unattended.sh").write_text("", encoding="utf-8")   # what the refusal's printed command names
+        asked = stub.with_name("asked.txt")
+        build = ("--role", "gov-builder", "--input", "spec=spec.md", "--stdout")
+        write = ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input", "question=q")
+        cwd = os.getcwd()
+
+        def set_answer(uid, *answer):
+            """The stub's `(exit, line)` for `uid` and for no other unit, its log emptied."""
+            stub.with_name("say.json").write_text(json.dumps({uid: answer}), encoding="utf-8")
+            asked.write_text("", encoding="utf-8")
+
+        def check_refused(case, uid, got):
+            """One assertion: the call `got` was refused for `uid`, and the prompts folder holds what it held."""
+            rc, out, said = got
+            want = ("%s has no usable brief row in the run record at HEAD" % uid, "then commit RUN.md and the brief",
+                    "unattended.sh --brief fxFix --unit %s --path <the brief>" % uid, "brief-row: unusable · %s · no-row" % uid)
+            ran = re.search(r"Run bash (\S+) --brief ", said)
+            check_arm(state, 32, ran and (root / ran[1]).is_file(),
+                      "refused, %s: the command it prints runs no file of the repository: %r" % (case, said))
+            check_arm(state, 32, rc == 1 and not out and all(w in said for w in want) and sorted(prompts.iterdir()) == held,
+                      "refused, %s: exited %d with %r, not 1 naming %r and writing nothing" % (case, rc, said or out[-300:], want))
+
+        try:
+            os.chdir(root)
+            with mock.patch.multiple(handoff, KIT_DIR=kit, WORK_ORDER=KIT_DIR / lib.WORK_ORDER_REL,
+                                     check_batch_bound=lambda *_args: None):
+                set_answer(unit, 0, "brief-row: usable · %s · 0123456789ab brief.md" % unit)
+                rc, out, said = run_handoff_render(handoff, build)
+                log = asked.read_text(encoding="utf-8")
+                check_arm(state, 32, rc == 0 and out and "brief row" not in said and log == "at fxFix %s --tree HEAD\n" % unit,
+                          "usable: exited %d with %r, the reader asked %r" % (rc, said, log))
+                rc, rel, said = run_handoff_render(handoff, write + ("--input", "spec=spec.md"))
+                held = sorted(prompts.iterdir())
+                check_arm(state, 32, rc == 0 and len(held) == 1, "usable: the --for render exited %d with %r" % (rc, said))
+
+                set_answer(unit, 1, "brief-row: unusable · %s · no-row · none" % unit)
+                check_refused("render", unit, run_handoff_render(handoff, build))
+                check_refused("--for", unit, run_handoff_render(handoff, write + ("--input", "spec=spec.md")))
+                framing = {"outcome": "framed", "job": "Build it.", "open": "- spec.md", "nostop": "Stop once committed."}
+                check_refused("frame", unit, run_handoff_verb(handoff, ["frame", rel.strip()], json.dumps(framing)))
+                set_answer(other, 1, "brief-row: unusable · %s · no-row · none" % other)
+                check_refused("a batch", other, run_handoff_render(handoff, write + ("--unit", other)))
+
+                set_answer(unit, 1, "brief-row: unusable · %s · no-row · none" % unit)
+                for case, got in (("a role writing nothing", run_handoff_render(
+                                      handoff, ("--role", "gov-researcher", "--input", "spec=spec.md", "--stdout"))),
+                                  ("no unit", run_handoff_verb(handoff, ["render", "--build", "fxFix", *build]))):
+                    log = asked.read_text(encoding="utf-8")
+                    check_arm(state, 32, got[0] == 0 and "brief row" not in got[2] and not log,
+                              "not-asked, %s: exited %d with %r, the reader asked %r" % (case, got[0], got[2], log))
+
+                for case, answer, why in (("exit 2", (2, "brief-row: did not run · no git"), "brief-row: did not run · no git"),
+                                          ("a traceback", (1, "crash"), "ImportError: a broken install"),
+                                          ("no kit", None, "no unattended kit holding brief_row.py")):
+                    if answer:
+                        set_answer(unit, *answer)
+                    else:
+                        stub.unlink()
+                    rc, out, said = run_handoff_render(handoff, build)
+                    check_arm(state, 32, rc == 0 and out and said.count("handoff: note — no brief row was asked for: " + why) == 1,
+                              "unanswered, %s: exited %d with %r, not 0 and one note ending %r" % (case, rc, said, why))
+        finally:
+            os.chdir(cwd)
 
 
 def run_selftest():
@@ -3154,6 +3288,7 @@ def run_selftest():
     check_metrics_file_arm(state)
     check_close_pass_arm(state)
     check_close_kits_arm(state)
+    check_brief_row_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)

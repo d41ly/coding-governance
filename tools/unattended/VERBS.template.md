@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.171 -->
+<!-- gov:kit unattended@1.172 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -666,6 +666,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
   AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
+  **THE UNIT'S BRIEF ROW IS ASKED OF THE COMMIT ITSELF** (`TOOL-aPunctualBrief-1`). On the terms of
+  `check-brief-recorded.sh`, each unit the trailer names owes a `brief` row in the run record this commit
+  holds, its last one joining a file the commit holds. `brief_row.py` answers, and its word picks the repair:
+  `left-out` is a row the commit leaves unstaged, so stage the run record by name and commit without naming
+  paths; `no-row`, `bad-hash`, `no-file` or `moved` needs `--brief <slug> --unit <unit> --path <the brief>`,
+  then the run record and the brief staged, and a commit without naming paths. A reader that cannot answer is
+  said in one line, and the commit goes through.
   **WORK WITH NO RUN IS ASKED FIRST, run or no run on this branch** (`TOOL-aProppedDoor-5`). A commit belongs
   to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
   one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,
@@ -1649,7 +1656,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   apart, and one amendment against two steps is two rows.
 - **Record what each build pass was handed**: write the brief as a tracked file under the build's
   `prompts/`, then `--brief <slug> --unit <unit-id> --path <file>`. A `history` kind; an unchanged
-  re-brief is a no-op and `--status` grades the LATEST row per unit.
+  re-brief is a no-op and `--status` grades the LATEST row per unit. Commit the row and the brief in
+  the records commit before the pass, `Pass: none`: the roles kit's `handoff.py` cuts no builder's work
+  order, and no `facts` for the unit harness, until the run record at HEAD holds a usable brief row.
 - **Record a verdict where a check ran over content**: `--record-piece` per piece and `--record-set`
   once over the set, with `--verdict PASS`, `FAIL`, or `NA` for a leg whose declared coverage mode
   is dark. The verdict is validated for SPELLING alone — nothing compares the word to an outcome.
@@ -1741,8 +1750,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
   and `writes`, and `pass-tree.sh --merge` for each committed pass when it returns, or `--remove` for an
   uncommitted one, as that tool's header states. The second may start while the first runs. A unit named
-  alone with none in flight may be built in the run's own tree, and then nothing starts beside it, since
-  the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
+  alone with none in flight may be built in the run's own tree, after the same `--dispatch`, `--brief` and
+  records commit, and then nothing starts beside it, since the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
   names it. A supervised build passes over the `start:` line and launches the one unit `next:` names.
   Every call is made by
   `scriptPath`, never by `name`: the fan-out guard's read-window narrowing is conditional on
@@ -1760,8 +1769,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   too, its role's value in the JSON `handoff.py role-efforts --model <id>` prints; the roles kit's
   README states the limits. **A unit harness call whose `roles` names a `builder` also carries
   `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
-  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
-  hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
+  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, its `--brief` and
+  the records commit holding that row, which the hand-out's `dispatch.cutFacts` orders. The child hands the brief and the spec as that content, and
   refuses a typed call without `facts` or with a list cut from another brief or spec. **A typed call
   also carries `divergence`**: the value `policy.py get build.divergence` prints, read once before the
   first unit dispatch, which the hand-out's `dispatch.readDivergence` names; the child refuses a typed

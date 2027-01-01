@@ -2,7 +2,7 @@
 name: unattended
 description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a build carried to landing, when kickoff's Step 5 sends a request on, or when a run needs resuming or closing. Do NOT use for a task that needs no build, or for a build the owner typed he wants to attend: that is /build.
 ---
-<!-- gov:kit unattended@1.171 -->
+<!-- gov:kit unattended@1.172 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Unattended runs

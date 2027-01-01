@@ -1852,6 +1852,9 @@ def check_openings(expect):
     expect("measure: " not in task, "and is given none", task[-900:])
     lines = got["printed"][0]
     expect(f"--rescope tOne --act add --item {unit} " in lines[1], "the first step adds the unit", lines)
+    brief, start = (next((n for n, line in enumerate(lines) if words in line), 0) for words in (" --brief tOne ", "start one gov-builder"))
+    expect(0 < brief < start and any("records commit, `Pass: none`" in line for line in lines[brief + 1:start]),
+           "a records commit stands between the brief row and the builder", lines)
     expect(improve.run_open(repo, "tOne", got["base"], got["work"]) == lines, "a second open prints the same lines")
     expect(len(improve.prove.read_git_paths(repo, "ls-files", "-z", "-o")) == 3, "and writes nothing")
     expect("no record" in got["answers"][0] and "settle tOne" in got["answers"][1], "owed names the next command", got["answers"])
