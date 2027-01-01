@@ -7039,29 +7039,30 @@ print(said[code] % " ".join(sys.argv[3:]), file=sys.stderr if code == 2 else sys
 sys.exit(code)
 PY
 # The facts verb run over the stub's exit <n>: <n> [facts argument]... -> $rc, $TMP_ROOT/a81.out and a81.err.
-run_facts81() {
+# Its name is arm 81's first number, kept because the merge check reads a renamed helper as a lost one.
+run_facts80() {
   local _x=$1; shift
   (cd "$FX" && FX_ROW=$_x "$PY" -B "$FXK/handoff.py" facts --build tFix "$@" --input "prompt=$MR/builds/tFix/prompts/brief.md") \
     > "$TMP_ROOT/a81.out" 2> "$TMP_ROOT/a81.err"; rc=$?
 }
-run_facts81 1 --unit TOOL-tFix-1
+run_facts80 1 --unit TOOL-tFix-1
 _v=0; [ "$_rc81" = 0 ] && [ "$rc" = 1 ] && [ ! -s "$TMP_ROOT/a81.out" ] \
   && grep -qF 'TOOL-tFix-1 has no usable brief row in the run record at HEAD' "$TMP_ROOT/a81.err" \
   && grep -qF 'unattended.sh --brief tFix --unit TOOL-tFix-1 --path <the brief>, then commit RUN.md and the brief' "$TMP_ROOT/a81.err" \
   && grep -qF 'brief-row: unusable · TOOL-tFix-1 --tree HEAD · no-row' "$TMP_ROOT/a81.err" && _v=1
 check_arm "arm 81 AC1 refused: facts cuts nothing for a unit with no usable brief row at HEAD, naming both commands" "$_v"
 [ "$_v" = 1 ] || { printf '    exit %s\n' "$rc"; sed 's/^/    /' "$TMP_ROOT/a81.err"; }
-run_facts81 0 --unit TOOL-tFix-1
+run_facts80 0 --unit TOOL-tFix-1
 _v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" && ! grep -qF 'brief row' "$TMP_ROOT/a81.err" && _v=1
 check_arm "arm 81 usable: ...and cuts it once the row stands, saying nothing of it" "$_v"
-run_facts81 2 --unit TOOL-tFix-1
+run_facts80 2 --unit TOOL-tFix-1
 _v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" \
   && [ "$(grep -cF 'handoff: note — no brief row was asked for: brief-row: did not run' "$TMP_ROOT/a81.err")" = 1 ] && _v=1
 check_arm "arm 81 unanswered: ...and where the reader did not run, cuts it beside one note" "$_v"
-run_facts81 1
+run_facts80 1
 _v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" && ! grep -qF 'brief row' "$TMP_ROOT/a81.err" && _v=1
 check_arm "arm 81 no unit: ...and with no --unit nobody is asked" "$_v"
-unset -f run_facts81
+unset -f run_facts80
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
