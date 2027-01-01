@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """breakpoints.py — a build's breakpoints at any item boundary: reviews and owner gates one list (TOOL-dDeclaredLoop-19).
 
-    python breakpoints.py list --build <slug> [--spec-audit] [--delegated-fork]
+    python breakpoints.py list --build <slug> [--rev <rev>] [--spec-audit] [--delegated-fork]
     python breakpoints.py stage --stage <stage> --build <slug> [--rev <rev>]
     python breakpoints.py --fixture --plant <case>
     python breakpoints.py --selftest
@@ -36,7 +36,11 @@ witness from the runtime kit's `ratify.py check --build <slug> --request <key>`,
 (TOOL-dWellOiledMachine-5 S4): an `intake` witness releases it `ratified intake · <origin>` with no disposition
 record, an accepted `fallback` keeps `authorization`, and a refused `fallback` or `none` holds it, `list` printing
 `breakpoints: held at item.plan.exit · <the verb's line>`; with no claim or no runtime kit it keeps
-`authorization`. `run.on-owner-question` is not read here. An owner GATE of a build
+`authorization`. A gate `attendance` places is released by the owner's confirmation alone, never by a disposition
+record, which any session can write (TOOL-aProppedDoor-3): `confirmed <record>` where `lifecycle.py attendance
+--confirms` prints one of its tag whose `at` HEAD contains and which contains the `base` of the build's `RUN.md`, so
+a confirmation of an earlier run releases nothing, nor one read without a run record. A position `autonomy` gates
+too keeps that gate and its cause, and is released the same way. `run.on-owner-question` is not read here. An owner GATE of a build
 opened before the placement reads `passed before placement` ahead of those answers (TOOL-dDeclaredLoop-53):
 the placement is the oldest commit adding this module's own file, the opening the oldest adding the build's
 README under the memory root, and the build was opened before it where both are found and the opening does
@@ -50,11 +54,14 @@ root from <.unattended.conf|.memory-tree.conf|default>`, the conf the root came 
 TOOL-dDeclaredLoop-75 S8, S30).
 
 THE READS. `autonomy`, `attendance`, `decisions.major` and the five `review.<stage>` keys at the landed
-revision, or at `--rev`, through the policy kit's `resolve_read` over one `read_revision`, the kit found by
+revision, `stage` at its `--rev` where given and `list` taking `review.design` alone from its `--rev`
+(TOOL-dIndexedDesign-3 S8), so a default branch that moves under a running build changes no review of a base
+already pinned while an owner gate landed there still holds, through the policy kit's `resolve_read` over one `read_revision`, the kit found by
 `loop_parents.py`'s `read_policy_kit`; an unset `review.<stage>` reads the catalogue's derived default,
 `owed` for `build` and `opt-in` for the other four, and an unset `attendance` its default `unattended`;
-`read_breakpoints` then takes `attendance` from the runtime kit's `lifecycle.py attendance --build <slug>`, the
-owner's override in force, where that answers a declared value (TOOL-dWellOiledMachine-3 S8). The
+`read_breakpoints` then takes `attendance` from the runtime kit's `lifecycle.py attendance --build <slug> --confirms`,
+the owner's override in force, where that answers a declared value (TOOL-dWellOiledMachine-3 S8), and where the
+remote gave no answer from the same read `--cached`, this clone's own copy. The
 steps are `loop_lib.py`'s `read_steps`, the `[[attendance]]` rows its `read_attendance`, the composed tags
 at the pin and each role item among them `loop_items.py`'s `read_composed_items`, and each unit's tier
 `loop_transition.py`'s `read_build_headers`.
@@ -65,7 +72,8 @@ Exit: `list` prints one line per breakpoint and exits 0,
 
 and, under an `attendance` value whose row adds a member, after them and before any `breakpoints: held`
 line, one `breakpoints: attendance · <value> · adds <members> · <member>: stand-in <owner>` line, one
-clause per member `ATTENDANCE_INTERACTIONS` answers as a stand-in; under `unattended` no such line prints.
+clause per member `ATTENDANCE_INTERACTIONS` answers as a stand-in; under `unattended` no such line prints. Before
+it, where a gate waits for the owner's confirmation, `breakpoints: confirm · <item tag> [<item tag> ...]` names each.
 `stage` prints `breakpoints: stage <stage> · <value> · <owed|opt-in|not-owed>` and exits 0, `owed` under
 `owed` or under `owed-above-tier` where a unit reads Tier-2, `not-owed` under `off` or `owed-above-tier`
 with none, `opt-in` under `opt-in`. Both exit 2 printing `breakpoints: refused · <why>` on a policy refusal,
@@ -164,12 +172,17 @@ PLANTS = {"values": "no policy file, then autonomy three-gates and every-stage, 
           "no-own-conf-read": "this module's own file graded on its syntax tree for a reader call or a conf name, "
                               "no scratch repository",
           "readded": "the scratch kits' commit, then this module taken out of the scratch and committed back",
+          "list-pinned-rev": "review.design owed committed after a revision, then autonomy three-gates beside it, "
+                             "each listed at that revision and at the landed one",
           "attendance-values": "no policy file, then attendance confirm-steps, every-stage beside confirm-steps, "
                                "confirm-acts and announce",
           "attendance-missing": "attendance confirm-steps with the loop definition's attendance rows read less "
                                 "the confirm-steps row",
           "attendance-plan": "the driver's --plan under attendance confirm-steps, then the sourced "
-                             "check_phase_gates past item.design.exit"}
+                             "check_phase_gates past item.design.exit",
+          "attendance-confirm": "attendance confirm-steps with a disposition record of item.design.exit, then a "
+                                "stand-in runtime kit answering a confirmation of it, with the run's base before "
+                                "that commit, past it and with no run record, then one answering --cached alone"}
 
 
 # ------------------------------------------------------------------------------------------ the rule
@@ -181,7 +194,8 @@ def derive_breakpoints(values, steps, tags, facts):
     `[[attendance]]` rows and `acts` the tags whose actor is a role (KICK-dKeptSession-17 S4). After
     `autonomy`'s gates, the `attendance` value's `confirm-step-exit` places an owner gate at each step's
     exit and its `confirm-before-act` one before each tag of `acts`, cause `attendance`, a position
-    already gated keeping its gate. An owner line's release is `authorization` at the plan gate and
+    already gated keeping its gate; each gate so placed or kept carries `confirm`, the plan gate apart, whose
+    release is the authorization. An owner line's release is `authorization` at the plan gate and
     `held` elsewhere. ValueError naming the key on a value outside its set, an `attendance` value no row
     declares included, and on a position `tags` lacks."""
     for key, allowed in [("autonomy", AUTONOMY_VALUES), ("decisions.major", MAJOR_VALUES)] + [
@@ -223,12 +237,14 @@ def derive_breakpoints(values, steps, tags, facts):
         for step in steps:
             write_line("owner gate", "at", step["exit"], "owner", "autonomy", "autonomy")
     adds = attended[values["attendance"]]
-    if "confirm-step-exit" in adds:   # KICK-dKeptSession-17 S4: the owner confirms each step's exit
-        for step in steps:
-            write_line("owner gate", "at", step["exit"], "owner", "attendance", "attendance")
-    if "confirm-before-act" in adds:   # and each role item, an act, before it runs
-        for tag in facts.get("acts") or ():
-            write_line("owner gate", "before", tag, "owner", "attendance", "attendance")
+    # KICK-dKeptSession-17 S4: the owner confirms each step's exit, and each role item, an act, before it runs
+    asked = [("at", step["exit"]) for step in steps] if "confirm-step-exit" in adds else []
+    asked += [("before", tag) for tag in facts.get("acts") or ()] if "confirm-before-act" in adds else []
+    for relation, position in asked:
+        write_line("owner gate", relation, position, "owner", "attendance", "attendance")
+    for b in out:   # TOOL-aProppedDoor-3: whichever cause placed it, the owner's confirmation alone releases it
+        if b["release"] == "held" and (b["relation"], b["position"]) in asked:
+            b["confirm"] = True
     for member in values.get("review.breakpoints") or ():
         if member not in tags:
             raise ValueError("review.breakpoints names %s, an item the composed rows at the build's pin do not "
@@ -279,18 +295,39 @@ def read_policy_values(root, rev=None):
 
 
 def read_attendance_override(build, root, value, known):
-    """The `attendance` value in force for `build` (TOOL-dWellOiledMachine-3 S8): the runtime kit's `lifecycle.py
-    attendance --build <build>`, run in `root` under ATTENDANCE_BOUND, where it answers one of `known`'s values;
-    else `value`, the policy read's, so a runtime kit absent from the install leaves the policy value standing."""
+    """`(value, confirmations)`: the `attendance` value in force for `build` (TOOL-dWellOiledMachine-3 S8) and the
+    owner's confirmations, each `(tag, at, record)`: the runtime kit's `lifecycle.py attendance --build <build>
+    --confirms`, run in `root` under ATTENDANCE_BOUND, where it answers one of `known`'s values, and where it does
+    not, the same read `--cached`, which asks no remote (TOOL-aProppedDoor-3 S9); else `value`, the policy read's, and
+    none, so a runtime kit absent from the install leaves the policy value standing."""
+    for cached in ((), ("--cached",)):
+        try:
+            tool = resolve_kit_dir("runtime", "lifecycle.py", KIT) / "lifecycle.py"
+            p = subprocess.run([sys.executable, str(tool), "attendance", "--build", build, "--confirms", *cached],
+                               cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
+                               timeout=ATTENDANCE_BOUND, stdin=subprocess.DEVNULL, env=read_clean_env())
+        except LookupError:
+            break
+        except (OSError, subprocess.SubprocessError):
+            continue
+        answer, *rows = p.stdout.splitlines() or [""]
+        if p.returncode == 0 and answer in known:
+            cells = [ln.split(" · ") for ln in rows if ln.startswith("confirm · ")]
+            return answer, [tuple(c[1:]) for c in cells if len(c) == 4]
+    return value, []
+
+
+def read_confirmation(root, build, position, confirmations):
+    """The record of the newest of `confirmations` that releases `position` in this run of `build`, or None: HEAD
+    contains its commit, and that commit contains the `base` the build's `RUN.md` records."""
     try:
-        tool = resolve_kit_dir("runtime", "lifecycle.py", KIT) / "lifecycle.py"
-        p = subprocess.run([sys.executable, str(tool), "attendance", "--build", build], cwd=str(root),
-                           capture_output=True, encoding="utf-8", errors="replace", timeout=ATTENDANCE_BOUND,
-                           stdin=subprocess.DEVNULL, env=read_clean_env())
-    except (LookupError, OSError, subprocess.SubprocessError):
-        return value
-    answer = p.stdout.strip()
-    return answer if p.returncode == 0 and answer in known else value
+        text = pathlib.Path(root, resolve_memory_root(root), "builds", build, "RUN.md").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    base = re.search(r"^base: ([0-9a-f]{7,40})\s*$", text, re.M)
+    return next((record for tag, at, record in confirmations if base and tag == position
+                 and re.fullmatch(r"[0-9a-f]{40}", at) and check_is_ancestor(root, at, "HEAD")
+                 and check_is_ancestor(root, base[1], at)), None)
 
 
 def check_slug(build):
@@ -379,25 +416,30 @@ def read_plan_ratification(root, build):
     return "held", line or (p.stderr.strip().splitlines() or ["ratify.py check exited %d" % p.returncode])[-1]
 
 
-def read_breakpoints(build, root, spec_audit=False, delegated=False):
+def read_breakpoints(build, root, spec_audit=False, delegated=False, rev=None):
     """`derive_breakpoints` over `build`'s policy, steps, composed tags, tiers and placed breakpoints, each
     owner line's release
     read: `passed before placement` on each owner gate of a build opened before this module was placed,
-    else `released <stem> <word>` where the owner's disposition record of its tag answers. An owner gate
+    else `confirmed <record>` where the gate is the attendance's and the owner confirmed it in this run, else
+    `released <stem> <word>` where any other gate's tag has the owner's disposition record. An owner gate
     still `held` where the opening read found no commit adding the README carries `unopened`, that path,
     and `root_from`, the conf `resolve_memory_root_source` read the root from (TOOL-dDeclaredLoop-75 S8).
     Under an `attendance` value whose `[[attendance]]` row adds a member, the plan gate's entry carries
-    `attended`, the `(value, adds)` pair `list` prints its attendance line from (KICK-dKeptSession-17 S6)."""
+    `attended`, the `(value, adds)` pair `list` prints its attendance line from (KICK-dKeptSession-17 S6).
+    `rev`, where given, is the revision `review.design` is read at, every other value staying the landed
+    revision's (TOOL-dIndexedDesign-3 S8); a revision that does not resolve or read is a ValueError."""
     check_slug(build)
     root = pathlib.Path(root).absolute()
     values = read_policy_values(root)
+    if rev:
+        values["review.design"] = read_policy_values(root, rev)["review.design"]
     values["review.breakpoints"] = read_tag_policy("review.breakpoints", root, build)
     rows = read_build_item_rows(build, root)
     tags = [r.get("tag") for r in rows]
     acts = [r.get("tag") for r in rows if str(r.get("actor", "")).startswith("role:")]
     tiers = [tier for _uid, _status, tier in read_build_headers(build, root)]
     attendance = read_attendance(KIT)
-    values["attendance"] = read_attendance_override(build, root, values["attendance"], attendance)
+    values["attendance"], confirmations = read_attendance_override(build, root, values["attendance"], attendance)
     out = derive_breakpoints(values, read_steps(KIT), tags,
                              {"spec_audit": spec_audit, "delegated": delegated, "tiers": tiers,
                               "placed": read_placed_breakpoints(build, root), "attendance": attendance,
@@ -426,8 +468,11 @@ def read_breakpoints(build, root, spec_audit=False, delegated=False):
             if read:
                 b["release"], b["ratification"] = read
         elif b["release"] == "held":
-            hit = read_disposition_release(root, build, b["position"], ())
-            if hit:
+            hit = None if b.get("confirm") else read_disposition_release(root, build, b["position"], ())
+            record = read_confirmation(root, build, b["position"], confirmations) if b.get("confirm") else None
+            if record:
+                b["release"] = "confirmed " + record
+            elif hit:
                 b["release"] = "released %s %s" % hit
             elif unopened and b["name"] == "owner gate":
                 b["unopened"], b["root_from"] = unopened, source
@@ -540,7 +585,7 @@ def run_breakpoint_plant(case):
         def check_owner_lines(lines):
             """A miss for each owner line ending in no release, and for an owner item not caused by ratification."""
             for ln in lines:
-                if " · owner · " in ln and not re.search(r" · (authorization|held|released \S+ \S+|%s)$"
+                if " · owner · " in ln and not re.search(r" · (authorization|held|released \S+ \S+|confirmed \S+|%s)$"
                                                          % PRE_PLACEMENT, ln):
                     misses.append("an owner line names no release: %s" % ln)
                 if ln.startswith("breakpoint: owner item ") and " · ratification · " not in ln:
@@ -560,10 +605,12 @@ def run_breakpoint_plant(case):
         gate = "breakpoint: owner gate · %s %s · owner · autonomy · held"
         owner = "breakpoint: owner item · at item.build.ratify · owner · ratification · "
         listed = ["list", "--build", FX_BUILD]
-        if case in ("values", "ratification", "stage", "confs-disagree", "attendance-values", "attendance-missing"):
+        if case in ("values", "ratification", "stage", "confs-disagree", "attendance-values", "attendance-missing",
+                    "list-pinned-rev", "attendance-confirm"):
             write_transition_plant(top, "default")
         attended = "breakpoint: owner gate · %s %s · owner · attendance · held"
         announced = "%s: attendance · %%s · adds %%s" % SAY
+        waiting = "%s: confirm · %%s" % SAY
         if case == "values":   # AC1, AC7
             three = [plan, gate % ("at", "item.design.exit"), closing, gate % ("before", "item.deploy.mandate")]
             every = three[:3] + [gate % ("at", "item.build.exit"), gate % ("at", "item.test.exit"), three[3],
@@ -576,15 +623,29 @@ def run_breakpoint_plant(case):
                 rc, lines = run_verb(top, listed)
                 check(rc == 0 and lines == owed, "under %r the list read %s" % (policy, lines))
                 check_owner_lines(lines)
+        elif case == "list-pinned-rev":   # TOOL-dIndexedDesign-3 AC9: review.design alone moves with --rev
+            write_policy(top, None, "the pinned revision, no policy file")
+            at = run_fixture_git(top, "rev-parse", "HEAD")
+            audit = "breakpoint: spec audit · after item.design.reason · reviewer · owed"
+            gates = [gate % ("at", "item.design.exit"), gate % ("before", "item.deploy.mandate")]
+            for policy, owed in (('[review]\ndesign = "owed"\n', [plan, closing]),
+                                 ('autonomy = "three-gates"\n\n[review]\ndesign = "owed"\n',
+                                  [plan, gates[0], closing, gates[1]])):
+                write_policy(top, policy, "landed past the pinned revision: %r" % policy)
+                rc, lines = run_verb(top, listed + ["--rev", at])
+                check(rc == 0 and lines == owed, "under %r at the pinned revision the list read %s" % (policy, lines))
+                rc, lines = run_verb(top, listed)
+                check(rc == 0 and lines == [plan, audit] + owed[1:], "under %r at the landed one it read %s" % (policy, lines))
         elif case == "attendance-values":   # KICK-dKeptSession-17 AC1 to AC4
             every = [plan, gate % ("at", "item.design.exit"), closing, gate % ("at", "item.build.exit"),
                      gate % ("at", "item.test.exit"), gate % ("before", "item.deploy.mandate"),
                      gate % ("at", "item.deploy.close")]
             steps = announced % ("confirm-steps", "announce ask-live confirm-step-exit")
+            exits = waiting % "item.design.exit item.build.exit item.test.exit item.deploy.close"
             confirmed = [plan, attended % ("at", "item.design.exit"), closing, attended % ("at", "item.build.exit"),
-                         attended % ("at", "item.test.exit"), attended % ("at", "item.deploy.close"), steps]
+                         attended % ("at", "item.test.exit"), attended % ("at", "item.deploy.close"), exits, steps]
             for policy, owed in ((None, [plan, closing]), ('attendance = "confirm-steps"\n', confirmed),
-                                 ('autonomy = "every-stage"\nattendance = "confirm-steps"\n', every + [steps]),
+                                 ('autonomy = "every-stage"\nattendance = "confirm-steps"\n', every + [exits, steps]),
                                  ('attendance = "announce"\n',
                                   [plan, closing, announced % ("announce", "announce ask-live")])):
                 write_policy(top, policy, "the policy %r" % policy)
@@ -598,10 +659,48 @@ def run_breakpoint_plant(case):
             print("%s: fixture · confirm-acts · %d attendance gate(s) · %d role item(s) read" % (
                 SAY, len(gated), len(roles)))
             check(rc == 0 and sorted(gated) == sorted("before " + t for t in roles) and plan in lines
-                  and closing in lines
+                  and closing in lines and lines[-2] == waiting % " ".join(g.split(" ")[1] for g in gated)
                   and lines[-1] == announced % ("confirm-acts", "announce ask-live confirm-before-act"),
                   "under confirm-acts the list gated %s over the role items %s" % (gated, roles))
             check_owner_lines(lines)
+        elif case == "attendance-confirm":   # TOOL-aProppedDoor-3 AC6, AC7 and AC10
+            import unittest.mock
+            kit = top / "stand-in"   # a runtime kit answering what its files say, `--cached` asking for the cached one
+            write_fixture_files(top, {"stand-in/lifecycle.py": "import pathlib, sys\nf = pathlib.Path(__file__).with_name("
+                                      "'cached' if '--cached' in sys.argv else 'live')\nif not f.is_file(): sys.exit(2)\n"
+                                      "sys.stdout.reconfigure(encoding='utf-8')\nprint(f.read_text(encoding='utf-8'), "
+                                      "end='')\n", ".gitignore": "/stand-in/\n"})
+            write_policy(top, 'attendance = "confirm-steps"\n', "confirm-steps")
+            write_disposition_record(top, FX_BUILD, FX_UNIT, "item.design.exit", "recorded")
+            before, at = run_fixture_git(top, "rev-parse", "HEAD~1"), run_fixture_git(top, "rev-parse", "HEAD")
+            run = "memory/builds/%s/RUN.md" % FX_BUILD
+            resolve, design = resolve_kit_dir, "breakpoint: owner gate · at item.design.exit · owner · attendance · "
+
+            def check_design(answers, base, owed, why):
+                """A miss where, `answers` the stand-in's files and `base` the run's, or no run record where None, the
+                design exit's gate does not read `owed`, or another gate is released."""
+                for name in ("live", "cached"):
+                    (kit / name).unlink(missing_ok=True)
+                write_fixture_files(top, {"stand-in/" + name: text for name, text in answers.items()})
+                (top / run).unlink(missing_ok=True)
+                if base:
+                    write_fixture_files(top, {run: "## Run facts\nbase: %s\n" % base})
+                rc, lines = run_verb(top, listed)
+                held = [ln for ln in lines if ln.startswith("breakpoint: owner gate") and ln.endswith(" · held")]
+                check(rc == 0 and design + owed in lines and len(held) == (4 if owed == "held" else 3)
+                      and lines[-1].startswith("%s: attendance · confirm-steps · " % SAY), "%s it read %s" % (why, lines))
+                check_owner_lines(lines)
+
+            yes = "confirm-steps\nconfirm · item.design.exit · %s · 0123456789ab\n" % at
+            with unittest.mock.patch.object(sys.modules[__name__], "resolve_kit_dir", lambda home, anchor, here: (
+                    kit if home == "runtime" else resolve(home, anchor, here))):
+                check_design({"live": "confirm-steps\n"}, before, "held", "under a disposition record alone")
+                check_design({"live": yes}, before, "confirmed 0123456789ab", "under the owner's confirmation")
+                write_policy(top, 'attendance = "confirm-steps"\n', "a commit past the confirmation")
+                check_design({"live": yes}, run_fixture_git(top, "rev-parse", "HEAD"), "held", "with the base past it")
+                check_design({"live": yes}, None, "held", "with no run record")
+                write_policy(top, None, "no policy file")
+                check_design({"cached": yes}, before, "confirmed 0123456789ab", "with the remote silent")
         elif case == "attendance-missing":   # KICK-dKeptSession-17 AC6: a value no row declares refuses the list
             import unittest.mock
             rows = {k: v for k, v in read_attendance(KIT).items() if k != "confirm-steps"}
@@ -924,12 +1023,16 @@ def main(argv):
         if argv[:1] == ["list"]:
             ap = argparse.ArgumentParser(prog="breakpoints.py list", description="a build's breakpoints, one per line")
             ap.add_argument("--build", required=True)
+            ap.add_argument("--rev", help="the revision review.design is read at, every other key at the landed one")
             ap.add_argument("--spec-audit", action="store_true")
             ap.add_argument("--delegated-fork", action="store_true")
             args = ap.parse_args(argv[1:])
-            found = read_breakpoints(args.build, root, args.spec_audit, args.delegated_fork)
+            found = read_breakpoints(args.build, root, args.spec_audit, args.delegated_fork, args.rev)
             for b in found:
                 print(render_breakpoint_line(b))
+            asked = [b["position"] for b in found if b.get("confirm") and b["release"] == "held"]
+            if asked:   # TOOL-aProppedDoor-3: the one list `attend --confirm` and the driver's check 82 read
+                print("%s: confirm · %s" % (SAY, " ".join(asked)))
             attended = next((b["attended"] for b in found if b.get("attended")), None)
             if attended:   # KICK-dKeptSession-17 S6: what the attended value adds, each stand-in by its owner
                 value, adds = attended
@@ -958,7 +1061,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: refused · %s" % (SAY, str(e).replace("\n", " ")))
         return 2
-    print("usage: python breakpoints.py list --build <slug> [--spec-audit] [--delegated-fork] | stage --stage <%s> "
+    print("usage: python breakpoints.py list --build <slug> [--rev <rev>] [--spec-audit] [--delegated-fork] | stage --stage <%s> "
           "--build <slug> [--rev <rev>] | --fixture --plant <%s> | --selftest" % ("|".join(STAGE_REVIEWS), "|".join(PLANTS)),
           file=sys.stderr)
     return 2

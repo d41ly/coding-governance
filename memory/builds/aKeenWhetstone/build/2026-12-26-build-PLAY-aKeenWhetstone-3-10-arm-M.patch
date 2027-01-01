@@ -1,0 +1,523 @@
+# **Serves:** log PLAY-aKeenWhetstone-3
+# **Caused-by:** PLAY-aKeenWhetstone-3
+From 8aad12de705f38e7137facf430c0c6082932a259 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:18:01 +0200
+Subject: [PATCH 1/8] govkit: the marker basis tests a path against its
+ prefixes in one call
+
+derive_marker_basis asked every tracked path against every claimed prefix through a generator, about 8 million Python steps. str.startswith takes the tuple of prefixes, built once per entry, and answers the same question in C; the equality half is a set lookup.
+
+Class: algorithmic cost
+Predicted: derive_marker_basis falls from about 2.1 s to under 0.5 s in each selfcheck run
+Claims: speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index cbf09e84bb..bcb21930d8 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -1073,14 +1073,14 @@ def derive_marker_basis(root: pathlib.Path, descs: dict[str, tuple[dict, str]])
+     basis: dict[str, set[str]] = {}
+     for eid, (d, dpath) in descs.items():
+         pref = entry_members(root, eid, d, dpath)
++        under = tuple(p.rstrip("/") + "/" for p in pref)
+         # `{prefix}`-tokened, never a literal `tools/`: a descriptor ships to adopters and a
+         # hardcoded prefix in one resolves to nothing in a target installed elsewhere. This is
+         # the class `check-install-prefix.sh` grades, and it caught this line on the first bar.
+         allow = {resolve_prefix_token(c, troot) for c in (d.get("marker_carriers") or [])}
+         basis[eid] = {f for f in allow if f in tracked_set} | {
+             f for f in tracked_gov
+-            if not f.endswith(".test.sh")
+-            and any(f == p or f.startswith(p.rstrip("/") + "/") for p in pref)}
++            if not f.endswith(".test.sh") and (f in pref or f.startswith(under))}
+     return basis
+ 
+ 
+-- 
+2.56.1.windows.1
+
+
+From 2fbb06c5f484198e331069caf19c8e90aadc0cdc Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:18:42 +0200
+Subject: [PATCH 2/8] govkit: selfcheck and epoch list the tree once
+
+resolve_rule_pool asks git ls-files for every `**` rule of every entry, so one selfcheck listed the same index 184 times and one epoch 18 times. The two verbs now keep each listing until they return; selfcheck --write drops it after the one path it stages. Every other verb reads git as before.
+
+Class: needless process spawns
+Predicted: selfcheck starts about 180 fewer processes and epoch 17 fewer; selfcheck saves about 15 s of 54 s
+Claims: speed, work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 27 ++++++++++++++++++++++++++-
+ 1 file changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index bcb21930d8..326f8cd0d7 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -538,10 +538,32 @@ def git(root: pathlib.Path, *args: str) -> str:
+     return out.stdout
+ 
+ 
++_LISTINGS: dict | None = None  # `tracked`'s answers, held only while a `read_listings_once` verb runs
++
++
++def read_listings_once(verb):
++    """`verb`, with each listing `tracked` reads kept until it returns. A verb that stages a path
++    clears `_LISTINGS` after it."""
++    @functools.wraps(verb)
++    def run(*args, **kwargs):
++        global _LISTINGS
++        _LISTINGS = {}
++        try:
++            return verb(*args, **kwargs)
++        finally:
++            _LISTINGS = None
++    return run
++
++
+ def tracked(root: pathlib.Path, at: str | None = None) -> list[str]:
+     """The index's paths, or with `at` the paths the tree at that commit holds (TOOL-dSafePassage-65 S2)."""
++    if _LISTINGS is not None and (root, at) in _LISTINGS:
++        return _LISTINGS[root, at]
+     args = ("ls-tree", "-r", "--name-only", "-z", at) if at else ("ls-files", "-z")
+-    return [p for p in git(root, *args).split("\0") if p]
++    paths = [p for p in git(root, *args).split("\0") if p]
++    if _LISTINGS is not None:
++        _LISTINGS[root, at] = paths
++    return paths
+ 
+ 
+ # ------------------------------------------------------------------------------------- the model
+@@ -2138,6 +2160,7 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
+     return found, graded
+ 
+ 
++@read_listings_once
+ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
+     reg = load_registry(root)
+     if fix:
+@@ -3228,6 +3251,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             pin_path.write_text(want, encoding="utf-8", newline="\n")
+             subprocess.run(["git", "-C", str(root), "add", "--", pin_rel],
+                            capture_output=True, check=False)
++            _LISTINGS.clear()  # the add above may have changed the listing
+             print(f"govkit selfcheck — wrote {len(live)} subject pin(s) to "
+                   f"{pin_rel}")
+         elif not pin_path.is_file():
+@@ -14918,6 +14942,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+ resolve_landing_base = upgrade_steps.resolve_landing_base
+ 
+ 
++@read_listings_once
+ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
+     """TOOL-aRepatriatedFork-15 S1, S5 — a kit whose shipped or delegate bytes move bumps its version.
+ 
+-- 
+2.56.1.windows.1
+
+
+From 93a2193f4ccc161ec7680bcdfb72e7387bb8878b Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:21:36 +0200
+Subject: [PATCH 3/8] check_policy: the mirror-landed arm reads the landed
+ revision once for its keys
+
+arm_mirror_landed called policy.resolve per key, and each call read the landed revision anew: the remote ladder, the overlay, the policy blob. The arm now makes the two calls policy.resolve is made of, one read_revision for the arm and one resolve_read per key, as render_mirror does. A read that is refused is asked again for the next key, so each key keeps its own refusal.
+
+Class: needless process spawns
+Predicted: 64 fewer processes started: arm_mirror_landed starts 26 in place of 90 over the 9 keys the policy file sets
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..69bbd0b837 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -632,10 +632,12 @@ def arm_mirror_landed(repo, kit):
+         return 0, f"no landed revision: {exc.why}", []
+     except tomllib.TOMLDecodeError:
+         return 0, f"{POLICY_REL} at {sha[:8]} is not TOML, so it sets no key to compare", []
+-    out = []
++    out, read = [], None
+     for key in keys:
+         try:
+-            want = (0, render_get(policy.resolve(key, repo).value))
++            path = policy.parse_key(key)
++            read = read or policy.read_revision(repo)  # one read for every key; a refused one is asked again
++            want = (0, render_get(policy.resolve_read(path, policy.read_catalogue_row(path, read["rows"]), read).value))
+         except policy.Refusal as exc:
+             want = (2, str(exc))
+         try:
+-- 
+2.56.1.windows.1
+
+
+From 8153af70a87d0f7f447596c709fe082819ce0cf3 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:24:32 +0200
+Subject: [PATCH 4/8] govkit: epoch reads version lines through one blob batch
+
+derive_epoch_state read each version file at each commit by its own git show, one for every entry and two for every candidate bump. cmd_epoch now opens the blob batch update already uses, one git cat-file --batch process, and closes it on every way out. mint passes none and reads as before.
+
+Class: needless process spawns
+Predicted: epoch starts 21 fewer processes with nothing moved, and 653 fewer over a six-merge range; about 2 s less in the first case
+Claims: speed, work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 30 +++++++++++++++++-------------
+ 1 file changed, 17 insertions(+), 13 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 326f8cd0d7..cb7f57c468 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -14784,7 +14784,7 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
+ EPOCH_ROLES = ("engine", "seed", "rendered", "merged")
+ 
+ 
+-def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str:
++def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str, batch=None) -> str:
+     """The VALUE on an entry's version line at a commit, not the line.
+ 
+     `resolve_entry_version_at` returns the whole line, and a line that carries a comment beside its
+@@ -14792,7 +14792,7 @@ def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str
+     `check-verdict-epoch.sh` makes about its own candidates, so the first dotted number after the
+     pattern is the value. A line with none keeps its whole text, which still compares honestly.
+     """
+-    return derive_version_value(desc, resolve_entry_version_at(root, desc, commit))
++    return derive_version_value(desc, resolve_entry_version_at(root, desc, commit, batch=batch))
+ 
+ 
+ def derive_version_value(desc: dict, line: str) -> str:
+@@ -14869,7 +14869,7 @@ def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
+ 
+ 
+ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
+-                       now: str | None = None) -> tuple[str, str, str, int]:
++                       now: str | None = None, batch=None) -> tuple[str, str, str, int]:
+     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
+ 
+     The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the delegates its
+@@ -14898,7 +14898,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+         return "skip", f"skip · no declared version · moved: {' '.join(moved) or 'none'}", "", 0
+     where = head if now is None else "the working tree"
+     if now is None:
+-        now = resolve_version_value_at(root, desc, head)
++        now = resolve_version_value_at(root, desc, head, batch)
+     if now.startswith("("):
+         return "broken", f"FAILED · version {now} at {where}", "", 0
+     delegates, why = read_delegates(root, desc)
+@@ -14912,7 +14912,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     # bumped the kit carries a merge whose value differs from its first parent, which reads as a
+     # bump below — yet the base already holds the value HEAD holds, with other bytes. Two trees,
+     # one number: the defect itself, so an unchanged value against the base is a FAILED outright.
+-    same = resolve_version_value_at(root, desc, base) == now
++    same = resolve_version_value_at(root, desc, base, batch) == now
+     home = (desc.get("home") or "").rstrip("/")
+     vsrc = f"{home}/{vf['file']}" if home else vf["file"]
+     # S is VALIDATED, not matched: `-G` finds commits touching the version line, and only one
+@@ -14922,7 +14922,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     bumps = [] if same else [
+         c for c in git(root, "log", "--format=%H", "--no-patch", "--full-history",
+                        "--diff-merges=first-parent", "-G", vf["pattern"], rng, "--", vsrc).split()
+-        if resolve_version_value_at(root, desc, c) != resolve_version_value_at(root, desc, c + "^")]
++        if resolve_version_value_at(root, desc, c, batch) != resolve_version_value_at(root, desc, c + "^", batch)]
+     loose = movers if not bumps else git(
+         root, "rev-list", "--full-history", "--no-merges", head, f"^{base}",
+         *(f"^{s}" for s in bumps), "--", *paths).split()
+@@ -14986,13 +14986,17 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
+         print(f"epoch: FAILED · no base to compare against{why}")
+         return 1
+     failed = 0
+-    for eid in sorted(descs):
+-        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base)
+-        if kind == "moved" and not boundary:
+-            print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
+-            continue
+-        print(f"epoch: {eid} · {text}")
+-        failed += kind in ("moved", "broken")
++    batch = upgrade_steps.build_blob_batch(root)
++    try:
++        for eid in sorted(descs):
++            kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base, batch=batch)
++            if kind == "moved" and not boundary:
++                print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
++                continue
++            print(f"epoch: {eid} · {text}")
++            failed += kind in ("moved", "broken")
++    finally:
++        batch.remove_process()
+     return 1 if failed else 0
+ 
+ 
+-- 
+2.56.1.windows.1
+
+
+From a524b8839eb13924852b87b6bf35577a42ea6459 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:24:32 +0200
+Subject: [PATCH 5/8] check_policy: the landing merges of every build come from
+ one git log
+
+derive_landed_builds ran one git log per build with a run record to list the merges touching its RUN.md. One log over all the paths names the files each merge touches against its first parent, the comparison the per-path log makes, and the merges are filed under the build whose path they name.
+
+Class: needless process spawns
+Predicted: 12 fewer processes started by check_policy.py: 1 git log in place of 13
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index 69bbd0b837..2c75822e9a 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -942,9 +942,15 @@ def derive_landed_builds(repo, builds, kit=KIT):
+             base = read_run_base(records[(sha, p)] or "")
+             if base:
+                 bases.setdefault(p.split("/")[-2], set()).add(base)
+-        merges = {b: tree_lib.read_git_output(repo, ("log", "--first-parent", "--merges", "--format=%H", sha, "--",
+-                                                     f"{root}/builds/{b}/RUN.md")).decode("utf-8").split()
+-                  for b in bases}
++        merges = {b: [] for b in bases}  # build -> the first-parent merges that touch its RUN.md
++        log = tree_lib.read_git_output(repo, ("log", "--first-parent", "--merges", "--diff-merges=first-parent",
++                                              "--no-renames", "--name-only", "--format=%H", sha, "--",
++                                              *(f"{root}/builds/{b}/RUN.md" for b in bases))) if bases else b""
++        for ln in log.decode("utf-8").split("\n"):  # a merge's sha, then each path it touches
++            if "/" in ln:
++                merges[ln.split("/")[-2]].append(merge)
++            elif ln:
++                merge = ln
+         at = tree_lib.read_blobs_at(repo, [(h, f"{root}/builds/{b}/RUN.md") for b in merges for h in merges[b]])
+         landing = {b: bases[b] & {read_run_base(at[(h, f"{root}/builds/{b}/RUN.md")] or "") for h in merges[b]}
+                    for b in merges}  # build -> each run base a landing merge's RUN.md carries
+-- 
+2.56.1.windows.1
+
+
+From 4310eb0672a4fc077880faa72c8883464b02f170 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:25:08 +0200
+Subject: [PATCH 6/8] check_policy: the kit-copies arm splits only files that
+ name a module
+
+arm_kit_copies split every file naming policy.py into statements, tokenizing 185 of them, though a finding needs a statement that names one of the reader's modules as well. A module's name holds no whitespace, so it sits inside one token and a file whose text lacks every name has no such statement; those 162 files are now passed over before the split.
+
+Class: algorithmic cost
+Predicted: scan_statements runs on 23 files in place of 185, about 2.4 s less in each check_policy.py run
+Claims: speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index 2c75822e9a..de63ad4986 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -1497,7 +1497,7 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
+     out = []
+     for f in files:
+         text = policy.read_text_or_none(Path(repo, f))
+-        if text is None or name not in text:
++        if text is None or name not in text or not any(m in text for m in modules):  # no statement can match
+             continue
+         for line, statement in scan_statements(f, text):
+             held = [m for m in modules if shapes[m].search(statement)]
+-- 
+2.56.1.windows.1
+
+
+From bc79ccd3f5ef04355c111170c9d7d27d719832d8 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:26:04 +0200
+Subject: [PATCH 7/8] check_policy: the reader-coverage arm reads the landed
+ revision once
+
+arm_reader_coverage, check_reader_coverage and derive_landed_builds each climbed the remote ladder and resolved the landed ref, five git processes a time, within one arm. The arm already holds the sha, so it now hands it down through an optional argument; a caller that passes none reads it as before.
+
+Class: needless process spawns
+Predicted: 10 fewer processes started by check_policy.py: arm_reader_coverage reads the landed revision once, not three times
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 24 ++++++++++++------------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index de63ad4986..f64e7bbbae 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -887,7 +887,7 @@ def derive_run_kind(repo, build, base, conf, families, readers):
+     return "spec" if any(u not in defined for u in roster) else "build"
+ 
+ 
+-def derive_landed_builds(repo, builds, kit=KIT):
++def derive_landed_builds(repo, builds, kit=KIT, sha=None):
+     """-> the members of `builds` landed at the landed revision L `policy.py get` reads, the memory root
+     and FAMILIES read from L's `.memory-tree.conf` (TOOL-dLandedOwners-1). A build has landed when
+     either half holds. (1) Its folder `<memory root>/builds/<build>/spec/` holds at least one spec and
+@@ -896,7 +896,7 @@ def derive_landed_builds(repo, builds, kit=KIT):
+     `base:` names a commit, `derive_run_kind` answers "build" there, and a merge on L's first-parent
+     history touches the build's `RUN.md` with the `RUN.md` at that merge carrying the same base, the
+     dTrackedAtlas build-state instrument's landing. An empty `builds` answers `set()` with no git call.
+-    The landed revision's Refusal passes through; `tree_lib` is reached through the inlined
++    `sha` is L where the caller has read it. The landed revision's Refusal passes through; `tree_lib` is reached through the inlined
+     `resolve_kit_dir` from `kit`, so a miss is a Refusal naming where the resolver looked, never "no
+     build landed" (TOOL-dGroundRules-21 S26), and half 2 refuses as `load_run_readers` does. Both loads
+     run once per call, from `kit`, and half 2 hands the four modules to every `derive_run_kind` call
+@@ -909,7 +909,7 @@ def derive_landed_builds(repo, builds, kit=KIT):
+     builds = sorted({str(b) for b in builds})
+     if not builds:  # an ls-tree with no pathspec would list the whole revision
+         return set()
+-    sha, _how = policy.derive_landed_revision(repo)
++    sha = sha or policy.derive_landed_revision(repo)[0]
+     tree_lib = load_tree_lib_or_refuse(kit)
+     try:
+         text = tree_lib.read_blobs_at(repo, [(sha, ".memory-tree.conf")])[(sha, ".memory-tree.conf")]
+@@ -969,11 +969,11 @@ def derive_landed_builds(repo, builds, kit=KIT):
+     return landed
+ 
+ 
+-def derive_landed_owners(repo, kit=KIT):
++def derive_landed_owners(repo, kit=KIT, sha=None):
+     """-> the catalogue owners whose build has landed: `derive_landed_builds` over the catalogue's
+-    owners, its Refusals passing through (TOOL-dLandedOwners-1 S2)."""
++    owners, `sha` as it takes it, its Refusals passing through (TOOL-dLandedOwners-1 S2)."""
+     rows = policy.load_catalogue(kit)
+-    return derive_landed_builds(repo, {str(r["owner"]) for r in rows if r.get("owner")}, kit)
++    return derive_landed_builds(repo, {str(r["owner"]) for r in rows if r.get("owner")}, kit, sha)
+ 
+ 
+ def read_git_or_refuse(repo, *args):
+@@ -1135,7 +1135,7 @@ def derive_live_readers(repo, held, kit=KIT):
+     return live
+ 
+ 
+-def check_reader_coverage(repo, landed=None, kit=KIT):
++def check_reader_coverage(repo, landed=None, kit=KIT, sha=None):
+     """-> (the count of keys graded, one finding per graded key with no reader): a key is graded when
+     its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, or when
+     `read_added_keys` says the branch adds it (TOOL-aPunctualDriver-4), and read when
+@@ -1147,13 +1147,13 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
+     every carrier's working-tree token `DEFERRED`, is disposed too, one line naming the carriers'
+     paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). An
+     added key whose owner has not landed is announced instead where `derive_live_readers` names a carrier,
+-    and its finding names the three ways out. Prints the summary line and the count of added keys, or why
++    and its finding names the three ways out. `sha` is the landed revision where the caller has read it. Prints the summary line and the count of added keys, or why
+     none was compared, on every run, and the announce line when it graded nothing. A Refusal reading the
+     landed revision passes through, and so does a git read of this check that fails, by
+     `read_git_or_refuse` (TOOL-dLandedOwners-4 S7)."""
+     rows = policy.load_catalogue(kit)
+-    sha, _how = policy.derive_landed_revision(repo)
+-    owners = derive_landed_owners(repo, kit) if landed is None else set(landed)
++    sha = sha or policy.derive_landed_revision(repo)[0]
++    owners = derive_landed_owners(repo, kit, sha) if landed is None else set(landed)
+     added, base, why = read_added_keys(repo, kit)
+     new = {str(r["name"]) for r in added}
+     graded = [r for r in rows if r.get("owner") in owners or str(r.get("name")) in new]
+@@ -1219,11 +1219,11 @@ def arm_reader_coverage(repo, kit):
+     if bad:
+         return 0, "the catalogue did not parse", [bad]
+     try:
+-        policy.derive_landed_revision(repo)
++        sha, _how = policy.derive_landed_revision(repo)
+     except policy.Refusal as exc:  # announced: no landing yet is legal (TOOL-dGroundRules-25 S26)
+         return None, f"no landed revision: {exc.why}", []
+     try:
+-        n, findings = check_reader_coverage(repo, kit=kit)
++        n, findings = check_reader_coverage(repo, kit=kit, sha=sha)
+     except policy.Refusal as exc:
+         return len(rows), "no landed owners to grade", [(f"{exc.path}:{exc.line}", exc.why)]
+     return (n, f"{n} of {len(rows)} catalogue key(s) graded for a reader" + ("" if n else ", no owner build landed"),
+-- 
+2.56.1.windows.1
+
+
+From 5b1047926232353b427b48f223b0cc4a6f8ebcd7 Mon Sep 17 00:00:00 2001
+From: arm-M <arm-M@example.invalid>
+Date: Sat, 26 Dec 2026 06:26:44 +0200
+Subject: [PATCH 8/8] gen_build_index: --check-format reads each file once
+
+scan_slot_budget re-read both slot declaration files and the README for every bound README, though cmd_check_format had just read that README and the declarations do not move under a run. The two declarations now come from read_slot_tables, read once per run, and the README's text is handed on. --doctor passes neither and reads as before.
+
+Class: repeated reads or parses
+Predicted: --check-format opens 664 fewer files, about 420 in place of 1088
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 28 +++++++++++++++++++---------
+ 1 file changed, 19 insertions(+), 9 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..fe50b13d43 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3426,12 +3426,9 @@ def read_slot_mode(root: str) -> tuple:
+     return _SLOT_MODE
+ 
+ 
+-def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+-    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
+-    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
+-    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
+-    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
+-    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads."""
++def read_slot_tables() -> tuple:
++    """`(limits, highs)`, the two slot declaration files as `read_slot_table` reads them, the ceilings
++    checked. An absent ceiling file is a Problem; an absent high-water file is empty."""
+     here = resolve_slot_data_dir()
+     limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
+     if not os.path.exists(limits_p):
+@@ -3440,8 +3437,19 @@ def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+     limits = read_slot_table(limits_p)
+     highs = read_slot_table(hw_p) if os.path.exists(hw_p) else {}
+     check_slot_table(limits, SLOT_LIMITS)
++    return limits, highs
++
++
++def scan_slot_budget(root: str, conf: dict, rel: str, text: str | None = None, tables: tuple | None = None) -> tuple:
++    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
++    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
++    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
++    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
++    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads. `text`, the
++    README's, and `tables`, `read_slot_tables`' answer, come from a caller that has read them."""
++    limits, highs = tables or read_slot_tables()
+     hard, adv = [], []
+-    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel))):
++    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel)) if text is None else text):
+         cap, hw = limits.get(head), highs.get(head)
+         if cap is not None and size > cap:
+             mode, rule = read_slot_mode(root)
+@@ -4309,12 +4317,14 @@ def cmd_check_format(root: str, conf: dict) -> int:
+         raise Problem(f"{SLOT_LIMITS} is absent at {_here / SLOT_LIMITS}; a slot budget with no "
+                       f"declared ceilings would grade nothing and report clean")
+     check_slot_table(read_slot_table(str(_here / SLOT_LIMITS)), SLOT_LIMITS)
++    tables = read_slot_tables() if bound else None
+     bad, adv = [], []
+     for rel in sorted(tracked):
+-        for line, why in slot_violations(read_text(os.path.join(root, rel)), rel, canon=rel in bound):
++        text = read_text(os.path.join(root, rel))
++        for line, why in slot_violations(text, rel, canon=rel in bound):
+             bad.append(f"    {rel}:{line} — {why}")
+         if rel in bound:
+-            h, a = scan_slot_budget(root, conf, rel)
++            h, a = scan_slot_budget(root, conf, rel, text, tables)
+             bad += h
+             adv += a
+     # The advisory prints BEFORE the verdict and never changes it. It also reaches nobody through the
+-- 
+2.56.1.windows.1
+

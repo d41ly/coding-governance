@@ -1,0 +1,892 @@
+// **Serves:** log PLAY-aKeenWhetstone-3
+// **Caused-by:** PLAY-aKeenWhetstone-3
+{
+ "arm": "M",
+ "base": "04dc1950eb612ad229c83946d44a7804d1092e3d",
+ "node": "DESKTOP-V6FBSJD",
+ "python": "3.12.10",
+ "params": {
+  "seed": 20261226,
+  "subjects": 4,
+  "pick_limit_seconds": 300,
+  "run_limit_seconds": 900,
+  "work_runs": 3,
+  "trees": 3,
+  "trees_moved": 2,
+  "tries": 12,
+  "pairs": 5,
+  "resamples": 10000,
+  "interval": 0.95,
+  "profile_rows": 25,
+  "code": "\\.(py|js|mjs|cjs|ts|sh|ps1)$|^\\.githooks/",
+  "banned": "selftest|\\.test\\.|fixture|test_|waiver|baseline|^memory/project/[^/]+\\.txt$",
+  "gate": "^(tools/gate-legs\\.json$|tools/run-gates/|\\.githooks/|\\.github/)|(^|/)check[-_][^/]*$"
+ },
+ "normaliser": [
+  [
+   "\\b(?:\\d+h)?\\d+m\\d+s\\b",
+   "<TIME>"
+  ],
+  [
+   "\\b\\d+(?:\\.\\d+)? ?(?:ms|s|secs?|seconds?)\\b",
+   "<TIME>"
+  ],
+  [
+   "the copy's path",
+   "<COPY>"
+  ],
+  [
+   "the run's temp path",
+   "<TEMP>"
+  ]
+ ],
+ "subjects": [
+  "tools/memory-tree/gen_build_index.py",
+  "tools/policy/check_policy.py",
+  "tools/govkit/govkit.py",
+  "tools/memory-tree/tree_lib.py"
+ ],
+ "commits": [
+  {
+   "sha": "8aad12de705f38e7137facf430c0c6082932a259",
+   "trailers": {
+    "Class": "algorithmic cost",
+    "Predicted": "derive_marker_basis falls from about 2.1 s to under 0.5 s in each selfcheck run",
+    "Claims": "speed"
+   },
+   "files": [
+    "tools/govkit/govkit.py"
+   ],
+   "functions": [
+    "tools/govkit/govkit.py:derive_marker_basis"
+   ],
+   "commands": [
+    "tools/govkit/govkit.py selfcheck",
+    "tools/govkit/govkit.py epoch"
+   ],
+   "reach": {
+    "changed": 3,
+    "reached": 3,
+    "missed": []
+   },
+   "trees": {
+    "tools/govkit/govkit.py selfcheck": {
+     "tried": 6,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/roles/house/policy.toml · deleted",
+      "tools/pytest-parallel-guardrails/kit.toml · deleted",
+      "tools/branch-reconcile/SKILL.template.md · a line doubled"
+     ]
+    },
+    "tools/govkit/govkit.py epoch": {
+     "tried": 4,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/lexicon/kit.toml · deleted",
+      "tools/loop/kit.toml · cut to half",
+      "tools/runlog/kit.toml · a line doubled"
+     ]
+    }
+   },
+   "work": {
+    "tools/govkit/govkit.py selfcheck": {
+     "spawn": {
+      "old": [
+       225,
+       225,
+       225
+      ],
+      "new": [
+       225,
+       225,
+       225
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       5445,
+       5445,
+       5445
+      ],
+      "new": [
+       5445,
+       5445,
+       5445
+      ],
+      "reading": "same"
+     }
+    },
+    "tools/govkit/govkit.py epoch": {
+     "spawn": {
+      "old": [
+       76,
+       76,
+       76
+      ],
+      "new": [
+       76,
+       76,
+       76
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       354,
+       354,
+       354
+      ],
+      "new": [
+       354,
+       354,
+       354
+      ],
+      "reading": "same"
+     }
+    }
+   },
+   "speed": {
+    "command": "tools/govkit/govkit.py selfcheck",
+    "pairs": [
+     {
+      "first": "old",
+      "old": 72.905,
+      "new": 39.214,
+      "difference": -33.691
+     },
+     {
+      "first": "new",
+      "new": 48.901,
+      "old": 64.672,
+      "difference": -15.771
+     },
+     {
+      "first": "old",
+      "old": 43.491,
+      "new": 77.118,
+      "difference": 33.627
+     }
+    ],
+    "median": -15.771,
+    "interval": [
+     -33.691,
+     33.627
+    ],
+    "reading": "not-shown"
+   },
+   "size": {
+    "code_lines": 0,
+    "other_lines": 0
+   },
+   "verdicts": [
+    "no-gain"
+   ],
+   "reason": "no speed, count or size is better",
+   "proven": false
+  },
+  {
+   "sha": "2fbb06c5f484198e331069caf19c8e90aadc0cdc",
+   "trailers": {
+    "Class": "needless process spawns",
+    "Predicted": "selfcheck starts about 180 fewer processes and epoch 17 fewer; selfcheck saves about 15 s of 54 s",
+    "Claims": "speed, work"
+   },
+   "files": [
+    "tools/govkit/govkit.py"
+   ],
+   "functions": [
+    "tools/govkit/govkit.py:cmd_epoch",
+    "tools/govkit/govkit.py:read_listings_once",
+    "tools/govkit/govkit.py:read_listings_once.run",
+    "tools/govkit/govkit.py:selfcheck",
+    "tools/govkit/govkit.py:tracked"
+   ],
+   "commands": [
+    "tools/govkit/govkit.py selfcheck",
+    "tools/govkit/govkit.py epoch"
+   ],
+   "reach": {
+    "changed": 6,
+    "reached": 5,
+    "missed": [
+     "tools/govkit/govkit.py new line 3254"
+    ]
+   },
+   "trees": {
+    "tools/govkit/govkit.py selfcheck": {
+     "tried": 6,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/roles/house/policy.toml · deleted",
+      "tools/pytest-parallel-guardrails/kit.toml · deleted",
+      "tools/branch-reconcile/SKILL.template.md · a line doubled"
+     ]
+    },
+    "tools/govkit/govkit.py epoch": {
+     "tried": 4,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/lexicon/kit.toml · deleted",
+      "tools/loop/kit.toml · cut to half",
+      "tools/runlog/kit.toml · a line doubled"
+     ]
+    }
+   },
+   "work": {
+    "tools/govkit/govkit.py selfcheck": {
+     "spawn": {
+      "old": [
+       225,
+       225,
+       225
+      ],
+      "new": [
+       42,
+       42,
+       42
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       5445,
+       5445,
+       5445
+      ],
+      "new": [
+       5079,
+       5079,
+       5079
+      ],
+      "reading": "lower"
+     }
+    },
+    "tools/govkit/govkit.py epoch": {
+     "spawn": {
+      "old": [
+       76,
+       76,
+       76
+      ],
+      "new": [
+       59,
+       59,
+       59
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       354,
+       354,
+       354
+      ],
+      "new": [
+       320,
+       320,
+       320
+      ],
+      "reading": "lower"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": -19,
+    "other_lines": -6
+   },
+   "unproven": "no run reached tools/govkit/govkit.py new line 3254",
+   "verdicts": [
+    "unproven"
+   ],
+   "reason": "no run reached tools/govkit/govkit.py new line 3254",
+   "proven": false
+  },
+  {
+   "sha": "93a2193f4ccc161ec7680bcdfb72e7387bb8878b",
+   "trailers": {
+    "Class": "needless process spawns",
+    "Predicted": "64 fewer processes started: arm_mirror_landed starts 26 in place of 90 over the 9 keys the policy file sets",
+    "Claims": "work"
+   },
+   "files": [
+    "tools/policy/check_policy.py"
+   ],
+   "functions": [
+    "tools/policy/check_policy.py:arm_mirror_landed"
+   ],
+   "commands": [
+    "tools/policy/check_policy.py"
+   ],
+   "reach": {
+    "changed": 2,
+    "reached": 2,
+    "missed": []
+   },
+   "trees": {
+    "tools/policy/check_policy.py": {
+     "tried": 11,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      ".governance/policy.json · two lines swapped",
+      "tools/hooks/kit.toml · deleted",
+      "memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-research-plan.md · deleted"
+     ]
+    }
+   },
+   "work": {
+    "tools/policy/check_policy.py": {
+     "spawn": {
+      "old": [
+       260,
+       260,
+       260
+      ],
+      "new": [
+       204,
+       204,
+       204
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       6287,
+       6287,
+       6287
+      ],
+      "new": [
+       6167,
+       6167,
+       6167
+      ],
+      "reading": "lower"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": -2,
+    "other_lines": 0
+   },
+   "verdicts": [
+    "proven-less-work"
+   ],
+   "reason": "each part of the proof holds",
+   "proven": true
+  },
+  {
+   "sha": "8153af70a87d0f7f447596c709fe082819ce0cf3",
+   "trailers": {
+    "Class": "needless process spawns",
+    "Predicted": "epoch starts 21 fewer processes with nothing moved, and 653 fewer over a six-merge range; about 2 s less in the first case",
+    "Claims": "speed, work"
+   },
+   "files": [
+    "tools/govkit/govkit.py"
+   ],
+   "functions": [
+    "tools/govkit/govkit.py:cmd_epoch",
+    "tools/govkit/govkit.py:derive_epoch_state",
+    "tools/govkit/govkit.py:resolve_version_value_at"
+   ],
+   "commands": [
+    "tools/govkit/govkit.py selfcheck",
+    "tools/govkit/govkit.py epoch"
+   ],
+   "reach": {
+    "changed": 13,
+    "reached": 9,
+    "missed": [
+     "tools/govkit/govkit.py old line 14891",
+     "tools/govkit/govkit.py old line 14901",
+     "tools/govkit/govkit.py old line 14967",
+     "tools/govkit/govkit.py old line 14968"
+    ]
+   },
+   "trees": {
+    "tools/govkit/govkit.py selfcheck": {
+     "tried": 6,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/roles/house/policy.toml · deleted",
+      "tools/pytest-parallel-guardrails/kit.toml · deleted",
+      "tools/branch-reconcile/SKILL.template.md · a line doubled"
+     ]
+    },
+    "tools/govkit/govkit.py epoch": {
+     "tried": 4,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "tools/lexicon/kit.toml · deleted",
+      "tools/loop/kit.toml · cut to half",
+      "tools/runlog/kit.toml · a line doubled"
+     ]
+    }
+   },
+   "work": {
+    "tools/govkit/govkit.py selfcheck": {
+     "spawn": {
+      "old": [
+       225,
+       225,
+       225
+      ],
+      "new": [
+       225,
+       225,
+       225
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       5445,
+       5445,
+       5445
+      ],
+      "new": [
+       5445,
+       5445,
+       5445
+      ],
+      "reading": "same"
+     }
+    },
+    "tools/govkit/govkit.py epoch": {
+     "spawn": {
+      "old": [
+       76,
+       76,
+       76
+      ],
+      "new": [
+       55,
+       55,
+       55
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       354,
+       354,
+       354
+      ],
+      "new": [
+       312,
+       312,
+       312
+      ],
+      "reading": "lower"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": -4,
+    "other_lines": 0
+   },
+   "unproven": "no run reached tools/govkit/govkit.py old line 14891",
+   "verdicts": [
+    "unproven"
+   ],
+   "reason": "no run reached tools/govkit/govkit.py old line 14891",
+   "proven": false
+  },
+  {
+   "sha": "a524b8839eb13924852b87b6bf35577a42ea6459",
+   "trailers": {
+    "Class": "needless process spawns",
+    "Predicted": "12 fewer processes started by check_policy.py: 1 git log in place of 13",
+    "Claims": "work"
+   },
+   "files": [
+    "tools/policy/check_policy.py"
+   ],
+   "functions": [
+    "tools/policy/check_policy.py:derive_landed_builds"
+   ],
+   "commands": [
+    "tools/policy/check_policy.py"
+   ],
+   "reach": {
+    "changed": 3,
+    "reached": 3,
+    "missed": []
+   },
+   "trees": {
+    "tools/policy/check_policy.py": {
+     "tried": 11,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      ".governance/policy.json · two lines swapped",
+      "tools/hooks/kit.toml · deleted",
+      "memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-research-plan.md · deleted"
+     ]
+    }
+   },
+   "work": {
+    "tools/policy/check_policy.py": {
+     "spawn": {
+      "old": [
+       260,
+       260,
+       260
+      ],
+      "new": [
+       248,
+       248,
+       248
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       6287,
+       6287,
+       6287
+      ],
+      "new": [
+       6263,
+       6263,
+       6263
+      ],
+      "reading": "lower"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": -6,
+    "other_lines": 0
+   },
+   "verdicts": [
+    "proven-less-work"
+   ],
+   "reason": "each part of the proof holds",
+   "proven": true
+  },
+  {
+   "sha": "4310eb0672a4fc077880faa72c8883464b02f170",
+   "trailers": {
+    "Class": "algorithmic cost",
+    "Predicted": "scan_statements runs on 23 files in place of 185, about 2.4 s less in each check_policy.py run",
+    "Claims": "speed"
+   },
+   "files": [
+    "tools/policy/check_policy.py"
+   ],
+   "functions": [
+    "tools/policy/check_policy.py:arm_kit_copies"
+   ],
+   "commands": [
+    "tools/policy/check_policy.py"
+   ],
+   "reach": {
+    "changed": 1,
+    "reached": 1,
+    "missed": []
+   },
+   "trees": {
+    "tools/policy/check_policy.py": {
+     "tried": 11,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      ".governance/policy.json · two lines swapped",
+      "tools/hooks/kit.toml · deleted",
+      "memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-research-plan.md · deleted"
+     ]
+    }
+   },
+   "work": {
+    "tools/policy/check_policy.py": {
+     "spawn": {
+      "old": [
+       260,
+       260,
+       260
+      ],
+      "new": [
+       260,
+       260,
+       260
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       6287,
+       6287,
+       6287
+      ],
+      "new": [
+       6287,
+       6287,
+       6287
+      ],
+      "reading": "same"
+     }
+    }
+   },
+   "speed": {
+    "command": "tools/policy/check_policy.py",
+    "pairs": [
+     {
+      "first": "old",
+      "old": 136.458,
+      "new": 113.115,
+      "difference": -23.343
+     },
+     {
+      "first": "new",
+      "new": 68.902,
+      "old": 76.671,
+      "difference": -7.769
+     },
+     {
+      "first": "old",
+      "old": 105.105,
+      "new": 81.39,
+      "difference": -23.715
+     },
+     {
+      "first": "new",
+      "new": 160.578,
+      "old": 164.469,
+      "difference": -3.891
+     },
+     {
+      "first": "old",
+      "old": 77.307,
+      "new": 79.091,
+      "difference": 1.784
+     }
+    ],
+    "median": -7.769,
+    "interval": [
+     -23.715,
+     1.784
+    ],
+    "reading": "not-shown"
+   },
+   "size": {
+    "code_lines": 0,
+    "other_lines": 0
+   },
+   "verdicts": [
+    "no-gain"
+   ],
+   "reason": "no speed, count or size is better",
+   "proven": false
+  },
+  {
+   "sha": "bc79ccd3f5ef04355c111170c9d7d27d719832d8",
+   "trailers": {
+    "Class": "needless process spawns",
+    "Predicted": "10 fewer processes started by check_policy.py: arm_reader_coverage reads the landed revision once, not three times",
+    "Claims": "work"
+   },
+   "files": [
+    "tools/policy/check_policy.py"
+   ],
+   "functions": [
+    "tools/policy/check_policy.py:arm_reader_coverage",
+    "tools/policy/check_policy.py:check_reader_coverage",
+    "tools/policy/check_policy.py:derive_landed_builds",
+    "tools/policy/check_policy.py:derive_landed_owners"
+   ],
+   "commands": [
+    "tools/policy/check_policy.py"
+   ],
+   "reach": {
+    "changed": 9,
+    "reached": 9,
+    "missed": []
+   },
+   "trees": {
+    "tools/policy/check_policy.py": {
+     "tried": 11,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      ".governance/policy.json · two lines swapped",
+      "tools/hooks/kit.toml · deleted",
+      "memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-research-plan.md · deleted"
+     ]
+    }
+   },
+   "work": {
+    "tools/policy/check_policy.py": {
+     "spawn": {
+      "old": [
+       260,
+       260,
+       260
+      ],
+      "new": [
+       252,
+       252,
+       252
+      ],
+      "reading": "lower"
+     },
+     "open": {
+      "old": [
+       6287,
+       6287,
+       6287
+      ],
+      "new": [
+       6271,
+       6271,
+       6271
+      ],
+      "reading": "lower"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": 0,
+    "other_lines": 0
+   },
+   "verdicts": [
+    "proven-less-work"
+   ],
+   "reason": "each part of the proof holds",
+   "proven": true
+  },
+  {
+   "sha": "5b1047926232353b427b48f223b0cc4a6f8ebcd7",
+   "trailers": {
+    "Class": "repeated reads or parses",
+    "Predicted": "--check-format opens 664 fewer files, about 420 in place of 1088",
+    "Claims": "work"
+   },
+   "files": [
+    "tools/memory-tree/gen_build_index.py"
+   ],
+   "functions": [
+    "tools/memory-tree/gen_build_index.py:cmd_check_format",
+    "tools/memory-tree/gen_build_index.py:read_slot_tables",
+    "tools/memory-tree/gen_build_index.py:scan_slot_budget"
+   ],
+   "commands": [
+    "tools/memory-tree/gen_build_index.py --check-format",
+    "tools/memory-tree/gen_build_index.py --check"
+   ],
+   "reach": {
+    "changed": 6,
+    "reached": 6,
+    "missed": []
+   },
+   "trees": {
+    "tools/memory-tree/gen_build_index.py --check-format": {
+     "tried": 4,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "memory/project/readme-contract.txt · deleted",
+      "tools/memory-tree/build-readme-slot-limits.txt · cut to half",
+      "memory/builds/aTunedCompass/README.md · a line doubled"
+     ]
+    },
+    "tools/memory-tree/gen_build_index.py --check": {
+     "tried": 3,
+     "unfit": 0,
+     "changed": 2,
+     "used": [
+      "memory/views/reuse.md · deleted",
+      "tools/playbook/edges.toml · a line doubled",
+      "tools/branch-reconcile/kit.toml · a digit changed"
+     ]
+    }
+   },
+   "work": {
+    "tools/memory-tree/gen_build_index.py --check-format": {
+     "spawn": {
+      "old": [
+       14,
+       14,
+       14
+      ],
+      "new": [
+       14,
+       14,
+       14
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       1088,
+       1088,
+       1088
+      ],
+      "new": [
+       424,
+       424,
+       424
+      ],
+      "reading": "lower"
+     }
+    },
+    "tools/memory-tree/gen_build_index.py --check": {
+     "spawn": {
+      "old": [
+       113,
+       113,
+       113
+      ],
+      "new": [
+       113,
+       113,
+       113
+      ],
+      "reading": "same"
+     },
+     "open": {
+      "old": [
+       71148,
+       71148,
+       71148
+      ],
+      "new": [
+       71148,
+       71148,
+       71148
+      ],
+      "reading": "same"
+     }
+    }
+   },
+   "speed": null,
+   "size": {
+    "code_lines": -5,
+    "other_lines": -5
+   },
+   "verdicts": [
+    "proven-less-work"
+   ],
+   "reason": "each part of the proof holds",
+   "proven": true
+  }
+ ],
+ "totals": {
+  "files_shown": 4,
+  "commits": 8,
+  "proven": 4
+ }
+}

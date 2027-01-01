@@ -72,6 +72,50 @@ The ticket is on the remote, so everyone who can read the remote can read it. It
 The machine name and the path are never in the ticket. The attended landing prints them beside its digest in its
 own terminal, on the line that says the ticket was taken, so you can match a digest to a clone.
 
+## Land on a branch other than the default one
+
+Builds land on the remote's default branch unless that branch says otherwise. To keep the default branch as it is and
+land builds on another one, a person adds one file **on the default branch** of the remote:
+
+- The file is `.governance/landing-branch`.
+- It holds one line, the short name of the branch, for example `release-train`. That branch must exist on the remote.
+
+Then each clone fetches: `git fetch <remote>`. From then on every tool that works from the clone uses the named branch: the policy
+file is read there, the hooks are copied from there, the lander lands there and the push hook guards it. The clone's
+`<remote>/HEAD` may keep pointing at the default branch.
+
+`GOV_DEFAULT_BRANCH`, where it is set, still wins wherever it won before. A copy of the file on another branch is not
+read. To go back, remove the file on the default branch and fetch.
+
+The lander reads the file again after its own fetch. Where that brings in another answer, it stops before it pushes
+anything and says that the landing branch changed: run it again, an attended landing from the branch it names now. A merge
+that an earlier attempt of the same run made stays on the checked-out branch.
+
+When a tool cannot follow the file, it refuses and names it. It never falls back to `main`:
+
+| The line says that `.governance/landing-branch at <ref>` | What to do |
+|---|---|
+| `does not hold one line naming one branch` | correct the file on the remote's default branch, then fetch |
+| `cannot be read in this clone` | fetch that commit |
+| `names <branch>, and this clone holds no refs/remotes/<remote>/<branch>` | run the `git fetch` the line prints |
+
+**Who can change the file.** A person, on the remote itself: through a pull request, or an edit on the remote's own page.
+The push hook refuses an ordinary push that adds, changes or removes the file on the remote's default branch, so a run
+cannot choose where it lands. Any other branch may carry the file, so a merge of the default branch into the landing branch
+goes through.
+
+| The refusal | What to do |
+|---|---|
+| `landing-declaration`: this push `adds`, `changes` or `removes` `.governance/landing-branch` on the default branch | take the change out of your push; a person makes it on the remote. The hook is local and `git push --no-verify` skips it |
+| the same, and this push `may change` the file | your clone lacks the remote's tip: `git fetch <remote>`, then push again |
+| the same, and the remote `did not say which branch is its default` | push again when the remote answers |
+
+Only branch protection on the remote holds the file against a push that skips the hook. More limits:
+
+- A forced push from a clone that never fetched the file can remove it unseen. A change of the file's mode alone is not seen either.
+- A tool that works offline trusts the clone's copy of the remote's branches, which `git update-ref` can move.
+- Where a clone's `<remote>/HEAD` points at the landing branch itself, the copy of the file on that branch is the one read.
+
 ## Whose commit a merge is
 
 `push-main.sh --carry --slug <slug>` lists the commits a landing would publish that came in through your local

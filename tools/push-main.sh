@@ -45,12 +45,14 @@
 #
 # KIT VERSIONS ARE MINTED HERE, NOT ON A BRANCH (TOOL-aMendedFleet-65). The minting `--prepare` runs
 # the deployer's `govkit.py mint` over the advertised tip..the branch tip and writes each kit version
-# the landing owes INTO the prepared merge; the attended landing mints over the fetched tip and
-# commits the result as `mint: kit versions onto <remote>/<branch> at <sha8> for <unit>`, the
+# the landing owes, and that of each kit those writes themselves moved, once per kit, INTO the
+# prepared merge; the attended landing mints over the fetched tip and commits the result as
+# `mint: kit versions onto <remote>/<branch> at <sha8> for <unit>`, the
 # newest unit the pushed range names, with a `Pass: none` trailer (TOOL-aRoutedQuill-3). A branch therefore
 # owes no bump: the epoch legs grade one only at the push boundary. Where no deployer resolves beside
-# this lander, which is every adopter, both paths say so in one line and land as before. What a mint
-# does NOT do: re-stamp the kickoff manifest, so a minted carrier on its watch line still reds C5.
+# this lander, which is every adopter, both paths say so in one line and land as before. A mint writes
+# no kickoff-manifest stamp and owes none: the manifest checker's check 5 passes over a change of
+# version markers alone.
 #
 # GENERATED OUTPUTS ARE REGENERATED HERE TOO (TOOL-aPrimedIndex-4). After the mint, both paths run
 # the run-gates kit's `regen.py --write` over the tree about to be pushed: a reconcile merge leaves
@@ -119,7 +121,7 @@
 # The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
-PUSH_MAIN_VERSION=1.9   # gov:kit push-main@1.9 — the deployer's read
+PUSH_MAIN_VERSION=1.12   # gov:kit push-main@1.12 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -188,9 +190,35 @@ cd "$top" || exit "$obs"
 # no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
 # is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
 # RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_oid _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_oid=${_rl_row#* blob }; _rl_oid=${_rl_oid%%[[:space:]]*}; _rl_text=""
+      # Bash drops a NUL byte from what it captures, so one is counted first, and leaves the text empty to be refused.
+      if [ "$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null | tr -dc "\\0" | wc -c)" -eq 0 ]; then
+        _rl_text=$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null) || return 1
+      fi ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
 resolve_remote_sh() {
   local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
-  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_WHY=""
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_HEAD=""; RR_LANDING=""; RR_WHY=""
   _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
   _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
   _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
@@ -218,7 +246,21 @@ resolve_remote_sh() {
   fi
   if [ -n "$RR_REMOTE" ]; then
     _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
-    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+    # RR_HEAD is the tracking ref <remote>/HEAD names, a declaration there or not, for a caller that fetches it.
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_HEAD=$_rr_head; RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
   fi
   RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
   return 0
@@ -1731,6 +1773,29 @@ resolve_tip() {  # -> R on stdout
   printf '%s\n' "$out"
 }
 
+# THE LANDING BRANCH, ASKED AGAIN AFTER THE FETCH (TOOL-aNamedLanding-1). `$def` was chosen from this clone's copy of
+# the branch <remote>/HEAD names, and the fetch may have moved the file there that names another. The hook asks after
+# the fetch, so a push of the old branch would be no landing to it, and would land with no bar. That branch is fetched
+# here where it is not `$def`; where the file names `$def` a fetch of it that fails refuses, since a changed or
+# removed declaration would go unseen. NOT SEEN: a declaration made after this. Where `$def` is that branch the push is
+# then no fast-forward and is rejected; where it is not, this landing still goes to the branch declared until then.
+check_landing_branch() { # -> 0 this landing is still for $def; 1 it is not, or nothing can tell, said on stderr
+  case "$RR_HEAD" in
+    ""|"refs/remotes/$remote/$def") ;;
+    *) if ! git fetch -q --no-tags --no-write-fetch-head "$remote" "+refs/heads/${RR_HEAD#"refs/remotes/$remote/"}:$RR_HEAD" 2>/dev/null && [ -n "$RR_LANDING" ]; then
+         echo "push-main: 'git fetch $remote ${RR_HEAD#"refs/remotes/$remote/"}' failed, so whether $def is still the branch builds land on is unknown. Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch." >&2
+         return 1
+       fi ;;
+  esac
+  if ! GOV_REMOTE=$remote resolve_remote_sh; then
+    echo "push-main: the branch builds land on cannot be told after the fetch — $RR_WHY Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch. Run again once that is done." >&2
+    return 1
+  fi
+  [ "$RR_BRANCH" != "$def" ] || return 0
+  echo "push-main: the landing branch changed — $remote now names '$RR_BRANCH', and this landing was for '$def'. Nothing was pushed; any merge an earlier attempt of this run made is still on the checked-out branch. Run again." >&2
+  return 1
+}
+
 # R's OBJECT, which a merge onto it and a walk that excludes it both need present. The fetched ref
 # is cross-checked against the advertisement: a disagreement is a race between two reads of one
 # remote, and acting on either answer would be acting on a tip that is no longer there.
@@ -1740,6 +1805,7 @@ read_tip_object() {  # R
     echo "push-main: 'git fetch $remote $def' failed, so the advertised tip ${1:0:8} is not here to land onto." >&2
     return 1
   fi
+  check_landing_branch || return 1
   f=$(git rev-parse --verify --quiet "refs/remotes/$remote/$def" 2>/dev/null || true)
   if [ -n "$f" ] && [ "$f" != "$1" ]; then
     echo "push-main: $remote/$def moved between two reads — advertised ${1:0:8}, fetched ${f:0:8}. Nothing was changed; re-run." >&2
@@ -2367,10 +2433,11 @@ write_staged_change() {  # -> 0 the index differs from HEAD · 1 the tree was cl
 
 # ---- KIT VERSIONS, minted at the landing — TOOL-aMendedFleet-65 ----------------------------------
 # `run_minter <base> [<head>]` runs the deployer's `mint` verb, which writes the next version of every
-# kit whose shipped bytes moved in <base>..<head> with no bump dating the move, into the WORKING TREE;
-# the caller commits what it wrote. Found the way the merge-loss check finds its kit, from this
-# script's own directory. No python or no deployer, which is every adopter because govkit stays in
-# gov, prints one line and returns 0: the landing proceeds exactly as it did before this existed.
+# kit whose shipped bytes moved in <base>..<head> with no bump dating the move, and of each kit its own
+# writes moved, once per kit, into the WORKING TREE; the caller commits what it wrote. Found the way
+# the merge-loss check finds its kit, from this script's own directory. No python or no deployer, which
+# is every adopter because govkit stays in gov, prints one line and returns 0: the landing proceeds
+# exactly as it did before this existed.
 # The minter's lines go to stdout on success; on a refusal to stderr, and this returns 1.
 run_minter() {  # base · [head] -> 0 minted, clean or announced-skipped · 1 the minter refused
   local py dir out rc got
@@ -2993,6 +3060,7 @@ while [ "$attempt" -le "$max" ]; do
   run_ticket_take || exit $?
   TICKET_DROP=1
   git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; exit 2; }
+  check_landing_branch || exit 2
 
   if ! git merge-base --is-ancestor "$remote/$def" HEAD 2>/dev/null; then
     echo "push-main: $remote/$def advanced — reconciling before the gate (attempt $attempt/$max)..." >&2

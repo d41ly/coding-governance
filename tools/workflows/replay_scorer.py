@@ -29,7 +29,9 @@ order of the variants, never a set's, so two runs over the same bytes print the 
 
 THE INSTANCES. `review-replay` is `review_replay.py`'s scoring core, moved here; that file keeps its
 CLI, its printer and its corpus listing as the instance's adapter. A spec ref there is read by
-`extract_tag_ref`: its first lower-case `[tag]`, else its section. Its known-set file, read by
+`extract_tag_ref`: its first lower-case `[tag]`, else its spec section, keyed by the section's tag so one
+section is one key on every tier (TOOL-dIndexedDesign-9 S7): a number maps through the headings of the
+subject spec at its pinned blob, which `read_subject_ordinals` reads. Its known-set file, read by
 `parse_known_set`, is one `| tag | address | grade | escaped |` row per known defect under a
 `**Population:**` line its counts must reproduce; `read_matched_list` reads an adjudicator's
 `| candidate | tag |` pairs, and `measure_known_set` counts each tag once, refusing a pair whose
@@ -102,10 +104,20 @@ import tempfile
 APPENDIX_HEADING = "## Appendix — every finding"
 SERVES_PREFIX = "**Serves:** diff-review"  # census: kept cause-writer reader-prefix: the diff-review binding prefix it reads
 SPEC_SERVES_PREFIX = "**Serves:** spec-audit"  # census: kept cause-writer reader-prefix: the spec-audit binding prefix it reads
-SECTION_REF = re.compile(r"(?:§|\bsection\s+)\s*(\d+)", re.IGNORECASE)
+SECTION_REF = re.compile(r"(?:§|\bsection\s+)\s*(\d+)|\[(section\.[a-z0-9][a-z0-9-]*)\]", re.IGNORECASE)
 ITEM_SECTION = re.compile(r"\b(S|AC|F)(\d+)\b")
-#: The spec format's section for each item kind: scope §2, acceptance §6, open questions §8.
-ITEM_SECTIONS = {"S": 2, "AC": 6, "F": 8}
+#: The spec format's section for each item kind, by the section's tag, whatever number a tier gives it.
+ITEM_SECTIONS = {"S": "section.scope", "AC": "section.acceptance", "F": "section.open-questions"}
+#: The spec format's ten titles and their tags in Tier-2 order (TOOL-dIndexedDesign-9 S7): this kit's own copy of
+#: the memory-tree kit's table, which that kit's marker-contract harness compares with it, since no kit imports a
+#: sibling. A numeric ref maps through its subject's headings, and through this order where no subject is read.
+SPEC_TITLES = (("Goal", "section.goal"), ("Scope (IN)", "section.scope"), ("Non-goals (OUT)", "section.non-goals"),
+               ("Design", "section.design"), ("Production-readiness checklist", "section.readiness"),
+               ("Acceptance criteria", "section.acceptance"), ("Gates", "section.gates"),
+               ("Open questions", "section.open-questions"), ("Revision log", "section.revision-log"),
+               ("Reuse audit", "section.reuse-audit"))
+CANON_ORDINALS = {n: tag for n, (_title, tag) in enumerate(SPEC_TITLES, 1)}
+SPEC_ORDINAL = re.compile(r"## (\d+)[.] (.*?)[ \t]*\r?$")
 SUBJECT_PIN = re.compile(r"([^\s`@,()]+)@([0-9a-fA-F]{7,40})\b")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
 BACKTICKED = re.compile(r"`([^`]+)`")
@@ -135,8 +147,9 @@ CODE_TOKEN = re.compile(r"-{0,2}[A-Za-z_][\w-]*")
 HEX40 = re.compile(r"[0-9a-fA-F]{40}")
 KIT_DIR = pathlib.Path(__file__).resolve().parent
 #: The instances the factory exists for; `check_instances` reds when the table lacks one. `map-replay` joined
-#: with TOOL-dTotalRecall-17 S1, and `code-replay` with TOOL-dLinkedLibrary-16 S1.
-INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
+#: with TOOL-dTotalRecall-17 S1, `code-replay` with TOOL-dLinkedLibrary-16 S1 and `bug-class-intent` with
+#: TOOL-dIndexedDesign-14 S4.
+INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay", "bug-class-intent")
 #: The arm count `run_selftest` must reach, as review_replay.py declares its own. Raised 18 -> 21 by
 #: TOOL-dFairHearing-27 S19: its three arms, tag-item, experiment-freeze-spelling and pairing-walk. Raised 21 -> 24
 #: by TOOL-dFairHearing-32 S9: replay-subject, experiment-references and held-out-pathspec. Raised 24 -> 25 by
@@ -144,8 +157,10 @@ INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
 #: by TOOL-dFairHearing-48 S3, S5: appendix-pipe, appendix-break and proof-pinned. Raised 29 -> 32 by
 #: TOOL-dTotalRecall-17 section 7: map-known, map-verdict and map-transcript. Raised 32 -> 33 by TOOL-dTotalRecall-122
 #: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise. Raised 34 -> 39 by
-#: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus.
-ARMS_DECLARED = 39
+#: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus. Raised 39 -> 43 by
+#: blind-input, blind-controls and blind-trees of TOOL-dIndexedDesign-5 and blind-keys of TOOL-dIndexedDesign-31. Raised
+#: 43 -> 46 by TOOL-dIndexedDesign-14: class-refuses, class-verdict and class-blind.
+ARMS_DECLARED = 46
 
 
 class Refusal(Exception):
@@ -241,30 +256,77 @@ def derive_ref_parts(text):
     return (path, where) if sep and path else None
 
 
-def extract_section_ref(text):
-    """`(path, section)` from a spec ref like `x.md:§2 S5` or `C:/r/x.md:section 4`, else None."""
+def extract_spec_ordinals(text):
+    """`{ordinal: section tag}` of a spec's numbered headings outside a fence, the first of a number binding."""
+    tags, out, fence = dict(SPEC_TITLES), {}, ""
+    for line in text.split("\n"):
+        mark = line.lstrip()[:3]
+        if fence:
+            fence = "" if mark == fence else fence
+        elif mark in ("```", "~~~"):
+            fence = mark
+        elif (m := SPEC_ORDINAL.match(line)) and m.group(2) in tags:
+            out.setdefault(int(m.group(1)), tags[m.group(2)])
+    return out
+
+
+def read_subject_ordinals(pins, repo="."):
+    """`{path: {ordinal: tag}}` of the subject specs `pins` names, each `(path, hex)` read by one `git cat-file
+    blob`; a blob git cannot read, or that is not UTF-8, leaves its path out, so its numbers read by the canon."""
+    out = {}
+    for path, blob in dict.fromkeys(pins):
+        try:
+            proc = subprocess.run(["git", "-C", str(repo), "cat-file", "blob", blob], capture_output=True, check=False)
+            if proc.returncode == 0:
+                out[path] = extract_spec_ordinals(proc.stdout.decode("utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return out
+
+
+def resolve_ordinals(path, subjects):
+    """The ordinals of the subject spec `path` names in `subjects`, or None where none was read."""
+    return next((o for p, o in (subjects or {}).items() if check_same_file(p, path)), None)
+
+
+def extract_section_ref(text, subjects=None):
+    """`(path, section tag)` from a spec ref like `x.md:§2 S5`, `C:/r/x.md:section 4`, `x.md:[section.scope] S5`
+    or `x.md:AC2`, else None. A number maps through `subjects`, `read_subject_ordinals`' map, and through the
+    Tier-2 canon where the subject was not read; one no heading carries keys as itself, `§<n>`."""
     parts = derive_ref_parts(text)
     if parts is None:
         return None
     path, where = parts
     m = SECTION_REF.search(where)
     if m:
-        return path, int(m.group(1))
+        if m.group(2):
+            return path, m.group(2).lower()
+        ordinals = resolve_ordinals(path, subjects)
+        return path, (CANON_ORDINALS if ordinals is None else ordinals).get(int(m.group(1)), f"§{int(m.group(1))}")
     m = ITEM_SECTION.search(where)
     return (path, ITEM_SECTIONS[m.group(1)]) if m else None
 
 
-def extract_tag_ref(text):
-    """`(path, key)` from a spec ref: `key` is the first `[tag]` in `<where>`, else the integer section.
+def check_canon_read(text, subjects=None):
+    """True where `text` is a spec ref whose key came from a number read by the canon, its subject unread."""
+    parts = derive_ref_parts(text)
+    if parts is None or TAG_REF.search(parts[1]):
+        return False
+    m = SECTION_REF.search(parts[1])
+    return bool(m and m.group(1)) and resolve_ordinals(parts[0], subjects) is None
 
-    The section is `extract_section_ref`'s, so a ref with no tag keys exactly as before; None when
-    the address names neither. A tag key is a string, so a matcher compares it by equality only.
+
+def extract_tag_ref(text, subjects=None):
+    """`(path, key)` from a spec ref: `key` is the first `[tag]` in `<where>`, else the section's tag.
+
+    The section is `extract_section_ref`'s, a `section.<seg>` tag, which `TAG_REF` does not match, its
+    tag holding a dot; None when the address names neither. Every key is a string, compared by equality.
     """
     parts = derive_ref_parts(text)
     if parts is None:
         return None
     m = TAG_REF.search(parts[1])
-    return (parts[0], m.group(0)) if m else extract_section_ref(text)
+    return (parts[0], m.group(0)) if m else extract_section_ref(text, subjects)
 
 
 def read_record_kind(text):
@@ -340,15 +402,16 @@ def parse_appendix_rows(text):
     return confirmed, None
 
 
-def parse_record_findings(text, mode="diff-review"):
+def parse_record_findings(text, mode="diff-review", subjects=None):
     """A past record's known set: `({items, range, stated, unit, subjects}, None)` or `(None, error)`.
 
     Each item is `{id, path, line}`, path and line None when the item is UNSCORABLE; in `spec-audit`
-    mode `line` holds the `[tag]` or the SECTION. `unit` names what one item is: `raw-finding` from an
-    appendix, `adjudicated-item` from a legacy table. An appendix item also carries its `lens`.
+    mode `line` holds the `[tag]` or the SECTION's tag, a number read through `subjects`. `unit` names what
+    one item is: `raw-finding` from an appendix, `adjudicated-item` from a legacy table. An appendix item
+    also carries its `lens`.
     """
     spec = mode == "spec-audit"
-    read_ref = extract_tag_ref if spec else extract_line_ref
+    read_ref = (lambda ref: extract_tag_ref(ref, subjects)) if spec else extract_line_ref
     rng = None if spec else extract_range(text)
     # Spec mode has no legacy fallback: a missing appendix is refused by parse_appendix_rows.
     if spec or APPENDIX_HEADING in text:
@@ -360,7 +423,8 @@ def parse_record_findings(text, mode="diff-review"):
         items = []
         for r in rows:
             loc = read_ref(r.get("ref"))
-            items.append({"id": r.get("id") or "?", "lens": r.get("lens") or "-", "path": loc and loc[0], "line": loc and loc[1]})
+            items.append({"id": r.get("id") or "?", "lens": r.get("lens") or "-", "ref": r.get("ref"),
+                          "path": loc and loc[0], "line": loc and loc[1]})
     else:
         unit = "adjudicated-item"
         stated = extract_stated_count(text)
@@ -388,8 +452,9 @@ def parse_record_findings(text, mode="diff-review"):
             "subjects": extract_subject_pins(text) if spec else None}, None
 
 
-def parse_candidates(text, mode="diff-review"):
+def parse_candidates(text, mode="diff-review", subjects=None):
     """A report's confirmed appendix rows as candidates `{lens, ref, path, line}`: `(list, None)` or `(None, error)`.
+    In `spec-audit` mode a section number is read through `subjects`, as the known side's is.
 
     The ONE row-to-candidate mapping, called by `main` and the self-test alike. Refused when confirmed
     rows exist and none names a file and line (a section, in `spec-audit` mode): a ref shape the
@@ -403,7 +468,7 @@ def parse_candidates(text, mode="diff-review"):
     if err:
         return None, err
     spec = mode == "spec-audit"
-    read_ref = extract_tag_ref if spec else extract_line_ref
+    read_ref = (lambda ref: extract_tag_ref(ref, subjects)) if spec else extract_line_ref
     candidates = []
     for r in rows:
         loc = read_ref(r.get("ref"))
@@ -447,24 +512,29 @@ def measure_recall(items, candidates, window):
     }
 
 
-def measure_replay(known_text, cand_text, window):
-    """Two texts to a score: `({mode, known, candidates, window, score}, None)` or `(None, (side, error))`.
+def measure_replay(known_text, cand_text, window, repo=None):
+    """Two texts to a score: `({mode, known, candidates, window, score, canon}, None)` or `(None, (side, error))`.
 
     The ONE known-to-score path, called by `main` and the self-test alike. The mode is the known
     record's binding, `diff-review` when it states none; `spec-audit` forces the window to 0, so a
     match is the same file and the same section whatever `--window` said. `side` is `known` or
-    `candidate`.
+    `candidate`. With `repo`, a spec audit's section numbers map through its subject specs' headings, each
+    at the blob the known record pins; `canon` lists the refs whose subject was not read, their numbers
+    then the Tier-2 canon's.
     """
     mode = read_record_kind(known_text) or "diff-review"
-    known, err = parse_record_findings(known_text, mode)
+    subjects = read_subject_ordinals(extract_subject_pins(known_text), repo) if mode == "spec-audit" and repo else None
+    known, err = parse_record_findings(known_text, mode, subjects)
     if err:
         return None, ("known", err)
-    candidates, err = parse_candidates(cand_text, mode)
+    candidates, err = parse_candidates(cand_text, mode, subjects)
     if err:
         return None, ("candidate", err)
     if mode == "spec-audit":
         window = 0
+    refs = [i["ref"] for i in (*known["items"], *candidates)] if mode == "spec-audit" else []
     return {"mode": mode, "known": known, "candidates": candidates, "window": window,
+            "canon": list(dict.fromkeys(r for r in refs if check_canon_read(r, subjects))),
             "score": measure_recall(known["items"], candidates, window)}, None
 
 
@@ -517,7 +587,7 @@ def parse_known_set(text):
             raise Refusal(f"known set: row {tag} reads grade {grade!r} and escaped {flag!r}; "
                           f"a grade is one of {', '.join(KNOWN_GRADES)} and escaped is yes or no")
         ref = extract_tag_ref(address)
-        if ref is None or not isinstance(ref[1], str):
+        if ref is None or not TAG_REF.fullmatch(ref[1]):
             raise Refusal(f"known set: row {tag}'s address {address!r} is not `<record path>:[<tag>]`")
         rows.append({"id": tag, "tag": tag, "address": address, "path": ref[0], "line": ref[1], "record": ref[0],
                      "grade": grade, "escaped": flag == "yes"})
@@ -840,6 +910,21 @@ def derive_scouted_evidence(case):
     return [str(case["sha"])] + [f"{g['path']}: {g['why']}" for g in items]
 
 
+#: Every key of a scouted-seam case a scout may see (TOOL-dIndexedDesign-31 S1); `slug` alone may be absent.
+SCOUTED_SEAM_INPUT_KEYS = ("prompt", "repo", "sha_before", "slug")
+
+
+def derive_scouted_seam_input(case):
+    """What a scouted-seam case hands a scout: the keys SCOUTED_SEAM_INPUT_KEYS names, in its order, and nothing
+    else, so a key added to a case file is withheld until that tuple names it. A required key refuses where it is
+    absent or holds anything but a string with a character other than white space (TOOL-dIndexedDesign-46 S16)."""
+    bad = next((k for k in SCOUTED_SEAM_INPUT_KEYS if k != "slug" and not (isinstance(case.get(k), str) and case[k].strip())), None)
+    if bad is not None:
+        raise Refusal(f"case {case['id']}: " + (f"no `{bad}`" if bad not in case else f"`{bad}` holds {case[bad]!r}, no non-empty string")
+                      + ", a key every scouted-seam scout is handed")
+    return {k: case[k] for k in SCOUTED_SEAM_INPUT_KEYS if k in case}
+
+
 def derive_replay_evidence(case):
     """A review-replay case's evidence, read in unit 23 S4's terms (TOOL-dFairHearing-32 S11); empty when it has none.
 
@@ -1059,6 +1144,102 @@ def measure_scouted_experiment(manifest, arms, repo="."):
     return head + figures
 
 
+# ---- the bug-class-intent instance (TOOL-dIndexedDesign-14 S4): classes named by intent, against the anchor's top five.
+#: The most classes one answer names, and the least precision that arms, in percent: the clause's own two figures. The
+#: live cap on a scout's return is the memory-tree kit's own constant, which this kit does not read.
+BUG_CLASS_CAP = 5
+BUG_CLASS_PRECISION = 20
+CLASS_INPUT_KEYS = ("spec", "index")
+
+
+def derive_class_evidence(case):
+    """A bug-class case's evidence: its review, then the classes that review's confirmed findings carry, none on a control."""
+    held = case.get("confirmed")
+    return [case["review"], *held] if case.get("review") and isinstance(held, list) else []
+
+
+def derive_class_input(case):
+    """What a bug-class case hands a scout: its `input` alone, refused unless its keys are CLASS_INPUT_KEYS'."""
+    held = case.get("input")
+    if not isinstance(held, dict) or sorted(held) != sorted(CLASS_INPUT_KEYS):
+        raise Refusal(f"case {case['id']}: its `input` is not an object of {' and '.join(CLASS_INPUT_KEYS)} alone")
+    return dict(held)
+
+
+def read_class_answer(arm, case, row):
+    """The class names of one answer, each once, in its order; refused naming the arm and the case where it holds no
+    `classes` list of named objects, more than BUG_CLASS_CAP of them, or a name the case's `classes`, its index, lacks."""
+    where, rows = f"arm {arm} case {case['id']}", row.get("classes")
+    if not isinstance(rows, list) or not all(isinstance(c, dict) and isinstance(c.get("name"), str) for c in rows):
+        raise Refusal(f"{where}: the answer carries no `classes` list of objects each holding a `name`")
+    if len(rows) > BUG_CLASS_CAP:
+        raise Refusal(f"{where}: the answer names {len(rows)} classes, past BUG_CLASS_CAP {BUG_CLASS_CAP}")
+    unknown = [c["name"] for c in rows if c["name"] not in case["classes"]]
+    if unknown:
+        raise Refusal(f"{where}: the answer names {', '.join(unknown)}, absent from the case's index")
+    return list(dict.fromkeys(c["name"] for c in rows))
+
+
+def measure_class_picks(cases, picks):
+    """`(hits, named, figure)` of the classes `picks` names per case id, over `cases`; no class named reads 0%."""
+    named = sum(len(picks[c["id"]]) for c in cases)
+    hits = sum(len(set(picks[c["id"]]) & set(c["confirmed"])) for c in cases)
+    return hits, named, f"hits {hits} · named {named} · precision {round(100 * hits / named, 1) if named else 0:g}%"
+
+
+def measure_class_verdict(mine, anchor, parsed):
+    """`armed`, or `unarmed — <the first test it failed>`: `parsed <n> of <d>`, `parsed` being that pair, where a dispatched
+    case did not parse (TOOL-dIndexedDesign-38 S23); then `hits` or `precision`, of two `(hits, named)` pairs: more hits
+    than the anchor's, a higher precision, and one of at least BUG_CLASS_PRECISION percent. Compared as integers, so a
+    precision that prints rounded up to the floor still fails it."""
+    (hits, named), (their_hits, their_named) = mine, anchor
+    if parsed[0] != parsed[1]:
+        return f"unarmed — parsed {parsed[0]} of {parsed[1]}"
+    if hits <= their_hits:
+        return "unarmed — hits"
+    if hits * their_named <= their_hits * named or 100 * hits < BUG_CLASS_PRECISION * named:
+        return "unarmed — precision"
+    return "armed"
+
+
+def measure_class_experiment(manifest, arms, repo="."):
+    """The bug-class-intent experiment's lines, a scout naming classes from a unit's spec against the five the path
+    anchors rank first, over closed code reviews: the rule lines, one `unparsed` line per answer `read_class_answer` refuses,
+    which leaves its case unparsed and never refuses the run, each arm's figures and the anchor's over the cases every
+    arm answered, one verdict per arm, and the instance's, `armed` only where every arm is. WHAT IT DOES NOT CHECK: that
+    a review found every class its diff holds."""
+    cases, results = read_scouted_population(manifest["cases"], manifest["results"], repo)
+    check_case_evidence("bug-class-intent", cases)
+    shapeless = next((c["id"] for c in cases if not all(isinstance(c.get(k), list) for k in ("classes", "anchor"))), None)
+    if shapeless is not None:
+        raise Refusal(f"case {shapeless}: no `classes` and `anchor` lists, so its answers have no index and no baseline")
+    lines, by_id = check_one_variable(arms), {c["id"]: c for c in cases}
+    replies = {a["name"]: rows if isinstance(rows := results.get(a["name"]), dict) else {} for a in arms}
+    picks, torn = {arm: {} for arm in replies}, []
+    for arm, cid, row in ((arm, cid, row) for arm, rows in replies.items() for cid, row in rows.items()):
+        if cid in by_id and isinstance(row, dict):
+            try:
+                picks[arm][cid] = read_class_answer(arm, by_id[cid], row)
+            except Refusal as exc:
+                torn.append(f"unparsed {exc}")
+    lines += measure_parsed(arms, picks) + torn
+    try:
+        ids, unanswered = derive_paired_cases([c["id"] for c in cases], picks)
+    except Refusal as exc:   # an arm with no answer left, or no case every arm answered: each such arm is unarmed below
+        ids, unanswered = [], {arm: [c["id"] for c in cases if c["id"] not in rows] for arm, rows in picks.items()}
+        lines.append(f"unpaired {exc}")
+    paired, sent = [by_id[cid] for cid in ids], {a["name"]: a["dispatched"] for a in arms}
+    their_hits, their_named, anchor = measure_class_picks(paired, {c["id"]: c["anchor"] for c in paired})
+    verdicts = {}
+    for arm in picks:
+        hits, named, figure = measure_class_picks(paired, picks[arm])
+        lines.append(f"{render_population(ids, len(cases), unanswered, arm)} · {figure}")
+        verdicts[arm] = measure_class_verdict((hits, named), (their_hits, their_named), (len(picks[arm]), sent[arm]))
+    lines.append(f"paired {len(ids)} of {len(cases)} · anchor · {anchor}")
+    lines += [f"verdict {arm}: {verdict}" for arm, verdict in verdicts.items()]
+    return lines + [f"verdict bug-class-intent: {'armed' if set(verdicts.values()) == {'armed'} else 'unarmed'}"]
+
+
 #: A review-replay `candidates` entry's keys (TOOL-dFairHearing-23 S4); `arm` may be left out by a one-arm manifest.
 CANDIDATE_KEYS = {"case", "report", "matched", "arm"}
 
@@ -1136,7 +1317,7 @@ def measure_replay_experiment(manifest, arms, repo="."):
                 score = measure_known_set(known_set, text, read_matched_list(read_raw_output(c["matched"], repo))[1])
                 figures.append(f"known-set {a['name']} {c['case']}: " + " · ".join(f"{n} {k}/{t}" for n, k, t in score["figures"]))
             elif known_set is None:
-                replay, refusal = measure_replay(known_text, text, 10)
+                replay, refusal = measure_replay(known_text, text, 10, repo)
                 if refusal:
                     raise Refusal(f"candidates case {c['case']}: {refusal[0]} {refusal[1]}")
                 s = replay["score"]
@@ -1571,6 +1752,60 @@ def read_git_stdout(repo, *argv):
     if proc.returncode:
         raise Refusal(f"`git {' '.join(argv[:3])}` exited {proc.returncode}: {proc.stderr.strip()[:300] or 'no stderr'}")
     return proc.stdout
+
+
+def check_committed_source(src, repo="."):
+    """Refused unless `src` reads what a commit holds: a working-tree path whose bytes are HEAD's blob of it, a
+    `<rev>:<path>` whose rev is a commit, or a blob id HEAD's tree holds."""
+    if src.startswith("-"):
+        raise Refusal(f"cases {src!r}: a source opening `-` is refused")
+    path = pathlib.Path(src)
+    if path.is_file():
+        root = pathlib.Path(read_git_stdout(repo, "rev-parse", "--show-toplevel").strip()).resolve()
+        try:
+            rel = path.resolve().relative_to(root).as_posix()
+        except ValueError:
+            raise Refusal(f"cases {src}: outside the repository {root.as_posix()}") from None
+        held = read_git_stdout(root, "--literal-pathspecs", "ls-tree", "HEAD", "--", rel).split()
+        if len(held) < 3 or held[2] != read_git_stdout(root, "hash-object", "--", rel).strip():
+            raise Refusal(f"cases {src}: untracked, or modified since HEAD; commit the file, since the cases are fixed before the run")
+    elif HEX40.fullmatch(src):
+        if f" blob {src.lower()}\t" not in read_git_stdout(repo, "ls-tree", "-r", "--full-tree", "HEAD"):
+            raise Refusal(f"cases {src}: no file of HEAD's tree holds this blob")
+    else:
+        read_git_stdout(repo, "rev-parse", "--verify", "--quiet", src.partition(":")[0] + "^{commit}")
+
+
+def derive_tree_paths(case, trees):
+    """The paths `house_index.py --bench` laid out for `case` under `trees`, absolute: `tree`, `index` and, where the
+    case carries a `core_point_sha`, `core_tree`, its folder's one other tree. Refused naming the path that is absent."""
+    if not all(isinstance(case.get(k), str) and case[k] for k in ("short", "repo")):
+        raise Refusal(f"case {case['id']}: no `short` and `repo`, so --trees names no folder of it")
+    base = pathlib.Path(trees).resolve() / case["short"]
+    out = {"tree": base / case["repo"], "index": base / "house-index.md"}
+    if case.get("core_point_sha"):
+        other = [d for d in sorted(base.iterdir()) if d.is_dir() and d.name != case["repo"]] if base.is_dir() else []
+        if len(other) != 1:
+            raise Refusal(f"case {case['id']}: {base.as_posix()} holds {len(other)} other tree(s), not the one its `core_point_sha` names")
+        out["core_tree"] = other[0]
+    for key, path in out.items():
+        if not (path.is_file() if key == "index" else path.is_dir()):
+            raise Refusal(f"case {case['id']}: no `{key}` at {path.as_posix()}")
+    return {key: path.as_posix() for key, path in out.items()}
+
+
+def print_blind_cases(instance, src, trees=None, repo="."):
+    """`--blind`'s one line, printed only once every case has passed every rule."""
+    if instance not in INSTANCES:
+        raise Refusal(f"instance {instance!r}: not one of {', '.join(INSTANCES)}")
+    hook = INSTANCES[instance].get("case_input")
+    if hook is None:
+        raise Refusal(f"{instance} is not dispatchable: it declares no `case_input` hook, so nothing says what an agent may see of a case")
+    check_committed_source(src, repo)
+    cases = read_case_list(src, repo)
+    if not any(c.get("control") is True for c in cases) and not all(c.get("held_out") is True for c in cases):
+        raise Refusal(f"cases {src}: the corpus must carry controls, and no case of {len(cases)} has `control` true")
+    print(json.dumps([{"id": c["id"], "input": dict(hook(c), **(derive_tree_paths(c, trees) if trees else {}))} for c in cases]))
 
 
 def resolve_code_record():
@@ -2028,7 +2263,8 @@ def check_experiment(manifest, repo="."):
     return INSTANCES[instance]["experiment"](manifest, arms, repo)
 
 
-#: Each instance: its readers, its measures, its `case_evidence` hook, and its experiment manifest's
+#: Each instance: its readers, its measures, its `case_evidence` hook, its `case_input` hook where its cases are
+#: dispatched to agents, and its experiment manifest's
 #: keys, required then optional; any other key is refused, so a misspelt rule is never skipped.
 INSTANCES = {
     "review-replay": {"readers": (read_raw_output, parse_record_findings, parse_candidates, parse_known_set, read_matched_list),
@@ -2038,7 +2274,8 @@ INSTANCES = {
     "scouted-seam": {"readers": (read_raw_output, read_scouted_population, read_seam_row, read_judge_cell),
                      "measure": {"grade": measure_scouted_grade, "compare": measure_scouted_compare,
                                  "judged": measure_scouted_judged},
-                     "case_evidence": derive_scouted_evidence, "experiment": measure_scouted_experiment,
+                     "case_evidence": derive_scouted_evidence, "case_input": derive_scouted_seam_input,
+                     "experiment": measure_scouted_experiment,
                      "manifest": ({"instance", "cases", "results", "arms"}, {"heldOut", "judge", "union"})},
     "map-replay": {"readers": (read_raw_output, read_map_known, parse_record_findings, parse_candidates, read_transcript_calls),
                    "measure": derive_map_verdict,
@@ -2048,6 +2285,11 @@ INSTANCES = {
                     "measure": derive_code_verdict,
                     "case_evidence": derive_replay_evidence, "experiment": derive_code_verdict,
                     "manifest": ({"instance", "units", "candidates", "arms"}, set())},
+    "bug-class-intent": {"readers": (read_raw_output, read_scouted_population, read_class_answer),
+                         "measure": measure_class_verdict,
+                         "case_evidence": derive_class_evidence, "case_input": derive_class_input,
+                         "experiment": measure_class_experiment,
+                         "manifest": ({"instance", "cases", "results", "arms"}, set())},
 }
 
 
@@ -2208,7 +2450,8 @@ def run_selftest():
 
     def check_tag_section():
         want = [("x.md:[supervise] Relaunch, [spawn] first bullet", ("x.md", "[supervise]")), ("x.md:§2 [act]", ("x.md", "[act]")),
-                ("x.md:§2 S5", ("x.md", 2)), ("x.md:status header", None)]
+                ("x.md:§2 S5", ("x.md", "section.scope")), ("x.md:[section.gates] leg", ("x.md", "section.gates")),
+                ("x.md:status header", None)]
         bad = next((f"{ref!r} read as {extract_tag_ref(ref)!r}, not {w!r}" for ref, w in want if extract_tag_ref(ref) != w), None)
         if bad:
             return bad
@@ -2383,7 +2626,8 @@ def run_selftest():
     def check_tag_item_arm():
         """TOOL-dFairHearing-27 AC4: a ref naming an S, AC or F item and no tag keys on the section the item maps to,
         as `extract_section_ref` reads it; prose alone is None."""
-        want = [("x.md:AC3", ("x.md", 6)), ("x.md:S5 scope", ("x.md", 2)), ("x.md:F2", ("x.md", 8)), ("x.md:prose", None)]
+        want = [("x.md:AC3", ("x.md", "section.acceptance")), ("x.md:S5 scope", ("x.md", "section.scope")),
+                ("x.md:F2", ("x.md", "section.open-questions")), ("x.md:prose", None)]
         return next((f"{ref!r} read as {extract_tag_ref(ref)!r}, not {w!r}" for ref, w in want
                      if extract_tag_ref(ref) != w or extract_section_ref(ref) != w), None)
 
@@ -2887,6 +3131,170 @@ def run_selftest():
             path.write_text(text + "{torn\n", encoding="utf-8")
             return check_refused(lambda: measure_bytes_before_act(path), "torn line")
 
+    def build_blind_repo(tmp, cases):
+        """A scratch repository under `tmp` whose HEAD holds `cases.json`, and that file's path."""
+        root = derive_git_tree(pathlib.Path(tmp, "repo"), {"cases.json": json.dumps(cases)})
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t.test", "commit", "-q", "--no-verify", "-m", "cases"],
+                       capture_output=True, check=True)
+        return root, str(root / "cases.json")
+
+    def read_blind(*args, **kwargs):
+        """The list `print_blind_cases` prints for these arguments."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            print_blind_cases(*args, **kwargs)
+        return json.loads(out.getvalue())
+
+    blind = [{"id": "a", "short": "c01", "repo": "gov", "prompt": "p", "sha_before": "b" * 40, "ground_truth": [{"path": "x.py"}]},
+             {"id": "b", "short": "c02", "repo": "gov", "prompt": "q", "sha_before": "b" * 40, "ground_truth": [], "control": True,
+              "core_point_sha": "a" * 40}]
+
+    def check_blind_input_arm():
+        """No withheld key prints, an instance with no hook refuses, and so does a source modified since HEAD."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind)
+            got = read_blind("scouted-seam", src, repo=root)
+            leaked = sorted({k for c in got for k in c["input"]} & {"ground_truth", "control"})
+            if [sorted(c) for c in got] != [["id", "input"]] * 2 or [c["id"] for c in got] != ["a", "b"] or leaked:
+                return f"--blind printed {got!r}, a withheld key among {leaked}"
+            why = check_refused(lambda: read_blind("review-replay", src, repo=root), "review-replay", "not dispatchable")
+            if why:
+                return why
+            pathlib.Path(src).write_text(json.dumps(blind[1:]), encoding="utf-8")
+            return check_refused(lambda: read_blind("scouted-seam", src, repo=root), "modified since HEAD")
+
+    def check_blind_keys_arm():
+        """TOOL-dIndexedDesign-31: a planted key no tuple names never prints, though the deny-list it replaced prints it,
+        and a case whose required key is absent, or holds no non-empty string, refuses naming both."""
+        planted = {"hint", "probe_evidence"}
+        cases = [dict(c, slug="s", hint="x.py", probe_evidence="x.py ranked first") for c in blind]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, cases)
+            got = [list(c["input"]) for c in read_blind("scouted-seam", src, repo=root)]
+            if got != [list(SCOUTED_SEAM_INPUT_KEYS)] * 2:
+                return f"--blind printed the keys {got!r}, not the tuple's alone"
+            entry = INSTANCES["scouted-seam"]
+            held = entry["case_input"]
+            entry["case_input"] = lambda case: {k: v for k, v in case.items() if k not in ("ground_truth", "control")}
+            try:
+                loose = read_blind("scouted-seam", src, repo=root)
+            finally:
+                entry["case_input"] = held
+            if not all(planted <= set(c["input"]) for c in loose):
+                return f"the deny-list printed no planted key, so the fixture proves nothing: {loose!r}"
+        for key, first in (("sha_before", {k: v for k, v in blind[0].items() if k != "sha_before"}),
+                           ("prompt", dict(blind[0], prompt="")), ("repo", dict(blind[0], repo=None))):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, src = build_blind_repo(tmp, [first, blind[1]])
+                why = check_refused(lambda: read_blind("scouted-seam", src, repo=root), "case a", f"`{key}`")
+            if why:
+                return why
+        return None
+
+    def check_blind_controls_arm():
+        """A case set with no control refuses, and one held out on every case prints."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind[:1])
+            why = check_refused(lambda: read_blind("scouted-seam", src, repo=root), "must carry controls")
+        if why:
+            return why
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, [dict(blind[0], held_out=True)])
+            return None if len(read_blind("scouted-seam", src, repo=root)) == 1 else "the held-out set did not print"
+
+    def check_blind_trees_arm():
+        """Each input gains the paths of its trees and its index, and an absent index refuses naming its path."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind)
+            trees = pathlib.Path(tmp, "trees")
+            for rel in ("c01/gov", "c02/gov", "c02/core"):
+                (trees / rel).mkdir(parents=True)
+            for short in ("c01", "c02"):
+                (trees / short / "house-index.md").write_text("# House index\n", encoding="utf-8")
+            got = [c["input"] for c in read_blind("scouted-seam", src, trees, root)]
+            at = trees.resolve().as_posix()
+            if (got[0]["tree"], got[0]["index"], got[1].get("core_tree"), "core_tree" in got[0]) != (
+                    f"{at}/c01/gov", f"{at}/c01/house-index.md", f"{at}/c02/core", False):
+                return f"--trees gave {got!r}"
+            (trees / "c01" / "house-index.md").unlink()
+            return check_refused(lambda: read_blind("scouted-seam", src, trees, root), "case a", f"{at}/c01/house-index.md")
+
+    def build_class_case(cid, confirmed, anchor):
+        """One bug-class case over an index of twenty classes, `c0` to `c19`."""
+        return {"id": cid, "review": cid + ".md", "before": "b" * 40, "confirmed": confirmed, "anchor": anchor,
+                "control": not confirmed, "classes": [f"c{n}" for n in range(20)],
+                "input": {"spec": [cid], "index": "the index"}}
+
+    def measure_class_fixture(cases, answers):
+        """The experiment's lines over `answers`, `{arm: {case id: [class name, ...]}}`, each arm a rerun of the first."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, held in (("cases", cases), ("results", {arm: {cid: {"classes": [{"name": n, "why": "w"} for n in names]}
+                                                                    for cid, names in rows.items()} for arm, rows in answers.items()})):
+                pathlib.Path(tmp, name + ".json").write_text(json.dumps(held), encoding="utf-8")
+            arms = [{"name": arm, "base": None if k == 1 else next(iter(answers)), "dispatched": len(cases),
+                     "settings": {"variant": "intent", "effort": "medium", "rerun": k}} for k, arm in enumerate(answers, 1)]
+            return check_experiment({"instance": "bug-class-intent", "cases": str(pathlib.Path(tmp, "cases.json")),
+                                     "results": str(pathlib.Path(tmp, "results.json")), "arms": arms})
+
+    # The anchor names thirteen classes over the three cases and hits two of them, a precision of 15.4%.
+    class_cases = [build_class_case("a", ["c0", "c1"], ["c0", "c5", "c6", "c7", "c8"]),
+                   build_class_case("b", ["c2", "c3"], ["c2", "c5", "c6", "c7", "c8"]), build_class_case("c", [], ["c5", "c6", "c7"])]
+    arm_one = "intent@medium#1"
+
+    def check_class_refuses_arm():
+        """TOOL-dIndexedDesign-14 AC3: six classes, a class the index lacks, and an answer of another shape each refuse by arm and
+        case. TOOL-dIndexedDesign-38 AC17: such an answer leaves its case unparsed and the run standing, and an arm that parsed ten
+        of its cases, each with a hit and nothing else, reads unarmed. RED with the parsed test dropped from the verdict."""
+        good = {"a": ["c0", "c1"], "b": ["c2", "c3"], "c": []}
+        for cid, names, why in (("b", [f"c{n}" for n in range(6)], "the answer names 6 classes, past BUG_CLASS_CAP 5"),
+                                ("a", ["c99"], "the answer names c99, absent from the case's index")):
+            got = measure_class_fixture(class_cases, {arm_one: dict(good, **{cid: names})})
+            if got[1:3] != [f"parsed {arm_one}: 2 of 3", f"unparsed arm {arm_one} case {cid}: {why}"] or (
+                    got[-2:] != [f"verdict {arm_one}: unarmed — parsed 2 of 3", "verdict bug-class-intent: unarmed"]):
+                return f"an answer refused for case {cid} printed {got!r}"
+        many = [build_class_case(f"k{n}", ["c0"], ["c0" if n == 0 else "c9", "c5"]) for n in range(47)]
+        got = measure_class_fixture(many, {arm_one: {f"k{n}": ["c0"] for n in range(10)}})
+        if got[-2] != f"verdict {arm_one}: unarmed — parsed 10 of 47":
+            return f"ten parsed cases of forty-seven printed {got!r}"
+        got = measure_class_fixture(class_cases, {arm_one: {"a": ["c99"]}})
+        if got[-2] != f"verdict {arm_one}: unarmed — parsed 0 of 3":
+            return f"an arm with no answer left printed {got!r}"
+        return check_refused(lambda: read_class_answer(arm_one, class_cases[0], {"seams": []}), "case a", "no `classes` list")
+
+    def check_class_verdict_arm():
+        """TOOL-dIndexedDesign-14 AC3: an arm is armed on more hits, a higher precision and the floor together, and the instance
+        only where every rerun is. RED with the precision floor dropped, under which the 19% arm reads armed."""
+        win = {"a": ["c0", "c1", "c9", "c10", "c11"], "b": ["c2", "c3", "c9", "c10", "c11"], "c": []}
+        tie = {"a": ["c0"], "b": ["c2"], "c": []}
+        got = measure_class_fixture(class_cases, {arm_one: win})
+        want = ["arm intent@medium#1: base", "parsed intent@medium#1: 3 of 3",
+                "paired 3 of 3 · intent@medium#1 unanswered none · hits 4 · named 10 · precision 40%",
+                "paired 3 of 3 · anchor · hits 2 · named 13 · precision 15.4%",
+                "verdict intent@medium#1: armed", "verdict bug-class-intent: armed"]
+        if got != want:
+            return f"the winning arm printed {got!r}"
+        got = measure_class_fixture(class_cases, {arm_one: win, "intent@medium#2": tie})[-3:]
+        if got != ["verdict intent@medium#1: armed", "verdict intent@medium#2: unarmed — hits", "verdict bug-class-intent: unarmed"]:
+            return f"equal hits in one rerun printed {got!r}"
+        # Four hits in twenty-one names, 19%, against an anchor of one in twenty-five: only the floor stands between it and armed.
+        five = [build_class_case(cid, ["c0"], ["c0" if cid == "a" else "c9", "c5", "c6", "c7", "c8"]) for cid in "abcde"]
+        low = {cid: ["c0", "c1", "c2", "c3"] + (["c4"] if cid == "a" else []) for cid in "abcd"}
+        got = measure_class_fixture(five, {arm_one: dict(low, e=["c1", "c2", "c3", "c4"])})
+        if got[2].rpartition(" · ")[2] != "precision 19%" or got[-2] != "verdict intent@medium#1: unarmed — precision":
+            return f"a precision of 19% printed {got!r}"
+        return None
+
+    def check_class_blind_arm():
+        """TOOL-dIndexedDesign-14 AC4: `--blind` prints a case's `spec` and `index` alone, and an `input` of other keys refuses."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, class_cases)
+            got = read_blind("bug-class-intent", src, repo=root)
+            if got != [{"id": c["id"], "input": c["input"]} for c in class_cases]:
+                return f"--blind printed {got!r}"
+        leaky = [dict(class_cases[0], input=dict(class_cases[0]["input"], confirmed=["c0"])), class_cases[2]]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, leaky)
+            return check_refused(lambda: read_blind("bug-class-intent", src, repo=root), "case a", "`input`")
+
     arms = [("paired-refuses", check_paired_refuses), ("row-refuses", check_row_refuses), ("tag-section", check_tag_section),
             ("instances", check_instances_arm), ("scouted-proof", check_scouted_proof), ("conformance", check_conformance),
             ("deterministic", check_deterministic), ("experiment-evidence", check_evidence_arm),
@@ -2901,7 +3309,9 @@ def run_selftest():
             ("appendix-pipe", check_appendix_pipe_arm), ("appendix-break", check_appendix_break_arm),
             ("proof-pinned", check_proof_pinned_arm), ("map-known", check_map_known_arm), ("map-verdict", check_map_verdict_arm),
             ("map-experiment", check_map_experiment_arm), ("map-noise", check_map_noise_arm),
-            ("map-transcript", check_map_transcript_arm),
+            ("map-transcript", check_map_transcript_arm), ("blind-input", check_blind_input_arm),
+            ("blind-keys", check_blind_keys_arm), ("blind-controls", check_blind_controls_arm), ("blind-trees", check_blind_trees_arm),
+            ("class-refuses", check_class_refuses_arm), ("class-verdict", check_class_verdict_arm), ("class-blind", check_class_blind_arm),
             *((f"code-{plant}", lambda plant=plant: check_code_plant(plant)[1]) for plant in CODE_PLANTS)]
     passed = skipped = ran = 0
     for name, arm in arms:
@@ -2937,6 +3347,8 @@ def main(argv):
     ap.add_argument("--window", type=int, default=10)
     ap.add_argument("--experiment", metavar="SRC")
     ap.add_argument("--repo", default=".")
+    ap.add_argument("--blind", nargs=2, metavar=("INSTANCE", "SRC"))
+    ap.add_argument("--trees", metavar="DIR")
     ap.add_argument("--design-recall", action="store_true")
     ap.add_argument("--key", metavar="FILE")
     ap.add_argument("--seed", metavar="MODE")
@@ -2947,6 +3359,15 @@ def main(argv):
     args = ap.parse_args(argv)
     if args.selftest:
         return run_selftest()
+    if args.trees and not args.blind:
+        ap.error("--trees is --blind's")
+    if args.blind:
+        try:
+            print_blind_cases(*args.blind, args.trees, args.repo)
+        except Refusal as exc:
+            print(f"replay_scorer: REFUSED — {exc}", file=sys.stderr)
+            return 2
+        return 0
     if (args.corpus or args.fixture or args.plant) and args.instance != "code-replay":
         ap.error("--corpus, --fixture and --plant are the code-replay instance's")
     if args.instance == "code-replay" and not args.experiment:
@@ -3010,8 +3431,8 @@ def main(argv):
     instance = INSTANCES.get(args.instance)
     if instance is None:
         ap.error(f"--instance must name one of {', '.join(INSTANCES)}, not {args.instance!r}")
-    if args.instance == "map-replay":
-        ap.error("map-replay is scored as --experiment <src> alone, over a manifest whose instance is map-replay")
+    if args.instance in ("map-replay", "bug-class-intent"):
+        ap.error(f"{args.instance} is scored as --experiment <src> alone, over a manifest whose instance is {args.instance}")
     try:
         if args.instance == "scouted-seam":
             verb = next((v for v in ("grade", "compare", "judged") if getattr(args, v)), None)
@@ -3029,14 +3450,15 @@ def main(argv):
     except Refusal as exc:
         print(f"replay_scorer: REFUSED — {exc}", file=sys.stderr)
         return 2
-    replay, refusal = instance["measure"](known_text, cand_text, args.window)
+    replay, refusal = instance["measure"](known_text, cand_text, args.window, args.repo)
     if refusal:
         side, err = refusal
         print(f"replay_scorer: REFUSED {side} {args.known if side == 'known' else args.candidate} — {err}", file=sys.stderr)
         return 2
     # The printer stays in the instance's adapter (it imports this module), so it is imported here, at use.
     from review_replay import print_score
-    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"])
+    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"],
+                replay["canon"])
     return 0
 
 

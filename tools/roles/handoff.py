@@ -181,9 +181,10 @@ THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot 
 (`### row contract`, with a population, then `### return-schema`), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
-`### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
-where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
-refuses is exit 1, writing nothing. An item's order closes the slot with `### instructions`
+`### Bug classes`, or, in a `gov-spec-writer` order handed no spec, over those the unit's newest scout record names
+(TOOL-dIndexedDesign-14): `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
+where neither names one, `not-installed: <fallback>` with no such kit; a name that kit refuses is exit 1, writing
+nothing. An item's order closes the slot with `### instructions`
 (TOOL-dFurnishedOrders-18), the instruction units the order's feature tags add to the role's load set, as
 `instructions.slices` says. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
 with `### memory`, the `--read` list, and `### code-notes`, the bundles of the order's feature tags as
@@ -577,13 +578,57 @@ ROW_CONTRACT_HEAD = "### row contract"
 RETURN_SCHEMA_HEAD = "### return-schema"
 RETURN_SCHEMA_LEAD = ("The JSON of your return passes this schema, and a return with no JSON holds its rows as `- ` lines "
                       "of a `## %s` section, empty where you establish none.")
+#: What says a spec is still the scaffold `gov_record.py new spec` writes (TOOL-aLeanOrder-1): the slot opener the
+#: memory-tree kit's `gen_build_index.FILL_MARKER` names, spelled here since that import loads the whole index
+#: generator. Arm 79 of this kit's adopter self-test reads a real scaffold, so a marker that moves reds it.
+SCAFFOLD_MARKER = "<fill:"
+#: The program `render_scaffold_texts` looks for beside this kit, whose commands the texts below name.
+SPEC_CHECKER = "check-spec-tokens.py"
+#: The three texts of a spec writer's order over an unfilled scaffold (TOOL-aLeanOrder-1 §4 "The texts"), as they were
+#: tested: that unit's trial-instruments record holds the originals and its spec lists every departure, so a reworded line
+#: is an untested one. Arm 79 fills a scaffold by `CLOSING_TEXT`.
+COMPLETE_TEXT = """\
+This order is complete. Your role text says who you are. No step, check, record or reading that it names is owed for this job unless this order
+names it too, and where the two differ this order wins."""
+CLOSING_HEAD = "### closing the pass"
+CLOSING_TEXT = CLOSING_HEAD + """
+
+The spec file is scaffolded with every heading it needs. Replace each `%(marker)s ...>` and add bullets where a section needs more; add, rename and
+drop no `##` heading. You run no checker and write no other file. The harness runs every check on the spec after you return, and comes back
+to you only with a fault. Read no guide, no template and no older spec to learn the form. These lines are all of it:
+
+- **Header**: the status OPEN becomes SPECCED and the date becomes today's. Nothing else on that line changes.
+- **Scope**: `- **S1** — <what is built>. Observed by AC1.`, or `NOT OBSERVED: <why>` in place of the criterion.
+  An item that retires, removes or replaces a backticked name adds `**Readers:** by name: <each file or name that spells it, in backticks, a path with no #symbol, or READER NOT IN TREE and why> by value: <each reader of its value, in backticks, or NO VALUE READERS and why>`.
+- **Files touched**: one backticked path a bullet, all of them, tests and help pages too.
+- **Acceptance**: `- **AC1** — When `<command>` runs, <what it shows>.` and under it `  Red when: <the break that turns it red>.` No criterion runs
+  a whole suite. No other line of the file starts with `AC1` or another criterion's label.
+- **Gates**: one line of backticked leg names and `·`, holding every leg that `python %(checker)s --legs-for <each file touched>` prints without the word `broad`. Where it prints none, or refuses because every path is new, name one leg of `%(legs)s` that grades the change. A leg with no guard will do, and the line is never empty. A new test arm adds a line
+  `New arm: <suite path> · covers <AC ids> · <what stages its failing case> · <floor to move, or none>`.
+- **Open questions**: one bullet a fork, or `none`. A fork is a choice you cannot derive from the goal, the code or the records. State each one here, never in the design alone, its options ranked most feature-rich first. Before you settle any, run `python %(handoff)s owner-question --kind fork --build %(slug)s`, once.
+  Where it prints `resolve`, the first option is the pick:
+  `- **F1** — <question> (a) <option>. (b) <option>. RESOLVED (agent, <date>, delegated): (a) — <why>. options: (a) > (b) · pick: (a) · admitted-by: principle.p18`
+  On any other answer, a refusal too, the fork is not yours: leave it open, and name it in `summary`:
+  `- **F1** — <question> (a) <option>. (b) <option>. Recommended: (a) — <why>.`
+- A claim about code cites `path#symbol`. Every number with a unit, a second or a count of files, has PINNED and its date on its own line.
+
+Return one JSON object, and nothing after it:
+`{"outcome": "done", "authored": ["%(unit)s"], "alreadyPresent": [], "refused": [], "summary": "<two sentences> Owed by the dispatcher: python %(checker)s --run-checks %(spec)s. Send red lines back to this same agent.", "establishes": [<rows by the schema below, or none>]}`
+A handed fact you found false and worked past is a `repair` row there."""
+BUDGET_HEAD = "### your budget"
+BUDGET_TEXT = BUDGET_HEAD + """
+
+A pass like this takes 15 to 25 calls. At call 30 stop, leave what stands in the file, and return with `authored` empty and the unit in `refused` as `<unit> · blocked: <what is missing and what it needs>`. `summary` still ends with the owed command.
+Read what the order names and what the design changes. Probe a claim where the design falls if it is wrong, and take the rest from the
+code you read. A fixture that runs for minutes is the builder's: name it in the criterion and do not run it whole."""
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
                      **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"), "### bug-classes": "boundaries",
                      "### instructions": "boundaries",
                      "### framing:job": "role", "### framing:open": "material",
                      "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
-                     ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
+                     ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream",
+                     CLOSING_HEAD: "contract", BUDGET_HEAD: "return"}
 #: A population entry is a line opening with this (main-loop decision 2026-11-23, item 1); past
 #: `lib.FRAME_LIST_BOUND` entries the block closes with the overflow line, naming where the full list is.
 POPULATION_ENTRY = "- "
@@ -1458,6 +1503,61 @@ def resolve_unit_spec(root, memory_root, slug, unit):
     return found[0] if found else None
 
 
+def check_utc_stamp(value):
+    """Whether `value` is a UTC stamp, `YYYY-MM-DDTHH:MM:SSZ`, the one shape `owner-question --since` takes. `strptime`
+    takes an unpadded field, which the round trip refuses."""
+    try:
+        return datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z" == value
+    except ValueError:
+        return False
+
+
+def read_run_start(root, build, session=None):
+    """The start of the unattended run of `build` that `session` holds, or None (TOOL-aLeanOrder-1): `lease-utc` under
+    `## Run facts` of the build's `RUN.md`, `session` this process's own for None. None where `build` may name no folder, the file
+    does not read, its `phase` is absent, held, landing or terminal, its `session` is another, or its stamp is of
+    another shape, so the caller answers as with no run. The unattended driver passes the same two facts itself.
+    WHAT THIS DOES NOT CHECK: that a run whose record still reads live is running."""
+    conf = root / ".memory-tree.conf"
+    memory_root = lib.read_conf_key(conf, "MEMORY_ROOT") if conf.is_file() else None
+    session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not (build and session and memory_root and PATH_ID_RE.match(build)):
+        return None
+    try:
+        text = lib.load_text(root / memory_root / "builds" / build / "RUN.md")
+    except (lib.RolesError, ValueError):
+        return None
+    facts = {}
+    for key, value in re.findall(r"(?m)^(phase|session|lease-utc): *(.*)$", extract_card_section(text, "Run facts") or ""):
+        facts.setdefault(key, value.strip())
+    if facts.get("phase", "") in ("", "HELD", "LANDING", "LANDED", "ABORTED") or facts.get("session") != session:
+        return None
+    start = facts.get("lease-utc", "")
+    return start if check_utc_stamp(start) else None
+
+
+def render_scaffold_texts(root, memory_root, slug, role, unit, item):
+    """`(opening, blocks)`, what a spec writer's order over an unfilled scaffold adds (TOOL-aLeanOrder-1): the paragraph
+    its opening leads with, `COMPLETE_TEXT`, and `CLOSING_TEXT` and `BUDGET_TEXT` as `render_handoff`'s authored blocks.
+    `("", [])`, which leaves the order as it was, unless `role` is the spec writer, `item` is None, `SPEC_CHECKER` stands
+    beside this kit and `resolve_unit_spec` finds one spec holding `SCAFFOLD_MARKER` on a line outside every fence; it finds
+    none for a `unit` of None. Two specs of the unit are no refusal here, since such an order renders."""
+    checker = KIT_DIR.parent / SPEC_CHECKER
+    if role != "gov-spec-writer" or item is not None or not checker.is_file():
+        return "", []
+    try:
+        spec = resolve_unit_spec(root, memory_root, slug, unit)
+    except lib.RolesError:
+        return "", []
+    if spec is None or not any(SCAFFOLD_MARKER in (line or "")
+                               for _n, line in lib.read_unfenced_lines(lib.load_text(root / spec))):
+        return "", []
+    paths = {"checker": checker, "spec": root / spec, "handoff": KIT_DIR / "handoff.py", "legs": KIT_DIR.parent / lib.GATE_MANIFEST}
+    closing = CLOSING_TEXT % {"marker": SCAFFOLD_MARKER, "unit": unit, "slug": slug,
+                              **{name: lib.render_script_path(root, path) for name, path in paths.items()}}
+    return COMPLETE_TEXT, [(FRAME_BLOCK_SLOTS[CLOSING_HEAD], closing, None), (FRAME_BLOCK_SLOTS[BUDGET_HEAD], BUDGET_TEXT, None)]
+
+
 def check_batch_bound(root, dest, item, units, inputs):
     """RolesError unless one prompt-writer call may frame every unit of `units` for the role `dest`
     (TOOL-dFurnishedOrders-2 S1 S2 S5): `prompts.batch` reads `per-batch`, a missing policy kit reading `per-task`; the
@@ -1922,30 +2022,37 @@ def render_repair_part(root, head, repair):
     return "### %s\n\n%s\n\n%s" % (head, line, fence), fence
 
 
-def read_bug_class_slot(root, inputs):
+def read_bug_class_slot(root, inputs, role=None, slug=None, unit=None):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
-    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
-    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run by `lib.run_slot_reader` under
-    CHECKER_BOUND_S, fills it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
-    RolesError naming the spec and why, so an unknown class is never an empty slot."""
-    if not inputs.get("spec"):
-        return lib.render_slot("bug-classes", "searched-empty")
-    rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. A
+    `gov-spec-writer` order handed no spec carries the classes the unit's newest scout record names instead
+    (`lib.read_scout_bug_class_names`, TOOL-dIndexedDesign-14 S11). The memory-tree kit's `gotchas.py --for-names`,
+    found by `resolve_kit_dir` and run by `lib.run_slot_reader` under CHECKER_BOUND_S, fills it; no such kit is
+    `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises RolesError naming the spec or
+    the scout record and why, so an unknown class is never an empty slot."""
+    head = lib.BUG_CLASS_HEAD
     try:
-        names = lib.read_bug_class_names(text)
-    except lib.RolesError as exc:
-        raise lib.RolesError("%s: %s" % (rel, exc))
-    if not names:
-        return lib.render_slot("bug-classes", "searched-empty")
-    try:
+        if inputs.get("spec"):
+            rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+            try:
+                names = lib.read_bug_class_names(text)
+            except lib.RolesError as exc:
+                raise lib.RolesError("%s: %s" % (rel, exc))
+        elif role == "gov-spec-writer":
+            head = "## Bug classes"
+            rel, names = lib.read_scout_bug_class_names(root, slug, unit)
+        else:
+            names = []
+        if not names:
+            return lib.render_slot("bug-classes", "searched-empty")
         script = lib.resolve_kit_dir("memory-tree", "gotchas.py", KIT_DIR) / "gotchas.py"
     except LookupError:
-        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the spec's ### Bug classes")
+        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the %s's %s"
+                               % ("spec" if inputs.get("spec") else "newest scout record", head))
     said, why = lib.run_slot_reader([script, "--for-names", *names], root, CHECKER_BOUND_S,
-                                    "%s: the lookup of its %s refused" % (rel, lib.BUG_CLASS_HEAD))
+                                    "%s: the lookup of its %s refused" % (rel, head))
     if why or not said.strip():
-        raise lib.RolesError("%s: its %s could not be looked up — %s"
-                             % (rel, lib.BUG_CLASS_HEAD, why or "gotchas.py printed nothing"))
+        raise lib.RolesError("%s: its %s could not be looked up — %s" % (rel, head, why or "gotchas.py printed nothing"))
     return lib.render_slot("bug-classes", "filled", said.strip())
 
 
@@ -2077,7 +2184,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     since no reader maps an order to its features yet, and no flag takes one (TOOL-dFurnishedOrders-18 S3).
     `batch` the units of a `--for` render framing several, `unit` then None (TOOL-dFurnishedOrders-2 S1): one
     `### input:work-order:<unit>` block each, in that order, its spec `resolve_unit_spec`'s, once `check_batch_bound`
-    admits them."""
+    admits them. An order for the spec writer over an unfilled scaffold carries `render_scaffold_texts`' texts too
+    (TOOL-aLeanOrder-1)."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
@@ -2458,7 +2566,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                    for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
                    for head in [text.split("\n", 1)[0]]]
     if unit:   # TOOL-dFurnishedOrders-4 S4: a core field, so every order for a unit carries it, whatever its state
-        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs), None))
+        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs, role, slug, unit), None))
     if declaration is not None:   # TOOL-dFurnishedOrders-18 S2: the units the order's features add, closing `boundaries`
         blocks.append((FRAME_BLOCK_SLOTS["### instructions"], render_order_instructions(root, role, item, features), None))
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
@@ -2466,6 +2574,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
     if any(b[0] == "population" for b in blocks):
         blocks.append((FRAME_BLOCK_SLOTS[ROW_CONTRACT_HEAD], render_row_contract(template), None))
+    complete, texts = render_scaffold_texts(root, memory_root, slug, role, unit, item)   # TOOL-aLeanOrder-1
+    blocks += texts
     if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
         handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
         handed = list(dict.fromkeys(handed + problem_ids))   # as `lib.read_upstream_rows` reads them back
@@ -2504,6 +2614,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                else "This handoff is for build `%s`, and frames one task for each of the units %s."
                % (slug, ", ".join("`%s`" % uid for uid in batch)) if batch
                else "This handoff is for build `%s`, and names no single unit." % slug)
+    if complete:
+        opening = complete + "\n\n" + opening
     # TOOL-dTotalRecall-4 S6: the agent's root, by `builds.agent-root`.
     agent_root = read_agent_root(root, notes)
     opening += "\n" + (AGENT_ROOT_LINES[agent_root] % ("%s/builds/%s/README.md" % (memory_root, slug))
@@ -2826,6 +2938,56 @@ def derive_shape_digest(harness, workflow, root=".", model=None):
         parts["experiment"] = {"cases": text.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
                                "variants": table.get("variants")}
     return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
+
+
+#: The two sections every variants file holds beside its variants' (TOOL-dIndexedDesign-5 S5): the one schema
+#: every variant answers on, and the outcome that loses, stated before the run.
+VARIANTS_SECTIONS = ("Returns", "Losing")
+
+
+def read_variant_blocks(root, table, workflow):
+    """`{heading: body}` of the variants file beside the `cases` file of an experiment's `table`, its bytes HEAD's:
+    one `## ` section per listed variant and each of VARIANTS_SECTIONS, a heading inside a fence read as text.
+    RolesError naming the file and what is wrong with it, an uncommitted edit among them, since the file is the
+    experiment's pre-registration."""
+    cases = pathlib.PurePosixPath(str(table.get("cases")))
+    rel = cases.with_name(cases.stem + "-variants.md").as_posix()
+    where = "the experiment %s's variants file %s" % (workflow, rel)
+    if not (pathlib.Path(root) / rel).is_file():
+        raise lib.RolesError("%s is absent" % where)
+    held, _why = lib.run_slot_reader(["rev-parse", "--verify", "-q", "HEAD:" + rel], root, lib.CODE_BOUND_S, program="git")
+    if not held.strip():
+        raise lib.RolesError("%s is untracked at HEAD: commit it before the run" % where)
+    if read_git_stdout(root, "hash-object", "--", rel).strip() != held.strip():
+        raise lib.RolesError("%s is modified since HEAD: commit it before the run" % where)
+    text = lib.load_text(pathlib.Path(root) / rel).replace("\r\n", "\n")
+    lines, heads = text.split("\n"), [(n, ln[3:].strip()) for n, ln in lib.read_unfenced_lines(text) if ln and ln.startswith("## ")]
+    blocks = {}
+    for (n, head), (end, _next) in zip(heads, heads[1:] + [(len(lines) + 1, None)]):
+        if head in blocks:
+            raise lib.RolesError("%s repeats the section ## %s" % (where, head))
+        blocks[head] = "\n".join(lines[n:end - 1]).strip()
+    want = [*map(str, table.get("variants") or ()), *VARIANTS_SECTIONS]
+    bad = (["holds no ## %s section, or an empty one" % head for head in want if not blocks.get(head)]
+           + ["holds the section ## %s, which names no listed variant" % head for head in blocks if head not in want])
+    if bad:
+        raise lib.RolesError("\n".join("%s %s" % (where, what) for what in bad))
+    return blocks
+
+
+def print_experiment_args(workflow, root="."):
+    """Print the experiment harness's `table` argument for the composed entry `workflow` as one line of sorted JSON,
+    `{"blocks", "stages", "table"}` (TOOL-dIndexedDesign-5 S5). The table is printed as the composition holds it and
+    never graded, which R9 does; RolesError on an unknown name, an entry of another kind, one holding no table, or
+    what `read_variant_blocks` refuses."""
+    entry = next((w for w in load_composition(root)[1] if w.get("name") == workflow), None)
+    if entry is None:
+        raise lib.RolesError("no workflow named %s in the composition" % workflow)
+    if entry.get("kind") != "experiment" or not isinstance(entry.get("experiment"), dict):
+        raise lib.RolesError("the workflow %s is of kind %s and holds %s [workflow.experiment] table; experiment-args reads "
+                             "an experiment entry" % (workflow, entry.get("kind"), "a" if "experiment" in entry else "no"))
+    write_json_line({"blocks": read_variant_blocks(root, entry["experiment"], workflow),
+                     "stages": lib.derive_stage_map(entry), "table": entry["experiment"]})
 
 
 def print_role_efforts(model, root):
@@ -4302,6 +4464,7 @@ def main(argv):
     sd.add_argument("workflow")
     sd.add_argument("--model")
     sd.add_argument("--json", action="store_true")
+    sub.add_parser("experiment-args").add_argument("workflow")
     sub.add_parser("role-efforts").add_argument("--model")
     sub.add_parser("check").add_argument("file")
     sub.add_parser("frame").add_argument("file", help="the prompt writer's own handoff; the framing is read from stdin")
@@ -4325,9 +4488,12 @@ def main(argv):
     cf.add_argument("--object", action="store_true")
     oq = sub.add_parser("owner-question")
     oq.add_argument("--kind", required=True)
-    oq.add_argument("--build", help="the build whose attendance override is read; the policy value without it")
-    oq.add_argument("--session", help="the session whose turns are read, default this one")
-    oq.add_argument("--since", help="the run's start, YYYY-MM-DDTHH:MM:SSZ: only an owner turn after it attends")
+    oq.add_argument("--build", help="the build whose attendance override is read, and whose live run gives the default "
+                                    "of --since where the session asked about holds it; the policy value without it")
+    oq.add_argument("--session", help="the session whose turns are read, and that has to hold the run of --build, default "
+                                      "this one")
+    oq.add_argument("--since", help="the run's start, YYYY-MM-DDTHH:MM:SSZ: only an owner turn after it attends; default "
+                                    "the lease-utc of the live run of --build that the session holds")
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
@@ -4385,13 +4551,8 @@ def main(argv):
             sent[name] = value
         if "question" not in sent:
             ap.error("send takes --input question=<file>")
-    if a.verb == "owner-question" and a.since is not None:
-        try:
-            since = datetime.datetime.strptime(a.since, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z"
-        except ValueError:
-            since = None
-        if since != a.since:   # strptime takes an unpadded field, which the round trip refuses
-            ap.error("--since '%s' is not a UTC stamp, YYYY-MM-DDTHH:MM:SSZ" % a.since)
+    if a.verb == "owner-question" and a.since is not None and not check_utc_stamp(a.since):
+        ap.error("--since '%s' is not a UTC stamp, YYYY-MM-DDTHH:MM:SSZ" % a.since)
     if a.verb == "route-repair":
         if not SLUG_RE.match(a.build):
             ap.error("--build '%s' is not a slug of letters" % a.build)
@@ -4430,7 +4591,7 @@ def main(argv):
         ap.error("--json writes nothing: --write adds the text form's lines to the agent ledger, so drop one")
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
-    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "role-efforts"):
+    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "experiment-args", "role-efforts"):
         try:
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
@@ -4449,6 +4610,9 @@ def main(argv):
                     write_json_line({"shape": shape, "shape-parts": parts})
                 else:
                     print(shape)
+                return 0
+            if a.verb == "experiment-args":
+                print_experiment_args(a.workflow, root)
                 return 0
             if a.verb == "stage-efforts":
                 print_stage_efforts(a.workflow, a.model, root)
@@ -4554,8 +4718,9 @@ def main(argv):
         # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing `<answer> · <source>`, the
         # source `derive_attended`'s, and holding no rule of its own; a refusal, an unknown kind included, exits 2
         # naming it. No flag says whether the owner attends (TOOL-dFurnishedOrders-16 S3).
+        # A build named with no `--since` has its run's start read here (TOOL-aLeanOrder-1).
         try:
-            attended, source = lib.derive_attended(root, a.session, a.build, a.since)
+            attended, source = lib.derive_attended(root, a.session, a.build, a.since or read_run_start(root, a.build, a.session))
             answer = lib.resolve_owner_question(a.kind, attended, root)
             sys.stdout.buffer.write(("%s · %s\n" % (answer, source)).encode("utf-8"))
         except lib.RolesError as e:

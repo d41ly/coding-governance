@@ -13,14 +13,18 @@ version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
 # class through that kit's `loop_lib.py --grade-site`, the one reader of the alias rows and the actor list.
 # `playbook-render` since KICK-dKeptSession-44 S27: `check_fleet_tag` reads the fleet registry through
 # that kit's `read_fleet` for every `node:<tag>` recipient `check_mail_recipient` admits (KICK-dKeptSession-28).
-requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbook-render"]
+# `policy` since TOOL-dIndexedDesign-16: each Design exit reads `design.coverage`, which refuses where it is not read.
+requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbook-render", "policy"]
 # PLAY-dOrderedCharter-17: each edge to a non-core kit is a declared slot with its fallback.
 optional = [
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "the close prints no drift delta, said" },
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "no run record is owed, said" },
+  { part = "unattended.sh", point = "point.runtime.cadence", fallback = "no improvement step is owed, so the closing round is recorded as before" },
+  { part = "unattended.test.sh", point = "point.runtime.cadence", fallback = "the improvement step arms skip with the slot line, their assertions counted" },
   { part = "unattended.test.sh", point = "point.runtime.install-target", fallback = "the dispatch arms announce their skip" },
   { part = "unattended.test.sh", point = "point.runtime.reading", fallback = "the run-record and drift-delta arms skip with the slot line, their assertions counted" },
   { part = "unattended.test.sh", point = "point.memory.consult", fallback = "the conf-spelling arm's MAP_ROOT half skips, said, its assertions counted" },
+  { part = "check-brief-recorded.test.sh", point = "point.flow.leg-pack", fallback = "the whole-fork-count and walk arms skip, said, no arm counted" },
 ]
 
 [[files]]
@@ -302,6 +306,7 @@ name = "playbook validity gate"
 subject = "repo"
 purpose = "grades the validity of every playbook and the kit fixture"
 argv = ["bash", "{kit}/check-playbook.sh"]
+pack = "design"
 guard = []
 red_after_land = true
 stage = ["step.test"]
@@ -310,6 +315,26 @@ stage = ["step.test"]
 guard = []
 chunk = "declarations"
 ceiling = 4940
+
+# the SET CHECK, the same script's `--sets` mode: the validity gate above classifies a set record's states and
+# this leg reds them, so a set verdict over pieces that have since changed cannot land green.
+[[gate_leg]]
+name = "playbook set check"
+tag = "leg.unattended.playbook-set-check"
+tests = ["feature.playbook-mode"]
+purpose = "reds a superseded, failed or orphaned playbook set record"
+argv = ["bash", "{kit}/check-playbook.sh", "--sets"]
+subject = "repo"
+pack = "design"
+guard = []
+red_after_land = true
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+guard = []
+chunk = "declarations"
+ceiling = 300
 
 [[gate_leg]]
 tag = "leg.unattended.pass-order-history"

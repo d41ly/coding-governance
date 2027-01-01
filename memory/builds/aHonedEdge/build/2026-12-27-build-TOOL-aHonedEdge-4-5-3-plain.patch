@@ -1,0 +1,314 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From 0154f68fbf95c071a29003ebce75b4b3d1ab502c Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:30 +0200
+Subject: [PATCH] govkit: selfcheck and epoch read the index's path list once a
+ run
+
+`tracked` started `git ls-files` at every call, and `resolve_rule_pool` calls it for each `**` rule each
+time an entry is resolved. `main` now holds the list for the two verbs that move no index; every other verb,
+`selfcheck --write` and an in-process caller read through as before.
+
+Class: needless process spawns
+Predicted: `govkit.py selfcheck` starts one `git ls-files -z` through `tracked`, where it started one for every `**` rule at every resolution of its entry
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..05dac816cc 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -525,10 +525,18 @@ def git(root: pathlib.Path, *args: str) -> str:
+     return out.stdout
+ 
+ 
++# The lists `tracked` read this run, held for the two verbs that resolve every entry and move no index:
++# `main` sets a dict for `selfcheck` and `epoch`, and None, which reads through, for every other call.
++_TRACKED_HELD: dict[tuple[str, str | None], list[str]] | None = None
++
++
+ def tracked(root: pathlib.Path, at: str | None = None) -> list[str]:
+     """The index's paths, or with `at` the paths the tree at that commit holds (TOOL-dSafePassage-65 S2)."""
+-    args = ("ls-tree", "-r", "--name-only", "-z", at) if at else ("ls-files", "-z")
+-    return [p for p in git(root, *args).split("\0") if p]
++    held = {} if _TRACKED_HELD is None else _TRACKED_HELD
++    if (str(root), at) not in held:
++        args = ("ls-tree", "-r", "--name-only", "-z", at) if at else ("ls-files", "-z")
++        held[str(root), at] = [p for p in git(root, *args).split("\0") if p]
++    return held[str(root), at]
+ 
+ 
+ # ------------------------------------------------------------------------------------- the model
+@@ -15395,6 +15403,9 @@ def cmd_contribute(root: pathlib.Path, target: pathlib.Path) -> int:
+ 
+ 
+ def main(argv: list[str]) -> int:
++    global _TRACKED_HELD
++    # `selfcheck --write` stages the pin file, so it reads the index again each time.
++    _TRACKED_HELD = {} if argv[:1] in (["selfcheck"], ["epoch"]) and "--write" not in argv else None
+     if not argv or argv[0] in ("-h", "--help"):
+         sys.stderr.write(USAGE)
+         return 0 if argv else 2
+-- 
+2.56.1.windows.1
+
+From c564bdd1e0f1be82bd5534301715a2532dfc9333 Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:31 +0200
+Subject: [PATCH] govkit: selfcheck 5c reads each claimed file once for both
+ marker directions
+
+The forward and the reverse arm each opened and scanned every claimed file for `gov:kit` markers. One pass
+now holds the matches and both arms read them. `_owner`, whose values nothing read, goes with it.
+
+Class: repeated reads or parses
+Predicted: `govkit.py selfcheck` opens each file a kit claims one time fewer, and the file is 12 lines shorter
+Claims: work, size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 30 +++++++++---------------------
+ 1 file changed, 9 insertions(+), 21 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..ce5db1d7f1 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -30,6 +30,7 @@ EVERY REFUSAL PRINTS ITS OWN MESSAGE AND IS COUNTED. Exit 0 clean, 1 findings, 2
+ from __future__ import annotations
+ 
+ import ast
++import contextlib
+ import functools
+ import hashlib
+ import importlib.util
+@@ -2507,10 +2508,11 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # The basis is `derive_marker_basis`, which `selfcheck --fix` writes through too
+     # (TOOL-aMendedFleet-64 S1): one population, so the fixer writes exactly what is graded.
+     _claimed = derive_marker_basis(root, descs)
+-    _owner: dict[str, str] = {}
+-    for eid, files in _claimed.items():
+-        for f in files:
+-            _owner.setdefault(f, eid)
++    # Each claimed file is read once, for both directions below; one that cannot be read carries nothing.
++    _marks: dict[str, list[re.Match]] = {}
++    for f in set().union(*_claimed.values()):
++        with contextlib.suppress(OSError):
++            _marks[f] = list(_mk.finditer((root / f).read_text(encoding="utf-8", errors="replace")))
+     for eid, (d, _dp) in sorted(descs.items()):
+         vf = d.get("version_from") or {}
+         if "none" in vf or not vf.get("file"):
+@@ -2521,14 +2523,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             continue
+         want, seen = _m.group(1), 0
+         for f in sorted(_claimed[eid]):
+-            fp = root / f
+-            if not fp.is_file():
+-                continue
+-            try:
+-                txt = fp.read_text(encoding="utf-8", errors="replace")
+-            except OSError:
+-                continue
+-            for hit in _mk.finditer(txt):
++            for hit in _marks.get(f, ()):
+                 if hit.group(1) != eid:
+                     continue
+                 seen += 1
+@@ -2557,15 +2552,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # marker for an entry that neither claims it nor declares it a carrier is a marker nothing can
+     # keep true: whichever entry bumps, this file is not in its basis. Scoped to KNOWN entry ids, so
+     # a marker for something outside the registry is not read as a claim about the registry.
+-    for f in sorted(_owner):
+-        fp = root / f
+-        if not fp.is_file():
+-            continue
+-        try:
+-            txt = fp.read_text(encoding="utf-8", errors="replace")
+-        except OSError:
+-            continue
+-        for hit in _mk.finditer(txt):
++    for f in sorted(_marks):
++        for hit in _marks[f]:
+             mid = hit.group(1)
+             if mid in descs and f not in _claimed.get(mid, set()):
+                 r.fail(f"'{f}' carries `gov:kit {mid}@{hit.group(2)}` but entry '{mid}' neither "
+-- 
+2.56.1.windows.1
+
+From 1e00c5be51c1fca11be781531780aa6c48167db0 Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:31 +0200
+Subject: [PATCH] govkit: selfcheck reads gate-legs.json once
+
+Checks 7c, 7c2 and 7h each read and parsed the leg manifest, and none changes a row. The first parse now
+serves all three, and 7h no longer resolves the path a second time.
+
+Class: repeated reads or parses
+Predicted: `govkit.py selfcheck` opens <prefix>/gate-legs.json two times fewer, and the file is one line shorter
+Claims: work, size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..189f391c09 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -2867,7 +2867,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         exempt_prefixes = {x.get("path", "").rstrip("/") + "/" for x in exempts if x.get("path")}
+         verbatim = (".githooks/", ".claude/")
+         renamed = ("skills/session-kickoff/",)
+-        for leg in json.loads(legs_path.read_text(encoding="utf-8")):
++        _legs_json = json.loads(legs_path.read_text(encoding="utf-8"))
++        for leg in _legs_json:
+             for g in leg.get("guard", []) or []:
+                 g = resolve_prefix_token(g, _tr)  # TOOL-aRepatriatedFork-29 §8 F1: the manifest's token
+                 classes = []
+@@ -2914,7 +2915,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     if legs_path.is_file():
+         tracked_set = set(tracked(root))
+         graded = readers = 0
+-        for leg in json.loads(legs_path.read_text(encoding="utf-8")):
++        for leg in _legs_json:
+             guard = [g for g in (leg.get("guard") or []) if g]
+             # The KIT hold, `derive_hold_source`'s `kit` word, restated and kept: govkit cannot import the
+             # run-gates kit, and a selection-held leg is still guarded in the manifest, so it is graded
+@@ -3091,9 +3092,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     #          (the `gate-leg conformance` leg) grades the population both ways and every field, so
+     #          no comparison of two spellings is left here (TOOL-dWitnessedBar-11 S7). The read stays
+     #          because 7h2 and 7j4 below read `manifest`, `manifest_subject` and `manifest_chunk`.
+-    legs_path = resolve_tool_path(root, "gate-legs.json")
+     if legs_path.is_file():
+-        _legs_json = json.loads(legs_path.read_text(encoding="utf-8"))
+         manifest = {leg.get("name") for leg in _legs_json}
+         manifest_subject = {leg.get("name"): leg.get("subject") for leg in _legs_json}
+         # TOOL-aScouredKit-3. TWO fields decide whether a leg runs on an automatic bar, and
+-- 
+2.56.1.windows.1
+
+From 0ae536f0f12467a85e3fccb54fe06808df80b3b1 Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:32 +0200
+Subject: [PATCH] govkit: three statements that rebind what the module already
+ holds are gone
+
+`LANDABLE_ROLES` was typed once and then derived from `ROLE_KINDS` further down, before any function reads
+it. `selfcheck` imported `importlib.util` twice, which the module imports at its top.
+
+Class: dead code
+Predicted: three code lines fewer in tools/govkit/govkit.py
+Claims: size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 2af8aa146a..df625ac49e 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -653,11 +653,6 @@ def rule_destinations(desc: dict, rule: dict) -> list[str]:
+ 
+ 
+ # ------------------------------------------------------------------------------------ the resolver
+-# Roles `apply` can land. `project-owned` is deliberately NOT here: it is a SOURCE-level carve-out,
+-# not a writer, and after the playbook entry was retagged `seed` no rule in the tree needs
+-# write-if-absent semantics. Adding the branch would be a widening nothing exercises.
+-LANDABLE_ROLES = ("engine", "seed")
+-
+ # Why a role does not land, and WHO produces it instead. Every unlanded rule prints one of these.
+ # There is no path out of the land loop that says nothing: the silent skip this replaces swallowed
+ # thirteen rules across the shipped descriptors, and a role dropped without a word is
+@@ -2720,8 +2715,6 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # An `exists:<path>` when (TOOL-dWitnessedBar-54 S2) is graded by run-gates' `regen.py`, the reader
+     # that runs it: its path is admitted when `regen.resolve_argv` leaves no token in it, so the three
+     # readers share regen's TOKENS rather than a third list. No regen to load refuses every such row.
+-    # Imported HERE: the function-local import further down makes `importlib` local to all of it.
+-    import importlib.util
+     _rg_home = (descs.get("run-gates", ({}, ""))[0].get("home") or "").rstrip("/")
+     _rg_spec = importlib.util.spec_from_file_location("gov_regen", str(root / _rg_home / "regen.py")) \
+         if _rg_home and (root / _rg_home / "regen.py").is_file() else None
+@@ -3308,7 +3301,6 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # ---- A gov whose memory-tree entry does not LAND check-arms.py (a scratch gov, or one with no
+     # ---- memory-tree entry at all) ships no reader of a gate's arms, so there is nothing to grade:
+     # ---- the arm stands down and SAYS so. Only a check-arms.py that ships and will not load reds.
+-    import importlib.util
+     _mt = (descs.get("memory-tree", ({}, ""))[0].get("home") or "").rstrip("/")
+     _arms_path = root / _mt / "check-arms.py"
+     _landed: set[str] = set()
+-- 
+2.56.1.windows.1
+
+From 014f8beb3dbc0cbfd0368d5af2dd26fa940d9512 Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:32 +0200
+Subject: [PATCH] ratchet: never-gains asks for the compare base once where
+ none resolves
+
+With no base, `compare_to_base` resolved it again for every population only to answer the reason the verb
+already held. The verb now gives that reason itself; with a base nothing changes.
+
+Class: needless process spawns
+Predicted: where no base resolves, `ratchet.py never-gains` starts the base resolver's git processes once, not once more for every registered population
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/ratchet.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/memory-tree/ratchet.py b/tools/memory-tree/ratchet.py
+index 6d6364e5a7..d386b0f4c4 100644
+--- a/tools/memory-tree/ratchet.py
++++ b/tools/memory-tree/ratchet.py
+@@ -464,7 +464,7 @@ def run_never_gains(root):
+         if sha and check_regrammared_at_base(root, reg, sha):
+             print_line(leg, reg.population, "regrammared at %s" % sha[:12], "%d rows" % measure_rows(root, reg))
+             continue
+-        findings, why_not = LL.compare_to_base(root, reg)
++        findings, why_not = LL.compare_to_base(root, reg) if sha else (None, why)
+         if findings is None:
+             print_line(leg, reg.population, "unresolved", render_unresolved(why_not, sha))
+             red = 1
+-- 
+2.56.1.windows.1
+
+From c12ad120890ed9a3dde9132e30aea53b34bf97c8 Mon Sep 17 00:00:00 2001
+From: 3-plain <3-plain@example.invalid>
+Date: Sun, 27 Dec 2026 14:06:32 +0200
+Subject: [PATCH] ratchet: key-shape opens each population's home once
+
+It read the home to learn whether it exists and then read it again for its rows. The row read alone now
+answers both: a missing home is skipped as before.
+
+Class: repeated reads or parses
+Predicted: `ratchet.py key-shape` opens each registered home that exists once, where it opened it twice
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/ratchet.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/memory-tree/ratchet.py b/tools/memory-tree/ratchet.py
+index 6d6364e5a7..23b14389ce 100644
+--- a/tools/memory-tree/ratchet.py
++++ b/tools/memory-tree/ratchet.py
+@@ -907,9 +907,10 @@ def run_key_shape(root):
+         return 0
+     red = 0
+     for reg in regs:
+-        if LL.read_home_state(pathlib.Path(root, reg.home)) == "absent":
++        try:
++            rows, bad = LL.read_ledger(root, reg)
++        except FileNotFoundError:   # an absent home holds no key to judge
+             continue
+-        rows, bad = LL.read_ledger(root, reg)
+         for entry in bad:
+             if entry[1] == "line-number":
+                 print_line(leg, reg.population, LL.render_malformed(entry))
+-- 
+2.56.1.windows.1
+

@@ -2377,6 +2377,122 @@ else
 fi
 cd "$pfx_home" || exit 2
 
+# ---- TOOL-aNamedLanding-1 AC5: THE BRANCH `.governance/landing-branch` NAMES IS THE ONE GATED --------
+# The remote's HEAD is main, whose file names `land`, and a raw push of `land` is refused as raw-push. Red
+# with the remote's HEAD read by itself: the push is another branch's, and lands. A file naming a branch
+# this clone does not hold refuses the push before any ref is classified.
+nl="$tmp/nl"
+git init -q --template= --bare -b main "$nl/mirror.git"; git init -q --template= -b main "$nl/work"
+cd "$nl/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir .governance; printf 'land\r\n' > .governance/landing-branch
+git add -A; git commit -q -m "the declaration"; git branch land
+git remote add mirror "$nl/mirror.git"; git push -q --no-verify mirror main land; git remote set-head mirror main >/dev/null 2>&1
+nl_was=$(git -C "$nl/mirror.git" rev-parse refs/heads/land)
+git checkout -q land; git commit -q --allow-empty -m work
+msg=$( ( unset GOV_DEFAULT_BRANCH; git push -q mirror land 2>&1 ) )
+case "$msg|$(read_token)|$(git -C "$nl/mirror.git" rev-parse refs/heads/land)" in
+  *"refusing a raw push"*"|raw-push|$nl_was") ok "NL1 AC5 a raw push of the declared landing branch is refused as raw-push" ;;
+  *) bad "NL1 AC5 a raw push of the declared landing branch was not refused as raw-push: ${msg:-<push SUCCEEDED>} | token '$(read_token)'" ;;
+esac
+git update-ref -d refs/remotes/mirror/land
+msg=$( ( unset GOV_DEFAULT_BRANCH; git push -q mirror land:refs/heads/other 2>&1 ) )
+case "$msg|$(read_token)" in
+  *".governance/landing-branch at refs/remotes/mirror/main names land"*"|default-branch") ok "NL1 a declaration this clone cannot follow refuses the push as default-branch" ;;
+  *) bad "NL1 a declaration this clone cannot follow did not refuse as default-branch: ${msg:-<push SUCCEEDED>} | token '$(read_token)'" ;;
+esac
+cd "$pfx_home" || exit 2
+
+# ---- TOOL-aNamedLanding-3: A PUSH THAT CHANGES THE DECLARATION ON THE REMOTE'S DEFAULT BRANCH IS REFUSED
+# The remote's HEAD is main, and `land` is the branch builds land on, so a push of main meets no bar. Each row
+# sets main on the remote and its tracking ref, pushes, and reads the token, never the refusal alone: a push
+# refused as raw-push looks refused too. Red with the guard cut, where the rows that refuse land. Git runs a
+# hook with its own directories first on PATH, so this fixture's hook puts the shim first and then runs the
+# copy; the shim logs every argv, and LD_DEAD makes its ls-remote fail.
+ld="$tmp/ld"; ld_f=.governance/landing-branch
+git init -q --template= --bare -b main "$ld/remote.git"; git init -q --template= -b main "$ld/work"
+mkdir "$ld/bin" "$ld/hooks"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s/calls"\ncase "${LD_DEAD:-} $*" in dead*ls-remote*) exit 128 ;; esac\nexec "%s" "$@"\n' "$ld" "$(command -v git)" > "$ld/bin/git"
+printf '#!/usr/bin/env bash\nPATH="%s/bin:$PATH" exec bash "%s/hooks/pre-push" "$@"\n' "$ld" "$tmp" > "$ld/hooks/pre-push"
+chmod +x "$ld/bin/git" "$ld/hooks/pre-push"
+cd "$ld/work" || exit 2
+git config core.hooksPath "$ld/hooks"; git remote add origin "$ld/remote.git"
+git commit -q --allow-empty -m "no declaration"; ld_none=$(git rev-parse HEAD); git branch land
+mkdir .governance; echo land > "$ld_f"; git add -A; git commit -q -m "names land"; ld_land=$(git rev-parse HEAD)
+git commit -q --allow-empty -m "leaves it alone"; ld_same=$(git rev-parse HEAD)
+echo other > "$ld_f"; git commit -q -am "names other"; ld_other=$(git rev-parse HEAD)
+git rm -q "$ld_f"; git commit -q -m "removes it"; ld_gone=$(git rev-parse HEAD)
+git push -q --no-verify origin main land
+ld_far=$(git -C "$ld/remote.git" commit-tree -m "a tip the clone lacks" "$ld_land^{tree}")   # with the file, as the tracking ref says
+ld_bare=$(git -C "$ld/remote.git" commit-tree -m "another" "$ld_none^{tree}")
+run_ld_push() { # <main on the remote> <its tracking ref, or -> <git push argument…> -> LD_OUT LD_RC LD_TOK LD_MAIN LD_ASKS
+  git -C "$ld/remote.git" update-ref refs/heads/main "$1"
+  git update-ref -d refs/remotes/origin/main; [ "$2" = - ] || git update-ref refs/remotes/origin/main "$2"
+  rm -f .git/pre-push-refusal; : > "$ld/calls"
+  LD_OUT=$(env -u GOV_DEFAULT_BRANCH git push origin "${@:3}" 2>&1); LD_RC=$?
+  LD_TOK=$(read_token); LD_MAIN=$(git -C "$ld/remote.git" rev-parse --verify --quiet refs/heads/main)
+  LD_ASKS=$(grep -c 'ls-remote' "$ld/calls")
+}
+check_ld_refused() { # <label> <main on the remote> <text the output holds> -> one arm over the last push
+  case "$LD_RC|$LD_TOK|$LD_MAIN|$LD_ASKS|$LD_OUT" in
+    [1-9]*"|landing-declaration|$2|1|"*"$3"*"--no-verify"*) ok "NL3 $1 is refused as landing-declaration, main unmoved" ;;
+    *) bad "NL3 $1: expected landing-declaration, main at ${2:0:8} and '$3', got rc $LD_RC token '$LD_TOK' main ${LD_MAIN:0:8} asks $LD_ASKS: $LD_OUT" ;;
+  esac
+}
+check_ld_lands() { # <label> <main on the remote> <asks> -> one arm over the last push
+  case "$LD_RC|$LD_TOK|$LD_MAIN|$LD_ASKS|$LD_OUT" in
+    "0||$2|$3|"*"$ld_f"*) bad "NL3 $1 landed with a line of the guard: $LD_OUT" ;;
+    "0||$2|$3|"*) ok "NL3 $1 lands, with $3 question(s) to the remote" ;;
+    *) bad "NL3 $1: expected main at ${2:0:8} and $3 question(s), got rc $LD_RC token '$LD_TOK' main ${LD_MAIN:0:8} asks $LD_ASKS: $LD_OUT" ;;
+  esac
+}
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/land   # the clone's pointer names the landing branch
+run_ld_push "$ld_none" "$ld_none" "$ld_land:refs/heads/main"; check_ld_refused "AC1 a push that adds the file" "$ld_none" "adds $ld_f on refs/heads/main"
+case "$(tail -1 .git/runlog/pushes.log 2>/dev/null)" in
+  *"decision=refuse-landing-declaration"*) ok "NL3 AC1 the END line holds the decision" ;;
+  *) bad "NL3 AC1 the END line holds no refuse-landing-declaration: $(tail -1 .git/runlog/pushes.log 2>&1)" ;;
+esac
+run_ld_push "$ld_land" "$ld_land" "$ld_other:refs/heads/main"; check_ld_refused "AC1 a push that changes it" "$ld_land" "changes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "$ld_gone:refs/heads/main"; check_ld_refused "AC1 a push that removes it" "$ld_land" "removes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" ":refs/heads/main"; check_ld_refused "AC1 a push that deletes the branch" "$ld_land" "removes $ld_f on refs/heads/main"
+# AC3 — the file left alone asks nothing; a build branch that gains it, as the first landing does, asks once.
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/main"; check_ld_lands "AC3 a push that leaves the file alone" "$ld_same" 0
+git -C "$ld/remote.git" update-ref refs/heads/build "$ld_none"
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/build"; check_ld_lands "AC3 a build branch that gains the file" "$ld_land" 1
+[ "$(git -C "$ld/remote.git" rev-parse refs/heads/build)" = "$ld_same" ] || bad "NL3 AC3 the build branch did not move"
+# AC4 — an unanswered question refuses: a detached HEAD on the remote, then an ls-remote that fails.
+git -C "$ld/remote.git" update-ref --no-deref HEAD "$ld_land"
+run_ld_push "$ld_land" "$ld_land" "$ld_other:refs/heads/main"; check_ld_refused "AC4 a change with the remote's HEAD detached" "$ld_land" "origin did not say which branch is its default"
+git -C "$ld/remote.git" symbolic-ref HEAD refs/heads/main
+export LD_DEAD=dead; run_ld_push "$ld_land" "$ld_land" "$ld_other:refs/heads/main"; unset LD_DEAD
+check_ld_refused "AC4 a change with an ls-remote that fails" "$ld_land" "its default (git ls-remote exited 128)"
+# AC5, AC9 — over a tip this clone lacks, the tracking ref stands in for it, and no file on any side asks nothing.
+run_ld_push "$ld_far" "$ld_land" --force "$ld_gone:refs/heads/main"; check_ld_refused "AC5 a forced push over an unknown tip, the tracking ref holding the file" "$ld_far" "Fetch first"
+run_ld_push "$ld_far" - --force "$ld_land:refs/heads/main"; check_ld_refused "AC5 the same with no tracking ref, the pushed commit holding the file" "$ld_far" "Fetch first"
+run_ld_push "$ld_bare" "$ld_none" --force "$ld_gone:refs/heads/main"; check_ld_lands "AC9 a forced push over an unknown tip with no file" "$ld_gone" 0
+run_ld_push "$ld_bare" - --force "$ld_gone:refs/heads/main"; check_ld_lands "AC9 the same with no tracking ref" "$ld_gone" 0
+# TWO BRANCHES IN ONE PUSH, each with its own verdict. Git hands the hook its refs in name order, so build comes before main
+# and zbuild after it, and both are on the remote already, since the guard skips a branch that is not. Red with every
+# branch read at the first one's rows, or with the guard ending after the first. Then a source typed with a space in it,
+# which the hook is handed as typed: red with the line split from the left.
+git -C "$ld/remote.git" update-ref refs/heads/build "$ld_land"; git -C "$ld/remote.git" update-ref refs/heads/zbuild "$ld_none"
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/build" "$ld_other:refs/heads/main"; check_ld_refused "AC1 a change pushed after a build branch that leaves the file alone" "$ld_land" "changes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "$ld_same:refs/heads/zbuild" "$ld_gone:refs/heads/main"; check_ld_refused "AC1 a removal pushed before a build branch that gains the file" "$ld_land" "removes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "HEAD^{/names other}:refs/heads/main"; check_ld_refused "AC1 a change from a source holding a space" "$ld_land" "changes $ld_f on refs/heads/main"
+# AC2 — the clone's pointer on main itself: the ladder follows main's file to land, and the guard still asks the remote.
+git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+run_ld_push "$ld_land" "$ld_land" "$ld_other:refs/heads/main"; check_ld_refused "AC2 a change with the clone's pointer on main" "$ld_land" "changes $ld_f on refs/heads/main"
+run_ld_push "$ld_land" "$ld_land" "$ld_gone:refs/heads/main"; check_ld_refused "AC2 a removal with the clone's pointer on main" "$ld_land" "removes $ld_f on refs/heads/main"
+# AC6 — --decide runs no guard: a tip that adds the file is decided, and the remote's HEAD is not asked for.
+git update-ref refs/remotes/origin/main "$ld_none"; git checkout -q --detach "$ld_land"; : > "$ld/calls"
+LD_OUT=$(env -u GOV_DEFAULT_BRANCH GOV_GATE_CMD=true GOV_GATE_CMD_TEST=1 bash "$ld/hooks/pre-push" --decide "$ld_land" "$ld_none" origin 2>/dev/null); LD_RC=$?
+case "$LD_RC|$(grep -c . <<< "$LD_OUT")|$(grep -c 'ls-remote.* HEAD$' "$ld/calls")|$(grep -c . "$ld/calls")" in
+  "0|1|0|0") bad "NL3 AC6 the shim logged no call of the hook, so no question was looked for" ;;
+  "0|1|0|"*) ok "NL3 AC6 --decide answers with one line and asks for no HEAD" ;;
+  *) bad "NL3 AC6 expected one decision line and no question, got rc $LD_RC: $LD_OUT | $(grep ls-remote "$ld/calls")" ;;
+esac
+cd "$pfx_home" || exit 2
+
 # ---- TOOL-aMendedFleet-3: A MERGE THAT LOSES A DEFINITION, refused on the default branch -----------
 # A fixture whose sideB adds `fb` and whose main merges sideB resolving the conflict to main's side,
 # which is merge `01c22e155`'s shape. The lexicon kit is copied to the fixture's root under the name
@@ -3964,6 +4080,58 @@ SS_OUT=$(bash "$tmp/hooks/pre-push" origin "$rl/remote.git" <<< "refs/heads/x ${
 case "$SS_RC|$(grep -c "$rl_line" <<< "$SS_OUT")|$SS_OUT" in
   "0|1|"*"git log could not list what this push publishes (exit 128)"*) ok "TOOL-aSingleRefusal-2 AC5 a listing that fails is one line, and no refusal" ;;
   *) bad "TOOL-aSingleRefusal-2 AC5 expected a failed listing to be one line, got rc $SS_RC: $SS_OUT" ;;
+esac
+
+# ---- TOOL-aProppedDoor-5: A COMMIT MADE WITH NO LIVE RUN IS REFUSED AT THE PUSH, whatever its hook did, by the unattended
+# ---- kit's own `--check-pushed`, copied in. A spec with no run is refused as `work-unrecorded` and the branch is absent; the
+# ---- same spec under a live RUN.md is pushed, a later commit that ends the run beside it; with the key blank no
+# ---- driver starts; and a driver that exits 2, or an older one that refuses the verb with exit 1, is one line and the
+# ---- push lands. Red with the hook's block cut, and with an exit 1 that names no check 123 taken for a finding.
+# ---- WHAT IT DOES NOT CHECK: the rule itself, which the driver's own suite grades.
+wu_un=$(resolve_kit_dir "$_rkd_py" unattended unattended.sh "$SRC/$KIT_REL") || exit 2
+wu="$tmp/wu"; wu_b=memory/builds/tWork
+git init -q --template= --bare "$wu/remote.git"
+git init -q --template= "$wu/work"
+cd "$wu/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir -p .githooks "$KIT_REL/${wu_un##*/}" "$wu_b"
+cp "$SRC/$wu_un"/*.sh "$SRC/$wu_un"/*.py "$KIT_REL/${wu_un##*/}/"
+printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
+printf 'MEMORY_ROOT=memory\nRUN_RECORD_CUTOFF="2026-12-01"\n' > .unattended.conf
+printf -- '---\nslug: tWork\nopened: 2026-12-20\n---\n' > "$wu_b/README.md"
+git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+git remote add origin "$wu/remote.git"; git push -q --no-verify origin main
+wu_0=$(git rev-parse HEAD)
+mkdir "$wu_b/spec"; echo 1 > "$wu_b/spec/s.md"; git add -A; git commit -q -m "records(TOOL-tWork-1): the spec"; wu_bad=$(git rev-parse HEAD)
+git checkout -q --detach "$wu_0"; printf '## Run facts\nphase: RUNNING\nbase: aaaa\n' > "$wu_b/RUN.md"; git add -A; git commit -q -m "records(tWork): the run"
+mkdir -p "$wu_b/spec"; echo 1 > "$wu_b/spec/s.md"; git add -A; git commit -q -m "records(TOOL-tWork-1): the spec"
+printf '## Run facts\nphase: ABORTED\nbase: aaaa\n' > "$wu_b/RUN.md"; git add -A; git commit -q -m "records(tWork): the run ends"; wu_good=$(git rev-parse HEAD)
+run_ss_push "$wu_bad:refs/heads/bad"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/bad)|$SS_OUT" in
+  [1-9]*"|work-unrecorded||"*"UNATTENDED check 123 FAILED"*"${wu_bad:0:8}: tWork, none, $wu_b/spec/s.md: a new file under spec/"*"no run of it was live"*)
+    ok "TOOL-aProppedDoor-5 AC5 a spec committed with no run is refused as work-unrecorded, and the branch is absent" ;;
+  *) bad "TOOL-aProppedDoor-5 AC5 expected the push refused as work-unrecorded, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+run_ss_push "$wu_good:refs/heads/good"
+case "$SS_RC|$(git ls-remote origin refs/heads/good | cut -f1)|$SS_OUT" in
+  *"live run"*) bad "TOOL-aProppedDoor-5 AC5 the push of work done under a live run printed a line of the check: $SS_OUT" ;;
+  "0|$wu_good|"*) ok "TOOL-aProppedDoor-5 AC5 the same spec under a live run is pushed, the run ended since" ;;
+  *) bad "TOOL-aProppedDoor-5 AC5 expected work done under a live run to be pushed, got rc $SS_RC: $SS_OUT" ;;
+esac
+for wu_c in 2 1; do   # a driver that is misconfigured, then one that knows no such verb
+  printf 'echo "UNATTENDED check 14 FAILED"\nexit %s\n' "$wu_c" > "$KIT_REL/${wu_un##*/}/unattended.sh"
+  run_ss_push "$wu_bad:refs/heads/exit$wu_c"
+  case "$SS_RC|$(git ls-remote origin "refs/heads/exit$wu_c" | cut -f1)|$(grep -c "has a live run was NOT judged (exit $wu_c)" <<< "$SS_OUT")" in
+    "0|$wu_bad|1") ok "TOOL-aProppedDoor-5 a driver that exits $wu_c with no finding is one line, and the push lands" ;;
+    *) bad "TOOL-aProppedDoor-5 expected the push to land over a driver's exit $wu_c, got rc $SS_RC: $SS_OUT" ;;
+  esac
+  git push -q --no-verify origin ":refs/heads/exit$wu_c"
+done
+printf ': > "%s/started"\n' "$wu" > "$KIT_REL/${wu_un##*/}/unattended.sh"; echo 'RUN_RECORD_CUTOFF=""' >> .unattended.conf
+run_ss_push "$wu_bad:refs/heads/blank"
+case "$SS_RC|$(git ls-remote origin refs/heads/blank | cut -f1)|$([ -e "$wu/started" ] && echo started)" in
+  "0|$wu_bad|") ok "TOOL-aProppedDoor-5 with the key blank the push starts no driver" ;;
+  *) bad "TOOL-aProppedDoor-5 expected a blank key to start no driver, got rc $SS_RC: $SS_OUT" ;;
 esac
 
 [ "$fail" = 0 ] && { echo "pre-push.test: all cases ok"; exit 0; } || { echo "pre-push.test: FAILURES"; exit 1; }

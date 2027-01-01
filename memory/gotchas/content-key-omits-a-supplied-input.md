@@ -6,7 +6,7 @@ universal: false
 cause: logic
 language: python
 platform: any
-from: 2026-11-25-review-TOOL-dTotalRecall-1-closing-diff-review-round1#H3
+from: 2026-11-25-review-TOOL-dTotalRecall-1-closing-diff-review-round1#H3, 2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1#M2
 gate: memory-hygiene self-test
 ---
 
@@ -33,6 +33,10 @@ The dBridgedDrive closing review of 2026-12-25
 shared cache. The tag index's freshness key held the extractor versions and two conf values, and not the path of the
 kit that reads the tree. A kit on another drive used to raise. Once its path answered, a build made through it matched
 none of the kit's own files, was stored under the common key, and every worktree was served its short rows as complete.
+
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md`, M2) found the input in the key and missing from the name the key is
+stored under. `tools/hooks/annotations-read.js#readGrammar` kept one file per worktree, and the key in it covered the
+caller's environment. A call under another environment missed, and wrote its own item over a sound answer.
 
 ## The fix
 

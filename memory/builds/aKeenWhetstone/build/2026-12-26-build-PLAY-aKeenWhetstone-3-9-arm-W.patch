@@ -1,0 +1,635 @@
+# **Serves:** log PLAY-aKeenWhetstone-3
+# **Caused-by:** PLAY-aKeenWhetstone-3
+From ad1af3588f6076052a134dad89b9ab3f917686c6 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:21:20 +0200
+Subject: [PATCH 1/8] gen_build_index: one check run reads each README, spec
+ and slot table once
+
+--check read a README for its front matter, for the render and for the
+compare, and a spec for the render and the compare. --check-format read a
+README twice and both slot tables once for each bound README. Neither verb
+writes, so read_text is memoised for the length of the call.
+
+Class: repeated reads
+Predicted: --check opens about one file fewer for each rendered README and spec (about 3,800), and --check-format about three fewer for each bound README
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..f3279a1369 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -83,6 +83,7 @@ import ast
+ import contextlib
+ import datetime
+ import fnmatch
++import functools
+ import hashlib
+ import importlib.util
+ import io
+@@ -4050,6 +4051,19 @@ def read_library_switch(root: str) -> None:
+         raise Problem(f"library views refused · {exc}; nothing was rendered") from None
+ 
+ 
++@contextlib.contextmanager
++def read_once():
++    """Memoise this module's `read_text` for the block. The two `--check` verbs write nothing, so one
++    read of a README, a spec or a slot table answers the parse, the render and the compare."""
++    global read_text
++    held, read_text = read_text, functools.lru_cache(maxsize=None)(read_text)
++    try:
++        yield
++    finally:
++        read_text = held
++
++
++@read_once()
+ def cmd_check(root: str, conf: dict) -> int:
+     read_library_switch(root)
+     check_archives_tracked(root, conf)
+@@ -4283,6 +4297,7 @@ def extract_build_readmes(paths: list, memory_root: str) -> list:
+             and p[len(prefix):].count("/") == 1]
+ 
+ 
++@read_once()
+ def cmd_check_format(root: str, conf: dict) -> int:
+     """The SLOT CONTRACT verb — deliberately NOT reachable from plan(), --write or --check (S1a).
+ 
+-- 
+2.56.1.windows.1
+
+
+From e1137b3a15b86e525fe750f78283c6c0ebb3efa5 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:22:34 +0200
+Subject: [PATCH 2/8] gen_build_index: plan reads the ledger and memory paths
+ from the tree listing it holds
+
+plan lists every tracked path once for the bindings, then asked git again for
+the ledger folder on every run, and for the memory root where no record was
+bound. Both are read from the listing it already holds.
+
+Class: needless process spawns
+Predicted: --check starts one git process fewer, two fewer on a tree with no bound record, and the function is two lines shorter
+Claims: work, size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index f3279a1369..201b4b0ff3 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3869,8 +3869,7 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     # TOOL-dTotalRecall-4 S5 — beside the bindings, what the routing region names: whether the run
+     # state is tracked, and the count of the build's own asks the backlog fold reads OPEN, None where
+     # the build tracks no BACKLOG.md.
+-    tracked_set = set(tracked_all) if binds_all else {p for p in run("git", "ls-files", "--", m + "/", cwd=root)
+-                                                          .split("\n") if p}
++    tracked_set = set(tracked_all)
+     fold = reading.get("fold")
+     asks_by_path = {f.path: f.asks for f in getattr(reading.get("corpus"), "files", ())}
+     for b in builds:
+@@ -3977,10 +3976,9 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     artifacts.update(render_shards(builds, m, grammar))
+     # Orphans: a tracked file under ledger/ that this render does not produce. The DELETABLE set is
+     # bounded to the month-shard NAME; anything else is reported and left alone.
+-    tracked = [p for p in run("git", "ls-files", "--", f"{m}/ledger/", cwd=root).split("\n") if p]
+     orphans, unmanaged = [], []
+-    for p in tracked:
+-        if p in artifacts:
++    for p in tracked_all:
++        if not p.startswith((f"{m}/ledger/", f'"{m}/ledger/')) or p in artifacts:  # git quotes a non-ASCII name
+             continue
+         (orphans if SHARD_RE.match(os.path.basename(p)) and p.count("/") == 2 else unmanaged).append(p)
+     # THE VIEWS ARE RENDERED AFTER THE ORPHAN SCAN, whose population is the ledger directory alone:
+-- 
+2.56.1.windows.1
+
+
+From 3a6b511c078985b6ef712b6cb3e605d4838e7de6 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:30:50 +0200
+Subject: [PATCH 3/8] check_policy: the landed-mirror arm reads the landed
+ policy once for all its keys
+
+arm_mirror_landed resolved each key through policy.resolve, which finds the
+landed revision, reads the policy and overlay blobs and parses and validates
+them again for every key. One read_revision answers them all through
+resolve_read, as a mirror render does. A read that refuses is asked again for
+the next key, so each key still reports its own refusal.
+
+Class: needless process spawns
+Predicted: check_policy.py starts about eight git processes fewer for each key the policy file sets after the first, about 60 on this tree, and parses the catalogue once for the arm in place of once a key
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..f30e23a39c 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -632,10 +632,12 @@ def arm_mirror_landed(repo, kit):
+         return 0, f"no landed revision: {exc.why}", []
+     except tomllib.TOMLDecodeError:
+         return 0, f"{POLICY_REL} at {sha[:8]} is not TOML, so it sets no key to compare", []
+-    out = []
++    out, read = [], None
+     for key in keys:
+         try:
+-            want = (0, render_get(policy.resolve(key, repo).value))
++            read = read or policy.read_revision(repo)  # one landed read answers every key; a refused one refuses each
++            path = policy.parse_key(key)
++            want = (0, render_get(policy.resolve_read(path, policy.read_catalogue_row(path, read["rows"]), read).value))
+         except policy.Refusal as exc:
+             want = (2, str(exc))
+         try:
+-- 
+2.56.1.windows.1
+
+
+From 003f2d4825cf063bc7a9afe4adcfb604cdb25a45 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:33:32 +0200
+Subject: [PATCH 4/8] check_policy: one run parses the catalogue, reads each
+ file and asks git each question once
+
+Eleven of the sixteen arms load the catalogue, four walk the same tracked code
+files, and most ask git for the same prefixes, listings, blobs and landed
+revision. No arm writes, so main memoises those five policy readers for its
+own loop over the arms and puts them back after it. The fixture, which edits
+its repositories between runs of an arm, does not go through that loop.
+
+Class: repeated reads
+Predicted: check_policy.py opens about 1,300 files fewer, starts about 100 git processes fewer and parses the catalogue once in place of about 20 times
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index f30e23a39c..63bce88dfb 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -304,6 +304,7 @@ Later units add arms to ARMS and cases to CASES.
+ import ast
+ import contextlib
+ import fnmatch
++import functools
+ import hashlib
+ import importlib.util
+ import io
+@@ -8801,12 +8802,16 @@ def main(argv):
+         print(f"policy-check: no repository to grade ({repo or 'the working directory is in none'})", file=sys.stderr)
+         return 2
+     red = 0
+-    for arm in ARMS:
+-        verdict, findings = run_arm(arm, repo, KIT)
+-        print(f"policy-check: {arm.name} · {verdict}")
+-        for key, why in findings:
+-            print(f"  {key}: {why}")
+-        red += len(findings)
++    # No arm writes, so for this run alone each catalogue parse, file read and git answer is taken once.
++    once = {n: functools.lru_cache(maxsize=None)(getattr(policy, n)) for n in (
++        "load_catalogue", "read_text_or_none", "run_git", "read_blob_at", "derive_landed_revision")}
++    with unittest.mock.patch.multiple(policy, **once):
++        for arm in ARMS:
++            verdict, findings = run_arm(arm, repo, KIT)
++            print(f"policy-check: {arm.name} · {verdict}")
++            for key, why in findings:
++                print(f"  {key}: {why}")
++            red += len(findings)
+     return 1 if red else 0
+ 
+ 
+-- 
+2.56.1.windows.1
+
+
+From d3996d96093f5b54d836595dacb8457aaa14aebf Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:36:10 +0200
+Subject: [PATCH 5/8] govkit: selfcheck and epoch list gov's index once per run
+
+Every `**` file rule pools the tracked files through `git ls-files`, and
+selfcheck resolves each entry about a dozen times, epoch once, so each
+wildcard kit cost one git process a pass; the marker basis and the re-render
+arm listed it again on their own. The two verbs now run with `tracked`
+memoised for the length of the call, cleared after selfcheck --write stages
+the pin file, and those two sites read the same listing.
+
+Class: needless process spawns
+Predicted: selfcheck starts about 200 git processes fewer and epoch about 17 fewer, one ls-files in place of one for each wildcard rule and pass
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 31 +++++++++++++++++++++----------
+ 1 file changed, 21 insertions(+), 10 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index cbf09e84bb..f7369211dd 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -544,6 +544,21 @@ def tracked(root: pathlib.Path, at: str | None = None) -> list[str]:
+     return [p for p in git(root, *args).split("\0") if p]
+ 
+ 
++def read_index_once(verb):
++    """`verb` with `tracked` memoised for the length of each call: every `**` rule of every entry pools
++    the whole index each time the entry is resolved, and a verb wrapped here moves the index only
++    where it calls `tracked.cache_clear()`. A caller must not change the list it is handed."""
++    @functools.wraps(verb)
++    def run(*args, **kwargs):
++        global tracked
++        held, tracked = tracked, functools.lru_cache(maxsize=None)(tracked)
++        try:
++            return verb(*args, **kwargs)
++        finally:
++            tracked = held
++    return run
++
++
+ # ------------------------------------------------------------------------------------- the model
+ def load_toml(path: pathlib.Path) -> dict:
+     """The parsed file, or a Refusal naming it: absent, unreadable, not UTF-8, or not valid TOML."""
+@@ -1059,13 +1074,7 @@ def derive_marker_basis(root: pathlib.Path, descs: dict[str, tuple[dict, str]])
+     `*.test.sh` is out because `check-verdict-epoch.test.sh` carries a marker inside a `sed` that
+     mutates a scratch fixture — noise in a deployer's grep, not a wrong claim.
+     """
+-    # `-z` AND A NUL SPLIT, never a whitespace one: git quotes a non-ASCII path and prints a spaced
+-    # one raw, so a bare `.split()` here loses both. Same defect as the renormalize guards, one
+-    # repository over — a tree carrying no such path never exercises the split, which is exactly
+-    # why it would rot.
+-    tracked_gov = [f for f in subprocess.run(
+-        ["git", "-C", str(root), "ls-files", "-z"],
+-        capture_output=True, text=True).stdout.split("\0") if f]
++    tracked_gov = tracked(root)
+     tracked_set = set(tracked_gov)
+     # Derived only when a carrier needs resolving: a fixture with no registry has no tool root.
+     troot = (derive_tool_root(root)
+@@ -2138,6 +2147,7 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
+     return found, graded
+ 
+ 
++@read_index_once
+ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int:
+     reg = load_registry(root)
+     if fix:
+@@ -3228,6 +3238,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             pin_path.write_text(want, encoding="utf-8", newline="\n")
+             subprocess.run(["git", "-C", str(root), "add", "--", pin_rel],
+                            capture_output=True, check=False)
++            tracked.cache_clear()
+             print(f"govkit selfcheck — wrote {len(live)} subject pin(s) to "
+                   f"{pin_rel}")
+         elif not pin_path.is_file():
+@@ -3857,8 +3868,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             continue
+         n_rr_kits += 1
+         _home = (d.get("home") or "").rstrip("/")
+-        _ls = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", f"{_home}/"],
+-                             capture_output=True, text=True, check=False).stdout.split("\0")
++        _ls = [x for x in files_all if x.startswith(f"{_home}/")]
+         # `root / dpath`, not `pathlib.Path(dpath)`: the descriptor path is repo-relative and a bare
+         # `.resolve()` anchors it to the PROCESS CWD. `repo_root()` walks up from this file and
+         # inherits nothing, so `selfcheck` is meant to run from any directory — and from any
+@@ -3866,7 +3876,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # [[regenerate]], which is every kit that ships a rendered row. Found by the control fixture
+         # of DEPL-cMendedVintage-8, whose scratch tree is not the cwd.
+         _rel_d = (root / dpath).resolve().relative_to(pathlib.Path(root).resolve()).as_posix()
+-        for _f in sorted({x for x in _ls if x} | {_rel_d}):
++        for _f in sorted({*_ls, _rel_d}):
+             try:
+                 _text = (root / _f).read_text(encoding="utf-8")
+             except (OSError, UnicodeDecodeError):
+@@ -14918,6 +14928,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+ resolve_landing_base = upgrade_steps.resolve_landing_base
+ 
+ 
++@read_index_once
+ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
+     """TOOL-aRepatriatedFork-15 S1, S5 — a kit whose shipped or delegate bytes move bumps its version.
+ 
+-- 
+2.56.1.windows.1
+
+
+From 85e4fe8e24085572cdb64fe05fafdd184600c2a4 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:41:18 +0200
+Subject: [PATCH 6/8] govkit: selfcheck resolves each entry over gov's ctx once
+ for the arms that read it
+
+Seven arms of selfcheck called resolve_entry with the same descriptor and the
+same canonical ctx and read a different key of the one answer. They share one
+resolution per entry, held for the call. No arm changes what it is handed, and
+an entry that does not resolve still raises in each arm that asks.
+
+Class: algorithmic cost
+Predicted: each entry is resolved once for these arms in place of five to seven times, so selfcheck starts about 90 git ls-files processes fewer and does that share of the rule expansion once
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 24 ++++++++++++++----------
+ 1 file changed, 14 insertions(+), 10 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index f7369211dd..3de33d7bfd 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -2179,6 +2179,11 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     #         version cross-check below exists to catch, committed inside the tool that catches it.
+     descs = read_descriptors(root, reg, r)
+ 
++    @functools.lru_cache(maxsize=None)
++    def resolve_own(eid: str) -> dict:
++        """The entry resolved over gov's own ctx, once for every arm that reads it."""
++        return resolve_entry(root, descs[eid][0], canonical_ctx(eid))
++
+     # ---- 2: the descriptor's own id agrees with the registry's. Two spellings of one fact.
+     for eid, (d, dpath) in descs.items():
+         if d.get("id") != eid:
+@@ -2486,7 +2491,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # "what does this entry ship".
+         _src = f"{home}/{f}" if home else f
+         try:
+-            _w = resolve_entry(root, d, canonical_ctx(eid))["writes"]
++            _w = resolve_own(eid)["writes"]
+         except Exception:                      # a descriptor too broken to resolve is check 4's
+             _w = None
+         if _w is not None and not any(row.get("src") == _src for row in _w.values()):
+@@ -2663,7 +2668,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+                 sd = h["stands_down"] if isinstance(h["stands_down"], dict) else {}
+                 ws, wo = sd.get("when_selected", []), sd.get("when_owned", [])
+                 _home = (d.get("home") or "").rstrip("/")
+-                _eng = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++                _eng = {x["src"] for x in resolve_own(eid)["survivors"]
+                         if x["role"] == "engine" and x["src"]}
+                 stray = ([str(m) for m in ws if m not in descs] if isinstance(ws, list) else []) + (
+                     [str(m) for m in wo if f"{_home}/{m}" not in _eng] if isinstance(wo, list) else [])
+@@ -2676,7 +2681,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+         # ---- DEPL-aRepatriatedFork-13 S3. A `[[contract]]` names an engine source, and every clause
+         # ---- cites a TRACKED consumer: a clause nothing calls reports a false gap forever. A contract
+         # ---- with no clause would print `0/0 hold`, which reads as a pass and measured nothing.
+-        _eng_c = {x["src"] for x in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++        _eng_c = {x["src"] for x in resolve_own(eid)["survivors"]
+                   if x["role"] == "engine" and x["src"]} if d.get("contract") else set()
+         _home_c = (d.get("home") or "").rstrip("/")
+         _trk_c = set(tracked(root)) if d.get("contract") else set()
+@@ -3077,7 +3082,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     later_wins = carves = carves_that_change = 0
+     for eid, (d, _dpath) in descs.items():
+         try:
+-            res = resolve_entry(root, d, canonical_ctx(eid))
++            res = resolve_own(eid)
+         except Refusal as e:
+             r.fail(f"entry '{eid}' does not resolve: {e}")
+             continue
+@@ -3384,9 +3389,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     _arms_path = root / _mt / "check-arms.py"
+     _landed: set[str] = set()
+     if _mt and _arms_path.is_file():
+-        for eid, (d, _dpath) in descs.items():
+-            _landed |= {w["src"] for w in resolve_entry(root, d, canonical_ctx(eid))["writes"].values()
+-                        if w.get("src")}
++        for eid in descs:
++            _landed |= {w["src"] for w in resolve_own(eid)["writes"].values() if w.get("src")}
+     _sp = importlib.util.spec_from_file_location("gov_check_arms", str(_arms_path)) if _mt else None
+     if f"{_mt}/check-arms.py" not in _landed:
+         r.note("shipped-gate arms: stood down — no entry ships check-arms.py"
+@@ -3705,7 +3709,7 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     _legs_graded = 0
+     for eid, (d, _p) in sorted(descs.items()):
+         _ctx = canonical_ctx(eid)
+-        _held = {p for x in resolve_entry(root, d, _ctx)["unlanded"] if x["role"] == "project-owned"
++        _held = {p for x in resolve_own(eid)["unlanded"] if x["role"] == "project-owned"
+                  for p in (x["dest"], x["src"]) if p}
+         for leg in d.get("gate_leg", []):
+             _legs_graded += 1
+@@ -4002,8 +4006,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     if not _anames:
+         r.fail("adopters.toml declares no [[adopter]] names — the adopter-name ban would pass "
+                "over every shipped file while grading nothing")
+-    _shipped = sorted({row["src"] for eid, (d, _p) in descs.items()
+-                       for row in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
++    _shipped = sorted({row["src"] for eid in descs
++                       for row in resolve_own(eid)["survivors"]
+                        if row.get("src") and row["role"] in EPOCH_ROLES})
+     _measured: dict[tuple, int] = {}
+     for _src in _shipped:
+-- 
+2.56.1.windows.1
+
+
+From c57cc5b580f903ba132d3e13572ba25a9da80e80 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:41:21 +0200
+Subject: [PATCH 7/8] govkit: selfcheck reads each claimed file once for both
+ directions of the marker check
+
+Check 5c read every claimed file for the forward direction and again for the
+reverse one. The markers of each file are collected in one pass, in the same
+sorted order, and both directions read them from there.
+
+Class: repeated reads
+Predicted: selfcheck opens each claimed file once in place of twice for check 5c, about 800 opens fewer, in 13 fewer lines
+Claims: work, size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 39 +++++++++++++--------------------------
+ 1 file changed, 13 insertions(+), 26 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 3de33d7bfd..8208b45925 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -2582,10 +2582,12 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # The basis is `derive_marker_basis`, which `selfcheck --fix` writes through too
+     # (TOOL-aMendedFleet-64 S1): one population, so the fixer writes exactly what is graded.
+     _claimed = derive_marker_basis(root, descs)
+-    _owner: dict[str, str] = {}
+-    for eid, files in _claimed.items():
+-        for f in files:
+-            _owner.setdefault(f, eid)
++    _marks: dict[str, list[tuple[str, str]]] = {}   # each claimed file's (id, number) markers, read once
++    for f in sorted(set().union(*_claimed.values())):
++        try:
++            _marks[f] = _mk.findall((root / f).read_text(encoding="utf-8", errors="replace"))
++        except OSError:
++            continue
+     for eid, (d, _dp) in sorted(descs.items()):
+         vf = d.get("version_from") or {}
+         if "none" in vf or not vf.get("file"):
+@@ -2596,19 +2598,12 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+             continue
+         want, seen = _m.group(1), 0
+         for f in sorted(_claimed[eid]):
+-            fp = root / f
+-            if not fp.is_file():
+-                continue
+-            try:
+-                txt = fp.read_text(encoding="utf-8", errors="replace")
+-            except OSError:
+-                continue
+-            for hit in _mk.finditer(txt):
+-                if hit.group(1) != eid:
++            for mid, num in _marks.get(f, ()):
++                if mid != eid:
+                     continue
+                 seen += 1
+-                if hit.group(2) != want:
+-                    r.fail(f"entry '{eid}': {f} carries `gov:kit {eid}@{hit.group(2)}` but the "
++                if num != want:
++                    r.fail(f"entry '{eid}': {f} carries `gov:kit {eid}@{num}` but the "
+                            f"constant is {want}. Basis: entry_members + declared marker_carriers")
+         if seen == 0:
+             # DEPL-dGaugedVintage-5 S2/S3. A REFUSAL, not a note: an entry with a constant and no
+@@ -2632,18 +2627,10 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
+     # marker for an entry that neither claims it nor declares it a carrier is a marker nothing can
+     # keep true: whichever entry bumps, this file is not in its basis. Scoped to KNOWN entry ids, so
+     # a marker for something outside the registry is not read as a claim about the registry.
+-    for f in sorted(_owner):
+-        fp = root / f
+-        if not fp.is_file():
+-            continue
+-        try:
+-            txt = fp.read_text(encoding="utf-8", errors="replace")
+-        except OSError:
+-            continue
+-        for hit in _mk.finditer(txt):
+-            mid = hit.group(1)
++    for f, hits in _marks.items():
++        for mid, num in hits:
+             if mid in descs and f not in _claimed.get(mid, set()):
+-                r.fail(f"'{f}' carries `gov:kit {mid}@{hit.group(2)}` but entry '{mid}' neither "
++                r.fail(f"'{f}' carries `gov:kit {mid}@{num}` but entry '{mid}' neither "
+                        f"claims that path nor declares it in marker_carriers, so no bump can keep "
+                        f"it true")
+ 
+-- 
+2.56.1.windows.1
+
+
+From 7b3d959d809042db86b2dbbf9bbe9d4d9f8b6785 Mon Sep 17 00:00:00 2001
+From: arm-W <arm-W@example.invalid>
+Date: Sat, 26 Dec 2026 06:46:35 +0200
+Subject: [PATCH 8/8] govkit: epoch reads every version through one cat-file
+ process
+
+epoch read each entry's version at HEAD, at the base and on both sides of each
+candidate bump through its own `git show`. cmd_epoch now opens the BlobBatch
+the update verb already uses and passes it down, so those blobs come from one
+`git cat-file --batch`. mint passes none and reads as before.
+
+Class: needless process spawns
+Predicted: epoch starts one git process in place of one for each versioned entry (about 20 on an empty range), and in place of one for each entry's base and two for each candidate bump besides on a range that moved kits
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/govkit/govkit.py | 33 +++++++++++++++++++--------------
+ 1 file changed, 19 insertions(+), 14 deletions(-)
+
+diff --git a/tools/govkit/govkit.py b/tools/govkit/govkit.py
+index 8208b45925..1f5ad8c92c 100644
+--- a/tools/govkit/govkit.py
++++ b/tools/govkit/govkit.py
+@@ -14761,7 +14761,7 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
+ EPOCH_ROLES = ("engine", "seed", "rendered", "merged")
+ 
+ 
+-def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str:
++def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str, batch=None) -> str:
+     """The VALUE on an entry's version line at a commit, not the line.
+ 
+     `resolve_entry_version_at` returns the whole line, and a line that carries a comment beside its
+@@ -14769,7 +14769,7 @@ def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str
+     `check-verdict-epoch.sh` makes about its own candidates, so the first dotted number after the
+     pattern is the value. A line with none keeps its whole text, which still compares honestly.
+     """
+-    return derive_version_value(desc, resolve_entry_version_at(root, desc, commit))
++    return derive_version_value(desc, resolve_entry_version_at(root, desc, commit, batch=batch))
+ 
+ 
+ def derive_version_value(desc: dict, line: str) -> str:
+@@ -14846,7 +14846,7 @@ def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
+ 
+ 
+ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
+-                       now: str | None = None) -> tuple[str, str, str, int]:
++                       now: str | None = None, batch=None) -> tuple[str, str, str, int]:
+     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
+ 
+     The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the delegates its
+@@ -14854,7 +14854,8 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
+     `broken` (no source to measure, an unreadable version or delegate list). `text` is the line
+     `epoch` prints after `epoch: <eid> · `. `now` is the value to grade as the head's; None reads it
+-    at `head`, and `mint` passes the working tree's. TOOL-aMendedFleet-65 S2: the leg that grades and the verb
++    at `head`, and `mint` passes the working tree's. `batch` is the `BlobBatch` a caller grading many
++    entries reads their versions through. TOOL-aMendedFleet-65 S2: the leg that grades and the verb
+     that mints call this one function, so they cannot disagree about which entry owes a bump.
+     """
+     rng = f"{base}..{head}"
+@@ -14875,7 +14876,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+         return "skip", f"skip · no declared version · moved: {' '.join(moved) or 'none'}", "", 0
+     where = head if now is None else "the working tree"
+     if now is None:
+-        now = resolve_version_value_at(root, desc, head)
++        now = resolve_version_value_at(root, desc, head, batch)
+     if now.startswith("("):
+         return "broken", f"FAILED · version {now} at {where}", "", 0
+     delegates, why = read_delegates(root, desc)
+@@ -14889,7 +14890,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     # bumped the kit carries a merge whose value differs from its first parent, which reads as a
+     # bump below — yet the base already holds the value HEAD holds, with other bytes. Two trees,
+     # one number: the defect itself, so an unchanged value against the base is a FAILED outright.
+-    same = resolve_version_value_at(root, desc, base) == now
++    same = resolve_version_value_at(root, desc, base, batch) == now
+     home = (desc.get("home") or "").rstrip("/")
+     vsrc = f"{home}/{vf['file']}" if home else vf["file"]
+     # S is VALIDATED, not matched: `-G` finds commits touching the version line, and only one
+@@ -14899,7 +14900,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
+     bumps = [] if same else [
+         c for c in git(root, "log", "--format=%H", "--no-patch", "--full-history",
+                        "--diff-merges=first-parent", "-G", vf["pattern"], rng, "--", vsrc).split()
+-        if resolve_version_value_at(root, desc, c) != resolve_version_value_at(root, desc, c + "^")]
++        if resolve_version_value_at(root, desc, c, batch) != resolve_version_value_at(root, desc, c + "^", batch)]
+     loose = movers if not bumps else git(
+         root, "rev-list", "--full-history", "--no-merges", head, f"^{base}",
+         *(f"^{s}" for s in bumps), "--", *paths).split()
+@@ -14963,13 +14964,17 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
+         print(f"epoch: FAILED · no base to compare against{why}")
+         return 1
+     failed = 0
+-    for eid in sorted(descs):
+-        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base)
+-        if kind == "moved" and not boundary:
+-            print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
+-            continue
+-        print(f"epoch: {eid} · {text}")
+-        failed += kind in ("moved", "broken")
++    batch = upgrade_steps.build_blob_batch(root)
++    try:
++        for eid in sorted(descs):
++            kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base, batch=batch)
++            if kind == "moved" and not boundary:
++                print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
++                continue
++            print(f"epoch: {eid} · {text}")
++            failed += kind in ("moved", "broken")
++    finally:
++        batch.remove_process()
+     return 1 if failed else 0
+ 
+ 
+-- 
+2.56.1.windows.1
+

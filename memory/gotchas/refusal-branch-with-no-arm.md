@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#L1, 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M6, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M5, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#L2
+from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#L1, 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M6, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M5, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#L2, 2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1#L1
 ---
 
 # A refusal branch with no arm
@@ -36,6 +36,9 @@ The closing review of dFurnishedOrders found whole verbs in that state
 in another build's backlog, had been observed by hand in its own pass and had no arm, and neither had any refusal of
 `cmd_render` in `tools/memory-tree/backlog.py`. A hand run recorded in a ledger is an observation of one day and
 no arm: nothing repeats it.
+
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md`, L1): a refused policy read keeps the started item of
+`tools/hooks/annotations-read.js#readGrammar`, and the suite's policy stub only ever killed its own process.
 
 ## The fix
 

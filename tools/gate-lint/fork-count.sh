@@ -2,7 +2,7 @@
 # fork-count.sh — forks per invocation of each declared hot entrypoint, against a shrink-only ceiling.
 #
 #   bash <this> <ceilings-file> [root] [--only <id>] [--sites]   # 0 every row within its ceiling, 1 a red, 2 a refusal
-#   bash <this> --selftest                             # the calibration twice, the declaration staged wrong, the three graded-nothing outcomes, and the agent marker scrubbed
+#   bash <this> --selftest                             # the calibration twice, the declaration staged wrong, the three graded-nothing outcomes, the agent marker scrubbed, and the caller's HOME kept out
 #
 # WHY A COUNT AND NOT A CLOCK. A fork costs 89 to 315 ms under MSYS and nothing in the source reads that
 # way, so a saving or a regrowth is invisible until a suite runs an hour slower. A timing arm flakes on a
@@ -23,10 +23,12 @@
 #   <id> TAB <bash> TAB <base> TAB <setup> TAB <command> TAB <ceiling> TAB <sha> TAB <disposition>
 # `setup` runs untraced in a fresh scratch directory and builds the fixture; `command` is the one traced
 # invocation. Both run with that directory as the working directory, `ROOT` naming the graded tree and
-# `SCRATCH` the directory. A row whose setup fails prints the `skipped` shape and is never a pass. An
-# entrypoint with no row for the running bash prints the `skipped` shape too: fork counts differ by bash
-# version — `$(<f)` forks on 5.2 and not on 5.3 — so a ceiling is declared per version. `base` is the
-# count the row was first measured at, kept beside the ceiling so the saving reads off one line.
+# `SCRATCH` the directory. `HOME` is that directory too, so a count never depends on what the caller's
+# home holds, and a row that needs a home builds one there in its setup (TOOL-aForeignRunner-2). A row
+# whose setup fails prints the `skipped` shape and is never a pass. An entrypoint with no row for the
+# running bash prints the `skipped` shape too: fork counts differ by bash version — `$(<f)` forks on
+# 5.2 and not on 5.3 — so a ceiling is declared per version. `base` is the count the row was first
+# measured at, kept beside the ceiling so the saving reads off one line.
 # Two directions red: a count above its ceiling, and a ceiling more than max(3, 5 %) above its count,
 # which is a saving nobody banked.
 #
@@ -43,6 +45,7 @@
 # of its own is unseen, and so is every process a non-bash child starts — a python or node child is
 # invisible beyond the subshell, if any, that started it. Nor does it see a child that unsets the
 # trace variables, a script that writes to the trace's own descriptor, or the cost of fork-free work.
+# A home found some other way still reaches a count: `USERPROFILE`, `XDG_CONFIG_HOME`, git's system config.
 set -u
 # A FIXTURE MUST NOT REACH THE GRADED REPOSITORY. Git exports GIT_DIR into a hook, and a fixture's own
 # `git init` and `git commit` under an inherited one would act on the repository being graded; a bar's
@@ -96,7 +99,7 @@ measure_forks() { # trace file -> FC_COUNT, FC_ROOTPID and FC_SITES (`<count> <f
 
 run_traced() { # dir · command -> the trace file's path in FC_TRACE; the command's own output is dropped
   FC_TRACE="$1/.fork-trace"
-  ( cd "$1" && env SHELLOPTS=xtrace BASH_XTRACEFD="$FC_FD" PS4="$FC_PS4" ROOT="$FC_ROOT_DIR" SCRATCH="$1" \
+  ( cd "$1" && env SHELLOPTS=xtrace BASH_XTRACEFD="$FC_FD" PS4="$FC_PS4" ROOT="$FC_ROOT_DIR" SCRATCH="$1" HOME="$1" \
       bash -c "$2" >"$1/.traced.out" 2>&1 87>"$FC_TRACE" )
   return 0
 }
@@ -363,7 +366,7 @@ check_budgets() { # scratch root · [only id] -> one verdict line per entrypoint
     [ "$ver" = "$want" ] || continue
     have[$id]=1; declared=$((declared + 1))
     dir="$work/$id"; mkdir -p "$dir"
-    ( cd "$dir" && ROOT="$FC_ROOT_DIR" SCRATCH="$dir" bash -c "$setup" ) >"$dir/.setup.log" 2>&1; rc=$?
+    ( cd "$dir" && ROOT="$FC_ROOT_DIR" SCRATCH="$dir" HOME="$dir" bash -c "$setup" ) >"$dir/.setup.log" 2>&1; rc=$?
     if [ "$rc" != 0 ]; then
       echo "skipped — $id · its fixture setup exited $rc, so no count was taken: $(tail -1 "$dir/.setup.log")"
       skip=$((skip + 1)); continue
@@ -408,8 +411,8 @@ check_budgets() { # scratch root · [only id] -> one verdict line per entrypoint
   [ "$red" = 0 ]
 }
 
-run_selftest() { # -> the calibration twice, a copy with the declaration moved by one refusing, the three graded-nothing outcomes, and a row counted with the agent marker set
-  local work rc rc1 rc2 rc3 rc4 rc5 rc6 got1 got2 out out3 out4 out5 out6 want other
+run_selftest() { # -> the calibration twice, a copy with the declaration moved by one refusing, the three graded-nothing outcomes, a row counted with the agent marker set, and one counted under two homes
+  local work rc rc1 rc2 rc3 rc4 rc5 rc6 got1 got2 out out3 out4 out5 out6 out7 want other home
   work=$(mktemp -d) || return 2
   FC_ROOT_DIR=$work
   check_calibration "$work" >/dev/null 2>&1; rc1=$?; got1=$FC_COUNT
@@ -430,6 +433,16 @@ run_selftest() { # -> the calibration twice, a copy with the declaration moved b
   # stale-ceiling red the real leg prints and never a quiet pass. (TOOL-aLoweredFloor-5)
   printf 'gamma\t%s\t5\ttrue\t[ -z "${CLAUDECODE:-}" ] || exit 77; ( : ); ( : ); ( : ); ( : ); ( : ); :\t5\tabcdef12\tseeded\n' "$want" > "$work/marker.txt"
   out6=$(CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=fixture "$BASH" "${BASH_SOURCE[0]}" "$work/marker.txt" "$work" 2>&1); rc6=$?
+  # The caller's HOME must reach neither the setup nor the command. One row, run under a home holding a
+  # marker and under an empty one: each half that reads the marker forks three more, so the count is 1
+  # only where both read the row's own scratch directory. (TOOL-aForeignRunner-2)
+  mkdir -p "$work/with" "$work/without"; : > "$work/with/marker"
+  printf 'delta\t%s\t1\t%s\t%s\t1\tabcdef12\tseeded\n' "$want" '[ ! -e "$HOME/marker" ] || : > seen' \
+    '( : ); if [ -e "$HOME/marker" ]; then ( : ); ( : ); ( : ); fi; if [ -e seen ]; then ( : ); ( : ); ( : ); fi; :' > "$work/home.txt"
+  out7=""
+  for home in with without; do
+    out7+="$home: $(HOME="$work/$home" "$BASH" "${BASH_SOURCE[0]}" "$work/home.txt" "$work" 2>&1)"$'\n'
+  done
   rm -rf "$work"
   local st=0
   [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$got1" = "$got2" ] \
@@ -445,7 +458,9 @@ run_selftest() { # -> the calibration twice, a copy with the declaration moved b
     || { echo "SELFTEST FAIL: a file declaring only bash $other did not exit 0 with the skipped shape and the NOT MEASURED line (rc $rc5): $out5"; st=1; }
   [ "$rc6" = 0 ] && [[ $out6 == *"fork-count: ok gamma · measured 5 · ceiling 5 · base 5"* ]] \
     || { echo "SELFTEST FAIL: a row whose command stops before forking under the agent marker CLAUDECODE did not count its five forks with the marker set, so the marker reached the traced command (rc $rc6): $out6"; st=1; }
-  [ "$st" = 0 ] && echo "PASS (6 assertions) — the specimen counted $got1 twice, a declaration of $((SPECIMEN_FORKS + 1)) refused, an --only typo and a declared row graded nothing refused, an undeclared bash $want passed as NOT MEASURED, and a row that stops under the agent marker counted its 5 forks"
+  [[ $out7 == "with: "*"fork-count: ok delta · measured 1 "*"without: "*"fork-count: ok delta · measured 1 "* ]] \
+    || { echo "SELFTEST FAIL: a row that forks more where its HOME holds a marker did not count 1 under both homes, so the caller's HOME reached its setup or its command: $out7"; st=1; }
+  [ "$st" = 0 ] && echo "PASS (7 assertions) — the specimen counted $got1 twice, a declaration of $((SPECIMEN_FORKS + 1)) refused, an --only typo and a declared row graded nothing refused, an undeclared bash $want passed as NOT MEASURED, a row that stops under the agent marker counted its 5 forks, and a row that reads its HOME counted 1 under two homes"
   return "$st"
 }
 

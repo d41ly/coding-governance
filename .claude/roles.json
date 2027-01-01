@@ -22,6 +22,9 @@
         "gov-tester": "medium"
       },
       "stages": {
+        "bug-class-intent": {
+          "subject": "medium"
+        },
         "build": {
           "builder": "high"
         },
@@ -29,6 +32,15 @@
           "diffFinder": "medium",
           "skeptic": "medium",
           "synthesis": "high"
+        },
+        "plan": {
+          "planner": "medium"
+        },
+        "research": {
+          "researcher": "medium"
+        },
+        "reuse-bench": {
+          "subject": "medium"
         },
         "spec-review": {
           "skeptic": "medium",
@@ -46,6 +58,14 @@
       }
     },
     "harnesses": {
+      "tools/workflows/experiment.js": [
+        "bug-class-intent",
+        "research",
+        "reuse-bench"
+      ],
+      "tools/workflows/plan-streams.js": [
+        "plan"
+      ],
       "tools/workflows/tier2-review.js": [
         "closing-review",
         "spec-review"
@@ -77,6 +97,9 @@
           "gov-tester": "medium"
         },
         "stages": {
+          "bug-class-intent": {
+            "subject": "medium"
+          },
           "build": {
             "builder": "medium"
           },
@@ -84,6 +107,15 @@
             "diffFinder": "medium",
             "skeptic": "medium",
             "synthesis": "medium"
+          },
+          "plan": {
+            "planner": "medium"
+          },
+          "research": {
+            "researcher": "medium"
+          },
+          "reuse-bench": {
+            "subject": "medium"
           },
           "spec-review": {
             "skeptic": "medium",
@@ -102,6 +134,9 @@
       }
     },
     "unset": {
+      "bug-class-intent": {
+        "subject": "medium"
+      },
       "build": {
         "builder": "high"
       },
@@ -109,6 +144,15 @@
         "diffFinder": "medium",
         "skeptic": "medium",
         "synthesis": "high"
+      },
+      "plan": {
+        "planner": "medium"
+      },
+      "research": {
+        "researcher": "medium"
+      },
+      "reuse-bench": {
+        "subject": "medium"
       },
       "spec-review": {
         "skeptic": "medium",
@@ -129,6 +173,8 @@
     "manifest": "tools/gate-legs.json"
   },
   "harnesses": [
+    "tools/workflows/experiment.js",
+    "tools/workflows/plan-streams.js",
     "tools/workflows/tier2-review.js",
     "tools/workflows/unattended-build.js",
     "tools/workflows/unattended-unit.js"
@@ -155,7 +201,7 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "e293cc8ac749",
+      "role-sha": "042e86383f72",
       "shapes": [
         "per-unit"
       ],
@@ -226,7 +272,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "09d9ce6f4678",
+      "role-sha": "73558979215d",
       "shapes": [
         "single",
         "experiment"
@@ -285,7 +331,7 @@
         "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "61e3da998111",
+      "role-sha": "c53a4b9367cf",
       "shapes": [
         "per-unit"
       ],

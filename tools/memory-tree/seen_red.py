@@ -63,8 +63,12 @@ RUN_FACTS = "## Run facts"
 
 # >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
 # The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
-# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
-GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)
+# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts. The heading
+# is `## <n>. Gates` or its tagged form, `head` empty where the match is a fenced block stepped over.
+GATES_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
+                        r"|^## (?P<head>[0-9]+[.]|\[section[.]gates\]) Gates[ \t]*\r?$", re.M | re.S)
+# Where the section ends, `end` empty where the match is a fenced block stepped over.
+GATES_END = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)|^(?P<end>## )", re.M | re.S)
 
 
 def extract_gates(text):
@@ -73,17 +77,17 @@ def extract_gates(text):
     TOOL-aJoinedCanon-7. A Tier-1 spec under the light profile may legally drop
     `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
     read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
-    VERDICT that becomes a red on a spec the format permits. The pattern is check 12's
-    acceptance-witness regex with one word changed: bracketed dot, tab class and end anchor intact.
+    VERDICT that becomes a red on a spec the format permits. Both heading forms are read
+    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none and ends no section.
 
     Returns None when the spec carries NO Gates heading at all. That is a different fact from an
     empty section and the report keeps the two apart, because they have different remedies.
     """
-    m = GATES_HEAD.search(text)
+    m = next((m for m in GATES_HEAD.finditer(text) if m["head"]), None)
     if not m:
         return None
     rest = text[m.end():]
-    nxt = re.search(r"^## ", rest, re.M)
+    nxt = next((x for x in GATES_END.finditer(rest) if x["end"]), None)
     return rest[:nxt.start()] if nxt else rest
 
 

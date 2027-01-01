@@ -20,8 +20,14 @@ unknown key; an authored `introduced` or `retired`; a placeholder other than `{g
 `{prefix}` and, in a `down` alone, `{to}` (TOOL-dSafePassage-26 S10); an interpreter other than python and bash; a `{gov}/` program git does not track at the
 revision read; a duplicate id; a descriptor row whose `<entry>` is not that descriptor's own id, or
 a steps-file row whose `<entry>` IS a registry entry; a `surfaces` item that is not
-`<class>:<name>`; a `reverted` that is neither `"down-exit"` nor an argv; and a succession row
-whose id is still live or whose successor is not.
+`<class>:<name>`; a `reverted` that is neither `"down-exit"` nor an argv; a `needs-kit` that is not
+the id of a registry entry; and a succession row whose id is still live or whose successor is not.
+
+THE KIT A STEP NEEDS (TOOL-aSkippedRung-1). A row may name one kit in `needs-kit`. `test_step_owed`
+answers whether a receipt owes the row: always with no key, over gov's own `"mode": "source"` receipt
+and over one holding no `kits` list, else only where `kits` claims that kit. The walk leaves out a row
+that is not owed and records nothing, so an adopter that installs the kit later has it pending; a
+rollback leaves it out too, unless the receipt records it `applied`.
 
 THE DERIVED COMMIT. A row's introducing commit, and a succession row's retiring commit, is never
 typed, because a row cannot name the commit that lands it and any other typed commit copies a fact
@@ -38,7 +44,7 @@ FROZEN ROWS. `check_frozen` compares every row present at a base on the default 
 id at the head. A removed `[[upgrade]]` row reds unless a `[[retired]]` row at the head names it; an
 edited `up`, `down`, `witness`, `resume`, `reverted` or `surfaces` reds; an edited byte of a program a landed
 argv names reds; a removed or edited `[[retired]]` row reds. A correction shipped as a new step is
-green, and `needs-target` stays mutable. WHAT IT DOES NOT CHECK: what a step program imports, so a
+green, and `needs-target` and `needs-kit` stay mutable. WHAT IT DOES NOT CHECK: what a step program imports, so a
 landed step can still change through an import; whether a correction step reverses its defect; and
 any row the default branch has not landed.
 
@@ -74,7 +80,7 @@ modules and reads `isolated`, `breach`, `needs-target` or `attended`; `fixture i
 all of it, a `-stub` plant swapping one half of the contract inside the fixture process only.
 
 THE WALK (TOOL-dSafePassage-2). `update --write` calls `run_step_walk` over `derive_pending_steps`,
-the rows `read_steps` reads at `--to` less those the receipt records applied: each step's witness,
+the rows `read_steps` reads at `--to` that `test_step_owed` keeps, less those the receipt records applied: each step's witness,
 then for one not holding an `interrupted:` row persisted before its up, its up (or its `resume`
 after a failed record), its witness again, its writes staged, and `applied`; the first failure stops
 the walk and no down runs. A killed run's lock is reclaimed by the next once `check_holder_dead`
@@ -84,7 +90,7 @@ an operator's. `fixture walk|lock|update` observe it in scratch repositories.
 
 THE REVERSE WALK (TOOL-dSafePassage-4). `update --rollback --to <rev> --write`, and nothing else,
 calls `run_reverse_walk` over `derive_reverse_steps`, the rows introduced after `<rev>` that the
-receipt records applied or failed, or records nowhere, newest first: per step its down, a
+receipt records applied, or that are owed and it records failed or nowhere, newest first: per step its down, a
 `down interrupted:` failure persisted before the spawn where the receipt can hold it, then `derive_down_verdict`'s judge
 (TOOL-dSafePassage-17): the row's `reverted` argv, which must exit 0, or its down's own exit under
 `reverted = "down-exit"` or with no before-image at the spawn on a row the receipt records nowhere or
@@ -174,7 +180,8 @@ if __name__ == "__main__":
 
 INTERPRETERS = ("python", "bash")
 PLACEHOLDER_RE = re.compile(r"\{(?:gov|target|prefix|to)\}")
-STEP_KEYS = ("id", "up", "down", "witness", "resume", "reverted", "surfaces", "needs-target")
+STEP_KEYS = ("id", "up", "down", "witness", "resume", "reverted", "surfaces", "needs-target",
+             "needs-kit")
 RETIRED_KEYS = ("id", "successor", "surfaces")
 FROZEN_FIELDS = ("up", "down", "witness", "resume", "reverted", "surfaces")
 # The `reverted` value under which a down's own exit 0 decides it took effect (TOOL-dSafePassage-17).
@@ -869,7 +876,8 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
 class StepRow(NamedTuple):
     """One `[[upgrade]]` row, validated. `introduced` is a commit, `unlanded`, or None where the
     caller asked for no derivation; `file` is repo-relative and `row` 1-based within that file.
-    `reverted` is None, `DOWN_EXIT` or an argv (TOOL-dSafePassage-17)."""
+    `reverted` is None, `DOWN_EXIT` or an argv (TOOL-dSafePassage-17); `needs_kit` is the registry
+    entry id `test_step_owed` asks the receipt for, or None (TOOL-aSkippedRung-1)."""
     id: str
     up: list
     down: list
@@ -881,6 +889,7 @@ class StepRow(NamedTuple):
     row: int
     introduced: str | None
     reverted: object = None
+    needs_kit: str | None = None
 
 
 class RetiredRow(NamedTuple):
@@ -1054,8 +1063,11 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
             check_surfaces(d["surfaces"], f"{at} key surfaces")
             if not isinstance(d.get("needs-target"), bool):
                 raise Refusal(f"{at} key needs-target: required, true or false")
+            needs_kit = d.get("needs-kit")
+            if "needs-kit" in d and (not isinstance(needs_kit, str) or needs_kit not in entry_ids):
+                raise Refusal(f"{at} key needs-kit: '{needs_kit}' is not the id of a registry entry at {where}")
             rows.append(StepRow(sid, d["up"], d["down"], d["witness"], resume, d["surfaces"],
-                                d["needs-target"], rel, n, None, reverted))
+                                d["needs-target"], rel, n, None, reverted, needs_kit))
     if landed_ref is None:
         return rows
     if (run_git(root, "rev-parse", "--is-shallow-repository") or b"").strip() == b"true":
@@ -2124,14 +2136,26 @@ def check_needs_target(row: StepRow, tree, gov_root) -> str:
     return "isolated"
 
 
+def test_step_owed(row: StepRow, receipt: dict) -> bool:
+    """Whether the target `receipt` describes owes `row` (TOOL-aSkippedRung-1 S2): the one answer the
+    walk, the rollback, the self-test's class arm and the walk leg ask. A row with no `needs-kit` is
+    always owed, and so is every row over gov's own source-mode receipt, whose `kits` lags and whose
+    `check_gov_first` wants each row listed, and over a receipt holding no `kits` list, which says
+    nothing about what is installed. Else the row is owed only where `kits` claims its kit."""
+    kits = receipt.get("kits")
+    return (row.needs_kit is None or receipt.get("mode") == "source"
+            or not isinstance(kits, list) or row.needs_kit in kits)
+
+
 def derive_pending_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRow]:
     """The steps `update` walks toward `to_commit` (TOOL-dSafePassage-2 S1): every row `read_steps`
     reads in that commit's tree, in the order it returns, minus each id the receipt's `steps`
-    records `applied`. A row landed after `to_commit` is not in its tree, so it is not read; a
-    receipt with no `steps` has every row pending. No order is derived here."""
+    records `applied` and each row `test_step_owed` says this receipt does not owe, which is recorded
+    nowhere (TOOL-aSkippedRung-1 S3). A row landed after `to_commit` is not in its tree, so it is not
+    read; a receipt with no `steps` has every owed row pending. No order is derived here."""
     done = {r["id"] for r in read_step_states(receipt) if r["state"] == "applied"}
     return [r for r in read_steps(gov_root, to_commit, resolve_landed_ref(gov_root) or "")
-            if r.id not in done]
+            if r.id not in done and test_step_owed(r, receipt)]
 
 
 def write_staging_line(target, path: str, oid: str | None = "worktree") -> None:
@@ -2388,7 +2412,9 @@ def derive_reverse_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRo
     """The steps `update --rollback --to <to_commit>` downs (TOOL-dSafePassage-4 S3): every row
     `read_steps` reads at gov's HEAD whose introducing commit is not an ancestor of `to_commit`, an
     unlanded row included, and which the receipt's `steps` records `applied` or `failed`, or records
-    nowhere; in the reverse of the walk order, so the steps file's first row is downed last. A
+    nowhere; in the reverse of the walk order, so the steps file's first row is downed last. A row
+    `test_step_owed` says the receipt does not owe is kept only where it is recorded `applied`
+    (TOOL-aSkippedRung-1 S4): no up of it ran, so its `failed` record owes no down. A
     receipt row whose id HEAD no longer declares is refused before any down: its down is unknown,
     but for an id a `[[retired]]` row of HEAD names (TOOL-dSafePassage-76 S4), which passes where it
     is recorded `rolled-back` or was introduced at an ancestor of `to_commit`, so it owes no down,
@@ -2415,6 +2441,7 @@ def derive_reverse_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRo
         raise Refusal(f"the receipt records the step(s) {', '.join(gone)}, which gov's HEAD no longer "
                       f"declares, so no down argv is known for them; nothing was rolled back")
     return [r for r in reversed(rows) if recorded.get(r.id) != "rolled-back" and (
+        recorded.get(r.id) == "applied" or test_step_owed(r, receipt)) and (
         r.introduced == UNLANDED
         or run_git(gov_root, "merge-base", "--is-ancestor", r.introduced, to_commit) is None)]
 
@@ -2756,6 +2783,45 @@ def remove_shared_file(path) -> None:
 # named on its marker line and gated by the resolve-python self-test (TOOL-dSafePassage-26 S4):
 # the base ladder below reads it here, so this module imports nothing from govkit for it.
 # >>> remote_ladder_py -- canonical copy: resolve_remote.py in the gov lib dir (byte-identical; gated)
+def read_landing(root, rev):
+    """-> (branch, refusal): the branch .governance/landing-branch names at <rev>, a commit or a ref. Both
+    are empty where <rev> holds no file. A failed read is a refusal, never "no file", and no refusal prints
+    the content. Bytes are read: text mode would accept a leading space or a lone CR.
+    """
+    import subprocess
+
+    def read(*args):
+        try:
+            p = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        except OSError:
+            return None
+        return p.stdout if p.returncode == 0 else None
+
+    at = ".governance/landing-branch at " + rev
+    unread = at + " cannot be read in this clone. Fetch that commit first."
+    # --full-tree: without it the path is taken from <root>, and a subdirectory reads "no file".
+    row = read("ls-tree", "--full-tree", rev, "--", ".governance/landing-branch")
+    if row is None:
+        return "", unread
+    if not row:
+        return "", ""
+    data = b""
+    if row.startswith(b"100"):
+        data = read("cat-file", "blob", row.split()[2].decode("ascii"))
+        if data is None:
+            return "", unread
+    try:
+        name = data.rstrip(b"\r\n").decode("utf-8")
+        # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+        said = read("check-ref-format", "--branch", name) if name else None
+    except ValueError:  # no UTF-8, or a NUL no argument can carry
+        said = None
+    if said is None or said.rstrip(b"\r\n") != name.encode("utf-8"):
+        return "", (at + " does not hold one line naming one branch. A person corrects it on the remote, "
+                    "then this clone fetches.")
+    return name, ""
+
+
 def resolve_remote(root):
     """-> (remote, branch, observed, refusal) for the repository at <root>. Fetches nothing.
 
@@ -2763,8 +2829,9 @@ def resolve_remote(root):
               Several remotes and none chosen, or a chosen name that is not a remote here, is a
               REFUSAL naming GOV_REMOTE. No remote at all is remote "" and NO refusal: the caller
               keeps its own no-remote fallback.
-    observed  the branch refs/remotes/<remote>/HEAD names, or "". A caller whose GOV_DEFAULT_BRANCH
-              only CROSS-CHECKS the observation reads this one.
+    observed  the branch refs/remotes/<remote>/HEAD names, or "", then the branch .governance/landing-branch
+              names there: one hop, read at the tracking ref. A caller whose GOV_DEFAULT_BRANCH only
+              CROSS-CHECKS the observation reads this one.
     branch    GOV_DEFAULT_BRANCH, else observed, else "".
     A refusal empties the other three, so no caller can pick a remote the ladder refused.
     """
@@ -2806,6 +2873,15 @@ def resolve_remote(root):
         head = read("symbolic-ref", "--quiet", pre + "HEAD")
         if head.startswith(pre) and len(head) > len(pre):
             observed = head[len(pre):]
+            landing, why = read_landing(root, head)
+            # A default branch this clone never fetched declares nothing here, and its readers say the ref is missing.
+            if why and read("rev-parse", "--verify", "--quiet", head + "^{commit}"):
+                return "", "", "", why
+            if landing and not read("rev-parse", "--verify", "--quiet", pre + landing + "^{commit}"):
+                return "", "", "", (".governance/landing-branch at %s names %s, and this clone holds no %s. Fetch it: "
+                                    "git fetch %s +refs/heads/%s:%s."
+                                    % (head, landing, pre + landing, remote, landing, pre + landing))
+            observed = landing or observed
     return remote, os.environ.get("GOV_DEFAULT_BRANCH") or observed, observed, ""
 # <<< remote_ladder_py
 
@@ -3945,7 +4021,8 @@ while sys.argv[4] != "-" and not pathlib.Path(sys.argv[4]).exists() and time.tim
 '''
 WALK_SCHEMA_PLANTS = ("schema-3", "schema-3-fail", "schema-3-kill")  # TOOL-dSafePassage-15
 WALK_PLANTS = ("witness-holds", "fail-k", "kill-step", "resume", "attended", "not-pending",
-               "truncated-image", "truncated-image-held", "kill-after-up", "kill-before-stage") + WALK_SCHEMA_PLANTS
+               "truncated-image", "truncated-image-held", "kill-after-up", "kill-before-stage",
+               "needs-kit") + WALK_SCHEMA_PLANTS
 LOCK_PLANTS = ("lock-dead", "lock-live", "lock-reused", "lock-foreign-host", "lock-foreign-namespace", "lock-unreadable",
                "lock-foreign-pidns", "lock-no-pidns", "lock-race", "guard-dead", "lock-live-slow-census", "lock-wall-step", "lock-wall-step-no-boot",
                "lock-other-boot", "lock-no-namespace")
@@ -3989,15 +4066,17 @@ def run_fixture_git(cwd, *args: str, date: int | None = None) -> str:
                           encoding="utf-8", errors="replace", env=env).stdout.strip()
 
 
-def render_fixture_row(slug: str, resume: bool = False, needs: bool = False, reverted: str | None = None) -> str:
+def render_fixture_row(slug: str, resume: bool = False, needs: bool = False, reverted: str | None = None,
+                       needs_kit: str | None = None) -> str:
     """One `[[upgrade]]` row of the fixture step `fx/<slug>`, its argvs calling `fx.py`, declaring
-    `reverted` where given (TOOL-dSafePassage-17)."""
+    `reverted` where given (TOOL-dSafePassage-17), and `needs-kit` (TOOL-aSkippedRung-1)."""
     def render_argv(verb: str) -> str:
         return json.dumps(["python", "{gov}/govkit/steps/fx.py", verb, "{target}", slug])
     return (f'[[upgrade]]\nid = "fx/{slug}"\nup = {render_argv("up")}\ndown = {render_argv("down")}\n'
             f'witness = {render_argv("witness")}\n' + (f'resume = {render_argv("resume")}\n' if resume else "")
             + (f'reverted = {json.dumps(reverted)}\n' if reverted else "")
-            + f'surfaces = []\nneeds-target = {"true" if needs else "false"}\n\n')
+            + f'surfaces = []\nneeds-target = {"true" if needs else "false"}\n'
+            + (f'needs-kit = {json.dumps(needs_kit)}\n' if needs_kit else "") + "\n")
 
 
 # The schema step's plants (TOOL-dSafePassage-15), each an (anchor, replacement) over a copy of
@@ -4052,18 +4131,27 @@ def build_walk_gov(tmp: pathlib.Path, plant: str | None) -> tuple[pathlib.Path, 
     """The `walk` family's scratch gov: A, a side branch from A introducing `s3`, B introducing `s1`
     and `s2`, the side branch merged at M, C introducing `s4`, and for `not-pending` D introducing
     `s5`. The side commit is dated before B, so only the first-parent order puts `s3` at M. For a
-    schema plant, B introduces the copied `govkit/receipt-schema-4` row first (TOOL-dSafePassage-15, -18)."""
+    schema plant, B introduces the copied `govkit/receipt-schema-4` row first (TOOL-dSafePassage-15, -18).
+    For `needs-kit` the registry holds the entry `demo` from A on, and `s2` is attended and needs it
+    (TOOL-aSkippedRung-1)."""
     gov = tmp / "gov"
     gkd = gov / FIXTURE_PREFIX / HERE.name
     (gkd / "steps").mkdir(parents=True)
     load_fixture_target().build_scratch_gov(gov)
-    (gkd / REGISTRY_FILE).write_text("", encoding="utf-8")
+    needs_kit = "demo" if plant == "needs-kit" else None
+    (gkd / REGISTRY_FILE).write_text(
+        f'[[entry]]\nid = "{needs_kit}"\ndescriptor = "{{prefix}}/{needs_kit}/kit.toml"\n' if needs_kit else "",
+        encoding="utf-8")
+    if needs_kit:
+        (gov / FIXTURE_PREFIX / needs_kit).mkdir()
+        (gov / FIXTURE_PREFIX / needs_kit / "kit.toml").write_text("", encoding="utf-8")
     shutil.copy2(HERE / "upgrade_steps.py", gkd / "upgrade_steps.py")
     (gkd / "steps" / "fx.py").write_text(FIXTURE_WALK_STEP, encoding="utf-8", newline="\n")
     steps = gkd / STEPS_FILE
     row = {s: render_fixture_row(s, resume=(plant == "resume" and s == "s3"),
-                                 needs=(plant == "attended" and s == "s2"),
-                                 reverted=DOWN_EXIT if plant in NODE_WITNESS_PLANTS and s == "s2" else None)
+                                 needs=(plant in ("attended", "needs-kit") and s == "s2"),
+                                 reverted=DOWN_EXIT if plant in NODE_WITNESS_PLANTS and s == "s2" else None,
+                                 needs_kit=needs_kit if s == "s2" else None)
            for s in ("s1", "s2", "s3", "s4", "s5")}
     first = ("schema",) if plant in WALK_SCHEMA_PLANTS + ROLLBACK_SCHEMA_PLANTS else ()
     if first:
@@ -4091,11 +4179,11 @@ def build_walk_gov(tmp: pathlib.Path, plant: str | None) -> tuple[pathlib.Path, 
 
 
 def build_walk_target(tmp: pathlib.Path, sha_a: str, name: str, steps: list | None = None,
-                      files: dict | None = None, schema3: bool = False) -> pathlib.Path:
+                      files: dict | None = None, schema3: bool = False, kits: tuple = ()) -> pathlib.Path:
     """A scratch target repository `tmp/<name>` holding `files` and a schema-4 receipt at `sha_a`
     with `steps`, committed: what the `walk` and `rollback` families walk over. `schema3` forces the
-    receipt to schema 3 with `steps` taken out (TOOL-dSafePassage-15)."""
-    receipt = {"schema": 4, "gov_commit": sha_a, "kits": [], "files": [], "steps": steps or []}
+    receipt to schema 3 with `steps` taken out (TOOL-dSafePassage-15); `kits` are the ids it claims."""
+    receipt = {"schema": 4, "gov_commit": sha_a, "kits": list(kits), "files": [], "steps": steps or []}
     if schema3:
         receipt["schema"] = 3
         del receipt["steps"]
@@ -4433,6 +4521,44 @@ def run_walk_fixture(plant: str | None) -> int:
             check_ok(extract_step_lines(out) == ["step govkit/receipt-schema-4 · failed · exit 1: fx: schema up fails by its "
                                      f"plant {NOT_RECORDED_SUFFIX}"], "the step line is not the unrecorded failure")
             check_ok(same and rc == 1, f"the receipt changed, or the walk exited {rc}, not 1")
+        elif plant == "needs-kit":
+            # TOOL-aSkippedRung-1 AC3, AC4: `fx/s2` is attended and needs the kit `demo`. The first
+            # target claims `other` and does not owe it; the second claims `demo` and stops at it.
+            os.environ.clear()  # the sets below are read in process, under the children's environment
+            os.environ.update(env)
+            t = build_walk_target(tmp, sha["A"], "t", kits=("other",))
+            rc, out = scan(t)
+            check_ok(extract_step_lines(out) == [f"step fx/{s} · applied" for s in ("s1", "s3", "s4")],
+                     "over a receipt claiming `other`, s1, s3 and s4 are not the steps applied")
+            check_ok(rc == 0 and "3 pending · 3 applied · 0 skipped · stopped at none" in out,
+                     "over a receipt claiming `other`, the walk did not end stopped at none")
+            check_ok([r["id"] for r in read_receipt_steps(t)] == ["fx/s1", "fx/s3", "fx/s4"],
+                     "the step that is not owed left a record")
+            t2 = build_walk_target(tmp, sha["A"], "t2", kits=("demo",))
+            rc2, out2 = scan(t2)
+            check_ok(rc2 == 1 and "stopped at fx/s2" in out2, "over a receipt claiming `demo`, the walk did not stop at s2")
+            rp = t / ".governance" / "install.json"
+            walked = json.loads(rp.read_text(encoding="utf-8"))
+            every = ["fx/s1", "fx/s2", "fx/s3", "fx/s4"]
+            for what, receipt, want in (
+                    ("source mode, empty kits", {"schema": 4, "mode": "source", "kits": [], "steps": []}, every),
+                    ("no kits", {"schema": 4, "steps": []}, every),
+                    ("empty kits", {"schema": 4, "kits": [], "steps": []}, ["fx/s1", "fx/s3", "fx/s4"]),
+                    ("the kit installed later", {**walked, "kits": ["other", "demo"]}, ["fx/s2"])):
+                got = [r.id for r in derive_pending_steps(gov, receipt, sha["C"])]
+                print(f"walk: pending · {what} · {' '.join(got) or 'none'}")
+                check_ok(got == want, f"the pending set over {what} is {got}, not {want}")
+            # An adopter stopped before the key holds a `failed` record of a step no up ran.
+            set_step_state(walked, "fx/s2", sha["B"], "failed", ATTENDED_STOP)
+            rp.write_text(json.dumps(walked, indent=2) + "\n", encoding="utf-8", newline="\n")
+            rc3, out3 = run_fixture_child(FIXTURE_REVERSE_CHILD, gov, t, sha["A"], env)
+            check_ok(extract_step_lines(out3) == [f"step fx/{s} · rolled-back" for s in ("s4", "s3", "s1")]
+                     and rc3 == 0 and "stopped at none" in out3,
+                     "a failed record of a step that is not owed stopped the rollback, or a down is missing")
+            held = {"schema": 4, "kits": ["other"], "steps": [{"id": "fx/s2", "introduced": sha["B"], "state": "applied"}]}
+            back = [r.id for r in derive_reverse_steps(gov, held, sha["A"])]
+            print(f"walk: reverse · fx/s2 recorded applied, not owed · {' '.join(back)}")
+            check_ok("fx/s2" in back, "the reverse set drops an applied step that is not owed")
         for f in fails:
             print(f"walk: FAILED · {f}")
         return 1 if fails else rc

@@ -13,6 +13,8 @@
 # read before the call returns. The driver and the library stay the caller's to copy, because several callers
 # write a mutated one. `--whole` copies every tracked file of a home but its suites.
 #
+# `measure_leg_cost`, for a caller that sources this file, is what the two history legs' suites count a leg with.
+#
 # WHAT IT DOES NOT CHECK: a file the driver loads that the home's read does not, which shows as the arm's own
 # red. And the closure is the point of the short list: it leaves `gov_record.py`, `build_records.py` and
 # `gen_build_index.py` out, since the driver looks for each and behaves differently where it finds one.
@@ -134,6 +136,48 @@ seed_fixture_kits() { # kit dir in the fixture · [--whole] · home... -> 0 seed
       || derive_kit_files "$_FXK_PY" "$root/$home" "$home" >/dev/null || return 1
     _FXK_LIST[$whole$home]=$list
   done
+}
+
+# WHAT A HISTORY LEG FORKS, AND WHAT ITS WALK VISITS (TOOL-aForeignRunner-1, the closing review's M7). The leg runs
+# once per tree, over a copy of it, under the gate-lint kit's `fork-count.sh`, and that one trace answers both
+# questions: the counter's forks and sites, and each assignment `build_commit` made. The walk is `ok` where every
+# call took the candidate map, no range fell outside it, and every commit visited names the unit asked for. Not
+# seen: whatever the counter's own header says it does not see. The caller finds the counter, which an install may lack.
+measure_leg_cost() { # the counter · the leg's path inside each tree · tree... -> `forks <n>...`, one count per tree; `grown <site>...`, each site the last tree forks more at than the first; `walk ok`, or what each walk did
+  local counter=$1 leg=$2 last=$(($# - 2)) work l k=0 forks="" grown="" walk=""
+  local -A at=()
+  shift 2
+  work=$(mktemp -d) || return 1
+  for l; do
+    k=$((k + 1))
+    printf 't%s\t%s\t1\tcp -R "%s/." .\tbash "%s"; cp .fork-trace "%s/t%s"\t1\tabcdef12\tseeded\n' \
+      "$k" "${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}" "$l" "$leg" "$work" "$k"
+  done > "$work/rows"
+  k=""
+  while IFS= read -r l; do
+    case $l in
+      *" t"[0-9]*" · measured "*) l=${l#* measured }; forks+=" ${l%% *}"; k="" ;;   # the ten worst sites follow it
+      "fork-count: sites t"*) k=${l#*sites t}; k=${k%% *} ;;
+      "    "[0-9]*)
+        l=${l#"    "}
+        if [ "$k" = 1 ]; then at[${l#* }]=${l%% *}
+        elif [ "$k" = "$last" ] && [ "${l%% *}" -gt "${at[${l#* }]:-0}" ]; then grown+=" ${l#* }"; fi ;;
+    esac
+  done < <(bash "$counter" "$work/rows" "$work" --sites 2>&1)
+  for ((k = 1; k <= last; k++)); do
+    walk+=$(awk '
+      !match($0, /^\++[0-9]+\|[^|]*\|/) { next }
+      { s = substr($0, RLENGTH + 1) }
+      s ~ /^_bc_id=/ { calls++; id = " " substr(s, 8) " " }
+      s == "_bc_map=1" { mapped++ }
+      s == "_BC_AT_OK=0" { out++ }
+      s ~ /^_bc_subj=/ { visits++; if (!index(s, id)) foreign++ }
+      END { if (!visits || mapped != calls || out || foreign)
+              printf " t%s: %d of %d calls took the map, %d ranges outside it, %d of %d visits to a commit naming another unit", k, mapped, calls, out, foreign, visits }
+      ' k="$k" "$work/t$k" 2>&1)
+  done
+  rm -rf "$work"
+  printf 'forks%s\ngrown%s\nwalk%s\n' "$forks" "$grown" "${walk:- ok}"
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then

@@ -742,7 +742,7 @@ printf '%s\n' '#!/usr/bin/env bash' 'd=$(cd "$(dirname "$0")" && pwd)' '[ "${1:-
 cp "$RENDER_MESSAGE" "$RM_HOME"
 ASK_HOOK="$KIT/gate-guard.js"
 run_planted() { local HOOK=$ASK_HOOK; run "$@"; }
-printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"
+printf '%s\n' '#!/usr/bin/env bash' ': > "${GG_DRIVER_RAN:-/dev/null}"' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"
 export GG_LIVENESS="$TMP/liveness.txt"
 unset GG_LIVENESS_RC
 printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
@@ -817,6 +817,34 @@ run_ask "Q11 a BUILDING record with its phase line deleted -> allow" 0 "$F" tSes
 printf '%s' '{"tool_name":"AskUserQuestion","session_id":"tSess-1","cwd":42,"tool_input":{}}' | node "$ASK_HOOK" >/dev/null 2>"$TMP/err"; got=$?
 if [ "$got" = 0 ] && [ ! -s "$TMP/err" ]; then echo "ok   Q12 a cwd of 42 makes resolveRepo throw -> allow (exit 0)"; pass=$((pass+1))
 else echo "FAIL Q12 a cwd of 42 (exit $got, want 0 with an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+
+# ---- TOOL-aProppedDoor-3 AC8: a landed run and an attended one ask with no driver start --------------
+# The stub driver leaves GG_DRIVER_RAN behind when it runs. The kit copy gains the launcher checkAttended
+# starts and a stand-in lifecycle.py, which answers yes to that one read, asked as the lease's session, while
+# GG_ATTENDED exists. RED against a landed test reading the phase alone, on Q21, and against a guard asking the
+# driver first, on Q18 and Q19. WHAT THIS DOES NOT CHECK: the real lifecycle.py, which its own fixture grades.
+cp "$HERE/dispatch.js" "$HERE/pyrun.sh" "$KIT/"
+export GG_DRIVER_RAN="$TMP/driver-ran" GG_ATTENDED="$TMP/attended"
+printf '%s\n' 'import os, sys' 'asked = sys.argv[1:] == "attendance --build fxFix --cached --adds ask-live".split()' \
+  'sys.exit(0 if asked and os.environ.get("CLAUDE_CODE_SESSION_ID") == "tSess-1" and os.path.exists(os.environ["GG_ATTENDED"]) else 1)' > "$KIT/lifecycle.py"
+check_driver_ran() { # <name> <yes|no> - whether the last question started the driver
+  local got=no; [ ! -e "$GG_DRIVER_RAN" ] || got=yes
+  if [ "$got" = "$2" ]; then echo "ok   $1 the driver ran: $got"; pass=$((pass+1)); else echo "FAIL $1 the driver ran: $got, want $2"; fail=$((fail+1)); fi
+  rm -f "$GG_DRIVER_RAN"
+}
+write_landing_fixture() { # <landed utc> <lease utc> -> $F, a LANDING record leased then and the node's landed log
+  F=$(build_fixture LANDING "lease-utc: $2"); mkdir -p "$F/.git/unattended"
+  printf '2026-10-01T00:00:00Z landed abc on refs/heads/main at abc\n%s landed def on refs/heads/main at def\n' "$1" > "$F/.git/unattended/landed.fxFix.log"
+}
+rm -f "$GG_DRIVER_RAN"; : > "$GG_ATTENDED"; F=$(build_fixture BUILDING)
+run_ask "Q18 the leaseholder asks at BUILDING while the owner attends -> allow" 0 "$F" tSess-1; check_driver_ran Q18 no
+rm -f "$GG_ATTENDED"; write_landing_fixture 2026-12-26T12:00:00Z 2026-12-26T11:00:00Z
+run_ask "Q19 the leaseholder asks at LANDING, landed after its lease -> allow" 0 "$F" tSess-1; check_driver_ran Q19 no
+F=$(build_fixture BUILDING)
+run_ask "Q20 the leaseholder asks at BUILDING, unattended -> deny" 2 "$F" tSess-1; check_driver_ran Q20 yes
+write_landing_fixture 2026-12-26T12:00:00Z 2026-12-26T13:00:00Z
+run_ask "Q21 the leaseholder asks at LANDING, its lease newer than the landing -> deny" 2 "$F" tSess-1; check_driver_ran Q21 yes
+unset GG_DRIVER_RAN GG_ATTENDED
 
 # ---- TOOL-dWellOiledMachine-21 AC5: the lease deny rendered from the kit's messages.json ------------------
 # The FINISHED-UNSTAMPED deny is the `hooks.gate-guard.run-lease.landed` message, each value a line of its own
@@ -1171,7 +1199,9 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=277
+# RAISED 277 -> 285 by TOOL-aProppedDoor-3: Q18 to Q21, an exit and a driver reading each. COUNTED by a run of
+# that block alone; no suite ran.
+FLOOR_ASSERTIONS=285
 # RAISED 259 -> 274 at TOOL-dSettledFork-5, by the static count of the assertions it added, fifteen:
 # GR9's three sends and three grant checks; GR10's two refusal sends and checks, the lift's send and
 # check, the unreadable log's send and check; and the SUITE_REFUSAL_LOG pin. Counted by reading; no

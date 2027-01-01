@@ -118,6 +118,10 @@ id = "branch-reconcile"
 descriptor = "{prefix}/branch-reconcile/kit.toml"
 
 [[entry]]
+id = "improve"
+descriptor = "{prefix}/improve/kit.toml"
+
+[[entry]]
 id = "unattended"
 descriptor = "{prefix}/unattended/kit.toml"
 
@@ -247,6 +251,14 @@ surfaces = ["file:{prefix}/playbook/instructions-legacy.txt"]
 [[retired]]
 id = "playbook/adopter-rules-to-overlay"
 successor = "playbook/adopter-rules-to-overlay-2"
+surfaces = []
+
+# TOOL-aParaphrasedWitness-1: the kickoff-facts step's landed witness held each moved fact to the words its
+# bullet had, so a fact reworded or added later read as the step un-applied. Its successor runs the frozen
+# up and down with the before-image at its own id, and its witness asks only that the facts were moved.
+[[retired]]
+id = "kickoff-manifest/facts-to-overlay"
+successor = "kickoff-manifest/facts-to-overlay-2"
 surfaces = []
 
 # TOOL-dWellOiledMachine-1019 S6: the spawn guard's step landed before a guard could be wired as a row of the
@@ -1070,14 +1082,15 @@ guard = [
   "{prefix}/workflows/check-workflow-syntax.js",
   "{prefix}/workflows/drift-audit-code.template.js",
   "{prefix}/workflows/drift-audit-state.template.js",
+  "{prefix}/workflows/experiment.template.js",
   "{prefix}/workflows/instructions.toml",
   "{prefix}/workflows/lenses.toml",
   "{prefix}/workflows/messages.json",
   "{prefix}/workflows/orient-counterfactual.js",
   "{prefix}/workflows/orient.agent.md",
+  "{prefix}/workflows/plan-streams.template.js",
   "{prefix}/workflows/render_lenses.py",
   "{prefix}/workflows/replay_scorer.py",
-  "{prefix}/workflows/reuse-bench.js",
   "{prefix}/workflows/review_dispose.py",
   "{prefix}/workflows/review_pin.py",
   "{prefix}/workflows/review_replay.py",
@@ -1612,6 +1625,20 @@ ceiling = 600
 stage = ["step.test"]
 
 [[exempt_leg]]
+name = "improve selftest"
+why = "it runs `selftest.py`, which `<prefix>/improve/kit.toml` withholds with `role = \"project-owned\"`: the suite commits its plants to a fixture repository and drives the command in that directory, so its subject is the command and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-aHonedEdge-1."
+tag = "leg.gov.improve-selftest"
+tests = ["feature.improve"]
+purpose = "grades planted commits and breaks each rule of the proof"
+argv = ["python", "{prefix}/improve/selftest.py"]
+guard = ["{prefix}/improve/", "{prefix}/lib/", "{prefix}/loop/", "{prefix}/memory-recall/", "{prefix}/memory-tree/", "{prefix}/playbook/", "{prefix}/policy/", "{prefix}/roles/", "{prefix}/runlog/"]
+chunk = "selftests"
+subject = "kit"
+ceiling = 3900
+stage = ["step.test"]
+enforces = ["practice.gate"]
+
+[[exempt_leg]]
 name = "runlog selftest"
 why = "it runs `selftest.py`, which `<prefix>/runlog/kit.toml` withholds with `role = \"project-owned\"` together with the `fixtures/` it reads: the suite's subject is the reader in that directory, so it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-aQuenchedHarness-3."
 tag = "leg.gov.runlog-selftest"
@@ -1957,6 +1984,7 @@ tag = "leg.gov.every-held-leg-is-budgeted-every-budget-row-resolves"
 tests = ["feature.run-gates"]
 purpose = "checks each held self-test's on-demand cost declaration"
 argv = ["bash", "{prefix}/run-gates/run-selftests.sh", "--check"]
+reads = { history = "it reads `git blame` for the commit that last moved each budget row and that commit's suite (TOOL-dIndexedDesign-16)." }
 chunk = "declarations"
 subject = "repo"
 ceiling = 300
@@ -3264,6 +3292,8 @@ guard = [
   "{prefix}/roles/",
   "{prefix}/runlog/",
   "{prefix}/memory-recall/",
+  "{prefix}/unattended/SKILL.template.md",
+  ".claude/skills/",
 ]
 chunk = "selftests"
 ceiling = 600

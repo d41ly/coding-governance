@@ -847,6 +847,7 @@ seed_range_fixture() { # -> prints the fixture root; the clone is <root>/work, i
     git checkout -q -b main
     mkdir -p ${PFX}${KIT_NAME} memory/builds/tRange/spec
     cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" ${PFX}${KIT_NAME}/
+    seed_fixture_kits "${PFX}$KIT_NAME" memory-tree || exit 2
     printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
     { printf -- '---\nslug: tRange\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tRange-1\n---\n# tRange\n'
       printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
@@ -950,6 +951,53 @@ has   "range push line disagrees: the summary names the reason" "$o" "range whol
 o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1); rc=$?
 same  "range push line agrees: RANGE mode, exit code" "$rc" "0"
 has   "range push line agrees: the summary names the mode and the tip" "$o" "range ${RG_TIP:0:8}.."
+rm -rf "$T"
+
+# ---- TOOL-aNamedLanding-2: where the commit the remote advertises for its HEAD declares a landing branch, the
+# ---- range starts at THAT branch's tip, and the push's ref line is compared with it. The remote's HEAD moves to
+# ---- `front`, an unrelated commit holding the declaration alone, so a reader that starts there grades the pushed
+# ---- unit and reds. A declaration nobody can follow widens, as every other refusal of the tip does.
+T=$(seed_range_fixture)
+RG_TIP=$(git -C "$T/work" rev-parse origin/main)
+write_front() { # the declaration's bytes, for printf %b, or none for no file -> the remote's HEAD branch holds it, fetched; its commit
+  ( cd "$T/work" || exit 2
+    b=""
+    if [ "$#" -gt 0 ]; then
+      b=$(printf '%b' "$1" | git hash-object -w --stdin); b=$(printf '100644 blob %s\tlanding-branch\n' "$b" | git mktree)
+      printf -v b '040000 tree %s\t.governance\n' "$b"
+    fi
+    b=$(printf '%s' "$b" | git mktree); b=$(git commit-tree "$b" -m "the default branch")
+    git push -q -f origin "$b":refs/heads/front; git --git-dir=../origin.git symbolic-ref HEAD refs/heads/front; printf '%s' "$b" ) 2>/dev/null
+}
+RG_FRONT=$(write_front 'main\n')
+o=$(cd "$T/work" && env -u GATE_PUSH_BASE bash "$LEG" 2>&1); rc=$?
+same  "range declared: the pushed unit is not re-graded, exit code" "$rc" "0"
+has   "range declared: the range starts at the landing branch's tip" "$o" "range ${RG_TIP:0:8}..$(git -C "$T/work" rev-parse --short=8 HEAD)"
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1); rc=$?
+same  "range declared, push line at the landing branch: exit code" "$rc" "0"
+has   "range declared, push line at the landing branch: the same range" "$o" "range ${RG_TIP:0:8}.."
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_FRONT bash "$LEG" 2>&1)
+has   "range declared, push line at the default branch: WHOLE, the two disagree" "$o" "range whole (the tip did not resolve: the remote advertises ${RG_TIP:0:8} and the push's own ref line names ${RG_FRONT:0:8}"
+write_front 'main\nfront\n' >/dev/null
+check_range_whole "declared in two lines" ".governance/landing-branch at "
+write_front 'gone\n' >/dev/null
+check_range_whole "declared and not held" ".governance/landing-branch at "
+# ...and where `front` moved inside the bare remote alone, so its tip is not here and its declaration cannot be read.
+# The last fetched copy holding the file, the reason says the declaration went unread, whatever the push line names;
+# holding none, each reason is the one it always was.
+write_front_ahead() { # -> RG_FRONT, a commit on the remote's `front` that this clone does not hold
+  RG_FRONT=$(git --git-dir="$T/origin.git" -c user.name=t -c user.email=t@t commit-tree 'front^{tree}' -p front -m "front moved in the remote alone")
+  git --git-dir="$T/origin.git" update-ref refs/heads/front "$RG_FRONT"
+}
+unset GATE_PUSH_BASE   # a bar under the push hook exports it, and it would decide the two arms below that set none
+write_front 'main\n' >/dev/null; write_front_ahead
+check_range_whole "declared and unread" "the remote origin advertises ${RG_FRONT:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch front and read again)"
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1)
+has   "range declared and unread, push line at the landing branch: the same reason" "$o" "range whole (the tip did not resolve: the remote origin advertises ${RG_FRONT:0:8} for its own HEAD, a commit this clone does not have"
+write_front >/dev/null; write_front_ahead
+check_range_whole "undeclared and unheld" "the remote origin advertises ${RG_FRONT:0:8}, a tip this clone does not hold; fetch and read again)"
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1)
+has   "range undeclared and unheld, push line elsewhere: the two disagree, as they did" "$o" "range whole (the tip did not resolve: the remote advertises ${RG_FRONT:0:8} and the push's own ref line names ${RG_TIP:0:8}"
 rm -rf "$T"
 
 # ---- TOOL-dWitnessedBar-2 AC6: THE UNWITNESSED PASS COMMIT, under each value of `hooks.bypass`. The
@@ -1133,6 +1181,53 @@ for half in spec product; do
   fi
   rm -rf "$T"
 done
+
+# ---- TOOL-aForeignRunner-3 AC6: THE FILE LISTS COME IN ONE READ. Every candidate commit of a unit the store did
+# ---- not answer is asked of one `git show`, so the leg starts no `git show --name-only` per unit. A `git`
+# ---- first on PATH logs each such call, over a build of two units and over one of four. Staged red by
+# ---- taking the leg's call of `read_commit_paths` out: the lone reads then grow with the units.
+L_TREES=()
+for k in 2 4; do
+  T=$(mktemp -d) || exit 2
+  ( cd "$T" || exit 2
+    git init -q . && git checkout -q -b main
+    git config user.email t@t; git config user.name t; git config commit.gpgsign false
+    mkdir -p ${PFX}${KIT_NAME} memory/builds/tL/spec .git/po
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
+    git add -A >/dev/null; git commit -q -m "fixture base" --no-verify
+    { printf -- '---\nslug: tL\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tL-1..%s\n---\n# tL\n' "$k"
+      printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
+      for ((u = 1; u <= k; u++)); do printf '| [ARCH-tL-%s — unit](spec/s%s.md) | 1 | 2 | CLOSED | rev-1 | 2026-06-01 |\n' "$u" "$u"; done
+      printf '<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n'; } > memory/builds/tL/README.md
+    git add -A >/dev/null; git commit -q -m "records(tL): open the build" --no-verify
+    for ((u = 1; u <= k; u++)); do
+      printf '%s\n' "$u" > "${PFX}l$u.sh"; git add -A >/dev/null; git commit -q -m "ARCH-tL-$u: build the thing" --no-verify
+    done
+    L_GIT=$(command -v git)
+    printf '#!/usr/bin/env bash\ncase " $* " in *" show "*" --name-only --stdin "*) echo batch >> "%s" ;; *" show "*" --name-only "*) echo lone >> "%s" ;; esac\nexec "%s" "$@"\n' \
+      "$T/.git/po/log" "$T/.git/po/log" "$L_GIT" > .git/po/git
+    chmod +x .git/po/git ) >/dev/null 2>&1
+  o=$(cd "$T" && PATH="$T/.git/po:$PATH" bash "$LEG" 2>&1)
+  has   "file lists: a build of $k units is graded" "$o" "graded $k closed unit"
+  has   "file lists: its last unit is named at its build commit" "$o" "ARCH-tL-$k — BUILT at"
+  same  "file lists: $k units take one batch and no lone read" "$(<"$T/.git/po/log")" "batch"
+  L_TREES+=("$T")
+done
+# ...and nothing in the library forks more over four units than over two, with every walk through the candidate map
+# (TOOL-aForeignRunner-1, the closing review's M7). The leg's own total grows per unit by design, so a site of
+# its own must show as grown, which proves the reading can move. Staged red by a process put into
+# `build_commit`'s visit, and by the map declared under another name.
+_fcdir=$(resolve_kit_dir "$_rkd_py" gate-lint fork-count.sh "$HERE" 2>/dev/null) || _fcdir=""
+if [ -n "$_fcdir" ]; then
+  o=$(measure_leg_cost "${HERE%"$KIT_REL"}$_fcdir/fork-count.sh" "$LEG" "${L_TREES[@]}")
+  has   "walk cost: the leg's own sites grow with the units" "$o" " check-pass-order.sh:"
+  hasnt "walk cost: no site of the library grows with the units" "$o" " lib-unattended.sh:"
+  same  "walk cost: every walk took the map and visited its unit's candidates alone" "${o##*$'\n'}" "walk ok"
+else
+  echo "skip walk cost: the library's fork sites and the walks' visits — no gate-lint kit holding fork-count.sh resolves here; no arm counted"
+fi
+rm -rf "${L_TREES[@]}"
 
 echo "--- $n arms, exit $st"
 exit $st

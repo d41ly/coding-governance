@@ -1,0 +1,1940 @@
+// **Serves:** log PLAY-aKeenWhetstone-3
+// **Caused-by:** PLAY-aKeenWhetstone-3
+{
+ "revision": "04dc1950eb612ad229c83946d44a7804d1092e3d",
+ "params": {
+  "revision": "04dc1950eb",
+  "since": "2026-11-26T00:00:00Z",
+  "until": "2026-12-26T00:00:00Z",
+  "code": "^(tools|skills|\\.githooks)/.*\\.(py|js|sh)$",
+  "not_code": "selftest|\\.test\\.|fixture|test_",
+  "unit": "[A-Z]+-([a-z]\\w+)-\\d+",
+  "manifest": "tools/gate-legs.json",
+  "prefix": "tools",
+  "held_marker": "check_suite_grant",
+  "ledger": "^memory/builds/([^/]+)/build/[^/]*agent-ledger\\.md$",
+  "bytes_per_token": 4,
+  "role": {
+   "A": "gov-reviewer",
+   "B": "gov-builder",
+   "C": "gov-builder",
+   "D": "gov-builder",
+   "E": "gov-builder"
+  },
+  "arm": {
+   "A": "T",
+   "B": "W",
+   "C": "M",
+   "D": "M",
+   "E": "M"
+  },
+  "look_hour_utc": 3,
+  "sweep_files": 5,
+  "sweep_days": 14,
+  "signal_net_lines": 50,
+  "launch": {
+   ".py": "\\bsubprocess\\.(?:run|Popen|call|check_call|check_output)\\(|\\bos\\.(?:system|popen|spawn\\w+|exec\\w+)\\(",
+   ".js": "\\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\\(",
+   ".sh": "\\$\\((?!\\()|\\bpython3?\\s|\\bnode\\s"
+  },
+  "close_files": 3,
+  "queue_files": 5,
+  "coverage_days": 1,
+  "collision_max": 0.1,
+  "late_proof_max": 0.5,
+  "agent_time_max": 0.25,
+  "own_turn_max": 0.5
+ },
+ "populations": {
+  "passes": 602,
+  "touches": 1658,
+  "files": 297,
+  "builds": 60,
+  "flights": 70,
+  "landings": 54,
+  "deleting_touches": 8,
+  "held_suites": 54,
+  "touches_with_held_suite": 1658,
+  "ledger_builds": 73,
+  "builds_with_ledger": 37
+ },
+ "medians": {
+  "gov-builder": {
+   "seconds": 790,
+   "output_tokens": 35300.0,
+   "returns": 743
+  },
+  "gov-reviewer": {
+   "seconds": 131.0,
+   "output_tokens": 9550.0,
+   "returns": 242
+  }
+ },
+ "plans": {
+  "A": {
+   "agent_turns": 602,
+   "looks": 1650,
+   "paths": 296,
+   "bytes_read": 35481665,
+   "input_tokens": 8870416,
+   "output_tokens": 5749100,
+   "agent_seconds": 78862,
+   "repeat": {
+    "count": 3,
+    "of": 1650,
+    "share": 0.0018
+   },
+   "new_versions": 1647,
+   "coverage": {
+    "count": 1650,
+    "of": 1650,
+    "share": 1.0
+   },
+   "collision_gross": {
+    "count": 404,
+    "of": 1650,
+    "share": 0.2448
+   },
+   "collision_added": {
+    "count": 0,
+    "of": 1650,
+    "share": 0.0
+   },
+   "added_agent_time": {
+    "median_share": 0.0496,
+    "builds": 37,
+    "turns_in_no_build": 0
+   },
+   "delay_seconds": {
+    "median": 0.0,
+    "touches": 1650
+   },
+   "landings_added": 0,
+   "late_proof": {
+    "count": 1524,
+    "of": 1650,
+    "share": 0.9236,
+    "held": 1650
+   },
+   "own_turn": {
+    "count": 602,
+    "of": 602,
+    "share": 1.0
+   }
+  },
+  "B": {
+   "agent_turns": 70,
+   "looks": 642,
+   "paths": 294,
+   "bytes_read": 107092617,
+   "input_tokens": 26773154,
+   "output_tokens": 2471000,
+   "agent_seconds": 55300,
+   "repeat": {
+    "count": 2,
+    "of": 642,
+    "share": 0.0031
+   },
+   "new_versions": 640,
+   "coverage": {
+    "count": 420,
+    "of": 1650,
+    "share": 0.2545
+   },
+   "collision_gross": {
+    "count": 162,
+    "of": 642,
+    "share": 0.2523
+   },
+   "collision_added": {
+    "count": 0,
+    "of": 642,
+    "share": 0.0
+   },
+   "added_agent_time": {
+    "median_share": 0.0652,
+    "builds": 37,
+    "turns_in_no_build": 0
+   },
+   "delay_seconds": {
+    "median": 228559,
+    "touches": 1635
+   },
+   "landings_added": 0,
+   "late_proof": {
+    "count": 0,
+    "of": 642,
+    "share": 0.0,
+    "held": 642
+   },
+   "own_turn": {
+    "count": 0,
+    "of": 602,
+    "share": 0.0
+   }
+  },
+  "C": {
+   "agent_turns": 28,
+   "looks": 139,
+   "paths": 57,
+   "bytes_read": 60318292,
+   "input_tokens": 15079573,
+   "output_tokens": 988400,
+   "agent_seconds": 22120,
+   "repeat": {
+    "count": 0,
+    "of": 139,
+    "share": 0.0
+   },
+   "new_versions": 139,
+   "coverage": {
+    "count": 37,
+    "of": 1650,
+    "share": 0.0224
+   },
+   "collision_gross": {
+    "count": 76,
+    "of": 139,
+    "share": 0.5468
+   },
+   "collision_added": {
+    "count": 76,
+    "of": 139,
+    "share": 0.5468
+   },
+   "added_agent_time": {
+    "median_share": 0.0,
+    "builds": 37,
+    "turns_in_no_build": 28
+   },
+   "delay_seconds": {
+    "median": 441393.0,
+    "touches": 450
+   },
+   "landings_added": 28,
+   "late_proof": {
+    "count": 0,
+    "of": 139,
+    "share": 0.0,
+    "held": 139
+   },
+   "own_turn": {
+    "count": 0,
+    "of": 602,
+    "share": 0.0
+   }
+  },
+  "D": {
+   "agent_turns": 55,
+   "looks": 322,
+   "paths": 213,
+   "bytes_read": 59262848,
+   "input_tokens": 14815712,
+   "output_tokens": 1941500,
+   "agent_seconds": 43450,
+   "repeat": {
+    "count": 0,
+    "of": 322,
+    "share": 0.0
+   },
+   "new_versions": 322,
+   "coverage": {
+    "count": 224,
+    "of": 1650,
+    "share": 0.1358
+   },
+   "collision_gross": {
+    "count": 77,
+    "of": 322,
+    "share": 0.2391
+   },
+   "collision_added": {
+    "count": 0,
+    "of": 322,
+    "share": 0.0
+   },
+   "added_agent_time": {
+    "median_share": 0.0519,
+    "builds": 37,
+    "turns_in_no_build": 0
+   },
+   "delay_seconds": {
+    "median": 347020,
+    "touches": 1291
+   },
+   "landings_added": 0,
+   "late_proof": {
+    "count": 0,
+    "of": 322,
+    "share": 0.0,
+    "held": 322
+   },
+   "own_turn": {
+    "count": 0,
+    "of": 602,
+    "share": 0.0
+   }
+  },
+  "E": {
+   "agent_turns": 86,
+   "looks": 241,
+   "paths": 94,
+   "bytes_read": 77226894,
+   "input_tokens": 19306724,
+   "output_tokens": 3035800,
+   "agent_seconds": 67940,
+   "repeat": {
+    "count": 0,
+    "of": 241,
+    "share": 0.0
+   },
+   "new_versions": 241,
+   "coverage": {
+    "count": 256,
+    "of": 1650,
+    "share": 0.1552
+   },
+   "collision_gross": {
+    "count": 114,
+    "of": 241,
+    "share": 0.473
+   },
+   "collision_added": {
+    "count": 40,
+    "of": 241,
+    "share": 0.166
+   },
+   "added_agent_time": {
+    "median_share": 0.0652,
+    "builds": 37,
+    "turns_in_no_build": 16
+   },
+   "delay_seconds": {
+    "median": 199465.0,
+    "touches": 902
+   },
+   "landings_added": 16,
+   "late_proof": {
+    "count": 0,
+    "of": 241,
+    "share": 0.0,
+    "held": 241
+   },
+   "own_turn": {
+    "count": 0,
+    "of": 602,
+    "share": 0.0
+   }
+  }
+ },
+ "ranking": [
+  {
+   "path": "tools/roles/handoff.py",
+   "touches": 52,
+   "commands": []
+  },
+  {
+   "path": "tools/roles/roles_lib.py",
+   "touches": 44,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/adopt_program.py",
+   "touches": 30,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/supervise.py",
+   "touches": 29,
+   "commands": []
+  },
+  {
+   "path": "tools/roles/render_agents.py",
+   "touches": 28,
+   "commands": [
+    [
+     "tools/roles/render_agents.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/gen_build_index.py",
+   "touches": 23,
+   "commands": [
+    [
+     "tools/memory-tree/gen_build_index.py",
+     "--check-format"
+    ],
+    [
+     "tools/memory-tree/gen_build_index.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/policy/check_policy.py",
+   "touches": 23,
+   "commands": [
+    [
+     "tools/policy/check_policy.py"
+    ],
+    [
+     "tools/policy/check_policy.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/govkit/govkit.py",
+   "touches": 19,
+   "commands": [
+    [
+     "tools/govkit/govkit.py",
+     "selfcheck"
+    ],
+    [
+     "tools/govkit/govkit.py",
+     "epoch"
+    ],
+    [
+     "tools/govkit/govkit.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/gov_tag.py",
+   "touches": 19,
+   "commands": [
+    [
+     "tools/playbook/gov_tag.py",
+     "check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/roles/check_roles.py",
+   "touches": 19,
+   "commands": [
+    [
+     "tools/roles/check_roles.py"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/gov_record.py",
+   "touches": 18,
+   "commands": [
+    [
+     "tools/memory-tree/gov_record.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/build_records.py",
+   "touches": 17,
+   "commands": [
+    [
+     "tools/memory-tree/build_records.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/tree_lib.py",
+   "touches": 15,
+   "commands": [
+    [
+     "tools/memory-tree/tree_lib.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/settings-merge.py",
+   "touches": 15,
+   "commands": [
+    [
+     "tools/settings-merge.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/annotations.py",
+   "touches": 14,
+   "commands": [
+    [
+     "tools/memory-tree/annotations.py",
+     "check",
+     "--only",
+     "markers,grammar,resolve,feature,span"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/routed_commits.py",
+   "touches": 13,
+   "commands": [
+    [
+     "tools/memory-tree/routed_commits.py"
+    ],
+    [
+     "tools/memory-tree/routed_commits.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/gotchas.py",
+   "touches": 12,
+   "commands": [
+    [
+     "tools/memory-tree/gotchas.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/record_kinds.py",
+   "touches": 12,
+   "commands": [
+    [
+     "tools/memory-tree/record_kinds.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/tag_index.py",
+   "touches": 12,
+   "commands": []
+  },
+  {
+   "path": "tools/drift-audit/drift_report.py",
+   "touches": 11,
+   "commands": [
+    [
+     "tools/drift-audit/drift_report.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/render_playbook.py",
+   "touches": 11,
+   "commands": [
+    [
+     "tools/playbook/render_playbook.py",
+     "--check-render",
+     "--scope",
+     "claims"
+    ],
+    [
+     "tools/playbook/render_playbook.py",
+     "--check-render",
+     "--scope",
+     "entry-files",
+     "--aliases",
+     "claude"
+    ],
+    [
+     "tools/playbook/render_playbook.py",
+     "--check-render"
+    ],
+    [
+     "tools/playbook/render_playbook.py",
+     "--reference",
+     "--check"
+    ],
+    [
+     "tools/playbook/render_playbook.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/commit_queue.py",
+   "touches": 11,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/retired_dispatch_args.py",
+   "touches": 10,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/act.py",
+   "touches": 10,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/slots.py",
+   "touches": 10,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/commit_keys.py",
+   "touches": 9,
+   "commands": [
+    [
+     "tools/runtime/commit_keys.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/harness.py",
+   "touches": 9,
+   "commands": [
+    [
+     "tools/runtime/harness.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/session_binding.py",
+   "touches": 9,
+   "commands": [
+    [
+     "tools/runtime/session_binding.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/chain-packet.py",
+   "touches": 8,
+   "commands": [
+    [
+     "tools/chain-packet.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/check-spec-tokens.py",
+   "touches": 8,
+   "commands": [
+    [
+     "tools/check-spec-tokens.py"
+    ],
+    [
+     "tools/check-spec-tokens.py",
+     "--pass-spec"
+    ],
+    [
+     "tools/check-spec-tokens.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/loop/budget.py",
+   "touches": 8,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/placement.py",
+   "touches": 8,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/positional.py",
+   "touches": 8,
+   "commands": [
+    [
+     "tools/playbook/positional.py",
+     "check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/process-monitor/leak_shapes.py",
+   "touches": 8,
+   "commands": [
+    [
+     "tools/process-monitor/leak_shapes.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/act_binding.py",
+   "touches": 8,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/intake.py",
+   "touches": 8,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/gen_map.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/codebase-map/gen_map.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/loop/loop_lib.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/loop/loop_lib.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/policy/policy.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/policy/policy.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/process-monitor/owner.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/process-monitor/tether.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/measure_legs.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/run-gates/measure_legs.py",
+     "--bare-bash",
+     "."
+    ]
+   ]
+  },
+  {
+   "path": "tools/run-gates/pass_legs.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/run-gates/pass_legs.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/run-gates/verdict_flow.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/run-gates/verdict_flow.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runlog/extract.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/runlog/runlog.py",
+   "touches": 7,
+   "commands": [
+    [
+     "tools/runlog/runlog.py",
+     "check-records"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/conformance.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/launch.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/owner_items.py",
+   "touches": 7,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/map_lib.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/unattended_dissolve.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/region.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/position.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/decision_rubric.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/deviation_join.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/reuse_entries.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/memory-tree/reuse_entries.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/edge_grammar.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/playbook/edge_grammar.py",
+     "--check"
+    ],
+    [
+     "tools/playbook/edge_grammar.py",
+     "--cardinality",
+     "--registry"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/tag_bundle.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/py_reads.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/run-gates/py_reads.py"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runlog/record.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/runlog/record.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/admission.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/bindings.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/runtime/bindings.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/pick.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/spike.py",
+   "touches": 6,
+   "commands": [
+    [
+     "tools/runtime/spike.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/workspace.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/workflows/replay_scorer.py",
+   "touches": 6,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/dossier_move.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/retire_reuse_lookup.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/upgrade_steps.py",
+   "touches": 5,
+   "commands": [
+    [
+     "tools/govkit/upgrade_steps.py",
+     "frozen"
+    ],
+    [
+     "tools/govkit/upgrade_steps.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/design_lib.py",
+   "touches": 5,
+   "commands": [
+    [
+     "tools/memory-tree/design_lib.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/ratchet.py",
+   "touches": 5,
+   "commands": [
+    [
+     "tools/memory-tree/ratchet.py",
+     "keys-not-scalar"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "never-gains"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "both-ways"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "unarmed"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "populated"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "seed-laundering"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "rename"
+    ],
+    [
+     "tools/memory-tree/ratchet.py",
+     "key-shape"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/instruction_units.py",
+   "touches": 5,
+   "commands": [
+    [
+     "tools/playbook/instruction_units.py",
+     "ladder-terms"
+    ],
+    [
+     "tools/playbook/instruction_units.py",
+     "grammar"
+    ],
+    [
+     "tools/playbook/instruction_units.py",
+     "envelopes",
+     "--check"
+    ],
+    [
+     "tools/playbook/instruction_units.py",
+     "schema",
+     "one-fact"
+    ],
+    [
+     "tools/playbook/instruction_units.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/run-gates/leg_factory.py",
+   "touches": 5,
+   "commands": [
+    [
+     "tools/run-gates/leg_factory.py",
+     "--conform"
+    ],
+    [
+     "tools/run-gates/leg_factory.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/beat.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/journal.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/ledgers.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/shape.py",
+   "touches": 5,
+   "commands": []
+  },
+  {
+   "path": "tools/gate-lint/sh_hygiene.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "memory/project/substitution-fed-loops.txt"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--location-probes",
+     "memory/project/location-probe-waivers.txt",
+     ".",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--spawn-idioms",
+     "memory/project/spawn-idiom-sites.txt",
+     ".",
+     ":!*.test.sh",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--temp-names",
+     "memory/project/temp-name-sites.txt",
+     ".",
+     ":!*.test.sh",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--stage-commits",
+     "memory/project/stage-commit-sites.txt",
+     ".",
+     ":!*.test.sh",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--path-literals",
+     "memory/project/path-literal-sites.txt",
+     ".",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--quoting",
+     "memory/project/quoting-sites.txt",
+     ".",
+     ":!memory/"
+    ],
+    [
+     "tools/gate-lint/sh_hygiene.py",
+     "--shell-role",
+     "memory/project/shell-role.txt",
+     ".",
+     ":!memory/"
+    ]
+   ]
+  },
+  {
+   "path": "tools/govkit/shims.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/govkit/shims.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/lib/commit_trailers.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/breakpoints.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/factories.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/loop/factories.py",
+     "check-commands"
+    ],
+    [
+     "tools/loop/factories.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/loop/loop_items.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/loop_transition.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/backlog.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/commit_trailers.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/corpus_ids.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/memory-tree/corpus_ids.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/library_views.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/memory-tree/library_views.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/record_find.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/code_enrich.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/playbook/code_enrich.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/writing_practice.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/playbook/writing_practice.py",
+     "check"
+    ],
+    [
+     "tools/playbook/writing_practice.py",
+     "check",
+     "one-owner"
+    ]
+   ]
+  },
+  {
+   "path": "tools/run-gates/pass_shell.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/regen.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/run-gates/regen.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/cadence.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/runtime/cadence.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/discover.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/inflight.py",
+   "touches": 4,
+   "commands": [
+    [
+     "tools/runtime/inflight.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/returns.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/run.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/secret_scan.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/spend.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/step.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/waits.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/unattended/commit_trailers.py",
+   "touches": 4,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/house_index.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/gov_session.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/run_tree_kill.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/termination.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/record_causes.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/memory-tree/record_causes.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/row_grammar.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/memory-tree/row_grammar.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/code_record.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/playbook/code_record.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/core.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/playbook/core.py",
+     "meta-check"
+    ],
+    [
+     "tools/playbook/core.py",
+     "kinds"
+    ],
+    [
+     "tools/playbook/core.py",
+     "kinds",
+     "skill"
+    ],
+    [
+     "tools/playbook/core.py",
+     "kinds",
+     "practice"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/gov_code.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/product_tests.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/run-gates/product_tests.py",
+     "check",
+     "--fixture"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runlog/prose.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/breaker.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/lifecycle.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/mirror.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/points.py",
+   "touches": 3,
+   "commands": [
+    [
+     "tools/runtime/points.py",
+     "check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/preflight.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/ratify.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/trace.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/unit_holder.py",
+   "touches": 3,
+   "commands": []
+  },
+  {
+   "path": "tools/branch-reconcile/branch_reconcile.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/map_diff.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/map_extractors.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/codebase-map/map_extractors.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/govkit/matrix.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/govkit/matrix.py"
+    ],
+    [
+     "tools/govkit/matrix.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/govkit/steps/conf_pins_home_dir.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/conf_pins_to_ledger.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/node_salt.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/lexicon/lexicon.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/lexicon/lexicon.py"
+    ],
+    [
+     "tools/lexicon/lexicon.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/lib/rel_path.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/lib/rel_path.py",
+     "--census"
+    ]
+   ]
+  },
+  {
+   "path": "tools/lib/run_bounded.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/claim.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/guard.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/loop_witness.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/review_bounds.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/loop/review_bounds.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/loop/stage_coverage.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/loop/stage_coverage.py",
+     "--selftest"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/check-arms.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/memory-tree/check-arms.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/merge-rows.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/memory-tree/merge-rows.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/record_origin.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/memory-tree/record_origin.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/retrofit_progress.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/adopt_instructions.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/playbook/adopt_instructions.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/run-gates/attr_cache.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runlog/runlog_lib.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/facts.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/hosts.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/runtime/hosts.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/lease_store.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/locks.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/next.py",
+   "touches": 2,
+   "commands": [
+    [
+     "tools/runtime/next.py",
+     "--check-commands"
+    ],
+    [
+     "tools/runtime/next.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/progress.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/session_node.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/tickets.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/unattended/fix_keeps.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/unattended/landing_run.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/unattended/replay.py",
+   "touches": 2,
+   "commands": []
+  },
+  {
+   "path": "tools/codebase-map/check_gate_coverage.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/codebase-map/check_gate_coverage.py",
+     "--template-twin"
+    ]
+   ]
+  },
+  {
+   "path": "tools/codebase-map/extract_code.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/gate-lint/legacy_ledger.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/kickoff_card_into_binding.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/routed_waivers.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/steps/spawn_guard_pack.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/govkit/upgrade_walk.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lexicon/extract_code.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/extract_code.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/guarded_write.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/health_log.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/kit_stamp_re.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/legacy_ledger.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/node_home.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/scan_words.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/lib/tag_re.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/loop_parents.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/policy_edit.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/probe.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/loop/request.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-recall/check-recall.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/memory-recall/check-recall.py"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/asbuilt_view.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/memory-tree/asbuilt_view.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/convert_registry.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/extract_code.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/id_grammar.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/import_walk.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/legacy_ledger.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/migrate_backlog.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/memory-tree/migrate_backlog.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/research_returns.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/memory-tree/research_returns.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/memory-tree/seen_red.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/memory-tree/shape_run.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/memory-tree/shape_run.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/playbook/extract_code.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/load_sets.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/pins.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/playbook/record_extract.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/policy/presets.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/process-monitor/census.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/process-monitor/reap.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/process-monitor/scope.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/precommit.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/run-gates/verdict_backends.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/run-gates/verdict_backends.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runlog/follow_through.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runlog/model.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/grants.py",
+   "touches": 1,
+   "commands": [
+    [
+     "tools/runtime/grants.py",
+     "--check"
+    ]
+   ]
+  },
+  {
+   "path": "tools/runtime/map_reads.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/mirror_standin.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/profile.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/purposes.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/redaction.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/visual_capture.py",
+   "touches": 1,
+   "commands": []
+  },
+  {
+   "path": "tools/runtime/wait_graph.py",
+   "touches": 1,
+   "commands": []
+  }
+ ]
+}

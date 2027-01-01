@@ -194,11 +194,24 @@ after each Read, Grep, Bash and PowerShell call: <!-- usage: hook:annotations-re
 - **When it says nothing.** Under any other value, where the policy kit or the memory-tree kit is
   absent, where no bash resolves, or where the lookup runs past its 4-second bound. It never blocks the
   call it follows.
-- **What it keeps.** The landed value of `annotations.grammar` is kept per worktree under the git common
-  dir, in `gov/annotations-grammar-<id>.json`, so a call under another value ends without starting a process.
+- **What it keeps.** The landed value of `annotations.grammar` is kept for each worktree and environment
+  under the git common dir, in `gov/annotations-grammar-<id>.json`, so a call under another value ends
+  without starting a process. An environment is the set of `GOV_*`, `GIT_*` and home-directory variables a
+  call runs with, so two sessions that differ in one of them keep their own answers.
   The hook reads the policy again on the next call after any input of that answer moves: git's config
-  files, the worktree's `HEAD`, the refs the landed revision can be, the `GOV_*` and `GIT_*` variables, or
-  a file of the policy kit. A refused read is not kept. Deleting the file is safe and forces a read.
+  files, the worktree's `HEAD`, the refs that can name the landed revision, the `GOV_*` and `GIT_*`
+  variables, or a file of the policy kit. Those refs are each remote's `HEAD`, the branch it names, and
+  the branch `GOV_DEFAULT_BRANCH` or else `main` names under each remote, or locally in a clone with no
+  remote, and the branch a `.governance/landing-branch` declares; the replaced objects under `refs/replace`
+  count too. A move of any other branch forces no read.
+  Before a read starts, the hook leaves a started item in the same file, so a read that is cut off or
+  refused is asked again after five minutes, or sooner where one of those refs moves, the declared branch
+  aside, and not on every call. Until then each call of that worktree and environment prints nothing, which under `pushed-at-read`
+  leaves out the notes of the files it read; a later read of the same file pushes them. Where no ref can
+  name the landed revision, or the landed branch is a symbolic ref, nothing is kept and each call reads
+  the policy. An example is a clone whose only branch is `trunk` and whose remote has no `HEAD`: run
+  `git remote set-head <remote> -a`, or set `GOV_DEFAULT_BRANCH` to the branch. Deleting the file is safe
+  and forces a read.
 
 It is wired by merging its fragment, `tools/hooks/annotations-read.fragment.json`, into
 `.claude/settings.json` with `settings-merge.py --fragment`.

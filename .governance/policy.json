@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "f1f539dda0935ef86c79baaacade85405291a123",
+  "catalogue_blob": "7443a8ad904834a2b3781154b367295f3f5c8a31",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -251,9 +251,9 @@
       "value": "replan"
     },
     "design.coverage": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": "refuse"
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": "warn"
     },
     "design.coverage.semantic": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -373,6 +373,16 @@
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
       "value": "allowed"
+    },
+    "improve.close": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "opt-in"
+    },
+    "improve.gates": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "auto"
     },
     "install.baseline": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1385,8 +1395,8 @@
   },
   "legacy_blobs": {
     ".agent-cap.conf": null,
-    ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
-    "tools/policy/presets.toml": "88913881008c331a86cb603e8f238e41537ebe26"
+    ".governance/instructions.toml": "7db2e0582281b7539c8a6616adee632ef15dd821",
+    "tools/policy/presets.toml": "9e16bedb722b056382fa2ab1d030f6557b9f370d"
   },
-  "policy_blob": "adc67a07dcaa509f84e8f63459e4625ca2f631e1"
+  "policy_blob": "eba0b1b0faf34f67db4f83cfe65e977645a9d116"
 }

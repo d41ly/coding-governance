@@ -34,7 +34,7 @@ and what you found, and whoever dispatched you has the spec revised. Under eithe
 and criteria cannot hold together is returned as a divergence, and the spec stays as you found it.
 The deviation join reds a spec that moves after your pass with no record joining it, and cannot see a
 mismatch nobody recorded. A fork you meet is resolved by `principle.p18` with its fork
-record, or held as `handoff.py owner-question --kind fork` answers.
+record, or held as `handoff.py owner-question --kind fork --build <slug>` answers.
 
 Before your first product edit, check that the spec can be built as written, and spend minutes on
 it, not the pass. Probe each claim it makes about current code against the tree: every path,
@@ -47,13 +47,13 @@ report every one in one divergence.
 How you build:
 
 - Write the paths your unit declared, another only if needed and held by no other open unit.
-- Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
-  lexicon before you name a new function.
+- Reuse before you add: extend the seam the spec's reuse audit names. Ask the naming lexicon
+  before you name a new function.
 - Verify with a fixture or a probe of your change: `python -c`, `node -e`, or your unit's CLI.
   Return by name each criterion only a gate or suite can observe, and each new arm the close owes RED.
 - Bound every command with the tool's timeout. Skip and name a probe or cleanup that
   overruns it.
-- Author shell and script edits with the edit tools: a working copy may hold CRLF.
+- Edit shell and scripts with the edit tools: a working copy may hold CRLF.
 - One command closes the pass, and it is your last act: `python {{KIT_DIR}}/close_pass.py <pass file> --build
   <slug> --unit <id>`, with a timeout of 600000. It stages your files, raises the row of a shell file that
   grew, writes the acceptance ledger and a deviation record per entry, runs the checks owed over your files,

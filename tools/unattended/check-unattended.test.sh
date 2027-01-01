@@ -676,7 +676,7 @@ wline() { grep -F ' waiver · item ' memory/builds/tWaive/RUN.md; }
 kick_engine() { # stage a conforming engine + declare it, so check 12 stays silent and only 18 speaks
   mkdir -p skills/session-kickoff
   cat > skills/session-kickoff/SKILL.md <<'ENG'
-## Step 5 — READY card, then stop
+## Step 5 — READY card, then open the run with --open-build, or stop
 control back: *"Ready — say go and I'll start, or adjust any field."* Do not start building.
 ## Step 5b — the unattended hand-back
 ENG
@@ -2331,7 +2331,7 @@ reset_tree
 reset_tree
 mkdir -p skills/session-kickoff
 cat > skills/session-kickoff/SKILL.md <<'ENG'
-## Step 5 — READY card, then stop
+## Step 5 — READY card, then open the run with --open-build, or stop
 control back: *"Ready — say go and I'll start, or adjust any field."* Do not start building.
 ## Step 5b — the unattended hand-back
 1. **Step 0 · one** → abort.
@@ -2349,12 +2349,18 @@ same "a conforming kickoff engine is green" "$(remove_announcements "$(run)")" "
 sed -i '/^## Step 5b/d' skills/session-kickoff/SKILL.md
 hit "$(run)" "the kickoff engine declares no unattended hand-back, so a mandated run still halts at the READY card with nobody to answer it"
 
-# ...the STOP deleted, which is the other direction and the more dangerous one: every ATTENDED
-# kickoff would then run on without asking. Asserted on the literal prompt string, because a section
-# heading survives a gutted body.
+# ...the OPENING deleted (TOOL-aProppedDoor-4): the kickoff ends with no run, so no guard holds the build. The
+# path of the engine carries no verb, so an arm that read the path and not the text would stay green.
+git checkout -q -- skills/session-kickoff/SKILL.md
+sed -i '/--open-build/d' skills/session-kickoff/SKILL.md
+hit "$(run)" "the kickoff engine never names --open-build, so a kickoff ends with no run and nothing holds the build it starts: skills/session-kickoff/SKILL.md"
+
+# ...the STOP deleted, which is the other direction: where no run can open, a kickoff would start work
+# with no word and no record. Asserted on the literal prompt string, because a section heading survives
+# a gutted body.
 git checkout -q -- skills/session-kickoff/SKILL.md
 sed -i "/Ready — say go/d" skills/session-kickoff/SKILL.md
-hit "$(run)" "the kickoff engine no longer carries the READY prompt string, so the DEFAULT stop is gone and every attended kickoff would run on unasked"
+hit "$(run)" "the kickoff engine no longer carries the READY prompt string, so where no run can open a kickoff would start work with no word from the owner and no record"
 
 # ...an exit dropped from the enumeration: the count is the only thing that notices a run silently
 # regaining a place to stop. TOOL-aHonedRuleset-3 MOVED that enumeration out of the engine and into
@@ -2927,10 +2933,10 @@ git checkout -q main; git reset -q --hard "$ANCHOR0"; git push -q -f origin main
 reset_tree; kick_engine
 same "the shipped Skill template orders kickoff after preflight" "$(remove_announcements "$(run)")" ""
 
-# ...TRANSPOSED. The deadlock: kickoff invoked first halts at its READY card with nobody under a
-# mandate to answer it. Judged on the FIRST occurrence of each, which is the one the agent reads.
+# ...TRANSPOSED. A kickoff invoked first opens the build itself, or, where no run can open, halts at its
+# READY card with nobody to answer it. Judged on the FIRST occurrence of each, which is the one the agent reads.
 mutate $KIT_REL/SKILL.template.md '2i Invoke /session-kickoff before anything else.'
-hit "$(run)" "the Skill template puts the kickoff step BEFORE --preflight, and kickoff invoked first halts at its READY card with nobody under a mandate to answer it: /session-kickoff at line"
+hit "$(run)" "the Skill template puts the kickoff step BEFORE --preflight, and a kickoff invoked first opens the build itself, or, where no run can open, halts at its READY card with nobody to answer it: /session-kickoff at line"
 
 # ...kickoff never named at all. ABSENCE IS A REFUSAL rather than the safe side, because a template
 # that never names kickoff and one that names it too early read identically on any count.
@@ -5082,6 +5088,82 @@ _bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && {
 same "build_commit memoises its walk per range only where the caller declares _BC_MEMO" "$_bc_got" \
   "u=$_bc_want,$_bc_want m=$_bc_want,$_bc_want other= walks undeclared=2 declared=2"
 rm -rf "$TMP/bc-revlist.log" "$TMP/bc-bin"
+# ...and the CANDIDATE MAP and the FILE LISTS (TOOL-aForeignRunner-3 S1 to S3, AC2 AC4). Eight walks are read
+# three times: with the subjects and the walk memo alone, with the map and one batch of lists beside
+# them, and with a `git` first on PATH whose batch prints half its answer and exits 1. The walks hold a
+# unit whose earlier candidate touches only records, a commit naming two units, a merge, a window longer
+# than its cap with no candidate in it, one that ends exactly at its cap, a candidate past the cap, a
+# range HEAD does not reach, and a surface prefix whose `+` is a letter to `grep` and an operator to
+# bash. Staged red by taking the visits in the map's order, by reading the cap against the count of
+# candidates, by dropping the not-covered mark, and by keeping what a failed batch printed.
+reset_tree
+_bc_base=$(git rev-parse HEAD)
+printf 'r\n' > memory/builds/tRun/note.md
+git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-1" --no-verify
+mkdir -p work && printf 'a\n' > work/a+b.txt
+git add -A && git commit -q -m "lane" -m $'Pass: ARCH-tRun-1\nPass: ARCH-tRun-2' --no-verify
+_bc_two=$(git rev-parse HEAD)
+printf 'c\n' > work/c.txt
+git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-2" --no-verify
+_bc_late=$(git rev-parse HEAD)
+printf '2\n' > work/m.txt; git add -A
+_bc_off=$(git commit-tree -p "$_bc_base" -m "lane" -m "Pass: ARCH-tRun-2" "$(git write-tree)")
+_bc_side=$(git commit-tree -p "$_bc_base" -m "right" "$(git write-tree)")
+printf '1\n' > work/m.txt
+git add -A && git commit -q -m "left" --no-verify
+printf '3\n' > work/m.txt; git add -A
+_bc_mrg=$(git commit-tree -p HEAD -p "$_bc_side" -m "lane" -m "Pass: ARCH-tRun-3" "$(git write-tree)")
+git reset -q --hard "$_bc_mrg"
+mkdir -p "$TMP/bc-bin"
+printf '#!/usr/bin/env bash\ncase " $* " in *" show "*" --stdin "*) o=$("%s" "$@"); printf "%%s" "${o:0:${#o}/2}"; exit 1 ;; esac\nexec "%s" "$@"\n' \
+  "$(command -v git)" "$(command -v git)" > "$TMP/bc-bin/git"
+chmod +x "$TMP/bc-bin/git"
+run_bc_walks() { # -> the eight walks' answers, one per line
+  local d=memory/builds/tRun
+  build_commit "$_bc_base..HEAD" ARCH-tRun-1 $d "" "" >/dev/null; echo "records first=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 $d "" "" >/dev/null; echo "earliest of two=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-3 $d "" "" >/dev/null; echo "merge=$_BC_OUT"
+  build_commit "$_bc_late" ARCH-tRun-9 $d "" "" 2 "" >/dev/null; echo "past the cap=$_BC_OUT"
+  build_commit "$_bc_base..$_bc_late" ARCH-tRun-9 $d "" "" 3 "" >/dev/null; echo "at the cap=$_BC_OUT"
+  build_commit "$_bc_late" ARCH-tRun-1 $d "" "" 1 "" >/dev/null; echo "candidate past the cap=$_BC_OUT"
+  build_commit "$_bc_base..$_bc_off" ARCH-tRun-2 $d "" "" >/dev/null; echo "outside HEAD=$_BC_OUT"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 $d "" "work/a+b.txt" >/dev/null; echo "prefix no plain path=$_BC_OUT"
+}
+_bc_all=$(cd "$TMP" && . "$HERE/unattended.sh" && {
+  declare -A _SUBJ=() _BC_MEMO=() _bc_cm=(); _bc_w=()
+  while read -r _c _r; do _SUBJ[$_c]=" $_r "; for _t in $_r; do _bc_cm[$_t]+=" $_c"; done; _bc_w+=("$_c"); done < <(read_attribution_tokens HEAD)
+  run_bc_walks; echo ==
+  declare -A _BC_CANDS=() _BC_FILES=(); for _t in "${!_bc_cm[@]}"; do _BC_CANDS[$_t]=${_bc_cm[$_t]}; done
+  read_commit_paths "${_bc_w[@]}"; run_bc_walks; echo "lists ${#_BC_FILES[@]} of ${#_bc_w[@]}"; echo ==
+  _BC_FILES=(); PATH="$TMP/bc-bin:$PATH"
+  read_commit_paths "${_bc_w[@]}"; run_bc_walks; echo "lists ${#_BC_FILES[@]} of ${#_bc_w[@]}"; })
+_bc_want="records first=$_bc_two
+earliest of two=$_bc_two
+merge=$_bc_mrg
+past the cap=TRUNCATED
+at the cap=
+candidate past the cap=TRUNCATED
+outside HEAD=$_bc_off
+prefix no plain path=$_bc_late"
+_bc_got=${_bc_all#*$'\n==\n'}
+same "build_commit answers eight walks with no map and no lists" "${_bc_all%%$'\n==\n'*}" "$_bc_want"
+same "build_commit answers them alike from the map and one batch of lists" "${_bc_got%%$'\nlists '*}" "$_bc_want"
+same "the batch of lists answers for every commit" "$(grep -c '^lists \([0-9]*\) of \1$' <<<"${_bc_got%%$'\n==\n'*}")" 1
+same "build_commit answers them alike where the batch fails, which keeps no list" "${_bc_got#*$'\n==\n'}" "$_bc_want
+lists 0 of $(git rev-list --count HEAD)"
+rm -rf "$TMP/bc-bin"
+# ...and a cache is found by its EXACT name (TOOL-aForeignRunner-1, the closing review): `compgen` completes a
+# prefix, so an array named as a cache with a suffix must opt into nothing, in either reader, while the four
+# caches declared empty all do. Staged red by dropping the `-X` filter from any one of the five tests.
+_bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && {
+  declare -A _SUBJ_X=([a]=1) _BC_MEMO_X=([a]=1) _BC_CANDS_X=([a]=1) _BC_FILES_X=([a]=1)
+  read_commit_paths "$_bc_two"; declare -p _BC_FILES >/dev/null 2>&1 && echo "lists kept"
+  build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files $_BC_OUT"
+  declare -A _SUBJ=() _BC_MEMO=(); build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files"
+  declare -A _BC_CANDS=() _BC_FILES=(); build_commit "$_bc_base..HEAD" ARCH-tRun-2 memory/builds/tRun "" "" >/dev/null; echo "$_bc_cache$_bc_memo$_bc_map$_bc_files"; } 2>&1)
+same "an array named as a cache with a suffix opts into no cache" "$_bc_got" "0000 $_bc_two
+1100
+1111"
 
 # ---- THE SKIPS ANNOUNCE. A run with no declaration would otherwise be green over nothing, and the
 # ---- default run must still print nothing.
@@ -7226,6 +7308,64 @@ miss "$out" "a first-commit DATE is read with --diff-filter=A and no --follow"
 rm -f "$TMP/$KIT_REL/probe-date.sh"
 reset_tree
 
+# ---- TOOL-aNamedLanding-2: where the commit the remote advertises for its HEAD declares a landing branch, the
+# ---- records are graded against THAT branch's tip. The remote's HEAD moves to `front`, an unrelated commit
+# ---- holding the declaration alone, so a LANDING record on `main` derives LANDED only for a leg that follows
+# ---- the file. A declaration nobody can follow is one check 9 failure naming the file, never a silent pass;
+# ---- the tip comes out of the `--heads` answer, so each run asks the remote twice, as it always did.
+nl_git=$(command -v git); mkdir -p "$TMPBIN"
+printf '#!/bin/sh\ncase " $* " in *" ls-remote --get-url "*) ;; *" ls-remote "*) echo x >> "%s" ;; esac\nexec "%s" "$@"\n' "$ORIGIN_DIR/nl.log" "$nl_git" > "$TMPBIN/git"
+chmod +x "$TMPBIN/git"
+write_front() { # the declaration's bytes, for printf %b, or none for no file -> the remote's HEAD is `front`, holding that alone
+  local _b=""
+  if [ "$#" -gt 0 ]; then
+    _b=$(printf '%b' "$1" | git hash-object -w --stdin); _b=$(printf '100644 blob %s\tlanding-branch\n' "$_b" | git mktree)
+    printf -v _b '040000 tree %s\t.governance\n' "$_b"
+  fi
+  _b=$(printf '%s' "$_b" | git mktree); _b=$(git commit-tree "$_b" -m "the default branch")
+  git push -q -f origin "$_b":refs/heads/front; git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/front
+}
+run_declared() { # write_front's bytes -> `out` and `rc` of the leg over that remote
+  write_front "$1"
+  : > "$ORIGIN_DIR/nl.log"; out=$(PATH="$TMPBIN:$PATH" run); rc=$?
+  same "a declared landing branch costs the leg no third call" "$(grep -c . "$ORIGIN_DIR/nl.log")" "2"
+}
+sed -i 's/^phase: .*/phase: LANDING/' memory/builds/tRun/RUN.md
+git add -A && git commit -q -m "tRun lands" --no-verify
+git push -q -f origin HEAD:main
+run_declared 'main\n'
+hit  "$out" "is an ancestor of the advertised default-branch tip $(git rev-parse HEAD), so the record the push carried is on the remote"
+miss "$out" "UNATTENDED check 9 FAILED"
+miss "$out" "UNATTENDED check 15 FAILED"
+run_declared 'main\nfront\n'
+same "a declaration in two lines fails the leg" "$rc" "1"
+hit  "$out" "UNATTENDED check 9 FAILED — the landing branch this remote declares cannot be followed, so no record was graded against the tip runs land on, and the default branch is no substitute for it: .governance/landing-branch at "
+same "a declaration in two lines is one check 9 line" "$(grep -c 'UNATTENDED check 9 FAILED' <<<"$out")" "1"
+run_declared 'gone\n'
+same "a declared branch the remote does not hold fails the leg" "$rc" "1"
+hit  "$out" "names gone, and the remote origin holds no refs/heads/gone"
+same "a declared branch the remote does not hold is one check 9 line" "$(grep -c 'UNATTENDED check 9 FAILED' <<<"$out")" "1"
+rm -f "$TMPBIN/git"
+# ---- A DECLARATION THIS CLONE COULD NOT READ: `front` moves inside the bare remote alone, so its tip is not here.
+# ---- Where the last fetched copy of it holds the file, check 19 excludes no local `front`, which is not where runs
+# ---- land; where that copy holds none, the leg says what it always said. A live record and a local `front` are what
+# ---- bring check 19 to that choice.
+run_unfetched() { # write_front's argument -> `out` of the leg, on the report channel, after `front` moved unfetched
+  reset_tree; write_front "$@"; git branch -q -f front refs/remotes/origin/front
+  nl_tip=$(git --git-dir="$ORIGIN" commit-tree 'front^{tree}' -p front -m "front moved in the remote alone")
+  git --git-dir="$ORIGIN" update-ref refs/heads/front "$nl_tip"
+  out=$(GOV_UNATTENDED_REPORT=1 run)
+}
+run_unfetched 'main\n'
+hit  "$out" "unattended-report: no local ref stands in for the branch runs land on: the remote origin advertises ${nl_tip:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch front and read again"
+miss "$out" "check 19 excludes the LOCAL ref"
+hit  "$out" "check 19 SKIPPED the grant-write and round-bound arms for memory/builds/tRun/RUN.md - it is live and neither the advertised default-branch tip nor a local ref of the advertised name can be read"
+run_unfetched
+hit  "$out" "check 19 excludes the LOCAL ref front from the own commits of memory/builds/tRun/RUN.md"
+miss "$out" "no local ref stands in for the branch runs land on"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/main; git push -q origin :refs/heads/front; git push -q -f origin "$ANCHOR0":main
+reset_tree
+
 fi   # ---- a re-cut seam of the region-8 span (TOOL-aGraftedHelix-34 S7): the section below is region 7's
 if in_shard 7; then
 cd "$TMP" || exit 2; anchor_restore; read_topo s9   # every section after a re-cut seam starts from the prologue's fixture, refs and remote
@@ -7905,19 +8045,29 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- RAISED 1207 -> 1208 by exactly the arm, TOOL-dFullSatchel-3: the check of the policy kit's copy at R1 in region
 # ---- 6, one `same`, so FLOOR_SHARD_6 carries the same +1 and the other seven are untouched. COUNTED off the diff;
 # ---- this pass runs no suite, and its RED-first observation is the close's.
-FLOOR_ASSERTIONS=1208
+# ---- RAISED 1208 -> 1220 by exactly the arms, TOOL-aNamedLanding-2: a leg that follows a declared landing branch and
+# ---- refuses one it cannot follow, 12 in region 1, so FLOOR_SHARD_1 carries the same +12. COUNTED off the block's own
+# ---- lines, and run alone; no suite ran.
+# ---- RAISED 1220 -> 1225 by exactly the arms, the fix pass of TOOL-aNamedLanding-2: a declaration the clone could not
+# ---- read, 5 in region 1, so FLOOR_SHARD_1 carries the same +5. COUNTED by a direct run of the block; no suite ran.
+# ---- RAISED 1225 -> 1229 by exactly the arms, TOOL-aForeignRunner-3: eight walks of `build_commit` read with and
+# ---- without its map and its lists, four `same` in region 8, so FLOOR_SHARD_8 carries the same +4. COUNTED off the
+# ---- block's own lines; this pass runs no suite, and its RED-first observation is the close's.
+# ---- RAISED 1229 -> 1230 by exactly the arm, the fix pass of TOOL-aForeignRunner-1: a cache found by its exact name,
+# ---- one `same` in region 8, so FLOOR_SHARD_8 carries the same +1. COUNTED by a direct run of the block; no suite ran.
+FLOOR_ASSERTIONS=1230
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=136
+FLOOR_SHARD_1=153
 FLOOR_SHARD_2=160
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=148
 FLOOR_SHARD_7=303
-FLOOR_SHARD_8=305
+FLOOR_SHARD_8=310
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

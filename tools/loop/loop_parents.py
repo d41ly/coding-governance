@@ -107,8 +107,8 @@ def read_withdrawn_parents(build, root):
     remote by the loop kit's inline ladder and the branch the `run-branch:` fact of the tree's own copy,
     else the tree's copy (TOOL-dDeclaredLoop-56 S39). It reads withdrawn where `derive_phase_position`
     maps its `phase`, with its `halt-code` and `hold-code` where set, to the state `withdrawn`
-    (TOOL-dDeclaredLoop-56 S18). ValueError on an unreadable README, a slug naming no build folder or a
-    phase the map refuses; LookupError where the memory-tree or policy kit does not resolve."""
+    (TOOL-dDeclaredLoop-56 S18). ValueError on an unreadable README, a slug naming no build folder, a
+    phase the map refuses or a declared landing branch the ladder cannot follow, with its reason; LookupError where the memory-tree or policy kit does not resolve."""
     read_memory_tree("gen_build_index.py")
     from claims import resolve_remote
     from gen_build_index import ORDER_TYPE, Problem, parse_front_matter, parse_relations, read_relation_rows
@@ -122,7 +122,9 @@ def read_withdrawn_parents(build, root):
     except (Problem, OSError) as e:
         raise ValueError("the build %s's README does not read: %s" % (build, e)) from None
     from loop_transition import read_transitions  # loop_transition.py imports this module
-    remote = resolve_remote(root)[0]
+    remote, _branch, _observed, refusal = resolve_remote(root)
+    if refusal.startswith(".governance/landing-branch at "):
+        raise ValueError(refusal)
     out = {}
     for slug in parents:
         if not (builds / slug).is_dir():
@@ -243,6 +245,37 @@ def write_parent_plant(top, case, value):
     return FX_KEPT, run_fixture_git(top, "rev-parse", FX_KEPT)
 
 
+def write_fixture_declaration(top):
+    """The fixture `top`'s one remote declares its landing branch in two lines, which nobody can follow: the file
+    committed on `main`, and that commit the remote's fetched `main`, which its HEAD names (TOOL-aNamedLanding-1)."""
+    write_fixture_files(top, {".governance/landing-branch": "land\nmain\n"})
+    run_fixture_git(top, "add", "-A")
+    run_fixture_git(top, "commit", "-q", "-m", "a declaration of two lines")
+    fx = run_fixture_git(top, "remote")
+    run_fixture_git(top, "update-ref", "refs/remotes/%s/main" % fx, "main")
+    run_fixture_git(top, "remote", "set-head", fx, "main")
+
+
+def run_ladder_fixture(second):
+    """`read_withdrawn_parents` over the `aborted-on-run-branch` plant where the remote ladder refuses: a second
+    remote and none chosen, or the one remote's landing declaration of two lines. Called alone, because `route`
+    reads its policy key first, whose own ladder refuses there."""
+    top = pathlib.Path(tempfile.mkdtemp(prefix="loop-parents-"))
+    try:
+        write_parent_plant(top, "aborted-on-run-branch", None)
+        if second:
+            run_fixture_git(top, "remote", "add", "zq-second", "zq-second.git")
+        else:
+            write_fixture_declaration(top)
+        print("%s: withdrawn · %s" % (SAY, " ".join(read_withdrawn_parents("tChild", top)) or "none"))
+        return 0
+    except ValueError as e:
+        print("%s: unanswered · %s" % (SAY, e))
+        return 2
+    finally:
+        remove_tree(top)
+
+
 def run_fixture(case, value, state):
     """`route` over a scratch repository planted as `case`, the tree compared before and after."""
     top = pathlib.Path(tempfile.mkdtemp(prefix="loop-parents-"))
@@ -284,8 +317,14 @@ def run_selftest():
              ("default", fx + ["withdrawn-parent"], 0, move % "replan", ""),
              ("depends-on-parent", fx + ["depends-on-parent"], 0, move % "replan", ""),
              ("extra phase", fx + ["parent-in-extra-phase"], 0, "route none", ""),
-             ("bogus", fx + ["withdrawn-parent", "--value", "bogus"], 2, "%s: unanswered" % SAY, KEY)]
-    return run_selftest_cases(main, cases, "%s: parents selftest" % SAY)
+             ("bogus", fx + ["withdrawn-parent", "--value", "bogus"], 2, "%s: unanswered" % SAY, KEY),
+             # the parent's run branch says aborted and the tree's copy building: a declaration nobody can follow is
+             # said, and never read past, while remotes nobody chose between keep the tree's copy (TOOL-aNamedLanding-1)
+             ("declaration refused", ["ladder", "declared"], 2, "%s: unanswered · .governance/landing-branch at " % SAY,
+              "does not hold one line"),
+             ("several remotes", ["ladder", "several"], 0, "%s: withdrawn · none" % SAY, "")]
+    return run_selftest_cases(lambda a: run_ladder_fixture(a[1] == "several") if a[0] == "ladder" else main(a), cases,
+                              "%s: parents selftest" % SAY)
 
 
 def main(argv):

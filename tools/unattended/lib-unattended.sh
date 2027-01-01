@@ -29,7 +29,9 @@
 # anchored id tests; path containment; the kit's own place in its repository, `derive_self_rel`, which
 # the generated-output resolver and the commit-time remedy both read; "has this pass committed yet";
 # and `read_advertised_head` with `read_history_range`, the one observation of the remote's tip and the
-# one range rule the two history legs share. The same rule admits the resume tick as a third sourcer,
+# one range rule the two history legs share; the remote ladder, and `read_declared_tip` over it, the one
+# step by which every live read of the remote's HEAD follows a declared landing branch. The same rule
+# admits the resume tick as a third sourcer,
 # and the health log's appender, the `health_log_sh` block the driver and the tick both write through,
 # with the `gov_feed_sh` block after it, whose directory lock the driver's locks and the tick's
 # supervisor start claim both take (TOOL-dWellOiledMachine-83); and the adopter's `--check` as a fourth for `read_tick_registration`, the one probe of whether the
@@ -708,6 +710,22 @@ resolve_index_generator() {
   esac
 }
 
+# THE POLICY KIT'S DIRECTORY where THIS install put it, a path the caller can open from its own directory, since
+# `resolve_kit_dir` answers relative to the checkout this kit sits in (TOOL-dIndexedDesign-38 S12). -> the path, or
+# status 1 with nothing printed, which each caller turns into its own named miss, never a guess.
+resolve_policy_kit() {
+  local d="" py="" here top
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  case "${BASH_SOURCE[0]}" in */*) here=${BASH_SOURCE[0]%/*} ;; *) here=. ;; esac
+  [ -n "$py" ] && d=$(resolve_kit_dir "$py" policy policy.py "$here" 2>/dev/null) && [ -n "$d" ] || return 1
+  d=${d%$'\r'}
+  if [ ! -f "$d/policy.py" ]; then
+    top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null) && d=$top/$d
+    [ -f "$d/policy.py" ] || return 1
+  fi
+  printf '%s\n' "$d"
+}
+
 # THE SLUG GRAMMAR (TOOL-dTotalRecall-5 S7). Every slug and id reader of this kit splices the memory-tree
 # kit's slug class, which that kit's hygiene script prints as `--print-slug-re`, `^(<class>)$`: asked
 # once per shell and kept, SLUG_RE_ERE for a slug reader and SLUG_CLASS for an id reader, which wraps it
@@ -947,13 +965,15 @@ read_consumes_from() { # spec file -> the unit ids its §3 Edges block consumes 
       if (held && mode == "scan" && rest ~ /`/) printf "%s\t\n", heldfile
       held = 0
     }
-    FNR == 1 { print_held(); in3 = 0; ined = 0 }
+    FNR == 1 { print_held(); in3 = 0; ined = 0; fence = "" }
     { sub(/\r$/, "") }
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
     held {
       if ($0 ~ /^[ \t]*$/ || $0 ~ /^(-|\*)[ \t]/ || $0 ~ /^#+([ \t]|$)/) print_held()
       else { rest = rest " " $0; next }
     }
-    /^## / { in3 = ($0 ~ /^## [0-9]+[.] Non-goals/); ined = 0; next }
+    # The section by its title at any ordinal, or by its tag and whole title (TOOL-dIndexedDesign-9 S5).
+    /^## / && fence == "" { in3 = ($0 ~ /^## ([0-9]+[.] Non-goals|\[section[.]non-goals\] Non-goals \(OUT\)[ \t]*$)/); ined = 0; next }
     !in3 { next }
     /^### / { ined = ($0 ~ /^### Edges[ \t]*$/); next }
     !ined { next }
@@ -1935,6 +1955,63 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
   return "${PIPESTATUS[0]}"
 }
 
+# ------------------------------------------------------- what a commit touched, asked once for all
+# THE FILE LISTS, IN ONE READ (TOOL-aForeignRunner-3 S2). One `git show` fills the caller's `_BC_FILES`
+# with the paths of every commit it is given, and `build_commit` reads a commit's list there before it
+# starts a `git show` of its own. Opt in by `declare -A _BC_FILES=()`, only where HEAD does not move.
+# It must be `show`: `log` prints no diff for a merge, where `show` prints the combined one.
+#
+# A line ending in a raw tab opens a commit, and git quotes a path that holds one. The output is
+# captured whole and split in memory, because `read` takes a pipe one byte at a time.
+#
+# NO ANSWER IS NEVER AN EMPTY LIST: an empty list reads as "touched only records", so its unit would
+# read unbuilt. A failed read keeps nothing, and a commit that printed no line gets no entry. An answer
+# short of commits was cut, so the last list it opened is dropped as well. A commit without an entry is
+# read alone. What this cannot see: an answer cut inside its very last list by a git that exits 0.
+read_commit_paths() { # commit… -> 0 always; `_BC_FILES` holds the newline-joined paths of each commit answered
+  local _cp_c="" _cp_l _cp_out
+  local -A _cp_ask=()
+  compgen -A arrayvar -X '!_BC_FILES' _BC_FILES >/dev/null || return 0
+  for _cp_l in "$@"; do [ -n "${_BC_FILES[$_cp_l]+set}" ] || _cp_ask[$_cp_l]=1; done
+  # An empty request would answer for HEAD.
+  [ "${#_cp_ask[@]}" -gt 0 ] || return 0
+  _cp_out=$(printf '%s\n' "${!_cp_ask[@]}" | GIT show --pretty=format:%H%x09 --name-only --stdin 2>/dev/null) || return 0
+  local - IFS=$'\n'; set -f
+  for _cp_l in $_cp_out; do
+    case "$_cp_l" in
+      *$'\t') _cp_c=${_cp_l%$'\t'}; _BC_FILES[$_cp_c]=""; unset "_cp_ask[$_cp_c]" ;;
+      *) [ -z "$_cp_c" ] || _BC_FILES[$_cp_c]+=$_cp_l$'\n' ;;
+    esac
+  done
+  [ "${#_cp_ask[@]}" = 0 ] || [ -z "$_cp_c" ] || unset "_BC_FILES[$_cp_c]"
+  return 0
+}
+
+# THE SURFACE IS TESTED IN ONE PLACE (TOOL-aForeignRunner-3 S3), whichever read brought the list. Each
+# prefix is a regular expression to `grep`, so a dot in one matches any character. Bash tests the same
+# expression and starts no process, but only where the build folder and every prefix hold nothing but
+# letters, digits, `_`, `.`, `/` and `-`, which mean one thing to both engines: the prefixes are conf
+# values. Any other spelling takes the `grep` pair. Which paths are the surface, and why, is
+# `build_commit`'s header below.
+check_build_paths() { # newline-joined paths · build folder · generated-indexes · shared-records -> 0 when a path lies outside the record surface
+  local _bp_p _bp_ex="" _bp_re _bp_plain=1 _bp_root=${2%/*}
+  _bp_re="$2/|$_bp_root/[^/]*/BACKLOG\\.md\$|$_bp_root/[^/]*/README\\.md\$"
+  for _bp_p in $3; do
+    _bp_p=${_bp_p%%:*}
+    [ -z "$_bp_p" ] || { _bp_ex="$_bp_ex -e ^$_bp_p"; _bp_re+="|$_bp_p"; }
+  done
+  for _bp_p in $4; do _bp_ex="$_bp_ex -e ^$_bp_p"; _bp_re+="|$_bp_p"; done
+  case "$2${_bp_ex//-e ^/}" in *[!A-Za-z0-9_./\ -]*) _bp_plain=0 ;; esac
+  if [ "$_bp_plain" = 0 ]; then
+    grep -v '^$' <<<"$1" | grep -qv -e "^$2/" -e "^$_bp_root/[^/]*/BACKLOG\.md\$" \
+      -e "^$_bp_root/[^/]*/README\.md\$" $_bp_ex
+    return
+  fi
+  local - IFS=$'\n'; set -f
+  for _bp_p in $1; do [[ $_bp_p =~ ^($_bp_re) ]] || return 0; done
+  return 1
+}
+
 # ------------------------------------------------------------- which commit BUILT this unit, once
 # ONE PREDICATE, TWO WINDOWS. This is the whole build-commit definition and every caller passes its
 # own window rather than its own copy. A second copy would be two answers to one question, and the
@@ -1970,21 +2047,13 @@ read_attribution_tokens() { # git-log revision arguments -> one tokenised line p
 # `gov_record.py new build-readme --asks` refuses an ask filed in the new build's own `BACKLOG.md`,
 # so a build opened for an ask writes its row into the build that raised it, and the index render
 # rewrites that build's README, both in the new build's spec commit. The two patterns are quoted on
-# the grep line, never appended to `$_bc_ex`, whose unquoted expansion would glob `[^/]*`.
+# the grep line, never appended to `$_bp_ex`, whose unquoted expansion would glob `[^/]*`.
 build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · shared-records · [cap] · [order]
   _bc_range=$1; _bc_id=$2; _bc_dir=$3; _bc_gen=$4; _bc_shared=$5
   _bc_cap=${6:-}
   # `$#` AND NOT `${7:-...}`: the pre-anchor caller passes an EMPTY order deliberately, meaning
   # newest-first, and a `:-` default cannot tell that from an absent argument.
   if [ "$#" -ge 7 ]; then _bc_ord=$7; else _bc_ord=--reverse; fi
-  _bc_ex=""; _bc_root=${_bc_dir%/*}
-  for _bc_i in $_bc_gen; do
-    _bc_p=${_bc_i%%:*}
-    [ -n "$_bc_p" ] && _bc_ex="$_bc_ex -e ^$_bc_p"
-  done
-  for _bc_s in $_bc_shared; do
-    [ -n "$_bc_s" ] && _bc_ex="$_bc_ex -e ^$_bc_s"
-  done
   # THE CAP BOUNDS THE ENUMERATION, not only the loop body. `for _c in $(rev-list ...)` runs the
   # whole traversal in a command substitution BEFORE the first iteration, so a loop-only cap bounds
   # the VERDICT and not the WORK — the `bounded-through-a-pipe-is-unbounded` class. The pre-anchor
@@ -2010,13 +2079,20 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   # an exactly-cap-deep window is indistinguishable from a truncated one, and the caller reported
   # TRUNCATED for a probe that had in fact seen everything. Fetching one extra is the only way to
   # know there was more.
-  # Does the caller carry a subject cache? Asked ONCE, outside the walk.
-  if declare -p _SUBJ >/dev/null 2>&1; then _bc_cache=1; else _bc_cache=0; fi
+  # Which caches does the caller declare? Asked ONCE, outside the walk, and by NAME: `declare -p` prints
+  # the whole array to answer, 13 ms for the 17426 subjects and more for the memo's lists (PINNED 2026-12-30).
+  # `compgen` sees an array only where it was declared with a value, so opt in as `declare -A <name>=()`.
+  # It completes a prefix, so `-X '!<name>'` drops every longer name: an array `_SUBJ_OLD` opts into nothing.
+  _bc_cache=0; _bc_memo=0; _bc_map=0; _bc_files=0
+  if compgen -A arrayvar -X '!_SUBJ' _SUBJ >/dev/null; then _bc_cache=1; fi
+  if compgen -A arrayvar -X '!_BC_MEMO' _BC_MEMO >/dev/null; then _bc_memo=1; fi
+  if [ "$_bc_cache$_bc_memo" = 11 ] && compgen -A arrayvar -X '!_BC_CANDS' _BC_CANDS >/dev/null; then _bc_map=1; fi
+  if compgen -A arrayvar -X '!_BC_FILES' _BC_FILES >/dev/null; then _bc_files=1; fi
   # THE ANSWER IS ALSO LEFT IN `_BC_OUT` (TOOL-aSparedSpawn-11 S5), so a caller can call this in its
   # own shell and read the answer without a `$(…)`. It must, to keep a memo: a memo written inside a
   # command substitution dies with the subshell.
   _BC_OUT=""
-  _bc_n=0; _bc_mc=""
+  _bc_mc=""
   [ -n "$_bc_cap" ] && _bc_mc="--max-count=$((_bc_cap+1))"
   # THE WALK IS MEMOISED ONLY WHERE THE CALLER DECLARED `_BC_MEMO`, opt-in exactly as `_SUBJ` is. The
   # two history checkers ask one range once per unit id, and HEAD does not move during a check, so
@@ -2025,15 +2101,30 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
   # commit. The key is the WHOLE argument tuple that reaches `rev-list`, order and count included:
   # the two windows walk in opposite directions over the same range string.
   _bc_key="$_bc_ord|$_bc_mc|$_bc_range"
-  if declare -p _BC_MEMO >/dev/null 2>&1; then
-    if [ -n "${_BC_MEMO[$_bc_key]+set}" ]; then
-      _bc_list=${_BC_MEMO[$_bc_key]}
-    else
-      _bc_list=$(GIT rev-list $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
-      _BC_MEMO[$_bc_key]=$_bc_list
-    fi
+  # The index below answers first: even asking whether the memo holds a key copies its list, up to 700 KB.
+  # An empty memo is one its caller reset, and no index outlives it.
+  if [ "$_bc_map" = 1 ] && [ "${#_BC_MEMO[@]}" -gt 0 ] && [ "${_BC_AT_KEY-}" = "$_bc_key" ] && [ "$_BC_AT_OK" = 1 ]; then
+    _bc_list=""
+  elif [ "$_bc_memo" = 1 ] && [ -n "${_BC_MEMO[$_bc_key]+set}" ]; then
+    _bc_list=${_BC_MEMO[$_bc_key]}
   else
     _bc_list=$(GIT rev-list $_bc_ord $_bc_mc $_bc_range 2>/dev/null)
+    # A fresh list drops the index, which may be of the same key under a memo since reset.
+    if [ "$_bc_memo" = 1 ]; then _BC_MEMO[$_bc_key]=$_bc_list; _BC_AT_KEY=""; fi
+  fi
+  # THE CANDIDATE MAP (TOOL-aForeignRunner-3 S1). `_BC_CANDS` maps a unit id to the commits whose
+  # attribution tokens carry it, in any order, and is honoured only beside `_SUBJ` and `_BC_MEMO`,
+  # since all three rest on a HEAD that does not move. The list is indexed once per key, commit to
+  # place, and one index is held: units come grouped by build, so one serves a whole build. A commit
+  # `_SUBJ` lacks marks the key NOT COVERED, a range outside HEAD's history whose commits the map
+  # cannot hold, and the whole walk runs there as it does for a caller with no map.
+  if [ "$_bc_map" = 1 ] && [ "${_BC_AT_KEY-}" != "$_bc_key" ]; then
+    declare -gA _BC_AT=()
+    _BC_AT_KEY=$_bc_key; _BC_AT_N=0; _BC_AT_OK=1
+    for _bc_c in $_bc_list; do
+      _BC_AT[$_bc_c]=$((++_BC_AT_N))
+      [[ ${_SUBJ[$_bc_c]-} ]] || { _BC_AT_OK=0; break; }
+    done
   fi
   # NO CALLER CACHE, ONE READ (TOOL-dDeclaredLoop-56 S42): a caller that declares no `_SUBJ`, the
   # driver's DoD read among them, gets a map local to this call, filled from ONE
@@ -2048,8 +2139,22 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
       case "$_bc_l" in *" "*) _bc_tok[${_bc_l%% *}]=" ${_bc_l#* } " ;; ?*) _bc_tok[$_bc_l]="  " ;; esac
     done
   fi
-  for _bc_c in $_bc_list; do
-    _bc_n=$((_bc_n+1))
+  # THE VISITS, place to commit, which one loop takes in the order of their places: every commit of the
+  # list, or only the unit's candidates that have a place in it. A place is what the cap is read
+  # against, never the count of candidates, and a list longer than the cap keeps its (cap+1)-th place
+  # visited, so candidates that run out short of it still answer TRUNCATED.
+  local -a _bc_vis=()
+  if [ "$_bc_map" = 1 ] && [ "$_BC_AT_OK" = 1 ]; then
+    for _bc_c in ${_BC_CANDS[$_bc_id]-}; do
+      _bc_n=${_BC_AT[$_bc_c]-}
+      [ -z "$_bc_n" ] || _bc_vis[_bc_n]=$_bc_c
+    done
+    [ -z "$_bc_cap" ] || [ "$_BC_AT_N" -le "$_bc_cap" ] || _bc_vis[_bc_cap+1]=-
+  else
+    _bc_vis=(- $_bc_list); unset '_bc_vis[0]'
+  fi
+  for _bc_n in "${!_bc_vis[@]}"; do
+    _bc_c=${_bc_vis[_bc_n]}
     # the (cap+1)-th commit is the SENTINEL: proof that more exists, never graded.
     if [ -n "$_bc_cap" ] && [ "$_bc_n" -gt "$_bc_cap" ]; then _BC_OUT=TRUNCATED; printf 'TRUNCATED'; return 0; fi
     # FROM THE CALLER'S SUBJECT CACHE WHEN THERE IS ONE, and this is not an optimisation you may drop.
@@ -2064,7 +2169,7 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     # BUILT and size-asserted by the caller and consulted by nothing. Caught at the push boundary by
     # a 6.7x leg-level regression, not by anything that reads the code.
     #
-    # THE PROBE IS DECLARED-ONCE, not per commit: `declare -p` is a builtin but this loop runs tens of
+    # THE PROBE IS DECLARED-ONCE, not per commit: it is a builtin but this loop runs tens of
     # thousands of times, and a caller that declares no `_SUBJ` must not error under `set -u`.
     if [ "$_bc_cache" = 1 ]; then _bc_subj=${_SUBJ[$_bc_c]-}; else _bc_subj=${_bc_tok[$_bc_c]-}; fi
     # A cached value is ALREADY tokenised and space-padded on both ends, so an empty read is a MISS
@@ -2076,10 +2181,14 @@ build_commit() {  # rev-range · unit-id · build-dir · generated-indexes · sh
     # sequence is a prefix of nine others, so an unanchored `TOOL-x-1` matches `TOOL-x-19`'s commit.
     [ -n "$_bc_subj" ] || [ "$_bc_cache" = 0 ] || _bc_subj=" $(read_attribution_tokens -1 "$_bc_c" | cut -d' ' -f2-) "
     case "$_bc_subj" in *" $_bc_id "*) ;; *) continue ;; esac
-    # Did it touch anything outside this build's own record surface?
-    if GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null \
-       | grep -v '^$' | grep -qv -e "^$_bc_dir/" -e "^$_bc_root/[^/]*/BACKLOG\.md\$" \
-           -e "^$_bc_root/[^/]*/README\.md\$" $_bc_ex; then
+    # Did it touch anything outside this build's own record surface? Its list comes from `_BC_FILES`
+    # where a batch answered for this commit, and from one `git show` of it otherwise.
+    if [ "$_bc_files" = 1 ] && [ -n "${_BC_FILES[$_bc_c]+set}" ]; then
+      _bc_paths=${_BC_FILES[$_bc_c]}
+    else
+      _bc_paths=$(GIT show --pretty=format: --name-only "$_bc_c" 2>/dev/null)
+    fi
+    if check_build_paths "$_bc_paths" "$_bc_dir" "$_bc_gen" "$_bc_shared"; then
       _BC_OUT=$_bc_c; printf '%s' "$_bc_c"; return 0
     fi
   done
@@ -2119,10 +2228,143 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
   GIT rev-list "$_rrc_end" "^$_rrc_base" $_rrc_ex 2>/dev/null
 }
 
+# ------------------------------------------------- the remote ladder, and the declared landing branch's tip
+# The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
+# named on its marker line and gated by the resolve-python self-test.
+# >>> remote_ladder_sh -- canonical copy: resolve-remote.sh in the gov lib dir (byte-identical; gated)
+# resolve_remote_sh -> RR_REMOTE RR_BRANCH RR_OBSERVED RR_WHY, rc 0; rc 1 with RR_WHY on a refusal.
+# The ladder, row for row, is resolve_remote.py in the gov lib dir: GOV_REMOTE, else the current
+# branch remote unless it is ".", else the ONLY remote; several and none chosen, or a name that is
+# no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
+# is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
+# RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_oid _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_oid=${_rl_row#* blob }; _rl_oid=${_rl_oid%%[[:space:]]*}; _rl_text=""
+      # Bash drops a NUL byte from what it captures, so one is counted first, and leaves the text empty to be refused.
+      if [ "$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null | tr -dc "\\0" | wc -c)" -eq 0 ]; then
+        _rl_text=$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null) || return 1
+      fi ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
+resolve_remote_sh() {
+  local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_HEAD=""; RR_LANDING=""; RR_WHY=""
+  _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
+  _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
+  _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
+  [ -n "$_rr_list" ] || _rr_list=none
+  # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous.
+  _rr_cur=$("$_rr_git" symbolic-ref --quiet HEAD 2>/dev/null) || _rr_cur=""
+  case "$_rr_cur" in refs/heads/?*) _rr_cur=${_rr_cur#refs/heads/} ;; *) _rr_cur="" ;; esac
+  if [ -z "$RR_REMOTE" ] && [ -n "$_rr_cur" ]; then
+    RR_REMOTE=$("$_rr_git" config "branch.$_rr_cur.remote" 2>/dev/null) || RR_REMOTE=""
+    _rr_how="branch.$_rr_cur.remote"
+    [ "$RR_REMOTE" != . ] || RR_REMOTE=""
+  fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -eq 1 ]; then RR_REMOTE=$_rr_names; fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -gt 1 ]; then
+    _rr_where="a detached HEAD"; [ -z "$_rr_cur" ] || _rr_where="branch $_rr_cur"
+    RR_WHY="cannot choose a remote: GOV_REMOTE is unset, $_rr_where has no configured remote, and this repository has $_rr_n remotes ($_rr_list). Name it: export GOV_REMOTE=<remote>."
+    return 1
+  fi
+  # A name holding whitespace is no remote: `grep -F` would split it into several patterns.
+  case "$RR_REMOTE" in *[[:space:]]*) _rr_bad=1 ;; *) _rr_bad=0 ;; esac
+  if [ -n "$RR_REMOTE" ] && { [ "$_rr_bad" = 1 ] || ! printf "%s\n" "$_rr_names" | grep -qxF -- "$RR_REMOTE"; }; then
+    RR_WHY="$_rr_how names $RR_REMOTE, which is no remote of this repository ($_rr_list). Name one that is: export GOV_REMOTE=<remote>."
+    RR_REMOTE=""
+    return 1
+  fi
+  if [ -n "$RR_REMOTE" ]; then
+    _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
+    # RR_HEAD is the tracking ref <remote>/HEAD names, a declaration there or not, for a caller that fetches it.
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_HEAD=$_rr_head; RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
+  fi
+  RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
+  return 0
+}
+# <<< remote_ladder_sh
+# TOOL-aNamedLanding-2. THE ONE STEP by which the kit's four live reads of the remote's HEAD follow
+# `.governance/landing-branch`: `observe_anchor` and `read_advertised_tip` in the driver, `read_advertised_head`
+# below, and the kit gate's observation. The file is read AT THE COMMIT THE REMOTE ADVERTISES FOR ITS OWN HEAD,
+# never at a local ref and never on the branch it names, so a run's branch cannot choose the run's anchor.
+# Where a branch is declared the remote is asked ONCE more, for that branch's tip, through the caller's own
+# bounded runner and scratch file; where none is, nothing is asked. A name the remote does not hold is a refusal
+# and never the default branch.
+#
+# A COMMIT THIS CLONE LACKS answers 0 with nothing declared, because its file cannot be read. Every caller then
+# tests that the tip is here and refuses it in its own words, which is why no caller may drop that test. That
+# answer names the default branch, so where the last fetched copy of it holds the file, readable or not,
+# LT_UNKNOWN=1 and LT_WHY say the declaration went unread, and a caller handing over that tracking ref names no
+# branch. The run can write that ref, so it only ever WITHHOLDS an answer: no branch name is read from it, and
+# without that evidence each caller says what it says in a repository that declares nothing.
+#
+# THE ROW IS MATCHED WHOLE: git matches an `ls-remote` pattern at the tail of a ref, so a pushed branch named
+# `x/refs/heads/land` is listed beside `land`, and ahead of it wherever its name sorts first.
+LT_REF=""; LT_SHA=""; LT_WHY=""; LT_UNKNOWN=0
+read_declared_tip() { # <runner> <outfile> <remote> <sha of HEAD> [tracking ref of HEAD's branch] -> 0, LT_REF and LT_SHA set, or both empty where nothing is declared
+  # 1 with LT_WHY: the declaration is refused, or the remote holds no such branch. 5: the remote did not answer.
+  # 124: the runner's wall-clock bound fired. The runner takes `<outfile> <git args…>` and prints nothing.
+  local RR_GIT=GIT RR_LANDING="" RR_WHY="" _dt_rc
+  LT_REF=""; LT_SHA=""; LT_WHY=""; LT_UNKNOWN=0
+  if ! GIT cat-file -e "$4^{commit}" 2>/dev/null; then
+    if [ -n "${5:-}" ] && [ -n "$(GIT ls-tree --full-tree "$5" -- .governance/landing-branch 2>/dev/null)" ]; then
+      LT_UNKNOWN=1
+      LT_WHY="the remote $3 advertises ${4:0:8} for its own HEAD, a commit this clone does not have, so the .governance/landing-branch it may hold could not be read; fetch ${5#"refs/remotes/$3/"} and read again"
+    fi
+    return 0
+  fi
+  read_landing_sh "$4" || { LT_WHY=${RR_WHY%.}; return 1; }
+  [ -n "$RR_LANDING" ] || return 0
+  "$1" "$2" ls-remote --exit-code "$3" "refs/heads/$RR_LANDING"; _dt_rc=$?
+  case "$_dt_rc" in
+    0|2) ;;   # 2 is git's own "answered, no matching ref"
+    124) LT_WHY="the observation of refs/heads/$RR_LANDING, the declared landing branch, was killed by this kit's own wall-clock bound, so its tip is unknown"; return 124 ;;
+    *) LT_WHY="the remote $3 did not answer for refs/heads/$RR_LANDING, the declared landing branch, so its tip is unknown"; return 5 ;;
+  esac
+  LT_SHA=$(awk -F'\t' -v ref="refs/heads/$RR_LANDING" '{ sub(/\r$/, "", $2) } $2 == ref && $1 ~ /^[0-9a-f]+$/ { print $1; exit }' "$2" 2>/dev/null)
+  if [ -z "$LT_SHA" ]; then
+    LT_WHY=".governance/landing-branch at $4 names $RR_LANDING, and the remote $3 holds no refs/heads/$RR_LANDING"; return 1
+  fi
+  LT_REF="refs/heads/$RR_LANDING"
+  return 0
+}
+
 # ------------------------------------------------- the advertised tip, for the two history legs
 # TOOL-dUnstuckLanding-17 S1. `pass-order history` and `brief-recorded` grade only the commits the
 # closing run adds on top of the tip the REMOTE advertises, and this is the one place either learns
-# that tip. ONE bounded `ls-remote --symref --exit-code <remote> HEAD`, and nothing else names the tip:
+# that tip. ONE bounded `ls-remote --symref --exit-code <remote> HEAD`, and a second for the landing branch
+# the advertised commit declares, where it declares one (`read_declared_tip`). Nothing else names the tip:
 # never a local ref, never `refs/remotes/<remote>/HEAD`, never an environment variable. Every one of
 # those is a value the graded run controls, and a range the run names is a range the run can empty.
 # The one variable read, GATE_PUSH_BASE, can only refuse the tip, never supply one (M6 below).
@@ -2137,8 +2379,8 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
 # WHOLE history, never to an empty range. An unanswered observation that narrowed the range would be a
 # probe reading zero. The refusals: no remote or more than one, a constant that does not read, a fetch
 # URL that is not the push URL, no working `timeout -k` (the bound would be inert), the bound firing, a
-# remote advertising no HEAD, a tip the push's own ref line contradicts, and an advertised object this
-# clone does not hold.
+# remote advertising no HEAD, a landing declaration that cannot be followed or could not be read, a tip the
+# push's own ref line contradicts, and an advertised object this clone does not hold.
 #
 # THE FETCH URL MUST BE THE PUSH URL, and in pre-push the tip must be GATE_PUSH_BASE (closing review
 # round 1, M6). `ls-remote` follows `remote.<name>.url` and `insteadOf`, so a run pointing the fetch URL
@@ -2152,8 +2394,21 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
 # defeat a run that points BOTH URLs at one seeded relay, outside pre-push, where nothing ties the tip
 # to the push: both are config the run writes, protocol section 9's limit for a check under its uid.
 ADVH_SHA=""; ADVH_WHY=""
+# CAPTURED THROUGH A FILE, never a command substitution, for the driver's measured reason: a
+# substitution waits for the last inherited write end, which a surviving descendant holds while
+# `timeout` reports on schedule.
+run_history_remote() { # <outfile> <git args…> -> rc (124 = the bound fired); the bounds are its caller's _ah_ locals
+  local _hr_out=$1; shift
+  timeout -k 5s "$_ah_b" \
+    env GIT_TERMINAL_PROMPT=0 \
+        "GIT_SSH_COMMAND=ssh -o ConnectTimeout=$_ah_cb -o BatchMode=yes" \
+    git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" \
+        -c credential.interactive=never \
+        -c "http.lowSpeedLimit=$_ah_lb" -c "http.lowSpeedTime=$_ah_b" \
+        "$@" >"$_hr_out" 2>/dev/null
+}
 read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY set
-  local _ah_drv=${1:-} _ah_k _ah_l _ah_v _ah_b="" _ah_cb="" _ah_lb="" _ah_rems _ah_n _ah_rem _ah_fu _ah_pu _ah_f _ah_rc _ah_sha
+  local _ah_drv=${1:-} _ah_k _ah_l _ah_v _ah_b="" _ah_cb="" _ah_lb="" _ah_rems _ah_n _ah_rem _ah_fu _ah_pu _ah_f _ah_rc _ah_sha _ah_ref
   ADVH_SHA=""; ADVH_WHY=""
   if [ -z "$_ah_drv" ] || [ ! -f "$_ah_drv" ]; then
     ADVH_WHY="the driver that holds the remote bounds is not readable: ${_ah_drv:-<none given>}"; return 1
@@ -2193,18 +2448,19 @@ read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY
     ADVH_WHY="this node has no working 'timeout -k', so the remote observation cannot be bounded"; return 1
   fi
   _ah_f=$(mktemp 2>/dev/null) || { ADVH_WHY="no scratch file could be created to capture the remote advertisement"; return 1; }
-  # CAPTURED THROUGH A FILE, never a command substitution, for the driver's measured reason: a
-  # substitution waits for the last inherited write end, which a surviving descendant holds while
-  # `timeout` reports on schedule.
-  timeout -k 5s "$_ah_b" \
-    env GIT_TERMINAL_PROMPT=0 \
-        "GIT_SSH_COMMAND=ssh -o ConnectTimeout=$_ah_cb -o BatchMode=yes" \
-    git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" \
-        -c credential.interactive=never \
-        -c "http.lowSpeedLimit=$_ah_lb" -c "http.lowSpeedTime=$_ah_b" \
-        ls-remote --symref --exit-code "$_ah_rem" HEAD >"$_ah_f" 2>/dev/null
+  run_history_remote "$_ah_f" ls-remote --symref --exit-code "$_ah_rem" HEAD
   _ah_rc=$?
   _ah_sha=$(awk -F'\t' '{ sub(/\r$/, "", $2) } $2 == "HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }' "$_ah_f" 2>/dev/null)
+  # FOLLOWED BEFORE THE COMPARISON BELOW: a push moves the declared branch, so GATE_PUSH_BASE is its tip.
+  if [ "$_ah_rc" = 0 ] && [ -n "$_ah_sha" ]; then
+    _ah_ref=$(awk -F'\t' '{ sub(/\r$/, "", $2) } $2 == "HEAD" && sub(/^ref: refs\/heads\//, "", $1) { print $1; exit }' "$_ah_f" 2>/dev/null)
+    # An unread declaration is said here: compared below, the default branch's tip would only disagree with the push.
+    if ! read_declared_tip run_history_remote "$_ah_f" "$_ah_rem" "$_ah_sha" "refs/remotes/$_ah_rem/$_ah_ref" \
+       || [ "$LT_UNKNOWN" = 1 ]; then
+      rm -f "$_ah_f"; ADVH_WHY=$LT_WHY; return 1
+    fi
+    _ah_sha=${LT_SHA:-$_ah_sha}
+  fi
   rm -f "$_ah_f"
   case "$_ah_rc" in
     0) ;;
@@ -3313,6 +3569,35 @@ read_id_list_refusals() { # IDLIST value -> every refused token and why, on ONE 
 # home and a second spelling of "which folder" would send the two readers at different files.
 ask_home_of() { # ask id -> the slug segment, printed and left in `_ask_home` (TOOL-aSparedSpawn-8)
   local _t="${1#*-}"; _ask_home=${_t%-*}; printf '%s' "$_ask_home"  # census: kept slug-grammar the first and the last segment stripped
+}
+# One spelling of a set's identity, whoever brings its hashes: the piece records below, or an attended caller's `--set`,
+# so an order or a space the caller chose is never read as another set.
+render_set_identity() { # hashes, split at commas and line ends -> each trimmed, sorted in the C locale and comma-joined, or nothing where none is left
+  local _v _all=${1//,/$'\n'}
+  local -a _in=()
+  mapfile -t _in <<< "$_all"
+  _all=""
+  for _v in "${_in[@]}"; do
+    _v=${_v#"${_v%%[![:space:]]*}"}; _v=${_v%"${_v##*[![:space:]]}"}
+    [ -z "$_v" ] || _all+=$_v$'\n'
+  done
+  [ -n "$_all" ] || return 0
+  _all=$(LC_ALL=C sort <<< "${_all%$'\n'}")
+  printf '%s\n' "${_all//$'\n'/,}"
+}
+# A playbook run's set identity (TOOL-dIndexedDesign-11), which the set writer, the close and the set check each ask.
+derive_set_identity() { # records root · run -> the run's piece hashes, sorted in the C locale and comma-joined, or nothing where it has no piece record
+  local _r _t _v _all=""
+  while IFS= read -r -d '' _r; do
+    [ -f "$_r" ] || continue
+    _t=$'\n'$(<"$_r"); _t=${_t//$'\r'/}
+    [[ $_t == *$'\nrun: '* ]] || continue
+    _v=${_t#*$'\nrun: '}
+    [ "${_v%%$'\n'*}" = "$2" ] && [[ $_t == *$'\nhash: '* ]] || continue
+    _v=${_t#*$'\nhash: '}
+    _all+=${_v%%$'\n'*}$'\n'
+  done < <(GIT -c core.quotePath=false ls-files -z -- ":(glob)$1/*.md")
+  [ -z "$_all" ] || render_set_identity "$_all"
 }
 # The history store's bash face and its one `cat-file --batch` coprocess (TOOL-dQuietDisk-1 S8, S10),
 # inline because `<prefix>/lib/` travels to nobody: the store's items and tip through this kit's own

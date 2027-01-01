@@ -58,7 +58,9 @@ rebuilt in place, never deleted, so a session reading it keeps it, printing
 delete it. Deleting the file costs one rebuild. The same file holds memory-recall's full-text rows
 beside the tags, so a rebuild drops them too and the next recall query extracts them again. It holds the memory legs' rows too: the build index and the id walk the memory-hygiene check runs read each unchanged memory file's parse from it instead of parsing the file again, and each prints a `leg rows:` line naming how many files it read from the index and how many it parsed. Two worktrees whose
 extractor code differs keep their rows side by side in the one file, and each is served only the rows
-its own extractor code wrote, so switching between them re-parses nothing.
+its own extractor code wrote, so switching between them re-parses nothing. To know which rows are still in
+use, a build reads each worktree's extractor code with that worktree's own copy of memory-tree. A change in
+how a version is worked out starts a file of its own too, as a new format does.
 An open that finds an SQL index missing from the file builds it once, under the write lock, printing
 `tag-index — building: <names>, once, under the write lock`: seconds on a small file, some minutes on a
 large one. `python tools/playbook/gov_tag.py where doc.build-method`, run by hand before the first merge
@@ -88,7 +90,8 @@ again; past that wait it exits 2 saying the index is locked.
   worktree carries any more, and the rows of old uncommitted edits a build leaves, printing `tag-index — collected: <n> rows of <m> versions`. It skips a
   worktree that predates the tag registry, one with no `namespaces.toml` on disk or in its last commit,
   printing `tag-index — skipped: worktree <path> predates <kit>/namespaces.toml`, and refuses when any
-  other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry.
+  other worktree's registry or `.memory-tree.conf` cannot be read, when that worktree's
+  memory-tree kit cannot be found or a module its registry names is missing, or when no worktree holds a registry.
   `--gc` also refuses, exit 2 and nothing collected, when its own kit sits outside the repository, as one reached
   through a link to another drive does: that one kit would be read for every worktree, and the others' rows
   would be deleted. Every other command of such a kit answers from rows it builds for itself, which hold none of the
@@ -252,7 +255,7 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 | Type | Inverse | From | To | Pin |
 |---|---|---|---|---|
 | `part-of` | `has-part` | any | any | none |
-| `implements` | `implemented-by` | any | `feature`, `spec` | none |
+| `implements` | `implemented-by` | any | `feature`, `spec`, `family-id`, `clause-id` | clause |
 | `tests` | `tested-by` | any | any | none |
 | `decides` | `decided-by` | `decision` | any, `commit`, `item` | none |
 | `instructs` | `instructed-by` | `unit` | `selects` | none |
@@ -298,7 +301,7 @@ resolver, the same way the `purpose` arm prints such an owner unarmed, so its me
 **Pinned forms.** A pin is written `@` and eight hex digits. A pinned tag (`kit.y@1a2b3c4d`) is
 legal only on `amends` and `supersedes`, and resolves when some committed revision of the tag's unit
 text hashes to it. A pinned clause id (`cl-dTrueNorth-0001@1a2b3c4d`) is legal only on
-`carries-clause` and `caused-by`, and resolves when the clause's text at the design baseline or in some committed
+`carries-clause`, `caused-by` and `implements`, and resolves when the clause's text at the design baseline or in some committed
 revision of the design view hashes to it, so a pin written before a deviation moved the clause still
 resolves.
 

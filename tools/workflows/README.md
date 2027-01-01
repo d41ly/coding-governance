@@ -24,6 +24,8 @@ argument is the leg that grades them:
 | `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS`, `TOOL_ROOT`, `SLUG_CLASS`, `VERIFIER_CONTEXT` |
 | `drift-audit-code.js`, beside its template | `drift-audit-code.template.js` | `FANOUT_CAP` |
 | `drift-audit-state.js`, beside its template | `drift-audit-state.template.js` | `FANOUT_CAP` |
+| `experiment.js`, beside its template | `experiment.template.js` | `FANOUT_CAP` |
+| `plan-streams.js`, beside its template | `plan-streams.template.js` | `MEMORY_TREE_DIR` |
 
 **`FANOUT_CAP` is the agent limit** (TOOL-dGroundRules-10, which re-pointed TOOL-aRepatriatedFork-7's
 token from the agent-cap hook): `runtime.agents-in-flight` as the policy kit's reader answers it at
@@ -40,7 +42,7 @@ carries one `VERIFIER CONTEXT: cold` line saying so; under `warm` each is handed
 prompts are the same under both. A rendered value that is neither throws when the harness loads, before any
 agent runs. After setting the key, commit it and re-run `--render`.
 
-The three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
+The review and drift-audit harnesses moved from `engine` to `rendered` at review-harness 1.9, and
 an install from before that migrates them the way the build harness migrated at 1.8, below. A
 `*.template.js` is a render source, not a harness: the verifier fan-out and syntax gates judge its
 render and skip the template.
@@ -220,7 +222,10 @@ a warm verifier context the range's commit messages; the
 old `regressions` lens is retired. A spec audit runs five lenses of its own, in this order:
 `coherence`, `grounding`, `reuse`, `blast-radius` and `failure-envelope` (TOOL-aEvidencedLens-1),
 or, under the `design-audit` preset (below), the five of `DESIGN_LENSES`, and under `whole-design` the five
-walkers of `WHOLE_DESIGN_LENSES`. Every set has one source,
+walkers of `WHOLE_DESIGN_LENSES`. Beside the five stands the coverage stage, one more finder outside every lens literal,
+which asks whether each design clause a subject spec carries is contradicted by that spec. The `coverage` argument decides
+it: `skip`, the default, never runs it; `with` runs it beside the lenses; `only` runs it alone and writes a `coverage-lens`
+record in place of a spec audit's. It takes a spec audit under the `unit-spec` preset. Every set has one source,
 `lenses.toml`, this kit's lens catalogue (below); `DIFF_LENSES`, `SPEC_LENSES`, `DESIGN_LENSES` and `WHOLE_DESIGN_LENSES` in
 the harness are its render, and the method and the memory-tree README point at the literal. The
 fan-out leg holds each rendered literal to exactly five slots, and five is also the most the
@@ -252,9 +257,9 @@ the same notes derive one review key. After an `optIn` swap (below) the legal ke
 defaults plus the opt-ins swapped in: a note keyed to a default the swap displaced is accepted and
 reported unread, in the log and in RUN INTEGRITY, as a skipped light lens's note is, and a note keyed
 to the swapped-in opt-in reaches that slot's prompt. Absent, it is
-announced: a `WARNING:` log line, and a clause in the report's RUN INTEGRITY block. The notes and a
-review-shape literal both join the review key, so a lens file written by older prompts or under
-other notes is never reused. An adopter test that counted four diff lenses sees five from 1.17.
+announced: a `WARNING:` log line, and a clause in the report's RUN INTEGRITY block. The notes, the
+text of every prompt a finder or a skeptic reads and a review-shape literal all join the review key, so a
+lens file written by older prompts or under other notes is never reused. An adopter test that counted four diff lenses sees five from 1.17.
 
 `specs` names the documents that say what the change was for, so the lenses review against intent
 rather than against the code alone:
@@ -668,7 +673,7 @@ Every return carries seven fields beside the counts:
   the counts may take its `0` and `CONVERGED` as one.
 
 - `shape` — one record line, also logged, opening `review-shape` and carrying, in this order, `kind`,
-  `round`, `intensity`, `at`, `raw`, `confirmed`, `refuted`, `merged`, `unverified`, `blocker`, `high`,
+  `round`, `intensity`, `coverage=<with|only|skip>`, the `coverage` argument, `skip` on a diff review, `at`, `raw`, `confirmed`, `refuted`, `merged`, `unverified`, `blocker`, `high`,
   `medium`, `low`, `agents`, `out-tokens`, `trigger`, `shape`, `efforts` and `role-sha`, each as
   `<field>=<value>`. Its grammar is `SHAPE_RE` in the memory-tree kit's `shape_run.py`, the one spelling of
   it (TOOL-dTotalRecall-11): the suite's shape arm parses each exit's line through `shape_run.py
@@ -714,7 +719,8 @@ Every return carries seven fields beside the counts:
   dispositions so, and `-` in every cell when the set was refused. A
   cell is `-` when its value is absent or empty, a `|` is escaped, and line breaks fold to a space.
 - `lensYield` — per lens, `defects` and `unique` are `null` when no item list can be trusted (see below).
-  One row per lens that RAN, in dispatch order, none for a lens a light run skipped:
+  One row per lens that RAN, in dispatch order, none for a lens a light run skipped, then one for the
+  coverage stage where it ran, so the rows' `confirmed` counts sum to the run's:
   `lens`, `returned` (false for a lens that died), `raw`, `confirmed`, `refuted`, `merged` (a refuted
   row whose reason opens `duplicate of id=<n>`, out of `refuted`), `uncertain`,
   `unverified` (every finding neither confirmed, merged nor refuted, the uncertain ones included), `precision`
@@ -892,9 +898,14 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   and no agent (TOOL-dQuickFold-2, TOOL-aLighterUnit-3 S2). Its exit 3, every listed record already
   folded, owes nothing and spawns no agent. Its exit 1, the lines saying the spec writer folds the
   records, its exit 2, a `refused` line naming what it could not fold, and a kit with no `fold` verb
-  each send the order on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
-  render the spec writer on it and spawn that in the background, beside the next dispatch; the spec and
-  the record then ride the next records commit, so no listed record is dropped. That commit's render of
+  each send the order on to write a fold record under `prompts/`: a `## The prompt` section quoting the
+  lines the fold command printed, and `## The brief`, its `### Goal` opening `FOLD:` and every other
+  sub-head copied from the build's brief, since the render refuses a record lacking one the spec writer
+  requires. The spec writer is rendered on it and spawned in the background, beside the next dispatch. Every
+  later render of the build passes `--input prompt=<the build's own brief>`, never that record, since a
+  render without the option refuses once two records hold both headings, and only a later fold's or
+  revision's own render passes the record it names. The spec and the record then ride the next
+  records commit, so no listed record is dropped. That commit's render of
   the build index, its README and its `Pass: none` trailer block are spelled once, in `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
@@ -1047,9 +1058,13 @@ does a lens set or a prompt change find MORE of what a previous review proved re
   binding. The known set is read from its appendix ONLY: with none it is refused `no-appendix`, never
   scored as zero and never read through the legacy table. A spec ref is `<file>:<where>`, read by
   `extract_tag_ref`: its key is the first lower-case `[tag]` anywhere in the address, as a
-  design-record audit addresses a finding, else the section rule: the first `§<n>` or `section <n>`,
-  else the first `S<n>`, `AC<n>` or `F<n>` as §2, §6 or §8; an address naming none (`status header`)
-  is UNSCORABLE. A match is the same file and the same key, compared by equality: the window is
+  design-record audit addresses a finding, else the section rule: the first `[section.<seg>]`,
+  `§<n>` or `section <n>`, else the first `S<n>`, `AC<n>` or `F<n>` as the Scope, Acceptance criteria
+  or Open questions section; an address naming none (`status header`) is UNSCORABLE. The key is the
+  section's `section.<seg>` tag, so a Tier-1 `§5` and `AC2` are one place: a number maps through the
+  headings of the subject spec at the blob the known record pins, read from `--repo`, and through the
+  Tier-2 order only where that blob is unreadable or no pin names the file, which the candidate line
+  says, listing those refs. A match is the same file and the same key, compared by equality: the window is
   forced to 0, `--window` is ignored, and the candidate line prints `address section`. The `replay: known` line carries `kind spec-audit` and the
   subject pins written after the binding line, or `subjects none-stated`; no range is required. A
   candidate opening with the other kind's `**Serves:**` binding is refused `kind-mismatch`, naming
@@ -1112,6 +1127,11 @@ arguments' order.
   — the same score `review_replay.py` prints, its inputs read as `<src>`.
 - `python3 {kit}/replay_scorer.py --experiment <src> [--repo <clone>]` — an experiment declared once,
   in a committed JSON manifest beside its raw outputs, scored under the method below.
+- `python3 {kit}/replay_scorer.py --blind <instance> <cases src> [--trees <dir>]` — the cases as an experiment's
+  agents are handed them (TOOL-dIndexedDesign-5): one JSON line, `[{"id", "input"}]`, `input` what the instance's
+  `case_input` hook gives. `scouted-seam` declares one, and an instance with none is refused as not dispatchable. A
+  source that is not committed as it reads, and a case set with no `control` case that is not all `held_out`, exit 2.
+  `--trees`, the folder `house_index.py --bench` wrote, adds each case's `tree`, `index` and `core_tree` paths.
 - `python3 {kit}/replay_scorer.py --design-recall --key <known-set file> --seed <mode> <record-run-1> [<record-run-2> ...]`
   — a whole-design walk's recall on a seeded key (TOOL-dFairHearing-18), graded as `review.design-audit.seed`
   says. Each record is one run's review record, read by its `## Walk table — run <r> of <runs>` heading, its
@@ -1340,6 +1360,56 @@ inside `test -z` hides its exit: over an overwritten `.git/index`, `git status` 
 takes a new attempt. The `orchestrating <sha> clone <path>` line is appended to `$SCRATCH/run.log`
 before the harness call, and the verdict record quotes those lines, which all name one sha. After the
 call, the clone's status lists one untracked path, the arm's own report.
+
+## `experiment.js` — the research harness and the experiment factory
+
+One script, two modes (TOOL-dIndexedDesign-5); the user page is `help/experiments.md` in the repository that develops
+the kits. It writes nothing: it returns text and data, and the caller writes and commits them.
+
+```
+Workflow { scriptPath: '{kit}/experiment.js',
+           args: { mode: 'research', slug, unit, question, brief, ids, repo, roles, efforts } }
+Workflow { scriptPath: '{kit}/experiment.js',
+           args: { mode: 'experiment', slug, unit, table, cases, heldOut, resultsPath, roles, efforts } }
+```
+
+- **`mode: 'research'`** spawns one researcher and returns `record`, the text of a research return: the `**Serves:**`
+  line over `ids` (`unit` where absent), the `**Caused-by:**` line, `kind: research-return` in its own paragraph, then
+  what the agent returned. `record` is null where it returned nothing. `brief`, `ids` and `repo` may be left out.
+- **`mode: 'experiment'`** takes `table`, the line `handoff.py experiment-args <workflow>` of the roles kit prints, and
+  `cases`, the line `replay_scorer.py --blind` prints. It runs one subject agent per case for each run of each
+  `<variant>.<level>` key of `reruns`, at that level, each prompt the variant's block, the one `## Returns` block and the
+  case. It returns `results`, `{"<arm>": {"<case id>": <answer or null>}}`, an answer that is no JSON object null and
+  never retried. With a `scorer` it returns the `manifest` `--experiment` reads, `resultsPath` and `heldOut` copied into
+  it where given; with a `judge`, one judge per case reads every arm's answer under a label rotated by the case's index,
+  and it returns `arms`, `labelKey` and `judged`.
+- **An arm** is `<variant>@<level>#<k>`, and differs from its `base` in one of `variant`, `effort` and `rerun`. The first
+  variant and the first level are the first the table lists, its keys sorted as the verb prints them.
+- **Refused before any spawn**: a case key other than `id` and `input`, a repeated case id, a `fan` outside 1 to the agent
+  limit, a `reruns` key naming no listed variant, a variant sharing no level with the first, a missing block, and a
+  `roles` value naming another role than the entry's stage.
+- **`fan`** bounds how many agents run at once. How many run in all is the cases times the sum of `reruns`, which the
+  committed table states: the fan-out gate reads one `agent()` call in this file and not its call sites.
+- **It is not the runtime kit's experiment act.** Its labels are `<slug> · <unit> · <stage>`, since it spawns one agent
+  per case, where the act's reconcile reads one `<variant>.<level>#<n>` label per run, and it reads no `args.done`.
+
+## `plan-streams.js` — the planning workflow
+
+One planner groups a build's units into streams several node units can take at once (TOOL-dIndexedDesign-15). It is the
+harness of the `plan` workflow, and the stream planner it drives is `plan_streams.py` of the memory-tree kit.
+
+```
+Workflow { scriptPath: '{kit}/plan-streams.js',
+           args: { repo, slug, when, roles, efforts } }
+```
+
+- **`when`** is the line `plan_streams.py when <slug>` printed. Anything but a line opening `run — ` returns
+  `{ skipped: <when> }` and spawns nothing, so the policy key `design.streams-when` decides and this file does not.
+- **`roles`**, required, is what `handoff.py harness-args plan-streams` of the roles kit prints, its one stage key
+  `planner`. **`efforts`** may be left out, and the agent then runs at its type's own level.
+- **It returns** `{ record: <path> }`, the stream-plan record the planner wrote, or `{ findings: [<line>] }`, what
+  still stood after its last try. `plan_streams.py check <slug>` grades the record again, and is what a caller reads.
+- **Refused before any spawn**: a missing `repo`, `slug` or `roles`, and a stage key other than `planner`.
 
 ## `orient-counterfactual.js` — one stage-2 arm per call
 

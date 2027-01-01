@@ -1062,6 +1062,20 @@ write_edge_spec 171 25 12 '- **hands-off** — something, somewhere.'
 # 172 — an `external` payload whose PROSE names a sibling in this build. A joinable edge written
 #       as an unjoinable one, which both joins would otherwise skip in silence.
 write_edge_spec 172 25 13 '- **consumes-from** external — in practice the work `ARCH-tFixture-161` does.'
+# 177 — TOOL-dIndexedDesign-38 AC8: a payload that is a path no two write sets meet on, a root, a `..` and a glob, each red;
+#       174's two-segment path is its control. RED-first, staged at the close: any payload that is not empty admitted.
+write_edge_spec 177 25 18 '- **overlaps** `src/` — a root.
+- **overlaps** `src/../a.sh` — a climb.
+- **overlaps** `src/*.sh` — a glob.
+- **overlaps** `.memory-tree.conf` — a root file, which two write sets do meet on.'
+# 173, 174, 175, 176 — TOOL-dIndexedDesign-2 AC7: the acknowledgement verb. A unit of another build, and a sibling
+#       with no mirror, pass; a misspelled head and a bullet with no payload each red. RED-first, staged at the
+#       close: an `E` record written for the verb, which demands 174's mirror.
+write_edge_spec 173 25 14 '- **overlaps** `ARCH-tOther-4` — both write one table.'
+write_edge_spec 174 25 15 '- **overlaps** `ARCH-tFixture-161` — a sibling, no mirror owed.
+- **overlaps** `src/a.sh` — every live design touching it.'
+write_edge_spec 175 25 16 '- **overlap** `ARCH-tOther-4` — a misspelled head.'
+write_edge_spec 176 25 17 '- **overlaps** — nothing named.'
 
 # ---- TOOL-aJoinedCanon-9: the §5 declared-row arm. The scratch conf declares a THREE-row set, not
 # ---- gov's eight, so the fixtures stay short and the arm is sized against the declaration rather
@@ -1499,7 +1513,7 @@ rm -rf "$SC"
 # ---- `check_selected` call, named by its first id. The list is this suite's pin of the population.
 extract_hs_lines() { printf '%s\n' "$1" | grep . | sed -E -e '/^memory-hygiene: check 26 cache recomputed /d' -e 's/^(memory-hygiene: check 26 transitions examined .* cache hits )[0-9]+/\1<n>/' | sort -u; }
 _hs_union=""
-for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31; do
+for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31 32; do
   run_scoped "$_hs_s"
   _hs_union+=$(grep -v '^HYGIENE --only ' <<<"$sout" || true)$'\n'
 done
@@ -1554,6 +1568,14 @@ miss 'tFixture-161.md (§3 carries no `### Edges` block'   # a declared `none`
 miss 'tFixture-169.md (§3 carries no `### Edges` block'   # PRE-cutoff, grandfathered
 hit  'tFixture-168.md (§3 `### Edges` bullets whose head is neither'
 hit  '**depends-on**'                                     # ...and it NAMES the offending head
+miss 'tFixture-173.md (§3'                                # TOOL-dIndexedDesign-2 AC7: another build's unit, no mirror demanded
+miss 'tFixture-174.md (§3'                                # ...nor of a sibling, nor of a path
+hit  'tFixture-175.md (§3 `### Edges` bullets whose head is neither'
+hit  'tFixture-176.md (§3 `### Edges` bullet **overlaps** with no backticked payload'
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/`, no path of two segments'   # TOOL-dIndexedDesign-38 AC8
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/../a.sh`, no path'
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/*.sh`, no path'
+miss 'bullet **overlaps** names `.memory-tree.conf`'
 hit  'a §3 edge names a sibling that declares no matching edge back, so one author read the handoff and the other never saw it'
 hit  'tFixture-164.md (§3 declares **hands-off** `ARCH-tFixture-165` and that unit declares no matching **consumes-from**'
 miss 'tFixture-162.md (§3 declares'                       # the mutual pair is silent both ways
@@ -3918,7 +3940,7 @@ run_find_plant over-refuse; hit 'refused budget: memory over budget: gov-builder
 run_find_plant over-off; hit 'read 2026-01-01-build-TOOL-bFix-1-deviation-big 130000 B'; miss 'memory over budget'; hit 'fixture over-off · exit 0'
 run_find_plant superseded-refuse; hit 'refused budget: DEC-tFix-1 is superseded by DEC-tFix-2'; hit 'fixture superseded-refuse · exit 2'
 run_find_plant superseded-mark; hit 'read DEC-tFix-1 '; hit ' B superseded-by DEC-tFix-2'; hit 'fixture superseded-mark · exit 0'
-run_find_plant missing-section; hit 'lacks the required section(s) section.acceptance-criteria; nothing was written'
+run_find_plant missing-section; hit 'lacks the required section(s) section.acceptance; nothing was written'
 hit 'record-find: fixture missing-section · spec files 0'; hit 'record-find: fixture missing-section · exit 2'
 # --- TOOL-dTotalRecall-121 AC5: a section outside the addressed record is refused, and the file's stem reaches it. Red
 # --- on the pick that falls back to any section of the tag.
@@ -4011,6 +4033,28 @@ n=$((n+1)); [ "$_brc" = 1 ] || { echo "FAIL record_causes.py --fixture --plant m
 hit 'TOOL-fRoot-1-absent.md · Made-by act-5e6f7a8b9c0d does not resolve: not-local'
 hit 'TOOL-fRoot-1-malformed.md · Made-by act-7c8d9e0f1a2b does not resolve: malformed'
 hit 'record causes: 2 act id(s) in Made-by · 0 resolved'
+# --- TOOL-aForeignRunner-1 (AC1 AC2) — a native cause is judged only where this clone holds a session binding of its
+# --- build's node, and is named and counted where it is not; a cause no class matches, or none, is red everywhere. Red
+# --- on any grader put back on `check_cause_target`, on the CAUSE_NATIVES test dropped, on a node read past a header
+# --- (`check card`, whose binding names node f in its card alone), and on a claim's build misread, the fourth cause.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-not-local 2>&1); _brc=$?   # AC1
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-not-local exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-not-local · PASS'
+hit 'check none · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check other · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check card · record causes: 4 cause(s) not judged · this clone holds no session binding of node f'
+hit 'check none · record causes: not judged · claims/fKeyed · caused-by intake-key f0e1d2c3b4a5'
+hit 'check own · record causes: causes · claims/fKeyed · caused-by f0e1d2c3b4a5 does not resolve: this node holds no intake-key'
+hit 'check own · record causes: 0 cause(s) not judged'
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-malformed 2>&1); _brc=$?   # AC2
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-malformed exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-malformed · PASS'
+hit 'check none · record causes: 0 cause(s) not judged'; hit 'check other · record causes: 0 cause(s) not judged'; hit 'check own · record causes: 0 cause(s) not judged'
+# ...and a session a `Gov-Session` trailer of a commit HEAD reaches names resolves with no binding of it anywhere, which
+# is how CI resolves every session cause. Red on the trailer read cut from `read_session_ids`.
+out=$("$_PY" "$HERE/record_causes.py" --fixture --plant cause-in-trailer 2>&1); _brc=$?
+n=$((n+1)); [ "$_brc" = 0 ] || { echo "FAIL record_causes.py --fixture --plant cause-in-trailer exited $_brc, expected 0"; st=1; }
+hit 'record causes: fixture cause-in-trailer · PASS'; hit 'check none · record causes: 0 causeless · 0 orphan(s)'
 out=$("$_PY" "$HERE/record_causes.py" --fixture --plant none 2>&1)   # AC8's none
 hit 'record causes: record-kinds-legacy · 2 record row(s) (-), 0 section row(s) · memory.legacy-anchors none'; miss 'findings causes'
 # --- TOOL-dTotalRecall-36 AC6 — the writer census: a code file under the fixture's tool root spelling a Serves
@@ -4383,6 +4427,122 @@ hit 'memory-hygiene: check 31: red-fix join · 1 fix commit(s) · 1 record(s) ·
 rf31sha=$(git -C "$RF31" rev-parse 'HEAD~1'); rm -f "$RF31/.git/objects/${rf31sha:0:2}/${rf31sha:2}"
 out=$(run_rf31_gate --only 31)
 chit 31 'the red-fix join could not be read, so no Red-fix: commit was joined to its record'
+
+# --- TOOL-dIndexedDesign-13 AC2 to AC5 — THE SCOUT'S RETURN, in a tree of its own. One record at both caps
+# --- conforms; each plant edits it and the CLI names the fault, and check 32 names the misordered one, clears
+# --- the conforming one beside a `research` record it passes over, and fails on an index naming no commit.
+# --- RED at the close by dropping the `- c5` line write_rs32_record writes, the sketch line a MUST duplicates.
+# --- TOOL-dIndexedDesign-14 AC7: a bug class line reds under the dark cap, and one the index's catalogue lacks is
+# --- named. RED at the close by dropping the `classes` arm from `tree_lib.py`'s check_reuse_scout.
+RS32=$TMP/rs32; RS32REC=$RS32/memory/builds/tFix/build/2026-12-26-build-ARCH-tFix-1-reuse-scout.md
+mkdir -p "$RS32/memory/builds/tFix/build" "$RS32/memory/gotchas" "$RS32/kits" && git -C "$RS32" init -q --template= .
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\n' > "$RS32/.memory-tree.conf"
+printf 'def build_a%s(): pass\n' 1 2 3 4 5 6 7 8 9 10 11 12 13 > "$RS32/kits/a.py"
+printf -- '---\nname: held-class\ndescription: d\n---\n\nFires on `kits/a.py`. No machine gate.\n' > "$RS32/memory/gotchas/held-class.md"
+write_rs32_commit() { ( cd "$RS32" && git add -A && git -c user.email=f@x -c user.name=f -c commit.gpgsign=false commit -q --allow-empty --no-verify "$@" ) >/dev/null 2>&1; }
+write_rs32_commit -m 'the implementation'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+write_rs32_record() { # [<sed expression>] — the conforming record, then the plant's edit of it
+  local _k
+  { printf '**Serves:** seams ARCH-tFix-1\n**Index:** %s\n\n## Needs\n- one\n- two\n- three\n\n## Sketch\n' "$RS32SHA"
+    for _k in 1 2 3 4 5 6; do printf -- '- c%s — component %s\n' "$_k" "$_k"; done
+    printf '\n## Anchors\n- the kit — kits/a.py :: build_a1\n\n## Census\n- exit code: 1 on a finding (5 of 6)\n\n## Matches\n'
+    for _k in 1 2 3 4 5; do printf -- '- MUST kits/a.py :: build_a%s — call it · duplicates c%s\n' "$_k" "$_k"; done
+    for _k in 6 7 8 9 10 11 12; do printf -- '- SHOULD kits/a.py :: build_a%s — extend it\n' "$_k"; done
+    printf '\n## Unmet\nnone\n\n## Bug classes\nnone\n\n## Establishes\n'
+    for _k in 1 2 3 4 5 6 7 8 9 10 11 12; do printf -- '- seam-%s · seam · kits/a.py :: build_a%s\n' "$_k" "$_k"; done
+  } > "$RS32REC"
+  [ -z "${1:-}" ] || sed -i -e "$1" "$RS32REC"
+}
+run_rs32_gate() { ( cd "$RS32" && bash "$SCRIPT" "$@" 2>&1 ); }
+check_rs32() { # <label> <want exit> <text the output must hold> [<sed expression>]
+  local _rc
+  write_rs32_record "${4:-}"; git -C "$RS32" add -A 2>/dev/null
+  out=$(cd "$RS32" && "$_PY" "$HERE/gen_build_index.py" --reuse-scouts tFix --check 2>&1); _rc=$?
+  n=$((n+1)); [ "$_rc" = "$2" ] || { echo "FAIL [scout return] $1: exit $_rc, wanted $2"; st=1; }
+  hit "$3"
+}
+check_rs32 'at both caps' 0 '1 seams record(s) graded, 0 finding(s), 0 research record(s) passed over'
+check_rs32 'a match past the cap' 1 '13 matches, past MATCH_CAP 12' \
+  '/build_a12 — /a - SHOULD kits/a.py :: build_a13 — extend it'
+check_rs32 'a MUST past the cap' 1 '6 MUSTs, past MUST_CAP 5' \
+  's/^- SHOULD kits.a.py :: build_a6 — extend it$/- MUST kits\/a.py :: build_a6 — call it · duplicates c6/'
+check_rs32 'a SHOULD before a MUST' 1 'the MUST kits/a.py :: build_a2 stands after a SHOULD' \
+  's/^- MUST kits.a.py :: build_a1 — call it · duplicates c1$/- SHOULD kits\/a.py :: build_a1 — extend it/'
+check_rs32 'a MUST naming no sketch line' 1 'the MUST kits/a.py :: build_a2 duplicates nothing: no `## Sketch` line is c9' 's/duplicates c2$/duplicates c9/'
+check_rs32 'a MUST whose symbol is absent' 1 "kits/a.py at $RS32SHA holds no \`absent_symbol\`" 's/build_a3\( \|$\)/absent_symbol\1/'
+printf '# build_x names it\nheld = "build_x"\n' >> "$RS32/kits/a.py"; printf 'key_x = 1\n# key_y = 1\n' > "$RS32/kits/a.toml"; write_rs32_commit -m 'the shapes'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+check_rs32 'a MUST whose symbol a comment and a string name' 1 "kits/a.py at $RS32SHA names \`build_x\` and defines it nowhere" 's/build_a3\( \|$\)/build_x\1/'   # TOOL-dIndexedDesign-38 AC21
+check_rs32 'a MUST whose symbol sits in a longer one' 1 "kits/a.py at $RS32SHA holds no \`build_a\`" 's/build_a3\( \|$\)/build_a\1/'
+check_rs32 'a MUST on a TOML key' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.toml :: key_x\1/'
+check_rs32 'a MUST on a commented TOML key' 1 "kits/a.toml at $RS32SHA names \`key_y\` and defines it nowhere" 's/a.py :: build_a3\( \|$\)/a.toml :: key_y\1/'
+# --- TOOL-dIndexedDesign-46 AC13: each other shape that defines a symbol, and a symbol holding `(` read as its own text.
+# --- RED at the close by dropping the `const` shape from `tree_lib.py`'s _JS_SHAPES, then the `re.escape` beside it.
+printf 'class ShapeOne:\n    pass\nSHAPE_TWO = 1\n' >> "$RS32/kits/a.py"; printf 'shape_three() {\n  :\n}\n' > "$RS32/kits/a.sh"
+printf 'const shapeFour = 1\n' > "$RS32/kits/a.js"; printf 'open(x) = 1\nopeny = 1\n' > "$RS32/kits/b.toml"; write_rs32_commit -m 'the other shapes'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+check_rs32 'a MUST on a class' 0 '0 finding(s)' 's/build_a3\( \|$\)/ShapeOne\1/'
+check_rs32 'a MUST on a module constant' 0 '0 finding(s)' 's/build_a3\( \|$\)/SHAPE_TWO\1/'
+check_rs32 'a MUST on a shell function' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.sh :: shape_three\1/'
+check_rs32 'a MUST on a JS const' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.js :: shapeFour\1/'
+check_rs32 'a MUST whose symbol holds a parenthesis' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/b.toml :: open(x)\1/'
+check_rs32 'a MUST whose symbol matches as a pattern alone' 1 "kits/b.toml at $RS32SHA holds no \`open(y)\`" 's/a.py :: build_a3\( \|$\)/b.toml :: open(y)\1/'
+# --- TOOL-dIndexedDesign-46, the closing review's M4: each definition `check_symbol_defined` once denied, and beside it a
+# --- twin that names the symbol, in a comment and for some in a use, and defines nothing. One process, one line per row that answers wrong. RED with a row of
+# --- DEFINITION_SHAPES dropped, and, for the Python rows, with `read_python_names` leaving `ast.AnnAssign` out.
+out=$("$_PY" - "$HERE" 2>&1 <<'SHAPES'
+import sys
+sys.path.insert(0, sys.argv[1])
+from tree_lib import check_symbol_defined
+fence = chr(96) * 3
+rows = (
+    ("a.sh", "CAP=3", "# CAP=3"), ("a.sh", "readonly CAP=3", "# readonly CAP=3"), ("a.sh", "  local x CAP", "  echo $CAP"),
+    ("a.sh", "CAP+=x", "# CAP+=x"), ("a.py", "class A:\n    CAP = 1", "class A:\n    # CAP = 1\n    pass"),
+    ("a.py", "class A:\n    CAP: int", "f(CAP=1)  # CAP: int"), ("a.py", "CAP, b = 1, 2", "# CAP, b = 1, 2"),
+    ("a.py", f"x = '''\n{fence}\n'''\ndef CAP(): pass", "# def CAP(): pass"),
+    ("a.py", "print 'x'\nCAP: int", "print 'x'\n# CAP: int"),
+    ("a.js", "class A {\n  CAP(a, b) {", "// CAP(a, b) {"), ("a.js", "o = {\n  CAP: 1,", "// CAP: 1,"),
+    ("a.js", "  static async CAP(x = f()) {", "CAP(function () {"), ("a.js", "let CAP;", "// let CAP;"),
+    ("a.mjs", "export function CAP() {", "// export function CAP() {\nCAP()"),
+    ("a.cjs", "const CAP = 1", "// const CAP = 1\nf(CAP)"),
+    ("a.ts", "  private CAP(x: string): void {", "// private CAP(x: string): void {\nCAP(x)"),
+    ("a.tsx", "export interface CAP {", "// export interface CAP {\n<CAP />"),
+    ("a.jsx", "export default function CAP() {", "// function CAP() {\n<CAP />"),
+    ("a.go", "func CAP() {}", "// func CAP() {}"), ("hook", "#!/usr/bin/env bash\nCAP() {", "#!/usr/bin/env bash\n# CAP() {"))
+for path, defines, names in rows:
+    got = check_symbol_defined(path, "CAP", defines), check_symbol_defined(path, "CAP", names)
+    if got != (True, False):
+        print("FAIL [symbol shapes]", path, repr(defines), "and", repr(names), "read", got)
+print("shapes", len(rows))
+SHAPES
+)
+n=$((n+20)); [ "$out" = 'shapes 20' ] || { printf '%s\n' "$out"; echo "FAIL [symbol shapes] a definition is denied, a mention is taken for one, or the table did not run"; st=1; }
+check_rs32 'an anchor whose path is absent' 1 "names kits/none.py, absent at $RS32SHA" 's/^- the kit — kits.a.py/- the kit — kits\/none.py/'
+check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## Establishes` row seam-2' '/^- seam-2 /d'
+check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
+check_rs32 'an empty section' 1 '`## Unmet` is empty: a section with nothing to say holds the line `none`' '/^none$/d'
+check_rs32 'a line outside its grammar' 1 'a `## Census` line outside its grammar' 's/ (5 of 6)$//'
+check_rs32 'a bug class under the dark cap' 1 '1 bug class line(s), past BUG_CLASS_CAP 0' '/^## Bug classes$/{n;s/.*/- `held-class` — the sketch repeats it/}'
+check_rs32 'a bug class the catalogue lacks' 1 "the bug class \`no-such-class\` has no \`kind: class\` record at $RS32SHA" \
+  '/^## Bug classes$/{n;s/.*/- `no-such-class` — the sketch repeats it/}'
+check_rs32 'a bug class with no reason' 1 'a `## Bug classes` line outside its grammar' '/^## Bug classes$/{n;s/.*/- held-class/}'
+check_rs32 'an index naming no commit' 2 'names the index 0badc0de, which is no commit here' 's/^\*\*Index:\*\* .*/**Index:** 0badc0de/'
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 1 ] || { echo "FAIL check 32 through the engine: a record with no readable index exited $rs32rc, not 1"; st=1; }
+chit 32 'a seams record could not be graded, so none is cleared'
+write_rs32_record 's/^## Needs$/## Held/; s/^## Sketch$/## Needs/; s/^## Held$/## Sketch/'; git -C "$RS32" add -A 2>/dev/null
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 1 ] || { echo "FAIL check 32 through the engine: a misordered record exited $rs32rc, not 1"; st=1; }
+chit 32 "a seams record does not conform to the scout's return; correct the lines named, or have the scout return again"
+chit 32 '2026-12-26-build-ARCH-tFix-1-reuse-scout.md:9: the sections are out of order: `## Needs` stands after `## Sketch`'
+out=$(run_rs32_gate --staged)
+chit 32 'the sections are out of order: `## Needs` stands after `## Sketch`'
+printf '**Serves:** research ARCH-tFix-1\n\n## Matches\n- kits/a.py — a need — call it\n' > "${RS32REC%.md}-b.md"
+write_rs32_record; git -C "$RS32" add -A 2>/dev/null
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 0 ] || { echo "FAIL check 32 through the engine: the conforming record exited $rs32rc, not 0"; st=1; }
+hit 'memory-hygiene: check 32: reuse scouts — 1 seams record(s) graded, 0 finding(s), 1 research record(s) passed over, 0 not graded'
 
 # ---- the verdict, printed AFTER the last arm. Upstream printed PASS ~150 lines early and landed a
 # ---- red merge bar because the head of the output said success.
@@ -5712,6 +5872,262 @@ out_t1=$(cd "$T1" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1))
 grep -qF 'Tier-1 micro-spec sections' <<<"$out_t1" && { echo "FAIL AC5: the micro-spec arm fired with SPEC_TIER1_CUTOFF BLANK, the declared off state every adopter ships with"; st=1; }
 
+# ---- TOOL-dIndexedDesign-6 AC1 to AC6 — THE SPEC AGREEMENT AXES, each plant of `--agreement-fixture` graded by the CLI
+# ---- and by check 12: the planted axis red, the clean plant green. RED at the close by dropping the backtick on the
+# ---- consumer's name in the clean plant, which `build_agreement_spec` writes.
+AGR="$HERE/design_lib.py"
+run_agr() { ( cd "$TMP/agree-$1" && shift && "$_PY" "$AGR" --agreement tAgree "$@" 2>&1 ); }   # <plant> [args]
+check_agr() { # <label> <want exit> <got exit> [<text the output must hold>]...
+  local _w _l=$1 _x=$2 _g=$3; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [spec agreement] $_l: exit $_g, wanted $_x"; st=1; }
+  for _w in "$@"; do n=$((n+1)); [[ $out_ag == *"$_w"* ]] || { echo "FAIL [spec agreement] $_l: no '$_w' in: $out_ag"; st=1; }; done
+}
+for _ag_p in interface scope tier ref clean; do
+  _ag_c=$("$_PY" "$AGR" --agreement-fixture "$TMP/agree-$_ag_p" --plant "$_ag_p"); [ "$_ag_p" != ref ] || _ag_ref=${_ag_c##* }
+done
+_ag_ref=${_ag_ref%$'\r'}
+out_ag=$(run_agr interface); check_agr "AC1 interface" 1 "$?" "agreement interface memory/builds/tAgree/spec/2026-11-02-spec-TOOL-tAgree-1.md — TOOL-tAgree-1 hands TOOL-tAgree-2 \`fixture_token\`"
+out_ag=$(run_agr scope); check_agr "AC2 scope" 1 "$?" "agreement scope memory/builds/tAgree/spec/2026-11-02-spec-TOOL-tAgree-1.md — TOOL-tAgree-1 leaves \`kits/kit-a/a.py\` to TOOL-tAgree-2"
+out_ag=$(run_agr tier); check_agr "AC3 tier" 1 "$?" "TOOL-tAgree-6 is Tier-1 and its write set is cross-kit by" "TOOL-tAgree-7 is Tier-1 and its write set is kit-contract by" "TOOL-tAgree-8 is Tier-1 and its write set is declared by" "3 finding(s)"
+out_ag=$(run_agr ref); check_agr "AC4 the ref unread" 0 "$?" "0 finding(s)"
+out_ag=$(run_agr ref --ref "$_ag_ref"); check_agr "AC4 the ref read" 1 "$?" "agreement interface ${_ag_ref:0:8}:memory/builds/tAgree/spec/" "- TOOL-tAgree-1 · TOOL-tOther-1 · kits/kit-a/shared.py · unacknowledged"
+out_ag=$(run_agr clean); check_agr "AC1 AC2 AC5 clean" 0 "$?" "0 finding(s)" "graded 5 spec(s)" "TOOL-tAgree-1, " "does not check"
+out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the interface plant" 1 "$?" "HYGIENE check 12 FAILED — specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF" "design-lib: agreement interface "
+out_ag=$(cd "$TMP/agree-clean" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the clean plant" 0 "$?"
+out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --staged 2>/dev/null)
+n=$((n+1)); grep -qF 'the spec agreement axes, interface, scope and tier, are HELD on this run' <<<"$out_ag" && ! grep -qF 'agreement interface ' <<<"$out_ag" \
+  || { echo "FAIL [spec agreement] AC6 --staged did not hold the axes with its one line"; st=1; }
+sed -i 's/^SPEC_AGREEMENT_CUTOFF=.*/SPEC_AGREEMENT_CUTOFF=""/' "$TMP/agree-interface/.memory-tree.conf"
+out_ag=$(run_agr interface); check_agr "AC5 a blank key" 0 "$?" "design-lib: agreement off"
+n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement] AC5 a blank key printed more than its one line: $out_ag"; st=1; }
+
+# ---- TOOL-dIndexedDesign-8 AC2 AC3 AC4 AC6 — THE DECOMPOSE JOINS, each plant of `--decompose-fixture` graded by the CLI
+# ---- and by check 12: the planted fault red, its clean twin green, and each `design.forks` value over one fork set. RED at
+# ---- the close by dropping the fork record `fork-recorded` writes. TOOL-dIndexedDesign-38 AC22 adds a class outside the
+# ---- three, a fact with no FACT-QUESTION prefix, a FACT-QUESTION that is no fact, and a pick off its own options. A root
+# ---- file nobody has written yet is outside the boundary, and a policy key among the write words is no finding and named.
+run_dcp() { ( cd "$TMP/dcp-$1" && "$_PY" "$HERE/design_lib.py" --decompose tFix 2>&1 ); }   # <plant>
+run_dcp12() { ( cd "$TMP/dcp-$1" && bash "$SCRIPT" --only 12 2>/dev/null ); }   # <plant>
+check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
+  local _w _l=$1 _x=$2 _g=$3; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [decompose] $_l: exit $_g, wanted $_x"; st=1; }
+  for _w in "$@"; do n=$((n+1)); [[ $out_dc == *"$_w"* ]] || { echo "FAIL [decompose] $_l: no '$_w' in: $out_dc"; st=1; }; done
+}
+_dc_say="HYGIENE check 12 FAILED — a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF "
+printf -v _dc_bt "\\x60"; _dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
+while IFS='|' read -r _dc_p _dc_x _dc_w _dc_n <&3; do   # <plant>|<exit>|<text>|<findings>
+  "$_PY" "$HERE/design_lib.py" --decompose-fixture "$TMP/dcp-$_dc_p" --plant "$_dc_p" >/dev/null
+  out_dc=$(run_dcp "$_dc_p"); check_dcp "$_dc_p" "$_dc_x" "$?" "$_dc_w" "· $_dc_n finding(s)"
+  out_dc=$(run_dcp12 "$_dc_p"); _dc_g=$?
+  if [ "$_dc_x" = 0 ]; then check_dcp "check 12 over $_dc_p" 0 "$_dc_g"
+  else check_dcp "check 12 over $_dc_p" 1 "$_dc_g" "$_dc_say" "$_dc_w"; fi
+done 3<<DCP
+feature|0|decompose graded 1 of 1 build(s) for features (tFix)|0
+unknown-unit|1|decompose unit ${_dc_rec}-feature-record-door.md — feature.record-door names TOOL-tFix-9|1
+undesigned|1|decompose undesigned ${_dc_one/tFix-1.md/tFix-3.md} — TOOL-tFix-3 implements=feature.ghost|1
+unclaimed-unit|1|decompose membership ${_dc_one/tFix-1.md/tFix-3.md} — ${_dc_rec}-feature-record-door.md lists TOOL-tFix-3|2
+foreign-party|1|decompose party ${_dc_rec}-feature-record-door.md — feature.record-door's interface|1
+undeclared-interface|1|- **hands-off** TOOL-tFix-2 — close_record, the door it calls|1
+undeclared-interface-row|1|decompose edge ${_dc_one/tFix-1.md/tFix-2.md} — the Interfaces row|1
+boundary|1|tools/other/use.py|1
+boundary-wide|1|decompose boundary ${_dc_one/tFix-1.md/tFix-2.md} — TOOL-tFix-2 writes|1
+boundary-root|1|TOOL-tFix-2 writes ${_dc_bt}NEWFILE.md$_dc_bt, outside every boundary|1
+boundary-key|0|graded by no boundary: TOOL-tFix-2 ${_dc_bt}design.forks$_dc_bt|0
+fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record: write ${_dc_rec}-fork-2.md, bound ${_dc_bt}fork TOOL-tFix-1$_dc_bt, with ${_dc_bt}Fork: F1$_dc_bt|3
+fork-two-units|0|2 resolved fork(s) of 3 spec(s)|0
+fork-recorded|0|1 resolved fork(s) of 3 spec(s)|0
+fork-resolver|1|TOOL-tFix-1 F1 reads Resolver owner|1
+fork-pick|1|TOOL-tFix-1 F1 reads Pick (b), and its span in $_dc_one reads pick: (a)|1
+fork-pick-foreign|1|TOOL-tFix-1 F1 reads Pick (c), which is none of its Options, (a) > (b)|2
+fork-class-unlisted|1|TOOL-tFix-1 F1 reads Class preferences, which is none of fact, preference, goal|1
+fork-fact-unmarked|1|TOOL-tFix-1 F1 is recorded as a fact fork, and its item in $_dc_one carries no FACT-QUESTION prefix|1
+fork-question-unfact|1|TOOL-tFix-1 F1 is recorded as a preference fork, and its item in $_dc_one carries the FACT-QUESTION prefix|1
+fork-stray|1|TOOL-tFix-1 F7 has a record, and $_dc_one holds no such F-item|2
+fork-classes|0|design.forks agents-feature-rich-expandable|0
+fork-classes-park|1|TOOL-tFix-1 F1 is a preference fork under an agent mark, which design.forks preference-forks-park|1
+fork-classes-held|1|TOOL-tFix-1 F2 is a fact fork under an agent mark, which design.forks owner-decides-all|2
+fork-classes-owner|0|design.forks owner-decides-all|0
+DCP
+# ---- TOOL-dIndexedDesign-53 S5 S13: beside an untracked `-fork-2.md` the three findings of one run take the next three numbers,
+# ---- one each. RED at the close by numbering each finding from the folder alone, and by counting the tracked files alone.
+cp "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-1.md" "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-2.md"
+out_dc=$(run_dcp fork-unrecorded); check_dcp "three forks nobody recorded, beside an untracked record" 1 "$?" "${_dc_rec}-fork-3.md" "${_dc_rec}-fork-4.md" "${_dc_rec%1}2-fork-5.md"
+rm "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-2.md"
+out_dc=$(cd "$TMP/dcp-fork-unrecorded" && bash "$SCRIPT" --staged 2>/dev/null)
+n=$((n+1)); [[ $out_dc == *"the decompose joins, feature designs and fork records, are HELD on this run"* && $out_dc != *"decompose fork "* ]] \
+  || { echo "FAIL [decompose] --staged did not hold the joins with its one line"; st=1; }
+sed -i 's/^SPEC_FORK_RECORD_CUTOFF=.*/SPEC_FORK_RECORD_CUTOFF="2026-12-01"/' "$TMP/dcp-fork-unrecorded/.memory-tree.conf"
+out_dc=$(run_dcp12 fork-unrecorded); check_dcp "a key past every spec" 0 "$?" 'the fork-record join graded NO spec — SPEC_FORK_RECORD_CUTOFF is 2026-12-01'
+cp "$TMP/dcp-feature/${_dc_rec}-feature-record-door.md" "$TMP/dcp-feature/${_dc_rec%1}2-feature-twice.md"; git -C "$TMP/dcp-feature" add -A
+out_dc=$(run_dcp feature); check_dcp "one feature designed twice" 2 "$?" "design-lib: REFUSING — feature.record-door is designed twice"
+
+# ---- TOOL-dIndexedDesign-4 AC2 to AC7 — THE SECTION 10 PROBE JOIN, in a tree of its own: one spec whose outcome line and
+# ---- rejected candidates each call plants, beside scout records holding a MUST, a SHOULD and no match, one serving another
+# ---- unit and one bound `research`. The CLI names each broken fact, check 12 prints the CLI's lines from the key's date on,
+# ---- and a date no calendar holds is refused before any check. RED at the close by dropping the `--reuse` call from check 12.
+RJ=$TMP/probejoin; RJB=memory/builds/tRj; RJR=$RJB/build/2026-11-01-build-ARCH-tRj-1-reuse-scout; RJF=""
+mkdir -p "$RJ/$RJB/spec" "$RJ/$RJB/build" "$RJ/kits" && git -C "$RJ" init -q --template= .
+printf 'def build_a(): pass\n' > "$RJ/kits/a.py"; printf 'the reuse-first waiver\n' > "$RJ/$RJB/build/waiver.md"
+# The tree's conf, the probe key set to $1 as spelled.
+write_rj_conf() {
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_EVIDENCE_CUTOFF="2026-08-24"\nSPEC10_PROBE_CUTOFF="%s"\n' "$1" > "$RJ/.memory-tree.conf"
+}
+# One scout record: its name tail $1, the kind and ids it is bound to $2, its Matches line $3.
+write_rj_record() { printf '**Serves:** %s\n**Index:** 0badc0de\n\n## Matches\n%s\n\n## Unmet\nnone\n' "$2" "$3" > "$RJ/$RJR-$1.md"; }
+write_rj_record must 'seams ARCH-tRj-1' '- MUST kits/a.py :: build_a — call it · duplicates c1'
+write_rj_record should 'seams ARCH-tRj-1' '- SHOULD kits/a.py :: build_a — extend it'
+write_rj_record none 'seams ARCH-tRj-1' none
+write_rj_record torn 'seams ARCH-tRj-1' '- kits/a.py is close'
+write_rj_record other 'seams ARCH-tRj-2' '- SHOULD kits/a.py :: build_a — extend it'
+write_rj_record plain 'research ARCH-tRj-1' '- SHOULD kits/a.py :: build_a — extend it'
+# The one spec, dated $3 or past the key: its section 10 finding $1, its rejected candidates $2; staged, its path in RJF.
+write_rj_spec() {
+  local d=${3:-2026-11-02}
+  rm -f "$RJ/$RJB/spec/"*.md; RJF=$RJB/spec/$d-spec-ARCH-tRj-1.md
+  { printf '# ARCH-tRj-1 — a unit\n\n**Status:** SPECCED · rev-1 · %s · node a · Tier-2 · base 0123abcd · streams architecture\n\n## 1. Goal\n\nG.\n\n' "$d"
+    printf '## 2. Scope (IN)\n\n- **S1** — s. Observed by AC1.\n\n## 3. Non-goals (OUT)\n\nN.\n\n## 4. Design\n\n### Alternatives rejected\n\n%s\n\n' "$2"
+    printf '## 5. Production-readiness checklist\n\nP.\n\n## 6. Acceptance criteria\n\n- **AC1** — When `true` runs, it exits 0.\n\n## 7. Gates\n\nG.\n\n'
+    printf '## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 · %s · initial draft.\n\n## 10. Reuse audit\n\n%s\n\nRecall terms used: alpha beta gamma delta.\n' "$d" "$1"
+  } > "$RJ/$RJF"
+  git -C "$RJ" add -A 2>/dev/null
+}
+# The exit $2 against the one wanted $1, then each later text held by $out, $3 the label.
+check_rj() {
+  local _x=$1 _g=$2 _l=$3 _w; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [probe join] $_l: exit $_g, wanted $_x: $out"; st=1; }
+  for _w in "$@"; do n=$((n+1)); [[ $out == *"$_w"* ]] || { echo "FAIL [probe join] $_l: no '$_w' in: $out"; st=1; }; done
+}
+# One plant through the CLI: label $1, exit wanted $2, section 10 finding $3, rejected candidates $4, then the texts.
+check_rj_plant() {
+  local _l=$1 _x=$2 _s=$3 _a=$4 _rc; shift 4
+  write_rj_spec "$_s" "$_a"
+  out=$(cd "$RJ" && "$_PY" "$HERE/design_lib.py" --reuse 2026-01-01 "$RJF" 2>&1); _rc=$?
+  check_rj "$_x" "$_rc" "$_l" "$@"
+}
+RJN='- none — lost to only one mechanism exists · kits/a.py'
+RJA='- extending `kits/a.py` — lost to its fixture · `python kits/a.py --check`'
+write_rj_conf 2026-11-01
+check_rj_plant 'AC2 no outcome line' 1 'No existing seam fits.' "$RJN" "$RJB/spec/2026-11-02-spec-ARCH-tRj-1.md (§10 carries no \`**Outcome:**\` line"
+check_rj_plant 'AC2 no scout record' 1 "**Outcome:** seam kits/a.py" "$RJN" '(§10 outcome seam cites kits/a.py, which is no tracked reuse scout record of tRj bound `seams`'
+check_rj_plant 'AC2 a research record' 1 "**Outcome:** seam $RJR-plain.md" "$RJN" 'reuse-scout-plain.md, which is no tracked reuse scout record of tRj bound `seams`'
+check_rj_plant 'AC2 another unit' 1 "**Outcome:** seam $RJR-other.md" "$RJN" 'which serves ARCH-tRj-2 and not ARCH-tRj-1'
+check_rj_plant 'AC2 two outcomes' 1 "**Outcome:** seam $RJR-should.md"$'\n'"**Outcome:** seam $RJR-must.md" "$RJN" '(§10 carries 2 `**Outcome:**` lines'
+check_rj_plant 'AC2 a waiver that does not say so' 1 '**Outcome:** reuse-first kits/a.py' "$RJN" 'which does not spell reuse-first'
+check_rj_plant 'AC2 the waiver' 0 "**Outcome:** reuse-first $RJB/build/waiver.md" '' 'reuse graded 1 spec(s) dated on or after 2026-01-01' '0 finding(s)'
+check_rj_plant 'AC3 a MUST' 1 "**Outcome:** no existing seam fits $RJR-must.md" "$RJA" 'whose MUST kits/a.py :: build_a is an implementation to reuse' ' 1 finding(s)'
+check_rj_plant 'AC3 a seam over none' 1 "**Outcome:** seam $RJR-none.md" "$RJN" 'whose `## Matches` reads none'
+check_rj_plant 'AC3 matches that do not parse' 1 "**Outcome:** seam $RJR-torn.md" "$RJN" 'whose `## Matches` section does not parse'
+check_rj_plant 'AC3 a SHOULD unanswered' 1 "**Outcome:** no existing seam fits $RJR-should.md" "$RJN" 'leaves kits/a.py, a SHOULD of' ' 1 finding(s)'
+check_rj_plant 'AC3 a SHOULD answered' 0 "**Outcome:** no existing seam fits $RJR-should.md" "$RJA" '0 finding(s)'
+check_rj_plant 'AC4 no test' 1 "**Outcome:** seam $RJR-should.md" '- a cache — slower' '(§10 rejects a candidate with no test it lost to: `- a cache — slower`'
+check_rj_plant 'AC4 evidence untracked' 1 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · kits/gone.py' 'kits/gone.py is no tracked path' ' 1 finding(s)'
+check_rj_plant 'AC4 evidence with a line suffix' 0 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · kits/a.py'':1-2' '0 finding(s)'   # TOOL-dIndexedDesign-38 AC21
+check_rj_plant 'AC4 evidence in prose' 1 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · the table above' 'on evidence that is prose, `the table above`: evidence is a tracked path' ' 1 finding(s)'
+check_rj_plant 'AC5 no candidate' 1 "**Outcome:** no existing seam fits $RJR-none.md" '' '`### Alternatives rejected` holds no bullet'
+check_rj_plant 'AC5 another absence' 1 "**Outcome:** no existing seam fits $RJR-none.md" '- none — lost to time · kits/a.py' 'the one admitted absence is `only one mechanism exists`'
+check_rj_plant 'AC5 the one absence' 0 "**Outcome:** no existing seam fits $RJR-none.md" "$RJN" '0 finding(s)'
+write_rj_spec 'No existing seam fits.' "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 1 "$?" 'AC6 past the key' 'HYGIENE check 12 FAILED' "2026-11-02-spec-ARCH-tRj-1.md (§10 carries no \`**Outcome:**\` line"
+write_rj_spec 'No existing seam fits.' "$RJN" 2026-10-20
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC6 before the key' 'the §10 probe join graded NO spec — SPEC10_PROBE_CUTOFF is 2026-11-01'
+write_rj_spec "**Outcome:** no existing seam fits $RJR-none.md" "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC6 backed'
+write_rj_conf 2026-13-01; write_rj_spec 'No existing seam fits.' "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 2 "$?" 'AC7 no calendar date' 'HYGIENE — cannot run: ' "SPEC10_PROBE_CUTOFF='2026-13-01' (no calendar date"
+write_rj_conf ''
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC7 a blank key'
+
+# ---- TOOL-dIndexedDesign-9 AC3, AC4 — SECTIONS NAMED BY TAG, in a tree of its own. AC3 grades the canon: at or
+# ---- after SPEC_TAGS_CUTOFF both tiers want each heading as `## [section.<seg>] <Title>`, before it, or with the
+# ---- key blank, the numbered canon stands, and a mixed spec is red on either side; the spec's own date sits in
+# ---- its filename. RED with `taglive` held at 0, the canon reading one form for every date. AC4 plants one break
+# ---- per title-keyed arm in a numbered spec and in its tagged copy: every arm must name both, the canon aside.
+TG=$TMP/tagged
+build_tg_spec() { # $1 tier · $2 num|tag · $3 date · [$4 Acceptance heading over the form's own] -> one spec
+  awk -v tier="$1" -v form="$2" -v day="$3" -v odd="${4:-}" 'BEGIN {
+    n = split("goal=Goal|scope=Scope (IN)|non-goals=Non-goals (OUT)|design=Design|readiness=Production-readiness checklist|acceptance=Acceptance criteria|gates=Gates|open-questions=Open questions|revision-log=Revision log|reuse-audit=Reuse audit", row, "|")
+    body["scope"] = "- **S1** — s. Observed by AC1."; body["open-questions"] = "none"
+    body["acceptance"] = "- **AC1** — When `true` runs, it exits 0.\n  Red when: it exits 1."
+    body["revision-log"] = "- rev-1 · " day " · initial draft."
+    printf "# ARCH-tTag-1 — a spec\n\n**Status:** SPECCED · rev-1 · %s · node a · Tier-%s · base 0123abcd · streams architecture\n", day, tier
+    for (i = 1; i <= n; i++) {
+      p = index(row[i], "="); seg = substr(row[i], 1, p - 1); title = substr(row[i], p + 1)
+      if (tier == 1 && (seg == "readiness" || seg == "reuse-audit")) continue
+      head = (form == "tag") ? "## [section." seg "] " title : "## " (++k) ". " title
+      if (seg == "acceptance" && odd != "") head = odd
+      printf "\n%s\n\n%s\n", head, (seg in body) ? body[seg] : "Text."
+    } }'
+}
+write_tg_spec() { # $1 filename date · $2 sequence, stdin -> one spec of the tree
+  cat > "$TG/memory/builds/tTag/spec/$1-spec-ARCH-tTag-$2.md"
+}
+check_tg() { # $1 sequence · $2 red|clean · $3 label: whether the canon arms name that spec in $out_tg
+  n=$((n+1))
+  if grep -qE -- "-spec-ARCH-tTag-$1\.md \((## sections differ from the canonical|Tier-1 micro-spec sections)" <<<"$out_tg"; then _tg=red; else _tg=clean; fi
+  [ "$_tg" = "$2" ] || { echo "FAIL [section tags] $3: the canon said $_tg, wanted $2"; st=1; }
+}
+mkdir -p "$TG/memory/builds/tTag/spec"
+printf 'sentinel\n' > "$TG/memory/HYGIENE.md"
+build_tg_spec 2 tag 2026-11-02 | write_tg_spec 2026-11-02 1
+build_tg_spec 1 tag 2026-11-02 | write_tg_spec 2026-11-02 2
+build_tg_spec 2 num 2026-11-02 | write_tg_spec 2026-11-02 3
+build_tg_spec 1 num 2026-11-02 | write_tg_spec 2026-11-02 4
+build_tg_spec 2 tag 2026-10-30 | write_tg_spec 2026-10-30 5
+build_tg_spec 1 tag 2026-10-30 | write_tg_spec 2026-10-30 6
+build_tg_spec 2 tag 2026-11-02 '## 6. Acceptance criteria' | write_tg_spec 2026-11-02 7
+build_tg_spec 1 num 2026-10-30 '## [section.acceptance] Acceptance criteria' | write_tg_spec 2026-10-30 8
+build_tg_spec 2 num 2026-10-30 | write_tg_spec 2026-10-30 9
+build_tg_spec 1 tag 2026-11-02 '## [section.gates] Acceptance criteria' | write_tg_spec 2026-11-02 10
+( cd "$TG" && git init -q --template= . && git add -A && git commit -q -m tagged --no-verify ) >/dev/null 2>&1
+TG_CONF='MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-04"\nSPEC_TIER1_CUTOFF="2026-09-10"\n'
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"2026-11-01\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+check_tg 1 clean "a tagged Tier-2 spec past the cutoff"
+check_tg 2 clean "a tagged Tier-1 spec past the cutoff"
+check_tg 3 red "a numbered Tier-2 spec past the cutoff"
+check_tg 4 red "a numbered Tier-1 spec past the cutoff"
+check_tg 5 red "a tagged Tier-2 spec before the cutoff"
+check_tg 6 red "a tagged Tier-1 spec before the cutoff"
+check_tg 7 red "a Tier-2 spec past the cutoff with one numbered heading"
+check_tg 8 red "a Tier-1 spec before the cutoff with one tagged heading"
+check_tg 9 clean "a numbered Tier-2 spec before the cutoff"
+check_tg 10 red "a heading tagged as another title's section"
+n=$((n+1)); grep -qF '2026-11-02-spec-ARCH-tTag-3.md (## sections differ from the canonical ten of memory/TEMPLATE-SPEC.md, each named by tag at/after SPEC_TAGS_CUTOFF 2026-11-01):' <<<"$out_tg" \
+  && grep -qF '< ## [section.goal] Goal' <<<"$out_tg" \
+  || { echo "FAIL [section tags] the canon red names no SPEC_TAGS_CUTOFF, or its excerpt is not the tagged canon's"; st=1; }
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+check_tg 1 red "a tagged Tier-2 spec with the key blank"
+check_tg 2 red "a tagged Tier-1 spec with the key blank"
+check_tg 3 clean "a numbered Tier-2 spec with the key blank"
+check_tg 4 clean "a numbered Tier-1 spec with the key blank"
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"soon\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1); _tg_rc=$?
+n=$((n+1)); [ "$_tg_rc" = 2 ] && grep -qF 'cannot run: SPEC_TAGS_CUTOFF is soon and check 12 has no tagged canon: it is no ISO date' <<<"$out_tg" \
+  || { echo "FAIL [section tags] a SPEC_TAGS_CUTOFF that is no date did not refuse naming the key (exit $_tg_rc)"; st=1; }
+rm -f "$TG"/memory/builds/tTag/spec/*.md
+_tg_i=0
+for _tg_form in num tag; do
+  _tg_i=$((_tg_i+1))
+  build_tg_spec 2 "$_tg_form" 2026-11-02 | awk '
+    /^\*\*Status:/ { sub(/SPECCED · rev-1/, "CLOSED · rev-2") }
+    /^- \*\*S1\*\*/ { print "- **S1** — s, observed by nothing."; next }
+    /^- \*\*AC1\*\*/ { print "- **AC1** — it works."; next }
+    /^none$/ { print "- **F1 — a question?** open."; next }
+    /^- rev-1/ { print; print "- rev-2 · 2026-11-02 · moved things."; next }
+    /^## .*Reuse audit$/ { print; exit }
+    { print }' | write_tg_spec 2026-11-02 "$_tg_i"
+done
+( cd "$TG" && git add -A ) >/dev/null 2>&1
+printf "${TG_CONF}SPEC_WITNESS_CUTOFF=\"2026-08-01\"\nSCOPE_JOIN_CUTOFF=\"2026-08-01\"\nSPEC10_EVIDENCE_CUTOFF=\"2026-08-05\"\nREV_SCOPE_CUTOFF=\"2026-08-01\"\nFORK_ITEM_CUTOFF=\"2026-08-01\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+for _tg_i in 1 2; do
+  for _tg_why in 'acceptance bullets' 'scope items naming neither' '§10 Reuse audit does not record' 'revision entries naming no section' 'F-items carrying no conforming resolution mark'; do
+    n=$((n+1)); grep -F -- "-spec-ARCH-tTag-$_tg_i.md (" <<<"$out_tg" | grep -qF -- "$_tg_why" \
+      || { echo "FAIL [section tags] spec $_tg_i, 1 numbered and 2 tagged: the planted break drew no line reading: $_tg_why"; st=1; }
+  done
+done
+
 # ---- TOOL-aGraftedHelix-14 — CHECK 27's DISPATCH BLOCK, observed THROUGH THE ENGINE. The block
 # ---- delegates to `row_grammar.py --check-relations`, whose own selftest arms the predicate; none of
 # ---- those arms runs this script, so none sees whether the block sets status=1 on the module's
@@ -5936,6 +6352,8 @@ if [ -f "$HERE/../check-spec-tokens.py" ]; then
   mkdir -p "$C29/$KIT_REL" "$C29/memory/builds/dAlpha/spec" "$C29/memory/project" "$C29/memory/design"
   cp "$HERE"/*.sh "$HERE"/*.py "$C29/$KIT_REL"/
   cp "$HERE/../check-spec-tokens.py" "$C29/$KIT_REL/../"
+  # The policy kit beside them: an armed join reads `design.coverage` through it and refuses without it (TOOL-dIndexedDesign-16).
+  C29P=$(resolve_kit_dir "$_PY" policy policy.py "$HERE") && cp -r "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$C29P" "$C29/$KIT_REL/../"
   write_cov29_view ''
   write_cov29_spec INPROGRESS
   (
@@ -6318,12 +6736,38 @@ done
 # RAISED 927 -> 929 by TOOL-aQueuedLanding-2 on 2026-12-23: the override-reds plant's two assertions, its PASS line and
 # no FAIL line, top-level and skipped aloud with n_skip carrying them where a kit the command runs beside is absent.
 # Counted by reading; OWED: observed at the close.
-# RAISED 929 -> 938 by TOOL-aStraightErrand-2 on 2026-12-26: the record door's help, five kinds' PASS lines, no FAIL
-# line, the example cut, another door's kind and the planted row, each top-level and never skipped. Counted by
-# reading; OWED: observed at the close.
-# RAISED 938 -> 941 by TOOL-aStraightErrand-1 on 2026-12-26: the help's log, research and design-record PASS lines, each
-# top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=941
+
+# RAISED 929 -> 933 by TOOL-dIndexedDesign-2 on 2026-12-26: the acknowledgement verb's four, top-level and never
+# skipped. Counted by reading; OWED: observed at the close.
+
+# RAISED 933 -> 960 by TOOL-dIndexedDesign-6 on 2026-12-26: the agreement axes' twenty-seven, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+
+# RAISED 960 -> 992 by TOOL-dIndexedDesign-13 on 2026-12-26: the scout return's thirty-two, top-level and never
+# skipped, and check 32's block in the scope partition, which adds none. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+
+# RAISED 992 -> 1040 by TOOL-dIndexedDesign-4 on 2026-12-26: the probe join's forty-eight, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+
+# RAISED 1040 -> 1145 by TOOL-dIndexedDesign-8 on 2026-12-27: the decompose joins' hundred and five, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+
+# RAISED 1145 -> 1186 by TOOL-dIndexedDesign-38: the fork class's twenty-four, the MUST's eight, the evidence's five and
+# the refused payload's four, top-level and never skipped. Counted by reading; OWED: observed at the close.
+
+# RAISED 1198 -> 1202 by TOOL-dIndexedDesign-53: the numbered findings' four, top-level and never skipped. COUNTED by a
+# probe that ran the lines alone; OWED: observed at the close.
+# RAISED 1202 -> 1232 by TOOL-dIndexedDesign-46, the closing review's M4 and M13: the symbol shapes' twenty and the two
+# boundary plants' ten, top-level and never skipped. COUNTED by the arms cut out and run alone.
+# RAISED 1232 -> 1242 by TOOL-aForeignRunner-1 on 2026-12-30: the two cause plants' exit, PASS line and three count
+# lines each, top-level and never skipped. Counted by reading; OWED: observed at the close.
+# RAISED 1242 -> 1248 by the fix pass of TOOL-aForeignRunner-1: the card state's count line, the claim's line under two
+# states, and the trailer plant's exit, PASS line and orphan line, top-level and never skipped. COUNTED by the block
+# cut out and run alone.
+# JOINED at 1260 when aStraightErrand merged main: 1248 and that build's 12 over the shared 929, nine of
+# TOOL-aStraightErrand-2 and three of TOOL-aStraightErrand-1: the record door's help, its kinds' PASS lines, no FAIL
+# line, the example cut, another door's kind and the planted row. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=1260
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

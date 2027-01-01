@@ -16,19 +16,19 @@
 # runs no leg, so a leg that reads history rather than the tree (one the manifest marks impure) is not
 # graded over the pushed commits; a declared post-merge bar grades it. (TOOL-aFrugalTurnstile-2; see
 # THE COVER PASS.)
-#
+
 # `pre-push --decide <tip> <remote-sha> [<remote>]` runs this hook's own decision for a push of <tip>
 # over <remote-sha>, prints ONE line on stdout (`full <why>`, `scoped <base> <full-base>` or
 # `covered <record>`, where <full-base> is the full green the base rests on, or `-` for an inherited
 # green no scoped record may name — TOOL-aFrugalTurnstile-16; then a TAB and the vetted bar it decided for, so a caller honours it only for that bar —
 # TOOL-aFrugalTurnstile-13), runs no bar and writes nothing; a push it would refuse exits 1 with an empty stdout, and a bad call
 # exits 2 (TOOL-aFrugalTurnstile-7, design D9; see THE DECIDE MODE).
-# WHAT --decide DOES NOT CHECK: the raw-push marker, the straggler layer and the merge-loss layer,
-# which refuse a push and decide nothing, so a push it reports as scoped can still be refused by
-# them; the docs-only narrowing, which it reports as plain scoped, so its caller runs a wider bar and
-# never a narrower one; and anything a sourced gate-env.sh writes, which runs inside this hook in
-# either mode.
-#
+# WHAT --decide DOES NOT CHECK: the raw-push marker, the straggler layer, the merge-loss layer and the
+# landing-declaration guard, which refuse a push and decide nothing, so a push it reports as scoped can
+# still be refused by them; the docs-only narrowing, which it reports as plain scoped, so its caller runs
+# a wider bar and never a narrower one; and anything a sourced gate-env.sh writes, which runs inside this
+# hook in either mode.
+
 # A POST-MERGE RED BINDS HERE where the gate-env file AT R declares `GATE_POST_MERGE` (design D8; see
 # THE POST-MERGE RED): `refs/gov/bar-red` on the remote, read once with a bounded `git ls-remote`,
 # forces FULL while it is an ancestor of the tip and the adopted green does not strictly descend from it.
@@ -141,7 +141,7 @@ fi
 # Then: every message moves to stderr and fd 3 keeps stdout for the one decision line; the run log is
 # switched off and no EXIT trap stays; the refusal and vetted-bar files are emptied as names, so their
 # writers skip; and the ref loop reads one synthesized line for the default branch in place of stdin.
-# The three layers that refuse and decide nothing are skipped (the header's WHAT --decide DOES NOT
+# The layers that refuse and decide nothing are skipped (the header's WHAT --decide DOES NOT
 # CHECK); every other refusal still applies and exits 1 with nothing on fd 3.
 # >>> remote_ladder_sh -- canonical copy: resolve-remote.sh in the gov lib dir (byte-identical; gated)
 # resolve_remote_sh -> RR_REMOTE RR_BRANCH RR_OBSERVED RR_WHY, rc 0; rc 1 with RR_WHY on a refusal.
@@ -150,9 +150,35 @@ fi
 # no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
 # is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
 # RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_oid _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_oid=${_rl_row#* blob }; _rl_oid=${_rl_oid%%[[:space:]]*}; _rl_text=""
+      # Bash drops a NUL byte from what it captures, so one is counted first, and leaves the text empty to be refused.
+      if [ "$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null | tr -dc "\\0" | wc -c)" -eq 0 ]; then
+        _rl_text=$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null) || return 1
+      fi ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
 resolve_remote_sh() {
   local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
-  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_WHY=""
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_HEAD=""; RR_LANDING=""; RR_WHY=""
   _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
   _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
   _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
@@ -180,7 +206,21 @@ resolve_remote_sh() {
   fi
   if [ -n "$RR_REMOTE" ]; then
     _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
-    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+    # RR_HEAD is the tracking ref <remote>/HEAD names, a declaration there or not, for a caller that fetches it.
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_HEAD=$_rr_head; RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
   fi
   RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
   return 0
@@ -527,6 +567,7 @@ write_refusal() { # token · one-line message -> the refusal file, and the run-l
     merge-loss)     dec=refuse-merge-loss ;;
     signalled)      dec=refuse-signal ;;
     bypass-refused) dec=refuse-bypass ;;
+    landing-declaration) dec=refuse-landing-declaration ;;
   esac
   { printf '%s\t%s\n' "$1" "${2-}" > "$PUSH_REFUSAL"; } 2>/dev/null
   [ -n "$dec" ] || return 0
@@ -610,7 +651,16 @@ resolve_remote_name "${1-}" "${2-}"
 push_remote=$REMOTE_NAME
 obs=""
 if [ -n "$push_remote" ]; then
-  obs=$(git symbolic-ref --short "refs/remotes/$push_remote/HEAD" 2>/dev/null); obs=${obs#"$push_remote"/}
+  # The ladder's answer for this remote, so a branch `.governance/landing-branch` names is the one gated
+  # (TOOL-aNamedLanding-1). A declaration nobody can follow refuses: guessing would gate the wrong branch.
+  # The ladder's one other refusal here, a name `git remote` does not list, observes nothing, as it always did.
+  GOV_REMOTE=$push_remote resolve_remote_sh || case "$RR_WHY" in
+    ".governance/landing-branch at "*)
+      why="pre-push: $RR_WHY"
+      echo "$why" >&2
+      write_refusal default-branch "$why"; exit 1 ;;
+  esac
+  obs=$RR_OBSERVED
 fi
 env_def=${GOV_DEFAULT_BRANCH:-}
 if [ -n "$obs" ] && [ -n "$env_def" ] && [ "$obs" != "$env_def" ]; then
@@ -637,6 +687,41 @@ if ! git rev-parse --verify --quiet "refs/heads/$def" >/dev/null 2>&1 \
   echo "  Fix once: git remote set-head ${push_remote:-<remote>} -a   — or export GOV_DEFAULT_BRANCH=<a branch that exists>." >&2
   write_refusal default-branch "$why"; exit 1
 fi
+
+# read_remote_ref <label> <url> <ref> — ONE `git ls-remote --exit-code`, bounded as the unattended kit's
+# `observe_remote` is (60 s wall clock, `-k 5s`, no terminal or credential prompt, ssh connect and batch
+# bounds, the low-speed floor), captured to a file outside the git dir and never through a substitution
+# (`bounded-through-a-pipe-is-unbounded`). Sets REMOTE_STATE (present|absent|unreadable), and when present
+# REMOTE_SHA and REMOTE_SYMREF, the ref <ref> points at where it is symbolic; REMOTE_WHY says why a read is
+# unreadable. The URL is never printed: messages name the remote, or "the push URL".
+REMOTE_STATE=""; REMOTE_SHA=""; REMOTE_SYMREF=""; REMOTE_WHY=""
+read_remote_ref() {
+  local url=${2-} ref=$3 out rc k v sha="" sym=""
+  local cmd=(env GIT_TERMINAL_PROMPT=0 "GIT_SSH_COMMAND=ssh -o ConnectTimeout=20 -o BatchMode=yes"
+    git -c credential.interactive=never -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60
+    ls-remote --exit-code --symref "$url" "$ref")
+  REMOTE_STATE=unreadable; REMOTE_SHA=""; REMOTE_SYMREF=""; REMOTE_WHY=""
+  if [ -z "$url" ]; then REMOTE_WHY="this push names no URL to read"; return 0; fi
+  if ! out=$(mktemp 2>/dev/null) || [ -z "$out" ]; then REMOTE_WHY="no scratch file for the read could be made"; return 0; fi
+  if timeout -k 1s 10 true >/dev/null 2>&1; then cmd=(timeout -k 5s 60 "${cmd[@]}")
+  else echo "pre-push: $1: this host has no working 'timeout -k', so the read's 60 s wall-clock bound is inert; its transport bounds still apply"; fi
+  "${cmd[@]}" </dev/null >"$out" 2>/dev/null
+  rc=$?
+  while IFS=$'\t' read -r k v; do
+    [ "$v" = "$ref" ] || continue
+    case "$k" in "ref: "*) sym=${k#ref: } ;; *) sha=$k ;; esac
+  done < "$out"
+  rm -f "$out"
+  case "$rc" in
+    0) case "$sha" in
+         ""|*[!0-9a-f]*) REMOTE_WHY="git ls-remote answered 0 with no sha for $ref" ;;
+         *) REMOTE_STATE=present; REMOTE_SHA=$sha; REMOTE_SYMREF=$sym ;;
+       esac ;;
+    2) REMOTE_STATE=absent ;;
+    124) REMOTE_WHY="the 60 s bound fired" ;;
+    *) REMOTE_WHY="git ls-remote exited $rc" ;;
+  esac
+}
 
 # git feeds one line per pushed ref on stdin: <local ref> <local sha> <remote ref> <remote sha>.
 # Classify on the 3rd field (remote_ref) — `git push origin feat:refs/heads/main` updates the default
@@ -669,6 +754,54 @@ write_push_start
 trap 'write_push_end "$?"' EXIT
 [ -z "$DECIDE" ] || trap - EXIT   # --decide keeps no EXIT trap (S5); its run log is switched off as well
 # FROM HERE ON, every exit sets its decision and RUNLOG_CLEAN=1 immediately before it.
+
+# ---- THE LANDING DECLARATION — TOOL-aNamedLanding-3 -------------------------------------------------
+# `.governance/landing-branch` on the remote's default branch names the branch builds land on, and a push to
+# that default branch then meets no bar. So a push that adds, changes or removes the file there is refused: a
+# person changes it on the remote. Object ids are compared, never the text, and each pushed branch has its own
+# verdict. This clone cannot know the remote's default branch, since its pointer may name the landing branch,
+# so the remote is asked, once and only where the file differs, and no answer refuses. ABOVE gate-env.sh, a
+# file of the repository that could end this hook.
+# WHAT THIS DOES NOT SEE: a push with --no-verify; a forced push that removes a declaration this clone never
+# fetched; a change of the file's mode alone.
+if [ -z "$DECIDE" ]; then
+  _ld_f=.governance/landing-branch; _ld_in=""; _ld_refs=(); _ld_rows=(); REMOTE_STATE=""
+  _ld_re=' ([0-9a-f]+) (refs/heads/[^ ]+) ([0-9a-f]+)$'   # from the right: a local ref typed `HEAD^{/a b}` holds a space
+  while IFS= read -r _ld_l; do
+    [[ $_ld_l =~ $_ld_re ]] || continue
+    _ld_new=${BASH_REMATCH[1]}; _ld_ref=${BASH_REMATCH[2]}; _ld_old=${BASH_REMATCH[3]}
+    [ -n "${_ld_old//0/}" ] || continue   # a branch the remote does not hold yet is not its default branch
+    _ld_seen=$_ld_old; [ -z "$push_remote" ] || _ld_seen="refs/remotes/$push_remote/${_ld_ref#refs/heads/}"
+    _ld_refs+=("$_ld_ref")
+    _ld_in+="$_ld_new:$_ld_f"$'\n'"$_ld_old^{commit}"$'\n'"$_ld_old:$_ld_f"$'\n'"$_ld_seen:$_ld_f"$'\n'
+  done <<< "$push_refs"
+  if [ -n "$_ld_in" ] && _ld_out=$(git cat-file --batch-check <<< "${_ld_in%$'\n'}" 2>/dev/null); then
+    mapfile -t _ld_rows <<< "$_ld_out"
+    _ld_rows=("${_ld_rows[@]/#* missing/}")   # a name that answers nothing is an empty row
+  fi
+  for _ld_i in "${!_ld_refs[@]}"; do
+    _ld_ref=${_ld_refs[_ld_i]}; _ld_at=$((4 * _ld_i)); _ld_v="may change"
+    if [ "${#_ld_rows[@]}" -eq $((4 * ${#_ld_refs[@]})) ]; then
+      _ld_new=${_ld_rows[_ld_at]}; _ld_old=${_ld_rows[_ld_at + 2]}
+      if [ -z "${_ld_rows[_ld_at + 1]}" ]; then [ -n "$_ld_new${_ld_rows[_ld_at + 3]}" ] || continue
+      elif [ "$_ld_new" = "$_ld_old" ]; then continue
+      elif [ -z "$_ld_old" ]; then _ld_v=adds
+      elif [ -z "$_ld_new" ]; then _ld_v=removes
+      else _ld_v=changes; fi
+    fi
+    [ -n "$REMOTE_STATE" ] || read_remote_ref "landing declaration" "${RUNLOG_ARG2:-$RUNLOG_ARG1}" HEAD
+    _ld_who=${push_remote:-the push URL}
+    case "$REMOTE_SYMREF" in
+      "$_ld_ref") why="pre-push: REFUSING — this push $_ld_v $_ld_f on $_ld_ref, the default branch of $_ld_who. That file names the branch builds land on, and a person changes it on the remote (TOOL-aNamedLanding-3)." ;;
+      refs/heads/?*) continue ;;
+      *) why="pre-push: REFUSING — this push $_ld_v $_ld_f on $_ld_ref, and $_ld_who did not say which branch is its default (${REMOTE_WHY:-it advertises no HEAD that names a branch}), so this hook cannot tell whether that is the one. Push again when it answers." ;;
+    esac
+    echo "$why" >&2
+    [ "$_ld_v" != "may change" ] || echo "  This clone lacks the tip $_ld_who holds for $_ld_ref, or could not read it, so the two copies were not compared. Fetch first." >&2
+    echo "  This hook is local and \`git push --no-verify\` skips it. Only branch protection on the remote holds the file against that." >&2
+    write_refusal landing-declaration "$why"; RUNLOG_CLEAN=1; exit 1
+  done
+fi
 
 # THE REPOSITORY'S OWN GATE POLICY, if it has one. This hook is shipped VERBATIM to every push-main
 # adopter, so anything decided IN it is decided FOR them; anything decided in a file they do not
@@ -1059,22 +1192,56 @@ fi
 # less the line that says what the local default branch left out, where this clone holds no ref for the remote's.
 # WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit another remote-tracking ref
 # already holds. `--decide` runs no push and skips it.
+#
+# WORK WITHOUT A RUN, ahead of it and over the same list (TOOL-aProppedDoor-5): where `.unattended.conf` declares
+# RUN_RECORD_CUTOFF, `unattended.sh --check-pushed` reads the list on stdin and refuses a commit that does the work of a build
+# opened on or after that date while the build had no live run in that commit's own tree. This is the half that sees a
+# commit whose hook was skipped. Exit 1 beside its check 123 refuses as `work-unrecorded`, which is the name written where
+# another finding stands beside it, every reason printed. Any other exit but 0, an older kit's refusal of the verb among
+# them, a missing kit or python, and a failed listing print one line and refuse nothing. The key is read with no
+# process, the last assignment of it, so a conf that declares none pays nothing here.
 if [ -z "$DECIDE" ]; then
+  _wr_cut="" _wr_dir="" _wr_bad=""
+  if [ -f "$top/.unattended.conf" ]; then
+    while IFS= read -r _wr_l || [ -n "$_wr_l" ]; do
+      _wr_l=${_wr_l%$'\r'}; _wr_l=${_wr_l#"${_wr_l%%[![:space:]]*}"}; _wr_l=${_wr_l#export }
+      case "$_wr_l" in RUN_RECORD_CUTOFF=*) _wr_cut=${_wr_l#*=}; _wr_cut=${_wr_cut%%[[:space:]]*}; _wr_cut=${_wr_cut//[\"\']/} ;; esac
+    done < "$top/.unattended.conf"
+  fi
   _rl_goes="a bar grades it only on a push to the default branch, and on any other it goes out ungraded."
   _rl_py="" _rl_dir="" _rl_bad="" _rl_dead=""
   while read -r _ _rl_s _; do
     [ -n "${_rl_s//0/}" ] || continue
     _rl_new=$(git -c log.showSignature=false log --stdin --no-merges --full-history --format=%H --not --remotes -- :/ 2>/dev/null <<< "$_rl_s"); _rl_rc=$?
     if [ "$_rl_rc" != 0 ]; then
-      echo "pre-push: the routed-commits check did NOT run — git log could not list what this push publishes (exit $_rl_rc); $_rl_goes" >&2
+      echo "pre-push: the routed-commits check did NOT run — git log could not list what this push publishes (exit $_rl_rc)${_wr_cut:+, and nothing asked whether a commit has a live run}; $_rl_goes" >&2
       continue
     fi
     [ -n "$_rl_new" ] || continue
+    if [ -n "$_wr_cut" ]; then
+      if [ -z "$_wr_dir" ]; then   # looked up once too; `-` is no answer
+        _rl_py=${_rl_py:-${_rg_py:-$(resolve_python 2>/dev/null || true)}}
+        if [ -z "$_rl_py" ] || ! _wr_dir=$(resolve_kit_dir "$_rl_py" unattended unattended.sh "$top/${GOV_KITROOT:-.}" 2>/dev/null < /dev/null); then
+          _wr_dir=-
+          echo "pre-push: nothing asked whether a commit has a live run — no usable python, or no unattended kit under '$top'" >&2
+        fi
+      fi
+      if [ "$_wr_dir" != - ]; then
+        _rl_out=$(cd "$top" && env ${push_remote:+"GOV_REMOTE=$push_remote"} bash "$top/${_wr_dir%$'\r'}/unattended.sh" --check-pushed 2>&1 <<< "$_rl_new"); _rl_rc=$?
+        case $_rl_rc:$'\n'$_rl_out in
+          0:*) ;;
+          1:*$'\n''UNATTENDED check 123 FAILED'*) printf '%s\n' "$_rl_out" >&2; _wr_bad=1 ;;
+          *) printf '%s\n' "$_rl_out" >&2
+             echo "pre-push: whether each commit of ${_rl_s:0:8} has a live run was NOT judged (exit $_rl_rc); it goes out unasked" >&2 ;;
+        esac
+      fi
+    fi
+    [ "$_rl_dir" != - ] || continue
     if [ -z "$_rl_dir" ]; then   # looked up once, at the first list that holds a commit
-      _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}
+      _rl_py=${_rl_py:-${_rg_py:-$(resolve_python 2>/dev/null || true)}}
       if [ -z "$_rl_py" ] || ! _rl_dir=$(resolve_kit_dir "$_rl_py" memory-tree routed_commits.py "$top/${GOV_KITROOT:-.}" 2>/dev/null < /dev/null); then
         echo "pre-push: the routed-commits check did NOT run — no usable python, or no memory-tree kit under '$top'; $_rl_goes" >&2
-        break
+        _rl_dir=-; continue
       fi
     fi
     # The remote this push goes to is the one asked what has landed; a push to a URL leaves it to the ladder.
@@ -1092,14 +1259,19 @@ if [ -z "$DECIDE" ]; then
   if [ -n "$_rl_dead" ]; then
     why="pre-push: REFUSING — the routed-commits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit, or the commit it names, and push again (TOOL-aSingleRefusal-5)."
     echo "$why" >&2
-    if [ -z "$_rl_bad" ]; then
+    if [ -z "$_rl_bad$_wr_bad" ]; then
       write_refusal routed-commits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1
     fi
   fi
   if [ -n "$_rl_bad" ]; then
     why="pre-push: REFUSING — this push would publish a commit that breaks a rule of routed_commits.py. It is named above and can still be changed (TOOL-aLapsedWaiver-2)."
     echo "$why" >&2
-    write_refusal routed-commits "$why"; RUNLOG_CLEAN=1; exit 1
+    [ -n "$_wr_bad" ] || { write_refusal routed-commits "$why"; RUNLOG_CLEAN=1; exit 1; }
+  fi
+  if [ -n "$_wr_bad" ]; then
+    why="pre-push: REFUSING — this push would publish a commit that does the work of a build while no run of it was live. It is named above, with the way out (TOOL-aProppedDoor-5)."
+    echo "$why" >&2
+    write_refusal work-unrecorded "$why"; RUNLOG_CLEAN=1; exit 1
   fi
 fi
 
@@ -2617,40 +2789,12 @@ print_decision() {
 # it binds here through recorded state: present and an ancestor of the tip, it forces FULL until the
 # FULL green the decision rests on STRICTLY descends from it. Unreadable under a declaration forces FULL too. Undeclared,
 # nothing is read and no decision moves. It can only force, so the every-predicate-forces rule holds.
-# read_post_merge_red <url> — ONE `git ls-remote --exit-code`, bounded as the unattended kit's
-# `observe_remote` is (60 s wall clock, `-k 5s`, no terminal or credential prompt, ssh connect and batch
-# bounds, the low-speed floor), captured to a file outside the git dir and never through a substitution
-# (`bounded-through-a-pipe-is-unbounded`). Sets PM_STATE (present|absent|unreadable), PM_RED and PM_WHY.
-# The URL is never printed: messages name the remote, or "the push URL".
+# read_post_merge_red <url> — the one read of that ref, through `read_remote_ref`, which holds its bounds.
+# Sets PM_STATE (present|absent|unreadable), PM_RED and PM_WHY.
 PM_RED=""; PM_STATE=""; PM_WHY=""
 read_post_merge_red() {
-  local url=${1-} out rc k v
-  PM_RED=""; PM_STATE=unreadable; PM_WHY=""
-  if [ -z "$url" ]; then PM_WHY="this push names no URL to read"; return 0; fi
-  if ! out=$(mktemp 2>/dev/null) || [ -z "$out" ]; then PM_WHY="no scratch file for the read could be made"; return 0; fi
-  if timeout -k 1s 10 true >/dev/null 2>&1; then
-    timeout -k 5s 60 env GIT_TERMINAL_PROMPT=0 "GIT_SSH_COMMAND=ssh -o ConnectTimeout=20 -o BatchMode=yes" \
-      git -c credential.interactive=never -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
-      ls-remote --exit-code "$url" refs/gov/bar-red </dev/null >"$out" 2>/dev/null
-    rc=$?
-  else
-    echo "pre-push: post-merge bar: this host has no working 'timeout -k', so the read's 60 s wall-clock bound is inert; its transport bounds still apply"
-    env GIT_TERMINAL_PROMPT=0 "GIT_SSH_COMMAND=ssh -o ConnectTimeout=20 -o BatchMode=yes" \
-      git -c credential.interactive=never -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 \
-      ls-remote --exit-code "$url" refs/gov/bar-red </dev/null >"$out" 2>/dev/null
-    rc=$?
-  fi
-  while IFS=$'\t' read -r k v; do [ "$v" = refs/gov/bar-red ] && PM_RED=$k; done < "$out"
-  rm -f "$out"
-  case "$rc" in
-    0) case "$PM_RED" in
-         ""|*[!0-9a-f]*) PM_RED=""; PM_WHY="git ls-remote answered 0 with no sha for refs/gov/bar-red" ;;
-         *) PM_STATE=present ;;
-       esac ;;
-    2) PM_STATE=absent ;;
-    124) PM_WHY="the 60 s bound fired" ;;
-    *) PM_WHY="git ls-remote exited $rc" ;;
-  esac
+  read_remote_ref "post-merge bar" "${1-}" refs/gov/bar-red
+  PM_STATE=$REMOTE_STATE; PM_RED=$REMOTE_SHA; PM_WHY=$REMOTE_WHY
 }
 # check_post_merge_red <adopted sha> — after read_post_merge_red. A force sets `force`, empties the
 # inherited green and the covering record, so the decision block takes its FULL branch and names it.

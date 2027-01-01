@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.42 -->
+<!-- gov:kit roles@1.45 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -501,6 +501,17 @@ key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn o
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor that a line following a field was meant for it.
+THE COMPLETE ORDER (TOOL-aLeanOrder-1): an order of `gov-spec-writer` for one unit whose spec is still the scaffold
+`gov_record.py new spec` writes opens with a paragraph saying it is complete, and carries `### closing the pass`, the form
+of every section and the return object, and `### your budget`, the calls a pass takes. `handoff.render_scaffold_texts`
+adds them on both routes and in the prompt writer's copy, where no `--item` is given, `check-spec-tokens.py` stands beside
+this kit and an unfenced line of the one spec holds `handoff.SCAFFOLD_MARKER`; any other order is what it was without them.
+The writer then runs no checker. The return's `summary` names the command that is owed, and
+THE DISPATCHER RUNS IT, `python <prefix>/check-spec-tokens.py --run-checks <spec path>`: where it exits other than 0, the
+dispatcher sends the red lines back to the same agent and runs it again after the fix.
+Where the return holds the unit in `refused` as blocked, the dispatcher reads what is missing, supplies it and sends the same agent on.
+For a fork it left open, which `summary` names, ask `handoff.py owner-question --kind fork --build <slug>` again. On `resolve`, settle it by `principle.p18` with its record. On any other answer it is the owner's. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
+texts; the commit hook's hygiene check refuses a spec whose form is broken, and the bar runs the rest.
 THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
 `- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
 one site both routes place a framing, refuses with exit 1 a path git does not track or the working tree lacks, a
@@ -548,7 +559,7 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block, `### inputs` and `### framing:open` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### closing the pass` and `### return-schema` in `contract`, `### return`, `### witness` and `### your budget` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
@@ -557,8 +568,11 @@ is the one spelling of such a block, `### <point>` and then `slot <point> · <st
 `ORDER_SLOTS` and the state one of `SLOT_STATES`: `filled`, a blank line and the body after it; `searched-empty`;
 `not-installed: <fallback>`; or `not-seeded: <why>`. Any other point or state is a RolesError. `### bug-classes` is the first: every order
 rendered for a unit carries it, over the classes the spec `--input spec=` hands lists under its `### Bug classes`
-(`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A class
-that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
+(`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A `gov-spec-writer` order handed no spec carries
+instead the classes the newest `seams` record of the unit names under `## Bug classes`, which
+`roles_lib.read_scout_bug_class_names` reads through that kit's `gen_build_index.py --reuse-scouts <slug> --bug-classes <id>`
+(TOOL-dIndexedDesign-14); while that kit's `BUG_CLASS_CAP` is 0 it hands none, so the slot reads `searched-empty`. A class
+that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec, or the scout record, and writes nothing.
 WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
 THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): four more of them, all in `material`. `### memory` and `### code-notes`
 close every order's material and `### legacy` follows them where the role's `writes` is `product`; `### house-index` opens
@@ -687,6 +701,12 @@ map `key → role` of the workflow's stage rows, read through `roles_lib.derive_
 `python handoff.py stage-efforts <workflow> --model <id>` prints the `efforts` object a harness call
 takes for one workflow. What `<id>` is, and what each verb prints without the flag, is the next
 section's.
+`python handoff.py experiment-args <workflow>` prints what the experiment harness takes as `table`, for one
+entry of kind `experiment` (TOOL-dIndexedDesign-5): one line of sorted JSON, `{"blocks", "stages", "table"}`,
+the entry's `[workflow.experiment]` table as the composition holds it, its stage map, and each `## ` section of
+the variants file beside the `cases` file, `<cases stem>-variants.md`, one per variant with `Returns` and
+`Losing`. It refuses an entry of another kind, a variants file absent, untracked or modified since HEAD, and a
+section missing, empty, repeated or extra. It grades no table, which R9 does.
 Exit 0, 1 on a refusal, 2 on usage or an unarmed tree; the script's header states what it does not
 check.
 
@@ -961,6 +981,8 @@ signer is the owner, or that the reason says anything, and it cannot see a stand
 A role's level and model are read in this order (TOOL-dBoundRoles-21), the first that yields winning:
 
 1. the policy key `roles.effort.<workflow>.<stage>`, for a harness stage;
+   step 1a, `review.design.effort`, for a design review's stage: the stage keys of `spec-review`, in that
+   workflow and in `spec-write`, whose AUDIT stage runs it (TOOL-dIndexedDesign-3);
 2. `roles.effort.<role>`;
 3. `roles.effort.default`;
 4. `house/policy.toml`, where present, as the rest of this section reads it;
@@ -969,6 +991,9 @@ A role's level and model are read in this order (TOOL-dBoundRoles-21), the first
 
 Step 5 is read only where no key is set and no house file is present, since the house file's
 `default` gives every stage a level; step 6 remains for a role's own agent type, which has no stage.
+Step 1a's workflows are `roles_lib.DESIGN_REVIEW_WORKFLOWS`. `closing-review` shares two of those stage keys and
+is the Build review, so the key never reaches it. A value outside `EFFORT_LEVELS` refuses the whole call, naming
+the key and the levels, and one below the floor refuses as any source but a `roles.effort.*` key does.
 
 THE FLOOR (TOOL-dBoundRoles-23): `roles_lib.EFFORT_FLOOR` is `medium`, beside `EFFORT_LEVELS`, and
 `roles_lib.check_effort_floor(level, source, root)` holds every level `resolve_effort` and
@@ -1178,7 +1203,7 @@ Protocols section lists.
   gate and spawn guard arm on. `--check` grades all three and is the `roles render wiring` leg.
 - Start a new session after an install or an update that moved an agent type: a running session
   cannot spawn a type written after it started.
-- `/build` drives the three harnesses the workflow table names, which ship in the `review-harness`
+- `/build` drives the harnesses `workflows.toml` names, which ship in the `review-harness`
   kit, not a default. Without it the role agents, the handoffs and the gates still work, and the
   catalogue checker, the agent render and `check-wiring.sh` each print a `note` per absent harness,
   which `.claude/roles.json` does not list. The agent render is the one reader that prints `misplaced`, for a harness its kit holds elsewhere
@@ -1232,15 +1257,19 @@ leaves one `repairs unread:` note. `facts`, and so the unit harness that takes i
 <source>`: `run.on-owner-question`'s answer while the owner is away, `owner` while he attends, `roles_lib.derive_attended`'s
 reading. With `--since`, the run's start as `YYYY-MM-DDTHH:MM:SSZ`, he attends only by a turn after the run started, never by
 the prompt that launched it, unless the `attendance` value in force adds `ask-live`; a value of another shape exits 2.
+With `--build` and no `--since`, `handoff.read_run_start` takes the start from `lease-utc` of that build's `RUN.md`, only while its
+phase is neither held, landing nor terminal and its `session` is the one that asks; nothing checks that such a run is running.
 
 ## The `/build` Skill
 
 `bash adopt-roles.sh --scaffold | --check` renders `SKILL.template.md` into
-`.claude/skills/build/SKILL.md`, the router an ATTENDED session follows after kickoff's READY card
-and the owner's go (KICK-aOrientedCast-2). It walks this catalogue's workflows in the loop definition's order and
-points at the carriers `/unattended` already follows (the build method, the verbs guide, the two
-build harnesses' attended mode, the review harness) instead of restating them; every agent it orders
-is spawned from a `handoff.py render` and every harness call carries `handoff.py harness-args` and
+`.claude/skills/build/SKILL.md`, the router for a build the owner asked, in words he typed, to attend
+(KICK-aOrientedCast-2, TOOL-aProppedDoor-4). It opens the build's run held, with the unattended kit's
+`--open-build <slug> --attended`, and hands the build to `run.py` once his own record is there. Only for
+a build with no run, where none can open, does it ask for the owner's go and for his ask before a merge or a
+push. It walks this catalogue's workflows in the loop definition's order and points at the carriers
+`/unattended` already follows (the build method, the verbs guide, the two build harnesses, in their attended
+mode for a build with no run, the review harness) instead of restating them; every agent it orders is spawned from a `handoff.py render` and every harness call carries `handoff.py harness-args` and
 `handoff.py stage-efforts <workflow> --model <id>`. Its Stage 1 is the driver's one orientation step
 (TOOL-dBoundRoles-12 S4): an orientation scout's `placed` return is recorded with the loop kit's `placement.py
 place --request <content key> --return <file>`, then `placement.py check --request <content key>`. A `refused`
@@ -1432,16 +1461,16 @@ key holds.
 | name | driver | harness | roles | stages | enforced-by | trigger | kind | checklist | orientation | merge | twin | of | experiment |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | orient | agent | /session-kickoff | gov-orienter | — | manifest-check.sh --card --append | once per session, at session start, in a sidechain, before the first work-unit is opened | single | none | unit.orient.reader | — | — | — | — |
-| reuse | agent | none | gov-reuse-scout | — | none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns | before a new behaviour is designed, when kickoff asks for a scout | single | none | unit.orient.reader | — | — | — | — |
+| reuse | agent | none | gov-reuse-scout | — | memory-hygiene check 32 grades the seams record the scout returns | before a new behaviour is designed, when kickoff asks for a scout | single | none | unit.orient.reader | — | — | — | — |
 | spec-write | workflow | {prefix}/workflows/unattended-build.js | gov-spec-writer, gov-builder, gov-reviewer, gov-skeptic, gov-synthesizer | specWriter → gov-spec-writer, disposal → gov-spec-writer, builder → gov-builder, specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | scratch-guard.js role arm | once per build, after orientation, for every unit whose spec is missing or thin | per-unit | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | spec-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | specFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard, on the build harness's Workflow call whose roles carry the audit's review keys | after the spec set is written, where the build or its project declares a spec audit | panel | none | unit.orient.verifier-cold | — | — | — | — |
 | build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.named | unit.orient.producer | — | — | — | — |
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
-| research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
+| research | workflow | {prefix}/workflows/experiment.js | gov-researcher | researcher → gov-researcher | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
 | handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
-| plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| plan | workflow | {prefix}/workflows/plan-streams.js | gov-planner | planner → gov-planner | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 
 **Roles**, from `agents/*.agent.md`:

@@ -1,0 +1,42 @@
+# **Serves:** log PLAY-aKeenWhetstone-3
+# **Caused-by:** PLAY-aKeenWhetstone-3
+From 3058e5a36b8451aecc858c33c78da43d2e13c953 Mon Sep 17 00:00:00 2001
+From: arm-T <arm-T@example.invalid>
+Date: Sat, 26 Dec 2026 06:25:41 +0200
+Subject: [PATCH] render_spec_records: join the other ids once and let `or`
+ supply the dash
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The list was built, tested for emptiness and then joined, in a cell split over
+two lines. The kind cell beside it already uses `or '—'`; this one now does too.
+No id is an empty string, so an empty join means the same as an empty list.
+
+Class: verbose code
+Predicted: one line of code fewer in tools/memory-tree/gen_build_index.py, same output, no change in time or processes
+Claims: size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..b68823b87b 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3757,9 +3757,8 @@ def render_spec_records(spec_id: str, recs: list, spec_rel: str) -> str:
+             # it; `os.path.relpath` is what should have been there from the start.
+             rel = os.path.relpath(r["path"], spec_rel.rsplit("/", 1)[0]).replace(os.sep, "/")  # gov:one-root — two repo-relative names
+             label = r["path"].rsplit("/", 1)[-1]
+-            others = [i for i in r.get("ids", []) if i != spec_id]
+-            out.append(f"| [{label}]({rel}) | {r.get('kind') or '—'} | "
+-                       f"{' '.join(others) if others else '—'} |")
++            others = " ".join(i for i in r.get("ids", []) if i != spec_id)
++            out.append(f"| [{label}]({rel}) | {r.get('kind') or '—'} | {others or '—'} |")
+     out += ["", SPEC_RECORDS_CLOSE]
+     return "\n".join(out)
+ 
+-- 
+2.56.1.windows.1
+

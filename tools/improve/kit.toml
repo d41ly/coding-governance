@@ -1,0 +1,36 @@
+# kit.toml — this entry, declared as data. Read by <prefix>/govkit/.
+# Contract: memory/builds/aHonedEdge/spec/2026-12-27-spec-TOOL-aHonedEdge-1.md
+
+id = "improve"
+home = "improve"
+layer = "layer.observability"
+scope = "repo"
+
+# Pinned at the command, which lands in the same unit as this descriptor.
+version_from = { file = "prove.py", pattern = "^KIT_IMPROVE_VERSION = " }
+requires = []
+requires_if = [
+  { kit = "policy", why = "TOOL-aHonedEdge-3: improve.py reads improve.close and improve.gates through the policy kit's policy.py resolve, found by the inline resolve_kit_dir block at call time. Where the kit does not resolve, the module's DEFAULTS hold, which the self-test compares with the catalogue. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit" },
+  { kit = "memory-tree", why = "TOOL-aHonedEdge-3: improve.py files the one ask that names a waiting gate batch through the memory-tree kit's gov_record.py new ask, a subprocess found by the inline resolve_kit_dir block at call time. Where the kit does not resolve, or its door refuses, the ask's text is printed instead and the record says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit" },
+]
+
+[[files]]
+include = "**"
+role = "engine"
+
+# THE SELF-TEST IS WITHHELD, as every kit's is (TOOL-aQuenchedHarness-3): its subject is the command in this
+# directory, so it has a job only where that code changes. The `improve selftest` leg is an [[exempt_leg]] row of the
+# deployer's registry, never a [[gate_leg]] here: govkit selfcheck 7j3 reds a descriptor leg that runs a withheld file.
+[[files]]
+include = ["selftest.py"]
+role = "project-owned"
+
+[adopt]
+argv = []
+mutates_index = false
+why_no_adopter = "the kit ships no adopter: it renders nothing, seeds nothing and reads no configuration, so copying it is the whole install."
+
+[check]
+none = """
+the kit renders nothing and wires nothing, so there is nothing for this verb to run; `python <prefix>/improve/prove.py --help` shows that the command starts
+"""

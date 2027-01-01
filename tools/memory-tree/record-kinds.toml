@@ -18,17 +18,20 @@
 # read as `false`, a boolean or red, read by the record door's cause refusal (TOOL-dTotalRecall-19);
 # `root-until`, after `root` on a `root = true` row alone, a quoted ISO date from which a record of the kind
 # is no root but graded for its cause by `record_causes.py --check`, one dated before it staying a root
-# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a typed
-# kind's `fields` or `fence` row whose home holds no record yet, the reason its unarmed line gives, naming
-# the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
+# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a
+# `fields` row or a typed kind's `fence` row whose home holds no record yet, the reason its unarmed line gives,
+# naming the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
 # `cardinality` is; `sections`, after `purpose` on the spec row alone, each section's { tag, required,
 # heading }, `heading` its title with its `<n>. ` stripped, read by `record_kinds.py`'s `read_sections`,
 # the door's scaffold refusing a new record lacking a required one (TOOL-dTotalRecall-9 S2); `claims`,
 # after `purpose`, `own-slug` its one value, on a kind whose anchors claim an id for the record's build
 # folder only where the id carries that folder's slug or none, so memory-hygiene check 13 reads a
-# foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1). A
+# foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1);
+# `member`, after `purpose`, { lines = [<regex>, ...], not = [<glob>, ...] }, on a kind whose records carry no
+# Serves line: a file is the row's where `home` admits its path, no `not` glob does, and each regex of `lines`,
+# read by Python's `re`, matches a line of its text (TOOL-dIndexedDesign-10). A
 # tracked-path home names its records' glob, never a directory. Every column but
-# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
+# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed`, `claims` and `member` is required and non-empty. A kind
 # joins through `python <prefix>/memory-tree/record_kinds.py new`, a `fence` row through its
 # `--form fence --validator <module>:<function>`, a `generated` row through its `--form generated` with no
 # field and no validator (TOOL-dTotalRecall-8), and `record_kinds.py --check` grades
@@ -64,8 +67,8 @@ sections = [
   { tag = "section.scope", required = true, heading = "Scope (IN)" },
   { tag = "section.non-goals", required = true, heading = "Non-goals (OUT)" },
   { tag = "section.design", required = true, heading = "Design" },
-  { tag = "section.production-readiness-checklist", required = false, heading = "Production-readiness checklist" },
-  { tag = "section.acceptance-criteria", required = true, heading = "Acceptance criteria" },
+  { tag = "section.readiness", required = false, heading = "Production-readiness checklist" },
+  { tag = "section.acceptance", required = true, heading = "Acceptance criteria" },
   { tag = "section.gates", required = true, heading = "Gates" },
   { tag = "section.open-questions", required = true, heading = "Open questions" },
   { tag = "section.revision-log", required = true, heading = "Revision log" },
@@ -80,8 +83,8 @@ home = "memory/builds/*/README.md"
 id-rule = "<slug>"
 schema = { form = "header", source = "{prefix}/memory-tree/gen_build_index.py:FRONT_MATTER_KEYS", fields = [
   "slug", "opened", "ids", "parents", "depends-on", "patches", "amends", "supersedes", "implements",
-  "may", "spec-audit", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
-  "roster", "streams", "caused-by"] }
+  "may", "spec-audit", "improve", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
+  "roster", "streams", "caused-by", "stream-plan"] }
 writer = "gov_record.py new build-readme"
 readers = []
 readers-none = "an agent reads it as its root under builds.agent-root, through no work-order read key"
@@ -782,7 +785,7 @@ layer = "layer.memory"
 home = "memory/builds/*/build/*-stream-plan-*.md"
 id-rule = "<date>-build-<unit id>-stream-plan-<n>.md"
 schema = { form = "fence", source = "{prefix}/memory-tree/build_records.py:KINDS.stream-plan.required", fields = [], validator = "record_kinds:check_stream_plan" }
-writer = "hand"
+writer = "plan_streams.py write <slug> --from <file>"
 readers = []
 readers-none = "no role's reads: names a stream plan until dWellOiledMachine's pick lands"
 lifecycle = "current-state"
@@ -994,7 +997,7 @@ tag = "record.attendance-override"
 layer = "layer.runtime"
 home = "refs/gov/attendance"
 id-rule = "refs/gov/attendance"
-schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc"] }
+schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc", "confirms", "at"] }
 writer = "lifecycle.py"
 readers = []
 readers-none = "read by lifecycle.py's resolve_attendance and the loop kit's read_breakpoints, never filled into a work order"
@@ -1131,3 +1134,149 @@ readers-none = "roles_lib's read_answered_calls reads it for the role metrics, a
 lifecycle = "out"
 check = "answered-calls self-test"
 purpose = { text = "one line per role agent's call its work order already answered, with what the hook did, and per hook failure", source = "owner" }
+
+[[record-kind]]
+name = "overlap"
+tag = "record.overlap"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-overlap-[0-9]*.md"
+id-rule = "<date>-build-<unit id>-overlap-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.overlap.required", fields = ["Policy", "Read at"] }
+writer = "design_lib.py --overlaps --record <slug>"
+readers = []
+readers-none = "no work-order read key hands an overlap record; TOOL-dIndexedDesign-15's planner reads the newest by its build folder"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged", source = "owner" }
+unarmed = "no overlap record yet; design_lib.py --overlaps --record <slug> arms it"
+
+[[record-kind]]
+name = "seams"
+tag = "record.seams"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-reuse-scout*.md"
+id-rule = "<date>-build-<unit id>-reuse-scout[-<x>].md"
+schema = { form = "fields", fields = ["Index"] }
+writer = "hand"
+readers = ["task:reuse"]
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows", source = "owner" }
+
+[[record-kind]]
+name = "playbook"
+tag = "record.playbook"
+layer = "layer.memory"
+home = "**/*.md"
+id-rule = ""
+schema = { form = "header", fields = [] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a playbook; recipe mode and the repeat check read it by the path a README or a placement names"
+lifecycle = "current-state"
+check = "playbook validity gate"
+purpose = { text = "a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats", source = "owner" }
+member = { lines = ['^step_selector\s*=', '^```toml'], not = ["**/*.template.md", "**/PLAYBOOK-TEMPLATE.md"] }
+
+[[record-kind]]
+name = "playbook-set"
+tag = "record.playbook-set"
+layer = "layer.runtime"
+home = "**/set-*.md"
+id-rule = "set-<run>.md"
+schema = { form = "header", fields = [] }
+writer = "unattended.sh --record-set"
+readers = []
+readers-none = "read by the set check and by --close's set-checks-recorded, under the root its playbook declares"
+lifecycle = "current-state"
+check = "playbook set check"
+purpose = { text = "a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check", source = "owner" }
+member = { lines = ["^run:", "^set:"] }
+
+[[record-kind]]
+name = "feature-design"
+tag = "record.feature-design"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-feature-*.md"
+id-rule = "<date>-build-<first unit id>-feature-<seg>.md"
+schema = { form = "fields", fields = ["Feature", "Units", "Interface", "Boundary"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a feature design; read_feature_designs selects it by binding"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "a feature's design: its units, the interfaces between them by producer, consumers and contract, and its write bounds", source = "owner" }
+unarmed = "no feature design record yet; a build's decompose step writes the first by hand"
+
+[[record-kind]]
+name = "fork"
+tag = "record.fork"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-fork-[0-9]*.md"
+id-rule = "<date>-build-<unit id>-fork-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.fork.required", fields = ["Fork", "Level", "Class", "Resolver", "Options", "Pick"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a fork record; check_fork_records joins it to its F-item"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "one resolved fork of a spec's open questions: its level, class, resolver, its ranked options and the pick", source = "owner" }
+unarmed = "no fork record yet; a spec writer writes the first from SPEC_FORK_RECORD_CUTOFF"
+
+[[record-kind]]
+name = "roster"
+tag = "record.roster"
+layer = "layer.memory"
+home = "memory/builds/*/README.md"
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands the roster; read_roster_at and the packet renderer read its region"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "a build's planned units: the README's authored Units table, the roster the build method detects", source = "owner" }
+
+[[record-kind]]
+name = "diff"
+tag = "record.diff"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-diff-[0-9]*.md"
+id-rule = "<date>-build-<unit id>-diff-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.diff.required", fields = ["Feature", "Base", "Head", "Change", "Affected", "Triggers", "Level", "Route"] }
+writer = "design_lib.py --reentry --write"
+readers = []
+readers-none = "no work-order read key hands a diff record; the loop reads its printed route"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive", source = "owner" }
+unarmed = "no diff record yet; design_lib.py --reentry --write arms it"
+
+[[record-kind]]
+name = "inventory"
+tag = "record.inventory"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-inventory-[0-9]*.md"
+id-rule = "<date>-build-<unit id>-inventory-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.inventory.required", fields = ["Input", "Of", "Verdict"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands an inventory; gen_build_index.py --inventory joins it"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a revised plan's verdict on each built unit, pinned to the input that revised it", source = "owner" }
+unarmed = "no inventory record yet; the architect's first one arms it"
+
+[[record-kind]]
+name = "coverage-lens"
+tag = "record.coverage-lens"
+layer = "layer.memory"
+home = "memory/builds/*/reviews/*.md"
+id-rule = ""
+schema = { form = "fields", fields = ["Serves"] }
+writer = "tier2-review.js coverage=only"
+readers = []
+readers-none = "no work-order read key hands a lens reading; --design-exit's coverage join reads it through read_bindings"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a coverage-only review's reading of each spec's clauses against the design view, pinned by revision", source = "owner" }

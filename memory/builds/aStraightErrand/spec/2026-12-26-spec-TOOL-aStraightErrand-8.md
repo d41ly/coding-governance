@@ -9,6 +9,7 @@
 | [2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md) | deviation | — |
+| [2027-01-01-build-TOOL-aStraightErrand-8-red-fix-6.md](../build/2027-01-01-build-TOOL-aStraightErrand-8-red-fix-6.md) | red-fix | — |
 | [2027-01-01-build-TOOL-aStraightErrand-8-widen-5.md](../build/2027-01-01-build-TOOL-aStraightErrand-8-widen-5.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md) | log | — |

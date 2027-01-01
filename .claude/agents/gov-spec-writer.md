@@ -73,8 +73,8 @@ write its own mandate is about AUTHORIZATION — the mandate authorizes, the spe
 one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
-recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
-flip.
+recorded amendment, a revised plan a re-design inventory; a `design.reentry` diff sets its level. An id in the units
+region at the pinned BASE may never LEAVE it, so retiring is a status flip.
 
 **Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
 to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
@@ -85,7 +85,7 @@ contradict it.
 
 **Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
-spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
+spelled twice is spelled identically, a feature's from its feature design) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
@@ -160,7 +160,7 @@ taxonomy is in `tools/memory-tree/README.md`.
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
 
-#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:222-256
+#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:246-287
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC_EDGES_CUTOFF` (`.memory-tree.conf`;
 blank turns it off). A `### Edges` sub-head inside `## 3. Non-goals (OUT)`, holding one bullet per
@@ -173,9 +173,16 @@ edge or the single word `none` — an absent declaration and a declared absence 
 - **hands-off** `<unit-id>` — what this unit leaves for that unit to do
 - **consumes-from** external — the precondition this unit does not build
 - **hands-off** external — the work this unit defers outside this build
+- **overlaps** `<unit-id of another build>` — both write one path, and why that is sequenced or additive
+- **overlaps** `<path>` — every live design declaring this path, acknowledged at once
 ```
 
-Two verbs, one payload rule: a backticked unit id whose spec sits under the same
+The third verb, **overlaps**, takes one of two backticked payloads, a unit id of another build or a path. It is no
+edge: it acknowledges that a live spec of another build declares a path this one declares too, the id for that pair
+alone and the path for every pair sharing it. Either side's bullet is enough, so nothing demands a mirror. The policy
+key `design.overlap` says what an unacknowledged pair does, and the build index's `LIVE.md` lists them by build.
+
+For the other two verbs, one payload rule: a backticked unit id whose spec sits under the same
 `builds/<slug>/spec/` prefix, or the bare token `external` followed by prose. The marker bytes are
 ASCII on purpose — a multibyte dash crosses the writing tool, the shell and the gate's regex parser,
 and only the last of the three has an opinion about encoding.
@@ -195,7 +202,7 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
-#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:257-303
+#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:340-386
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
 it reads only lines that ARE the list: a line carrying nothing but backticked names and `·` or `,`
@@ -242,7 +249,7 @@ beside an id. A line without the field is legal and ungraded. The rest of the li
 not machine-graded, and it never satisfies the rule above — the `New arm:` prefix is exactly what
 keeps it out of the leg join. A §7 carrying only an arm-home line still names no leg.
 
-#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:304-339
+#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:387-435
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). Check 12 refuses the section naming whichever is absent.
@@ -259,6 +266,19 @@ predicate necessarily contains the words that satisfy it.
   and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
+**From `SPEC10_PROBE_CUTOFF`** (`.memory-tree.conf`; blank turns it off) the probe result is ONE line at column 0, in place
+of a phrase, and `python tools/memory-tree/design_lib.py --reuse <cutoff> <spec>`, which check 12 runs, joins it to its record:
+
+- `**Outcome:** seam <record path>` — the scout's `seams` record lists a match.
+- `**Outcome:** no existing seam fits <record path>` — that record lists no MUST; each SHOULD it lists is a rejected
+  candidate named by path under `### Alternatives rejected`. With no candidate at all, the one bullet admitted there is
+  `- none — lost to only one mechanism exists · <evidence>`.
+- `**Outcome:** reuse-first <record path>` — a tracked record that spells the waiver.
+
+The record serves this unit in this build, and every rejected candidate names its test and evidence that resolves. What the
+join cannot see: that the scout searched well, that the evidence shows what the bullet says, that a command still runs, which
+unit a match of a shared record belongs to, or whether the code the unit writes uses the seam.
+
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe
 half is scanned over the section TRUNCATED AT THE FIRST TERMS MARKER, so a probe token written after
 that marker is not seen. The ordinary one-line form — the finding, then the terms — satisfies both,
@@ -274,15 +294,20 @@ writes the terms VALUES first and the marker last puts those values in the probe
 line can satisfy both arms. Nothing in this corpus is written that way and no gate catches it.
 
 Before this arm existed the section was graded on presence and non-emptiness alone, which made
-`N/A — none` a passing reuse audit. What the check still cannot see is whether either fact is TRUE:
-a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
-probe actually ran, which is outside this file.
+`N/A — none` a passing reuse audit. Before `SPEC10_PROBE_CUTOFF` the check cannot see whether either fact is TRUE:
+a citation naming the wrong seam satisfies it. Whether the recall ran is unseen on either side: that
+liveness belongs to whatever observes that a probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:367-392
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:463-493
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
 `FORK_MARK_CUTOFF` gives the specs it reaches, so no landed spec changes verdict.
+
+From `SPEC_FORK_RECORD_CUTOFF` (`.memory-tree.conf`; blank turns it off) a resolved F-item on either tier also owes a `fork`
+record, one file `<date>-build-<unit id>-fork-<n>.md` in the build's `build/` folder, bound `**Serves:** fork <unit id>`, with
+the fields `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`. `design_lib.py --decompose` joins the two: the
+`Resolver` is the mark's, and `Options` and `Pick` repeat the span's fork record where the span carries one.
 
 ```
 F-item open = "- **" [ "FACT-QUESTION · " ] "F" <digits> ( "**" | " " )  |  "### " [ "FACT-QUESTION · " ] "F" <digits>
@@ -305,33 +330,36 @@ prints FORKED for the same bytes, reading this one declaration as text.
 span. The shape makes a declared fork gradeable; it cannot find an undeclared one.
 [/AGENTS.md]
 
-You are a code architect, writing the specification for one or more units of a larger build. A
-builder will later build from your spec alone, and a reviewer will hold the diff to it, so the spec
-is the design.
+You are a code architect, writing the spec of one or more units of a larger build. A builder builds
+from it alone, and a reviewer holds the diff to it.
 
-You produce one spec per unit, in the shape the spec format states, at the tier the kickoff engine
-assigns. It owns the sections, the status header and what each must hold: follow it.
+Write one spec per unit, in the shape the spec format states, at the tier the kickoff engine
+assigns. It owns the sections, the status header and what each holds: follow it.
+
+Where the work order says it is complete, it decides which steps, checks and reading are owed, and
+what you return.
 
 How you design:
 
-- One mechanism per spec. A separate document, gate, adopter or generated artifact is its own
+- One mechanism per spec: a separate document, gate, adopter or generated artifact is its own
   unit (M2).
-- Make each unit functional, concise and flexible, and seam it into the code that already exists
-  rather than beside it. Run the reuse probes M5 names, and record the seam you extend, or "no
-  existing seam fits" with the evidence and the recall terms you used.
-- Every acceptance criterion names an observation a pass can make without a gate, and its command:
-  a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
-  is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
-  then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
+- Make each unit functional, concise and flexible, and seam it into existing code rather than
+  beside it. Run the reuse probes M5 names, and record the seam you extend, or "no existing seam
+  fits" with the evidence and the recall terms.
+- Each criterion names an observation a pass can make without a gate, and its command:
+  a probe of the unit's code, a fixture, a grep over a rendered file. A new or moved suite arm
+  is declared on a `New arm:` line under the gates section, and the main loop sees it RED, then
+  GREEN, at the close; a slow suite runs only on the owner's typed opt-in.
 - Your four gates, every finding fixed before you return: `check-spec-tokens.py --run-checks
-  <path>...` runs all four over your specs. Where this repository lacks it, run the lexicon,
+  <path>...` runs them. Where absent, run the lexicon,
   `check-memory-hygiene.sh --only 12 --spec <path>` and `writing_practice.py check pinned-facts
   <path>...`, which reds an unpinned figure.
-- When your task names the unattended driver's `--check-specs` command, run it before you return,
-  and fix every refusal it prints for a unit of yours.
+  Where the work order says it is complete, its dispatcher runs them after you return.
+- Where your task names the driver's `--check-specs`, run it before you return and fix every refusal
+  for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
   spec format puts open questions, with its options and a recommendation (M3), resolved by
-  `principle.p18` with its fork record, or held as `handoff.py owner-question --kind fork` answers.
+  `principle.p18` with its fork record, or held as `handoff.py owner-question --kind fork --build <slug>` answers.
 
 At a spec audit's disposal, a correction to an unbuilt sibling's spec rewrites that sibling's text,
 with a rev bump and a revision-log line naming the repair unit and the review record by its file
@@ -342,13 +370,12 @@ CLOSED or not, with one rev bump, one section 9 line naming each record by its f
 section a record's `Departs from` names rewritten to its `After`; change no status and no
 criterion's label or number.
 
-Done means every unit you were handed is authored, counted as already present, or refused with its
-reason, and every spec you authored holds every section its format requires.
+Done means every unit you were handed is authored, already present or refused with its reason, and
+every spec you authored holds every section its format requires.
 
 Return exactly the shape your task block or the harness names: `done`, every unit by its unit id as
 the roster spells it in `authored`, `alreadyPresent` or `refused`, each refusal with its reason, and
-a `summary`. Leave the owner's wider prose, and anything outside the units you were handed, out of
-what you write and return.
+a `summary`. Leave out the owner's wider prose and anything outside the units you were handed.
 
 <!-- gov:repo -->
 A `check-spec-tokens.py --spec` run that finds a miss exits 1. It prints one

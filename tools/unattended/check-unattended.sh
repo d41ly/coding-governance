@@ -65,7 +65,7 @@
 # THE CORE SETS ARE READ FROM THE DRIVER, never restated here. A second spelling of `PHASES_CORE` one
 # file away from the thing that enforces it is the drift this leg exists to catch.
 set -u
-KIT_UNATTENDED_VERSION=1.165 # gov:kit unattended@1.165 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.171 # gov:kit unattended@1.171 — must match unattended.sh; check-kit-versions.sh pairs them
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
 # only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
@@ -1978,6 +1978,20 @@ if [ -n "$adv_remote" ] && [ "$POP" != 0 ]; then
     [ "$_rc1" = 0 ] && ADV_NAME=$(awk -F'	' '{ sub(/$/,"",$2) } $2=="HEAD" && $1 ~ /^ref: / { sub(/^ref: /,"",$1); sub(/^refs\/heads\//,"",$1); print $1; exit }' "$adv_f")
     observe_remote ls-remote --heads "$adv_remote"; _rc2=$?
     [ "$_rc2" = 0 ] && ADV_TIPS=$(awk -F'\t' '$1 ~ /^[0-9a-f]+$/ { print $1 }' "$adv_f")
+    # THE DECLARED LANDING BRANCH STANDS FOR THE DEFAULT ONE (TOOL-aNamedLanding-2). `$adv_f` holds every
+    # branch's tip by now, so the runner handed over makes no call and returns the status of the one that
+    # filled it. A declaration nobody can follow empties both names and is refused HERE, once: the arms
+    # below stay silent on a tip they do not know, and would pass it. A failed call empties both too, and
+    # the per-record message for that fault says so. A declaration this clone could not READ empties the name
+    # alone, so no check takes the default branch's local ref in the landing branch's place, and check 19 skips.
+    if [ -n "$ADV_HEAD" ]; then
+      read_heads_status() { return "$_rc2"; }
+      read_declared_tip read_heads_status "$adv_f" "$adv_remote" "$ADV_HEAD" "refs/remotes/$adv_remote/$ADV_NAME"; _rc3=$?
+      if [ "$_rc3" != 0 ]; then ADV_HEAD=""; ADV_NAME=""
+      elif [ -n "$LT_REF" ]; then ADV_HEAD=$LT_SHA; ADV_NAME=${LT_REF#refs/heads/}
+      elif [ "$LT_UNKNOWN" = 1 ]; then ADV_NAME=""; report "no local ref stands in for the branch runs land on: $LT_WHY"; fi
+      [ "$_rc3" != 1 ] || fail 9 "the landing branch this remote declares cannot be followed, so no record was graded against the tip runs land on, and the default branch is no substitute for it: $LT_WHY"
+    fi
     # 124 is the bound firing. Either call hitting it means this leg observed nothing it can trust.
     { [ "$_rc1" = 124 ] || [ "$_rc2" = 124 ]; } && ADV_RC=124
     # ...and ANY OTHER non-zero is a transport failure, which is also not an answer. Splitting 124 out
@@ -3999,11 +4013,16 @@ if [ -n "$KICKOFF_ENGINE" ]; then
     eng=$(tr -d '\r' < "$KICKOFF_ENGINE")
     grep -qF 'Step 5b' <<<"$eng" \
       || fail 12 "the kickoff engine declares no unattended hand-back, so a mandated run still halts at the READY card with nobody to answer it: $KICKOFF_ENGINE"
-    # BOTH DIRECTIONS. The hand-back is the exception; the stop is the default, and a change that
-    # deleted the stop would make every ATTENDED kickoff run on without asking. The literal prompt
+    # THE OPENING (TOOL-aProppedDoor-4). A kickoff that names no `--open-build` ends with no run, and with no
+    # run-state file neither the stop guard nor the question guard holds the build it starts. The verb's name
+    # is asserted, in the engine's TEXT; whether the step around it is right is a reader's question.
+    grep -qF -- '--open-build' <<<"$eng" \
+      || fail 12 "the kickoff engine never names --open-build, so a kickoff ends with no run and nothing holds the build it starts: $KICKOFF_ENGINE"
+    # BOTH DIRECTIONS. The stop stands only where no run can open, a project with a blank anchor among them,
+    # and a change that deleted it would start work there with no word and no record. The literal prompt
     # string is asserted, not the section heading — a heading survives a gutted body.
     grep -qF "Ready — say go and I'll start, or adjust any field." <<<"$eng" \
-      || fail 12 "the kickoff engine no longer carries the READY prompt string, so the DEFAULT stop is gone and every attended kickoff would run on unasked: $KICKOFF_ENGINE"
+      || fail 12 "the kickoff engine no longer carries the READY prompt string, so where no run can open a kickoff would start work with no word from the owner and no record: $KICKOFF_ENGINE"
     if [ -n "$KICKOFF_EXITS" ]; then
       # TOOL-aHonedRuleset-3: the exits MOVED to the contract, so the floor follows its subject
       # and counts in the INSTALLED protocol rather than in the engine. The arm stays inside the
@@ -4380,7 +4399,8 @@ if [ -f "$proto" ]; then
 fi
 
 # ---- 18: the kickoff step comes AFTER preflight in the Skill an agent reads. Invoked first,
-# ---- /session-kickoff halts at its READY card, which under a mandate nobody is present to answer.
+# ---- /session-kickoff opens the build itself, before this path has asked its waivers, or, where no run can
+# ---- open, halts at its READY card, which nobody is present to answer (TOOL-aProppedDoor-4).
 # ---- Two line numbers and a comparison — the shape region() already uses here and in the driver,
 # ---- for the reason recorded there: a TRANSPOSED pair satisfies a count-only check, and the
 # ---- driver's copy of that function truncated a file on exactly that.
@@ -4400,7 +4420,7 @@ if [ -n "$KICKOFF_ENGINE" ] && [ -f "$tmpl" ]; then
   elif [ -z "$kol" ]; then
     fail 18 "the Skill template never names /session-kickoff while this project declares a kickoff engine, and a missing step reads exactly like a deadlocked one on any count-based check: $tmpl"
   elif [ "$kol" -lt "$pfl" ]; then
-    fail 18 "the Skill template puts the kickoff step BEFORE --preflight, and kickoff invoked first halts at its READY card with nobody under a mandate to answer it: /session-kickoff at line $kol, --preflight at line $pfl in $tmpl"
+    fail 18 "the Skill template puts the kickoff step BEFORE --preflight, and a kickoff invoked first opens the build itself, or, where no run can open, halts at its READY card with nobody to answer it: /session-kickoff at line $kol, --preflight at line $pfl in $tmpl"
   fi
 fi
 

@@ -17,7 +17,8 @@ full call.
 
 A card whose last READY line is not `READY — none yet` is oriented (`kickoff.runs` at
 `no-ready-card`, a stand-in dRankedPlan arms): re-orient from its `## task`, `## read`, `## records`,
-`## classes`, `## open` and `## pockets`, then go to Step 5's hand-back, not re-running Steps 2 to 4.
+`## classes`, `## open` and `## pockets`, then go to Step 5, not re-running Steps 2 to 4. Its table sends
+a session inside a live run to Step 5b, which opens no second one.
 No such card → the full kickoff.
 
 ## Re-pointing a card to this tree

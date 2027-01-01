@@ -85,7 +85,12 @@ Cite ids, never line numbers.
 | [TOOL-aEvidencedLens-16](../builds/aEvidencedLens/BACKLOG.md) | OPEN | MED | — | 2026-10-05 | the build harness's Disposal stage reads a §3 edge as one-ended when… |
 | [TOOL-aFlaggedScaffold-3](../builds/aFlaggedScaffold/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-29 | govkit update CANNOT LAND A SOURCE GOV STARTED SHIPPING. Its… |
 | [TOOL-aFlaggedScaffold-5](../builds/aFlaggedScaffold/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-29 | govkit check CALLS A KIT ADOPTED ON THE EXIT CODE ALONE and never runs… |
+| [TOOL-aForeignRunner-4](../builds/aForeignRunner/BACKLOG.md) | OPEN | LOW | — | 2026-12-30 | THE TWO HISTORY LEGS FILL THEIR CACHES IN TWO COPIES OF ONE BLOCK.… |
+| [TOOL-aForeignRunner-5](../builds/aForeignRunner/BACKLOG.md) | OPEN | HIGH | — | 2026-12-30 | held red: suite improve selftest red at 391f0ab1 on the daily held job,… |
+| [TOOL-aForeignRunner-6](../builds/aForeignRunner/BACKLOG.md) | OPEN | HIGH | — | 2026-12-30 | held red: suite annotations-read self-test red at 391f0ab1 on the daily… |
 | [TOOL-aFrugalTurnstile-18](../builds/aFrugalTurnstile/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | a post-merge full bar enters the host turnstile through run-gates.sh… |
+| [TOOL-aFullMint-6](../builds/aFullMint/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | a comment of the verdict-epoch check says the kickoff manifest check… |
+| [TOOL-aFullMint-7](../builds/aFullMint/BACKLOG.md) | OPEN | LOW | — | 2026-12-29 | the filter of shipped sources by EPOCH_ROLES, which… |
 | [TOOL-aGradedDialect-6](../builds/aGradedDialect/BACKLOG.md) | OPEN | — | — | 2026-09-10 | a FIFTH copy of the lexicon armedness predicate lives outside the kit… |
 | [TOOL-aGradedDialect-7](../builds/aGradedDialect/BACKLOG.md) | OPEN | — | — | 2026-09-10 | two UNGUARDED load_conf calls in tools/lexicon/selftest.py, in the… |
 | [TOOL-aGradedDialect-9](../builds/aGradedDialect/BACKLOG.md) | OPEN | — | — | 2026-09-10 | NOTHING GATES A parser DECLARATION AGAINST A WHOLE FILE, and that gap… |
@@ -135,6 +140,11 @@ Cite ids, never line numbers.
 | [TOOL-aHoistedPass-40](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE KIT GATE'S IMPORT ALLOW-LIST IS A FOURTH HAND-TYPED SPELLING OF ITS… |
 | [TOOL-aHoistedPass-41](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE ONE NAMEABLE VERB DEBT THIS BUILD ADDED IS DEFERRED, NOT TAKEN. Of… |
 | [TOOL-aHoistedPass-42](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | TWO FILES THIS BUILD LANDED HAVE NO RUNNER ANYWHERE, which is… |
+| [TOOL-aHonedEdge-5](../builds/aHonedEdge/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE CHAIN BUILDS TAKE OVER PARTS OF THE IMPROVEMENT STEP, AND NONE OF… |
+| [TOOL-aHonedEdge-6](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A GATE COMMAND BEHIND A SHELL FUNCTION PASSES THE ROLE GUARD.… |
+| [TOOL-aHonedEdge-8](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE POSITION ENGINE DOES NOT SEE A UNIT BUILT IN ITS OWN PASS TREE.… |
+| [TOOL-aHonedEdge-9](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE AIM OFFERS A FILE WHOSE COMMAND CANNOT JUDGE A CHANGE.… |
+| [TOOL-aHonedEdge-15](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-28 | A MOVED LINE NUMBER READS AS CHANGED BEHAVIOUR. Some gates print places… |
 | [TOOL-aHonedLegs-6](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Give the three speed-ups standing checks and bring their prose into… |
 | [TOOL-aHonedLegs-7](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Replace the deviation join's per-row pickaxe logs with one history walk… |
 | [TOOL-aHonedLegs-8](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Run the acceptance matrix's install shapes concurrently, each in its… |
@@ -164,6 +174,9 @@ Cite ids, never line numbers.
 | [TOOL-aLapsedWaiver-4](../builds/aLapsedWaiver/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | HAND THE REMOTE TO THE GOV-FIRST WALK. In a clone with two remotes, no… |
 | [TOOL-aLeakedHandle-4](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | THE CARRIED SITES IN memory/project/substitution-fed-loops.txt ARE A… |
 | [TOOL-aLeakedHandle-5](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | A LEG KILLED WITH **NO DECLARED CEILING** STILL NAMES ONLY AN EXIT… |
+| [TOOL-aLeanOrder-2](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite loop budget fixtures red at f995d2c6 on the daily held… |
+| [TOOL-aLeanOrder-3](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite loop termination red at f995d2c6 on the daily held job,… |
+| [TOOL-aLeanOrder-4](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite row-grammar selftest red at f995d2c6 on the daily held… |
 | [TOOL-aLevelledCopy-4](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | tools/push-main.sh sets GIT_SSH_COMMAND whenever the environment has… |
 | [TOOL-aLevelledCopy-5](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | the eol-only predicate is spelled twice:… |
 | [TOOL-aLevelledCopy-6](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | WIRE-INTO-PROJECT.md's wiring-health paragraph lists what… |
@@ -181,7 +194,6 @@ Cite ids, never line numbers.
 | [TOOL-aMendedFleet-96](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | tools/drift-audit/drift_report.py keeps its own _read_defs_at_sha, a… |
 | [TOOL-aMendedFleet-106](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | OWNER TRIAGE OF THE AGED UNLABELLED ASKS. TOOL-aMendedFleet-14 deferred… |
 | [TOOL-aMendedFleet-107](../builds/aMendedFleet/BACKLOG.md) | OPEN | MED | — | 2026-10-05 | --dispatch check 49 refuses a pass declaring a generator together with… |
-| [TOOL-aMendedFleet-108](../builds/aMendedFleet/BACKLOG.md) | OPEN | MED | — | 2026-10-05 | the lander now mints kit versions into the landing merge (unit… |
 | [TOOL-aMendedFleet-109](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-06 | the vague-brief trial (unit TOOL-aMendedFleet-73) stopped at its pilot:… |
 | [TOOL-aMendedFleet-113](../builds/aMendedFleet/BACKLOG.md) | OPEN | MED | — | 2026-10-06 | the aMendedFleet closing review (findings 12 to 17) found four suites… |
 | [TOOL-aMendedFleet-114](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-06 | the aMendedFleet closing review (finding 21) found kickoff units graded… |
@@ -208,6 +220,8 @@ Cite ids, never line numbers.
 | [TOOL-aPacedTurnstile-13](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the fingerprint helper TOOL-aPacedTurnstile-5 S5 specifies is… |
 | [TOOL-aPacedTurnstile-15](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the unattended kit has no check that the PRIMARY tree is landable, and… |
 | [TOOL-aPairedSlots-10](../builds/aPairedSlots/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the health log's trim is a tail-and-mv copy-and-replace in the… |
+| [TOOL-aParaphrasedWitness-2](../builds/aParaphrasedWitness/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | THE ADOPTER-RULES SUCCESSOR KEEPS ITS BEFORE-IMAGE AT THE OLD STEP'S… |
+| [TOOL-aParaphrasedWitness-3](../builds/aParaphrasedWitness/BACKLOG.md) | OPEN | MED | — | 2026-12-29 | A RETIRED STEP'S PROGRAM IS NO LONGER FROZEN, THOUGH ITS SUCCESSOR RUNS… |
 | [TOOL-aPooledSweep-4](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THREE HELD SUITES ARE RED AT HEAD AND THIS BUILD DID NOT CAUSE ANY OF… |
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
@@ -234,6 +248,10 @@ Cite ids, never line numbers.
 | [TOOL-aPromptedMandate-7](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the leg's SOURCE-level no-write arm (check-unattended.test.sh) greps… |
 | [TOOL-aPromptedMandate-9](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | nothing in the driver's precondition chain has a timeout and the… |
 | [TOOL-aPromptedMandate-14](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-19 | marker-contract.test.sh gates the four readers of the generated… |
+| [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
+| [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
+| [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
+| [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
@@ -330,7 +348,6 @@ Cite ids, never line numbers.
 | [TOOL-aSmoothedDispatch-17](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | A CARRIAGE RETURN WRITTEN INLINE IN A SUITE ARGUMENT IS NOT A RELIABLE… |
 | [TOOL-aSmoothedDispatch-19](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | THE SHELL-HYGIENE SCANNER CREDITS ONE NAME PER LOCAL LINE.… |
 | [TOOL-aSmoothedDispatch-20](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | THE ROUTED-COMMITS LEG OUTGROWS ITS CEILING WHEN NO PUSH BASE IS SET. A… |
-| [TOOL-aSmoothedDispatch-23](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-11 | THE LANDING'S MINT IS NOT A FIXPOINT. Its first pass bumps a kit's… |
 | [TOOL-aSparedSpawn-20](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | the unit builder runs the govkit selfcheck and shell hygiene (a fork… |
 | [TOOL-aSparedSpawn-21](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | tools/memory-tree/check-arms.py compares each floored suite's declared… |
 | [TOOL-aSparedSpawn-22](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | a lint over the *.test.sh suites flags a fixture sleep <N> whose arm… |
@@ -342,6 +359,7 @@ Cite ids, never line numbers.
 | [TOOL-aSparedSpawn-29](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | the template size gate selftest leg gets a kit owner or a guard in… |
 | [TOOL-aSparedSpawn-30](../builds/aSparedSpawn/BACKLOG.md) | OPEN | MED | — | 2026-10-12 | run the six-bar width A/B with… |
 | [TOOL-aSparedSpawn-31](../builds/aSparedSpawn/BACKLOG.md) | OPEN | LOW | — | 2026-10-12 | owner action: set up a WSL2 mirror with bash… |
+| [TOOL-aSparedStart-4](../builds/aSparedStart/BACKLOG.md) | OPEN | LOW | — | 2026-12-28 | two hooks repeat a helper that format-guard.js already holds: the loose… |
 | [TOOL-aStagedLane-5](../builds/aStagedLane/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE INDEX-VERSUS-COMMIT SHAPE SURVIVES ONE FILE OVER.… |
 | [TOOL-aStandingWrit-2](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | SECURITY in landed code: the pinned BASE anchors on a remote-tracking… |
 | [TOOL-aStandingWrit-5](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | .githooks/pre-commit's branch guard fails CLOSED on a bogus… |
@@ -486,6 +504,7 @@ Cite ids, never line numbers.
 | [TOOL-dClosedLoop-2](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO CADENCE ITEM RUNS UNDER kits.host = os-scheduler.… |
 | [TOOL-dClosedLoop-3](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE REUSE BENCH REFUSES BOTH TRACKED CASE FILES.… |
 | [TOOL-dClosedLoop-4](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO LEG RUNS THE HOOK DISPATCHER'S SUITE. tools/runtime/dispatch.js runs… |
+| [TOOL-dClosedLoop-5](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE DEPARTURES REPORT STILL RUNS carries.py, WHICH dIndexedDesign… |
 | [TOOL-dDeclaredLoop-35](../builds/dDeclaredLoop/BACKLOG.md) | DEFERRED | MED | TOOL-dDeclaredLoop-34 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dDeclaredLoop-101](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE ABSENT-EXPANSION REFUSAL ADMITS A VALUE ON A CORE POINT.… |
 | [TOOL-dDeclaredLoop-102](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A NEW POLICY KEY LANDS WITHOUT ITS PRESET VALUES. v2:1421 lets no key… |
@@ -558,7 +577,6 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-69](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | SPECS OF aScoutedSeam OMIT LEGS THEIR FILES TRIP. Since… |
 | [TOOL-dFurnishedOrders-70](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | a deploy prefix of "." is accepted: apply lands every kit at the… |
 | [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
-| [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
 | [TOOL-dFurnishedOrders-76](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS.… |
 | [TOOL-dFurnishedOrders-77](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spawn-guard self-test red at 1142b3cb on the daily held… |
 | [TOOL-dFurnishedOrders-78](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite build-index selftest red at 1142b3cb on the daily held… |
@@ -637,18 +655,21 @@ Cite ids, never line numbers.
 | [TOOL-dHonouredPark-8](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review keys its convergence loop on --subject alone, so a build's… |
 | [TOOL-dHonouredPark-9](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The verdict-epoch bump is only ever discovered AFTER a red bar.… |
 | [TOOL-dHonouredPark-10](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | check 29 has no terminal-run exemption, so an ABORTED run that used the… |
-| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | MED | TOOL-dIndexedDesign-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
-| [TOOL-dIndexedDesign-18](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-16 | 2026-10-23 | THE CARRIES INSTRUMENT READS NO AMENDMENT. carries.py (the bootstrap… |
-| [TOOL-dIndexedDesign-19](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-10 | 2026-10-26 | THE repeat ROUTE READS A PLAYBOOK BY PATH. dKeptSession carries… |
-| [TOOL-dIndexedDesign-21](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | THE DESIGN AUDIT'S POLICY KEY IS READ AT THE LANDED REVISION.… |
-| [TOOL-dIndexedDesign-22](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | AN UNSET DERIVED-DEFAULT KEY IS A ROLES ERROR. TOOL-dBoundRoles-21 S1… |
-| [TOOL-dIndexedDesign-23](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-1 | 2026-10-28 | AN OWNING BUILD HAS NO WITNESS-READER CONTRACT TO ARM ITS STAND-IN… |
-| [TOOL-dIndexedDesign-25](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-9 | 2026-10-28 | THE SECTION TABLE KEYS ON THE ORDINAL. TOOL-dTotalRecall-9's sections… |
-| [TOOL-dIndexedDesign-26](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | MED | TOOL-dIndexedDesign-12 | 2026-10-28 | implements ADMITS NO PINNED CLAUSE. PLAY-dOrderedCharter-28 S3 allows a… |
-| [TOOL-dIndexedDesign-27](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-15 | 2026-10-28 | THE plan WORKFLOW HAS NO HARNESS. TOOL-dBoundRoles-1 S4 gives the plan… |
-| [TOOL-dIndexedDesign-28](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-14 | 2026-10-28 | THE ### Bug classes FIELD DOES NOT READ THE SCOUT.… |
-| [TOOL-dIndexedDesign-29](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | ROW F6 READS NO FEATURE-LEVEL RE-ENTRY. TOOL-dDeclaredLoop-13's row F6… |
-| [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
+| [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
+| [TOOL-dIndexedDesign-55](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE BUILD OWES ITSELF ITS COVERAGE READING. Under… |
+| [TOOL-dIndexedDesign-56](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE SCOPE SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-57](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE ACCEPTANCE CRITERIA SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-58](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE GATES SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-59](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE REUSE BENCH HAS NOT RUN ON ITS NEW HARNESS. TOOL-dIndexedDesign-5… |
+| [TOOL-dIndexedDesign-60](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE EXPERIMENT HARNESS CANNOT RUN AS A SUPERVISED ACT. The runtime… |
+| [TOOL-dIndexedDesign-61](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE FAN-OUT CHECKER DOES NOT GRADE THE EXPERIMENT HARNESS'S AGENT… |
+| [TOOL-dIndexedDesign-62](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. tools/runtime/shape.py… |
+| [TOOL-dIndexedDesign-64](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE PLACEMENT TABLE STILL HOLDS THE DESIGN ROUTE FOR THE OWNER.… |
+| [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
+| [TOOL-dIndexedDesign-66](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | TWO READERS END A SPEC'S ACCEPTANCE SECTION AT A HEADING INSIDE A… |
+| [TOOL-dIndexedDesign-67](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE BEHAVIOURS STAND BESIDE THE SHARED FORM THEY REPEAT.… |
+| [TOOL-dIndexedDesign-76](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-30 | NO SUITE ARM COVERS A SESSION RESOLVED BY A COMMIT.… |
+| [TOOL-dIndexedDesign-77](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-30 | A LANDING WHOSE ONLY KIT CHANGE IS A RED FIX CANNOT PUSH.… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |

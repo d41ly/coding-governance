@@ -4,6 +4,7 @@
 #   C1 no surviving {{PLACEHOLDER}}      C2 audit block present + parseable
 #   C3 anchor sha real + ancestor        C4 verify-paths tracked
 #   C5 no unaudited watch drift          C6 watch list alive
+#      (a change that moved `gov:kit <id>@<n>` version markers alone is no drift, so it owes no stamp)
 # Single source: CI, pre-commit, the manifest's gate fence, and the kickoff engine all invoke THIS
 # script — never hand-copy the checks. Spec: the manifest-ratchet design record in coding-governance.
 #
@@ -69,7 +70,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.54"   # gov:kit kickoff-manifest@1.54 — the registry id
+KIT_MANIFEST_VERSION="1.57"   # gov:kit kickoff-manifest@1.57 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -143,7 +144,7 @@ KICKOFF_TASK_SKELETON_1_4
 # spelled byte for byte; `### Limitations` and `### Reuse` follow them, so a reader grading the five in
 # order still finds them. Unlike TASK_SKELETON, nothing seals a copy of this against the constant.
 read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
-<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with that unit's spec after go -->
+<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with the build folder by the opening, or with that unit's spec where no run can open -->
 # Brief — <build>: <the build in a few words>
 
 **Serves:** research <FAMILY-slug-seq> [<FAMILY-slug-seq> …]
@@ -182,7 +183,7 @@ read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
 
 ## Owner confirmation
 
-Asked: <the hand-back question, verbatim>
+Asked: <the question put to the owner, verbatim>
 Answer: <the owner's reply, verbatim>
 
 <!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when the build changes, or, in a build with no run-state file, when that set changes -->
@@ -4500,6 +4501,50 @@ fi
 # ;-split, trimming, EMPTY ELEMENTS DROPPED (a stray ';' must never reach git as '' — fatal 128).
 splitspecs() { printf '%s\n' "$1" | tr ';' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' || true; }
 
+# A CHANGE THAT MOVED VERSION MARKERS ALONE IS NO DRIFT (KICK-aFullMint-2). A marker is `gov:kit <id>@<number>`.
+# Each line taken out is paired with the line that takes its place, and the pair is version-only where both
+# hold a marker and they are equal once each marker's number is masked, wherever that number stands on the line.
+# Everything the program does not know is content: an uneven hunk, a file added or removed, a mode, a binary
+# file, a missing final newline, and a git call that failed, which prints nothing. BINMODE keeps a CR that GNU
+# awk drops on Windows; an awk that does not know the variable ignores it.
+# The full leg of check 5 asks it of HEAD and of the commit that made the stamp HEAD carries, never of a merge and its
+# parents. A merge that keeps one side's files whole is left out of git's path walk, so no rule about parents sees what it
+# dropped. A patch with no line in it is content here, so the full leg asks first whether the two trees are equal.
+check_version_only_diff() { # diff-tree or diff-index · its revisions -> 0 where the patch over the watch list moved version markers and nothing else
+  local verb=$1; shift
+  git "$verb" -r -p -U0 --no-ext-diff --no-textconv --no-color --no-renames --ignore-submodules=none "$@" \
+    -- "${WATCH[@]}" 2>/dev/null | LC_ALL=C awk -v BINMODE=3 '
+    # The line with each marker number replaced by its id between newlines, which no line holds; "" with no marker.
+    function mask(s,   t, m, i, own, held, out) {
+      for (t = s; match(t, /gov:kit [a-z0-9-]+@[0-9]+([.][0-9]+)*/); t = substr(t, RSTART + RLENGTH)) {
+        m = substr(t, RSTART + 8, RLENGTH - 8); i = index(m, "@"); held = 1
+        if (!(substr(m, i + 1) in own)) own[substr(m, i + 1)] = substr(m, 1, i - 1)
+      }
+      if (!held) return ""
+      for (t = s; match(t, /gov:kit [a-z0-9-]+@[0-9]+([.][0-9]+)*|[0-9]+([.][0-9]+)*/); t = substr(t, RSTART + RLENGTH)) {
+        m = substr(t, RSTART, RLENGTH); out = out substr(t, 1, RSTART - 1)
+        if (index(m, "gov:kit ") == 1) { i = index(m, "@"); out = out substr(m, 1, i) "\n" substr(m, 9, i - 9) "\n" }
+        else out = out ((m in own) ? "\n" own[m] "\n" : m)
+      }
+      return out t
+    }
+    gone > 0 { if (substr($0, 1, 1) != "-") { bad = 1; exit }; was[++nw] = substr($0, 2); gone--; next }
+    come > 0 {
+      now = substr($0, 2); old = was[++nn]; key = mask(old)
+      if (substr($0, 1, 1) != "+" || key == "" || key != mask(now) || old == now) { bad = 1; exit }
+      come--; pairs++; next
+    }
+    /^@@ -[0-9]+(,[0-9]+)? [+][0-9]+(,[0-9]+)? @@/ {
+      gone = (split($2, a, ",") > 1) ? a[2] + 0 : 1; come = (split($3, b, ",") > 1) ? b[2] + 0 : 1
+      if (gone != come || gone == 0) { bad = 1; exit }
+      nw = nn = 0; next
+    }
+    /^(diff --git |index |--- |[+][+][+] )/ { next }
+    { bad = 1; exit }
+    END { exit (bad || gone || come || !pairs) ? 1 : 0 }'
+  [ "${PIPESTATUS[0]}/${PIPESTATUS[1]}" = 0/0 ]
+}
+
 WATCH=(); VPATHS=(); LA_SHA=""
 if [ "$BLOCK_OK" = 1 ]; then
   while IFS= read -r _s; do WATCH+=("$_s"); done < <(splitspecs "$WATCH_RAW")
@@ -4582,33 +4627,41 @@ if [ "$BLOCK_OK" = 1 ]; then
       SKIP_RANGE=1
     fi
 
-    # C5 — no unaudited drift (TOPOLOGICAL + STRUCTURAL): the newest watch-touching commit W must be
-    # an ancestor of (or equal to) the newest commit S that actually CHANGED the audit block's
-    # last-audit VALUE. Candidates come from a pathspec-FREE -G search (with the rename source in the
-    # diff, git's rename detection collapses a pure `git mv` of the manifest, which a pathspec-scoped
-    # search would mistake for a stamp); each candidate is then validated by comparing the block's
-    # stamp value at the commit vs its parent, so body decoy lines and block reorders never count.
-    # Residual (documented): a decoy edit in a commit predating the manifest's current path is
-    # accepted unvalidated — narrow, and it fails toward green only when combined with a later rename.
+    # C5 — no unaudited drift. V is the commit that introduced the last-audit VALUE HEAD carries, and the check
+    # is green exactly where the watched files at HEAD are those of V, version markers aside (KICK-aFullMint-2).
+    # The value finds one commit because it holds a time and a sha: a body decoy, a block reorder, a pure
+    # `git mv` and another side's own stamp each leave it alone, and a newer stamp that a merge threw away is
+    # another value. The search takes the oldest commit in topological order, so no date decides. `-m` reads a
+    # merge against each parent, so a stamp made in a merge is found, and `--no-patch` keeps `-m` from printing
+    # patches in newer gits. `--ancestry-path` leaves out a stamp picked onto a side that lacks the commit it
+    # names. The search reads no path, so a relocated manifest is found. The operator's log.diffMerges and
+    # textconv are set aside, because either can hide the commit.
+    # A stamp that no commit holds yet is one still to be committed: it vouches for the commit it names.
+    # Two trees are compared and no path walk is read, so a merge that drops an audited change is drift whether
+    # or not a marker moved. No V, or a git call that fails, is drift.
+    # Not seen: a stamp written over files nobody read. V's tree is taken at its word.
     if [ "$SKIP_RANGE" = 0 ]; then
-      W=$(git rev-list -1 "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null)
-      if [ -n "$W" ]; then
-        S=""
-        while IFS= read -r cand; do
-          [ -n "$cand" ] || continue
-          cur=$(git show "$cand:$MF" 2>/dev/null | blockstamp)
-          prev=$(git show "$cand^:$MF" 2>/dev/null | blockstamp)
-          if [ -z "$cur" ] || [ -z "$prev" ] || [ "$cur" != "$prev" ]; then S="$cand"; break; fi
-        done < <(git log --format=%H -G'^last-audit:' "$LA_SHA..HEAD" 2>/dev/null)
-        if [ -z "$S" ] || ! git merge-base --is-ancestor "$W" "$S" 2>/dev/null; then
-          files=$(git diff --name-only "$LA_SHA..HEAD" -- "${WATCH[@]}" 2>/dev/null | sed 's/^/  /')
-          fail 5 "watched files changed since last-audit with no re-stamp at/after the change:
-$files
+      drift=1
+      if V=$(git -c log.diffMerges=separate log --topo-order --ancestry-path -m --no-patch --no-textconv \
+               --format=%H -S"$LA" "$LA_SHA..HEAD" 2>/dev/null); then
+        V=${V##*$'\n'}
+        [ -n "$V" ] || [ "$(git show "HEAD:$MF" 2>/dev/null | blockstamp)" = "$LA" ] || V=$LA_SHA
+        if [ -n "$V" ] && { git diff-tree -r --quiet --ignore-submodules=none "$V" HEAD -- "${WATCH[@]}" 2>/dev/null \
+             || check_version_only_diff diff-tree "$V" HEAD; }; then drift=""; fi
+      else V=""; fi
+      if [ -n "$drift" ]; then
+        files=$(git diff --name-only "${V:-$LA_SHA}" HEAD -- "${WATCH[@]}" 2>/dev/null | sed 's/^/  /')
+        if [ -n "$V" ]; then from="The list compares HEAD with $V, whose watched files this stamp vouches for."
+        else from="Git found no commit that made this stamp, so the list compares HEAD with $LA_SHA, which it names."; fi
+        fail 5 "watched files changed since last-audit with no re-stamp at/after the change:
+${files:-  (none named: a git call failed, and a failed call reads as a change)}
+  $from
+  A merge may have dropped an audited change: where a file above lost one, restore it before you re-stamp.
   For each file, re-check the §B claims derived from it, update the manifest where stale, then
   re-stamp last-audit ($STAMP_SHA_RULE) — bundled with the watched change or as a follow-up in the
   same PR. After a merge that brought in watch-touching commits, the fresh post-merge audit +
-  re-stamp is the close."
-        fi
+  re-stamp is the close. A change that moved gov:kit version markers alone owes no stamp, so a
+  file above whose every change did only that needs no re-check."
       fi
     fi
 
@@ -4723,17 +4776,18 @@ $files
     # C5s — staged leg (deliberately narrowed: a blocking pre-commit cannot see a future follow-up
     # commit, so the bundle form is the only green path here). STRUCTURAL: the staged blob's block
     # stamp must differ from HEAD's — co-staging an unrelated manifest edit, or a body decoy line,
-    # does not count.
+    # does not count. A staged change of version markers alone owes no stamp, by the full leg's own test.
     sw=$(git diff --cached --name-only -- "${WATCH[@]}" 2>/dev/null)
     if [ -n "$sw" ]; then
       staged_stamp=$(git show ":$MF" 2>/dev/null | blockstamp)
       head_stamp=$(git show "HEAD:$MF" 2>/dev/null | blockstamp)
-      if [ -z "$staged_stamp" ] || [ "$staged_stamp" = "$head_stamp" ]; then
+      if { [ -z "$staged_stamp" ] || [ "$staged_stamp" = "$head_stamp" ]; } \
+         && ! check_version_only_diff diff-index --cached HEAD; then
         fail 5 "staged changes touch watched files:
 $(printf '%s\n' "$sw" | sed 's/^/  /')
   but the staged manifest's audit block does not update last-audit. Re-verify the §B claims these
   files feed, update the manifest where stale, and bundle the re-stamp into THIS commit
-  ($STAMP_SHA_RULE)."
+  ($STAMP_SHA_RULE). A change that moves gov:kit version markers alone owes no stamp."
       fi
     fi
   fi

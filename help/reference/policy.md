@@ -29,6 +29,22 @@ Which exception records excuse a core red: any well-formed record a session wrot
 core.exceptions = "owner-only-expiring"
 ```
 
+## `design.forks`
+<!-- usage: policy:design.forks e527b0d6 -->
+Who may resolve a spec's open fork: an agent, whatever the fork's class; an agent for a fact or a goal, while a preference waits for the owner; or the owner alone.
+
+```text
+design.forks = "preference-forks-park"
+```
+
+## `design.reentry`
+<!-- usage: policy:design.reentry cc2c80e9 -->
+What sends a changed feature back to its feature design instead of one unit's spec: a breaking interface change, changes that touch two or more units, a review that found a flaw across units, or a flag by the planner or the owner.
+
+```text
+design.reentry = ["interface-change", "planner-or-owner-flag"]
+```
+
 ## `attendance`
 Documented on [help/loop.md](../loop.md).
 
@@ -352,6 +368,46 @@ Which node keys may sign a peer-node verdict: one allowed-signers line per node,
 verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6zkT39tg7Apyf1k93ZQ2h2VvlYuK"]
 ```
 
+## `design.handoff`
+<!-- usage: policy:design.handoff d93b8930 -->
+What a unit's spec must show before Design hands it to Build: a READY derived state, that and a spec audit of its current revision for Tier-2, or today's floor.
+
+```text
+design.handoff = "ready-plus-audit"
+```
+
+## `design.overlap`
+<!-- usage: policy:design.overlap f4430fa0 -->
+What two live specs of different builds declaring one path do while no overlaps bullet acknowledges it: warn at spec-write and kickoff, fail the spec-token check, or show in LIVE.md alone.
+
+```text
+design.overlap = "refuse"
+```
+
+## `design.streams-when`
+<!-- usage: policy:design.streams-when 6c2af703 -->
+Whether Design's planner runs the planning workflow to group a build's units into streams: only where the build asks, on every build, or never.
+
+```text
+design.streams-when = "always"
+```
+
+## `design.coverage`
+<!-- usage: policy:design.coverage 900c96e8 -->
+What a design clause no spec carries, or a stale or dropped carrier, does at each spec revision and each Design exit: refuses it, warns with an ask to file, or is not read.
+
+```text
+design.coverage = "warn"
+```
+
+## `design.coverage.semantic`
+<!-- usage: policy:design.coverage.semantic cd2cccc8 -->
+When the coverage lens reads each spec against the clauses it carries: owed at every Design exit, owed only where the build declares a spec audit, or never.
+
+```text
+design.coverage.semantic = "with-spec-audit"
+```
+
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
@@ -578,10 +634,14 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (191)
+## `improve.close`
+Documented on [help/improve.md](../improve.md).
+
+## `improve.gates`
+Documented on [help/improve.md](../improve.md).
+
+## Not yet summarised (184)
 - `preset`
-- `design.forks`
-- `design.reentry`
 - `autonomy`
 - `attendance.scope`
 - `policy-file.guard`
@@ -677,11 +737,6 @@ tests.fixture-templates = "per-case"
 - `plan.unplaced`
 - `plan.triage`
 - `plan.kickoff`
-- `design.handoff`
-- `design.overlap`
-- `design.streams-when`
-- `design.coverage`
-- `design.coverage.semantic`
 - `deviation.gate`
 - `deviation.approval`
 - `help.explanation`

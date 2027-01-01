@@ -164,9 +164,13 @@ def run_unit_offer(repo, slug, unit, target) -> int:
 
 def read_decision_registers(repo, slug) -> list:
     """[(key, session)] of every decision register of `slug`: the remote's, fetched into this node's cache ref, else
-    this repository's own where it names no remote."""
+    this repository's own where it names no remote. No register, and the ladder's reason on stderr, where a declared
+    landing branch cannot be followed: the merge it is read after stands, so it does not raise."""
     ns = f"refs/gov/decisions/{slug}/"
-    remote = facts.resolve_remote(repo)[0]
+    remote, _branch, _observed, refusal = facts.resolve_remote(repo)
+    if refusal.startswith(".governance/landing-branch at "):
+        print(f"{SAY}: the decision registers of {slug} were not read · {refusal}", file=sys.stderr)
+        return []
     if remote:
         cache = f"refs/gov/remote/decisions/{slug}/"
         commit_queue.run_git(repo, "fetch", "-q", "--no-tags", "--no-write-fetch-head", remote, f"+{ns}*:{cache}*")

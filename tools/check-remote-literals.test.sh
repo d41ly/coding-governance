@@ -89,7 +89,7 @@ PFX="${KIT_REL:+$KIT_REL/}"
 GATE_SRC="$HERE/check-remote-literals.sh"
 [ -f "$GATE_SRC" ] || { echo "remote-literals.test: no gate at $GATE_SRC"; exit 2; }
 
-FLOOR_ASSERTIONS=47
+FLOOR_ASSERTIONS=58
 PASS=0
 FAIL=0
 add_pass() { PASS=$((PASS+1)); }
@@ -165,6 +165,11 @@ RED_TABLE="$TMPROOT/red.tsv"; GREEN_TABLE="$TMPROOT/green.tsv"
   # TOOL-dLadderedRemote-9: the list followed by more arguments, which is how this codebase calls git.
   printf '%s\n' "a list then keyword arguments|${PFX}kit/al.py|    subprocess.run([\"git\", \"remote\", \"show\", \"$N\"], check=True)"
   printf '%s\n' "an argv list|${PFX}kit/ac.py|    subprocess.run([\"git\", \"fetch\", \"--prune\", \"$N\", \"main\"])"
+  # TOOL-aNamedLanding-1: the landing shape, each half and the TOML population, over a remote no other shape names.
+  printf '%s\n' "a pointer read, the remote a variable|${PFX}kit/am.sh|hd=\$(git symbolic-ref -q \"refs/remotes/\$r/HEAD\")"
+  printf '%s\n' "a live read|${PFX}kit/an.py|    run_git(\"ls-remote\", \"--symref\", remote, \"HEAD\")"
+  printf '%s\n' "a live read, the flag first|${PFX}kit/ao.sh|FLAGS=--symref; git ls-remote \$FLAGS \"\$r\" HEAD"
+  printf '%s\n' "a pointer read in a TOML row|${PFX}kit/ap.toml|probe = [\"git\", \"rev-parse\", \"refs/remotes/zz/HEAD\"]"
 } > "$RED_TABLE"
 {
   printf '%s\n' "a *.test.sh file|${PFX}kit/x.test.sh|git update-ref refs/remotes/$N/main HEAD"
@@ -187,6 +192,10 @@ RED_TABLE="$TMPROOT/red.tsv"; GREEN_TABLE="$TMPROOT/green.tsv"
   printf '%s\n' "a python assignment with no spaces|${PFX}kit/ag.py|x=$N"
   printf '%s\n' "a js template comparing a variable|${PFX}kit/ah.js|const label = \`\${a.kind===$N ? 1 : 2}\`;"
   printf '%s\n' "a python key list|${PFX}kit/ai.py|FIELDS = [\"kit\", \"$N\"]"
+  # TOOL-aNamedLanding-1: what the landing shape passes over.
+  printf '%s\n' "a fixture writing the pointer|${PFX}kit/aq.sh|git symbolic-ref \"refs/remotes/\$r/HEAD\" \"refs/remotes/\$r/main\""
+  printf '%s\n' "a TOML comment|${PFX}kit/ar.toml|# the probe read refs/remotes/zz/HEAD"
+  printf '%s\n' "a TOML key whose value is that word|${PFX}kit/as.toml|source = \"$N\""
 } > "$GREEN_TABLE"
 # ---- RED: one shape per arm ------------------------------------------------------------------------
 k=0
@@ -199,7 +208,7 @@ while IFS='|' read -r shape rel line; do
   # FOREIGN_PREFIX_PROBE (TOOL-aRepatriatedFork-52 S1): the arm above ran the subject, and a probe stops here.
   if [ "${FOREIGN_PREFIX_PROBE:-0}" = 1 ]; then echo "foreign-prefix-probe: stopped after 1 arm"; [ "${FAIL:-0}" = 0 ] && echo "PASS (${PASS:-1} assertions)" || echo "FAIL (${PASS:-1} assertions)"; [ "${FAIL:-0}" = 0 ] && exit 0; exit 1; fi
 done < "$RED_TABLE"
-[ "$k" = 27 ] || add_fail "the RED table read as $k rows, not 27"
+[ "$k" = 31 ] || add_fail "the RED table read as $k rows, not 31"
 # The verdict line itself, which check-arms grades as this gate's refusal text.
 d="$TMPROOT/verdict"; build_repo "$d" || exit 2
 write_plant "$d" "${PFX}kit/verdict.sh" "git fetch $N main" || exit 2
@@ -214,7 +223,19 @@ while IFS='|' read -r what rel line; do
   write_plant "$d" "$rel" "$line" || exit 2
   arm "GREEN $what" 0 "remote-literals: clean" -- run_gate "$d"
 done < "$GREEN_TABLE"
-[ "$k" = 16 ] || add_fail "the GREEN table read as $k rows, not 16"
+[ "$k" = 19 ] || add_fail "the GREEN table read as $k rows, not 19"
+
+# ---- THE LANDING ROWS (TOOL-aNamedLanding-1): one listed file above, below and at its count, and a block's body --
+d="$TMPROOT/landing"; build_repo "$d" || exit 2
+LR=.githooks/straggler-guard.sh; LL="rhead=\"refs/remotes/\$r/HEAD\""
+write_plant "$d" "$LR" "$LL"$'\n'"$LL" || exit 2
+arm "a listed file one line over prints each of its lines" 1 "$LR:2:" -- run_gate "$d"
+arm "the landing verdict names the remedy" 1 "read the remote's HEAD beside the remote ladder" -- run_gate "$d"
+write_plant "$d" "$LR" "rhead=" || exit 2
+arm "a listed file one line short is a stale row" 1 "$LR: a stale LANDING_ROWS row says 1 line(s) and the file holds 0" -- run_gate "$d"
+write_plant "$d" "$LR" "$LL" || exit 2
+write_plant "$d" "${PFX}kit/block.sh" "# >>> gov_ref_sh -- a copy"$'\n'"$LL"$'\n'"# <<< gov_ref_sh" || exit 2
+arm "a listed file at its count, and a ladder block's body, are clean" 0 "remote-literals: clean" -- run_gate "$d"
 
 # ---- the population refuses to be vacuous ----------------------------------------------------------
 d="$TMPROOT/empty"

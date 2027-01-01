@@ -1136,7 +1136,8 @@ def check_frame_cases(state, handoff, root, sub):
     number; opening with `w` in place of `x` at either caller reds that caller's row. `rival-case`: a name
     taken under another letter case counts, so the next number is derived; listing with `glob` reds it where that minds
     the case, on Linux and macOS and not on Windows. `out-overwrites`:
-    `--out` twice leaves the second task. NOT CHECKED: two processes at once, which the plant stands in for."""
+    `--out` twice leaves the second task. `scaffold-texts` is `check_scaffold_case`'s. NOT CHECKED: two processes at
+    once, which the plant stands in for."""
     prompts = root / "mem" / "builds" / "fxFix" / "prompts"
     rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
                                                  "question=q", "--input", "spec=spec.md"))
@@ -1169,6 +1170,7 @@ def check_frame_cases(state, handoff, root, sub):
               "frame-valid exited %d printing %r with %r, the --framed-by render %d with %r, not two lines, the "
               "description and one file whose task equals that render's" % (rc, out, said, rc2, said2))
     builder = made[0].relative_to(root).as_posix() if made else rel
+    check_scaffold_case(state, handoff, root, sub, good)
 
     def write_variant(folder, name, body):
         """The writer's handoff copied into the build's `folder`, its task `body`, its marker naming that path and
@@ -1286,6 +1288,46 @@ def check_frame_cases(state, handoff, root, sub):
         held = lib.load_text(root / out_rel) if rc == 0 else ""
         check_arm(state, 24, out.strip() == out_rel and [s for s in specs if s in held] == [spec],
                   "out-overwrites (%s) exited %d with %r, not 0 with that task alone in %s" % (spec, rc, said, out_rel))
+
+
+def check_scaffold_case(state, handoff, root, sub, framing):
+    """Arm 24's `scaffold-texts` (TOOL-aLeanOrder-1 AC4) over `check_frame_cases`' fixture: a `gov-spec-writer` joins the
+    catalogue for this case alone, with an unfilled scaffold of the fixture's unit and a file named as the checker beside the kit.
+    Both routes place one `framing` on the same task, which holds the three texts, and the prompt writer's order holds them
+    inside its `### input:work-order` fence and nowhere outside one. Staged red with `render_handoff`'s call of
+    `render_scaffold_texts` removed. NOT CHECKED: the texts against a real scaffold, which arm 79 of the adopter
+    self-test does."""
+    kit = handoff.KIT_DIR
+    role, checker = kit / "agents" / "gov-spec-writer.agent.md", kit.parent / handoff.SPEC_CHECKER
+    spec = root / "mem" / "builds" / "fxFix" / "spec" / "2026-12-27-spec-PLAY-fxFix-1.md"
+    spec.parent.mkdir(exist_ok=True)
+    role.write_text("---\nname: gov-spec-writer\ndescription: d\ntools: Read, Write\nmodel: inherit\nworkflow: w1\n"
+                    "reads: input:spec?\nwrites: spec\nreturn: outcome:done, summary:text\n---\n\nBody.\n", encoding="utf-8")
+    checker.write_text("# stub\n", encoding="utf-8")
+    spec.write_text("# PLAY-fxFix-1 \u2014 t\n\n%s the goal>\n" % handoff.SCAFFOLD_MARKER, encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "."], capture_output=True, stdin=subprocess.DEVNULL,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    try:
+        given = ("--input", "spec=" + spec.relative_to(root).as_posix())
+        rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-spec-writer",
+                                                     "--input", "question=q", *given))
+        if rc:
+            check_arm(state, 24, False, "scaffold-texts: the prompt writer's render exited %d with %r" % (rc, said))
+            return
+        texts = (handoff.COMPLETE_TEXT.split("\n")[0], handoff.CLOSING_HEAD, handoff.BUDGET_HEAD)
+        order = lib.load_text(root / rel.strip())
+        bare = [line for _n, line in lib.read_unfenced_lines(order)]
+        check_arm(state, 24, all(t in order.split("\n") and t not in bare for t in texts),
+                  "scaffold-texts: the prompt writer's order holds %r of the three texts inside a fence"
+                  % [t in order.split("\n") and t not in bare for t in texts])
+        first, second, _made, tasks = run_frame_routes(handoff, root, sub, root / rel.strip(), "pw20", framing,
+                                                       ("--role", "gov-spec-writer", *given))
+        check_arm(state, 24, len(tasks) == 2 and tasks[0] == tasks[1] and all(t in tasks[0].split("\n") for t in texts),
+                  "scaffold-texts: frame exited %d with %r and --framed-by %d with %r, not one task holding the three "
+                  "texts" % (first[0], first[2], second[0], second[2]))
+    finally:
+        for p in (role, checker, spec):
+            p.unlink()
 
 
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a
@@ -2043,6 +2085,113 @@ def check_brief_heads_arm(state):
                 os.environ.pop("CLAUDE_CODE_SESSION_ID", None)
             else:
                 os.environ["CLAUDE_CODE_SESSION_ID"] = saved[5]
+
+
+def check_brief_texts_arm(state):
+    """Arm 31 (TOOL-aSelfIndexedClose-2 AC1, AC2): the two texts that order a record for `gov-spec-writer`, the fold
+    text of `unattended-unit.js` and step 6 of `SKILL.template.md`, each name every `brief:` key the role file
+    requires, and a brief built from the backticked headings a text names alone renders for the role over a git
+    fixture. The keys are read from the role file, and none at all fails, as does a cut whose opening or closing
+    phrase is gone. Each required heading is then taken out of its cut, and the arm must name that key and the
+    render refuse it. Each text also states the rule for the renders after the record's own, in the same words: they
+    pass the build's own brief, never the record. The rule taken out, its option left bare and its value turned to
+    the record must each read as no rule. With no workflows kit beside this one, a note prints and the Skill's text is
+    graded alone.
+    WHAT IT DOES NOT CHECK: whether a session writes the record as told, whether the copied sub-heads hold
+    anything, and a third text that would state the same rule."""
+    import handoff
+    role = "gov-spec-writer"
+    entries = [e for e in lib.load_roles(KIT_DIR)[role]["keys"]["reads"].split(",")
+               if lib.parse_read_key(e)[0].startswith("brief:") and not lib.parse_read_key(e)[1]]
+    wanted = {}   # key -> the heading that carries it, lower-cased, since the renderer minds no case in a sub-head
+    for entry in entries:
+        key = lib.parse_read_key(entry)[0]
+        wanted[key] = "## the prompt" if key == "brief:prompt" else "### " + key[len("brief:"):]
+    check_arm(state, 31, wanted, "%s requires no brief: key, so neither text was graded" % role)
+    # text -> its file's text, the phrase its cut opens with and the phrase that closes it
+    texts = {"SKILL.template.md": (lib.load_text(KIT_DIR / "SKILL.template.md"),
+                                   "6. on `diverged: true`", "dispatch the unit again")}
+    harness = "unattended-unit.js"
+    try:
+        source = lib.load_text(lib.resolve_kit_dir("workflows", harness, KIT_DIR) / harness)
+        texts[harness] = (re.sub(r"' \+[ \t]*\n[ \t]*'", "", source).replace("\\'", "'"),
+                          "It holds `**Serves:**", "When it returns, the spec")
+    except LookupError as e:
+        print("render_agents selftest: note — arm 31 grades the Skill's text alone: %s" % e)
+
+    def scan_heads(cut):
+        """The headings `cut` names in backticks, one after the word `no` left out."""
+        return re.findall(r"(?<!\bno )`(#{2,3} [^`]+)`", cut)
+
+    def scan_missing(cut):
+        """The required keys whose heading `cut` does not name."""
+        named = {h.lower() for h in scan_heads(cut)}
+        return [key for key, head in wanted.items() if head not in named]
+
+    own = "<the build's own brief>"
+
+    def read_rule(cut):
+        """The rule `cut` states for every later render, "" for none, or where any `--input prompt=` there is bare."""
+        m = re.search(r"very later render of the build passes `--input prompt=%s`, never that record,[^.;]* the record "
+                      r"it names" % re.escape(own), cut)
+        return m.group(0) if m and not re.search(r"--input prompt=(?!<)", cut) else ""
+
+    rules = {}   # text -> the rule its cut states
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        subprocess.run(["git", "init", "-q", str(root)], capture_output=True, stdin=subprocess.DEVNULL,
+                       env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        kit, _tool_root = build_fixture(root, {role: ("workflow: w1\nreads: %s\nwrites: none\n" % ",".join(entries), "")})
+        brief = root / "mem" / "builds" / "fxFix" / "prompts" / "brief.md"
+        brief.parent.mkdir(parents=True)
+
+        def render_brief(cut):
+            """What the render refused of a brief holding the headings `cut` names and a line in each; "" for nothing."""
+            heads = sorted(dict.fromkeys(scan_heads(cut)), key=lambda h: (h.startswith("### "), h == "## The brief"))
+            brief.write_text("# Brief\n\n" + "".join("%s\n\nfiller\n\n" % h for h in heads), encoding="utf-8")
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    handoff.render_handoff(root, "mem", root / "DOC.md", role, lib.load_roles(kit)[role]["keys"],
+                                           "fxFix", "PLAY-fxFix-1", None,
+                                           {"prompt": brief.relative_to(root).as_posix()}, None, [])
+            except lib.RolesError as e:
+                return str(e)
+            return ""
+
+        saved = handoff.KIT_DIR, handoff.WORK_ORDER, lib.read_policy_setting
+        handoff.KIT_DIR, handoff.WORK_ORDER = kit, KIT_DIR / lib.WORK_ORDER_REL
+        lib.read_policy_setting = lambda key, at, with_default=False: None
+        try:
+            for name, (text, opens, closes) in texts.items():
+                text = " ".join(text.split())   # a phrase or a heading may wrap
+                _before, found, cut = text.partition(opens)
+                check_arm(state, 31, found, "%s holds no %r, the phrase its cut opens with" % (name, opens))
+                cut, ended, _after = cut.partition(closes)
+                check_arm(state, 31, ended, "%s holds no %r after %r, the phrase its cut closes with" % (name, closes, opens))
+                if not (found and ended):
+                    continue
+                missing = scan_missing(cut)
+                for key in wanted:
+                    check_arm(state, 31, key not in missing, "%s names no `%s`, which %s requires as %s" % (
+                        name, wanted[key], role, key))
+                said = render_brief(cut)
+                check_arm(state, 31, not said, "%s: a brief of the headings it names was refused: %s" % (name, said))
+                for key in [k for k in wanted if k not in missing]:   # the arm's own failing case, per key
+                    less = re.sub("`%s`" % re.escape(wanted[key]), "", cut, flags=re.I)
+                    said = render_brief(less)
+                    check_arm(state, 31, scan_missing(less) == [k for k in wanted if k in missing or k == key]
+                              and any(ln.startswith(key + " — ") for ln in said.split("\n")),
+                              "%s: with `%s` taken out, the arm named %r and the render said %r" % (
+                                  name, wanted[key], scan_missing(less), said))
+                rules[name] = rule = read_rule(cut)
+                check_arm(state, 31, rule, "%s states no rule that every later render passes `--input prompt=%s`, "
+                                           "never that record, or leaves an `--input prompt=` bare" % (name, own))
+                for what, less in (("the rule taken out", cut.replace(rule, "")), ("a bare option", cut.replace(own, "")),
+                                   ("the record as its value", cut.replace(own, "<that record>"))):
+                    check_arm(state, 31, not read_rule(less), "%s: with %s, the arm still read a rule" % (name, what))
+            check_arm(state, 31, len(set(rules.values())) < 2, "the texts state two rules for a later render: %r" % rules)
+        finally:
+            handoff.KIT_DIR, handoff.WORK_ORDER, lib.read_policy_setting = saved
 
 
 #: Arm 4's guide (TOOL-dFurnishedOrders-8 S7): two `##` sections, the first holding a fenced `## ` line and a
@@ -3001,6 +3150,7 @@ def run_selftest():
     check_orienting_arm(state)
     check_spawn_commands_arm(state)
     check_brief_heads_arm(state)
+    check_brief_texts_arm(state)
     check_metrics_file_arm(state)
     check_close_pass_arm(state)
     check_close_kits_arm(state)

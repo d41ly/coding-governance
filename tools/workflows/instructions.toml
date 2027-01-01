@@ -660,7 +660,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.probe-policy"]
 budget = "block"
-text = "PROBE POLICY — repository {repo}, scratch directory {scratch}.\n- Establish every claim with a read-only command, and record the command and what it printed.\n- Run each section-6 criterion's own command or check when it is read-only and bounded, and record what it printed: a criterion already green before the unit is built cannot fail.\n- Grep the consumers of every name, value or path the spec renames, retires or changes.\n- Time a stated wall-clock goal once, when one run of it is bounded."
+text = "PROBE POLICY — repository {repo}, scratch directory {scratch}.\n- Establish every claim with a read-only command, and record the command and what it printed.\n- Run each `[section.acceptance]` criterion's own command or check when it is read-only and bounded, and record what it printed: a criterion already green before the unit is built cannot fail.\n- Grep the consumers of every name, value or path the spec renames, retires or changes.\n- Time a stated wall-clock goal once, when one run of it is bounded."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A finding that rests on an opinion costs a skeptic as much as a real one, so each claim must bring its command and its output."
 owner = "dWellOiledMachine"
@@ -686,6 +686,39 @@ text = "- Write temporary files only under a subdirectory of the scratch directo
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Unbounded or heavy commands from many agents at once can stall the machine, and the build can run the staged break later and safely."
 owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.coverage.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "Coverage: does each subject spec MEAN the design clauses it says it carries? The build's coverage join already finds a dropped, unbound or stale carrier, so report the one thing it cannot see: a carrier that keeps every token of its clause and contradicts it. A subject's clauses are the ids on its `**Carries:**` lines and the pinned ids of its `**Edges:** implements=` lines."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The join compares names and hashes, so a spec that says the opposite of its clause in the clause's own words passes it."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.tier2-review.coverage.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "- Read each clause's text from the design view, never from the spec. Find the parser with `git -C \"{repo}\" ls-files \"*design_lib.py\"`, and in {repo} run `python <parser> --design`, with no build named: its first line names the view file, whose row for the id holds the text.\n- Read the sections the clause rests on through `design_lib.py --section`: `python <parser> --section section.scope <spec>`, then `section.design` and `section.acceptance` the same way."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A spec that misread its clause quotes it wrongly too, so the lens compares the spec with the design's own words."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.tier2-review.coverage.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "- `Report` each statement of those sections that contradicts its clause as a finding of severity blocker, its claim holding the clause id, the clause's words and the spec's, and its evidence the two lines read. A spec that says less than its clause without denying it, or that carries no clause, is no finding of this lens."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A contradicted clause means the build would make the opposite of the design, and a reader needs both wordings to judge it."
+owner = "dIndexedDesign"
 
 [[unit]]
 tag = "unit.harness.tier2-review.walk-brief.p1"
@@ -911,7 +944,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.emit-spec"]
 budget = "block"
-text = "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"section 2 S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: []."
+text = "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"[section.scope] S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: []."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A finding without an address and evidence cannot be checked by the skeptic, who then has to do the finder's work again."
 owner = "dWellOiledMachine"
@@ -1914,6 +1947,17 @@ help = "A light review is cheap because it skips things, and later readers forge
 owner = "dWellOiledMachine"
 
 [[unit]]
+tag = "unit.harness.tier2-review.synth-coverage-only.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-coverage-only"]
+budget = "line"
+text = "Coverage: only - `the` {skipped} lens(es) were NOT run, and this record reads the carried clauses alone; do NOT describe this run as a spec audit."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A one-lens reading counts as no audit, and a report that forgets to say so would later be taken for one."
+owner = "dIndexedDesign"
+
+[[unit]]
 tag = "unit.harness.tier2-review.synth-intent-specs.p1"
 level = 6
 type = "constraint"
@@ -2508,7 +2552,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.ground"]
 budget = "block"
-text = "The ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's section 7 lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed."
+text = "The ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's `[section.gates]` section lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Git on Windows fails on long paths with a message that does not mention length, so clones get their own short home."
 owner = "dWellOiledMachine"
@@ -2728,7 +2772,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.spec-template"]
 budget = "line"
-text = " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather than a claim"
+text = " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its `[section.reuse-audit]` obligation with a real probe rather than a claim"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Template and tier decide which sections are graded, and a reuse section filled with a promise is the one that fails later."
 owner = "dWellOiledMachine"
@@ -2739,7 +2783,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.spec-criteria"]
 budget = "block"
-text = "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section 7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage."
+text = "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in `[section.gates]`, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A builder cannot run a suite, so a criterion that needs one would leave the unit unfinished however good the code is."
 owner = "dWellOiledMachine"
@@ -4686,3 +4730,62 @@ enforced-by = "none — a prompt line the agent reads; the return schema holds w
 help = "Without the names on file nobody can tell a new class from an old one, so the writer is told the form is closed for this run."
 owner = "dWellOiledMachine"
 
+# ---- plan-streams's prompt text (TOOL-dIndexedDesign-15) -----------------------------------------------------------
+# Every fixed line plan-streams.js hands its planner, scoped to the one `message.harness.plan-streams.planner` section
+# of the playbook kit's harness-prompt template. Edit a unit here, then re-render with
+# `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "`Group` the units of the build {slug} into streams that several node units can take at once. The repository is at {repo}: run every command below from there."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The planner role answers several questions about a plan, so the message says which one is being asked this time."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "First run `{planner} context {slug}`. It prints a `unit` line per unit, with its declared order and its write set, a `meets` line per pair whose write sets meet, then one `foreign` line per other build whose write sets meet this build's, with its overlaps and the unacknowledged ones counted. Your plan cannot sequence another build's unit, so a `foreign` line is no finding, and a list cut short there costs you nothing."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The command reads every spec of the build, so the planner does not open them one by one and miss a shared file."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Two units can run at once where they sit in two streams, whatever their orders, or in one stream at one `order`. So put two units a `meets` line names in ONE stream at different orders, and never let a unit whose write set is unknown run at once with another. Inside a stream keep the declared order. Plan every unit exactly once."
+enforced-by = "none — no gate grades the prompt; the write verb it names refuses a plan that breaks one of these"
+help = "Nothing holds one stream back until another is done, so two streams that touch the same file will collide."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Write the plan to a scratch file outside the repository, one `[[stream]]` table per stream, holding `name = \"<one lower-case word>\"` and `units = [{ id = \"<unit id>\", order = <n> }]`, an entry per unit. Then run `{planner} write {slug} --from <that file>`. On a finding it writes nothing and prints a line for each: revise the plan and run it again, at most three times in all."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The command writes the record itself, so a plan with a mistake in it never reaches the build folder."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Return `outcome` `grouped` with `record`, the path on the last line a clean `write` printed, and in `reason` why the units group as they do. Where no run was clean, return `outcome` `probe` with no `record`, and in `reason` the lines the last run printed, one per line and unchanged."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The caller passes the leftover findings on as they are, so a rewritten one could no longer be traced to its units."
+owner = "dIndexedDesign"

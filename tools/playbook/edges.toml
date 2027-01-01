@@ -42,10 +42,10 @@ cardinality = { per-source = "many", per-target = "many" }
 type = "implements"
 inverse = "implemented-by"
 from = ["any", "build"]
-to = ["feature", "spec"]
-pin = "none"
+to = ["feature", "spec", "family-id", "clause-id"]
+pin = "clause"
 status = "declared"
-declared-at = "gov:feature, the code record"
+declared-at = "gov:feature, the code record; a spec's **Edges:** line"
 cardinality = { per-source = "many", per-target = "many" }
 
 [[edge]]

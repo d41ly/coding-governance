@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** CLOSED · rev-12 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,21 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-38-deviation-384.md](../build/2026-11-05-build-TOOL-dIndexedDesign-38-deviation-384.md) | deviation | — |
 | [2026-11-05-build-TOOL-dIndexedDesign-38-deviation-385.md](../build/2026-11-05-build-TOOL-dIndexedDesign-38-deviation-385.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md](../build/2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md) | change | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-627.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-627.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-628.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-628.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-629.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-629.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-630.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-630.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-631.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-631.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-632.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-632.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-widen-35.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-widen-35.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-widen-42.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-widen-42.md) | widen | — |
+| [2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-46 |
@@ -26,7 +41,11 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-38-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -93,8 +112,9 @@ the stage `TOOL-dIndexedDesign-35` lands.
 
 ## 2. Scope (IN)
 
-Every item builds at this unit's pass on the code its unit built, unless it says "at the close". A
-"ledger note" is §4's rule.
+Every item builds at this unit's pass on the code its unit built, unless it says "at the close". S1, S5 to
+S8, S18, S30, S32 to S34 and S36 needed no code there: the passes of the units they land on had landed them,
+with the acts units 40, 41 and 53 place in those passes. A "ledger note" is §4's rule.
 
 - **S1** — id 1. Unit 16 AC6's base clause is superseded: the `plan_state` slice is compared across
   unit 16's own pass commit, its first parent against the commit itself, never against the base, because unit 9
@@ -144,8 +164,11 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   `tools/memory-tree/HYGIENE.template.md` gains the kind; the closed `<kind>` list above it is hand-written,
   so unit 16 S12's word there stays. Observed by AC7.
 - **S10** — id 22. Unit 2's record is bound `**Serves:** overlap <ids>`; `overlap` joins
-  `TYPED_RECORD_KINDS` and `KINDS`, `build_records.py`'s per-kind table, with the fields unit 2 §4's grammar
-  spells, so its `-overlap-<n>.md` home is policed both ways. The registry check wants a typed kind's row to
+  `TYPED_RECORD_KINDS` and `KINDS`, `build_records.py`'s per-kind table, so its `-overlap-<n>.md` home is
+  policed both ways. Unit 2 §4's grammar spells no keyed field and a typed kind needs one, so the table's row
+  requires, by the names TOOL-dIndexedDesign-46 S3 gives, `Policy`, the value of `design.overlap`, and
+  `Read at`, the commit read. The writer prints both as keyed lines in place of its one prose line, and the
+  pair rows stay unkeyed. The registry check wants a typed kind's row to
   read its fields from the factory, so unit 2 S7's `rows` row takes `form = "fields"`, the `source`
   `{prefix}/memory-tree/build_records.py:KINDS.overlap.required` and the typed id-rule, and the hand-written
   `<kind>` list gains the word. Observed by AC7.
@@ -155,13 +178,14 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   Observed by AC8.
 - **S12** — id 24. `resolve_policy_kit` in `tools/unattended/lib-unattended.sh`, beside
   `resolve_index_generator` and built on `resolve_kit_dir`: the policy kit's path, or
-  status 1 with nothing printed. Units 1, 2, 3 and 16's reads call it in place of `_hopy`/`_hopol`,
-  `_ovpy`/`_ovpol`, `$_pk` and the preflight's own resolution, and keep the literal
-  `policy.py" get <key>` text the reader-coverage arm counts. Each caller turns status 1 into its named
-  miss. Observed by AC9.
+  status 1 with nothing printed. The reads of units 1, 2 and 16 call it in place of a resolution of their
+  own, and keep the literal `policy.py" get <key>` text the reader-coverage arm counts. Unit 3's read of
+  `review.design` goes through the loop kit's `breakpoints.py` verb, which finds the policy kit itself, so the
+  driver resolves none for it. Each caller turns status 1 into its named miss. Observed by AC9.
 - **S13** — id 25. Unit 6's ref reader takes the tree through
   `tree_lib.read_git_output(root, ("ls-tree", "-r", "--name-only", sha, "--", <spec dir>))` and the
-  bodies through one `tree_lib.read_blobs_at` call, and spawns no `git show`. Observed by AC10.
+  bodies through one `tree_lib.read_blobs_at` call, and spawns no `git show`. The reader already took its
+  bodies in one call, so this pass moves the tree listing alone. Observed by AC10.
 - **S14** — id 29. `tools/workflows/README.md` names, where it lists the spec audit's five lenses, the
   coverage stage and the `coverage` argument, and in its `shape` bullet the field
   `coverage=<with|only|skip>`. The line's one grammar, `SHAPE_FIELDS` of `tools/memory-tree/shape_run.py`,
@@ -179,9 +203,11 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   none of it (§8 F4). Observed by AC13.
 - **S19** — id 35. review_replay's tag-keyed sections, every reader. The scoring core is
   `tools/workflows/replay_scorer.py`, whose `measure_recall` already compares by equality at window 0, which
-  a spec audit forces. What is left: `tools/workflows/review_replay.py#print_score` prints a tag after `:`,
-  not `:§`; and the section-ref and window-0 selftest expectations of both files, their docstrings and the
-  **Spec mode** paragraph of `tools/workflows/README.md` read tags. Observed by AC14.
+  a spec audit forces. The pass of TOOL-dIndexedDesign-9 landed the rest, and this pass keeps it:
+  `tools/workflows/review_replay.py#print_score` prints a tag as an address, in square brackets after the `:`
+  and with no section sign, the form the scorer reads back; and the section-ref and window-0 selftest
+  expectations of both files, their docstrings and the **Spec mode** paragraph of `tools/workflows/README.md`
+  read tags. Observed by AC14.
 - **S20** — id 36. The two tier-dependent prompt sites unit 9 S10 missed name tags:
   `unit.harness.tier2-review.probe-policy.p1` of `tools/workflows/instructions.toml` reads "each
   `[section.acceptance]` criterion's own command", its template re-rendered by
@@ -193,21 +219,27 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   AC8.
 - **S22** — id 40. A `--design-exit` exit other than 0 or 1 is a refusal: `check_design_exit` refuses at
   `--phase BUILDING` and `--dispatch` through S5's site naming the exit, and `derive_ready_state` prints
-  no token and returns non-zero, which every caller refuses. Observed by AC16.
+  no token and returns non-zero, which every caller refuses. With no loop kit beside the driver both verbs
+  refuse naming the exit. With one, the move crosses a step exit whose owner-gate read takes the same policy
+  file, so check 82, which cannot read `autonomy`, refuses it before the Design exit is read, and `--dispatch`
+  names the exit as written. Either way the phase stands. Observed by AC16.
 - **S23** — id 41. Unit 14's verdict adds a fourth test: an arm passes only when every dispatched case
   parsed, else `verdict <arm>: unarmed — parsed <n> of <d>`. An answer refused past the cap or for an
   unknown name counts as unparsed for its case and never refuses the run. Observed by AC17.
 - **S24** — id 42. Unit 9's twins, the awk at `unattended.sh`'s `plan_state`, `lib-unattended.sh`'s
   reader, `tools/runlog/model.py` and `check-recall.py`'s `S10_RE`, each skip fenced lines and strip a
-  trailing CR before matching; the codebase-map twin left the tree with its harness. Unit 9 S11's contract,
-  the fourth of `marker-contract.test.sh`, gains a CRLF row, and its fenced row expects "not a heading" of
-  every reader. Observed by AC18.
+  trailing CR before matching. They already did, so this pass changes no twin; the codebase-map twin left the
+  tree with its harness. It adds rows to the contract alone: unit 9 S11's, the fourth of
+  `marker-contract.test.sh`, gains its CRLF rows, and its fenced row expects "not a heading" of every reader.
+  Observed by AC18.
 - **S25** — id 43. Unit 12's `gov_tag.py bundle` wrapper treats any non-zero exit as a
   `DesignRefusal` naming the tag, the exit code and the stderr line, and bounds the call at
   `PROBE_TIMEOUT_SECONDS`, 30, a kill being a refusal. Observed by AC19.
 - **S26** — id 44. `--audit-pins` gains the verdict `blocked`, when the highest pin at or above the header
-  revision belongs to a record whose `## Verdict:` is `BLOCKED`; unit 1's hand-off refuses it under
-  `ready-plus-audit` with the remedy "revise and re-audit". Observed by AC20.
+  revision belongs to a record whose `## Verdict:` is `BLOCKED` and whose blockers name the unit, or name units
+  that cannot be told apart, an audit with no review-shape line that reads included. The one function the Design
+  exit asks, `tools/memory-tree/gen_build_index.py#read_blocked_units`, answers it, so both readers agree; unit 1's
+  hand-off refuses it under `ready-plus-audit` with the remedy "revise and re-audit". Observed by AC20.
 - **S27** — id 45. Unit 13's MUST test matches `<symbol>` as a whole token,
   `(?<![\w.-])<symbol>(?![\w-])`, on unfenced lines at the `**Index:**` sha; for a `.py`, `.sh` or `.js`
   path it also requires a definition shape on a non-comment line, and for any other file a key or
@@ -216,8 +248,10 @@ Every item builds at this unit's pass on the code its unit built, unless it says
   `:<a>-<b>` and stripped before `ls-files`, or a backticked command; prose is refused with its own
   finding text naming the form. Observed by AC21.
 - **S29** — id 47. Unit 8's fork join reds a `Class`, `Level` or `Resolver` value outside its closed set,
-  a `Pick` not among `Options`, and an F-item carrying `FACT-QUESTION` whose record's `Class` is not
-  `fact`; its population line adds "a goal class is self-declared". Observed by AC22.
+  a `Pick` not among `Options`, and either mismatch of the fact mark: an F-item carrying `FACT-QUESTION`
+  whose record's `Class` is not `fact`, and a record of `Class` `fact` whose F-item carries no such prefix. The
+  decompose fixture writes the prefix on each fact it plants. The join's population line adds "a goal class is
+  self-declared". Observed by AC22.
 - **S30** — id 48. Unit 20's revision binding reads every `*.md` of the build's `build/` folder at `rev`
   through `read_blobs_at` and selects by the first `**Serves:**` binding, so a misnamed
   `feature-design` record is refused at both bindings. Observed by AC23.
@@ -264,7 +298,7 @@ Every item builds at this unit's pass on the code its unit built, unless it says
 
 - **consumes-from** `TOOL-dIndexedDesign-1` — S4, S6, S12, S26, S35: its hand-off arms, `_hopy`, `--audit-pins`, its per-unit call and `item.design.ready`
 - **consumes-from** `TOOL-dIndexedDesign-2` — S4, S10, S11, S12, S21, S42: `--overlaps`, its record, `**overlaps**` payloads, `_ovpy` and `item.design.overlaps`
-- **consumes-from** `TOOL-dIndexedDesign-3` — S3, S7, S12: the `review.design` read and its refusal
+- **consumes-from** `TOOL-dIndexedDesign-3` — S3, S7, S12: the `review.design` read, which goes through the loop kit, and its refusal
 - **consumes-from** `TOOL-dIndexedDesign-4` — S17, S28: its cutoff key and evidence grammar
 - **consumes-from** `TOOL-dIndexedDesign-6` — S13, S15, S37: its ref reader, cutoff key and AC3
 - **consumes-from** `TOOL-dIndexedDesign-7` — S4, S31, S39, S41: its instrument and `item.design.unit-spec`
@@ -323,6 +357,7 @@ never its own `- AC` line.
 | `resolve_policy_kit` | shell function, `lib-unattended.sh` | `sh.function`, answered OK by `lexicon.py --suggest` |
 | `blocked` | `--audit-pins` verdict | none |
 | `coverage-lens`, `overlap` | registry rows, tuple members | none |
+| `Policy`, `Read at` | `overlap` record fields | none |
 
 ### Migration
 
@@ -330,27 +365,33 @@ None: the three cutoff keys ship blank in the passes that add them (unit 40), an
 
 ### Rollout
 
-The pass lands every item but S2 at order 17. S2 is one act after the landing (§8 F5); the window before it
+The pass lands every item but S2 at order 17, those §2 names as needing no code already standing there. S2 is one act after the landing (§8 F5); the window before it
 passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/design_lib.py`: S11, S13, S21, S25, S28, S29, S30, S42
+- `tools/memory-tree/design_lib.py`: S10, S11, S13, S21, S25, S28, S29, S42
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/build_records.py`, `tools/memory-tree/record-kinds.toml`: S9, S10, S27
 - `tools/memory-tree/gen_build_index.py`: S3, S26, S27
 - `tools/memory-tree/plan_streams.py`: S42
 - `tools/memory-tree/check-memory-hygiene.sh`, `tools/memory-tree/check-memory-hygiene.test.sh`: S21
 - `tools/memory-tree/marker-contract.test.sh`: S24
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S9
-- `tools/unattended/unattended.sh`, `tools/unattended/lib-unattended.sh`, `tools/unattended/unattended.test.sh`: S5 to S7, S12, S22, S24, S26, S35
-- `tools/runlog/model.py`, `tools/memory-recall/check-recall.py`: S24
-- `tools/workflows/review_replay.py`, `tools/workflows/README.md`: S14, S19
+- `tools/unattended/unattended.sh`, `tools/unattended/lib-unattended.sh`, `tools/unattended/unattended.test.sh`: S12, S22, S26, S35
+- `tools/check-spec-tokens.test.sh`: S10 and S42, its overlap arms, whose build slugs the slug grammar refuses
+  and which read the old value line
+- `tools/memory-tree/README.md`, and `tools/memory-tree/SPEC-TEMPLATE.template.md` with its render
+  `memory/TEMPLATE-SPEC.md`: the documents an author reads, which state the rules S21, S23, S27 and S28 change
+- `help/reuse.md`, `help/experiments.md`, `help/policy.md`: the same rules, and S26's
+- `tools/workflows/README.md`: S14, which writes this file alone, the review suite's shape arm being written by
+  TOOL-dIndexedDesign-16's pass
 - `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`, renders `tools/workflows/tier2-review.js` and `tools/workflows/unattended-build.js`: S20, S38
-- `tools/workflows/tier2-review.test.sh`: S14
 - `tools/workflows/instructions.toml`: S20
-- `tools/workflows/replay_scorer.py`: S19, S23
+- `tools/workflows/replay_scorer.py`: S23
 - `tools/loop/loop.toml`: S4
-- `memory/builds/dIndexedDesign/build/`: the ledger notes and unit 7's instrument (S31, S41)
+- `memory/builds/dIndexedDesign/build/`: the ledger notes, unit 7's instrument (S31, S41) and its measurement
+  record, read again since S31 changes what the instrument counts
+- `memory/project/shell-role.txt`, the shell ledger, with its widen record in the build's `build/` folder
 - `memory/builds/dIndexedDesign/reviews/`: S2's record
 
 ### Alternatives rejected
@@ -371,7 +412,7 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
   (§8 F1), for the rest of the run; AC2 shows whether the reading came.
 - testing — AC1 to AC27, by probe, fixture or ledger; the arms §7 declares.
 - migration — none (§4).
-- user docs — none under `help/`; `tools/workflows/README.md` is S14's and S19's.
+- user docs — `help/reuse.md`, `help/experiments.md` and `help/policy.md`; `tools/workflows/README.md` is S14's.
 
 ## 6. Acceptance criteria
 
@@ -410,7 +451,7 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
   and `--record tNope` each exit 2 writing nothing, as does `plan_streams.py write tNope`. Red when: the
   three joins disagree, a root payload acknowledges, or a bad slug writes.
 - **AC9** — When `grep -c "resolve_policy_kit" lib-unattended.sh unattended.sh` runs in the unattended kit,
-  it counts the definition and the four call sites, no `_hopy`, `_ovpy` or `_pk` assignment resolves
+  it counts the definition and one call site for each of units 1, 2 and 16, no `_hopy`, `_ovpy` or `_pk` assignment resolves
   the kit itself, and an absent policy kit makes the hand-off read refuse naming the miss. Red when: a
   caller resolves on its own.
 - **AC10** — When a `python -c` reads one fixture spec holding a multi-byte character at HEAD and at a
@@ -427,16 +468,17 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
   scratch clone whose default branch holds the pass tip, it is admitted, and a stub run of `plan-streams.js` without `roles` throws naming it. Red when: the hook
   denies the harness or a roleless call spawns.
 - **AC14** — When a `python -c` calls replay_scorer's `measure_recall` at window 0 on two spec-audit items in
-  one tagged section, it matches without a `TypeError`, and `print_score` prints `x.md:section.scope`.
-  Red when: tags meet window arithmetic or print after `:§`.
+  one tagged section, it matches without a `TypeError`, and `print_score` prints `x.md:[section.scope]`.
+  Red when: tags meet window arithmetic, or print bare or after `:§`.
 - **AC15** — When `grep -nE "section[- ][0-9]"` runs over tier2-review's `SPEC_LENSES` literal (by
   `sed -n '/^const SPEC_LENSES/,/^]/p'`), over the texts of its coverage, probe-policy and `emit-spec` units in
   `instructions.toml`, and over unattended-build's `FOLD the confirmed findings` order, it prints nothing, and `COVERAGE_BRIEF` holds `design_lib.py --section`.
   Red when: a tier-dependent number remains.
 - **AC16** — When `--phase BUILDING` and `--dispatch` run on a fixture whose committed policy file is
-  invalid, and again with the policy kit absent, both refuse naming the exit; and a `bash -x` trace of
-  `--phase BUILDING` over a three-unit roster shows one `--design-exit` run. Red when: an exit 2 admits,
-  or `--design-exit` runs per unit.
+  invalid, and again with the policy kit absent, by a driver copy with no loop kit beside it, both refuse
+  naming the exit; with the loop kit beside it the move is refused first by check 82, which cannot read
+  `autonomy`, the dispatch names the exit, and the phase stands. A `bash -x` trace of `--phase BUILDING` over a
+  three-unit roster shows one `--design-exit` run. Red when: an exit 2 admits, or `--design-exit` runs per unit.
 - **AC17** — When `python replay_scorer.py --experiment <manifest>` scores a planted run whose arm parsed
   10 of 47 cases with high precision, it prints `unarmed — parsed 10 of 47`. Red when: it prints `armed`.
 - **AC18** — When each S24 twin reads a scratch spec holding a tagged heading inside a fence and a
@@ -447,8 +489,8 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 - **AC19** — When `design_lib.py --bundle feature.nope-not-a-tag` runs with `gov_tag.py` stubbed to exit 1
   with a traceback, it exits non-zero naming the tag and exit 1. Red when: empty output reads clean.
 - **AC20** — When `gen_build_index.py --audit-pins tFix` reads a unit pinned at its revision by a record
-  whose `## Verdict:` is `BLOCKED`, it prints `blocked`, and `--dispatch` under `ready-plus-audit`
-  refuses it. Red when: it reads `current`.
+  whose `## Verdict:` is `BLOCKED` and whose blockers name the unit, or name units that cannot be told apart, it
+  prints `blocked`, and `--dispatch` under `ready-plus-audit` refuses it. Red when: it reads `current`.
 - **AC21** — When unit 13's grader reads MUSTs whose symbol is only in a comment and only inside a longer
   identifier, each exits 1, a MUST on a TOML key exits 0; and unit 4's grammar admits
   `BUILD-METHOD.md:34-37` and refuses `the table above` naming the form. Red when: presence passes, or
@@ -474,9 +516,10 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 
 `kit/dogfood doc parity` · `routed-commits selftest` · `pre-push run-log line` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `runlog selftest` · `run-gates run-log line` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `unattended kit gate` · `harness arms (fail branches armed or pinned)` · `drift-audit records` · `marker contracts` · `python resolver (behaviour + inline parity + idiom ban)` · `roles render wiring` · `spawn-guard self-test` · `review-replay selftest` · `govkit selftest` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `drift-audit selftest` · `scratch-guard self-test`
 
-New arm: tools/unattended/unattended.test.sh · covers AC9 AC16 · an absent policy kit and an invalid policy file under both verbs, staged by `check_design_exit` admitting on exit 2 · none
+The shape arm that parses a line carrying `coverage=only`, which AC11 rests on, landed with TOOL-dIndexedDesign-16's coverage stage, so this unit declares none.
+
+New arm: tools/unattended/unattended.test.sh · covers AC9 AC16 · an absent policy kit and an invalid policy file under both verbs, by a driver copy with no loop kit beside it, staged by `check_design_exit` admitting on exit 2 · none
 New arm: tools/memory-tree/marker-contract.test.sh · covers AC18 · the fourth contract's CRLF row and fenced row over every twin, staged by removing one twin's fence tracking · none
-New arm: tools/workflows/tier2-review.test.sh · covers AC11 · the shape arm parsing a line carrying `coverage=only`, staged by dropping the `SHAPE_FIELDS` entry · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**overlaps**` bullet with a root payload, staged by admitting any non-empty payload · none
 
 ## 8. Open questions
@@ -543,6 +586,10 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
 - rev-6 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S15, S18 · §3 Edges · §4 Evidence, Files touched · §5 security · §6 AC12 · §8 F4 · the external edge re-cites `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/breakpoints.py#read_stage_review` and drops the wait, S18's `plan` entry change moves to TOOL-dIndexedDesign-15 S10, read through the existing consumes-from edge, and the `cutoff_keys_armed` pin is re-cited to `tools/drift-audit/drift_report.py#build_cutoff_keys_armed` in place of line numbers the checker refuses, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 27, 36.
 - rev-8 · 2026-12-26 · §2 S1 to S4, S7 to S10, S12, S14, S15, S19, S20, S24, S35, S40, S42 · §3, its Edges · §4 · §5 · AC2, AC4 to AC6, AC11 to AC15, AC18 · §7 · §8 F5 · §10 · the spawn guard admits only a landed harness, so S2 runs after the landing; S7 and S8 are served; one of S4's items holds a stand-in row; the census, the cutoff pin, the shape grammar, the scorer and the prompts have new homes; the leg line gains `govkit selftest`; units 2 and 15 write the witness of the overlaps and streams items, so S4 writes two, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-9 · 2026-12-27 · §2 preamble, S10, S12, S13, S19, S22, S24, S29 · §3 Edges · §4 Inventory, Rollout, Files touched · §5 user docs · AC9, AC14, AC16 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-627`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-628`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-629`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-630`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-631`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-632`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633` against the pass commit fdeaf90599: `print_score` keeps the bracketed tag TOOL-dIndexedDesign-9 landed; the policy resolver serves the reads of units 1, 2 and 16; with the loop kit the move is refused first by check 82; the fork join reds either mismatch of `FACT-QUESTION`; the overlap record requires `Policy` and `Read at`; Files touched gains the paths the repairs needed, `help/policy.md` among them as that commit holds it, and drops those the pass left alone; and the items earlier passes landed are named, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
+- rev-10 · 2026-12-27 · §4 Files touched · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658` against the pass commit fdeaf90599: S14 wrote the workflows README alone, so the review suite leaves Files touched and its arm line leaves §7, TOOL-dIndexedDesign-16's pass having written both, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-11 · 2026-12-27 · §2 S26 · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700` against TOOL-dIndexedDesign-16's pass commit 3c71f4f323: `--audit-pins` reads `blocked` for the units the record's blockers name, or for every unit it pins where those cannot be told apart, as the Design exit does, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
+- rev-12 · 2026-12-27 · §6 AC20 · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703` against TOOL-dIndexedDesign-16's pass commit 3c71f4f323: the criterion carries the condition S26 gained at rev-11, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
 
 ## 10. Reuse audit
 

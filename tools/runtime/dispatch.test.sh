@@ -75,6 +75,28 @@ check_case "AC2 a warn pack answering exit 2 admits the call, contexts joined" "
 run_dispatch PreToolUse '{"session_id":"s1","tool_name":"Read","tool_input":{}}'
 check_case "AC2 a call no pack's matcher takes runs nothing" "$([ "$RC" = 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
 
+# ---- TOOL-aSparedStart-1 AC1, AC2: a row naming a `needs-env` variable is not started where it is unset or empty.
+# ---- The pack leaves a mark, then refuses or exits 1; each skip is paired with the same row run with the variable
+# ---- set, so a pack that never ran for another reason is seen. RED against a dispatcher with no skip line.
+printf '%s\n' 'require("fs").writeFileSync(require("path").join(process.env.CLAUDE_PROJECT_DIR, "ran-need"), "x")' \
+  'if (process.env.FX_NEED_EXIT === "1") process.exit(1)' \
+  'process.stderr.write("BLOCKED by need\nrule — scratch-root\n"); process.exit(2)' > "$FX/packs/need.js"
+NEED_ROW=$(render_row need refuse closed 20000)
+run_need() { rm -f "$FX/ran-need"; run_dispatch PreToolUse "$BASH_CALL"; [ -f "$FX/ran-need" ] && RAN=1 || RAN=0; }
+write_table PreToolUse "${NEED_ROW%\}}, \"needs-env\": \"GOV_ACT\"}"
+for code in 2 1; do
+  before=$(measure_failures)
+  FX_NEED_EXIT=$code run_need
+  check_case "AS1 AC1 GOV_ACT unset: a needs-env pack that would exit $code never starts and the call is admitted" "$([ "$RC $RAN" = "0 0" ] && echo 1 || echo 0)"
+  GOV_ACT='' FX_NEED_EXIT=$code run_need
+  check_case "AS1 AC1 GOV_ACT empty: a needs-env pack that would exit $code never starts and the call is admitted" "$([ "$RC $RAN" = "0 0" ] && [ "$(measure_failures)" = "$before" ] && echo 1 || echo 0)"
+  GOV_ACT=act-000000000000 FX_NEED_EXIT=$code run_need
+  check_case "AS1 AC2 GOV_ACT set: the same pack exiting $code runs and the call is refused" "$([ "$RC $RAN" = "2 1" ] && echo 1 || echo 0)"
+done
+write_table PreToolUse "$NEED_ROW"
+run_need
+check_case "AS1 AC2 a row without needs-env runs with GOV_ACT unset" "$([ "$RC $RAN" = "2 1" ] && echo 1 || echo 0)"
+
 # ---- TOOL-dWellOiledMachine-31 AC2: the refusal line. RED against a dispatcher that passes the pack's reason
 # ---- through: the declared line is missing there, and an undeclared rule's refusal passes as the pack's own.
 write_table PreToolUse "$(render_row refuse refuse closed 5000)"

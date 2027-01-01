@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.46   # gov:kit check-wiring@1.46 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.49   # gov:kit check-wiring@1.49 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -947,17 +947,103 @@ resolve_trusted_hooks() { # -> the trusted copy's directory, <git-common-dir>/go
   [ -n "$c" ] || return 1
   printf '%s/gov/hooks\n' "${c%$'\r'}"
 }
+# The remote ladder (TOOL-aNamedLanding-1), carried inline: this checker ships alone.
+# >>> remote_ladder_sh -- canonical copy: resolve-remote.sh in the gov lib dir (byte-identical; gated)
+# resolve_remote_sh -> RR_REMOTE RR_BRANCH RR_OBSERVED RR_WHY, rc 0; rc 1 with RR_WHY on a refusal.
+# The ladder, row for row, is resolve_remote.py in the gov lib dir: GOV_REMOTE, else the current
+# branch remote unless it is ".", else the ONLY remote; several and none chosen, or a name that is
+# no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
+# is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
+# RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_oid _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_oid=${_rl_row#* blob }; _rl_oid=${_rl_oid%%[[:space:]]*}; _rl_text=""
+      # Bash drops a NUL byte from what it captures, so one is counted first, and leaves the text empty to be refused.
+      if [ "$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null | tr -dc "\\0" | wc -c)" -eq 0 ]; then
+        _rl_text=$("$_rl_git" cat-file blob "$_rl_oid" 2>/dev/null) || return 1
+      fi ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
+resolve_remote_sh() {
+  local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_HEAD=""; RR_LANDING=""; RR_WHY=""
+  _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
+  _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
+  _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
+  [ -n "$_rr_list" ] || _rr_list=none
+  # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous.
+  _rr_cur=$("$_rr_git" symbolic-ref --quiet HEAD 2>/dev/null) || _rr_cur=""
+  case "$_rr_cur" in refs/heads/?*) _rr_cur=${_rr_cur#refs/heads/} ;; *) _rr_cur="" ;; esac
+  if [ -z "$RR_REMOTE" ] && [ -n "$_rr_cur" ]; then
+    RR_REMOTE=$("$_rr_git" config "branch.$_rr_cur.remote" 2>/dev/null) || RR_REMOTE=""
+    _rr_how="branch.$_rr_cur.remote"
+    [ "$RR_REMOTE" != . ] || RR_REMOTE=""
+  fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -eq 1 ]; then RR_REMOTE=$_rr_names; fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -gt 1 ]; then
+    _rr_where="a detached HEAD"; [ -z "$_rr_cur" ] || _rr_where="branch $_rr_cur"
+    RR_WHY="cannot choose a remote: GOV_REMOTE is unset, $_rr_where has no configured remote, and this repository has $_rr_n remotes ($_rr_list). Name it: export GOV_REMOTE=<remote>."
+    return 1
+  fi
+  # A name holding whitespace is no remote: `grep -F` would split it into several patterns.
+  case "$RR_REMOTE" in *[[:space:]]*) _rr_bad=1 ;; *) _rr_bad=0 ;; esac
+  if [ -n "$RR_REMOTE" ] && { [ "$_rr_bad" = 1 ] || ! printf "%s\n" "$_rr_names" | grep -qxF -- "$RR_REMOTE"; }; then
+    RR_WHY="$_rr_how names $RR_REMOTE, which is no remote of this repository ($_rr_list). Name one that is: export GOV_REMOTE=<remote>."
+    RR_REMOTE=""
+    return 1
+  fi
+  if [ -n "$RR_REMOTE" ]; then
+    _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
+    # RR_HEAD is the tracking ref <remote>/HEAD names, a declaration there or not, for a caller that fetches it.
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_HEAD=$_rr_head; RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
+  fi
+  RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
+  return 0
+}
+# <<< remote_ladder_sh
 resolve_default_ref() { # -> the default branch's ref the copy is taken from; rc 1 + a reason on stdout
-  local remotes n remote="${GOV_REMOTE:-}" branch="${GOV_DEFAULT_BRANCH:-}" head
+  local remotes n remote="${GOV_REMOTE:-}" branch="${GOV_DEFAULT_BRANCH:-}"
   remotes=$(git remote 2>/dev/null) || remotes=""
   n=$(grep -c . <<<"$remotes" || true)
   [ -n "$remote" ] || [ "$n" != 1 ] || remote=$remotes
   if [ -z "$remote" ] && [ "$n" -gt 1 ]; then
     echo "this clone has $n remotes and GOV_REMOTE names none of them"; return 1
   fi
-  if [ -n "$remote" ] && [ -z "$branch" ]; then
-    head=$(git symbolic-ref -q "refs/remotes/$remote/HEAD" 2>/dev/null) || head=""
-    branch=${head#"refs/remotes/$remote/"}
+  # The branch is the ladder's, for the remote chosen here (TOOL-aNamedLanding-1). A name `git remote` does not
+  # list is not handed over: the ladder would refuse it, where this function goes on to a local branch.
+  if [ -n "$remote" ] && [ -z "$branch" ] && grep -qxF -- "$remote" <<<"$remotes"; then
+    GOV_REMOTE=$remote resolve_remote_sh || { printf '%s\n' "$RR_WHY"; return 1; }
+    branch=$RR_OBSERVED
   fi
   branch=${branch:-main}
   if [ -n "$remote" ] && git rev-parse -q --verify "refs/remotes/$remote/$branch^{commit}" >/dev/null 2>&1; then
@@ -1231,13 +1317,23 @@ else:
 # TOOL-dWellOiledMachine-31 S4: the refusal rules both ways, per directory of a refusing row's script. The
 # sources are the tracked files directly in that directory, *.test.* excluded (§8 F3); a rule line is a
 # "rule — <rule>" string literal, the rule followed by an escaped newline or a closing quote, so prose that
-# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule, or
-# whether a remedy is one its actor can perform.
+# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule,
+# whether a remedy is one its actor can perform, or, in a source that composes its rule line (COMPOSED below):
+# - an undeclared rule: a composing source that holds one is not seen;
+# - what a quoted string is for: in a composing source, one that merely equals a declared rule's name counts as
+#   its spelling. act-binding.js also returns ["shape"], so the loss of its shape deny would not be seen.
 RULE_LIT = re.compile(r"rule \u2014 ([a-z][a-z0-9-]*)(?=\\n|[\"'\x60])")
 # TOOL-dWellOiledMachine-21 S8: a refusal rendered from a message table spells its rule as the third segment
 # of the quoted key opening a renderRefusal( or render_refusal( call, `hooks.<pack>.<rule>`, any `.<site>`
 # after it ignored. A renderMessage( call ends in no rule line, so it spells none.
 REFUSAL_CALL = re.compile(r"\b(?:renderRefusal|render_refusal)\(\s*[\"'\x60]hooks\.[a-z0-9][a-z0-9-]*\.([a-z][a-z0-9-]*)(?:\.[a-z0-9-]+)*[\"'\x60]")
+# TOOL-aSkippedRung-2: a source composes its rule line where the rule joins it at run time: "rule — " then a
+# closing quote and a plus sign, a %s, or a { or ${ placeholder. There a declared rule is spelled where the source
+# holds it whole between two equal quotes, and only if the command of a pack declaring that rule names the source
+# as a whole path segment or word: act-binding.js by its script, inflight.py as the argument of pyrun.sh. A sibling
+# no such command names spells nothing by a quoted name: breaker.py quotes "breaker-open", act_binding.py every
+# act-binding rule, and neither is the source that refuses.
+COMPOSED = re.compile(r"rule \u2014 (?:[\"'\x60]\s*\+|%s|\$?\{)")
 declared, rule_n, refusing = {}, 0, 0
 for ev, rows in events.items():
     for r in rows if isinstance(rows, list) else []:
@@ -1250,7 +1346,8 @@ for ev, rows in events.items():
             reds.append(f"the {ev} pack {r.get('name')} refuses and " + ("names no script" if not found else "declares no refusal rule"))
             continue
         rule_n += len(rules)
-        declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x) for x in rules)
+        words = set(re.findall(r"[^/\\\s\"']+", str(r["command"])))
+        declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x, words) for x in rules)
 if declared:
     import subprocess
     ls = subprocess.run(["git", "ls-files", "-z", "--", *declared], capture_output=True, text=True, encoding="utf-8")
@@ -1260,14 +1357,15 @@ if declared:
             try:
                 with open(f, encoding="utf-8", errors="replace") as fh:
                     src = fh.read()
-                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src):
+                    held = [x for _p, x, words in declared[os.path.dirname(f)] if os.path.basename(f) in words and any(f"{q}{x}{q}" in src for q in "\"'\x60")] if COMPOSED.search(src) else []
+                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src) + held:
                         spelled.setdefault((os.path.dirname(f), x), f)
             except OSError:
                 pass
     for d, pairs in declared.items():
-        names = {x for _p, x in pairs}
-        reds += [f"the pack {p} declares refusal rule {x}, which no source in {d} spells as a rule line" for p, x in pairs if (d, x) not in spelled]
-        reds += [f"{f} spells refusal rule {x}, which no refusing pack whose script sits in {d} ({', '.join(sorted({p for p, _x in pairs}))}) declares"
+        names = {x for _p, x, _w in pairs}
+        reds += [f"the pack {p} declares refusal rule {x}, which no source in {d} spells as a rule line" for p, x, _w in pairs if (d, x) not in spelled]
+        reds += [f"{f} spells refusal rule {x}, which no refusing pack whose script sits in {d} ({', '.join(sorted({p for p, _x, _w in pairs}))}) declares"
                  for (sd, x), f in sorted(spelled.items()) if sd == d and x not in names]
 refusal_pop = f"{rule_n} refusal rule(s) over {refusing} refusing pack(s)"
 for m in reds:
@@ -1348,6 +1446,7 @@ matchers_of || :
 # child's environment overflows a Windows environment block, so no child git starts (measured).
 unset _LS _LS_NAMES _LS_OK _LS_ATTRS _LS_ATTRS_OK _LT _LT_READ
 _LS=""; _LS_NAMES=""; _LS_OK=""; _LS_ATTRS=""; _LS_ATTRS_OK=""; _LT=""; _LT_READ=""
+unset _WG; _WG=""   # the answer `check_write_gate` keeps, reset for the same reason
 read_tree_listing() { # -> _LS, the index as `ls-files -s` prints it; _LS_NAMES, its paths framed by newlines
   local nl=$'\n' names
   _LS=$(git ls-files -s 2>/dev/null) || return 0
@@ -2147,6 +2246,20 @@ check_ssh_keepalive() {
   fi
 }
 
+# --- the question checks P and S share: is the write gate wired here ----------------------------------
+# WIRED means a PreToolUse scratch-guard group fires on a WRITE tool (TOOL-aRoutedQuill-12 S3): the
+# Bash-only command guard and the SubagentStart context carry the same marker and gate no write.
+# ASKED ONCE PER RUN (TOOL-aForeignRunner-2): the routed arm asks on every machine and the skill arm
+# only where the kickoff skill is absent, so a second pipeline there forked more on CI than on a
+# developer's node. Call it in the main shell: an answer kept inside `$(…)` or a pipeline dies there.
+check_write_gate() { # -> 0 where a PreToolUse scratch-guard group fires on a write tool; asked once per run
+  if [ -z "$_WG" ]; then
+    _WG=no
+    matchers_of scratch-guard.js '' PreToolUse 2>/dev/null | grep -qwE 'Edit|Write|MultiEdit|NotebookEdit' && _WG=yes
+  fi
+  [ "$_WG" = yes ]
+}
+
 # --- Check P: the write gate is ARMED — ROUTED_PATHS and ROUTED_COMMIT_CUTOFF (TOOL-aRoutedQuill-5 S7)
 # A wired gate reads its product paths from `.memory-tree.conf`, and an UNARMED conf refuses every
 # write: a gate that refuses everything looks, from the settings file, exactly like one that works.
@@ -2164,9 +2277,7 @@ check_ssh_keepalive() {
 # confirmed is a decision, not a fact this arm can measure — or that the leg is wired at all.
 check_routed() {
   local gated="" conf out rp cut e c why="" arm frag hookjs reason
-  # GATED means a PreToolUse scratch-guard group fires on a WRITE tool (TOOL-aRoutedQuill-12 S3): the
-  # Bash-only command guard and the SubagentStart context carry the same marker and gate no write.
-  matchers_of scratch-guard.js '' PreToolUse 2>/dev/null | grep -qwE 'Edit|Write|MultiEdit|NotebookEdit' && gated=yes
+  check_write_gate && gated=yes
   first_of "$(resolve_receipt_path memory-tree adopt-memory-tree.sh)" "$(resolve_kit_file memory-tree adopt-memory-tree.sh)" >/dev/null; arm=$_first_of
   arm="bash ${arm:-<memory-tree kit>/adopt-memory-tree.sh} --arm-routing"
   first_of .memory-tree.conf >/dev/null; conf=$_first_of
@@ -2352,7 +2463,7 @@ check_skill_install() {
     # TOOL-aRoutedQuill-5 S9. A GATED repository needs the skill: the write gate's refusal names
     # /session-kickoff as its remedy, so a gate wired on a machine without it refuses every product
     # write with a remedy nobody here can run. Everywhere else the absent install stays a skip.
-    if matchers_of scratch-guard.js '' PreToolUse 2>/dev/null | grep -qwE 'Edit|Write|MultiEdit|NotebookEdit'; then
+    if check_write_gate; then
       echo "UNWIRED  skill     — the write gate is wired here and /session-kickoff is not installed on this machine, so the gate's refusal names a remedy nobody here can run. Fix: link the skill per WIRE-INTO-PROJECT.md §1"
       unwired=$((unwired+1))
       return
@@ -2417,7 +2528,7 @@ check_skill_install() {
   # its remedy. WHAT THIS DOES NOT CHECK: that the primary checkout is on the default branch; and an
   # engine edit left uncommitted in this worktree is not the branch's own, so it reads UNWIRED.
   if [ -n "$bad" ] && ! [ "$primary" -ef "$ROOT" ] && [ -d "$primary/$rel" ]; then
-    local pbad="" r tip="" mb="" own=""
+    local pbad="" r tip="" mb="" own="" why=""
     for f in SKILL.md MANIFEST-TEMPLATE.md manifest-check.sh; do
       a=$(LC_ALL=C tr -d '\r' < "$inst/$f" | cksum)
       b=$(LC_ALL=C tr -d '\r' < "$primary/$rel/$f" 2>/dev/null | cksum)
@@ -2425,7 +2536,11 @@ check_skill_install() {
     done
     if [ -z "$pbad" ]; then
       r=$(git remote 2>/dev/null); case "$r" in *$'\n'*) r="" ;; esac
-      [ -z "$r" ] || tip=$(git rev-parse -q --verify "refs/remotes/$r/HEAD" 2>/dev/null)
+      if [ -n "$r" ]; then   # the branch the ladder observes there, so a declared landing branch is followed
+        if ! GOV_REMOTE=$r resolve_remote_sh; then why=$RR_WHY
+        elif [ -n "$RR_OBSERVED" ]; then tip=$(git rev-parse -q --verify "refs/remotes/$r/$RR_OBSERVED" 2>/dev/null)
+        fi
+      fi
       [ -z "$tip" ] || mb=$(git merge-base HEAD "$tip" 2>/dev/null)
       [ -z "$mb" ] || own=1
       for f in $bad; do [ -n "$own" ] || break; git diff --quiet "$mb" HEAD -- "$rel/$f" && own=""; done
@@ -2435,6 +2550,8 @@ check_skill_install() {
       fi
       if [ -n "$mb" ]; then
         echo "UNWIRED  skill     — the installed engine differs from tracked in:${bad}; the install matches the primary checkout, which lags this branch's base. Fix: git -C $primary pull --ff-only"
+      elif [ -n "$why" ]; then
+        echo "UNWIRED  skill     — the installed engine differs from tracked in:${bad}; the install matches the primary checkout, and $why Or: git -C $primary pull --ff-only"
       else
         echo "UNWIRED  skill     — the installed engine differs from tracked in:${bad}; the install matches the primary checkout, and no single remote's HEAD resolves to tell this branch's own edit from a primary that lags. Fix: git remote set-head <remote> -a, or git -C $primary pull --ff-only"
       fi

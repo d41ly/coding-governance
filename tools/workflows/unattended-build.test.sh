@@ -1563,7 +1563,7 @@ read_fold() { printf '%s\n' "$1" | sed -n 's/^RESULT .*"fold":"\([^"]*\)".*/\1/p
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" "$FF3_OK" "$C")
 f=$(read_fold "$o")
 has    "FF3 AC6 fold lists the records the pass added, over its own build folder" "$f" "\`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`"
-has    "FF3 AC6 ...orders a record whose Goal opens FOLD:" "$f" 'Its Goal opens `FOLD:`'
+has    "FF3 AC6 ...orders a record whose Goal opens FOLD:" "$f" 'Its `### Goal` opens `FOLD:`'
 has    "FF3 AC6 ...renders the spec writer on the unit's own spec" "$f" "\`--input spec=$FF3_SPEC --input prompt=<that record>\`"
 has    "FF3 AC6 ...in a commit that ends under Pass: none" "$f" 'and ends in the trailer block `Pass: none` beside `Co-Authored-By:`'
 has    "FF3 AC6 ...just before the next records commit" "$f" 'into its spec just before the next records commit, or'
@@ -1577,7 +1577,7 @@ has    "QF2 AC1 the verb runs first, right after the listing" "$f" "there is not
 # TOOL-dQuickFold-5 AC6 AC7 — the order names the build README once, exit 3 alone owes nothing, exits 1 and
 # 2 take the spec writer's route, which survives whole to the order's end, and the branches keep their order.
 # RED on the BASE harness, and on one byte of "numbered `-fold-2`" changed.
-QF5_ROUTE="Where it exits 1, its lines saying the spec writer folds the records, or exits 2, its \`refused\` line naming what it could not fold, or the kit has no \`fold\` verb, write a fold record at \`mem/builds/tBFix/prompts/<date>-prompt-A-tBFix-1-fold.md\`, numbered \`-fold-2\` and on past the first. It holds \`**Serves:** research A-tBFix-1\`, \`**Caused-by:** A-tBFix-1\`, \`## The brief\` and no \`## The prompt\`. Its Goal opens \`FOLD:\` and names each listed record by its path; its other four sub-heads are copied from the build's brief. Render the spec writer on it as a revision's is rendered, with \`--input spec=$FF3_SPEC --input prompt=<that record>\`, and spawn it in the background, beside the next dispatch. When it returns, the spec and the fold record ride the next records commit. The records commit renders the build index with \`gen_build_index.py --write\`, stages the build README with the rest, and ends in the trailer block \`Pass: none\` beside \`Co-Authored-By:\`."
+QF5_ROUTE="Where it exits 1, its lines saying the spec writer folds the records, or exits 2, its \`refused\` line naming what it could not fold, or the kit has no \`fold\` verb, write a fold record at \`mem/builds/tBFix/prompts/<date>-prompt-A-tBFix-1-fold.md\`, numbered \`-fold-2\` and on past the first. It holds \`**Serves:** research A-tBFix-1\`, \`**Caused-by:** A-tBFix-1\`, a \`## The prompt\` section quoting the lines the fold command printed, and \`## The brief\`. Its \`### Goal\` opens \`FOLD:\` and names each listed record by its path; every other sub-head of the build's brief is copied from it, \`### Items\`, \`### Acceptance\`, \`### Gates\` and \`### Non-goals\` among them, since the render refuses a record without them. Render the spec writer on it as a revision's is rendered, with \`--input spec=$FF3_SPEC --input prompt=<that record>\`, and spawn it in the background, beside the next dispatch. Every later render of the build passes \`--input prompt=<the build's own brief>\`, never that record, since a render without the option refuses once two records hold both headings, and only a later fold's or revision's own render passes the record it names. When it returns, the spec and the fold record ride the next records commit. The records commit renders the build index with \`gen_build_index.py --write\`, stages the build README with the rest, and ends in the trailer block \`Pass: none\` beside \`Co-Authored-By:\`."
 has    "QF5 AC6 the exit-0 branch puts the spec in the records commit" "$f" "it spawns no agent. Where it exits 0, the spec it changed rides that records commit. Where it exits 3"
 has    "QF5 AC7 the exit-0, exit-3 and route spans are adjacent and in order" "$f" ' rides that records commit. Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned. Where it exits 1, '
 has    "QF5 AC7 the route survives whole, to the order's end" "$f|" "$QF5_ROUTE|"
@@ -2641,7 +2641,8 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # The three pairs S7 made rendered: the renderer refuses a set with a template missing, and
   # `--tracked-only` would SKIP an absent live copy, so an install carries both halves of each.
   cp "$HERE/tier2-review.template.js" "$HERE/drift-audit-code.template.js" "$HERE/drift-audit-code.js" \
-     "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" "$d/$kd/"
+     "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" \
+     "$HERE/experiment.template.js" "$HERE/experiment.js" "$HERE/plan-streams.template.js" "$HERE/plan-streams.js" "$d/$kd/"
   mkdir -p "$d/$kd/../${HOOKS}"; cp "$ROOT/${HOOKS_DIR}/scratch-guard.js" "$d/$kd/../${HOOKS}/"
   # `-` IS A REVIEW-HARNESS-ONLY INSTALL, which `requires` permits: this kit requires agent-cap and
   # policy and nothing else, so neither the unattended kit nor the memory-tree kit has to be there.
@@ -4652,6 +4653,194 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":"false",' '' '' '')" 'commitS
 check_refused_lu2 "$(build_args_lu2 '"commitSpecs":null,' '' '' '')" 'commitSpecs as null' '`commitSpecs` must be true or false when present, got null' 'LU3 AC3'
 check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20","base":"'"$FIX_B"'",' '' '' '')" 'commitSpecs false beside specAudit' '`commitSpecs: false` is present beside `specAudit`' 'LU3 AC3'
 
+# ================================ TOOL-dIndexedDesign-16 — THE COVERAGE READING, `coverageSemantic` under each value
+# RED staged at the close by `every-exit` with no `specAudit` scheduling no `only` review.
+printf -v CV16_B 'a%.0s' {1..40}
+# `write_args_cv16` leaves its answer in `_cv16_a`, and `run_cv16` runs the harness over it and the four doubles.
+write_args_cv16() { printf -v _cv16_a '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s",%s"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1"%s},{"id":"A-tBFix-2","order":1,"specPath":"s2","briefPath":"b2"%s}]}' "$1" "${2:-}" "${2:-}"; }
+CV16_AUD='"specAudit":"2026-09-20","base":"'$FIX_B'",'
+CV16_SHAPE='review-shape kind=spec-audit round=1 intensity=full coverage=only at=find raw=0'
+run_cv16() { # the args between scratch and units · the review's return · [a tail on each unit] · [the ids authored]
+  local _cv16_r; write_args_cv16 "$1" "${3:-}"
+  printf -v _cv16_r '{"spec-write":{"authored":[%s],"alreadyPresent":["A-tBFix-1","A-tBFix-2"],"refused":[],"summary":"s"},"subjects":{"subjects":[{"path":"s1","blob":"%s","tree":"%s","rev":2},{"path":"s2","blob":"%s","tree":"%s","rev":1}]},"record":{"token":"CONVERGED","exitCode":0},"workflow":%s}' "${4:-}" "$CV16_B" "$CV16_B" "$CV16_B" "$CV16_B" "$2"
+  run_wf "$_cv16_a" "$_cv16_r"
+}
+CV16_CLEAN='{"exit":"complete","confirmed":[],"report":null,"blockers":null,"highs":null,"unverified":0,"lensesRun":1,"lensesDead":0,"note":"clean: 0 findings","shape":"'$CV16_SHAPE'"}'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' "$CV16_CLEAN")
+w=$(grep '^wargs:' <<<"$o")
+same   "CV16 AC9 every-exit with no specAudit schedules one review" "$(grep -c '^workflow:' <<<"$o")" 1
+has    "CV16 ...and it is coverage only, over the pinned specs" "$w" '"coverage":"only"'
+has    "CV16 ...each subject carrying its pin" "$w" '"subjects":[{"path":"s1","blob":"'$CV16_B'","id":"A-tBFix-1","rev":2},{"path":"s2"'
+has    "CV16 ...a reading that found nothing is the caller's to record" "$o" 'line 1 exactly `**Serves:** coverage-lens A-tBFix-1@rev-2 A-tBFix-2@rev-1`'
+has    "CV16 ...with the shape line it returned" "$o" "then the line \`$CV16_SHAPE\`"
+has    "CV16 ...the roster is handed out behind it" "$o" '"roster":[{"id":"A-tBFix-1"'
+hasnt_ "CV16 ...and no audit round is recorded" "$o" 'agent:record'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{"exit":"complete","confirmed":1,"report":"r.md","blockers":1,"highs":0,"unverified":0,"note":"complete","shape":"x"}')
+has    "CV16 a reading with a finding: its record is committed and its spec folded" "$o" 'COMMIT the coverage reading r.md under the recording filename grammar. Fold each contradiction'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{"exit":"deferred-platform","key":"k","pending":["find:coverage"],"durable":true}')
+has    "CV16 a dead coverage agent defers the call" "$o" '"exit":"deferred-platform","key":"k","pending":["find:coverage"]'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{}')
+has    "CV16 a review that returned nothing is no reading" "$o" 'THROW unattended-build: the coverage-only review returned nothing'
+for cv16 in '' '"coverageSemantic":"with-spec-audit",' '"coverageSemantic":"off",'; do
+  o=$(run_cv16 "$cv16" "$CV16_CLEAN")
+  hasnt_ "CV16 [${cv16:-absent}] with no specAudit runs no review" "$o" 'workflow:'
+done
+o=$(run_cv16 '' "$CV16_CLEAN")
+has    "CV16 an absent value is announced and read as off" "$o" 'log:coverage: off — no `coverageSemantic` was passed'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' "$CV16_CLEAN" ',"planState":"DONE"')
+hasnt_ "CV16 every unit terminal: nothing to read" "$o" 'workflow:'
+o=$(run_cv16 '"coverageSemantic":"every-exit","commitSpecs":false,' "$CV16_CLEAN" '' '"A-tBFix-1"')
+has    "CV16 specs left to the caller: the reading is owed after its commit" "$o" '"nextAction":"READ COVERAGE once the authored specs are committed'
+hasnt_ "CV16 ...and none runs over a spec no blob pins" "$o" 'workflow:'
+for cv16 in every-exit with-spec-audit; do
+  o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"$cv16\"," "$CV16_CLEAN")
+  has  "CV16 $cv16 beside specAudit: the audit reads coverage" "$(grep '^wargs:' <<<"$o")" '"coverage":"with"'
+  same "CV16 $cv16 ...in the one review" "$(grep -c '^workflow:' <<<"$o")" 1
+  has  "CV16 $cv16 ...and a clean round's record carries the shape line" "$o" "then a line that is exactly \`$CV16_SHAPE\`"
+done
+o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"off\"," "$CV16_CLEAN")
+hasnt_ "CV16 off beside specAudit sends no coverage key" "$(grep '^wargs:' <<<"$o")" '"coverage"'
+o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"every-exit\",\"preset\":\"design-audit\"," "$CV16_CLEAN")
+hasnt_ "CV16 an audit off the unit-spec preset sends none either, which the review would refuse" "$(grep '^wargs:' <<<"$o")" '"coverage"'
+write_args_cv16 '"coverageSemantic":"always",'
+check_refused_lu2 "$_cv16_a" 'a coverageSemantic outside the set' '`coverageSemantic` must be one of every-exit, with-spec-audit, off when present, got "always"' 'CV16'
+# ---- The closing review's H1 - ONE TABLE OF WHAT THE REVIEW CAN RETURN, each shape run through the audit and through the
+# ---- coverage-only review, so a shape added for one is graded on the other. RED staged at the close by the coverage branch
+# ---- reading an empty report as a reading that confirmed nothing. The audit admits the last shape as far as its recorder.
+while IFS='|' read -r cv16 cv16_r cv16_a cv16_c; do   # shape|the return's fields|the audit's answer|the coverage reading's
+  cv16_r="{\"exit\":\"complete\",$cv16_r,\"note\":\"n\",\"shape\":\"$CV16_SHAPE\"}"
+  o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"every-exit\"," "$cv16_r")
+  has    "CV16 H1 $cv16: the audit" "$o" "$cv16_a"
+  o=$(run_cv16 '"coverageSemantic":"every-exit",' "$cv16_r")
+  has    "CV16 H1 $cv16: the coverage reading" "$o" "$cv16_c"
+  case "$cv16_c" in THROW*) hasnt_ "CV16 H1 $cv16: ...and no CLEAN record is ordered over it" "$o" '## Verdict: CLEAN' ;; esac
+done <<'CV16_ROWS'
+no finding raised|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":0|HELD AT HAND-OUT|"nextAction":"WRITE the coverage reading, which confirmed nothing
+every finding refuted|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":0,"unverified":0|HELD AT HAND-OUT|"nextAction":"WRITE the coverage reading, which confirmed nothing
+a confirmed finding and no path|"confirmed":1,"report":null,"blockers":1,"highs":0,"lensesDead":0,"unverified":0|THROW unattended-build: the AUDIT sub-workflow returned no report path|THROW unattended-build: the coverage-only review returned no report path beside confirmed 1
+an unverified finding and no path|"confirmed":0,"report":"","blockers":0,"highs":0,"lensesDead":0,"unverified":1|THROW unattended-build: the AUDIT sub-workflow returned no report path|THROW unattended-build: the coverage-only review returned no report path beside confirmed 0, unverified 1
+nothing found beside a dead finder|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":1|THROW unattended-build: the AUDIT sub-workflow returned a non-integer blocker count|THROW unattended-build: the coverage-only review returned no report path
+a finding and its report|"confirmed":1,"report":"r.md","blockers":1,"highs":0,"lensesDead":0,"unverified":0|agent:record|"nextAction":"COMMIT the coverage reading r.md
+CV16_ROWS
+# ---- The closing review's M5 - an audit's disposal moves specs past its pins, so the hand-out names each and orders the
+# ---- coverage-only review ahead of the dispatch the Design exit would refuse. RED staged at the close by that branch gone.
+CV16_NAT=${FA3_NAT/'"slug":"tBFix",'/'"slug":"tBFix","coverageSemantic":"every-exit",'}
+CV16_PAST='"nextAction":"READ COVERAGE before the first --dispatch, once the disposal'"'"'s folds and specs are committed: '
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 1 0 '[]' '[]' "[$FA3_L7]"; rec CONVERGED >/dev/null
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a unit its audit folded is named past the pin" "$o" "${CV16_PAST}A-tBFix-1 stands past this audit's pin"
+has    "CV16 M5 ...ahead of the round's own route" "$o" 'round reads needs no such review. Then: RECORD this round'
+o=$(run_strict_fa3 "$FA3_NAT" "$_rec")
+hasnt_ "CV16 M5 ...and none is under an audit that owes no coverage" "$o" 'READ COVERAGE'
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7N"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$FA3_N7]" '[{"unit":"A-tBFix-2","rev":2}]'
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a promoted unit and a sibling its repair rewrote are both named, once each" "$o" "${CV16_PAST}A-tBFix-4, A-tBFix-2 stand past this audit's pin"
+# ---- The gap in M5's fix - a promoted blocker leaves the spec it is about at the revision the audit blocked, and only a move
+# ---- of that revision clears it. So the hand-out orders the bump, names who took the blocker, and has the reading take the
+# ---- unit. RED staged at the close by `bumpOrder` read as empty and `held` as none.
+CV16_BUMP="BUMP the revision of the spec of each unit a promoted blocker is about, since this audit's BLOCKED verdict holds that unit until its revision moves: "
+CV16_B3='{"id":3,"severity":"BLOCKER","nature":"new-mechanism","specs":["A-tBFix-1"],"unit":"A-tBFix-4","rev":1}'
+build_review_fa3 1 1 0 '[{"id":3}]' "$FA3_A3"; rec BOUNDED >/dev/null
+for cv16 in "$CV16_NAT" "${CV16_NAT/by-nature/promote-all}"; do   # either declared rule joins the blocker to its unit
+  build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$CV16_B3]"
+  o=$(run_strict_fa3 "$cv16" "$FA3_HELD" "$_rec")
+  has    "CV16 M5 a promoted blocker's own unit is ordered bumped, beside who took it" "$o" "\"nextAction\":\"${CV16_BUMP}A-tBFix-1, whose blocker went to A-tBFix-4. Each bump adds a revision-log line that names the promoted unit"
+  has    "CV16 M5 ...and the reading takes it beside the promotion" "$o" "are committed: A-tBFix-4, A-tBFix-1 stand past this audit's pin"
+done
+build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$CV16_B3]" '[{"unit":"A-tBFix-1","rev":2}]'
+o=$(run_strict_fa3 "$CV16_NAT" "$FA3_HELD" "$_rec")
+has    "CV16 M5 a unit its repair already moved is owed no second bump" "$o" "${CV16_PAST}A-tBFix-4, A-tBFix-1 stand past this audit's pin"
+build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]"
+o=$(run_strict_fa3 "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","coverageSemantic":"every-exit",'}" "$_rec")
+has    "CV16 M5 with no disposal declared, the units are read from the report" "$o" "\"nextAction\":\"${CV16_BUMP}this return joins no blocker to a unit, so read them from "
+has    "CV16 M5 ...and join the reading the hand-out orders" "$o" 'Add each unit so bumped to the coverage reading ordered next. READ COVERAGE before the first --dispatch'
+build_review_fa3 1 1 0 '[{"id":3}]' "${FA3_A3/A-tBFix-1/A-tBFix-2}"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[${CV16_B3/A-tBFix-1/A-tBFix-2}]"
+o=$(run_strict_fa3 "${CV16_NAT/'"specPath":"s2","planState":"READY"'/'"specPath":"s2","planState":"DONE"'}" "$FA3_HELD" "$_rec")
+has    "CV16 M5 a built unit's spec is frozen, so a blocker about it orders no bump" "$o" "${CV16_PAST}A-tBFix-4 stands past this audit's pin"
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[${CV16_B3/'"id":3,"severity":"BLOCKER"'/'"id":7,"severity":"HIGH"'}]"; rec CONVERGED >/dev/null
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a promoted HIGH holds no unit, so none is bumped" "$o" "${CV16_PAST}A-tBFix-4 stands past this audit's pin"
+hasnt_ "CV16 R2 ...and with no blocker the Design exit is not ordered read" "$o" 'READ THE DESIGN EXIT'
+# ---- The review's round 2, M1's backstop - where the blocked units cannot be told apart, the Design exit holds each unit the
+# ---- audit pins, so the hand-out names them all where the return shows it, and orders that exit read for what it cannot show.
+# ---- RED staged at the close by `untold` read as false.
+CV16_EXIT='Then: READ THE DESIGN EXIT before the first --dispatch, once the disposal'"'"'s edits and records are committed: run `python '"${PFX}${MT_KIT}"'/gen_build_index.py --design-exit tBFix`'
+CV16_UNTOLD=", held because the audit's blockers cannot be told apart by unit"
+rec BOUNDED >/dev/null
+while IFS='|' read -r cv16 cv16_a cv16_p cv16_h; do   # case|the review's addresses|the disposition|the units held
+  build_review_fa3 1 1 0 '[{"id":3}]' "$cv16_a"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$cv16_p]"
+  o=$(run_strict_fa3 "$CV16_NAT" "$FA3_HELD" "$_rec")
+  has    "CV16 R2 $cv16" "$o" "${CV16_BUMP}${cv16_h//@/$CV16_UNTOLD}. Each bump adds"
+  has    "CV16 R2 ...and the Design exit is ordered read before the dispatch" "$o" "$CV16_EXIT"
+done <<CV16_ROWS2
+an item naming its unit holds that one|$FA3_A3|$CV16_B3|A-tBFix-1, whose blocker went to A-tBFix-4
+a blocker under a HIGH item holds every unit the audit pins|${FA3_A3/BLOCKER/HIGH}|$CV16_B3|A-tBFix-1, whose blocker went to A-tBFix-4; A-tBFix-2@
+a blocker about no unit the audit read holds every one of them|${FA3_A3/A-tBFix-1/A-tBFix-4}|${CV16_B3/A-tBFix-1/A-tBFix-4}|A-tBFix-1@; A-tBFix-2@
+CV16_ROWS2
+
+# ================================ TOOL-dIndexedDesign-5 — THE EXPERIMENT FACTORY, `experiment.js`, through the same runner
+# RED staged at the close by dropping the refusal of a case key other than `id` and `input`, so a run over a case
+# carrying `truth` spawns.
+XP5="$HERE/experiment.js"
+XP5_HEAD='"slug":"tFix","unit":"TOOL-tFix-1"'
+# `write_args_xp5` leaves its answer in `_xp5_a`: the table's judging key, its fan, its reruns, then a tail on the first case.
+write_args_xp5() {
+  printf -v _xp5_a '{"mode":"experiment",%s,"table":{"table":{"cases":"c.json","variants":["a","b"],"fan":%s,"reruns":%s,%s},"stages":{"subject":"gov-reuse-scout","judge":"gov-reviewer"},"blocks":{"a":"BLOCK-A","b":"BLOCK-B","Returns":"ANSWER-SHAPE","Losing":"it loses"}},"cases":[{"id":"c1","input":{"q":"one"}%s},{"id":"c2","input":{"q":"two"}},{"id":"c3","input":{"q":"three"}}]}' \
+    "$XP5_HEAD" "$2" "$3" "$1" "${4:-}"
+}
+XP5_RERUNS='{"a.medium":2,"b.medium":1}'
+# The value of one JS expression over a traced run's RESULT.
+read_result_xp5() { # trace · a JS expression over the RESULT object `r` -> its value, JSON unless a string
+  node -e 'const r = JSON.parse(process.argv[1].split("\n").find((l) => l.startsWith("RESULT ")).slice(7)); const v = eval(process.argv[2]); console.log(typeof v === "string" ? v : JSON.stringify(v))' "$1" "$2" 2>&1
+}
+
+o=$(run_wf "{\"mode\":\"research\",$XP5_HEAD,\"question\":\"Which way?\",\"ids\":[\"TOOL-tFix-1\"]}" '{"researcher":"outcome: picked"}' "$XP5")
+same   "XP5 AC1 research mode spawns one agent" "$(grep -c '^agent:' <<<"$o")" 1
+has    "XP5 AC1 ...typed gov-researcher under the unit's label" "$o" $'label:tFix · TOOL-tFix-1 · researcher\nagent:researcher\ntype:researcher:gov-researcher'
+same   "XP5 AC1 ...and the record opens with its bindings and its kind line in a paragraph of its own" "$(read_result_xp5 "$o" 'r.record')" \
+  $'**Serves:** research TOOL-tFix-1\n**Caused-by:** TOOL-tFix-1\n\nkind: research-return\n\noutcome: picked'
+
+write_args_xp5 '"scorer":"scouted-seam"' 2 "$XP5_RERUNS" ',"truth":"SENTINEL"'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]}}' "$XP5")
+has    "XP5 AC2 a case key other than id and input refuses, naming it" "$o" 'THROW experiment: case c1 carries truth'
+hasnt_ "XP5 AC2 ...before any spawn" "$o" 'agent:'
+hasnt_ "XP5 AC2 ...and the withheld value reaches no prompt" "$o" 'SENTINEL'
+write_args_xp5 '"scorer":"scouted-seam"' 2 "$XP5_RERUNS"
+o=$(run_wf "$_xp5_a" '{"subject:a@medium#1:c1":"not json","subject:a@medium#2:c1":"```json\n{\"seams\": []}\n```","subject":{"seams":[]}}' "$XP5")
+same   "XP5 AC2 one agent per case for each run of each reruns key" "$(grep -c '^prompt:' <<<"$o")" 9
+same   "XP5 AC2 ...each prompt holding one Returns block" "$(grep '^promptjson:' <<<"$o" | grep -o '## Returns' | wc -l | tr -d ' ')" 9
+same   "XP5 AC2 ...and its own variant's block" "$(grep '^prompt:subject:a@' <<<"$o" | grep -c 'BLOCK-A')$(grep '^prompt:subject:b@' <<<"$o" | grep -c 'BLOCK-B')$(grep '^prompt:subject:b@' <<<"$o" | grep -c 'BLOCK-A')" 630
+same   "XP5 AC2 ...at the level its key names" "$(grep '^effort:' <<<"$o" | sed 's/.*://' | sort -u)" medium
+same   "XP5 AC3 fan 2 never puts three agents in one batch" "$(sed -n 's/^parallel://p' <<<"$o" | sort -rn | head -1)" 2
+same   "XP5 AC4 the arms, each varying one key from its base" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.map((a) => a.name + "<" + a.base + ":" + a.dispatched).join(" ")')" \
+  'a@medium#1<null:3 a@medium#2<a@medium#1:3 b@medium#1<a@medium#1:3'
+same   "XP5 AC4 ...the settings a base and its arm differ in" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.filter((a) => a.base).map((a) => { const b = r.manifest.arms.find((x) => x.name === a.base); return Object.keys(a.settings).filter((k) => a.settings[k] !== b.settings[k]).join("+") }).join(" ")')" 'rerun variant'
+same   "XP5 AC4 an answer that is no JSON is null and is not retried" "$(read_result_xp5 "$o" 'r.results["a@medium#1"].c1')$(grep -c '^agent:subject:a@medium#1:c1$' <<<"$o")" null1
+same   "XP5 AC4 ...and one whole-answer fence is taken off" "$(read_result_xp5 "$o" 'r.results["a@medium#2"].c1')" '{"seams":[]}'
+write_args_xp5 '"scorer":"scouted-seam"' 99 "$XP5_RERUNS"
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 AC3 a fan above the agent limit refuses naming fan" "$o" 'THROW experiment: `fan` must be an integer from 1 to'
+hasnt_ "XP5 AC3 ...before any spawn" "$o" 'agent:'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"b.medium":1,"z.medium":1}'
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 S3 a reruns key naming no listed variant refuses" "$o" 'names the variant z, which `variants` does not list'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"b.high":1}'
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 S4 a variant sharing no level with the first refuses, since no arm of it varies one key" "$o" 'the variant b runs at no level the first variant, a, runs at'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"a.high":1,"b.medium":1,"b.low":1}'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]}}' "$XP5")
+same   "XP5 S4 a level the first variant lacks varies effort from its own variant" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.map((a) => a.name + "<" + a.base).join(" ")')" 'a@medium#1<null a@high#1<a@medium#1 b@medium#1<a@medium#1 b@low#1<b@medium#1'
+
+write_args_xp5 '"judge":"k.json"' 2 '{"a.medium":1,"b.medium":1}'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]},"judge":{"L1":{"score":1},"L2":{"score":2}}}' "$XP5")
+same   "XP5 AC5 one judge per case" "$(grep -c '^agent:judge:' <<<"$o")" 3
+hasnt_ "XP5 AC5 ...and no judge prompt names an arm" "$(grep '^prompt:judge:' <<<"$o")" '@medium'
+same   "XP5 AC5 ...the returned key fixing no arm to one label" \
+  "$(read_result_xp5 "$o" '["a@medium#1", "b@medium#1"].map((arm) => new Set(Object.values(r.labelKey).map((m) => Object.keys(m).find((l) => m[l] === arm))).size).join(" ")')" '2 2'
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the `same`/`has`/`hasnt_` sites in this file — `grep -cE '^\s*(same|has|hasnt_) '`
 # over it, 326 at 1d8530e7 (TOOL-aWokenSentinel-21) — at ~10 % headroom, rounded down, because the
@@ -4866,9 +5055,16 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1155 -> 1156 by TOOL-dRedeemedHarness-6: its one `DBR90 AC4` row, a write ordered in a prompt unit. Counted
 # by reading, not measured by a run: the pass that wrote it runs no suite.
 # JOINED at 1276 when dRedeemedHarness merged main: 1275 and that build's 1 over the shared 1155.
-# RAISED 1276 -> 1281 by TOOL-aStraightErrand-1: two more needles of the `FF2 AC2` loop and its three new rows. Counted by
-# reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1281
+# RAISED 1276 -> 1303 by TOOL-dIndexedDesign-16: its 27 `CV16` rows. Measured by running that group alone against
+# the render. The whole suite was not run: the pass that wrote it runs no suite.
+# RAISED 1303 -> 1326 by TOOL-dIndexedDesign-5: its 23 `XP5` rows, measured by running that group alone.
+# RAISED 1326 -> 1345 by the fix pass of the closing review of TOOL-dIndexedDesign-16: 19 rows, its `CV16 H1` and `CV16 M5` ones,
+# measured by running the `CV16` group alone.
+# RAISED 1345 -> 1354 by the same review's second fix pass: the 9 `CV16 M5` rows of a promoted blocker, measured the same way.
+# RAISED 1354 -> 1361 by the fix pass of that review's round 2: the 7 `CV16 R2` rows, measured the same way.
+# JOINED at 1366 when aStraightErrand merged main: 1361 and that build's 5 over the shared 1276, two needles of the
+# `FF2 AC2` loop and its three rows. Counted by reading, not measured by a run.
+FLOOR_ASSERTIONS=1366
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

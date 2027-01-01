@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.165 -->
+<!-- gov:kit unattended@1.171 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -391,6 +391,15 @@ contend on the bar's turnstile. Where the project declares a profile, the queue 
 in the bar's backstop and the second run waits it out; where it does not, the wait is charged
 against `GATE_BOUND`, so the second can fail `gates-green` for contention.
 
+`--close` renders its own views (`write_close_views`, `TOOL-aSelfIndexedClose-1`): once its record is staged,
+it re-renders the generated views through the memory-tree generator and stages what moved, before its own
+commit under `in-place` and before it names the commit the operator owes under `primary`. It never reads
+`memory.staged-render`, so it does so with that key off and leans on no hook. A render input with an
+unstaged change stops the render and not the close: one line names the input and the repair, and the exit
+does not move. A missing or failing generator, and a stage git refuses, read the same way, the last with the
+staging of the named paths as its repair. The pre-commit hook still grades the commit and decides. Under
+`in-place`, a re-close that changed no byte of the record renders nothing.
+
 After a clean `--close` or `--abort`, the driver writes that call's END line itself and then renders
 the run record through the runlog kit, re-renders the index and stages both (`TOOL-aMendedFleet-63`);
 under `in-place` the close commits them. A miss is one line, and no exit moves.
@@ -526,8 +535,9 @@ learned when the second one merges. The summary line always prints, opening
   same with or without it. With no observed tip it prints `overlap probe UNAVAILABLE` and the reason,
   and a ref whose diff cannot be read is counted as unreadable, never as clean.
 - **An attended session reads it too.** `unattended.sh --overlaps` runs the same probe with no slug
-  and exits 0 on every path. Its anchor is the local default-branch tracking ref,
-  `refs/remotes/<remote>/HEAD`, never the remote's advertisement, so it reads no network; its own
+  and exits 0 on every path. Its anchor is the local tracking ref of the branch
+  `refs/remotes/<remote>/HEAD` names, or of the one that branch names in `.governance/landing-branch`,
+  never the remote's advertisement, so it reads no network; its own
   declared paths are the live specs its diff from that tip changed. Other than one remote, or that
   symref unset, prints `overlap probe UNAVAILABLE`. The session-kickoff kit's orientation card calls
   it once per session start, bounded, and prints its answer as the `overlaps —` cell
@@ -597,6 +607,7 @@ choose to pick, only that the verbs let it.
 adopt-unattended.sh --check      # the installed artifacts are in sync, the hook wired
 check-unattended.sh              # the kit gate, HELD off the bar: --checks or GATE_SELFTESTS=1
 check-playbook.sh                # playbook validity, including the fixture
+check-playbook.sh --sets         # reds a superseded, failed or orphaned set record
 check-pass-order.sh              # refuses a unit built before it was specced
 check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
                                  # both grade only the run's commits past the remote's tip, else all

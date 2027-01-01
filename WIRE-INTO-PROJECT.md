@@ -161,8 +161,8 @@ so these are the answers `intake` will ask for, and the kits whose blocks the ch
   that keeps the required memory tree carries them, whatever else it selects.
 - **A kickoff manifest** (`kickoff-manifest` kit): the per-project manifest `/session-kickoff` reads.
   Keeping it selected keeps the `/session-kickoff` tools line. The manifest's merge exception left
-  the charter at v4.0: the `kickoff-manifest ratchet` leg refuses a merge that moved watched files
-  without a re-stamp, and its refusal names the re-stamp owed.
+  the charter at v4.0: the `kickoff-manifest ratchet` leg refuses a merge that moved more of the
+  watched files than their version markers without a re-stamp, and its refusal names the re-stamp owed.
 - **Unattended runs** (`unattended/` kit): keeping it selected keeps its tools line and its protocol
   line, the pointer to the ONE substitute for the explicit ask that the charter's `[land]` practice
   names. A repo that keeps the pointer without the kit is carrying a rule nothing can make true.
@@ -539,8 +539,9 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    renders `LIVE.md` and the `ledger/<month>.md` shards from each build's `README.md` front matter plus
    every spec's `**Status:**` header. Nothing about work state is authored after this, so nothing about
    it can rot.
-3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
-   `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
+3. **Front matter is the prerequisite, and it is per build.** `slug` · `opened` · `ids` are
+   REQUIRED on every `builds/<slug>/README.md`. Type no `node`, `roster` or `streams`: the generator
+   derives them, and refuses them typed on a new README. `status:` is required *only*
    when no spec under that build carries a parseable `**Status:**` header. Once one does,
    `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
    as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
@@ -735,7 +736,7 @@ exits 0, so an installed-but-undeclared kit is a legal state rather than a red.
 ## 3g — The roles kit (default)
 
 The role catalogue: one agent definition per governed role, the workflow table that says which role
-drives which workflow, and the `/build` Skill an attended session follows after kickoff's go. It is
+drives which workflow, and the `/build` Skill, which opens and follows a build its owner asked to attend. It is
 in the default selection, so `govkit apply` installs it, and `govkit update --write` installs it into
 a tree whose receipt predates it, printing `default-gained`.
 
@@ -755,8 +756,8 @@ a tree whose receipt predates it, printing `default-gained`.
 3. **Restart before spawning.** A Claude Code session reads its agent registry when it starts, so
    a session that ran the install or the update cannot spawn a newly rendered agent type. Start a
    new session first.
-4. **`/build` needs the review harness.** The Skill drives the three harnesses the workflow table
-   names, and they ship in the `review-harness` kit, which is not a default. Without it the role
+4. **`/build` needs the review harness.** The Skill drives harnesses the workflow table names,
+   and they all ship in the `review-harness` kit, which is not a default. Without it the role
    agents, the handoffs and the gates still work, and `check-wiring.sh` prints one `note` per absent
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 
@@ -807,6 +808,29 @@ it reads at each launch, so `govkit` refuses a selection naming `runtime` withou
    and 2 naming `policy` where none does.
 3. **Its suite is gov's.** `selftest.py` and its fixtures are withheld from the install, so the
    `runtime selftest` leg runs on gov's bar and not yours.
+
+<!-- govkit:entry improve -->
+## 3l — Adopt the improve kit (optional)
+
+Three commands: one grades one commit against its parent, is it a proven improvement and which kind, one ranks the
+code files of a range by where to look for one, and one runs the improvement step of a build.
+`help/improve.md` is its page. It needs git and Python 3.12 or newer, no conf and no wiring: it runs
+by path and works in copies outside the repository. The third alone writes into it, in the build's own folder.
+
+1. `cp -r <gov>/<prefix>/improve <project>/<prefix>/improve`, then
+   `rm -f <project>/<prefix>/improve/selftest.py`, gov's own suite, which `kit.toml` withholds from
+   `govkit apply` but a `cp -r` does not. A selection adds `improve` to `kits` in
+   `.governance/deploy.toml`.
+2. `python <prefix>/improve/prove.py <commit>`. It finds the commands that exercise a changed Python
+   file in `<prefix>/gate-legs.json` and in the file's own `--check`; with no manifest, in the second
+   alone. A changed file with neither reads `unproven`.
+3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
+   the four to look at first. It finds the commands in the same way, at the head, and starts one only under
+   `--order aimed`.
+4. **The improvement step of a build, optional.** Beside the unattended kit, a build whose README carries `improve: <date>`
+   owes one step before its closing review, and the driver finds `improve.py` by itself. The policy keys `improve.close`
+   and `improve.gates` say when it is owed and whether a proven gate change waits for you. With no policy kit their
+   defaults hold, `opt-in` and `auto`.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
@@ -944,17 +968,20 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
   way, and none assumes it is called `origin`: `GOV_REMOTE`, else the current branch's configured
   remote, else the repository's only remote. A clone with several remotes and none chosen refuses,
   naming `GOV_REMOTE`; export it once per node, as a per-node variance. The default branch is
-  `GOV_DEFAULT_BRANCH`, else what that remote's HEAD names (`git remote set-head <remote> -a`) —
-  except for three readers that take ONLY what the remote's HEAD names, so an environment value
+  `GOV_DEFAULT_BRANCH`, else the OBSERVED branch: what that remote's HEAD names (`git remote set-head
+  <remote> -a`), or the branch that one names in `.governance/landing-branch`. A project whose builds
+  land beside its default branch commits that file, one line, on the default branch; a file the ladder
+  cannot follow is a refusal, never `main` (`help/landing.md`). Three readers take ONLY the observed
+  branch, so an environment value
   cannot move what they grade against: the run-gates scope base, the codebase-map baseline assert
   and the playbook render. Two more take the observed branch FIRST: `migrate_backlog.py` refuses
   when `GOV_DEFAULT_BRANCH` disagrees with it, and the straggler guard warns, but the guard
-  cross-checks only when the observed HEAD carries `.memory-tree.conf`. Otherwise the pin chooses —
+  cross-checks only when the observed branch carries `.memory-tree.conf`. Otherwise the pin chooses —
   the straggler guard falling back to `main` with no pin, and `migrate_backlog.py` refusing.
   A checkout with no HEAD symref (common in CI) sets it with `set-head`.
 - The tracked pre-commit **branch guard** (refuse a primary-tree commit while off the default branch).
   coding-governance ships a portable reference block in its own `.githooks/pre-commit` (default branch
-  `GOV_DEFAULT_BRANCH`, else the HEAD of the remote the ladder above resolves, else `main`; only fires in the primary tree,
+  `GOV_DEFAULT_BRANCH`, else the branch the ladder above observes, else `main`; only fires in the primary tree,
   not linked worktrees; red/green self-test `.githooks/pre-commit.test.sh`) — copy that block into the
   project's pre-commit. For a multi-worktree project, also add a per-machine install that points
   `core.hooksPath` at an **out-of-tree copy** under `$(git rev-parse --git-common-dir)`, so a branch that
