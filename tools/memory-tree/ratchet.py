@@ -1008,11 +1008,12 @@ def run_widen(root, args):
     rows, bad = LL.read_ledger(root, reg)
     if bad:
         raise ValueError("%s: %s" % (reg.home, LL.render_malformed(bad[0])))
+    # measured ahead of the policy, so a key at or below its row says so under `refuse` too (TOOL-aStraightErrand-1)
+    measured = measure_widened_rows(root, reg, parsed, rows) if read_count_kind(root, reg) == "measured" else None
     if read_widen_policy(root) == "refuse":
         print("%s: %s is refuse, so no widen record and no widened row is written" % (SAY, WIDEN_KEY),
               file=sys.stderr)
         return 2
-    measured = measure_widened_rows(root, reg, parsed, rows) if read_count_kind(root, reg) == "measured" else None
     sha, no_head = LL.read_head_sha(root)
     if sha is None:
         raise ValueError(no_head)
@@ -1223,6 +1224,11 @@ def run_plant_gain_refused(top, results):
     results.append(not read_widen_paths(one) and pathlib.Path(one, "pop/rows.txt").read_text(encoding="utf-8")
                    == render_rows(rows))
     print_line("PASS" if results[-1] else "FAIL", "gain-refused", "the door wrote nothing")
+    write_files(one, {"kit/kit.toml": 'id = "fix"\n\n' + render_table(seed=render_seed("print('a\\t1'); print('b\\t2')"),
+                                                                     count="measured")})
+    for key, needle, absent in (("a", "a is measured 1, at or below its row's 1", ["is refuse"]), ("b", "is refuse", [])):
+        check_plant_case(results, "gain-refused", "a measured key under refuse, %s" % ("at its row" if absent else "grown"),
+                         one, ["widen", "fix-pop", "--key", key, "--reason", "refused", "--unit", FIX_UNIT], 2, [needle], absent)
     two = pathlib.Path(top, "landed")
     write_fixture_repo(two, [render_table()], {"pop/rows.txt": render_rows(rows), FIX_RECORD: render_widen_record(),
                                                **policy})
