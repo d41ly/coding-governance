@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it
 
-**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
+**Status:** CLOSED · rev-4 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -26,6 +26,8 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-13-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-13-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-14-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-14-builder.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-15-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-15-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-16-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-16-spec-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md) | log | — |
@@ -226,6 +228,14 @@ mv tools/unattended/brief_row.py "$2/"; run_case absent "$2"
 - `memory/map/generated/symbols.json`, the code map, regenerated
 - `memory/LIVE.md`, `memory/builds/aPunctualBrief/README.md` and this spec's records region, the build index, regenerated
 
+The last fix pass, one commit under this unit for the five items of the closing review's round 2, also writes some of the paths
+above, and these:
+
+- `tools/roles/render_agents.py`, which holds the roles kit's self-test
+- `tools/workflows/README.md`
+- `tools/workflows/unattended-unit.js`, a comment, and `tools/workflows/unattended-build.test.sh`, the suite
+- `memory/builds/aPunctualBrief/build/`, the pass's own acceptance ledger, widen record and two deviation records, new
+
 ### Bug classes
 
 - `two-guards-one-question-two-answers` — the leg, the commit check and `read_brief_paths` now read one row
@@ -281,7 +291,7 @@ mv tools/unattended/brief_row.py "$2/"; run_case absent "$2"
 
 ## 7. Gates
 
-`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `lexicon naming predicates` · `memory hygiene` · `docs` · `unattended skill wiring` · `recall floor` · `recall floor arms`
+`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `lexicon naming predicates` · `memory hygiene` · `docs` · `unattended skill wiring` · `recall floor` · `recall floor arms` · `govkit selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `unattended-build self-test` · `review-join self-test` · `policy fixtures`
 
 New arm: tools/unattended/brief_row.py --fixture · covers AC1 · `GIT_INDEX_FILE` dropped from the index read, which reds the pathspec case · none
 New arm: tools/unattended/unattended.test.sh · covers AC3 AC5 · the module call taken out of `check_commit_message`, over a fixture whose conf sets `BRIEF_RECORDED_CUTOFF` and whose README carries `opened:` · the suite's assertion floor, raised by the arms' count
@@ -303,6 +313,8 @@ none
 - rev-3 · 2027-01-01 · §4 The commit check · §6 AC3 · fold: the commit probe takes the tree as an absolute path, per
   2027-01-01-build-TOOL-aPunctualBrief-3-deviation-7; the repair for any word but `left-out` stages the brief too, and the check
   decides on the reader's stdout alone, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.
+- rev-4 · 2027-01-01 · §4 Files touched (estimate) · §7 · fold: the files-touched list gains what the last fix pass wrote, and the leg
+  line the legs those paths trip, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-13.
 
 ## 10. Reuse audit
 

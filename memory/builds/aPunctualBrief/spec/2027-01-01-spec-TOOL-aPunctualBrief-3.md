@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers
 
-**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
+**Status:** CLOSED · rev-4 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
 
 <!-- gen:spec-records -->
 
@@ -112,8 +112,10 @@ parent alone, and the first of two kinds ends the walk:
 
 - **The pass commit**: a `Pass:` value holding the unit, and a path outside the build's folder. The unit is settled where `check_row`
   answers None there, or the late rule settles it there. Where that commit fails both, the unit stands; no later commit is asked.
-- **An untrailered build**: the unit in its subject and not in its `Pass:` value, and a path outside the memory root. The unit stands,
-  since a row stamped after that build would otherwise settle it at a later trailered fix.
+- **An untrailered build**: a `Pass:` value that is empty or holds `none`, the unit in its subject, and a path outside the memory
+  root. The unit stands, since a row stamped after that build would otherwise settle it at a later trailered fix.
+
+A commit whose `Pass:` value names other units alone is theirs, whatever its subject says, and the walk passes over it.
 
 A walk that meets neither leaves the unit standing. A merge is never a pick to give up, since a log prints no file for it.
 
@@ -302,6 +304,8 @@ none
 - rev-3 · 2027-01-01 · §4 The verb · §4 Files touched (estimate) · §7 · fold: the misread rule gives a unit up at an untrailered build, per
   2027-01-01-build-TOOL-aPunctualBrief-3-deviation-10; the files-touched list gains what the closing review's fix pass wrote,
   and the leg line the legs those paths trip, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-11.
+- rev-4 · 2027-01-01 · §4 The verb · fold: only a commit whose `Pass:` value is empty or holds `none` ends the misread walk as an
+  untrailered build, and a commit trailered for other units alone is passed over, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-12.
 
 ## 10. Reuse audit
 
