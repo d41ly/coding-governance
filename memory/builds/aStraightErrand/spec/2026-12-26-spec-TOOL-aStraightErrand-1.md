@@ -45,6 +45,7 @@
 | [2027-01-01-build-TOOL-aStraightErrand-1-flake-3.md](../build/2027-01-01-build-TOOL-aStraightErrand-1-flake-3.md) | flake | — |
 | [2027-01-01-build-TOOL-aStraightErrand-1-leg-tail-12.md](../build/2027-01-01-build-TOOL-aStraightErrand-1-leg-tail-12.md) | leg-tail | — |
 | [2027-01-01-build-TOOL-aStraightErrand-1-red-fix-7.md](../build/2027-01-01-build-TOOL-aStraightErrand-1-red-fix-7.md) | red-fix | — |
+| [2027-01-01-build-TOOL-aStraightErrand-1-runlog-6787f76a.md](../build/2027-01-01-build-TOOL-aStraightErrand-1-runlog-6787f76a.md) | log | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aStraightErrand-8 |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md) | log | — |

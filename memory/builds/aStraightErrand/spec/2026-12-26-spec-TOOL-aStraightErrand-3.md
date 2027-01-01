@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 |
 | [2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md) | log | — |
+| [2027-01-01-build-TOOL-aStraightErrand-1-runlog-6787f76a.md](../build/2027-01-01-build-TOOL-aStraightErrand-1-runlog-6787f76a.md) | log | TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-8 |
 | [2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md) | log | — |
 | [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md) | diff-review | TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 |

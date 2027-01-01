@@ -59,7 +59,7 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 | [TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit](spec/2026-12-26-spec-TOOL-aStraightErrand-8.md) | 4 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 79 bound to this build, across 4 record folder(s).
+Records: 80 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,7 +99,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2027-01-01-build-TOOL-aStraightErrand-1-leg-tail-12.md`, `2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md` and 6 more under build/ |
 | flake | `2027-01-01-build-TOOL-aStraightErrand-1-flake-3.md`, `2027-01-01-build-TOOL-aStraightErrand-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md` and 4 more under build/ |
-| logs | `2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2027-01-01-build-TOOL-aStraightErrand-1-runlog-6787f76a.md`, `2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/aStraightErrand/card` |
 <!-- /gen:build-routes -->
