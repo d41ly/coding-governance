@@ -692,6 +692,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
+| [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | INPROGRESS | LOW | TOOL-aPunctualBrief-2 | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
 | [TOOL-dLinkedLibrary-129](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a… |
 | [TOOL-dLinkedLibrary-130](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at… |
 | [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |

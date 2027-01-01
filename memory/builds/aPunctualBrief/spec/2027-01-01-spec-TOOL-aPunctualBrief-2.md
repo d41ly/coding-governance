@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-2 — no builder's work order before the row is committed
 
-**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
+**Status:** INPROGRESS · rev-3 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
 
 <!-- gen:spec-records -->
 
@@ -24,6 +24,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-2-builder.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-2-fix-merge.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-fix-merge.md) | research | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md) | research | — |
 | [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |

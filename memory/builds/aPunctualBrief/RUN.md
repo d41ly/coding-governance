@@ -65,3 +65,8 @@ base: e49ce6a11dff1be1805beb045ffa29cc16aa7359
 2027-01-01T15:47:59Z draw · review-round · aPunctualBrief · 3/10 · 20270101T154759Z-e6d0d1
 
 2027-01-01T15:47:59Z review · item aPunctualBrief · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 5 · CONVERGED · highs 0 · minors 0
+2027-01-01T16:04:05Z draw · fix-pass · TOOL-aPunctualBrief-2 · 4/10 · 20270101T160405Z-63b013
+
+2027-01-01T16:04:05Z dispatch · item de43e727 TOOL-aPunctualBrief-2 · reason tools/roles/adopt-roles.test.sh
+
+2027-01-01T16:04:08Z brief · item TOOL-aPunctualBrief-2 · reason 11a37217618d memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-fix-merge.md
