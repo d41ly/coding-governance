@@ -272,6 +272,7 @@ Cite ids, never line numbers.
 | [TOOL-aPrunedIndex-25](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS fixture-passes-by-finding-nothing EARNED A GATE AT ITS SECOND… |
 | [TOOL-aPrunedIndex-26](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS observed-by-claim-no-arm-discharges EARNED A GATE AT ITS… |
 | [TOOL-aPunctualBrief-4](../builds/aPunctualBrief/BACKLOG.md) | OPEN | LOW | — | 2027-01-01 | TWO ODD SHAPES OF A BRIEF ROW ARE STILL READ THREE WAYS.… |
+| [TOOL-aPunctualBrief-5](../builds/aPunctualBrief/BACKLOG.md) | OPEN | HIGH | — | 2027-01-01 | held red: suite runtime lifecycle fixtures red at c19b8416 on the daily… |
 | [TOOL-aPunctualDriver-7](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE HARNESS DROPS THE LINES THAT NAME A FORKED OR DEFERRED SPEC.… |
 | [TOOL-aPunctualDriver-8](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | RUN policy check AT THE PASS THAT ADDS A POLICY KEY. It grades an added… |
 | [TOOL-aPunctualDriver-9](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | PRICE THE TEST ARMS THIS BUILD ADDED. The rows of policy fixtures and… |
