@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers
 
-**Status:** CLOSED · rev-1 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
+**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
 
 <!-- gen:spec-records -->
 
@@ -180,6 +180,9 @@ grow. `Anchored at the build commit, NOT its first parent.` leaves the row, and
 - `tools/unattended/.unattended.conf.example`
 - `help/commit-checks.md`
 - `memory/project/shell-role.txt`, the row of each shell file that grew
+- `memory/builds/aPunctualBrief/build/`, this unit's widen record, acceptance ledger and three deviation records, new
+- `memory/map/generated/symbols.json`, the code map, regenerated
+- `memory/LIVE.md`, `memory/builds/aPunctualBrief/README.md` and this spec's records region, the build index, regenerated
 
 ### Bug classes
 
@@ -241,10 +244,15 @@ grow. `Anchored at the build commit, NOT its first parent.` leaves the row, and
 `brief-recorded` · `pass-order history` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended protocol size` · `lexicon naming predicates` · `memory hygiene` · `docs` · `ratchet (never gains)` · `recall floor` · `recall floor arms`
 
 New arm: tools/unattended/brief_row.py --fixture · covers AC1 · the committer-time compare dropped, which turns the row stamped after the commit to `late` · none
-New arm: tools/unattended/check-brief-recorded.test.sh · covers AC3 AC4 · `settle`'s answer read as `stands` for every unit, then as `late` for every unit · the suite's assertion floor, raised by the arms' count
+New arm: tools/unattended/check-brief-recorded.test.sh · covers AC3 AC4 · `settle`'s answer read as `stands` for every unit, then as `late` for every unit · none
 
-`mkfixture` copies `brief_row.py` and `history_store.py` beside the leg, or each arm of the suite is exit 2. The suite is slow and
-owed until the owner's typed opt-in.
+The leg's suite declares no assertion floor and no registry holds one for it, so none is raised. It prints its arm count and exits with
+its status, and the unit's acceptance ledger names the new assertions.
+
+The leg is exit 2 without the module, in any fixture. So `mkfixture`, the range fixture `seed_brange_fixture` and the store fixture each
+copy `brief_row.py` and `history_store.py` beside it. The batch fixture, `seed_batch_fixture`, writes a stub `brief_row.py` that answers
+`stands` for each violation: its arms need every run cold, which a copied `history_store.py` would end. The suite is slow and owed until
+the owner's typed opt-in.
 
 ## 8. Open questions
 
@@ -253,6 +261,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2027-01-01 · initial draft, from 2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.
+- rev-2 · 2027-01-01 · §4 Files touched (estimate) · §7 · fold: the suite has no assertion floor to raise, per
+  2027-01-01-build-TOOL-aPunctualBrief-3-deviation-4; two more fixtures copy the module and its store reader, and the batch fixture takes
+  a stub, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-5; the files-touched list gains the records and the regenerated views of
+  the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-3-deviation-6.
 
 ## 10. Reuse audit
 

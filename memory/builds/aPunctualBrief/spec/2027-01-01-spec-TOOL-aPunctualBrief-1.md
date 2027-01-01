@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it
 
-**Status:** CLOSED · rev-1 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -25,6 +25,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-6-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-6-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-7-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-7-builder.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-8-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-8-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-9-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-9-spec-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
@@ -136,15 +137,22 @@ In the loop over the trailer's units, `check_commit_message` builds one reason, 
 
 1. The unit has no declaration: today's words, from `which has no open dispatched pass` on, unchanged.
 2. Otherwise it runs `"$py" "$KIT_DIR/brief_row.py" at "$slug" "$u"`. Exit 0 leaves `_cw` empty.
-3. Exit 1 sets `_cw` to the module's line and the repair. For `left-out`: stage the run record by name, and commit without naming
-   paths. For any other word: `--brief <slug> --unit <unit> --path <the brief>`, then stage the run record, then commit again.
-4. Any other exit prints `unattended: --check-commit could not check <unit>'s brief row, so nothing says it is recorded:` and the
-   reader's line, and leaves `_cw` empty.
+3. Exit 1 with a line that opens `brief-row: unusable` sets `_cw` to that line and the repair. For `left-out`: stage the run
+   record by name, and commit without naming paths. For any other word: `--brief <slug> --unit <unit> --path <the brief>`, then stage
+   the run record, then commit again.
+4. Any other answer prints `unattended: --check-commit could not check <unit>'s brief row, so nothing says it is recorded:` and the
+   reader's last line, and leaves `_cw` empty. An exit 1 with any other text is such an answer: python exits 1 on a traceback too, as
+   on a broken install whose `history_store.py` is missing, and S5 lets a commit through where the module cannot answer.
 
 The site is
 `fail 49 "--check-commit: this commit may not be the pass of the unit its Pass: trailer names: $u, $_cw"`. Its longest literal
 run is what `check-arms.py` takes as the signature, so the arm asserts that text. It stands where the undispatched refusal
 stands now, above the fix-pass keeps and above the walk whose early `continue` ends the loop for a fully declared commit.
+
+The `--brief` repair has to write a row wherever it is printed, and the check judges the last row. So `verb_brief` in
+`tools/unattended/unattended.sh` compares the row it would write with the unit's last row alone, and answers
+`brief already recorded, unchanged` only where those two agree. A brief that was edited, recorded and put back gets its row again. One
+arm in region four of the driver's suite covers that case.
 
 `close_pass.py` of `aStraightErrand` commits the whole index with `git commit -F -` and relays a refusing hook's output, so a
 commit made through it meets the same check and shows the same repair.
@@ -198,6 +206,9 @@ mv tools/unattended/brief_row.py "$2/"; run_case absent "$2"
 - `tools/unattended/README.md`
 - `help/commit-checks.md`
 - `memory/project/shell-role.txt`, the row of each shell file that grew
+- `memory/builds/aPunctualBrief/build/`, this unit's widen record, acceptance ledger and three deviation records, new
+- `memory/map/generated/symbols.json`, the code map, regenerated
+- `memory/LIVE.md`, `memory/builds/aPunctualBrief/README.md` and this spec's records region, the build index, regenerated
 
 ### Bug classes
 
@@ -270,6 +281,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2027-01-01 · initial draft, from 2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.
+- rev-2 · 2027-01-01 · §4 · fold: `--brief` compares with the unit's last row alone, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-1;
+  only a line the reader wrote refuses a commit, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-2; the files-touched list gains the
+  records and the regenerated views of the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-1-deviation-3.
 
 ## 10. Reuse audit
 

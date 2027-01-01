@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-2 — no builder's work order before the row is committed
 
-**Status:** CLOSED · rev-1 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
+**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-1 · base e49ce6a1 · streams tooling · order 2 · closes TOOL-dLinkedLibrary-127
 
 <!-- gen:spec-records -->
 
@@ -33,7 +33,7 @@ row is the main loop's records commit between two passes, and the work order now
 ## 2. Scope (IN)
 
 - **S1** — One function in `tools/roles/handoff.py`, `check_brief_row`, runs unit 1's `brief_row.py at <slug> <unit> --tree HEAD`
-  and refuses on its exit 1. Observed by AC1.
+  and refuses where its answer is `unusable`. Observed by AC1.
 - **S2** — `render_handoff` calls it where the role it renders writes `product`, so a direct render, `frame`, and the prompt
   writer's `--for` render, one unit or a batch, are all refused before anything is written. Observed by AC1.
 - **S3** — The `facts` verb calls it where `--unit` is given, so the harness route is refused too. Observed by AC1.
@@ -60,10 +60,14 @@ row is the main loop's records commit between two passes, and the work order now
 `check_brief_row(root, slug, unit, notes)`:
 
 1. It finds the module by `lib.resolve_kit_dir("unattended", "brief_row.py", KIT_DIR)`. A LookupError is a note, and it returns.
-2. It calls `lib.run_slot_reader([script, "at", slug, unit, "--tree", "HEAD"], root, CHECKER_BOUND_S, refusal=<the text below>)`.
-   That reader raises `RolesError` on exit 1, ending in the module's line, and answers a reason on any other failure, a run cut
-   off at the bound included.
-3. A reason becomes the note `no brief row was asked for: <reason>`.
+2. It calls `lib.run_slot_reader([script, "at", slug, unit, "--tree", "HEAD"], root, CHECKER_BOUND_S)`, with no `refusal=`. That
+   reader answers the module's stdout, and a reason on any failure, a run cut off at the bound included.
+3. Where there is a reason and the stdout opens with `brief-row: unusable`, it raises `RolesError` itself: the text below, then the
+   module's line.
+4. Any other reason becomes the note `no brief row was asked for: <reason>`.
+
+`refusal=` would raise on every exit 1, and python exits 1 on a traceback too, as on a broken install whose `history_store.py` is
+missing. S5 refuses nothing where the module cannot answer, and unit 1's commit check draws the same line.
 
 The refusal text is: `<unit> has no usable brief row in the run record at HEAD, so no work order is cut for it. Run
 unattended.sh --brief <slug> --unit <unit> --path <the brief>, then commit RUN.md and the brief in a records commit ending
@@ -72,8 +76,8 @@ unattended.sh --brief <slug> --unit <unit> --path <the brief>, then commit RUN.m
 | Exit of the module | Here |
 |---|---|
 | 0, `usable` or `not-owed` | silent; an attended build has no live run record, so its row is not owed |
-| 1, `unusable` | refused |
-| 2, or no answer | one note, no refusal |
+| 1, its line opening `brief-row: unusable` | refused |
+| 1 with any other text, 2, or no answer | one note, no refusal |
 
 **Where it is called.** In `render_handoff`, straight after the build folder is known to exist and before an input is read, where
 `keys` says `writes: product` and `unit` is set. A `--for` render needs no second call: `render_for_work_order` renders the
@@ -92,7 +96,8 @@ built inline by the main session. Unit 1's commit check is what stops that one.
 
 ### The door probe
 
-`<scratch>/wo.sh <tree> <scratch>` runs the kits of `<tree>` in a clone of this build's own run.
+`<scratch>/wo.sh <tree> <scratch>` runs the kits of `<tree>` in a clone of this build's own run. `<tree>` is an absolute path: the script
+changes into its clone before it copies the kits, so a dot would name the clone itself and the kits under test would never be copied in.
 
 ```bash
 #!/usr/bin/env bash
@@ -120,9 +125,14 @@ mv tools/unattended/brief_row.py "$S/"; run_door "absent · facts" facts $A
 
 - `tools/roles/handoff.py`
 - `tools/roles/render_agents.py`, its self-test's new arm
+- `tools/roles/adopt-roles.test.sh`, the arm section 6 gives it
 - `tools/roles/README.md`
 - `help/roles.md`
 - `tools/unattended/VERBS.template.md` and `memory/guides/UNATTENDED-VERBS.md`, its copy
+- `memory/project/shell-role.txt`, the row of `tools/roles/adopt-roles.test.sh`
+- `memory/builds/aPunctualBrief/build/`, this unit's widen record, acceptance ledger and three deviation records, new
+- `memory/map/generated/symbols.json`, the code map, regenerated
+- `memory/LIVE.md`, `memory/builds/aPunctualBrief/README.md` and this spec's records region, the build index, regenerated
 
 ### Bug classes
 
@@ -131,8 +141,8 @@ mv tools/unattended/brief_row.py "$S/"; run_door "absent · facts" facts $A
 
 ## 5. Acceptance criteria
 
-- **AC1** — When `bash <scratch>/wo.sh . <scratch>` runs, `never` and `staged` each print `exit 1` for `facts`, `render` and `for`,
-  with the unit, `no-row` and both commands, and `committed · facts` prints `exit 0`.
+- **AC1** — When `bash <scratch>/wo.sh <tree> <scratch>` runs, `<tree>` the absolute path of this tree, `never` and `staged`
+  each print `exit 1` for `facts`, `render` and `for`, with the unit, `no-row` and both commands, and `committed · facts` prints `exit 0`.
   Red when: the row is read from the index, so `staged` passes, or the `--for` render spends a prompt writer first.
   figure: the three `never` doors each printed exit 0 on 2027-01-01, before the unit, PINNED.
 - **AC2** — When the last case of `wo.sh` runs, it prints `absent · facts · exit 0` and the one note, `no brief row was asked for`.
@@ -162,12 +172,16 @@ none
 ## 8. Revision log
 
 - rev-1 · 2027-01-01 · initial draft, from 2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.
+- rev-2 · 2027-01-01 · §2 S1 · §4 · §5 AC1 · §9 · fold: `check_brief_row` passes no `refusal=` and raises on the reader's own line
+  alone, per 2027-01-01-build-TOOL-aPunctualBrief-2-deviation-1; the door probe takes the tree as an absolute path, per
+  2027-01-01-build-TOOL-aPunctualBrief-2-deviation-2; the files-touched list gains the adopter suite, its row, the records and the
+  regenerated views of the unit's commit, per 2027-01-01-build-TOOL-aPunctualBrief-2-deviation-3.
 
 ## 9. Reuse audit
 
 **Outcome:** seam memory/builds/aPunctualBrief/build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md
 
-The unit calls `run_slot_reader` of `tools/roles/roles_lib.py` with its `refusal=` argument, and finds the sibling kit by
+The unit calls `run_slot_reader` of `tools/roles/roles_lib.py` without its `refusal=` argument, and finds the sibling kit by
 `resolve_kit_dir`, as `handoff.py` already finds `unattended.sh` for its mail verb.
 
 Recall terms used: brief row, RUN.md, check-commit, commit-msg, brief-recorded, build commit, waiver, Pass trailer, late row,
