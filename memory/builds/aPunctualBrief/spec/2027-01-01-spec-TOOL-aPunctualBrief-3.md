@@ -11,6 +11,7 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-1-replay.py](../build/2027-01-01-build-TOOL-aPunctualBrief-1-replay.py) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv](../build/2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv) | log | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-runlog-ca9d59cb.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-runlog-ca9d59cb.md) | log | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 | [2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md](../build/2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md) | log | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md](../build/2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md) | log | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-3-deviation-10.md](../build/2027-01-01-build-TOOL-aPunctualBrief-3-deviation-10.md) | deviation | — |

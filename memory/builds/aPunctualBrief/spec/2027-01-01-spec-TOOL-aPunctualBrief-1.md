@@ -25,6 +25,7 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-1-replay.py](../build/2027-01-01-build-TOOL-aPunctualBrief-1-replay.py) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv](../build/2027-01-01-build-TOOL-aPunctualBrief-1-role-metrics.tsv) | log | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-build-TOOL-aPunctualBrief-1-runlog-ca9d59cb.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-runlog-ca9d59cb.md) | log | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-widen-1.md) | widen | — |
 | [2027-01-01-build-TOOL-aPunctualBrief-1-widen-7.md](../build/2027-01-01-build-TOOL-aPunctualBrief-1-widen-7.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md) | log | — |

@@ -56,7 +56,7 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 TOOL-aPunc
 | [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | CLOSED | rev-4 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 81 bound to this build, across 4 record folder(s).
+Records: 82 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,7 +94,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2027-01-01-build-TOOL-aPunctualBrief-1-leg-tail-4.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-leg-tail-3.md` and 2 more under build/ |
 | flake | `2027-01-01-build-TOOL-aPunctualBrief-1-flake-3.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-flake-2.md` and 1 more under build/ |
 | research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-replay.py` and 1 more under build/ |
-| logs | `2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md` and 7 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aPunctualBrief/card` |
 <!-- /gen:build-routes -->
