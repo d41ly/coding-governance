@@ -8413,6 +8413,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_brief_row",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "check_brief_row_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_brief_texts_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
@@ -56861,6 +56871,11 @@
       "id": "run_factory_case",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "run_facts80",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
     },
     {
       "id": "run_failing_diff",

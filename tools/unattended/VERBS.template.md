@@ -1655,7 +1655,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   apart, and one amendment against two steps is two rows.
 - **Record what each build pass was handed**: write the brief as a tracked file under the build's
   `prompts/`, then `--brief <slug> --unit <unit-id> --path <file>`. A `history` kind; an unchanged
-  re-brief is a no-op and `--status` grades the LATEST row per unit.
+  re-brief is a no-op and `--status` grades the LATEST row per unit. Commit the row and the brief in
+  the records commit before the pass, `Pass: none`: the roles kit's `handoff.py` cuts no builder's work
+  order, and no `facts` for the unit harness, until the run record at HEAD holds a usable brief row.
 - **Record a verdict where a check ran over content**: `--record-piece` per piece and `--record-set`
   once over the set, with `--verdict PASS`, `FAIL`, or `NA` for a leg whose declared coverage mode
   is dark. The verdict is validated for SPELLING alone — nothing compares the word to an outcome.

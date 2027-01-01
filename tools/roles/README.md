@@ -304,6 +304,17 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
+**A builder's work order waits for the unit's committed brief row** (TOOL-aPunctualBrief-2). Before it reads an
+input, a render for a role that writes `product` asks the unattended kit's `brief_row.py at <slug> <unit> --tree HEAD`,
+and so does `facts` with a `--unit`; `frame` and a `--for` render, one unit or a batch, ask through the order they
+render. Where the run record at HEAD holds no usable brief row, the call exits 1, writes nothing and names the two
+commands that repair it: `unattended.sh --brief <slug> --unit <unit> --path <the brief>`, then a records commit of
+`RUN.md` and the brief ending `Pass: none`. HEAD and not the index, since a row that is only staged lands beside the
+pass it should precede. A build with no live run owes no row. With no unattended kit, or a reader that did not answer, the
+order is cut beside one `no brief row was asked for: <why>` note. A `--for` render drops that note, as it does every note of
+its destination's, and `frame` prints it. What it does not check: a prompt typed by hand, which the spawn guard refuses, and
+a unit the main session builds itself, whose commit the unattended kit's `commit-msg` check grades.
+
 **The handed range and what it answers** (TOOL-dFurnishedOrders-14). A file's text is handed under the key
 `blob:<path>@<blob12>:<lo>-<hi>`, its lines 1-based and inclusive, CRLF folded; a whole file is `1-<n>`. The hook's
 `readHandedRanges` in `answered-calls.js` reads those keys back off a rendered work order, and
