@@ -52,7 +52,7 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 1 record folder(s).
+Records: 5 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -75,6 +75,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md` and 2 more under prompts/ |
+| research | `2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md` |
 | card ref | `refs/gov/builds/aPunctualBrief/card` |
 <!-- /gen:build-routes -->
