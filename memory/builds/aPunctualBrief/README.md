@@ -44,18 +44,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2027-01-01 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2027-01-01 · streams tooling
 ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 TOOL-aPunctualBrief-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it](spec/2027-01-01-spec-TOOL-aPunctualBrief-1.md) | 1 | 2 | CLOSED | rev-4 | 2027-01-01 |
-| [TOOL-aPunctualBrief-2 — no builder's work order before the row is committed](spec/2027-01-01-spec-TOOL-aPunctualBrief-2.md) | 2 | 1 | INPROGRESS | rev-3 | 2027-01-01 |
+| [TOOL-aPunctualBrief-2 — no builder's work order before the row is committed](spec/2027-01-01-spec-TOOL-aPunctualBrief-2.md) | 2 | 1 | CLOSED | rev-3 | 2027-01-01 |
 | [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | CLOSED | rev-4 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 70 bound to this build, across 4 record folder(s).
+Records: 72 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,7 +85,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md` and 32 more under prompts/ |
+| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md` and 34 more under prompts/ |
 | reviews | `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md` (CLEAN WITH FIXES), `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-9.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.md` and 14 more under build/ |
 | widen | `2027-01-01-build-TOOL-aPunctualBrief-3-widen-6.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-widen-5.md` and 5 more under build/ |
