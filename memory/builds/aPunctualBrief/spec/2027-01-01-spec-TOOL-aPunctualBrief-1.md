@@ -30,6 +30,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md) | research | — |
+| [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 
 <!-- /gen:spec-records -->
 

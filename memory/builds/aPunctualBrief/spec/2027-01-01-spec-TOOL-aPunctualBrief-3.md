@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers
 
-**Status:** CLOSED · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
+**Status:** INPROGRESS · rev-2 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 2 · advances TOOL-aRepatriatedFork-48
 
 <!-- gen:spec-records -->
 
@@ -21,7 +21,9 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-3-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-1-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-3-2-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-2-builder.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md) | research | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md) | research | — |
+| [2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md](../reviews/2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md) | diff-review | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 |
 
 <!-- /gen:spec-records -->
 
