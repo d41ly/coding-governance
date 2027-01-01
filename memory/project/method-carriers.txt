@@ -19,7 +19,6 @@ tools/template-size-limits.txt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/template-size-highwater.txt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/ASKS.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 coding-governance-agents.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.claude/agents/gov-builder.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-orienter.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-researcher.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-skeptic.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

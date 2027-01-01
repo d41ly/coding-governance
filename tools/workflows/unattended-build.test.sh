@@ -3600,9 +3600,12 @@ FF2_PR=${OC_CT/'"specPath":"s1"'/'"specPath":"mem/builds/tBFix/spec/s1.md"'}
 FF2_PR=${FF2_PR/'record:s1@'/'record:mem/builds/tBFix/spec/s1.md@'}
 FF2_PR=${FF2_PR/'"divergence":"hand-back"'/'"divergence":"proceed-recorded"'}
 o=$(run_wf "$FF2_PR" '{}' "$C"); _p=$(printf '%s\n' "$o" | grep '^prompt:')
-for _n in 'gov_record.py new deviation' 'spec-to-code' 'builder discovery' 'usage spec-revised' 'deviations'; do
+for _n in 'one entry of `deviations` in the pass file' '`departs`' '`before`' '`after`' '`evidence`' '`risk`' 'A-tBFix-1@rev-N'; do
   has  "FF2 AC2 proceed-recorded: the typed prompt carries $_n" "$_p" "$_n"
 done
+hasnt_ "FF2 AC2 ...and no record door to call by hand (TOOL-aStraightErrand-1 AC9)" "$_p" "gov_record.py new deviation"
+has    "FF2 AC2 ...and the closing command writes the message" "$_p" "Your role's closing command writes the commit message"
+has    "FF2 AC2 ...and is joined by the same line, with no notice awaited" "$_p" "your role's closing command is joined by running the same line again"
 hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
 # TOOL-aLighterUnit-4 AC5 — no prompt orders the status change the write guard refuses: untyped in both modes, and
@@ -3626,7 +3629,7 @@ has "LU4 H1 ...and so does the verbs guide" "$lu4_v" "${lu4_x}its return is any 
 has "LU4 H1 ...and so does the build Skill" "$lu4_s" "${lu4_x}its spec keeps its status. There, and on any other \`committed: false\`, stop and bring the \`why\`"
 _p=$(run_wf "$OC_CT" '{}' "$C" | grep '^prompt:')
 has    "FF2 AC3 hand-back: the typed prompt carries the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
-hasnt_ "FF2 AC3 ...and orders no deviation record" "$_p" "gov_record.py new deviation"
+hasnt_ "FF2 AC3 ...and orders no deviation record" "$_p" "one entry of \`deviations\` in the pass file"
 # the schema reached through the strict double: a return lacking `deviations` survives under hand-back
 _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
 has    "FF2 AC3 ...and a return lacking \`deviations\` passes the hand-back schema" \
@@ -5059,7 +5062,9 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # measured by running the `CV16` group alone.
 # RAISED 1345 -> 1354 by the same review's second fix pass: the 9 `CV16 M5` rows of a promoted blocker, measured the same way.
 # RAISED 1354 -> 1361 by the fix pass of that review's round 2: the 7 `CV16 R2` rows, measured the same way.
-FLOOR_ASSERTIONS=1361
+# JOINED at 1366 when aStraightErrand merged main: 1361 and that build's 5 over the shared 1276, two needles of the
+# `FF2 AC2` loop and its three rows. Counted by reading, not measured by a run.
+FLOOR_ASSERTIONS=1366
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -313,7 +313,8 @@ writes `<memory root>/builds/<build>/build/<date>-build-<id>-widen-<n>.md` (`Pop
 `Reason`, `Caused-by`) and the row `widened:<record stem>` at HEAD's sha. Commit the record with the
 row: `never gains` admits a widened row only where that record is tracked, names the population and
 the key, and gives a reason. Under `retrofit.widen = "refuse"` the door writes nothing and the leg
-admits only a record the compare base already tracks. A widened row's count is not checked.
+admits only a record the compare base already tracks; a `measured` key is measured first, so one at or below its row is
+still refused as a drain and only a grown one by the policy. A widened row's count is not checked.
 
 The count the door writes is the table's `count` kind (TOOL-dEarlyVerdict-7), an optional
 `[[ledger]]` key the ratchet pack alone reads, one of `offences` (the default) and `measured`:
@@ -433,7 +434,11 @@ The one write door of every kind whose registry row names `gov_record.py new <ki
 `deviation`, `research`, `log` and `design-record`, and the two scaffolds as kinds, `build-readme` and
 `spec`, which run `gen_build_index.py`'s `--new-build` and `--new-spec` with every flag passed through. A
 kind with no row, or whose row names another door, exits 2 naming it, so a factory door's kind
-(`build_records.py new exception`) stays that door's. A `fields` kind is `build_records.write_new_record`:
+(`build_records.py new exception`) stays that door's. `new <kind> --help`, for a
+kind whose input is a field list, names its fields in order, each closed set with its values, and one command line that passes once `<slug>` and
+`<unit id>` are filled in, `<stem>` too for a kind that takes `--name` (TOOL-aStraightErrand-2); each is read from
+the registry row and the kind's `build_records.KINDS` entry, whose optional `example` map gives a value for a field
+with a pattern of its own. A `fields` kind is `build_records.write_new_record`:
 the row's `--template` skeleton filled with each `--field`, a key the row does not name following; the
 bytes parsed back by the kind's own check before anything is written (`check_typed_record` for a typed
 kind, the row's field lines for any other); then the kind's home is listed, and a record whose content

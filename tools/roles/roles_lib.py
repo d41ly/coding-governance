@@ -47,7 +47,7 @@ import subprocess
 import tempfile
 import tomllib
 
-KIT_ROLES_VERSION = "1.45"
+KIT_ROLES_VERSION = "1.46"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a
@@ -93,6 +93,9 @@ GATE_MANIFEST = "gate-legs.json"
 
 #: The only render token a role body or an overlay may carry.
 MEMORY_ROOT_TOKEN = "{{MEMORY_ROOT}}"
+#: The kit's repo-relative folder, a token of gov's own role bodies alone (TOOL-aStraightErrand-1 S7).
+KIT_DIR_TOKEN = "{{KIT_DIR}}"
+BODY_TOKENS = (MEMORY_ROOT_TOKEN, KIT_DIR_TOKEN)
 TOKEN_RE = re.compile(r"\{\{[^{}]*\}\}")
 FRONT_MATTER_RE = re.compile(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", re.S)
 CONF_LINE_RE = re.compile(
@@ -3867,7 +3870,7 @@ def check_credential_role(slot, ref):
 
 def read_role_parts(kit_dir, name, memory_root, gates=(), posture=ROLE_POSTURE):
     """`(body, units, fields)`, the three parts `render_role` joins, held apart and each with `{{MEMORY_ROOT}}`
-    substituted, so a reader can tell gov's text from the repository's (TOOL-dGradedGrowth-2 S3): the role's base
+    substituted, and in the body `{{KIT_DIR}}`, the kit's folder relative to its repository, so a reader can tell gov's text from the repository's (TOOL-dGradedGrowth-2 S3): the role's base
     body; `((unit, text), ...)`, the overlay's level-5 units selecting `role.<name>` at HEAD of the repository
     holding `kit_dir` (`read_role_units`); and the closing sections, `render_role_fields`' of its front matter and
     the gate legs `gates` granted it, then `render_trust_block`'s under `posture`, `read_role_posture`'s. Any other render token in the body or a unit is a RolesError."""
@@ -3875,9 +3878,9 @@ def read_role_parts(kit_dir, name, memory_root, gates=(), posture=ROLE_POSTURE):
     path = kit / "agents" / (name + ".agent.md")
     keys, body = parse_front_matter(path.as_posix(), load_text(path))
     for token in TOKEN_RE.findall(body):
-        if token != MEMORY_ROOT_TOKEN:
-            raise RolesError("%s: R5 — carries the render token %s; only %s renders"
-                             % (path.as_posix(), token, MEMORY_ROOT_TOKEN))
+        if token not in BODY_TOKENS:
+            raise RolesError("%s: R5 — carries the render token %s; only %s render"
+                             % (path.as_posix(), token, " and ".join(BODY_TOKENS)))
     root = next((d for d in (kit, *kit.parents) if (d / ".git").exists()), kit)
     units = read_role_units(root, kit, name)
     for unit, text in units:
@@ -3885,7 +3888,7 @@ def read_role_parts(kit_dir, name, memory_root, gates=(), posture=ROLE_POSTURE):
             if token != MEMORY_ROOT_TOKEN:
                 raise RolesError("%s#%s: R10 — carries the render token %s; only %s renders"
                                  % (OVERLAY_FILE, unit.tag, token, MEMORY_ROOT_TOKEN))
-    return (body.replace(MEMORY_ROOT_TOKEN, memory_root),
+    return (body.replace(MEMORY_ROOT_TOKEN, memory_root).replace(KIT_DIR_TOKEN, derive_rel_path(kit, root)),
             tuple((unit, text.replace(MEMORY_ROOT_TOKEN, memory_root)) for unit, text in units),
             (render_role_fields(keys, gates) + "\n\n" + render_trust_block(keys, *posture)).replace(
                 MEMORY_ROOT_TOKEN, memory_root))
