@@ -19,6 +19,7 @@
 | [2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md](../build/2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md) | widen | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-3.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-3.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-2-1-prompt-writer.md) | log | — |

@@ -1,6 +1,6 @@
 # TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it
 
-**Status:** INPROGRESS · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
+**Status:** CLOSED · rev-3 · 2027-01-01 · node a · Tier-2 · base e49ce6a1 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -24,6 +24,8 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-13-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-13-prompt-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-14-builder.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-14-builder.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md) | log | — |
@@ -36,6 +38,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fix-round2.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fix-round2.md) | research | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-2.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-3.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold-3.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-fold.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md) | research | TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3 |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md) | research | — |
