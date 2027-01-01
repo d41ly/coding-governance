@@ -926,8 +926,9 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   cut, as it trusts `briefPath`, which stays because the `--brief` order hashes the brief at it. The
   build harness's hand-out adds `facts` to `dispatch.perUnit` and names the cut in `dispatch.cutFacts`,
   beside `declare` and `resolvePathsWith`, only where it carries a builder role: the main loop runs it
-  immediately before each unit's call, after `declare`'s `--dispatch`, so the call is the unit's act
-  launch. Untyped, the prompt and options are those of the file before `facts`.
+  immediately before each unit's call, so the call is the unit's act launch. In unattended mode that is
+  after the unit's `--dispatch`, its `--brief` and the records commit holding that row, since the cut is
+  refused until the row is committed. Untyped, the prompt and options are those of the file before `facts`.
 - **The audit's roles.** The review keys reach the review harness's `roles` beside `workerType: 'none'`,
   which then governs only a judge stage no role names. A judge run under a role writes no lens or verify
   file, so a deferred-platform return whose review says `durable: false` tells the caller the re-run

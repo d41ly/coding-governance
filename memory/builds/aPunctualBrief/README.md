@@ -55,7 +55,7 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 | [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | CLOSED | rev-3 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 60 bound to this build, across 4 record folder(s).
+Records: 64 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,9 +87,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-3-fix-round1.md` and 26 more under prompts/ |
 | reviews | `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round2.md` (CLEAN WITH FIXES), `2027-01-01-review-TOOL-aPunctualBrief-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-9.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.md` and 12 more under build/ |
-| widen | `2027-01-01-build-TOOL-aPunctualBrief-3-widen-6.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-widen-5.md` and 4 more under build/ |
+| deviation | `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-9.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-8.md` and 14 more under build/ |
+| widen | `2027-01-01-build-TOOL-aPunctualBrief-3-widen-6.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-widen-5.md` and 5 more under build/ |
 | research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-replay.py` and 1 more under build/ |
-| logs | `2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md` and 5 more under build/ |
+| logs | `2027-01-01-build-TOOL-aPunctualBrief-3-2-acceptance-ledger.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-1-acceptance-ledger.md` and 6 more under build/ |
 | card ref | `refs/gov/builds/aPunctualBrief/card` |
 <!-- /gen:build-routes -->

@@ -275,17 +275,21 @@ def check_records_pick(commit, folder) -> bool:
 
 def scan_pass_commit(commits, pick, unit, folder):
     """The earliest of `commits` after `pick` with one parent, the unit in its `Pass:` value and a path outside
-    the build's folder, or None. None too where a build that carries no such value comes first, one parent, the unit
-    in its subject and a path outside the memory root: a row stamped after it would pass at the later commit."""
+    the build's folder, or None. None too where an untrailered build of the unit comes first, one parent, a `Pass:`
+    value that is empty or holds `none`, the unit in its subject and a path outside the memory root: a row stamped
+    after it would pass at the later commit. A commit whose value names other units alone is theirs, whatever its
+    subject says, and the walk goes on."""
     from commit_trailers import derive_tokens
     root, shas = derive_memory_root(folder), [c["sha"] for c in commits]
     for commit in commits[shas.index(pick) + 1:] if pick in shas else []:
         if len(commit["parents"]) != 1:
             continue
-        if unit in derive_tokens(" ".join(commit["trailers"]["Pass"])):
+        named = derive_tokens(" ".join(commit["trailers"]["Pass"]))
+        if unit in named:
             if any(not path.startswith(folder + "/") for path in commit["paths"]):
                 return commit
-        elif unit in derive_tokens(commit["subject"]) and any(not path.startswith(root + "/") for path in commit["paths"]):
+        elif ((not named or "none" in named) and unit in derive_tokens(commit["subject"])
+              and any(not path.startswith(root + "/") for path in commit["paths"])):
             return None
     return None
 
@@ -368,13 +372,14 @@ FX_FILES = {
     FX_RUN: FX_HEAD + render_row(),
     FX_BRIEF: "one\n",
     "product.txt": "a\n",
+    "records/guides/x.md": None,
 }
 
 
 def write_state(repo, **edits) -> None:
-    """The work tree and the index set to `FX_FILES` under `edits`: `conf`, `readme`, `run`, `brief` or
-    `product`, each the file's text, or None for no such file."""
-    paths = dict(zip(("conf", "readme", "run", "brief", "product"), FX_FILES))
+    """The work tree and the index set to `FX_FILES` under `edits`: `conf`, `readme`, `run`, `brief`,
+    `product` or `guide`, each the file's text, or None for no such file."""
+    paths = dict(zip(("conf", "readme", "run", "brief", "product", "guide"), FX_FILES, strict=True))
     wanted = FX_FILES | {paths[k]: v for k, v in edits.items()}
     for rel, text in wanted.items():
         path = repo / rel
@@ -506,6 +511,10 @@ def check_settlements(repo, other, print_case) -> None:
     check_history("a build with no trailer between the pick and a trailered fix", "stands", ("the spec", records),
                   (f"{FX_UNIT} builds it", built | {"brief": None}),
                   (passed, {"product": "c\n", "run": FX_HEAD + render_row(stamp="2026-02-04T00:00:01Z")}))
+    check_history("a sibling's pass that names the unit, before the pass commit", "misread", ("the spec", records),
+                  (f"what {FX_UNIT} left\n\nPass: {FX_UNIT}0\n", aside[1]), (passed, {"product": "c\n"}))
+    check_history("a records commit that names the unit, before the pass commit", "misread", ("the spec", records),
+                  (f"{FX_UNIT} noted in a guide", records | {"guide": "x\n"}), (passed, {"product": "c\n"}))
     check_history("a pass commit with no row", "stands", ("the spec", records), (passed, built))
     check_history("a first pass commit that fails, and a later one that is good", "stands", ("the spec", records),
                   (passed, built | {"brief": None}), (passed, {"product": "c\n"}))

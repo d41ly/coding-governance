@@ -2336,7 +2336,8 @@ def check_close_pass_arm(state):
     move nothing there; and a file that a corrected pass file drops is not committed. Three staged breaks each fail
     their own case: the trailers reversed, a dead mark read as fresh, and a live one read as dead. The literals the
     program reads in gov's own pre-commit hook are looked for in its lines that are no comment, where this repository's
-    hook is gov's. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and the map, which
+    hook is gov's, and each RELAYED prefix in the program that prints it: gov's commit-msg hook, and the unattended
+    kit's driver where that kit resolves. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and the map, which
     `check_close_kits_arm` runs, and gov's hooks as they run."""
     import close_pass
     try:
@@ -2537,14 +2538,25 @@ def check_close_pass_arm(state):
         run_git("checkout", "-q", "--", "a.sh")
 
         top, why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], str(KIT_DIR), lib.CODE_BOUND_S, program="git")
-        own_hook = pathlib.Path(top.strip()) / ".githooks" / "pre-commit"
-        text = own_hook.read_text(encoding="utf-8") if not why and own_hook.is_file() else ""
-        if "# coding-governance pre-commit" in text:
+        hooks = None if why else pathlib.Path(top.strip()) / ".githooks"
+        try:
+            driver = lib.resolve_kit_dir("unattended", "unattended.sh", KIT_DIR) / "unattended.sh"
+        except LookupError:
+            driver = None
+        checked, hooked = close_pass.RELAYED   # the driver's prefix and the commit-msg hook's: a third needs its own row below
+        for name, path, mark_line, wants, reader in (
+                ("gov's pre-commit hook", hooks and hooks / "pre-commit", "# coding-governance pre-commit",
+                 (close_pass.HOOK_PREFIX + close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY), "derive_refusal"),
+                ("gov's commit-msg hook", hooks and hooks / "commit-msg", "# commit-msg — the transition-merge audit",
+                 ('echo "' + hooked,), "RELAYED"),
+                ("the unattended kit's driver", driver, "", ('echo "' + checked + "could not check ",), "RELAYED")):
+            text = path.read_text(encoding="utf-8") if path and path.is_file() else ""
+            if not text or mark_line not in text:
+                print("render_agents selftest: SKIP arm 31's literals in %s, which is not installed here" % name)
+                continue
             printing = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))   # a comment prints nothing
-            missed = [w for w in (close_pass.HOOK_PREFIX + close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY) if w not in printing]
-            check_arm(state, 31, not missed, "gov's pre-commit hook no longer prints %r, which derive_refusal reads" % missed)
-        else:
-            print("render_agents selftest: SKIP arm 31's literals — no gov pre-commit hook stands above this kit")
+            missed = [w for w in wants if w not in printing]
+            check_arm(state, 31, not missed, "%s no longer prints %r, which %s reads" % (name, missed, reader))
 
         write_hook("pre-commit", "sleep 6\n")
         for change, bound, same in (("four", {}, True), ("five", {"FRESH_S": 0}, False)):

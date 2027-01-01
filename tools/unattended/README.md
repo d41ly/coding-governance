@@ -313,7 +313,7 @@ hands every violation to one `brief_row.py settle` call before it reads the exce
 | The answer | When | The leg |
 |---|---|---|
 | `late` | the unit's newest row stamped at or before the build commit, in the record at HEAD or a retired one, joins at that commit | counts the unit, and names it on the `SETTLED BY A LATE ROW` line |
-| `misread` | the build commit has one parent, no `Pass:` value, and wrote only under the memory root; and the first later commit with the unit in its `Pass:` value and a path outside the build's folder is good, by its own row or a late one, and no commit between the two names the unit, lacks it in `Pass:` and wrote outside the memory root | counts the unit, and prints both commits on a `GRADED AT ITS PASS COMMIT` line |
+| `misread` | the build commit has one parent, no `Pass:` value, and wrote only under the memory root; and the first later commit with the unit in its `Pass:` value and a path outside the build's folder is good, by its own row or a late one, and no commit between the two that is untrailered, or says `Pass: none`, names the unit and wrote outside the memory root | counts the unit, and prints both commits on a `GRADED AT ITS PASS COMMIT` line |
 | `stands` | neither | reads the exception list, then reds |
 
 An older row that joins does not rescue a newer one that moved. The leg takes a row's stamp on trust, as it takes the
