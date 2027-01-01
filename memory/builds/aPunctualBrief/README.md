@@ -44,7 +44,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2027-01-01 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2027-01-01 · streams tooling
 ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 
 <!-- gen:build-units -->
@@ -52,10 +52,10 @@ ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 |---|---|---|---|---|---|
 | [TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it](spec/2027-01-01-spec-TOOL-aPunctualBrief-1.md) | 1 | 2 | CLOSED | rev-1 | 2027-01-01 |
 | [TOOL-aPunctualBrief-2 — no builder's work order before the row is committed](spec/2027-01-01-spec-TOOL-aPunctualBrief-2.md) | 2 | 1 | CLOSED | rev-1 | 2027-01-01 |
-| [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | INPROGRESS | rev-1 | 2027-01-01 |
+| [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | CLOSED | rev-1 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 35 bound to this build, across 3 record folder(s).
+Records: 39 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,7 +85,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-2-unit-brief.md` and 13 more under prompts/ |
+| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-3-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-3-2-builder.md` and 17 more under prompts/ |
 | deviation | `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-6.md`, `2027-01-01-build-TOOL-aPunctualBrief-3-deviation-5.md` and 7 more under build/ |
 | widen | `2027-01-01-build-TOOL-aPunctualBrief-3-widen-3.md`, `2027-01-01-build-TOOL-aPunctualBrief-2-widen-2.md` and 1 more under build/ |
 | research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-replay.py` and 1 more under build/ |

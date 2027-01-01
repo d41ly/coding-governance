@@ -5349,6 +5349,7 @@ tools/unattended/check-arms-groups.test.sh::check_lacks	none	1	a052fc6b1c3de8f63
 tools/unattended/check-arms-groups.test.sh::check_same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-arms-groups.test.sh::measure_rule	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-arms-groups.test.sh::write_planted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-brief-recorded.sh::add_violation	none	1	c5c4313bdb94291a990e03615658fa40ba2ef555	seeded
 tools/unattended/check-brief-recorded.sh::read_unit_batches	none	1	c5a99c19f72c8433e83883ef701cfd3cb1543198	seeded
 tools/unattended/check-brief-recorded.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-brief-recorded.test.sh::has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

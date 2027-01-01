@@ -14,8 +14,8 @@ merge bar ran.
   `misread`, 41 `stands`, the `settle` call in 5 s (PINNED 2027-01-01).
 - AC3 — `bash <scratch>/arms.sh` — the suite's preamble through `mkfixture` with the new block alone: 28 assertions green, 0 failed. It
   covers the late row, the misread pick, the four that red, and the exception row over the late unit, whose message says to delete it.
-- AC4 — `bash <scratch>/arms.sh` — a stub that exits 2, one that answers a line too few, one a line too many and one another unit's: each
-  exit 2 with the reason. Over the conforming tree the stub is never started and the leg exits 0.
+- AC4 — `bash <scratch>/arms.sh` — `check-brief-recorded.sh` over a stub that exits 2, one that answers a line too few, one a line too many and one another unit's: each
+  exits 2 with the reason. Over the conforming tree the stub is never started and the leg exits 0.
 - AC5 — `grep -vc '^#' memory/project/brief-recorded-waiver.txt` — 41. The other half reads the list at HEAD, so it is observed after this
   commit; before it, the 90 deleted rows were exactly those `settle` answered `late` or `misread` over the list at HEAD.
 - AC6 — `cmp tools/unattended/PROTOCOL.template.md memory/guides/UNATTENDED-PROTOCOL.md` — prints nothing, and the copy is 68825 bytes (PINNED 2027-01-01) under
