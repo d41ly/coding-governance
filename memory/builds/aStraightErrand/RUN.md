@@ -24,7 +24,7 @@ gates-run: unattended-179827766044850327750-995582 026fa8d6
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 3925cfe26565c5bcba3ab9f8145e7f25a70fb1e6
+witness: d06f0c90215b5d2f916fd8100cfde9fa4fbc9665
 phase: VERIFYING
 may: none
 mode: prompt
