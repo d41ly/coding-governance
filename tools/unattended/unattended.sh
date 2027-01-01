@@ -116,7 +116,7 @@ if [[ ${DRIVER_T0_US+${DRIVER_T0_US@a}} == *r* ]]; then :
 elif [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.171 # gov:kit unattended@1.171 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.172 # gov:kit unattended@1.172 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -20647,14 +20647,15 @@ verb_brief() { # slug · unit-id · path
   # EXACT LINE COMPARE, verb_propose's rule and for its reason: the reason is line-final, so a
   # prefix match would call a DIFFERENT brief already-recorded and write nothing while reporting
   # success. Re-briefing the same unit with an EDITED file is a new row, which is what makes the
-  # sequence readable.
+  # sequence readable. Held against the unit's LAST row alone, the one every reader judges: a brief
+  # edited, recorded and put back needs its row again (TOOL-aPunctualBrief-1).
   want="brief · item $unit · reason $h $path"
   while IFS= read -r pl; do
     [ "$pl" = "$want" ] || continue
     echo "unattended: brief already recorded, unchanged — $unit at $h"
     return 0
   done <<BRIEFED
-$(grep -F -- ' brief · item ' "$rel" 2>/dev/null | sed 's/^[^ ]* //')
+$(grep -F -- " brief · item $unit · reason " "$rel" 2>/dev/null | tail -n 1 | sed 's/^[^ ]* //')
 BRIEFED
   park "$rel" brief "$unit" "$h $path" || return 1
   stage_or_fail "$rel" || return 1
@@ -21920,7 +21921,7 @@ check_pushed_work() { # commits on stdin, one per line -> 0; 1 after one check 1
 # WHAT IT DOES NOT CHECK: a `--no-verify` commit never reaches it, and `Pass: none` is taken at its
 # word. Check 23 still grades both at the close.
 check_commit_message() { # commit message file
-  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p uncov held sibs kd head py _fk_re _fk_a _at _arc _ae
+  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p uncov held sibs kd head py _fk_re _fk_a _at _arc _ae _cw _br
   local -a _fk_st=()
   [ -f "$msg" ] || { fail 49 "--check-commit was given no readable commit message file: ${msg:-(none)}"; return 1; }
   # ASKED FIRST, and above the return that no run on this branch takes: a build with no run is what it is for.
@@ -22051,10 +22052,30 @@ check_commit_message() { # commit message file
     # THE PASS THIS COMMIT IS GRADED AGAINST, named in both path refusals below so a refusal says
     # which declaration it read and not only what fell outside it.
     graded=$(printf '%s\n' "$rows" | awk -v u="$u" '$2 == u { g = $3; $1 = ""; $2 = ""; $3 = ""; sub(/^ +/, ""); print "graded against the pass at " g ", which declares: " $0; exit }')
+    # THE UNIT'S BRIEF ROW (TOOL-aPunctualBrief-1), asked of the index git hands this hook, above the walk
+    # whose `continue` ends the loop for a fully declared commit. Only a line the reader itself wrote
+    # refuses, and it writes that line on stdout: a crash, a missing reader or its exit 2 is a check that did not
+    # run, said from its stderr and let through. Merged, one line of the interpreter's own would hide a refusal.
+    # WHAT IT DOES NOT CHECK: a `--no-verify` commit, and one in a pass worktree no run record names.
+    _cw=""
     if [ -z "${decl// /}" ]; then
-      fail 49 "--check-commit: the Pass: trailer names $u, which has no open dispatched pass in $slug, so nothing declared what this commit may write; declare it first: bash $kd/unattended.sh --dispatch $slug --pass $u --writes <path>"
-      return 1
+      _cw="which has no open dispatched pass in $slug, so nothing declared what this commit may write; declare it first: bash $kd/unattended.sh --dispatch $slug --pass $u --writes <path>"
+    else
+      _br=$("$py" "$KIT_DIR/brief_row.py" at "$slug" "$u" 2>"$CC_TMP") && _arc=0 || _arc=$?
+      _br=${_br//$'\r'/}
+      case "$_arc $_br" in
+        "0 "*) ;;
+        "1 brief-row: unusable · $u · left-out · "*)
+          _cw="whose brief row this commit leaves out; stage the run record by name, git add $rel, and commit again without naming paths: $_br" ;;
+        "1 brief-row: unusable · "*)
+          _cw="which has no usable brief row in this commit, and none can be added once it is made; record the brief: bash $kd/unattended.sh --brief $slug --unit $u --path <the brief>, then git add $rel <the brief>, then commit again without naming paths: $_br" ;;
+        *)
+          _br=$(<"$CC_TMP"); _br=${_br//$'\r'/}
+          echo "unattended: --check-commit could not check $u's brief row, so nothing says it is recorded: ${_br##*$'\n'}" ;;
+      esac
     fi
+    # ONE SITE FOR BOTH (the refusal ceiling), its literal leading, so check-arms reads the one its arms assert.
+    [ -z "$_cw" ] || { fail 49 "--check-commit: this commit may not be the pass of the unit its Pass: trailer names: $u, $_cw"; return 1; }
     # TOOL-dWitnessedBar-21 S4 - A FIX PASS'S KEEPS, before the walk's undeclared-path refusal, so a
     # staged kept file meets the route and is never admitted as a path nobody holds. Only a
     # key holding a `fix-of` row loads the spec facts and spawns the module here; any other commit asks

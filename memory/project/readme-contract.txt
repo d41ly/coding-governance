@@ -309,3 +309,4 @@ memory/builds/aFullMint/README.md	bound	1	b917efc76fae87c494f6971e1c8de768f9bd03
 memory/builds/aParaphrasedWitness/README.md	bound	1	80db9c1edd9969584d7abfb2d7b89a0ffbf9398f	seeded
 memory/builds/aForeignRunner/README.md	bound	1	0ac52fdf9fb7a71608514b34cce5784739eff488	seeded
 memory/builds/aSelfIndexedClose/README.md	bound	1	609c8f78ad521149e991cc1d2f51617fefea6b85	seeded
+memory/builds/aPunctualBrief/README.md	bound	1	c19b841698949cae7b02cb2477bfb1d532b0559c	seeded

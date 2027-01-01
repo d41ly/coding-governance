@@ -1949,6 +1949,12 @@
       "source": "tools/unattended/adopt-unattended.sh"
     },
     {
+      "path": "tools/unattended/brief_row.py",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/brief_row.py"
+    },
+    {
       "path": "tools/unattended/check-arms-groups.sh",
       "kit": "unattended",
       "role": "engine",

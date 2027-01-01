@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.46 -->
+<!-- gov:kit roles@1.48 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -303,6 +303,17 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 `facts`, which that harness requires wherever `roles.builder` travels. It reads no charter. A path
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
+
+**A builder's work order waits for the unit's committed brief row** (TOOL-aPunctualBrief-2). Before it reads an
+input, a render for a role that writes `product` asks the unattended kit's `brief_row.py at <slug> <unit> --tree HEAD`,
+and so does `facts` with a `--unit`; `frame` and a `--for` render, one unit or a batch, ask through the order they
+render. Where the run record at HEAD holds no usable brief row, the call exits 1, writes nothing and names the two
+commands that repair it: `unattended.sh --brief <slug> --unit <unit> --path <the brief>`, then a records commit of
+`RUN.md` and the brief ending `Pass: none`. HEAD and not the index, since a row that is only staged lands beside the
+pass it should precede. A build with no live run owes no row. With no unattended kit, or a reader that did not answer, the
+order is cut beside one `no brief row was asked for: <why>` note. A `--for` render drops that note, as it does every note of
+its destination's, and `frame` prints it. What it does not check: a prompt typed by hand, which the spawn guard refuses, and
+a unit the main session builds itself, whose commit the unattended kit's `commit-msg` check grades.
 
 **The handed range and what it answers** (TOOL-dFurnishedOrders-14). A file's text is handed under the key
 `blob:<path>@<blob12>:<lo>-<hi>`, its lines 1-based and inclusive, CRLF folded; a whole file is `1-<n>`. The hook's
@@ -736,7 +747,8 @@ taken back, record and row, before the run widens anew. The git variables of `co
 first, so every act lands in the repository at the working directory. Each check and
 record is the owning kit's program: the `Risk` set is read from `build_records.KINDS` and the last trailer from the
 charter through `commit_trailers.read_charter_trailer`. A step after a fault still runs, the commit apart, so exit 1
-carries every fault. The program's docstring holds the exits, the pass file's keys and what it does not check;
+carries every fault. At exit 0 each line of the commit's output that opens as one of `RELAYED` is a `note:` line, so what the
+commit-msg hook could not check reaches the caller. The program's docstring holds the exits, the pass file's keys and what it does not check;
 `help/roles.md`, "How a builder closes its pass", is the user's account.
 
 THE JOIN. A sub-agent's command is moved to the background while the commit hooks run, and an agent inside a `Workflow`

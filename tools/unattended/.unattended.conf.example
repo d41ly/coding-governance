@@ -474,7 +474,8 @@ SPEC_FOLD_CUTOFF=""
 # whether its BUILD COMMIT carries a `brief · item <id>` row whose hash still joins to a tracked file
 # at that commit. Graded on the build README's `opened:` date. The anchor is the build commit itself
 # and not its first parent, unlike PASS_ORDER_CUTOFF above: `--brief` STAGES its row, so the row
-# lands in the same commit as the pass it describes. Which units the leg grades, and which it only
+# lands in the same commit as the pass it describes. A row stamped by then and committed later counts
+# too, and a unit whose build commit was a records commit is read at its own pass commit. Which units the leg grades, and which it only
 # announces, is stated once, in the protocol's `BRIEF_RECORDED_CUTOFF` row at
 # <MEMORY_ROOT>/guides/UNATTENDED-PROTOCOL.md, and not restated here.
 #
