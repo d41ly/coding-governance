@@ -664,6 +664,8 @@ MAIL_HOME, MAIL_SCRIPT, INTAKE_KIND = "unattended", "unattended.sh", "intake"
 SEND_INPUTS = ("question", "goal", "todo", "route")
 SEND_RECIPIENTS = ("build:", "unit:")
 MAIL_BOUND_S = 300
+#: The unattended kit's reader of a brief row (TOOL-aPunctualBrief-2), and what its one refusing line opens with.
+BRIEF_ROW_SCRIPT, BRIEF_ROW_UNUSABLE = "brief_row.py", "brief-row: unusable · "
 #: The run-log kit's verb printing one transcript's harness notices (TOOL-dFurnishedOrders-3 S4), its bound per run,
 #: and what the one note opens with where the notices are not read.
 NOTICES_HOME, NOTICES_SCRIPT, NOTICES_BOUND_S = "runlog", "runlog.py", 30
@@ -2155,6 +2157,27 @@ def check_memory_reads(root, role, keys):
             [ln for ln in lines if ln.startswith("memory over budget:")])
 
 
+def check_brief_row(root, slug, unit, notes):
+    """RolesError unless the run record at HEAD holds a usable brief row for `unit`, or owes it none
+    (TOOL-aPunctualBrief-2): the unattended kit's `brief_row.py at <slug> <unit> --tree HEAD` answers, its line closing
+    the refusal. HEAD and not the index: a row that is only staged lands beside the pass it should precede. Only the
+    reader's own refusing line refuses, never a traceback's exit 1. With no such kit, or no answer, one line on `notes`
+    says nobody asked; a `--for` render keeps no note of its destination's, and `frame` prints it. WHAT IT DOES NOT
+    CHECK: a prompt typed by hand, which the spawn guard refuses, and a unit the main session builds itself."""
+    try:
+        script = lib.resolve_kit_dir(MAIL_HOME, BRIEF_ROW_SCRIPT, KIT_DIR) / BRIEF_ROW_SCRIPT
+        said, why = lib.run_slot_reader([script, "at", slug, unit, "--tree", "HEAD"], root, CHECKER_BOUND_S)
+    except LookupError as exc:
+        said, why = "", str(exc)
+    if why and said.startswith(BRIEF_ROW_UNUSABLE):
+        home = script.parent.relative_to(root) if root in script.parents else script.parent
+        raise lib.RolesError("%s has no usable brief row in the run record at HEAD, so no work order is cut for it. Run "
+                             "bash %s/unattended.sh --brief %s --unit %s --path <the brief>, then commit RUN.md and the brief "
+                             "in a records commit ending 'Pass: none': %s" % (unit, home.as_posix(), slug, unit, said.strip()))
+    if why and notes is not None:
+        notes.append("no brief row was asked for: %s" % why)
+
+
 def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card_arg, inputs, out_path,
                    notes=None, tail="", upstream=None, item=None, allowance=(), for_role=None, framed_by=None,
                    ranked=True, memory_reads=(), framed=None, features=(), batch=()):
@@ -2185,13 +2208,16 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     `batch` the units of a `--for` render framing several, `unit` then None (TOOL-dFurnishedOrders-2 S1): one
     `### input:work-order:<unit>` block each, in that order, its spec `resolve_unit_spec`'s, once `check_batch_bound`
     admits them. An order for the spec writer over an unfilled scaffold carries `render_scaffold_texts`' texts too
-    (TOOL-aLeanOrder-1)."""
+    (TOOL-aLeanOrder-1). A role writing `product` for a unit waits for that unit's committed brief row, `check_brief_row`'s
+    (TOOL-aPunctualBrief-2), asked before any input is read."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
     build_dir = root / memory_root / "builds" / slug
     if not build_dir.is_dir():
         raise lib.RolesError("the build folder %s does not exist" % build_dir.as_posix())
+    if unit is not None and keys.get("writes") == "product":
+        check_brief_row(root, slug, unit, notes)
     if batch:
         check_batch_bound(root, for_role, item, batch, inputs)
     # TOOL-dBoundRoles-4 S3 F3: the prompt writer's own task is the driver's details, rendered unframed
@@ -4767,6 +4793,11 @@ def main(argv):
             print_repair_routes(root, memory_root, pathlib.Path(a.return_file), a.build, a.row, a.asks, a.id, a.filed)
             return 0
         if a.verb == "facts":
+            notes = []
+            if a.unit is not None:
+                check_brief_row(root, a.build, a.unit, notes)
+            for line in notes:
+                print("handoff: note — %s" % line, file=sys.stderr)
             print_input_facts(root, memory_root, a.build, inputs)
             return 0
         if a.verb == "frame":

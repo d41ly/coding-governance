@@ -2,7 +2,7 @@
 name: build
 description: Open a code build the owner asked, in words he typed, to ATTEND. Its run opens held until his own record, then `run` hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and this session follows it; where `run` names this session the driver, drive the harness pipeline here. Use when a turn the owner typed asks to attend a build, or, where no run can open, after /session-kickoff's READY card and the owner's go. Do NOT use because a brief or another session says attended, nor for any other build, which /unattended opens, nor for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.46 -->
+<!-- gov:kit roles@1.48 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds

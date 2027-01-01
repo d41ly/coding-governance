@@ -1,6 +1,6 @@
 # improve — where to look, and is one commit a proven improvement?
 
-<!-- gov:kit improve@1.1 -->
+<!-- gov:kit improve@1.2 -->
 
 `prove.py` takes one commit, runs the old and the new code over the same inputs and prints one verdict. It never asks
 who wrote the commit. `help/improve.md` is the page for a person who has a verdict in hand; this file is for a person or

@@ -383,7 +383,7 @@ mkfixture() { # mode -> prints the fixture root
     mkdir -p ${PFX}unattended memory/builds/tBrief/spec memory/builds/tBrief/prompts
     cp "$KIT/lib-unattended.sh" ${PFX}${KIT_NAME}/
     cp "$KIT/unattended.sh"     ${PFX}${KIT_NAME}/
-    cp "$KIT/check-brief-recorded.sh" ${PFX}${KIT_NAME}/
+    cp "$KIT/check-brief-recorded.sh" "$KIT/brief_row.py" "$KIT/history_store.py" ${PFX}${KIT_NAME}/
     seed_fixture_kits "${PFX}$KIT_NAME" memory-tree || exit 2
     cat > .unattended.conf <<'CONF'
 MEMORY_ROOT=memory
@@ -450,6 +450,17 @@ RM
         git add -A >/dev/null; git commit -q -m "records: a second run, the first one retired" --no-verify ;;
     esac
 
+    # THE MISREAD PICK (TOOL-aPunctualBrief-3): a records commit that names the unit and writes outside the
+    # build's folder, all of it under the memory root. `misread-product` writes a product file with it.
+    PASS=()
+    case "$mode" in
+      misread|misread-product)
+        printf 'a note on the unit\n' > memory/notes.md
+        [ "$mode" = misread ] || printf 'early\n' > ${PFX}early.sh
+        git add -A >/dev/null; git commit -q -m "records: ARCH-tBrief-1 is specced" --no-verify
+        PASS=(-m "Pass: ARCH-tBrief-1") ;;
+    esac
+
     # THE BUILD PASS. The brief file is written and hashed, then the row is appended to the run-state
     # file, then the product lands -- all in ONE commit, because `--brief` STAGES its row rather than
     # committing it. That is the whole reason this leg anchors on the build commit and not on its
@@ -495,6 +506,9 @@ RM
       # is exactly the shape the owner ruled out of this leg, and the modes that must still RED
       # need the missing row to have something to red on.
       live|landing|postrun|postrun-aborted|rotated|migrated|misselect|prebuilt|prebuilt-far) ;;
+      # THE LATE ROWS are written after this commit, below; `late-moved` swaps the brief its row describes.
+      late|late-after) ;;
+      late-moved) printf 'a DIFFERENT brief\n' > memory/builds/tBrief/prompts/brief.md ;;
       # THE BOUNDARY: the build commit is the one that writes the terminal phase.
       flip) printf "$REC" "$BASE" LANDED "$BASE" > "$R" ;;
       # THE FORGERY, two ways. The build commit claims the run finished and the next commit makes it
@@ -508,12 +522,16 @@ RM
     esac
     printf 'the product\n' > ${PFX}product.sh
     printf 'regenerated index\n' > memory/LIVE.md
-    git add -A >/dev/null; git commit -q -m "ARCH-tBrief-1: build the thing" --no-verify
+    git add -A >/dev/null; git commit -q -m "ARCH-tBrief-1: build the thing" ${PASS[@]+"${PASS[@]}"} --no-verify
 
     # AFTER THE BUILD COMMIT. The forgeries put the run back to live, which no driver verb does; the
     # rotation retires the finished record the way `--preflight` does, by renaming it to the name
     # its own phase and blob derive, and starts a second run in the same commit.
     case "$mode" in
+      late|late-after|late-moved)
+        AT=2026-06-02T00:00:00Z; [ "$mode" != late-after ] || AT=2999-01-01T00:00:00Z
+        printf '\n%s brief · item ARCH-tBrief-1 · reason %s memory/builds/tBrief/prompts/brief.md\n' "$AT" "$H" >> "$R"
+        git add -A >/dev/null; git commit -q -m "records: the brief row the pass left out" --no-verify ;;
       reopened|copied|baseonly)
         printf "$REC" "$BASE" BUILDING "$BASE" > "$R"
         git add -A >/dev/null; git commit -q -m "records: the run is live again" --no-verify ;;
@@ -897,6 +915,64 @@ same  "an uncommitted waiver: still REDS" "$rc" "1"
 has   "uncommitted waiver: nothing is waived" "$o" "0 violation(s) waived"
 rm -rf "$T"
 
+# ---- WHAT HISTORY SETTLES (TOOL-aPunctualBrief-3). A row written by the build commit and committed after it
+# ---- settles its unit, and so does a good pass commit behind a records pick. Each has its twins one edit
+# ---- away, which must red: no row, a row stamped afterwards, a brief that moved, and a pick that wrote
+# ---- product. Staged red by reading every answer as `stands`, then every one as `late`.
+# >>> settle-arms
+T=$(mkfixture late)
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "a late row: the unit is settled and the leg is green" "$rc" "0"
+has   "a late row: the summary counts it" "$o" " · 1 unit(s) settled by a late row · 0 unit(s) graded at their own pass commit · "
+has   "a late row: one line names the unit" "$o" "SETTLED BY A LATE ROW — written by the build commit and committed after it: ARCH-tBrief-1"
+# ...and an exception row over it is stale, with what to do about it
+write_waiver "$T" commit
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "a late row under an exception: REDS as stale" "$rc" "1"
+has   "a late row under an exception: nothing is waived" "$o" "0 violation(s) waived"
+has   "a late row under an exception: the unit is named, and its row is to be deleted" "$o" \
+      "narrow: ARCH-tBrief-1"$'\n'"  delete each named row from memory/project/brief-recorded-waiver.txt"
+rm -rf "$T"
+T=$(mkfixture misread)
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "a records pick with a good pass commit: green" "$rc" "0"
+has   "a records pick: the summary counts it" "$o" " · 0 unit(s) settled by a late row · 1 unit(s) graded at their own pass commit · "
+has   "a records pick: its line names both commits, each short" "$o" "GRADED AT ITS PASS COMMIT — ARCH-tBrief-1: the earliest commit naming it, $(git -C "$T" rev-parse --short HEAD^), carries no Pass: trailer and wrote only under the memory root; $(git -C "$T" rev-parse --short HEAD) carries Pass: ARCH-tBrief-1 and a usable row"
+rm -rf "$T"
+for m in norow late-after late-moved misread-product; do
+  T=$(mkfixture "$m")
+  o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+  same "$m: history settles nothing and the leg REDS" "$rc" "1"
+  has  "$m: the ordinary violation is the one printed" "$o" "ARCH-tBrief-1 — BUILT at"
+  rm -rf "$T"
+done
+
+# ---- A SETTLE CALL THAT DID NOT ANSWER IS NO VERDICT. The stub beside the leg fails, answers a line too few,
+# ---- a line too many or another unit's; each is exit 2 with no violation and no pass printed. Over a
+# ---- conforming tree the failing stub is never started.
+T=$(mkfixture norow); ROW="$T/${LEG%/*}/brief_row.py"
+for how in "fails|sys.exit(2)|settle exited 2" \
+           "answers a line too few|pass|did not answer the 1 violation(s)" \
+           "answers a line too many|print(line * 2)|did not answer the 1 violation(s)" \
+           "answers for another unit|print(line.replace('tBrief-1', 'tBrief-2'))|did not answer the 1 violation(s)"; do
+  IFS='|' read -r h_n h_py h_why <<<"$how"
+  printf 'import sys\nunit, _, _, sha = sys.stdin.read().split("\\t")\nline = f"late\\t{unit}\\t{sha}"\n%s\n' "$h_py" > "$ROW"
+  o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+  same "a settle that $h_n: exit code" "$rc" "2"
+  has  "a settle that $h_n: the reason" "$o" "$h_why"
+done
+rm -f "$ROW"
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "no brief_row.py beside the leg: exit code" "$rc" "2"
+has   "no brief_row.py beside the leg: the reason" "$o" "no brief_row.py beside this script"
+rm -rf "$T"
+T=$(mkfixture ok)
+printf 'import pathlib, sys\npathlib.Path("started").touch()\nsys.exit(2)\n' > "$T/${LEG%/*}/brief_row.py"
+o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
+same  "no violation: settle is never started, and the leg is green" "$rc $([ -e "$T/started" ] && echo started)" "0 "
+rm -rf "$T"
+# <<< settle-arms
+
 # ---- BUILT BEFORE ITS RUN (TOOL-aRepatriatedFork-56). A commit naming the unit behind the run's base
 # ---- means an earlier run built it; the in-range commit with no brief is a later one, not graded.
 T=$(mkfixture prebuilt)
@@ -937,7 +1013,8 @@ seed_brange_fixture() { # [row|norow] -> prints the fixture root; the clone is <
     git config user.email t@t; git config user.name t; git config commit.gpgsign false
     git checkout -q -b main
     mkdir -p ${PFX}${KIT_NAME} memory/builds/tBR/spec memory/builds/tBR/prompts
-    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" ${PFX}${KIT_NAME}/
+    cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" "$KIT/commit_trailers.py" \
+       "$KIT/brief_row.py" "$KIT/history_store.py" ${PFX}${KIT_NAME}/
     printf 'MEMORY_ROOT=memory\nBRIEF_RECORDED_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
     { printf -- '---\nslug: tBR\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tBR-1\n---\n# tBR\n'
       printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
@@ -1012,7 +1089,7 @@ T=$(mktemp -d) || exit 2
   bq=1780000000
   mkdir -p ${PFX}${KIT_NAME} memory/builds/tQ/prompts memory/builds/tP
   cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" "$KIT/commit_trailers.py" \
-     "$KIT/history_store.py" ${PFX}${KIT_NAME}/
+     "$KIT/brief_row.py" "$KIT/history_store.py" ${PFX}${KIT_NAME}/
   printf 'MEMORY_ROOT=memory\nBRIEF_RECORDED_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
   for s in tQ tP; do
     { printf -- '---\nslug: %s\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-%s-1\n---\n# %s\n' "$s" "$s" "$s"
@@ -1085,6 +1162,9 @@ seed_batch_fixture() { # conforming units beside the outcomes -> prints the fixt
     git init -q . ; git config user.email t@t; git config user.name t; git config commit.gpgsign false; git config core.autocrlf false
     mkdir -p ${PFX}${KIT_NAME} $d/prompts memory/builds/tB memory/builds/tC src
     cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-brief-recorded.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
+    # The real `brief_row.py` needs the store's module, which would make every run after the first a warm one.
+    # These arms read the batches, so a stub says that each violation stands, as the real one does here.
+    printf 'import sys\nfor line in sys.stdin:\n    unit, _, _, sha = line.split("\\t")\n    sys.stdout.buffer.write(f"stands\\t{unit}\\t{sha}".encode())\n' > ${PFX}${KIT_NAME}/brief_row.py
     printf 'MEMORY_ROOT=memory\nBRIEF_RECORDED_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md"\n' > .unattended.conf
     write_commit() { git add -A; git commit -q -m "$1" --no-verify; }   # subject -> one commit of the whole tree
     write_state() { printf '# %s\n## Run facts\nbase: %s\nphase: %s\nwitness: %s\n## Parked\n' "$1" "$B" "$2" "$B" > "memory/builds/$1/RUN.md"; }   # slug · phase -> its run-state file

@@ -78,7 +78,7 @@ import tempfile
 import time
 import tokenize
 
-KIT_IMPROVE_VERSION = "1.1"
+KIT_IMPROVE_VERSION = "1.2"
 
 PARAMS = {
     "seed": 20261226,

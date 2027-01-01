@@ -398,6 +398,21 @@ same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
   one after the spawn refuses the agent's shell writes. For an agent started in another worktree, which does
   not hold the file, use `--part task`: it prints the whole task, still works, and is passed the same way. Pass the name it prints on stderr after
   `handoff: description — ` as the call's `description`; any other name is refused.
+
+  While a run of the build is live, a builder's work order waits for the unit's brief row, the line in `RUN.md` that
+  records what the builder was handed. The last commit must hold it, and a staged row is not enough. Until then the
+  render is refused and writes nothing, and so are the prompt writer's `--for` render, its `frame` and `handoff.py facts`
+  with a `--unit`:
+
+  ```text
+  handoff: TOOL-aFoo-1 has no usable brief row in the run record at HEAD, so no work order is cut for it. …
+  ```
+
+  Record the brief with `unattended.sh --brief <slug> --unit <unit-id> --path <the brief>`. Then commit `RUN.md` and
+  the brief in a records commit whose message ends `Pass: none`, and render again. An edited brief needs both steps again.
+  Where the unattended kit is missing or could not answer, the order is cut, and one line says `no brief row was asked
+  for` and why. A render for any other role is never asked.
+
   That `Agent` call also carries `effort`: the role's value in the JSON
   `handoff.py role-efforts --model <id>` prints. A spawn at another level is refused, and the
   refusal names the level to pass and that command. The guard reads the model from the call's
@@ -716,7 +731,7 @@ you never seeded, is one `note:` line and is left out.
 
 | Exit | First line | What to do |
 |---|---|---|
-| 0 | `committed <sha>`, then the commit's files | nothing: the pass is closed |
+| 0 | `committed <sha>`, then the commit's files and the notes | read each `note:` line: a check of the `commit-msg` hook that did not run says so there. The pass is closed |
 | 1 | `not committed`, then every fault found so far | fix them and run the same line again |
 | 2 | the usage, or every defect of the pass file | fix the pass file; nothing was written |
 | 3 | `still going: run the same line again` | run the same line again, which joins the run in flight |

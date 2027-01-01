@@ -10,7 +10,17 @@
 # WHAT THIS CHECKS, in one sentence: for every unit a build README carries as CLOSED after the
 # declared cutoff and BUILT WHILE A RUN WAS LIVE, the commit that BUILT that unit carries a
 # `brief · item <id>` row in the run-state file whose twelve-hex hash still joins to a tracked file
-# at that same commit.
+# at that same commit, or history holds a row that answers for it.
+#
+# HISTORY ANSWERS A VIOLATION BEFORE THE EXCEPTION LIST DOES (TOOL-aPunctualBrief-3). Every violation goes to
+# one `settle` call of `brief_row.py`, whose header is its contract, and two kinds of unit leave there:
+#   - LATE. The unit's newest row stamped at or before the build commit, in the record at HEAD or a
+#     retired one, joins at that commit: written in time and committed afterwards. They are named on one line.
+#   - MISREAD. The pick was a records commit, with no `Pass:` value and nothing written outside the memory
+#     root, and the unit is good at the first later commit that carries its `Pass:` trailer.
+# Both are counted on the summary line. A settled unit the list still names is a STALE ROW and reds, and the
+# message says to delete it. The answer is read from HEAD on each run and never stored, because a later
+# commit can add the late row. A call that fails, or leaves a violation out, is exit 2.
 #
 # WHY THE BUILD COMMIT AND NOT ITS FIRST PARENT, which is where the sibling `pass-order` leg anchors.
 # `--brief` STAGES its row rather than committing it, so the row lands in the same commit as the
@@ -98,6 +108,8 @@
 #     after every landing because its HEAD is the tip, still grades it. The summary names the mode.
 #   - A UNIT WITH AN EARLIER COMMIT NAMING IT, behind the run's base, is NOT GRADED even if its
 #     real build is in the run (TOOL-aRepatriatedFork-56). Its line names both commits.
+#   - WHETHER A ROW'S STAMP IS TRUE. The run writes its own record, so a row typed afterwards with an
+#     earlier stamp settles its unit, and the diff that added it is the trace.
 #   - WHETHER A WAIVER ROW WAS DESERVED. The registry below grades only that each waived unit is
 #     still a violation (a stale row REDS), never why the waiver was granted.
 #   - ANYTHING ABOUT A UNIT BUILT AFTER ITS RUN FINISHED. It is announced by id and reason and graded by
@@ -119,7 +131,7 @@
 # post-run subset joined it rather than moving the increment, which would change what the sibling's
 # identically named count means.
 set -u
-KIT_UNATTENDED_VERSION=1.171 # gov:kit unattended@1.171 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.172 # gov:kit unattended@1.172 — must match unattended.sh; check-kit-versions.sh pairs them
 
 # The dereference pin, identical to this kit's other readers and for the identical reason: a graft
 # file rewrites the commit GRAPH, so every ancestry answer below could be honest about a sha and
@@ -139,10 +151,10 @@ _LIB_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=lib-unattended.sh
 . "$_LIB_DIR/lib-unattended.sh"
 # The python launcher, INLINED byte-identically from the canonical copy named on its marker line
-# (this kit is copy-installed and has no shared lib to source). ONE caller spawns one: the library's
-# `read_attribution_tokens`, which runs the kit's one trailer reader with it (TOOL-dDeclaredLoop-23
-# S5) and refuses by name, status 2, where no launcher resolves, since an empty answer would read
-# every unit as unbuilt.
+# (this kit is copy-installed and has no shared lib to source). `resolve_violations` below spawns one for the
+# violations of a run that has any. The library's `read_attribution_tokens` spawns one in every run: it runs
+# the kit's one trailer reader with it (TOOL-dDeclaredLoop-23 S5) and refuses by name, status 2, where no
+# launcher resolves, since an empty answer would read every unit as unbuilt.
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
 resolve_python() {
   # Candidates in order: the caller's own published override, then $GOV_PYTHON, then the three
@@ -336,6 +348,7 @@ DRIVER="$HERE/unattended.sh"
 CONF="$ROOT/.unattended.conf"
 
 [ -f "$CONF" ] || { echo "brief-recorded: no .unattended.conf at the repo root, and every value this leg needs is a declaration"; exit 2; }
+[ -f "$HERE/brief_row.py" ] || { echo "brief-recorded: no brief_row.py beside this script, and it is what says whether history settles a violation, so none could be told from one that stands: $HERE/brief_row.py"; exit 2; }
 [ -f "$DRIVER" ] || { echo "brief-recorded: no driver beside this script, and the row grammar this leg matches is written by exactly one function in that file, so there would be nothing to assert the grammar against"; exit 2; }
 
 MEMORY_ROOT=""; BRIEF_RECORDED_CUTOFF=""; GENERATED_INDEXES=""; SHARED_RECORDS=""; PASS_ORDER_PREANCHOR_CAP=""
@@ -555,7 +568,7 @@ declare -A _BC_MEMO=()
 declare -A _BC_FILES=()
 
 graded=0; skipped_cutoff=0; nobase=0; unbuilt=0; postrun=0; unborne=0; regraded=0; prebuilt=0
-violations=""; announced=""; inrange_ids=""; not_judged=0
+violations=""; announced=""; inrange_ids=""; not_judged=0; late_n=0; late_ids=""; misread_n=0
 
 # ------------------------------------------------------------------------------- THE RUN'S RANGE
 # TOOL-dUnstuckLanding-17 S2/S4, the sibling `pass-order` leg's rule through the same library call. When
@@ -596,13 +609,42 @@ if GIT cat-file -e "HEAD:$WAIVER_FILE" 2>/dev/null; then
   waived_ids=$(grep -E "^$UNIT_ID_ERE\$" <<<"$waived_ids" || true)
   waived_ids=$(echo $waived_ids)   # one space-separated line: the membership test needs a space on both sides
 fi
-# Every violation routes through here, so a waived unit is counted rather than silently dropped.
-add_violation() { # unit-id · message line
-  case " $waived_ids " in
-    *" $1 "*) waived_n=$((waived_n+1)); waived_seen="$waived_seen $1" ;;
-    *) violations="$violations
-  $2" ;;
-  esac
+# Every violation routes through here, and nothing is decided until the walk has named them all.
+declare -a V_ID=() V_MSG=() V_DIR=() V_BASE=() V_C=()
+add_violation() { # unit-id · message line · build folder · full base · build commit
+  V_ID+=("$1"); V_MSG+=("$2"); V_DIR+=("$3"); V_BASE+=("$4"); V_C+=("$5")
+}
+# THE VIOLATIONS, ANSWERED IN ONE CALL, and then the exception list for each that stands, so a waived unit is
+# counted rather than silently dropped. With no violation nothing starts. An answer that is not one known word
+# for each violation, in order, decides nothing and ends the leg.
+resolve_violations() { # -> the counters, `announced` and `violations` set; exits 2 where history gave no whole answer
+  local _py _in="" _out _l _a _id _good _i=0 _n=${#V_ID[@]} _rc=0 _said=()
+  [ "$_n" -gt 0 ] || return 0
+  _py=$(resolve_python) || { echo "brief-recorded: no python launcher resolves, so brief_row.py was not asked whether history settles $_n violation(s), and none is judged"; exit 2; }
+  for ((_i = 0; _i < _n; _i++)); do _in+="$BR_N${V_ID[_i]}$BR_T${V_DIR[_i]}$BR_T${V_BASE[_i]}$BR_T${V_C[_i]}"; done
+  _out=$("$_py" "$HERE/brief_row.py" settle <<<"${_in#?}") || _rc=$?
+  [ "$_rc" = 0 ] || { echo "brief-recorded: brief_row.py settle exited $_rc, so whether history settles $_n violation(s) is not known, and none is judged"; exit 2; }
+  _i=0; mapfile -t _said <<<"$_out"
+  for _l in "${_said[@]}"; do
+    _id=${V_ID[_i]-}; _a="$BR_T$_id$BR_T${V_C[_i]-}"; _good=${_l##*"$BR_T"}
+    if [ "$_l" = "late$_a" ]; then
+      late_n=$((late_n+1)); late_ids+=" $_id"
+    elif [ "$_l" = "misread$_a$BR_T$_good" ] && [[ $_good =~ $BR_SHA ]]; then
+      misread_n=$((misread_n+1)); BR_SHAS+=" $_good"
+      announced="$announced
+brief-recorded: GRADED AT ITS PASS COMMIT — $_id: the earliest commit naming it, $BR_M${V_C[_i]}$BR_M, carries no Pass: trailer and wrote only under the memory root; $BR_M$_good$BR_M carries Pass: $_id and a usable row"
+    elif [ "$_l" = "stands$_a" ]; then
+      case " $waived_ids " in
+        *" $_id "*) waived_n=$((waived_n+1)); waived_seen="$waived_seen $_id" ;;
+        *) violations="$violations
+  ${V_MSG[_i]}" ;;
+      esac
+    else
+      _i=-1; break
+    fi
+    _i=$((_i+1))
+  done
+  [ "$_i" = "$_n" ] || { echo "brief-recorded: brief_row.py settle did not answer the $_n violation(s) it was handed, one line for each in their order, so none is judged"; exit 2; }
 }
 
 # THE POPULATION COMES FROM THE GRADED COMMIT, selector included. `git ls-files` enumerates the INDEX,
@@ -634,7 +676,7 @@ done < <(GIT ls-tree -r HEAD -- "$MEMORY_ROOT/builds" 2>/dev/null)
 # before the summary, so the split moves no line. `nb` counts the builds the first pass keeps and
 # `nu` their units.
 nb=0; nu=0; BR_Q=""
-declare -a B_DIR=() B_BASE=() B_HC=() B_IDS=() U_KEY=()
+declare -a B_DIR=() B_BASE=() B_FULL=() B_HC=() B_IDS=() U_KEY=()
 for readme in $_br_names; do
   bdir=${readme%/README.md}
   slug=${bdir##*/}
@@ -722,7 +764,9 @@ for readme in $_br_names; do
     fi
     nu=$((nu+1))
   done
-  B_DIR[nb]=$bdir; B_BASE[nb]=$base; B_HC[nb]=$_head_claim; B_IDS[nb]=$ids
+  # `settle` is handed the base as a full sha, which a record may abbreviate and a fallback above leaves unread.
+  [ -n "$_bk" ] || _bk=$(GIT rev-parse --verify --quiet "$base^{commit}")
+  B_DIR[nb]=$bdir; B_BASE[nb]=$base; B_FULL[nb]=$_bk; B_HC[nb]=$_head_claim; B_IDS[nb]=$ids
   nb=$((nb+1))
 done
 
@@ -1079,19 +1123,23 @@ brief-recorded: NOT GRADED — $id was BUILT at $BR_M$_c$BR_M while $run read $_
 brief-recorded: NOT GRADED — $id was built before its run, at $BR_M$_pre$BR_M behind the run's base; $BR_M$_c$BR_M is a later commit naming it" ;;
       norow)
         BR_SHAS+=" $_c"
-        add_violation "$id" "$id — BUILT at $BR_M$_c$BR_M with NO brief row in $run at that commit; nothing on disk records what the agent that built it was handed" ;;
+        add_violation "$id" "$id — BUILT at $BR_M$_c$BR_M with NO brief row in $run at that commit; nothing on disk records what the agent that built it was handed" "$bdir" "${B_FULL[_b]}" "$_c" ;;
       badhash)
         BR_SHAS+=" $_c"
-        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M carries no twelve-hex hash in its reason field, so the join it claims to record cannot be made and a prefix comparison against it would match every blob in the repository: [$_last]" ;;
+        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M carries no twelve-hex hash in its reason field, so the join it claims to record cannot be made and a prefix comparison against it would match every blob in the repository: [$_last]" "$bdir" "${B_FULL[_b]}" "$_c" ;;
       nopath)
         BR_SHAS+=" $_c"
-        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M names $_last, which is not a tracked file at that commit, so the row records that a brief existed and joins to nothing" ;;
+        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M names $_last, which is not a tracked file at that commit, so the row records that a brief existed and joins to nothing" "$bdir" "${B_FULL[_b]}" "$_c" ;;
       moved)
         BR_SHAS+=" $_c"
-        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M carries hash $_hash for $_last, but that path's blob at the same commit is $_blob; the file moved under the row and no re-brief recorded it" ;;
+        add_violation "$id" "$id — its brief row at $BR_M$_c$BR_M carries hash $_hash for $_last, but that path's blob at the same commit is $_blob; the file moved under the row and no re-brief recorded it" "$bdir" "${B_FULL[_b]}" "$_c" ;;
     esac
   done
 done
+
+resolve_violations
+[ "$late_n" = 0 ] || announced="$announced
+brief-recorded: SETTLED BY A LATE ROW — written by the build commit and committed after it:$late_ids"
 
 # S6 - THE SHORT SHAS, all of them by one `log --no-walk=unsorted --format=%h`, its revisions on
 # stdin and so in input order and past any argument-length limit, each distinct sha once; never
@@ -1153,7 +1201,7 @@ for _w in $waived_ids; do
   fi
   stale="$stale $_w"
 done
-echo "brief-recorded: graded $graded closed unit(s) · $skipped_cutoff build(s) skipped by the $BRIEF_RECORDED_CUTOFF cutoff · $nobase build(s) with no pinned run BASE · $unbuilt unit(s) unbuilt-in-range · $postrun unit(s) built after their run finished, not graded · $unborne unit(s) built under a finished claim HEAD does not bear out, graded · $regraded unit(s) whose earliest commit fell after their run finished and a later one inside a live run, graded at the later · $prebuilt unit(s) built before their run, not graded · $HR_FIELD · $not_judged waivers not judged"
+echo "brief-recorded: graded $graded closed unit(s) · $skipped_cutoff build(s) skipped by the $BRIEF_RECORDED_CUTOFF cutoff · $nobase build(s) with no pinned run BASE · $unbuilt unit(s) unbuilt-in-range · $postrun unit(s) built after their run finished, not graded · $unborne unit(s) built under a finished claim HEAD does not bear out, graded · $regraded unit(s) whose earliest commit fell after their run finished and a later one inside a live run, graded at the later · $prebuilt unit(s) built before their run, not graded · $late_n unit(s) settled by a late row · $misread_n unit(s) graded at their own pass commit · $HR_FIELD · $not_judged waivers not judged"
 echo "brief-recorded: the record surface excluded from build-commit selection was: <build folder> <every build's BACKLOG.md and README.md> $(printf '%s ' $GENERATED_INDEXES $SHARED_RECORDS)"
 if [ -n "$announced" ]; then
   printf '%s\n' "${announced#?}"
@@ -1166,7 +1214,8 @@ if [ -n "$violations" ]; then
   rc=1
 fi
 if [ -n "$stale" ]; then
-  echo "brief-recorded FAILED — $WAIVER_FILE waives unit(s) this leg no longer reports as a violation, and a stale exemption widens the surface it was written to narrow:$stale"
+  echo "brief-recorded FAILED — $WAIVER_FILE waives unit(s) this leg no longer reports as a violation, and a stale exemption widens the surface it was written to narrow:$stale
+  delete each named row from $WAIVER_FILE, which is shrink-only, and nothing else is owed"
   rc=1
 fi
 exit "$rc"

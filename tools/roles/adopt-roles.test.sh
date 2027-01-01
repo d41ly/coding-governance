@@ -66,7 +66,9 @@
 # and `handoff.py facts` cutting as `render` hands (arm 52); and every role that reads a brief handed its
 # `### Limitations` verbatim, an absent or unfilled section named not supplied (arm 77); and the texts
 # of a spec writer's order over an unfilled scaffold, their conditions, and a scaffold filled by them alone (arm 79,
-# which SKIPs out loud with no spec-tokens checker beside this kit). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
+# which SKIPs out loud with no spec-tokens checker beside this kit); and R19 over a builder that
+# is not told the command closing its pass, or a kit that ships none (arm 80); and `handoff.py facts` refused until the
+# unit's brief row is committed (arm 81). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
 # copied content, commit `roles.handoff-inputs = "content"` in their fixture through `write_fixture_policy`.
 # Every arm is a self-contained block below the prologue, so a
 # slice of the prologue and one block runs that arm alone; arm 20 reads arm 19's fixture, and arm 25
@@ -269,7 +271,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
 # +22 for arm 79 and +2 for arm 41's leased and idle cases (TOOL-aLeanOrder-1), its closing reviews included.
 # +3 for arm 80 (TOOL-aStraightErrand-1), then +3 for its checker, unarmed and rendered cases.
-FLOOR_ASSERTIONS=483
+# +4 for arm 81 (TOOL-aPunctualBrief-2).
+FLOOR_ASSERTIONS=487
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -7018,6 +7021,46 @@ check_arm "arm 80 no role writing product: the unarmed note, and a count of 0" "
 check_arm "arm 80 AC7 the rendered builder names a close_pass.py that exists, and no token" \
    "$([[ $A80 == *'rendered 1'* ]] && echo 1 || echo 0)"
 [ "$A80" = $'built 1\nrendered 1\nuntold 1\nchecker 1\nunshipped 1\nunarmed 1' ] || printf '    %s\n' "${A80//$'\n'/$'\n'    }"
+
+# ---- arm 81 (TOOL-aPunctualBrief-2 AC1): `handoff.py facts --unit` waits for the unit's brief row at HEAD, as `render`
+# ---- does, so the unit harness's route is refused too. In a fixture whose unattended kit is a stub answering the exit
+# ---- FX_ROW names: 1 refuses, nothing on stdout and the unit, both commands and the reader's line named; 0 and 2 print
+# ---- the cut, 2 beside one note; and with no `--unit` a stub that would refuse is not asked. RED-first: with the call
+# ---- taken out of the `facts` branch, `refused` and `unanswered` read 0. WHAT IT DOES NOT CHECK: the real reader, whose
+# ---- own fixture is the unattended kit's, nor the renders, which `render_agents.py --selftest` arm 32 holds.
+build_fixture; _rc81=$?
+A81U=$FX/unattended; [[ $FXK == */* ]] && A81U=$FX/${FXK%/*}/unattended
+mkdir -p "$A81U" "$FX/$MR/builds/tFix/prompts"; printf 'a brief\n' > "$FX/$MR/builds/tFix/prompts/brief.md"
+printf '%s\n' 'import os, sys' \
+  'code = int(os.environ["FX_ROW"])' \
+  'said = {0: "brief-row: usable · %s · 0123456789ab b.md", 1: "brief-row: unusable · %s · no-row · none", 2: "brief-row: did not run · %s"}' \
+  'print(said[code] % " ".join(sys.argv[3:]), file=sys.stderr if code == 2 else sys.stdout)' \
+  'sys.exit(code)' > "$A81U/brief_row.py"
+# The facts verb run over the stub's exit <n>: <n> [facts argument]... -> $rc, $TMP_ROOT/a81.out and a81.err.
+# Its name is arm 81's first number, kept because the merge check reads a renamed helper as a lost one.
+run_facts80() {
+  local _x=$1; shift
+  (cd "$FX" && FX_ROW=$_x "$PY" -B "$FXK/handoff.py" facts --build tFix "$@" --input "prompt=$MR/builds/tFix/prompts/brief.md") \
+    > "$TMP_ROOT/a81.out" 2> "$TMP_ROOT/a81.err"; rc=$?
+}
+run_facts80 1 --unit TOOL-tFix-1
+_v=0; [ "$_rc81" = 0 ] && [ "$rc" = 1 ] && [ ! -s "$TMP_ROOT/a81.out" ] \
+  && grep -qF 'TOOL-tFix-1 has no usable brief row in the run record at HEAD' "$TMP_ROOT/a81.err" \
+  && grep -qF 'unattended.sh --brief tFix --unit TOOL-tFix-1 --path <the brief>, then commit RUN.md and the brief' "$TMP_ROOT/a81.err" \
+  && grep -qF 'brief-row: unusable · TOOL-tFix-1 --tree HEAD · no-row' "$TMP_ROOT/a81.err" && _v=1
+check_arm "arm 81 AC1 refused: facts cuts nothing for a unit with no usable brief row at HEAD, naming both commands" "$_v"
+[ "$_v" = 1 ] || { printf '    exit %s\n' "$rc"; sed 's/^/    /' "$TMP_ROOT/a81.err"; }
+run_facts80 0 --unit TOOL-tFix-1
+_v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" && ! grep -qF 'brief row' "$TMP_ROOT/a81.err" && _v=1
+check_arm "arm 81 usable: ...and cuts it once the row stands, saying nothing of it" "$_v"
+run_facts80 2 --unit TOOL-tFix-1
+_v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" \
+  && [ "$(grep -cF 'handoff: note — no brief row was asked for: brief-row: did not run' "$TMP_ROOT/a81.err")" = 1 ] && _v=1
+check_arm "arm 81 unanswered: ...and where the reader did not run, cuts it beside one note" "$_v"
+run_facts80 1
+_v=0; [ "$rc" = 0 ] && grep -qF '"input:prompt"' "$TMP_ROOT/a81.out" && ! grep -qF 'brief row' "$TMP_ROOT/a81.err" && _v=1
+check_arm "arm 81 no unit: ...and with no --unit nobody is asked" "$_v"
+unset -f run_facts80
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

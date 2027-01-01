@@ -3514,6 +3514,21 @@ has    "OC4 AC2 typed: the log names each typed stage" "$OC_T0" "log:roles: spec
 # with no builder role neither appears. Against the template with both conditionals cut, the typed rows red.
 has    "BR13 AC5 typed: dispatch names facts among the per-unit fields" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"perUnit":["unitId","specPath","briefPath","facts"]'
 has    "BR13 AC5 typed: ...and cutFacts names the cut" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" "/handoff.py facts --build tBFix --unit <unitId> --input prompt=<briefPath> --input spec=<specPath>"
+# TOOL-aPunctualBrief-3: `facts` is refused until the unit's brief row is committed, so the unattended cut orders
+# `--brief` and the records commit ahead of it, for a unit `startGroup` never names too. RED-first: against the text
+# that named `--dispatch` alone.
+case "$OC_T0" in *'"cutFacts":"'*) pb3_cf=${OC_T0#*'"cutFacts":"'}; pb3_cf=${pb3_cf%%'"'*} ;; *) pb3_cf="(no cutFacts)" ;; esac
+pb3_v=$pb3_cf
+case "$pb3_cf" in *' --brief tBFix --unit <unitId> --path <briefPath>`'*'records commit ending `Pass: none`'*'/handoff.py facts --build '*) pb3_v=ordered ;; esac
+same   "PB3 typed: cutFacts orders --brief and its records commit ahead of the cut" "$pb3_v" "ordered"
+# TOOL-aPunctualBrief-1: an attended run has no run-state file, so its cut names neither recording verb. The first row
+# holds the key present, or the two absences would pass on a hand-out that carries no cut. RED-first: against the
+# render with `cutFacts`'s mode test taken out.
+o=$(run_wf "${A_UNITS/'"slug":"tBFix",'/'"slug":"tBFix","roles":'"$OC_ROLES"','}" "$(returns CONVERGED 0)")
+case "$o" in *'"cutFacts":"'*) pb3_cf=${o#*'"cutFacts":"'}; pb3_cf=${pb3_cf%%'"'*} ;; *) pb3_cf="(no cutFacts)" ;; esac
+has    "PB1 attended, typed: cutFacts names the cut" "$pb3_cf" "/handoff.py facts --build tBFix"
+hasnt_ "PB1 attended, typed: ...and orders no --brief" "$pb3_cf" "--brief"
+hasnt_ "PB1 attended, typed: ...and no --dispatch" "$pb3_cf" "--dispatch"
 o=$(run_wf "$(printf '%s' "$UNITS" | sed 's#"slug":"tBFix",#"slug":"tBFix","roles":'"$OC_NOB"',#')" "$(returns CONVERGED 0)")
 hasnt_ "OC4 AC2 no builder role: dispatch.args carries no roles key" "$(printf '%s\n' "$o" | grep '^RESULT')" '"roles"'
 hasnt_ "BR13 AC5 no builder role: ...and dispatch names no facts cut" "$(printf '%s\n' "$o" | grep '^RESULT')" '"cutFacts"'
@@ -5064,7 +5079,11 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # RAISED 1354 -> 1361 by the fix pass of that review's round 2: the 7 `CV16 R2` rows, measured the same way.
 # JOINED at 1366 when aStraightErrand merged main: 1361 and that build's 5 over the shared 1276, two needles of the
 # `FF2 AC2` loop and its three rows. Counted by reading, not measured by a run.
-FLOOR_ASSERTIONS=1366
+# RAISED 1366 -> 1367 by the fix pass of TOOL-aPunctualBrief-3: its one `PB3` row. Measured by running that row alone
+# against the render. The whole suite was not run: the pass that wrote it runs no suite.
+# RAISED 1367 -> 1370 by the last fix pass of TOOL-aPunctualBrief-1: its three `PB1` rows. Measured by running those rows
+# alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1370
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

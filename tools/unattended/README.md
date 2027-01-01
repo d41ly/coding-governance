@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.171 -->
+<!-- gov:kit unattended@1.172 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -48,6 +48,15 @@ admits any other such path with a line naming it (`TOOL-aWindowedPass-3`, `TOOL-
 repo's `.githooks/commit-msg` is the reference; it is not shipped because a hook file is copied whole
 and would overwrite yours. Its limits: a `--no-verify` commit
 skips it, `Pass: none` is taken at its word, and check 23 grades both at the close.
+
+**The same hook refuses a pass commit without its unit's brief row** (`TOOL-aPunctualBrief-1`), since the
+`brief-recorded` leg reads the row at that commit, and only a row already stamped by then can settle it
+later. `brief_row.py at <slug> <unit>` is the one Python reader of a brief row: it answers over the index
+git hands the hook, or over `--tree <commit>`, and exits 0 for a row that is usable or not owed, 1 for one that is neither, 2 where it
+could not tell. The refusal prints one of two repairs. A row left out of the commit: stage the run record by
+name, and commit without naming paths. Any other: run `--brief`, stage the run record and the brief, and commit
+again without naming paths. At exit 2 the commit goes through with a line saying the brief row was not checked. A commit in a pass worktree
+is not asked, because no run record names its branch.
 
 **One predicate says whether an undeclared path is held** (`TOOL-aCountedHours-38`): `check_path_held` in
 `lib-unattended.sh`. A path is held by `SHARED_RECORDS`, by another open pass that declared it, or as the
@@ -291,11 +300,26 @@ default-branch tip declares `local`, a byte the run cannot write without landing
 ## Why `brief-recorded` anchors on the build commit
 
 `TOOL-dDerivedDocket-28` needed a protocol key-table row for `PROCMON_CMD` and funded it by moving
-the ARGUMENT out of the `BRIEF_RECORDED_CUTOFF` row. The rule stays in the protocol: the anchor is
-the build commit and NOT its first parent. Why, unlike its `PASS_ORDER_CUTOFF` sibling: `--brief`
+the ARGUMENT out of the `BRIEF_RECORDED_CUTOFF` row. The rule is this: the leg reads the brief row at
+the build commit and NOT at its first parent. Why, unlike its `PASS_ORDER_CUTOFF` sibling: `--brief`
 STAGES its row, so the row lands in the same commit as the pass, and a first-parent anchor would red
 the CONFORMING runs. The two terms are jointly satisfiable — a spec in an earlier commit, the brief
 row alongside the code.
+
+**What history settles** (`TOOL-aPunctualBrief-3`). A row can be written in time and committed a commit late, and the
+pick can be a records commit. Neither can be repaired afterwards, so each once cost an exception row. Now the leg
+hands every violation to one `brief_row.py settle` call before it reads the exception list:
+
+| The answer | When | The leg |
+|---|---|---|
+| `late` | the unit's newest row stamped at or before the build commit, in the record at HEAD or a retired one, joins at that commit | counts the unit, and names it on the `SETTLED BY A LATE ROW` line |
+| `misread` | the build commit has one parent, no `Pass:` value, and wrote only under the memory root; and the first later commit with the unit in its `Pass:` value and a path outside the build's folder is good, by its own row or a late one, and no commit between the two that is untrailered, or says `Pass: none`, names the unit and wrote outside the memory root | counts the unit, and prints both commits on a `GRADED AT ITS PASS COMMIT` line |
+| `stands` | neither | reads the exception list, then reds |
+
+An older row that joins does not rescue a newer one that moved. The leg takes a row's stamp on trust, as it takes the
+run's base and phase. A settled unit the exception list still names is a stale row: the leg reds and says to delete it. So an
+adopter's first whole-history run after the update can red once, naming each row to delete. A `settle` call that
+fails, or leaves a violation out, is exit 2.
 
 ## The process ledger — why the driver's death defines an orphan
 
@@ -609,7 +633,7 @@ check-unattended.sh              # the kit gate, HELD off the bar: --checks or G
 check-playbook.sh                # playbook validity, including the fixture
 check-playbook.sh --sets         # reds a superseded, failed or orphaned set record
 check-pass-order.sh              # refuses a unit built before it was specced
-check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
+check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief, unless history settles it
                                  # both grade only the run's commits past the remote's tip, else all
 check-driver-populations.sh      # every driver verb has a parity row, every free-text verb a matrix run, every conf key a default;
                                  # a usage placeholder in neither class, free text nor closed form, reds

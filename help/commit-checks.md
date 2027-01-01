@@ -7,7 +7,8 @@ one edit; the same fix found at the push can need a history rewrite or an owner 
 
 Two more rules are asked by the `commit-msg` hook, and again at a merge and at the push:
 [a product commit names a specced unit](#a-product-commit-names-a-specced-unit), and
-[a build's work is committed under a live run](#work-with-no-run).
+[a build's work is committed under a live run](#work-with-no-run). A third is asked by that hook and again by the
+merge bar: [a unit's commit holds its brief row](#a-units-commit-holds-its-brief-row).
 
 ## How a refusal reads
 
@@ -330,6 +331,69 @@ unattended: NOTE - whether the run of aFoo has landed was not asked, and it was 
 **What it does not check.** Whether the live run covers the work, or whose session holds it. What the default branch holds
 is read as last fetched. A session that blanks the key, writes a `RUN.md` by hand or skips both hooks passes: this
 is a guard against accident.
+
+## A unit's commit holds its brief row
+
+A run hands each builder a written brief, and notes it in the run record, `RUN.md`, as a brief row: the file's path and
+the first twelve digits of its hash. The merge bar reads that row in the commit that built the unit, and nobody can add
+it there later. So the `commit-msg` hook asks for it while the commit can still be changed. What the merge bar does with
+a row that came late is [below](#a-brief-row-that-came-late).
+
+**When it runs.** On a commit whose `Pass:` trailer names a unit of the run on this branch. The build must have opened on
+or after `BRIEF_RECORDED_CUTOFF` in `.unattended.conf`, and its run must not have ended. Otherwise nothing is asked.
+
+**What it refuses.** The unit's last brief row in the `RUN.md` that the commit holds must name a file the commit holds,
+at the hash it has there:
+
+```text
+UNATTENDED check 49 FAILED — --check-commit: this commit may not be the pass of the unit its Pass: trailer names: TOOL-aFoo-1, which has no usable brief row in this commit, … brief-row: unusable · TOOL-aFoo-1 · no-row · memory/builds/aFoo/RUN.md holds no brief row for it in the index
+```
+
+**How to answer it.** The word after the unit says what was found, and the refusal prints the commands:
+
+| The word | What was found | The repair |
+|---|---|---|
+| `left-out` | the brief row is in your `RUN.md` and not in this commit | stage `RUN.md` by name, and commit again without naming paths |
+| `no-row` | no brief row for the unit | run `--brief`, stage `RUN.md` and the brief, and commit again without naming paths |
+| `bad-hash` | the row's hash is not twelve hex digits | run `--brief`, stage `RUN.md` and the brief, and commit again without naming paths |
+| `no-file` | the commit holds no file at the row's path | stage the brief, run `--brief`, stage `RUN.md`, and commit again without naming paths |
+| `moved` | the brief changed after its row was written, or its edit is not staged | stage the brief, run `--brief`, stage `RUN.md`, and commit again without naming paths |
+
+`git commit -- <path>` commits only the paths it names. A staged `RUN.md` stays behind then, which is how most rows are
+left out.
+
+**When it cannot run.** The commit goes through, and one line says that the brief row was not checked:
+
+```text
+unattended: --check-commit could not check TOOL-aFoo-1's brief row, so nothing says it is recorded: brief-row: did not run · …
+```
+
+**What it does not check.** A commit made with `--no-verify`, or in a clone with no `commit-msg` hook; the bar still grades
+both. A commit in a parallel pass's own worktree, whose branch no run names. Whether the brief is any good.
+
+### A brief row that came late
+
+The `brief-recorded` check of the merge bar reads every closed unit's brief row again. Before it refuses a unit, it asks
+what the history already answers:
+
+| What happened | What the check does |
+|---|---|
+| The row was **late**: written by the time of the build commit, and committed after it | accepts the unit, if the brief in the build commit matches the row |
+| The commit taken for the build commit was a records commit | reads the unit at its own `Pass:` commit instead, unless an earlier commit built the unit with no `Pass:` line for it |
+| The row is **missing**, or was written after the build commit, or the brief had changed | refuses the unit |
+
+Nothing is owed for an accepted unit. Its name is on a line of the check's output:
+
+```text
+brief-recorded: SETTLED BY A LATE ROW — written by the build commit and committed after it: TOOL-aFoo-1
+```
+
+A late row is no repair for a missing one: a row that `--brief` writes today carries today's time, so it settles nothing that
+was built before.
+
+**A stale row in the exception list.** `memory/project/brief-recorded-waiver.txt` names the units whose missing row was
+excused. Where a listed unit is accepted, its row is stale and the check refuses it by name. Delete that row from the list
+and commit; nothing else is owed. The first run after the kit update can name several at once.
 
 ## A date-cutoffs row's value
 
