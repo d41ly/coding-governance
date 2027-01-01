@@ -149,3 +149,7 @@ gov-spec-writer	-	90c8ec7efdd7	a6860ba1e013fc5cd	state	2
 gov-spec-writer	-	90c8ec7efdd7	a6860ba1e013fc5cd	locate	0
 gov-spec-writer	-	90c8ec7efdd7	a6860ba1e013fc5cd	method	0
 gov-spec-writer	-	90c8ec7efdd7	a6860ba1e013fc5cd	content	13
+gov-prompt-writer	-	5eeaba1ae58f	ab82b32cd92fa0653	state	3
+gov-prompt-writer	-	5eeaba1ae58f	ab82b32cd92fa0653	locate	0
+gov-prompt-writer	-	5eeaba1ae58f	ab82b32cd92fa0653	method	0
+gov-prompt-writer	-	5eeaba1ae58f	ab82b32cd92fa0653	content	6

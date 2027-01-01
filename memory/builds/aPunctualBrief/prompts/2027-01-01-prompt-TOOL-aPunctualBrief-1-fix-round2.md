@@ -21,8 +21,7 @@ How to work:
 
 - Run each item's own check directly: the module's `--fixture`, the two role arms in process, the one harness row alone. The replay over the real history must still
   give 84 late, 6 misread and 41 stands. Run no slow suite and no merge bar; name what is owed.
-- Re-render the codebase map, the build index and any generated copy your change makes stale.
 - The run record already holds your dispatch and brief rows. Leave it alone.
-- Commit by hand: the `prepare-commit-msg` hook installed on this node is older than the tree's, so `close_pass.py` is refused here. End the message with
-  `Pass: TOOL-aPunctualBrief-1`, a `Gov-Session:` line with the value of `CLAUDE_CODE_SESSION_ID`, and the charter's trailer last. Give the commit a timeout of
-  600000 ms, and never bypass a hook.
+- Close the pass with `tools/roles/close_pass.py`, as your role says. The `prepare-commit-msg` hook installed on this node is older than the tree's, so the commit
+  check will refuse the trailer order. Where that is the only fault left, stop there: leave everything staged, return `not committed` with the path of your pass file,
+  and the main loop makes the commit from it. Never bypass a hook.

@@ -19,6 +19,7 @@
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-1-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-10-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-11-spec-writer.md) | log | — |
+| [2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-12-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-2-orienter.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-3-prompt-writer.md) | log | — |
 | [2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md](../prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-4-prompt-writer.md) | log | — |
