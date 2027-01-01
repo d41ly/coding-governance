@@ -289,7 +289,7 @@ Cite ids, never line numbers.
 | [TOOL-aRepatriatedFork-34](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-25 | candidate gov check from inCMS's retired check 28: an id that shipped… |
 | [TOOL-aRepatriatedFork-41](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-28 | run-gates.turnstile.test.sh flakes on node a: 1 red in 3 solo runs at… |
 | [TOOL-aRepatriatedFork-43](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-29 | govkit [[own]] cannot name a root_relative source: inCMS's… |
-| [TOOL-aRepatriatedFork-48](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-30 | build_commit takes the first unit-naming commit touching a path outside… |
+| [TOOL-aRepatriatedFork-48](../builds/aRepatriatedFork/BACKLOG.md) | SPECCED | — | TOOL-aPunctualBrief-3 | 2026-09-30 | build_commit takes the first unit-naming commit touching a path outside… |
 | [TOOL-aReplayedCard-6](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | drift-audit's closed_specs_with_no_product_commit signal joins by build… |
 | [TOOL-aReplayedCard-7](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | manifest-check.sh --card --write spawns about ten git processes for its… |
 | [TOOL-aReplayedCard-8](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | WIRE-INTO-PROJECT.md §4 spells the kickoff-manifest format version… |
@@ -686,7 +686,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
-| [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
+| [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | SPECCED | LOW | TOOL-aPunctualBrief-2 | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
 | [TOOL-dLinkedLibrary-129](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a… |
 | [TOOL-dLinkedLibrary-130](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at… |
 | [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |

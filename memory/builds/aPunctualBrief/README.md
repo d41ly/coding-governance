@@ -3,7 +3,6 @@ slug: aPunctualBrief
 opened: 2027-01-01
 ids: TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 authorized-by: prompt
-status: OPEN
 ---
 
 # aPunctualBrief — the brief a unit was built from is on record before the unit is built
@@ -45,25 +44,34 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2027-01-01 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2027-01-01 · streams tooling
 ids TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aPunctualBrief-1 — one reader of a brief row, and the commit check that asks it](spec/2027-01-01-spec-TOOL-aPunctualBrief-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2027-01-01 |
+| [TOOL-aPunctualBrief-2 — no builder's work order before the row is committed](spec/2027-01-01-spec-TOOL-aPunctualBrief-2.md) | 2 | 1 | SPECCED | rev-1 | 2027-01-01 |
+| [TOOL-aPunctualBrief-3 — the leg stops refusing what history already answers](spec/2027-01-01-spec-TOOL-aPunctualBrief-3.md) | 2 | 2 | SPECCED | rev-1 | 2027-01-01 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 11 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aPunctualBrief-1 TOOL-aPunctualBrief-2 TOOL-aPunctualBrief-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aPunctualBrief-1` | no |
+| 2 | `TOOL-aPunctualBrief-2`, `TOOL-aPunctualBrief-3` | yes |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -76,7 +84,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-1-brief.md` and 2 more under prompts/ |
-| research | `2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md` |
+| the units | the units table above |
+| briefs | `2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md`, `2027-01-01-prompt-TOOL-aPunctualBrief-1-spec-brief.md` and 7 more under prompts/ |
+| research | `2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`, `2027-01-01-build-TOOL-aPunctualBrief-1-cause-census.md` |
 | card ref | `refs/gov/builds/aPunctualBrief/card` |
 <!-- /gen:build-routes -->

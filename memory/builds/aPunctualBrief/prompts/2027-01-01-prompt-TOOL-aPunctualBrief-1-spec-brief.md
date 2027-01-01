@@ -119,3 +119,20 @@ instead, since the guide's order is dispatch, then brief. `TOOL-aRepatriatedFork
 - Kit versions are not raised by a pass: the lander does it at the push.
 - No slow suite runs. Name each one owed.
 - `aStraightErrand` is landing beside this build and edits `tools/roles/`; keep unit 2's edit to `handoff.py`, `README.md` and `help/roles.md` small.
+
+## What the reuse scout settled
+
+Its record is `memory/builds/aPunctualBrief/build/2027-01-01-build-TOOL-aPunctualBrief-1-reuse-scout-a.md`; cite it in each spec's reuse section.
+
+- Objects are read through `BatchReader` of `tools/unattended/history_store.py`, beside the module. It drops `GIT_INDEX_FILE`, so `brief_row.py` keeps
+  that one name for an index read, as `tools/memory-tree/tree_lib.py` does, and sets the graft and replace pins itself. The class sits in a
+  block copied byte for byte elsewhere and is not edited. It answers None for an absent object and for a failed git alike, so exit 2
+  rests on a check of its own that the repository and the tree read.
+- The phase is read by `read_run_fact` of `tools/policy/guard.py`; the unattended kit already requires the policy kit.
+- The trailered pass commit comes from `read_commits` of `tools/unattended/commit_trailers.py`, with its paths and its date.
+- `handoff.py` calls the module through `lib.run_slot_reader` with its `refusal=` argument.
+- `PHASES_TERMINAL` and a `.unattended.conf` key at a tree have no Python seam, so the module reads both.
+- `read_brief_paths` of `tools/unattended/lib-unattended.sh` is the bash join over the same rows. It answers another question, which paths a pass may
+  leave undeclared, and accepts any joining row. It stays, and a fixture case holds the two to one grammar.
+- No upgrade step: the contract asks for one only where a named member goes, and the nearest past change of this same leg shipped none. The leg's
+  stale message carries the adopter instead: it names each row that may be deleted, and the list's path.

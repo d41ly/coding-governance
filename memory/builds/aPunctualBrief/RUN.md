@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: e49ce6a11dff1be1805beb045ffa29cc16aa7359
-phase: RUNNING
+witness: ca9d59cb2e79e2e8976a9e6dbe60907c06ba654d
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/brief-record-fix-ddfc21
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: e49ce6a11dff1be1805beb045ffa29cc16aa7359
 
 ## Parked
+
+2027-01-01T12:35:38Z dispatch · item ca9d59cb TOOL-aPunctualBrief-1 · reason tools/unattended/brief_row.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/README.md help/commit-checks.md memory/project/shell-role.txt
+
+2027-01-01T12:36:04Z brief · item TOOL-aPunctualBrief-1 · reason 647dab3f5064 memory/builds/aPunctualBrief/prompts/2027-01-01-prompt-TOOL-aPunctualBrief-1-unit-brief.md

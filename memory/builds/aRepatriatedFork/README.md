@@ -259,6 +259,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-09-30-review-TOOL-aRepatriatedFork-23-closing-diff-round2.md`, `2026-09-30-review-TOOL-aRepatriatedFork-23-closing-diff-round1.md` and 4 more under reviews/ |
 | research | `2026-10-01-build-TOOL-aRepatriatedFork-52-redeclare-patch.md`, `2026-09-25-build-TOOL-aRepatriatedFork-23-prefix-census.md` and 1 more under build/ |
 | logs | `2026-10-01-build-TOOL-aRepatriatedFork-53-1-acceptance-ledger.md`, `2026-10-01-build-TOOL-aRepatriatedFork-52-verifying-repair-r3.md` and 57 more under build/ |
-| open asks | `BACKLOG.md`, 9 open |
+| open asks | `BACKLOG.md`, 8 open |
 | card ref | `refs/gov/builds/aRepatriatedFork/card` |
 <!-- /gen:build-routes -->
