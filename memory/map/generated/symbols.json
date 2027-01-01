@@ -21323,6 +21323,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_memory_root",
+      "kind": "function",
+      "file": "tools/unattended/brief_row.py"
+    },
+    {
       "id": "derive_memory_verdict",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"

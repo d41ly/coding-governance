@@ -15,7 +15,7 @@ its generated folder, and its README where the renderer wrote it, and commit thr
 kit's program, run as an argument list, and a step after a fault still runs, the render and the commit apart, so one
 answer carries every fault. A step whose kit or population is not installed is one `note:` line.
 
-    exit 0  `committed <sha>`, then one line per file of the commit
+    exit 0  `committed <sha>`, then one line per file of the commit, then the notes, a hook's RELAYED lines among them
     exit 1  `not committed`, then one line per fault, a refusing hook's output cut to its last list
     exit 2  the usage, or every defect of the pass file; nothing was written
     exit 3  `still going: run the same line again`
@@ -68,6 +68,9 @@ REFUSING_RE = re.compile(r"\b(?:refus(?:ed|es|ing)|fail(?:ed|s))\b", re.I)
 REFUSAL_MAX = 6000
 #: What gov's pre-commit hook prints: the head of its last list, an entry whose own lines stand above it, its line prefix.
 LIST_HEAD, ABOVE_ENTRY, HOOK_PREFIX = "REFUSED", "its own lines are above", "pre-commit: "
+#: What opens a line of the commit-msg hook and of the check it runs; the answer of a commit that stands carries each as a
+#: note, since such a line says what was let through or never asked, and the log alone would hold it.
+RELAYED = ("unattended: --check-commit ", "commit-msg: ")
 #: The first line of an extensionless shell file, as the `shell-role` population's own `sh_hygiene.py#SHELL_SHEBANG` has it.
 SHELL_SHEBANG = re.compile(rb"\A#![^\n]*?[/ \t](?:ba|da|k|z)?sh(?:[ \t\r]|\Z)")
 #: Closes a kept fault that no run of this call or of one it joined has just made.
@@ -431,6 +434,8 @@ def run_pass(root, data, build, unit, state, log, save):
         rc, out = run_step("git", "commit", "-q", "-F", "-", sent=render_message(data["subject"], data["body"], unit, trailer))
         if rc:
             faults.append(derive_refusal(out) or "git commit exited %s and said nothing" % rc)
+        else:
+            notes += [ln for ln in out.splitlines() if ln.startswith(RELAYED)]
     tail = ["note: %s" % n for n in notes]
     if faults:
         return 1, ["not committed", *("- " + f for f in faults), *tail], None

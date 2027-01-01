@@ -66,8 +66,9 @@
 # and `handoff.py facts` cutting as `render` hands (arm 52); and every role that reads a brief handed its
 # `### Limitations` verbatim, an absent or unfilled section named not supplied (arm 77); and the texts
 # of a spec writer's order over an unfilled scaffold, their conditions, and a scaffold filled by them alone (arm 79,
-# which SKIPs out loud with no spec-tokens checker beside this kit); and `handoff.py facts` refused until the unit's
-# brief row is committed (arm 80). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
+# which SKIPs out loud with no spec-tokens checker beside this kit); and R19 over a builder that
+# is not told the command closing its pass, or a kit that ships none (arm 80); and `handoff.py facts` refused until the
+# unit's brief row is committed (arm 81). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
 # copied content, commit `roles.handoff-inputs = "content"` in their fixture through `write_fixture_policy`.
 # Every arm is a self-contained block below the prologue, so a
 # slice of the prologue and one block runs that arm alone; arm 20 reads arm 19's fixture, and arm 25

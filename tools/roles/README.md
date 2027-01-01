@@ -747,7 +747,8 @@ taken back, record and row, before the run widens anew. The git variables of `co
 first, so every act lands in the repository at the working directory. Each check and
 record is the owning kit's program: the `Risk` set is read from `build_records.KINDS` and the last trailer from the
 charter through `commit_trailers.read_charter_trailer`. A step after a fault still runs, the commit apart, so exit 1
-carries every fault. The program's docstring holds the exits, the pass file's keys and what it does not check;
+carries every fault. At exit 0 each line of the commit's output that opens as one of `RELAYED` is a `note:` line, so what the
+commit-msg hook could not check reaches the caller. The program's docstring holds the exits, the pass file's keys and what it does not check;
 `help/roles.md`, "How a builder closes its pass", is the user's account.
 
 THE JOIN. A sub-agent's command is moved to the background while the commit hooks run, and an agent inside a `Workflow`

@@ -54,8 +54,8 @@ skips it, `Pass: none` is taken at its word, and check 23 grades both at the clo
 later. `brief_row.py at <slug> <unit>` is the one Python reader of a brief row: it answers over the index
 git hands the hook, or over `--tree <commit>`, and exits 0 for a row that is usable or not owed, 1 for one that is neither, 2 where it
 could not tell. The refusal prints one of two repairs. A row left out of the commit: stage the run record by
-name, and commit without naming paths. Any other: run `--brief`, stage the run record, and commit again. At
-exit 2 the commit goes through with a line saying the brief row was not checked. A commit in a pass worktree
+name, and commit without naming paths. Any other: run `--brief`, stage the run record and the brief, and commit
+again without naming paths. At exit 2 the commit goes through with a line saying the brief row was not checked. A commit in a pass worktree
 is not asked, because no run record names its branch.
 
 **One predicate says whether an undeclared path is held** (`TOOL-aCountedHours-38`): `check_path_held` in
@@ -313,7 +313,7 @@ hands every violation to one `brief_row.py settle` call before it reads the exce
 | The answer | When | The leg |
 |---|---|---|
 | `late` | the unit's newest row stamped at or before the build commit, in the record at HEAD or a retired one, joins at that commit | counts the unit, and names it on the `SETTLED BY A LATE ROW` line |
-| `misread` | the build commit has one parent, no `Pass:` value, and wrote only under the memory root; and the first later commit with the unit in its `Pass:` value and a path outside the build's folder is good, by its own row or a late one | counts the unit, and prints both commits on a `GRADED AT ITS PASS COMMIT` line |
+| `misread` | the build commit has one parent, no `Pass:` value, and wrote only under the memory root; and the first later commit with the unit in its `Pass:` value and a path outside the build's folder is good, by its own row or a late one, and no commit between the two names the unit, lacks it in `Pass:` and wrote outside the memory root | counts the unit, and prints both commits on a `GRADED AT ITS PASS COMMIT` line |
 | `stands` | neither | reads the exception list, then reds |
 
 An older row that joins does not rescue a newer one that moved. The leg takes a row's stamp on trust, as it takes the

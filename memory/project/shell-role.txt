@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	383	8ecd268a63ff7677a91f4facd7e341a0517
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	717	709e602f78c2a427bbdfc888cd4f6c5b6f4f9ecd	widened:2026-12-26-build-TOOL-aProppedDoor-8-widen-7
-tools/unattended/unattended.sh	14756	f389a22899f8f836a8c37cf18f3cba7a71c4fe91	widened:2027-01-01-build-TOOL-aPunctualBrief-1-widen-1
-tools/unattended/unattended.test.sh	20667	f389a22899f8f836a8c37cf18f3cba7a71c4fe91	widened:2027-01-01-build-TOOL-aPunctualBrief-1-widen-1
+tools/unattended/unattended.sh	14758	d855907b3c54f9c27c6e1e9fd411d5412e26976c	widened:2027-01-01-build-TOOL-aPunctualBrief-3-widen-4
+tools/unattended/unattended.test.sh	20685	d855907b3c54f9c27c6e1e9fd411d5412e26976c	widened:2027-01-01-build-TOOL-aPunctualBrief-3-widen-5
 tools/workflows/check-protocol-parity.test.sh	733	c96c633e0248fdaef7aca48abae0fbc562066e88	widened:2026-12-26-build-TOOL-dIndexedDesign-15-widen-27
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6
@@ -149,7 +149,7 @@ tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
 tools/workflows/tier2-review.test.sh	4028	170f869b856236e9df730ec020f21d26b558d02c	widened:2026-12-27-build-TOOL-dIndexedDesign-16-widen-38
-tools/workflows/unattended-build.test.sh	3506	d6fe0794c76da9cd21c4ab9d37d30cd165e7c76b	widened:2026-12-27-build-TOOL-dIndexedDesign-16-widen-40
+tools/workflows/unattended-build.test.sh	3510	d855907b3c54f9c27c6e1e9fd411d5412e26976c	widened:2027-01-01-build-TOOL-aPunctualBrief-3-widen-6
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15
 tools/hooks/actions-free.fixture.sh	259	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110

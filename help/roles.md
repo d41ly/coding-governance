@@ -731,7 +731,7 @@ you never seeded, is one `note:` line and is left out.
 
 | Exit | First line | What to do |
 |---|---|---|
-| 0 | `committed <sha>`, then the commit's files | nothing: the pass is closed |
+| 0 | `committed <sha>`, then the commit's files and the notes | read each `note:` line: a check of the `commit-msg` hook that did not run says so there. The pass is closed |
 | 1 | `not committed`, then every fault found so far | fix them and run the same line again |
 | 2 | the usage, or every defect of the pass file | fix the pass file; nothing was written |
 | 3 | `still going: run the same line again` | run the same line again, which joins the run in flight |

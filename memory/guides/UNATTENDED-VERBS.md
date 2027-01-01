@@ -671,7 +671,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   holds, its last one joining a file the commit holds. `brief_row.py` answers, and its word picks the repair:
   `left-out` is a row the commit leaves unstaged, so stage the run record by name and commit without naming
   paths; `no-row`, `bad-hash`, `no-file` or `moved` needs `--brief <slug> --unit <unit> --path <the brief>`,
-  then the run record staged. A reader that cannot answer is said in one line, and the commit goes through.
+  then the run record and the brief staged, and a commit without naming paths. A reader that cannot answer is
+  said in one line, and the commit goes through.
   **WORK WITH NO RUN IS ASKED FIRST, run or no run on this branch** (`TOOL-aProppedDoor-5`). A commit belongs
   to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
   one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,
@@ -1749,8 +1750,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
   and `writes`, and `pass-tree.sh --merge` for each committed pass when it returns, or `--remove` for an
   uncommitted one, as that tool's header states. The second may start while the first runs. A unit named
-  alone with none in flight may be built in the run's own tree, and then nothing starts beside it, since
-  the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
+  alone with none in flight may be built in the run's own tree, after the same `--dispatch`, `--brief` and
+  records commit, and then nothing starts beside it, since the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
   names it. A supervised build passes over the `start:` line and launches the one unit `next:` names.
   Every call is made by
   `scriptPath`, never by `name`: the fan-out guard's read-window narrowing is conditional on
@@ -1768,8 +1769,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   too, its role's value in the JSON `handoff.py role-efforts --model <id>` prints; the roles kit's
   README states the limits. **A unit harness call whose `roles` names a `builder` also carries
   `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
-  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
-  hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
+  --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, its `--brief` and
+  the records commit holding that row, which the hand-out's `dispatch.cutFacts` orders. The child hands the brief and the spec as that content, and
   refuses a typed call without `facts` or with a list cut from another brief or spec. **A typed call
   also carries `divergence`**: the value `policy.py get build.divergence` prints, read once before the
   first unit dispatch, which the hand-out's `dispatch.readDivergence` names; the child refuses a typed

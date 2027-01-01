@@ -22054,21 +22054,24 @@ check_commit_message() { # commit message file
     graded=$(printf '%s\n' "$rows" | awk -v u="$u" '$2 == u { g = $3; $1 = ""; $2 = ""; $3 = ""; sub(/^ +/, ""); print "graded against the pass at " g ", which declares: " $0; exit }')
     # THE UNIT'S BRIEF ROW (TOOL-aPunctualBrief-1), asked of the index git hands this hook, above the walk
     # whose `continue` ends the loop for a fully declared commit. Only a line the reader itself wrote
-    # refuses: a crash, a missing reader or its exit 2 is a check that did not run, said and let through.
+    # refuses, and it writes that line on stdout: a crash, a missing reader or its exit 2 is a check that did not
+    # run, said from its stderr and let through. Merged, one line of the interpreter's own would hide a refusal.
     # WHAT IT DOES NOT CHECK: a `--no-verify` commit, and one in a pass worktree no run record names.
     _cw=""
     if [ -z "${decl// /}" ]; then
       _cw="which has no open dispatched pass in $slug, so nothing declared what this commit may write; declare it first: bash $kd/unattended.sh --dispatch $slug --pass $u --writes <path>"
     else
-      _br=$("$py" "$KIT_DIR/brief_row.py" at "$slug" "$u" 2>&1) && _arc=0 || _arc=$?
+      _br=$("$py" "$KIT_DIR/brief_row.py" at "$slug" "$u" 2>"$CC_TMP") && _arc=0 || _arc=$?
       _br=${_br//$'\r'/}
       case "$_arc $_br" in
         "0 "*) ;;
         "1 brief-row: unusable · $u · left-out · "*)
           _cw="whose brief row this commit leaves out; stage the run record by name, git add $rel, and commit again without naming paths: $_br" ;;
         "1 brief-row: unusable · "*)
-          _cw="which has no usable brief row in this commit, and none can be added once it is made; record the brief: bash $kd/unattended.sh --brief $slug --unit $u --path <the brief>, then git add $rel, then commit again: $_br" ;;
-        *) echo "unattended: --check-commit could not check $u's brief row, so nothing says it is recorded: ${_br##*$'\n'}" ;;
+          _cw="which has no usable brief row in this commit, and none can be added once it is made; record the brief: bash $kd/unattended.sh --brief $slug --unit $u --path <the brief>, then git add $rel <the brief>, then commit again without naming paths: $_br" ;;
+        *)
+          _br=$(<"$CC_TMP"); _br=${_br//$'\r'/}
+          echo "unattended: --check-commit could not check $u's brief row, so nothing says it is recorded: ${_br##*$'\n'}" ;;
       esac
     fi
     # ONE SITE FOR BOTH (the refusal ceiling), its literal leading, so check-arms reads the one its arms assert.

@@ -2330,7 +2330,8 @@ def check_close_pass_arm(state):
     second work tree starts from an empty state and leaves the first run's records on disk, and a record of the first
     unit or outside the build folder that the state file is edited to name is noted and left alone. A commit that a hook
     refuses answers with the hook's own reason, with a list and with none, and the same line commits once the hook is
-    mended; a fault whose caller was gone is printed once more, marked REPLAYED; a call that joined a faulting run
+    mended; a commit that stands relays each RELAYED line of its hooks; a fault whose caller was gone is printed once more,
+    marked REPLAYED; a call that joined a faulting run
     prints its fault and starts nothing; a commit HEAD has left is made again; git variables naming another repository
     move nothing there; and a file that a corrected pass file drops is not committed. Three staged breaks each fail
     their own case: the trailers reversed, a dead mark read as fresh, and a live one read as dead. The literals the
@@ -2478,6 +2479,15 @@ def check_close_pass_arm(state):
             check_arm(state, 31, rc == 0 and read_count() == before + 1,
                       "the same line once %s was mended exited %d with %r" % (name, rc, lines))
             passing.unlink(missing_ok=True)
+
+        # a commit that stands relays what its commit-msg hook said of a check that did not run, and no other line of it
+        told = ("unattended: --check-commit could not check a row", "commit-msg: a check did NOT run")
+        hook = write_hook("commit-msg", "".join("echo '%s'\n" % ln for ln in (*told, "x-check: passed")))
+        write_pass("told by commit-msg")
+        rc, lines = run_close()
+        hook.unlink()
+        check_arm(state, 31, rc == 0 and all("note: " + ln in lines for ln in told) and not any("x-check" in ln for ln in lines),
+                  "a commit whose hook said a check did not run exited %d with %r" % (rc, lines))
 
         write_pass("the caller is gone")
         hook = write_hook("pre-commit", "echo 'x-check: refused, once'\nexit 1\n")
@@ -2766,6 +2776,7 @@ def check_brief_row_arm(state):
         stub = tool_root / handoff.MAIL_HOME / handoff.BRIEF_ROW_SCRIPT
         stub.parent.mkdir()
         stub.write_text(BRIEF_ROW_STUB, encoding="utf-8")
+        stub.with_name("unattended.sh").write_text("", encoding="utf-8")   # what the refusal's printed command names
         asked = stub.with_name("asked.txt")
         build = ("--role", "gov-builder", "--input", "spec=spec.md", "--stdout")
         write = ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input", "question=q")
@@ -2781,6 +2792,9 @@ def check_brief_row_arm(state):
             rc, out, said = got
             want = ("%s has no usable brief row in the run record at HEAD" % uid, "then commit RUN.md and the brief",
                     "unattended.sh --brief fxFix --unit %s --path <the brief>" % uid, "brief-row: unusable · %s · no-row" % uid)
+            ran = re.search(r"Run bash (\S+) --brief ", said)
+            check_arm(state, 32, ran and (root / ran[1]).is_file(),
+                      "refused, %s: the command it prints runs no file of the repository: %r" % (case, said))
             check_arm(state, 32, rc == 1 and not out and all(w in said for w in want) and sorted(prompts.iterdir()) == held,
                       "refused, %s: exited %d with %r, not 1 naming %r and writing nothing" % (case, rc, said or out[-300:], want))
 

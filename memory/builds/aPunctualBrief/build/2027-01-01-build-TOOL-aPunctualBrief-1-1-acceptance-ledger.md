@@ -15,10 +15,10 @@ merge bar ran.
 - AC2 — `python tools/unattended/brief_row.py at <slug> <unit> --tree <commit>` — `TOOL-aNamedLanding-3` at `4af8cafad6` exits 1 with `no-row`,
   `TOOL-aForeignRunner-3` at `c5a99c19f7` exits 0 with `usable`, and `TOOL-dWitnessedBar-2` at `c19b841698` exits 0 with
   `not-owed` and `its run reads LANDED`.
-- AC3 — `bash <scratch>/cc.sh . <scratch>` — `never · exit 1` with `no-row` and the `--brief` command; `left-out · exit 1` with
+- AC3 — `bash <scratch>/cc.sh <tree> <scratch>`, `<tree>` the absolute path of this tree, since `.` copies no kit into the clone — `never · exit 1` with `no-row` and the `--brief` command; `left-out · exit 1` with
   `stage the run record by name`; `staged · exit 0`.
 - AC4 — `git grep -c 'fail 49 "' -- tools/unattended/unattended.sh` — 46, and 46 at `e49ce6a1`.
-- AC5 — `bash <scratch>/cc.sh . <scratch>` — `absent · exit 0` and `could not check TOOL-aPunctualBrief-1's brief row`.
+- AC5 — `bash <scratch>/cc.sh <tree> <scratch>` — `absent · exit 0` and `could not check TOOL-aPunctualBrief-1's brief row`.
 - AC6 — `grep -n 'brief row' help/commit-checks.md tools/unattended/README.md` — both files state the refusal and both repairs, and `cmp` of the
   verbs template and its copy prints nothing.
 

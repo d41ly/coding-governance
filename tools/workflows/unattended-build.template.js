@@ -3892,9 +3892,14 @@ const handOut = {
         'that consumes from it or shares a declared file with it.',
     } : {}),
     // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
-    // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.
+    // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then. `facts` is
+    // refused until the run record at HEAD holds the unit's brief row, so an unattended cut orders the row and its
+    // records commit first, for a unit built alone as for two started together (TOOL-aPunctualBrief-3).
     ...(roles.builder ? {
-      cutFacts: "Immediately before each unit's Workflow call" + (mode === 'unattended' ? ", after `declare`'s --dispatch," : ',') +
+      cutFacts: (mode === 'unattended' ? "After `declare`'s --dispatch, record each unit's brief with `" + DRIVER + ' --brief ' + slug +
+        ' --unit <unitId> --path <briefPath>`, then commit the run-state file and the brief in a records commit ending ' +
+        '`Pass: none`; units started together share the one records commit `startGroup` names. The next command is ' +
+        'refused until that row is committed. Then, immediately' : 'Immediately') + " before each unit's Workflow call," +
         ' run `python {{TOOL_ROOT}}roles/handoff.py facts --build ' + slug + ' --unit <unitId> --input prompt=<briefPath> ' +
         '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',

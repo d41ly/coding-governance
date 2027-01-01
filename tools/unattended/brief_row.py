@@ -259,23 +259,35 @@ def check_late_row(objects, commit, rows) -> bool:
     return bool(due) and check_join(objects, commit["sha"], due[-1]) is None
 
 
+def derive_memory_root(folder) -> str:
+    """The memory root a build folder stands under, "" where that is the repository's own."""
+    return "/".join(folder.split("/")[:-2])
+
+
 def check_records_pick(commit, folder) -> bool:
     """Whether `commit`, a build commit, is a records commit: one parent, no `Pass:` value, and at least one
     path, each under the memory root. A merge lists no path. A root that is the repository's own holds every
     path, so nothing tells a records commit there and the answer is False."""
-    root = "/".join(folder.split("/")[:-2])
+    root = derive_memory_root(folder)
     return bool(len(commit["parents"]) == 1 and not any(commit["trailers"]["Pass"]) and root and commit["paths"]
                 and all(path.startswith(root + "/") for path in commit["paths"]))
 
 
 def scan_pass_commit(commits, pick, unit, folder):
     """The earliest of `commits` after `pick` with one parent, the unit in its `Pass:` value and a path outside
-    the build's folder, or None."""
+    the build's folder, or None. None too where a build that carries no such value comes first, one parent, the unit
+    in its subject and a path outside the memory root: a row stamped after it would pass at the later commit."""
     from commit_trailers import derive_tokens
-    shas = [c["sha"] for c in commits]
-    after = commits[shas.index(pick) + 1:] if pick in shas else []
-    return next((c for c in after if len(c["parents"]) == 1 and unit in derive_tokens(" ".join(c["trailers"]["Pass"]))
-                 and any(not path.startswith(folder + "/") for path in c["paths"])), None)
+    root, shas = derive_memory_root(folder), [c["sha"] for c in commits]
+    for commit in commits[shas.index(pick) + 1:] if pick in shas else []:
+        if len(commit["parents"]) != 1:
+            continue
+        if unit in derive_tokens(" ".join(commit["trailers"]["Pass"])):
+            if any(not path.startswith(folder + "/") for path in commit["paths"]):
+                return commit
+        elif unit in derive_tokens(commit["subject"]) and any(not path.startswith(root + "/") for path in commit["paths"]):
+            return None
+    return None
 
 
 def parse_violations(text) -> list:
@@ -491,6 +503,9 @@ def check_settlements(repo, other, print_case) -> None:
     check_history("a pick that carries a Pass: value", "stands", ("the spec\n\nPass: none\n", records), (passed, noted))
     check_history("a pick that wrote no path", "stands", ("the spec", opened), (passed, noted))
     check_history("a merge as the pick", "stands", ("the spec", records), (passed, noted), merged=True)
+    check_history("a build with no trailer between the pick and a trailered fix", "stands", ("the spec", records),
+                  (f"{FX_UNIT} builds it", built | {"brief": None}),
+                  (passed, {"product": "c\n", "run": FX_HEAD + render_row(stamp="2026-02-04T00:00:01Z")}))
     check_history("a pass commit with no row", "stands", ("the spec", records), (passed, built))
     check_history("a first pass commit that fails, and a later one that is good", "stands", ("the spec", records),
                   (passed, built | {"brief": None}), (passed, {"product": "c\n"}))
@@ -634,6 +649,8 @@ def run_fixture() -> int:
         for case, conf in (("a cutoff that is no date", "BRIEF_RECORDED_CUTOFF=soon\n"),
                            ("a cutoff the shell would expand", 'BRIEF_RECORDED_CUTOFF="$WHEN"\n')):
             check_tree(case, 2, none + CONF, conf=FX_FILES[CONF] + conf)
+        if run_git(repo, "rev-parse", "HEAD") == head:
+            print_case("the exit 2 cases committed their states", "HEAD did not move, so no conf case ran")
         for case, line, said in (("a driver with no terminal set", 'PHASES_TERMINAL=""\n', "the driver's"),
                                  ("no policy kit", 'PHASES_TERMINAL="LANDED"\n', "the policy kit's")):
             kit = top / case.replace(" ", "-") / "kit"
@@ -643,8 +660,6 @@ def run_fixture() -> int:
             (kit / "unattended.sh").write_bytes(line.encode("utf-8"))
             check_answer(case, 2, none + said, "tFx", FX_UNIT, "--tree", states[0], module=kit / "brief_row.py")
         check_settlements(repo, states[0], print_case)
-        if run_git(repo, "rev-parse", "HEAD") == head:
-            print_case("the exit 2 cases committed their states", "HEAD did not move, so no conf case ran")
     print(f"{SAY}: fixture · {counts['cases']} case(s) · {counts['failed']} failed")
     return 1 if counts["failed"] else 0
 

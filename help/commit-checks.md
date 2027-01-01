@@ -354,10 +354,10 @@ UNATTENDED check 49 FAILED — --check-commit: this commit may not be the pass o
 | The word | What was found | The repair |
 |---|---|---|
 | `left-out` | the brief row is in your `RUN.md` and not in this commit | stage `RUN.md` by name, and commit again without naming paths |
-| `no-row` | no brief row for the unit | run `--brief`, stage `RUN.md`, and commit again |
-| `bad-hash` | the row's hash is not twelve hex digits | the same |
-| `no-file` | the commit holds no file at the row's path | the same, with the brief itself staged first |
-| `moved` | the brief changed after its row was written | the same |
+| `no-row` | no brief row for the unit | run `--brief`, stage `RUN.md` and the brief, and commit again without naming paths |
+| `bad-hash` | the row's hash is not twelve hex digits | run `--brief`, stage `RUN.md` and the brief, and commit again without naming paths |
+| `no-file` | the commit holds no file at the row's path | stage the brief, run `--brief`, stage `RUN.md`, and commit again without naming paths |
+| `moved` | the brief changed after its row was written, or its edit is not staged | stage the brief, run `--brief`, stage `RUN.md`, and commit again without naming paths |
 
 `git commit -- <path>` commits only the paths it names. A staged `RUN.md` stays behind then, which is how most rows are
 left out.
@@ -379,7 +379,7 @@ what the history already answers:
 | What happened | What the check does |
 |---|---|
 | The row was **late**: written by the time of the build commit, and committed after it | accepts the unit, if the brief in the build commit matches the row |
-| The commit taken for the build commit was a records commit | reads the unit at its own `Pass:` commit instead |
+| The commit taken for the build commit was a records commit | reads the unit at its own `Pass:` commit instead, unless an earlier commit built the unit with no `Pass:` line for it |
 | The row is **missing**, or was written after the build commit, or the brief had changed | refuses the unit |
 
 Nothing is owed for an accepted unit. Its name is on a line of the check's output:

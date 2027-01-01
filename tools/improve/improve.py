@@ -509,6 +509,7 @@ def render_steps(top, folder, record, work):
     steps = []
     if record["State"] == "open":
         steps = [*render_added(units[0], "the record, the spec, the task"),
+                 "commit the run-state file in a records commit, `Pass: none`: the builder's work order waits for the brief row",
                  f"start one gov-builder on {task}, once, and stop it after {LIMITS['session_minutes'][0]} minutes",
                  f"in the background: {COMMAND} settle {slug}{place}"]
     for batch in record["batches"]:

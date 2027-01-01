@@ -2170,9 +2170,10 @@ def check_brief_row(root, slug, unit, notes):
     except LookupError as exc:
         said, why = "", str(exc)
     if why and said.startswith(BRIEF_ROW_UNUSABLE):
+        home = script.parent.relative_to(root) if root in script.parents else script.parent
         raise lib.RolesError("%s has no usable brief row in the run record at HEAD, so no work order is cut for it. Run "
-                             "unattended.sh --brief %s --unit %s --path <the brief>, then commit RUN.md and the brief in a "
-                             "records commit ending 'Pass: none': %s" % (unit, slug, unit, said.strip()))
+                             "bash %s/unattended.sh --brief %s --unit %s --path <the brief>, then commit RUN.md and the brief "
+                             "in a records commit ending 'Pass: none': %s" % (unit, home.as_posix(), slug, unit, said.strip()))
     if why and notes is not None:
         notes.append("no brief row was asked for: %s" % why)
 

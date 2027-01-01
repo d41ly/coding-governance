@@ -618,14 +618,14 @@ add_violation() { # unit-id · message line · build folder · full base · buil
 # counted rather than silently dropped. With no violation nothing starts. An answer that is not one known word
 # for each violation, in order, decides nothing and ends the leg.
 resolve_violations() { # -> the counters, `announced` and `violations` set; exits 2 where history gave no whole answer
-  local _py _in="" _out _l _a _id _good _i=0 _n=${#V_ID[@]} _rc=0
+  local _py _in="" _out _l _a _id _good _i=0 _n=${#V_ID[@]} _rc=0 _said=()
   [ "$_n" -gt 0 ] || return 0
   _py=$(resolve_python) || { echo "brief-recorded: no python launcher resolves, so brief_row.py was not asked whether history settles $_n violation(s), and none is judged"; exit 2; }
   for ((_i = 0; _i < _n; _i++)); do _in+="$BR_N${V_ID[_i]}$BR_T${V_DIR[_i]}$BR_T${V_BASE[_i]}$BR_T${V_C[_i]}"; done
   _out=$("$_py" "$HERE/brief_row.py" settle <<<"${_in#?}") || _rc=$?
   [ "$_rc" = 0 ] || { echo "brief-recorded: brief_row.py settle exited $_rc, so whether history settles $_n violation(s) is not known, and none is judged"; exit 2; }
-  _i=0
-  while IFS= read -r _l; do
+  _i=0; mapfile -t _said <<<"$_out"
+  for _l in "${_said[@]}"; do
     _id=${V_ID[_i]-}; _a="$BR_T$_id$BR_T${V_C[_i]-}"; _good=${_l##*"$BR_T"}
     if [ "$_l" = "late$_a" ]; then
       late_n=$((late_n+1)); late_ids+=" $_id"
@@ -643,7 +643,7 @@ brief-recorded: GRADED AT ITS PASS COMMIT — $_id: the earliest commit naming i
       _i=-1; break
     fi
     _i=$((_i+1))
-  done <<<"$_out"
+  done
   [ "$_i" = "$_n" ] || { echo "brief-recorded: brief_row.py settle did not answer the $_n violation(s) it was handed, one line for each in their order, so none is judged"; exit 2; }
 }
 
