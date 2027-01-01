@@ -289,7 +289,7 @@ Cite ids, never line numbers.
 | [TOOL-aRepatriatedFork-34](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-25 | candidate gov check from inCMS's retired check 28: an id that shipped… |
 | [TOOL-aRepatriatedFork-41](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-28 | run-gates.turnstile.test.sh flakes on node a: 1 red in 3 solo runs at… |
 | [TOOL-aRepatriatedFork-43](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-29 | govkit [[own]] cannot name a root_relative source: inCMS's… |
-| [TOOL-aRepatriatedFork-48](../builds/aRepatriatedFork/BACKLOG.md) | INPROGRESS | — | TOOL-aPunctualBrief-3 | 2026-09-30 | build_commit takes the first unit-naming commit touching a path outside… |
+| [TOOL-aRepatriatedFork-48](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-30 | build_commit takes the first unit-naming commit touching a path outside… |
 | [TOOL-aReplayedCard-6](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | drift-audit's closed_specs_with_no_product_commit signal joins by build… |
 | [TOOL-aReplayedCard-7](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | manifest-check.sh --card --write spawns about ten git processes for its… |
 | [TOOL-aReplayedCard-8](../builds/aReplayedCard/BACKLOG.md) | OPEN | — | — | 2026-09-14 | WIRE-INTO-PROJECT.md §4 spells the kickoff-manifest format version… |
